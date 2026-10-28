@@ -21,9 +21,16 @@ Educational tool. Not investment advice.
 | make setup | uv sync + npm ci | live |
 | make check | lint + typecheck + tests (engine + web) | live |
 | make contracts | regenerate OpenAPI, JSON Schema, TS types | live |
+| make test | tests only (engine + web) | live |
+| make e2e | Playwright against mock mode (`npx playwright install chromium` once) | live |
 | make docs | regenerate docs/metrics.md | live |
+| make dev-api | API with reload on `${GLINT_API_PORT:-8000}` | live |
+| make dev-web | UI on `${PORT:-3000}` (`NEXT_PUBLIC_GLINT_MOCK=1` for mock mode) | live |
+| make fixtures | = glint fixtures sec (network; needs GLINT_SEC_USER_AGENT in .env) | live |
+| make synthetic | = glint fixtures synthetic | live |
 | make dev | API + web together | (planned WT-09) |
-| glint fixtures sec / synthetic | real trimmed fixtures / synthetic build | live |
+| glint fixtures sec | real trimmed SEC fixtures for Appendix D → engine/tests/fixtures/sec | live |
+| glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
 | glint ingest sec | download + extract SEC bulk files | (planned WT-01) |
 | glint universe --summary / glint universe TICKER | universe counts / one company | (planned WT-01) |
 | glint ingest prices [--backfill N] | daily bars | (planned WT-02) |
@@ -52,4 +59,6 @@ Educational tool. Not investment advice.
 - `Liabilities` often untagged; `LongTermDebt` may include the current portion.
 - DuckDB: one writer per file; API is read-only; builds swap via data/current.json.
 - Free Massive plan: 5 calls/min, end-of-day, never "today".
+- Tests: build Settings with `tests.conftest.make_settings(...)` (ignores env and .env); use the `db_dir` fixture for code that reads global settings.
+- Web pins TypeScript 5.x: openapi-typescript and typescript-eslint don't support TS 7 yet.
 - SEC: User-Agent with contact required; ≤ 8 req/s; bulk files for the universe.
