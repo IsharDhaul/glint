@@ -1,0 +1,22 @@
+# Worktree status
+
+| WT | Name | Wave | Status | PR | Started | Merged | Sessions | Notes |
+|----|------|------|--------|----|---------|--------|----------|-------|
+| 00 | foundation | 0 | 🟨 | | 2026-10-28 | | | |
+| 01 | sec-ingest | 1 | ⬜ | |  | | | |
+| 02 | prices | 1 | ⬜ | |  | | | |
+| 03 | normalize | 1 | ⬜ | |  | | | |
+| 04 | screen-engine | 1 | ⬜ | |  | | | |
+| 05 | web-ui | 1 | ⬜ | |  | | | |
+| 06 | metrics | 2 | ⬜ | |  | | | |
+| 07 | pipeline | 2 | ⬜ | |  | | | |
+| 08 | api | 2 | ⬜ | |  | | | |
+| 09 | integration | 3 | ⬜ | |  | | | |
+| 10 | presets-methodology | 3 | ⬜ | |  | | | |
+| 11 | verify-release | 3 | ⬜ | |  | | | |
+| 12 | saved-screens | 4 | ⬜ | |  | | | |
+| 13 | nl-screens | 4 | ⬜ | |  | | | |
+| 14 | history-pit | 4 | ⬜ | |  | | | |
+| 15 | deploy-schedule | 4 | ⬜ | |  | | | |
+
+Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
