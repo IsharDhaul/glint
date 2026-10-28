@@ -5,13 +5,29 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from pydantic_settings import BaseSettings, PydanticBaseSettingsSource
 
 from glint.core.settings import Settings, get_settings
 
 
+class _IsolatedSettings(Settings):
+    """Settings that read only explicit init values: no environment variables, no `.env`."""
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return (init_settings,)
+
+
 def make_settings(**fields: object) -> Settings:
     """Build Settings from explicit fields only: no environment, no `.env`."""
-    return Settings.model_validate(fields)
+    return _IsolatedSettings.model_validate(fields)
 
 
 class NetworkBlockedError(RuntimeError):

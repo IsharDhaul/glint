@@ -39,8 +39,11 @@ target-version = "py312"
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "N", "PTH", "PL", "T20", "DTZ"]
 ignore = ["PLR0913", "PLR2004", "PLR0911", "PLR0912", "RUF001", "RUF002", "RUF003", "SIM905"]
 
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004", "S101"]
+"tests/**" = ["PLR2004", "E501"]
 "scripts/**" = ["T20"]
 
 [tool.pyright]
