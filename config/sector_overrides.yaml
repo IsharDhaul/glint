@@ -1,0 +1,7 @@
+# Manual sector overrides (SPEC §4.4): SIC codes can be stale. WT-01 owns this file.
+# Every override shows up on the methodology page.
+# Format:
+#   - ticker: XYZ
+#     sector: Technology
+#     reason: "SIC 3829 (instruments) but sells software"
+overrides: []

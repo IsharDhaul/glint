@@ -1,0 +1,290 @@
+# XBRL concept map (SPEC Appendix B). WT-03 owns this file after WT-00.
+# Per line item: period kind, expected unit kind, tags in priority order per taxonomy.
+# Use the highest-priority tag that has a value for a company/period; never sum alternatives.
+# `verify: true` marks IFRS tags still to be checked against TSM/ASML (WT-03).
+# unit kinds: currency (ISO code, e.g. USD/TWD/EUR) · per_share (e.g. USD/shares) · shares
+version: 1
+
+# dei cover-page tags kept by extraction and fixture trimming.
+dei_cover_tags: [EntityCommonStockSharesOutstanding, EntityPublicFloat]
+
+line_items:
+  revenue:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, RevenueFromContractWithCustomerIncludingAssessedTax, SalesRevenueNet, SalesRevenueGoodsNet, RevenuesNetOfInterestExpense]
+      ifrs-full: [Revenue, RevenueFromContractsWithCustomers]
+  cost_of_revenue:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold, CostOfServices]
+      ifrs-full: [CostOfSales]
+  gross_profit:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [GrossProfit]
+      ifrs-full: [GrossProfit]
+    derive: revenue - cost_of_revenue
+  operating_income:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [OperatingIncomeLoss]
+      ifrs-full: [ProfitLossFromOperatingActivities]
+  pretax_income:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest, IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments]
+      ifrs-full: [ProfitLossBeforeTax]
+  income_tax:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [IncomeTaxExpenseBenefit]
+      ifrs-full: [IncomeTaxExpenseContinuingOperations]
+  net_income:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [NetIncomeLoss, NetIncomeLossAvailableToCommonStockholdersBasic, ProfitLoss]
+      ifrs-full: [ProfitLossAttributableToOwnersOfParent, ProfitLoss]
+    tag_notes:
+      ProfitLoss: includes minority interest; flag it
+  interest_expense:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
+      ifrs-full: [FinanceCosts]
+  dna:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [DepreciationDepletionAndAmortization, DepreciationAndAmortization, DepreciationAmortizationAndAccretionNet]
+      ifrs-full: [DepreciationAndAmortisationExpense]
+  sbc:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [ShareBasedCompensation, AllocatedShareBasedCompensationExpense]
+      ifrs-full: [AdjustmentsForSharebasedPayments]
+  rnd:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [ResearchAndDevelopmentExpense]
+      ifrs-full: [ResearchAndDevelopmentExpense]
+  sga:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [SellingGeneralAndAdministrativeExpense]
+      ifrs-full: [SellingGeneralAndAdministrativeExpense]
+  eps_diluted:
+    kind: duration
+    unit: per_share
+    tags:
+      us-gaap: [EarningsPerShareDiluted]
+      ifrs-full: [DilutedEarningsLossPerShare]
+  diluted_shares:
+    kind: duration
+    unit: shares
+    tags:
+      us-gaap: [WeightedAverageNumberOfDilutedSharesOutstanding]
+      ifrs-full: [AdjustedWeightedAverageShares]
+  cfo:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [NetCashProvidedByUsedInOperatingActivities, NetCashProvidedByUsedInOperatingActivitiesContinuingOperations]
+      ifrs-full: [CashFlowsFromUsedInOperatingActivities]
+  capex:
+    kind: duration
+    unit: currency
+    sign: positive_outflow
+    tags:
+      us-gaap: [PaymentsToAcquirePropertyPlantAndEquipment, PaymentsToAcquireProductiveAssets]
+      ifrs-full: [PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities]
+  dividends_paid:
+    kind: duration
+    unit: currency
+    sign: positive_outflow
+    tags:
+      us-gaap: [PaymentsOfDividends, PaymentsOfDividendsCommonStock]
+      ifrs-full: [DividendsPaidClassifiedAsFinancingActivities]
+  buybacks:
+    kind: duration
+    unit: currency
+    sign: positive_outflow
+    tags:
+      us-gaap: [PaymentsForRepurchaseOfCommonStock]
+      ifrs-full: [PaymentsToAcquireOrRedeemEntitysShares]
+  stock_issued:
+    kind: duration
+    unit: currency
+    tags:
+      us-gaap: [ProceedsFromIssuanceOfCommonStock, ProceedsFromStockOptionsExercised]
+      ifrs-full: [ProceedsFromIssuingShares]
+  dps_declared:
+    kind: duration
+    unit: per_share
+    tags:
+      us-gaap: [CommonStockDividendsPerShareDeclared, CommonStockDividendsPerShareCashPaid]
+      ifrs-full: []  # none reliable; null
+  cash:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [CashAndCashEquivalentsAtCarryingValue, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents]
+      ifrs-full: [CashAndCashEquivalents]
+    tag_notes:
+      CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents: includes restricted cash; flag it
+  st_investments:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent]
+      ifrs-full: [CurrentFinancialAssetsAtFairValueThroughProfitOrLoss]
+    verify: true
+  receivables:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [AccountsReceivableNetCurrent]
+      ifrs-full: [TradeAndOtherCurrentReceivables]
+  inventory:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [InventoryNet]
+      ifrs-full: [Inventories]
+  current_assets:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [AssetsCurrent]
+      ifrs-full: [CurrentAssets]
+  total_assets:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [Assets]
+      ifrs-full: [Assets]
+  ppe_net:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [PropertyPlantAndEquipmentNet]
+      ifrs-full: [PropertyPlantAndEquipment]
+  goodwill:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [Goodwill]
+      ifrs-full: [Goodwill]
+  intangibles:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [IntangibleAssetsNetExcludingGoodwill]
+      ifrs-full: [IntangibleAssetsOtherThanGoodwill]
+  accounts_payable:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [AccountsPayableCurrent]
+      ifrs-full: [TradeAndOtherCurrentPayables]
+  current_liabilities:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [LiabilitiesCurrent]
+      ifrs-full: [CurrentLiabilities]
+  total_liabilities:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [Liabilities]
+      ifrs-full: [Liabilities]
+    derive: liabilities_and_equity - equity_incl_nci
+  debt_current:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [LongTermDebtCurrent, DebtCurrent, ShortTermBorrowings, CommercialPaper]
+      ifrs-full: [ShorttermBorrowings, CurrentPortionOfLongtermBorrowings]
+    verify: true
+    note: sum the distinct ones; WT-03 decides and documents
+  debt_noncurrent:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [LongTermDebtNoncurrent, LongTermDebt]
+      ifrs-full: [LongtermBorrowings]
+    verify: true
+    tag_notes:
+      LongTermDebt: includes the current portion; don't add debt_current on top
+  preferred:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [PreferredStockValue]
+      ifrs-full: []
+  minority_interest:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [MinorityInterest]
+      ifrs-full: [NoncontrollingInterests]
+  equity:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [StockholdersEquity]
+      ifrs-full: [EquityAttributableToOwnersOfParent]
+  equity_incl_nci:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+      ifrs-full: [Equity]
+  liabilities_and_equity:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [LiabilitiesAndStockholdersEquity]
+      ifrs-full: [EquityAndLiabilities]
+  retained_earnings:
+    kind: instant
+    unit: currency
+    tags:
+      us-gaap: [RetainedEarningsAccumulatedDeficit]
+      ifrs-full: [RetainedEarnings]
+  shares_outstanding:
+    kind: instant
+    unit: shares
+    tags:
+      dei: [EntityCommonStockSharesOutstanding]
+      us-gaap: [CommonStockSharesOutstanding]
+      ifrs-full: []
+    fallback: diluted_shares  # flagged DERIVED_INPUT (§4.3 rule 11)
+  # Derived only (§4.3 rule 9), always flagged DERIVED_INPUT.
+  total_debt:
+    kind: instant
+    unit: currency
+    tags: {}
+    derive: debt_current + debt_noncurrent  # no double count when only LongTermDebt exists; leases excluded
+  ebitda:
+    kind: duration
+    unit: currency
+    tags: {}
+    derive: operating_income + dna
+  fcf:
+    kind: duration
+    unit: currency
+    tags: {}
+    derive: cfo - capex

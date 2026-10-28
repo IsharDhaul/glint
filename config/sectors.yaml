@@ -1,0 +1,138 @@
+# SIC -> Glint sector (SPEC Appendix C). SIC-based, not GICS. WT-01 owns this file after WT-00.
+# Starter ranges: WT-01 checks them against the SEC SIC list and the Appendix D tickers.
+# Where ranges overlap, the narrower range or specific code wins. Unmatched -> `default`.
+version: 1
+default: Unclassified
+ranges:
+  - sic: [[100, 999]]
+    sector: "Consumer Staples"
+    note: "Agriculture"
+  - sic: [[1000, 1099], [1400, 1499]]
+    sector: "Materials"
+    note: "Metal and nonmetal mining"
+  - sic: [[1200, 1299], [1311, 1311], [1381, 1389]]
+    sector: "Energy"
+    note: "Coal, oil and gas, field services"
+  - sic: [[1500, 1799]]
+    sector: "Industrials"
+    note: "Construction"
+  - sic: [[2000, 2199]]
+    sector: "Consumer Staples"
+    note: "Food, beverages, tobacco"
+  - sic: [[2200, 2399], [2500, 2599]]
+    sector: "Consumer Discretionary"
+    note: "Textiles, apparel, furniture"
+  - sic: [[2400, 2499], [2600, 2699]]
+    sector: "Materials"
+    note: "Lumber, paper"
+  - sic: [[2700, 2799]]
+    sector: "Communication"
+    note: "Publishing"
+  - sic: [[2800, 2829], [2850, 2899]]
+    sector: "Materials"
+    note: "Chemicals (excluding pharma, soaps)"
+  - sic: [[2833, 2836]]
+    sector: "Health Care"
+    note: "Pharma, biotech"
+  - sic: [[2840, 2844]]
+    sector: "Consumer Staples"
+    note: "Soaps, cosmetics"
+  - sic: [[2900, 2999]]
+    sector: "Energy"
+    note: "Petroleum refining"
+  - sic: [[3000, 3299]]
+    sector: "Materials"
+    note: "Rubber, plastics, glass, stone"
+  - sic: [[3300, 3399]]
+    sector: "Materials"
+    note: "Primary metals"
+  - sic: [[3400, 3569], [3580, 3599]]
+    sector: "Industrials"
+    note: "Fabricated metal, machinery"
+  - sic: [[3570, 3579]]
+    sector: "Technology"
+    note: "Computers"
+  - sic: [[3600, 3659], [3690, 3699]]
+    sector: "Industrials"
+    note: "Electrical equipment"
+  - sic: [[3660, 3679]]
+    sector: "Technology"
+    note: "Comms equipment, semiconductors, components"
+  - sic: [[3710, 3716], [3750, 3799]]
+    sector: "Consumer Discretionary"
+    note: "Motor vehicles, other transport equipment"
+  - sic: [[3720, 3729], [3760, 3769]]
+    sector: "Industrials"
+    note: "Aerospace and defense"
+  - sic: [[3800, 3839], [3860, 3899]]
+    sector: "Industrials"
+    note: "Instruments: Technology / Industrials, check case by case (WT-01)"
+  - sic: [[3840, 3851]]
+    sector: "Health Care"
+    note: "Medical devices"
+  - sic: [[3900, 3999]]
+    sector: "Consumer Discretionary"
+    note: "Misc. manufacturing"
+  - sic: [[4000, 4799]]
+    sector: "Industrials"
+    note: "Transportation"
+  - sic: [[4800, 4899]]
+    sector: "Communication"
+    note: "Telecom, broadcasting, cable"
+  - sic: [[4900, 4949], [4960, 4991]]
+    sector: "Utilities"
+    note: "Electric, gas, water"
+  - sic: [[4950, 4959]]
+    sector: "Industrials"
+    note: "Waste and sanitary services"
+  - sic: [[5000, 5199]]
+    sector: "Industrials"
+    note: "Wholesale"
+  - sic: [[5200, 5399], [5500, 5999]]
+    sector: "Consumer Discretionary"
+    note: "Retail"
+  - sic: [[5400, 5499]]
+    sector: "Consumer Staples"
+    note: "Food stores"
+  - sic: [[6000, 6199]]
+    sector: "Banks"
+    note: "Banks and credit institutions"
+  - sic: [[6200, 6299]]
+    sector: "Capital Markets"
+    note: "Brokers, exchanges, asset managers"
+  - sic: [[6300, 6411]]
+    sector: "Insurance"
+  - sic: [[6500, 6553]]
+    sector: "Real Estate"
+  - sic: [[6798, 6798]]
+    sector: "Real Estate"
+    is_reit: true
+    note: "REITs"
+  - sic: [[7000, 7099]]
+    sector: "Consumer Discretionary"
+    note: "Hotels"
+  - sic: [[7200, 7299]]
+    sector: "Consumer Discretionary"
+    note: "Personal services"
+  - sic: [[7370, 7379]]
+    sector: "Technology"
+    note: "Software and IT services"
+  - sic: [[7300, 7369], [7380, 7399]]
+    sector: "Industrials"
+    note: "Business services"
+  - sic: [[7800, 7899]]
+    sector: "Communication"
+    note: "Motion pictures, entertainment"
+  - sic: [[7900, 7999]]
+    sector: "Consumer Discretionary"
+    note: "Recreation"
+  - sic: [[8000, 8099]]
+    sector: "Health Care"
+    note: "Health services"
+  - sic: [[8700, 8799]]
+    sector: "Industrials"
+    note: "Engineering and management services (biotech labs under 8731: check)"
+# Kinds (excluded from the default universe), by SIC code.
+kinds:
+  - {sic: [6722, 6726], kind: fund}
+  - {sic: [6770], kind: spac}
