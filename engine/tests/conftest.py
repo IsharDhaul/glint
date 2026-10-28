@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from glint.core.settings import Settings
+from glint.core.settings import Settings, get_settings
 
 
 def make_settings(**fields: object) -> Settings:
@@ -42,3 +42,15 @@ def settings(tmp_path: Path) -> Settings:
         raw_dir=tmp_path / "raw",
         db_dir=tmp_path / "data",
     )
+
+
+@pytest.fixture
+def db_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """Point GLINT_DB_DIR (and GLINT_RAW_DIR) at temp dirs for code that reads global settings."""
+
+    data = tmp_path / "data"
+    monkeypatch.setenv("GLINT_DB_DIR", str(data))
+    monkeypatch.setenv("GLINT_RAW_DIR", str(tmp_path / "raw"))
+    get_settings.cache_clear()
+    yield data
+    get_settings.cache_clear()

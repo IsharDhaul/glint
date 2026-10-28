@@ -54,6 +54,9 @@ reportMissingTypeStubs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 markers = [
     "live: hits the real network (SEC, price providers); never runs in CI",
     "slow: takes more than a few seconds",
