@@ -454,7 +454,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Screen-Input"
+                "$ref": "#/components/schemas/Screen"
               }
             }
           },
@@ -535,7 +535,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Screen-Input"
+                "$ref": "#/components/schemas/Screen"
               }
             }
           },
@@ -2599,7 +2599,7 @@
         ],
         "title": "FunnelStep"
       },
-      "Group-Input": {
+      "Group": {
         "properties": {
           "op": {
             "$ref": "#/components/schemas/LogicOp"
@@ -2611,34 +2611,7 @@
                   "$ref": "#/components/schemas/Condition"
                 },
                 {
-                  "$ref": "#/components/schemas/Group-Input"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Children"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "op"
-        ],
-        "title": "Group"
-      },
-      "Group-Output": {
-        "properties": {
-          "op": {
-            "$ref": "#/components/schemas/LogicOp"
-          },
-          "children": {
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/Condition"
-                },
-                {
-                  "$ref": "#/components/schemas/Group-Output"
+                  "$ref": "#/components/schemas/Group"
                 }
               ]
             },
@@ -2953,7 +2926,8 @@
           "as_of",
           "universe_counts",
           "source_timestamps",
-          "last_run"
+          "last_run",
+          "warnings"
         ],
         "title": "MetaResponse"
       },
@@ -3264,7 +3238,7 @@
             "description": "Build that served this response; null if none"
           },
           "screen": {
-            "$ref": "#/components/schemas/Screen-Output"
+            "$ref": "#/components/schemas/Screen"
           },
           "explanation": {
             "type": "string",
@@ -3326,7 +3300,7 @@
             "title": "Source"
           },
           "screen": {
-            "$ref": "#/components/schemas/Screen-Output"
+            "$ref": "#/components/schemas/Screen"
           }
         },
         "additionalProperties": false,
@@ -3586,7 +3560,7 @@
             "title": "Name"
           },
           "screen": {
-            "$ref": "#/components/schemas/Screen-Output"
+            "$ref": "#/components/schemas/Screen"
           },
           "id": {
             "type": "string",
@@ -3622,7 +3596,7 @@
             "title": "Name"
           },
           "screen": {
-            "$ref": "#/components/schemas/Screen-Input"
+            "$ref": "#/components/schemas/Screen"
           }
         },
         "additionalProperties": false,
@@ -3665,7 +3639,7 @@
         "title": "SavedScreenListResponse",
         "description": "v1 (WT-12)."
       },
-      "Screen-Input": {
+      "Screen": {
         "properties": {
           "dsl_version": {
             "type": "integer",
@@ -3682,72 +3656,7 @@
             "$ref": "#/components/schemas/Universe"
           },
           "filters": {
-            "$ref": "#/components/schemas/Group-Input"
-          },
-          "rank": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Rank"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "columns": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Columns"
-          },
-          "sort": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Sort"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Omitted: rank_score desc when ranked, else ticker asc"
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 1000.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "default": 100
-          },
-          "near_misses": {
-            "type": "boolean",
-            "title": "Near Misses",
-            "default": true
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "Screen"
-      },
-      "Screen-Output": {
-        "properties": {
-          "dsl_version": {
-            "type": "integer",
-            "const": 1,
-            "title": "Dsl Version",
-            "default": 1
-          },
-          "name": {
-            "type": "string",
-            "title": "Name",
-            "default": "Untitled screen"
-          },
-          "universe": {
-            "$ref": "#/components/schemas/Universe"
-          },
-          "filters": {
-            "$ref": "#/components/schemas/Group-Output"
+            "$ref": "#/components/schemas/Group"
           },
           "rank": {
             "anyOf": [

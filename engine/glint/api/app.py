@@ -23,6 +23,7 @@ ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
 def create_app() -> FastAPI:
     app = FastAPI(
         title="Glint API",
+        separate_input_output_schemas=False,
         version=glint.__version__,
         description=(
             "Fundamentals-first US stock screener. Educational tool. Not investment advice."

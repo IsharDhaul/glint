@@ -29,3 +29,4 @@ web/next-env.d.ts
 # Local scratch
 .pr.md
 .DS_Store
+!.env.local.example

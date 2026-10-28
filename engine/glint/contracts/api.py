@@ -98,7 +98,7 @@ class MetaResponse(ApiResponse):
     universe_counts: UniverseCounts | None
     source_timestamps: dict[str, datetime | None]
     last_run: LastRun | None
-    warnings: list[str] = Field(default_factory=list[str])
+    warnings: list[str]
 
 
 # --- GET /api/metrics --------------------------------------------------------------------------
