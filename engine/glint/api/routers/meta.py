@@ -1,11 +1,12 @@
 from datetime import date, datetime
+from pathlib import Path
 
 from fastapi import APIRouter
 
 from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.api.errors import ApiError
 from glint.contracts.api import AsOf, ErrorCode, MetaResponse, UniverseCounts
-from glint.contracts.db import DB_SCHEMA_VERSION
+from glint.contracts.db import DB_SCHEMA_VERSION, CurrentPointer
 
 router = APIRouter(tags=["meta"])
 
@@ -44,7 +45,11 @@ def meta() -> MetaResponse:
     db_path = build_db_path(pointer)
     if not db_path.exists():
         raise ApiError(503, ErrorCode.NO_BUILD, f"current.json points at missing {db_path.name}")
+    return meta_from_build(pointer, db_path)
 
+
+def meta_from_build(pointer: CurrentPointer, db_path: Path) -> MetaResponse:
+    """MetaResponse for one build file (also used to export web/mocks/meta.json)."""
     with connect_read_only(db_path) as con:
         kv = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
         rows = con.execute(

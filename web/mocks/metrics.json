@@ -1,0 +1,1600 @@
+{
+  "build_id": "synthetic",
+  "metrics": [
+    {
+      "id": "price",
+      "name": "Price",
+      "category": "size_liquidity",
+      "unit": "usd",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "Last split-adjusted close.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "market_cap",
+      "name": "Market cap",
+      "category": "size_liquidity",
+      "unit": "usd",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "Price × shares outstanding, all classes (§4.3 rules 11–12).",
+      "inputs": [
+        "close",
+        "shares_outstanding"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "enterprise_value",
+      "name": "Enterprise value",
+      "category": "size_liquidity",
+      "unit": "usd",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "market_cap + total_debt + preferred + minority_interest − cash − st_investments (MRQ balances). Operating leases excluded from debt.",
+      "inputs": [
+        "market_cap",
+        "total_debt",
+        "preferred",
+        "minority_interest",
+        "cash",
+        "st_investments"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "revenue_ttm",
+      "name": "Revenue (TTM)",
+      "category": "size_liquidity",
+      "unit": "usd",
+      "better": "neutral",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "Sum of the last 4 discrete quarters (contiguous), or the FY if the latest period is a fiscal year.",
+      "inputs": [
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "avg_dollar_volume_3m",
+      "name": "Avg $ volume (3m)",
+      "category": "size_liquidity",
+      "unit": "usd",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "mean(close × volume) over the last 63 sessions. Null (INSUFFICIENT_HISTORY) with fewer sessions.",
+      "inputs": [
+        "close",
+        "volume"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "pe_ttm",
+      "name": "P/E (TTM)",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "market_cap / net_income_ttm. Null (NEGATIVE_DENOMINATOR) if NI ≤ 0.",
+      "inputs": [
+        "market_cap",
+        "net_income"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "P/E is a weak REIT measure (FFO is not available)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "earnings_yield",
+      "name": "Earnings yield",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "net_income_ttm / market_cap. Keeps negatives, so losses rank last.",
+      "inputs": [
+        "net_income",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ev_ebit",
+      "name": "EV/EBIT",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+      "inputs": [
+        "enterprise_value",
+        "operating_income"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ebit_ev",
+      "name": "EBIT/EV",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "ebit_ttm / enterprise_value. Null (NEGATIVE_DENOMINATOR) if EV ≤ 0. Keeps negative EBIT.",
+      "inputs": [
+        "operating_income",
+        "enterprise_value"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ev_ebitda",
+      "name": "EV/EBITDA",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "enterprise_value / ebitda_ttm (EBITDA = operating income + D&A). Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0.",
+      "inputs": [
+        "enterprise_value",
+        "ebitda"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ev_sales",
+      "name": "EV/Sales",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "enterprise_value / revenue_ttm.",
+      "inputs": [
+        "enterprise_value",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "p_fcf",
+      "name": "P/FCF",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "market_cap / fcf_ttm (FCF = CFO − capex). Null (NEGATIVE_DENOMINATOR) if FCF ≤ 0.",
+      "inputs": [
+        "market_cap",
+        "fcf"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fcf_yield",
+      "name": "FCF yield",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "fcf_ttm / market_cap. Keeps negatives.",
+      "inputs": [
+        "fcf",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "pb",
+      "name": "P/B",
+      "category": "valuation",
+      "unit": "x",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "market_cap / equity (MRQ). Null (NEGATIVE_DENOMINATOR) if equity ≤ 0.",
+      "inputs": [
+        "market_cap",
+        "equity"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dividend_yield",
+      "name": "Dividend yield",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "dividends_paid_ttm / market_cap (dividends are a positive outflow in XBRL).",
+      "inputs": [
+        "dividends_paid",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "buyback_yield",
+      "name": "Net buyback yield",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "(buybacks_ttm − stock_issued_ttm) / market_cap.",
+      "inputs": [
+        "buybacks",
+        "stock_issued",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "shareholder_yield",
+      "name": "Shareholder yield",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "dividend_yield + buyback_yield. Excludes debt paydown (unlike Faber's version).",
+      "inputs": [
+        "dividend_yield",
+        "buyback_yield"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ncav_to_mcap",
+      "name": "NCAV / market cap",
+      "category": "valuation",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "(current_assets − total_liabilities) / market_cap (MRQ balances).",
+      "inputs": [
+        "current_assets",
+        "total_liabilities",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "gross_margin",
+      "name": "Gross margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "gross_profit_ttm / revenue_ttm. Gross profit is derived as revenue − cost_of_revenue when untagged (DERIVED_INPUT).",
+      "inputs": [
+        "gross_profit",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "operating_margin",
+      "name": "Operating margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "ebit_ttm / revenue_ttm (EBIT = reported operating income).",
+      "inputs": [
+        "operating_income",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ebitda_margin",
+      "name": "EBITDA margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "ebitda_ttm / revenue_ttm (EBITDA = operating income + D&A from the cash-flow statement).",
+      "inputs": [
+        "ebitda",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "net_margin",
+      "name": "Net margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "net_income_ttm / revenue_ttm.",
+      "inputs": [
+        "net_income",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fcf_margin",
+      "name": "FCF margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "fcf_ttm / revenue_ttm (FCF = CFO − capex).",
+      "inputs": [
+        "fcf",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "roe",
+      "name": "ROE",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "net_income_ttm / average equity, where average = (MRQ + instant nearest 1 year earlier, ±45 days) / 2. Null (NEGATIVE_DENOMINATOR) if average equity ≤ 0.",
+      "inputs": [
+        "net_income",
+        "equity"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "roa",
+      "name": "ROA",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "net_income_ttm / average total_assets ((MRQ + 1 year earlier) / 2).",
+      "inputs": [
+        "net_income",
+        "total_assets"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "roic",
+      "name": "ROIC",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "nopat_ttm / average invested capital. NOPAT = EBIT × (1 − t); t = effective tax rate (income_tax / pretax_income) clamped to [0, 35%]; if pretax income ≤ 0, t = 21% with note ASSUMED_TAX_RATE. Invested capital = total_debt + equity + minority_interest − cash − st_investments; null (NEGATIVE_DENOMINATOR) if ≤ 0.",
+      "inputs": [
+        "operating_income",
+        "income_tax",
+        "pretax_income",
+        "total_debt",
+        "equity",
+        "minority_interest",
+        "cash",
+        "st_investments"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "greenblatt_roc",
+      "name": "Return on capital (Greenblatt)",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "ebit_ttm / (net_working_capital + net_ppe). NWC = (current_assets − cash − st_investments) − (current_liabilities − debt_current). Null (NEGATIVE_DENOMINATOR) if the denominator ≤ 0.",
+      "inputs": [
+        "operating_income",
+        "current_assets",
+        "cash",
+        "st_investments",
+        "current_liabilities",
+        "debt_current",
+        "ppe_net"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "cash_conversion",
+      "name": "Cash conversion",
+      "category": "profitability",
+      "unit": "x",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "cfo_ttm / net_income_ttm. Null (NEGATIVE_DENOMINATOR) if NI ≤ 0.",
+      "inputs": [
+        "cfo",
+        "net_income"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "sbc_to_revenue",
+      "name": "SBC / revenue",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "sbc_ttm / revenue_ttm.",
+      "inputs": [
+        "sbc",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fcf_after_sbc_margin",
+      "name": "FCF after SBC margin",
+      "category": "profitability",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "(fcf_ttm − sbc_ttm) / revenue_ttm.",
+      "inputs": [
+        "fcf",
+        "sbc",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "revenue_growth_yoy",
+      "name": "Revenue growth (YoY)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "revenue_ttm / revenue_ttm_1y_ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0.",
+      "inputs": [
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "revenue_cagr_3y",
+      "name": "Revenue CAGR (3y)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "fy",
+      "definition": "(revenue_FY0 / revenue_FY−3)^(1/3) − 1. Null (NEGATIVE_DENOMINATOR) if the start ≤ 0; INSUFFICIENT_HISTORY with fewer than 4 FYs.",
+      "inputs": [
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "revenue_cagr_5y",
+      "name": "Revenue CAGR (5y)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "fy",
+      "definition": "(revenue_FY0 / revenue_FY−5)^(1/5) − 1. Null if the start ≤ 0 or fewer than 6 FYs.",
+      "inputs": [
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "eps_growth_yoy",
+      "name": "EPS growth (YoY)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "Diluted EPS TTM / diluted EPS TTM 1 year ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0.",
+      "inputs": [
+        "eps_diluted"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ebit_growth_yoy",
+      "name": "EBIT growth (YoY)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "ebit_ttm / ebit_ttm_1y_ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0.",
+      "inputs": [
+        "operating_income"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fcf_growth_yoy",
+      "name": "FCF growth (YoY)",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "fcf_ttm / fcf_ttm_1y_ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0.",
+      "inputs": [
+        "fcf"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "gross_margin_change_yoy",
+      "name": "Gross margin change",
+      "category": "growth",
+      "unit": "pp",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "gross_margin − gross_margin_1y_ago (TTM), in percentage points stored as a fraction.",
+      "inputs": [
+        "gross_margin"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "operating_margin_change_yoy",
+      "name": "Operating margin change",
+      "category": "growth",
+      "unit": "pp",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "operating_margin − operating_margin_1y_ago (TTM), in percentage points stored as a fraction.",
+      "inputs": [
+        "operating_margin"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "share_count_change_yoy",
+      "name": "Share count change",
+      "category": "growth",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "q",
+      "definition": "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1.",
+      "inputs": [
+        "diluted_shares"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "rule_of_40",
+      "name": "Rule of 40",
+      "category": "growth",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "revenue_growth_yoy + fcf_margin.",
+      "inputs": [
+        "revenue_growth_yoy",
+        "fcf_margin"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "net_debt",
+      "name": "Net debt",
+      "category": "balance_sheet",
+      "unit": "usd",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mrq",
+      "definition": "total_debt − cash − st_investments (negative = net cash). Operating leases excluded from debt.",
+      "inputs": [
+        "total_debt",
+        "cash",
+        "st_investments"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "net_debt_to_ebitda",
+      "name": "Net debt / EBITDA",
+      "category": "balance_sheet",
+      "unit": "x",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "net_debt / ebitda_ttm. Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0.",
+      "inputs": [
+        "net_debt",
+        "ebitda"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13).",
+          "reits": "FFO is not available; EV-based metrics use reported EBIT/EBITDA."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "debt_to_equity",
+      "name": "Debt / equity",
+      "category": "balance_sheet",
+      "unit": "x",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mrq",
+      "definition": "total_debt / equity. Null (NEGATIVE_DENOMINATOR) if equity ≤ 0.",
+      "inputs": [
+        "total_debt",
+        "equity"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "current_ratio",
+      "name": "Current ratio",
+      "category": "balance_sheet",
+      "unit": "x",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mrq",
+      "definition": "current_assets / current_liabilities.",
+      "inputs": [
+        "current_assets",
+        "current_liabilities"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "quick_ratio",
+      "name": "Quick ratio",
+      "category": "balance_sheet",
+      "unit": "x",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mrq",
+      "definition": "(cash + st_investments + receivables) / current_liabilities.",
+      "inputs": [
+        "cash",
+        "st_investments",
+        "receivables",
+        "current_liabilities"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "interest_coverage",
+      "name": "Interest coverage",
+      "category": "balance_sheet",
+      "unit": "x",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "ebit_ttm / interest_expense_ttm. Null (NO_INTEREST_EXPENSE) if no interest expense is reported.",
+      "inputs": [
+        "operating_income",
+        "interest_expense"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "altman_z",
+      "name": "Altman Z (1968)",
+      "category": "balance_sheet",
+      "unit": "score",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "1.2·WC/TA + 1.4·RE/TA + 3.3·EBIT/TA + 0.6·MktCap/TL + 1.0·Sales/TA, with WC = current_assets − current_liabilities. n/m for financials and REITs.",
+      "inputs": [
+        "current_assets",
+        "current_liabilities",
+        "total_assets",
+        "retained_earnings",
+        "operating_income",
+        "market_cap",
+        "total_liabilities",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets",
+          "reits",
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "cash_to_mcap",
+      "name": "Cash / market cap",
+      "category": "balance_sheet",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "(cash + st_investments) / market_cap.",
+      "inputs": [
+        "cash",
+        "st_investments",
+        "market_cap"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "foreign_filers"
+        ],
+        "notes": {
+          "foreign_filers": "Until F20 (FX + ADR ratios): null with FOREIGN_PRICE_BASIS unless the filer reports in USD and the listed shares are the ordinary shares (§4.3 rule 13)."
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "goodwill_to_assets",
+      "name": "Goodwill + intangibles / assets",
+      "category": "balance_sheet",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mrq",
+      "definition": "(goodwill + intangibles) / total_assets.",
+      "inputs": [
+        "goodwill",
+        "intangibles",
+        "total_assets"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "asset_turnover",
+      "name": "Asset turnover",
+      "category": "efficiency",
+      "unit": "x",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "revenue_ttm / average total_assets.",
+      "inputs": [
+        "revenue",
+        "total_assets"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dso",
+      "name": "Days sales outstanding",
+      "category": "efficiency",
+      "unit": "days",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "receivables (MRQ) / revenue_ttm × 365.",
+      "inputs": [
+        "receivables",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dio",
+      "name": "Days inventory",
+      "category": "efficiency",
+      "unit": "days",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "inventory (MRQ) / cost_of_revenue_ttm × 365.",
+      "inputs": [
+        "inventory",
+        "cost_of_revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dpo",
+      "name": "Days payables",
+      "category": "efficiency",
+      "unit": "days",
+      "better": "neutral",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "accounts_payable (MRQ) / cost_of_revenue_ttm × 365.",
+      "inputs": [
+        "accounts_payable",
+        "cost_of_revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "cash_conversion_cycle",
+      "name": "Cash conversion cycle",
+      "category": "efficiency",
+      "unit": "days",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "mixed",
+      "definition": "dso + dio − dpo.",
+      "inputs": [
+        "dso",
+        "dio",
+        "dpo"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "capex_to_revenue",
+      "name": "Capex / revenue",
+      "category": "efficiency",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "capex_ttm / revenue_ttm (capex is a positive outflow in XBRL).",
+      "inputs": [
+        "capex",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "capex_to_dna",
+      "name": "Capex / D&A",
+      "category": "efficiency",
+      "unit": "x",
+      "better": "neutral",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "capex_ttm / dna_ttm.",
+      "inputs": [
+        "capex",
+        "dna"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "piotroski_f",
+      "name": "Piotroski F-score",
+      "category": "quality",
+      "unit": "score",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "fy",
+      "definition": "The 9 binary tests of Piotroski (2000), latest FY vs prior FY: ROA > 0, CFO > 0, ΔROA > 0, CFO > NI, Δleverage < 0, Δcurrent ratio > 0, no new shares, Δgross margin > 0, Δasset turnover > 0. All 9 parts are stored for drill-down. n/m for banks and insurers.",
+      "inputs": [
+        "net_income",
+        "total_assets",
+        "cfo",
+        "debt_noncurrent",
+        "current_assets",
+        "current_liabilities",
+        "diluted_shares",
+        "gross_profit",
+        "revenue"
+      ],
+      "applicability": {
+        "not_meaningful": [
+          "banks",
+          "insurance"
+        ],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "accruals_ratio",
+      "name": "Accruals ratio (Sloan-style)",
+      "category": "quality",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "mixed",
+      "definition": "(net_income_ttm − cfo_ttm) / average total_assets.",
+      "inputs": [
+        "net_income",
+        "cfo",
+        "total_assets"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "payout_ratio",
+      "name": "Payout ratio",
+      "category": "quality",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "sec",
+      "priority": "P1",
+      "basis": "ttm",
+      "definition": "dividends_paid_ttm / net_income_ttm. Null (NEGATIVE_DENOMINATOR) if NI ≤ 0.",
+      "inputs": [
+        "dividends_paid",
+        "net_income"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fcf_payout_ratio",
+      "name": "FCF payout",
+      "category": "quality",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "ttm",
+      "definition": "dividends_paid_ttm / fcf_ttm. Null (NEGATIVE_DENOMINATOR) if FCF ≤ 0.",
+      "inputs": [
+        "dividends_paid",
+        "fcf"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "dps_no_cut_5y",
+      "name": "No dividend cut (5y)",
+      "category": "quality",
+      "unit": "bool",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "fy",
+      "definition": "True if dividends per share declared never fell by more than 1% year on year across the last 5 FYs. Null (INSUFFICIENT_HISTORY) with fewer than 5 FYs, or (MISSING_INPUT) if the tag is absent.",
+      "inputs": [
+        "dps_declared"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "return_1m",
+      "name": "Price return (1m)",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "Split-adjusted close / close 21 sessions ago − 1. Price return only (excludes dividends). Null (INSUFFICIENT_HISTORY) with fewer than 21 sessions.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "return_3m",
+      "name": "Price return (3m)",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "Split-adjusted close / close 63 sessions ago − 1. Price return only (excludes dividends). Null (INSUFFICIENT_HISTORY) with fewer than 63 sessions.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "return_6m",
+      "name": "Price return (6m)",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "Split-adjusted close / close 126 sessions ago − 1. Price return only (excludes dividends). Null (INSUFFICIENT_HISTORY) with fewer than 126 sessions.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "return_12m",
+      "name": "Price return (12m)",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "Split-adjusted close / close 252 sessions ago − 1. Price return only (excludes dividends). Null (INSUFFICIENT_HISTORY) with fewer than 252 sessions.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "momentum_12_1",
+      "name": "12–1 momentum",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "price",
+      "priority": "P1",
+      "basis": "daily",
+      "definition": "close at t−21 / close at t−252 − 1 (skips the latest month). Price return only.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "pct_from_52w_high",
+      "name": "Off 52-week high",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "neutral",
+      "tier": "price",
+      "priority": "P0",
+      "basis": "daily",
+      "definition": "close / max(close over 252 sessions) − 1.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "volatility_1y",
+      "name": "Volatility (1y)",
+      "category": "price_momentum",
+      "unit": "frac",
+      "better": "lower",
+      "tier": "price",
+      "priority": "P1",
+      "basis": "daily",
+      "definition": "stdev(daily log returns over 252 sessions) × √252.",
+      "inputs": [
+        "close"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "data_coverage",
+      "name": "Coverage",
+      "category": "data_quality",
+      "unit": "frac",
+      "better": "higher",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "build",
+      "definition": "Share of the 20 core line items (§4.6) present for the latest TTM/MRQ.",
+      "inputs": [
+        "revenue",
+        "cost_of_revenue",
+        "operating_income",
+        "pretax_income",
+        "income_tax",
+        "net_income",
+        "cfo",
+        "capex",
+        "dna",
+        "sbc",
+        "cash",
+        "current_assets",
+        "total_assets",
+        "current_liabilities",
+        "total_liabilities",
+        "total_debt",
+        "equity",
+        "receivables",
+        "inventory",
+        "shares_outstanding"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "days_since_filing",
+      "name": "Days since last filing",
+      "category": "data_quality",
+      "unit": "days",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "build",
+      "definition": "Build date − latest 10-K/10-Q/20-F/40-F filing date.",
+      "inputs": [
+        "filings"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    },
+    {
+      "id": "flag_count",
+      "name": "Flags",
+      "category": "data_quality",
+      "unit": "score",
+      "better": "lower",
+      "tier": "sec",
+      "priority": "P0",
+      "basis": "build",
+      "definition": "Number of active flags.",
+      "inputs": [
+        "flags"
+      ],
+      "applicability": {
+        "not_meaningful": [],
+        "notes": {}
+      },
+      "status": "planned"
+    }
+  ]
+}

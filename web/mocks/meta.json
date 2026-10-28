@@ -1,0 +1,28 @@
+{
+  "build_id": "synthetic",
+  "synthetic": true,
+  "db_schema_version": 1,
+  "built_at": "2026-01-02T00:00:00Z",
+  "as_of": {
+    "fundamentals": "2026-01-02T08:00:00Z",
+    "prices": "2026-01-01"
+  },
+  "universe_counts": {
+    "companies": 6000,
+    "by_kind": {
+      "synthetic": 6000
+    },
+    "by_exchange": {
+      "NYSE": 2193,
+      "Nasdaq": 3509,
+      "NYSE American": 298
+    },
+    "foreign_filers": 294,
+    "stale": 185
+  },
+  "source_timestamps": {},
+  "last_run": null,
+  "warnings": [
+    "Synthetic data: not real companies or numbers."
+  ]
+}
