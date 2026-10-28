@@ -7,6 +7,8 @@ from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.api.errors import ApiError
 from glint.contracts.api import AsOf, ErrorCode, MetaResponse, UniverseCounts
 from glint.contracts.db import DB_SCHEMA_VERSION, CurrentPointer
+from glint.contracts.enums import Kind
+from glint.core.errors import ContractError
 
 router = APIRouter(tags=["meta"])
 
@@ -23,7 +25,10 @@ def _as_datetime(value: str | None) -> datetime | None:
 
 @router.get("/api/meta")
 def meta() -> MetaResponse:
-    pointer = read_pointer()
+    try:
+        pointer = read_pointer()
+    except ContractError as exc:
+        raise ApiError(503, ErrorCode.NO_BUILD, exc.message) from exc
     if pointer is None:
         return MetaResponse(
             build_id=None,
@@ -49,9 +54,19 @@ def meta() -> MetaResponse:
 
 
 def meta_from_build(pointer: CurrentPointer, db_path: Path) -> MetaResponse:
-    """MetaResponse for one build file (also used to export web/mocks/meta.json)."""
+    """MetaResponse for one build file (also used to export web/mocks/meta.json).
+
+    The build's own `build_meta` is authoritative: a pointer can't hide a synthetic build or a
+    schema mismatch."""
     with connect_read_only(db_path) as con:
         kv = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
+    if kv.get("db_schema_version") != str(DB_SCHEMA_VERSION):
+        raise ApiError(
+            503,
+            ErrorCode.SCHEMA_MISMATCH,
+            f"Build schema v{kv.get('db_schema_version')} != engine v{DB_SCHEMA_VERSION}: rebuild.",
+        )
+    with connect_read_only(db_path) as con:
         rows = con.execute(
             "SELECT kind, exchange, is_foreign_filer, is_stale FROM metrics_snapshot"
         ).fetchall()
@@ -60,13 +75,16 @@ def meta_from_build(pointer: CurrentPointer, db_path: Path) -> MetaResponse:
     for kind, exchange, _, _ in rows:
         by_kind[kind] = by_kind.get(kind, 0) + 1
         by_exchange[exchange or "unknown"] = by_exchange.get(exchange or "unknown", 0) + 1
+    synthetic = (
+        pointer.synthetic or kv.get("synthetic") == "true" or Kind.SYNTHETIC.value in by_kind
+    )
     warnings: list[str] = []
-    if pointer.synthetic:
+    if synthetic:
         warnings.append("Synthetic data: not real companies or numbers.")
     return MetaResponse(
         build_id=pointer.build_id,
-        synthetic=pointer.synthetic,
-        db_schema_version=pointer.db_schema_version,
+        synthetic=synthetic,
+        db_schema_version=int(kv["db_schema_version"]),
         built_at=pointer.created_at,
         as_of=AsOf(
             fundamentals=_as_datetime(kv.get("as_of_fundamentals")),

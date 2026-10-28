@@ -9,6 +9,7 @@ Everything goes through the SEC gateway. Output (committed): engine/tests/fixtur
 
 import asyncio
 import re
+import shutil
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -27,7 +28,7 @@ log = get_logger(__name__)
 
 FIXTURE_DIR = REPO_ROOT / "engine" / "tests" / "fixtures" / "sec"
 CONCEPTS_PATH = REPO_ROOT / "config" / "concepts.yaml"
-MAX_TOTAL_BYTES = 25 * 1024 * 1024
+MAX_TOTAL_BYTES = 25_000_000
 
 TICKERS_URL = "https://www.sec.gov/files/company_tickers_exchange.json"
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
@@ -362,9 +363,9 @@ def write_fixtures(
 ) -> int:
     """Trim and write everything; returns total bytes. Raises if over the 25 MB budget."""
     keep = kept_tags(yaml.safe_load(concepts_path.read_text()))
-    out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.json"):
-        old.unlink()
+    final, out = out, out.with_name(out.name + ".tmp")
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
     manifest: dict[str, Any] = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "picks": picks,
@@ -387,5 +388,8 @@ def write_fixtures(
     )
     total = sum(p.stat().st_size for p in out.glob("*.json"))
     if total > MAX_TOTAL_BYTES:
+        shutil.rmtree(out)
         raise SourceError("fixtures", f"fixtures total {total:,} bytes > 25 MB budget")
+    shutil.rmtree(final, ignore_errors=True)
+    out.replace(final)
     return total

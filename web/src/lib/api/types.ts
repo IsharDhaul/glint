@@ -494,7 +494,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NO_BUILD" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "INTERNAL";
+        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "INTERNAL";
         /** ErrorResponse */
         ErrorResponse: {
             /**

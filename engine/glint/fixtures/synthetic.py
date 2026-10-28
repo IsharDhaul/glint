@@ -267,6 +267,8 @@ def _model(c: Company, rng: random.Random) -> dict[str, float | bool | None]:
         "days_since_filing": float((AS_OF - c.last_quarterly).days),
     }
     v["_equity"] = equity
+    v["_no_interest"] = interest <= 0
+    v["_assumed_tax"] = ni <= 0
     v["_interest"] = interest
     return v
 
@@ -362,6 +364,9 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
             x = raw.get(m.id)
             if nm is not None:
                 values[m.id], notes[m.id] = None, nm
+            elif x is None and m.id == "interest_coverage" and raw["_no_interest"]:
+                values[m.id] = None
+                notes[m.id] = (NoteCode.NO_INTEREST_EXPENSE, "No interest expense is reported.")
             elif x is None:
                 values[m.id] = None
                 notes[m.id] = (NoteCode.NEGATIVE_DENOMINATOR, "Denominator ≤ 0: not meaningful.")
@@ -369,6 +374,8 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
                 values[m.id], notes[m.id] = None, _null_code(m.id, rng)
             else:
                 values[m.id] = x
+        if values.get("roic") is not None and raw["_assumed_tax"]:
+            notes["roic"] = (NoteCode.ASSUMED_TAX_RATE, "Pre-tax income ≤ 0: used the 21% rate.")
         if values.get("gross_margin") is not None and rng.random() < 0.15:
             notes["gross_margin"] = (
                 NoteCode.DERIVED_INPUT,
@@ -431,7 +438,10 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
             "is_foreign_filer": [c.is_foreign for c in cs],
             "is_reit": [c.is_reit for c in cs],
             "taxonomy": ["us-gaap"] * len(cs),
-            "reporting_currency": ["USD"] * len(cs),
+            # Foreign filers report in non-USD, so FOREIGN_PRICE_BASIS applies (§4.3 rule 13).
+            "reporting_currency": [
+                ("EUR", "TWD", "JPY")[c.seq % 3] if c.is_foreign else "USD" for c in cs
+            ],
             "last_annual_date": [c.last_annual for c in cs],
             "last_quarterly_date": [c.last_quarterly for c in cs],
             "nt_filing_12m": [False] * len(cs),

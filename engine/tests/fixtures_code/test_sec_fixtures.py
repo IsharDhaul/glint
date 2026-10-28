@@ -3,8 +3,11 @@ from pathlib import Path
 from typing import Any
 
 import orjson
+import pytest
 import yaml
 
+from glint.core.errors import SourceError
+from glint.fixtures import sec as sec_module
 from glint.fixtures.sec import (
     CONCEPTS_PATH,
     Fixture,
@@ -137,3 +140,17 @@ def test_primary_rows_prefer_common_stock() -> None:
                  [5, "Spac Acquisition", "AAC-U", "NYSE"]],
     }  # fmt: skip
     assert primary_rows(parse_tickers_exchange(doc))[5].ticker == "AAC"
+
+
+def test_over_budget_run_keeps_the_previous_fixtures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "sec"
+    out.mkdir()
+    (out / "OLD.companyfacts.json").write_text("{}")
+    monkeypatch.setattr(sec_module, "MAX_TOTAL_BYTES", 10)
+    sub: dict[str, Any] = {"filings": {"recent": {}}}
+    with pytest.raises(SourceError, match="budget"):
+        write_fixtures([Fixture("AAPL", "r", 1, "n", FACTS, sub)], {"data": []}, [], out)
+    assert [p.name for p in out.iterdir()] == ["OLD.companyfacts.json"]
+    assert not (tmp_path / "sec.tmp").exists()

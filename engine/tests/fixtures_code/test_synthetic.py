@@ -92,3 +92,38 @@ def test_mocks_exported(built: tuple[Path, Path, synthetic.SyntheticBuild]) -> N
     companies = orjson.loads((mocks / "companies.json").read_bytes())
     assert companies["synthetic"] is True
     assert companies["rows"][0]["ticker"] == "SYN0001"
+
+
+def test_reason_codes_match_the_formula_rules(
+    built: tuple[Path, Path, synthetic.SyntheticBuild],
+) -> None:
+    _, _, build = built
+    codes = {(mid, code) for notes in build.notes for mid, (code, _) in notes.items()}
+    assert ("interest_coverage", NoteCode.NO_INTEREST_EXPENSE) in codes
+    assert ("interest_coverage", NoteCode.NEGATIVE_DENOMINATOR) not in codes
+    assert ("roic", NoteCode.ASSUMED_TAX_RATE) in codes
+
+
+def test_every_null_cell_in_the_db_has_a_note(
+    built: tuple[Path, Path, synthetic.SyntheticBuild],
+) -> None:
+    db_path, _, _ = built
+    reg = load_registry(treat_all_as_live=True)
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        for m in reg:
+            orphans = con.execute(
+                f"SELECT count(*) FROM metrics_snapshot s LEFT JOIN metric_notes n "
+                f"ON n.cik = s.cik AND n.metric_id = '{m.id}' "
+                f"WHERE s.{m.id} IS NULL AND n.code IS NULL"
+            ).fetchone()
+            assert orphans == (0,), m.id
+
+
+def test_meta_trusts_the_build_over_the_pointer(
+    built: tuple[Path, Path, synthetic.SyntheticBuild], db_dir: Path
+) -> None:
+    pointer = db_dir / "current.json"
+    pointer.write_text(pointer.read_text().replace('"synthetic": true', '"synthetic": false'))
+    body = TestClient(create_app()).get("/api/meta").json()
+    assert body["synthetic"] is True
+    assert body["warnings"] == ["Synthetic data: not real companies or numbers."]

@@ -103,6 +103,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -570,6 +574,10 @@
         "revenue_ttm": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for revenue_ttm is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -702,6 +710,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -962,6 +974,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -1080,8 +1096,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -1102,6 +1118,10 @@
         "return_3m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_3m is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -1244,8 +1264,8 @@
           "message": "Not meaningful for Capital Markets."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -1616,8 +1636,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -2012,6 +2032,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -2325,8 +2349,8 @@
           "message": "Not meaningful for Insurance."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -2485,8 +2509,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -2984,8 +3008,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -3002,6 +3026,10 @@
         "quick_ratio": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for quick_ratio is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -3096,8 +3124,8 @@
           "message": "Synthetic: a required input for fcf_growth_yoy is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "payout_ratio": {
           "code": "MISSING_INPUT",
@@ -3244,8 +3272,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -3656,8 +3684,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -3818,6 +3846,10 @@
         "roe": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for roe is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -4328,8 +4360,8 @@
           "message": "Synthetic: a required input for ebit_ev is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "payout_ratio": {
           "code": "MISSING_INPUT",
@@ -4452,8 +4484,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -4470,6 +4502,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -4556,8 +4592,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -4738,6 +4774,10 @@
         "pe_ttm": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -4966,6 +5006,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         },
         "rule_of_40": {
           "code": "MISSING_INPUT",
@@ -5293,6 +5337,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -5693,6 +5741,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -5815,8 +5867,8 @@
           "message": "Gross profit = revenue − cost of revenue."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -5833,6 +5885,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -6561,6 +6617,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -6799,8 +6859,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -6907,8 +6967,8 @@
           "message": "Synthetic: a required input for accruals_ratio is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "roa": {
           "code": "MISSING_INPUT",
@@ -7011,8 +7071,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -7329,6 +7389,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -7451,8 +7515,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -7469,6 +7533,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -7977,6 +8045,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -8563,8 +8635,8 @@
           "message": "Synthetic: a required input for gross_margin is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -8711,8 +8783,8 @@
           "message": "Not meaningful for Capital Markets."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -8811,8 +8883,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -8994,6 +9066,10 @@
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
         },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
+        },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
@@ -9125,6 +9201,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -9349,6 +9429,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -9547,8 +9631,8 @@
           "message": "Synthetic: a required input for gross_margin_change_yoy is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -9955,8 +10039,8 @@
           "message": "Gross profit = revenue − cost of revenue."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -9977,6 +10061,10 @@
         "return_12m": {
           "code": "INSUFFICIENT_HISTORY",
           "message": "Synthetic: not enough history for this metric."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         },
         "volatility_1y": {
           "code": "INSUFFICIENT_HISTORY",
@@ -10348,6 +10436,10 @@
         "piotroski_f": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for piotroski_f is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -11145,6 +11237,10 @@
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
         },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
+        },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
@@ -11280,6 +11376,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -11490,8 +11590,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -11500,6 +11600,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -12226,8 +12330,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -12244,6 +12348,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -12621,8 +12729,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "roic": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -12713,8 +12821,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -12839,6 +12947,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -13233,8 +13345,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -13375,6 +13487,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -13493,8 +13609,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -13511,6 +13627,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -13979,6 +14099,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -14193,8 +14317,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -14215,6 +14339,10 @@
         "return_6m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_6m is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -14317,8 +14445,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -14513,8 +14641,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "pb": {
           "code": "MISSING_INPUT",
@@ -14663,6 +14791,10 @@
         "revenue_cagr_3y": {
           "code": "INSUFFICIENT_HISTORY",
           "message": "Synthetic: not enough history for this metric."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -14795,6 +14927,10 @@
         "roe": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -15013,8 +15149,8 @@
           "message": "Synthetic: a required input for greenblatt_roc is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "pb": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -15331,6 +15467,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -15445,8 +15585,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -15463,6 +15603,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -15587,6 +15731,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         },
         "volatility_1y": {
           "code": "INSUFFICIENT_HISTORY",
@@ -16200,8 +16348,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -16328,8 +16476,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "MISSING_INPUT",
@@ -16708,8 +16856,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -16726,6 +16874,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -17619,8 +17771,8 @@
           "message": "Synthetic: a required input for asset_turnover is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "rule_of_40": {
           "code": "MISSING_INPUT",
@@ -17763,8 +17915,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -17997,6 +18149,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -18309,6 +18465,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -18944,6 +19104,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -19062,8 +19226,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -19080,6 +19244,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -19476,6 +19644,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -19704,6 +19876,10 @@
         "quick_ratio": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for quick_ratio is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -19968,6 +20144,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -20094,8 +20274,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -20112,6 +20292,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -20342,8 +20526,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -20554,8 +20738,8 @@
           "message": "Synthetic: a required input for accruals_ratio is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -20758,8 +20942,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -21347,6 +21531,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -21627,6 +21815,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -21745,8 +21937,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -21763,6 +21955,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -21899,6 +22095,10 @@
         "return_6m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_6m is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -22118,6 +22318,10 @@
         "return_6m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_6m is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -22204,8 +22408,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "pe_ttm": {
           "code": "MISSING_INPUT",
@@ -22513,6 +22717,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -22629,6 +22837,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -22747,8 +22959,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -22765,6 +22977,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -22865,6 +23081,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -23379,8 +23599,8 @@
           "message": "Foreign filer: price basis not comparable until F20."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -24105,8 +24325,8 @@
           "message": "Not meaningful for Insurance."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -24582,6 +24802,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -24763,6 +24987,10 @@
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
         },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
+        },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
@@ -24898,6 +25126,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -25255,6 +25487,10 @@
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
         },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
+        },
         "rule_of_40": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for rule_of_40 is missing."
@@ -25444,8 +25680,8 @@
           "message": "Synthetic: a required input for dio is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -25536,8 +25772,8 @@
           "message": "Synthetic: a required input for ev_ebit is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -25784,8 +26020,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -26108,8 +26344,8 @@
           "message": "Gross profit = revenue − cost of revenue."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -26126,6 +26362,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -26332,8 +26572,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -26350,6 +26590,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -26544,8 +26788,8 @@
           "message": "Synthetic: not enough history for this metric."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -26960,8 +27204,8 @@
           "message": "Synthetic: a required input for greenblatt_roc is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "MISSING_INPUT",
@@ -27064,8 +27308,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -27152,8 +27396,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "operating_margin_change_yoy": {
           "code": "MISSING_INPUT",
@@ -27762,6 +28006,10 @@
         "return_3m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_3m is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -27959,8 +28207,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -27977,6 +28225,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -28347,8 +28599,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -28357,6 +28609,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -28471,8 +28727,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -28489,6 +28745,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -28894,8 +29154,8 @@
           "message": "Gross profit = revenue − cost of revenue."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -29150,8 +29410,8 @@
           "message": "Synthetic: a required input for gross_margin_change_yoy is missing."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -29168,6 +29428,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -29762,8 +30026,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         }
       }
     },
@@ -29858,8 +30122,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "roic": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -30259,6 +30523,10 @@
         "roa": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for roa is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -30697,8 +30965,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -30888,6 +31156,10 @@
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
         },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
+        },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
@@ -31065,8 +31337,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "roa": {
           "code": "MISSING_INPUT",
@@ -31213,8 +31485,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -31541,6 +31813,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -31627,8 +31903,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "MISSING_INPUT",
@@ -32050,8 +32326,8 @@
           "message": "Not meaningful for Banks."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -32572,6 +32848,10 @@
         "revenue_cagr_5y": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for revenue_cagr_5y is missing."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -32770,8 +33050,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -32784,6 +33064,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -33016,6 +33300,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -33144,6 +33432,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -33324,6 +33616,10 @@
         "pe_ttm": {
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         },
         "shareholder_yield": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -33704,6 +34000,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -33808,6 +34108,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -34230,8 +34534,8 @@
           "message": "Not meaningful for Insurance."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -34342,8 +34646,8 @@
       },
       "notes": {
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "return_3m": {
           "code": "MISSING_INPUT",
@@ -34464,6 +34768,10 @@
         "pe_ttm": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "roic": {
+          "code": "ASSUMED_TAX_RATE",
+          "message": "Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -34754,8 +35062,8 @@
           "message": "Gross profit = revenue − cost of revenue."
         },
         "interest_coverage": {
-          "code": "NEGATIVE_DENOMINATOR",
-          "message": "Denominator ≤ 0: not meaningful."
+          "code": "NO_INTEREST_EXPENSE",
+          "message": "No interest expense is reported."
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",

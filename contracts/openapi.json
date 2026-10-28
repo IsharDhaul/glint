@@ -2336,6 +2336,8 @@
           "UNKNOWN_METRIC",
           "INVALID_SCREEN",
           "INVALID_REQUEST",
+          "NOT_FOUND",
+          "METHOD_NOT_ALLOWED",
           "NO_BUILD",
           "SCHEMA_MISMATCH",
           "NOT_IMPLEMENTED",

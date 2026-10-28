@@ -5,6 +5,7 @@ Shape-level rules are enforced by the pydantic models. Rules that need the metri
 WT-04 calls before compiling a screen. All percentages are fractions.
 """
 
+import math
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
@@ -145,6 +146,9 @@ class Condition(_Strict):
     def _value_shape(self) -> Self:
         c, v = self.cmp, self.value
         is_number = isinstance(v, int | float) and not isinstance(v, bool)
+        numbers = v if isinstance(v, list) else [v]
+        if any(isinstance(x, float) and not math.isfinite(x) for x in numbers):
+            raise ValueError("values must be finite numbers (no NaN or infinity)")
         if c in NULL_CMPS:
             if v is not None:
                 raise ValueError(f"{c} takes no value")
@@ -297,13 +301,42 @@ def _walk(
             _walk(child, child_path, registry, issues)
             continue
         unit = _check_metric(child.metric, [*child_path, "metric"], registry, issues)
-        if unit is not None and child.cmp not in ALLOWED_CMPS[unit]:
+        if unit is None:
+            continue
+        if child.cmp not in ALLOWED_CMPS[unit]:
             issues.append(
                 ScreenIssue(
                     path=[*child_path, "cmp"],
                     message=f"{child.cmp} is not allowed for {child.metric!r} (unit {unit})",
                 )
             )
+            continue
+        if problem := _value_problem(child, unit):
+            issues.append(ScreenIssue(path=[*child_path, "value"], message=problem))
+
+
+# Allowed values for categorical fields that have a closed vocabulary.
+CATEGORICAL_VALUES: dict[str, frozenset[str]] = {
+    "sector": frozenset(s.value for s in Sector),
+    "exchange": frozenset(e.value for e in Exchange),
+    "kind": frozenset(k.value for k in Kind),
+}
+
+
+def _value_problem(cond: Condition, unit: Unit) -> str | None:
+    """The value must suit the field's unit (the model already checked its shape)."""
+    if cond.cmp in NULL_CMPS:
+        return None
+    values = cond.value if isinstance(cond.value, list) else [cond.value]
+    if unit is Unit.BOOL and not all(isinstance(x, bool) for x in values):
+        return f"{cond.metric!r} is bool: compare with true or false"
+    if unit is Unit.TEXT:
+        if not all(isinstance(x, str) for x in values):
+            return f"{cond.metric!r} is text: compare with strings"
+        allowed = CATEGORICAL_VALUES.get(cond.metric)
+        if allowed is not None and (bad := sorted(str(x) for x in values if x not in allowed)):
+            return f"unknown {cond.metric} value(s): {bad}"
+    return None
 
 
 def validate_against_registry(screen: Screen, registry: MetricRegistry) -> list[ScreenIssue]:

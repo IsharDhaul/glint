@@ -105,3 +105,39 @@ def test_schema_mismatch_is_503(client: TestClient, db_dir: Path) -> None:
     assert r.status_code == 503
     assert r.json()["error"] == "SCHEMA_MISMATCH"
     assert r.json()["build_id"] == "b0"
+
+
+def test_nested_invalid_condition_path_has_no_union_tags(client: TestClient) -> None:
+    body = {
+        "filters": {
+            "op": "and",
+            "children": [
+                {"op": "or", "children": [{"metric": "roic", "cmp": "between", "value": [2, 1]}]}
+            ],
+        }
+    }
+    r = client.post("/api/screen", json=body)
+    assert r.status_code == 422
+    assert r.json()["path"] == ["filters", "children", 0, "children", 0]
+
+
+@pytest.mark.parametrize(
+    ("method", "url", "status", "code"),
+    [("GET", "/api/nope", 404, "NOT_FOUND"), ("POST", "/api/health", 405, "METHOD_NOT_ALLOWED")],
+)
+def test_framework_errors_use_error_model(
+    client: TestClient, method: str, url: str, status: int, code: str
+) -> None:
+    r = client.request(method, url)
+    assert r.status_code == status
+    assert r.json()["error"] == code
+    assert "build_id" in r.json()
+
+
+def test_corrupt_pointer_is_no_build(client: TestClient, db_dir: Path) -> None:
+    db_dir.mkdir(parents=True)
+    (db_dir / "current.json").write_text("{not json")
+    r = client.get("/api/meta")
+    assert r.status_code == 503
+    assert r.json()["error"] == "NO_BUILD"
+    assert client.get("/api/health").status_code == 200

@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from glint.api.build import current_build_id
 from glint.contracts.api import ErrorCode, ErrorResponse
@@ -24,6 +25,9 @@ class ApiError(Exception):
         self.path = path
 
 
+DISCRIMINATOR_TAGS = frozenset({"condition", "group"})  # pydantic union tags, not Screen fields
+
+
 def not_implemented(worktree: str) -> ApiError:
     return ApiError(501, ErrorCode.NOT_IMPLEMENTED, f"Not implemented yet ({worktree})")
 
@@ -40,11 +44,23 @@ def install_error_handlers(app: FastAPI) -> None:
         )
         return error_json(request, exc.status, body)
 
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(request: Request, exc: StarletteHTTPException) -> JSONResponse:  # pyright: ignore[reportUnusedFunction]
+        codes = {404: ErrorCode.NOT_FOUND, 405: ErrorCode.METHOD_NOT_ALLOWED}
+        body = ErrorResponse(
+            build_id=current_build_id(),
+            error=codes.get(exc.status_code, ErrorCode.INVALID_REQUEST),
+            message=str(exc.detail),
+        )
+        return error_json(request, exc.status_code, body)
+
     @app.exception_handler(RequestValidationError)
     async def _invalid(request: Request, exc: RequestValidationError) -> JSONResponse:  # pyright: ignore[reportUnusedFunction]
         errors: list[dict[str, Any]] = list(exc.errors())
         first: dict[str, Any] = errors[0] if errors else {}
-        loc: list[str | int] = [p for p in first.get("loc", ()) if p != "body"]
+        loc: list[str | int] = [
+            p for p in first.get("loc", ()) if p != "body" and p not in DISCRIMINATOR_TAGS
+        ]
         is_screen = request.url.path.startswith("/api/screen")
         body = ErrorResponse(
             build_id=current_build_id(),

@@ -224,3 +224,35 @@ def test_treat_all_as_live() -> None:
 def test_group_type_dispatch() -> None:
     s = Screen.model_validate(PLAN_EXAMPLE)
     assert isinstance(s.filters.children[4], Group)
+
+
+@pytest.mark.parametrize(
+    "cond",
+    [
+        {"metric": "dps_no_cut_5y", "cmp": "eq", "value": "yes"},
+        {"metric": "sector", "cmp": "eq", "value": True},
+        {"metric": "sector", "cmp": "in", "value": ["Bankz"]},
+        {"metric": "exchange", "cmp": "eq", "value": "LSE"},
+    ],
+)
+def test_registry_rejects_values_that_dont_suit_the_unit(cond: dict[str, Any]) -> None:
+    s = Screen.model_validate(screen_with(cond))
+    issues = validate_against_registry(s, REGISTRY)
+    assert [i.path for i in issues] == [["filters", "children", 0, "value"]]
+
+
+def test_known_categorical_values_pass() -> None:
+    s = Screen.model_validate(
+        screen_with(
+            {"metric": "sector", "cmp": "in", "value": ["Banks", "Technology"]},
+            {"metric": "kind", "cmp": "neq", "value": "spac"},
+        )
+    )
+    assert validate_against_registry(s, REGISTRY) == []
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), [0.0, float("nan")]])
+def test_non_finite_values_rejected(value: Any) -> None:
+    cmp = "between" if isinstance(value, list) else "gte"
+    with pytest.raises(ValidationError, match="finite"):
+        Screen.model_validate(screen_with({"metric": "roic", "cmp": cmp, "value": value}))
