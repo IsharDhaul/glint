@@ -5,7 +5,7 @@
 | 00 | foundation | 0 | ✅ | #1 | 2026-10-28 | 2026-10-29 | 1 | |
 | 01 | sec-ingest | 1 | ✅ | #6 | 2026-10-29 | 2026-10-29 | 2 | TXSE + has_facts contracts (#2, #4); BRK share classes pending (WT-06) |
 | 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
-| 03 | normalize | 1 | 🟨 | | 2026-10-29 | | 1 | |
+| 03 | normalize | 1 | 🟦 | #12 | 2026-10-29 | | 2 | Core coverage 84.0% (domestic non-fin, TTM/MRQ): R1 tripwire, not 90%; §4.3 rule 6 amended (TTM bridge); hand-offs: NVRI predecessor (WT-01), EPS TTM + common TTM end (WT-06), debt component tags in whitelist (WT-00) |
 | 04 | screen-engine | 1 | ✅ | #10 | 2026-10-29 | 2026-10-29 | 1 | NearMiss.note contract change proposed (decisions/WT-04.md); web/mocks stale since #6 (WT-00/WT-05) |
 | 05 | web-ui | 1 | ⬜ | |  | | | |
 | 06 | metrics | 2 | ⬜ | |  | | | |
