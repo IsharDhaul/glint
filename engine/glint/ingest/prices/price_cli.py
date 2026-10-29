@@ -14,6 +14,7 @@ from glint.ingest.prices.splits import adjust_for_splits
 from glint.ingest.prices.stats import STAT_COLUMNS, price_stats
 from glint.ingest.prices.store import PriceStore
 from glint.ingest.prices.symbols import canonical_from_sec
+from glint.ingest.prices.ticker_changes import renamed_to
 
 app = typer.Typer(
     help="Show bars and price stats for a ticker.",
@@ -55,6 +56,10 @@ def price(
     if as_of is None:
         typer.echo("no prices on disk yet: run `glint ingest prices --backfill N`", err=True)
         raise typer.Exit(1)
+    if (change := renamed_to(symbol, store.active_changes())) is not None:
+        typer.echo(f"{symbol} became {change.new} on {change.effective} (same company, CIK "
+                   f"{change.cik}); showing {change.new}", err=True)  # fmt: skip
+        symbol = change.new
     bars = store.read_bars(tickers=[symbol])
     if bars.height == 0:
         typer.echo(f"{symbol}: no price bars on disk (newest date {as_of})", err=True)
