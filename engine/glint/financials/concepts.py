@@ -99,10 +99,18 @@ class _Normalize(BaseModel):
     keep: dict[Literal["fy", "q", "ttm", "instant"], int]
 
 
+class _Core(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    flows: list[LineItem]
+    instants: list[LineItem]
+
+
 class _File(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: int
+    core: _Core
     durations: dict[DurationClass, tuple[int, int]]
     forms: list[str]
     normalize: _Normalize
@@ -180,6 +188,7 @@ class ConceptMap:
     forms: frozenset[str]
     params: NormalizeParams
     dei_cover_tags: tuple[str, ...]
+    core: tuple[LineItem, ...] = ()
 
     def __getitem__(self, item: LineItem) -> Concept:
         return self.concepts[item]
@@ -251,6 +260,13 @@ def parse_concepts(raw: object) -> ConceptMap:
                     raise ContractError(f"{item}: derivation mixes durations and instants")
         if c.fallback and concepts[c.fallback].unit is not c.unit:
             raise ContractError(f"{item}: fallback {c.fallback} has a different unit")
+    for kind, items in (
+        (PeriodKind.DURATION, parsed.core.flows),
+        (PeriodKind.INSTANT, parsed.core.instants),
+    ):
+        wrong = [i.value for i in items if concepts[i].kind is not kind]
+        if wrong:
+            raise ContractError(f"core {kind.value} items of the wrong kind: {wrong}")
     graph = {i: set(c.derive.inputs) for i, c in concepts.items() if c.derive is not None}
     try:
         tuple(TopologicalSorter(graph).static_order())
@@ -274,6 +290,7 @@ def parse_concepts(raw: object) -> ConceptMap:
         forms=frozenset(parsed.forms),
         params=params,
         dei_cover_tags=tuple(parsed.dei_cover_tags),
+        core=(*parsed.core.flows, *parsed.core.instants),
     )
 
 

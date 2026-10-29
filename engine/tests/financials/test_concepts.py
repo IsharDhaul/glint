@@ -101,6 +101,13 @@ def test_forms_exclude_proxies() -> None:
 
 
 Mutation = Callable[[dict[str, Any]], object]
+
+
+def _cycle(raw: dict[str, Any]) -> None:
+    raw["line_items"]["fcf"]["derive"] = "ebitda - capex"
+    raw["line_items"]["ebitda"]["derive"] = "fcf + dna"
+
+
 INVALID: list[tuple[Mutation, str]] = [
     (lambda r: r["line_items"].pop("revenue"), "missing"),
     (lambda r: r["line_items"]["fcf"].update(derive="cfo - fcf"), "itself"),
@@ -119,6 +126,8 @@ INVALID: list[tuple[Mutation, str]] = [
     (lambda r: r["line_items"]["shares_outstanding"].update(fallback="revenue"), "unit"),
     (lambda r: r["durations"].pop("quarter"), "durations"),
     (lambda r: r["line_items"]["revenue"].update(kind="sometimes"), "concepts.yaml"),
+    (lambda r: r["core"]["flows"].append("cash"), "wrong kind"),
+    (_cycle, "cycle"),
 ]
 
 

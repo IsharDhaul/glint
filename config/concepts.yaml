@@ -33,6 +33,11 @@ normalize:
   shares_stale_days: 365       # cover/balance-sheet share count older than the latest diluted count by more → fallback
   keep: {fy: 10, q: 12, ttm: 12, instant: 12}  # periods kept per series in the financials table
 
+# §4.6 core line items: the coverage report's headline (flows at latest TTM, instants at MRQ).
+core:
+  flows: [revenue, cost_of_revenue, operating_income, pretax_income, income_tax, net_income, cfo, capex, dna, sbc]
+  instants: [cash, current_assets, total_assets, current_liabilities, total_liabilities, total_debt, equity, receivables, inventory, shares_outstanding]
+
 # dei cover-page tags kept by extraction and fixture trimming.
 dei_cover_tags: [EntityCommonStockSharesOutstanding, EntityPublicFloat]
 

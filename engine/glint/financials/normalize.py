@@ -56,6 +56,7 @@ class CompanyFinancials:
     ttm: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
     instants: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
     fy_changes: list[FiscalYearChange] = field(default_factory=list[FiscalYearChange])
+    shares_stale: bool = False  # the share count predates the balance sheet by > shares_stale_days
     warnings: list[str] = field(default_factory=list[str])
     rejections: Rejections = field(default_factory=Rejections)
 
@@ -64,6 +65,19 @@ class CompanyFinancials:
         """Date of the share count used for market cap (cover page, balance sheet or diluted)."""
         v = self.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
         return v.period.end if v else None
+
+    @property
+    def balance_sheet_date(self) -> date | None:
+        """The latest balance-sheet date (MRQ). Cover-page share dates don't count."""
+        return max(
+            (
+                e
+                for i, s in self.instants.items()
+                if i is not LineItem.SHARES_OUTSTANDING
+                for e in s
+            ),
+            default=None,
+        )
 
     @property
     def fy_ends(self) -> tuple[date, ...]:
@@ -181,10 +195,11 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
     count = share_count(shares, diluted, params.shares_stale_days)
     if count is not None and count.derived:
         out.instants[LineItem.SHARES_OUTSTANDING] = {**shares, count.period.end: count}
-    last_balance = max((e for s in out.instants.values() for e in s), default=None)
+    last_balance = out.balance_sheet_date
     if count is not None and last_balance is not None:
         age = (last_balance - count.period.end).days
         if age > params.shares_stale_days:
+            out.shares_stale = True
             out.warnings.append(
                 f"shares_outstanding: latest count is from {count.period.end}, "
                 f"{age} days before the latest balance sheet ({last_balance})"
