@@ -8,6 +8,7 @@
 #   sign: positive_outflow the tag reports a payment as a positive number
 #   derive: a ± b          fallback when no tag has a value for that exact period (flagged derived)
 #   sum_groups             tags outside every group are totals, tried first; else add one value per group
+#   sum_requires           sum groups that must have a value for the sum to count
 #   includes_current       tags of this item that already include the current portion
 #   not_applicable         sectors where a missing value is n/m by design, not a gap
 #   fallback               item used for the latest value when this one has none (flagged derived)
@@ -99,8 +100,12 @@ line_items:
     kind: duration
     unit: currency
     tags:
-      us-gaap: [DepreciationDepletionAndAmortization, DepreciationAndAmortization, DepreciationAmortizationAndAccretionNet]
-      ifrs-full: [DepreciationAndAmortisationExpense]
+      us-gaap: [DepreciationDepletionAndAmortization, DepreciationAndAmortization, DepreciationAmortizationAndAccretionNet, Depreciation, AmortizationOfIntangibleAssets]
+      ifrs-full: [DepreciationAndAmortisationExpense, DepreciationExpense, AmortisationExpense]
+    sum_groups:  # no combined tag (MSFT, GOOGL, TSM): depreciation + amortization of intangibles
+      depreciation: [Depreciation, DepreciationExpense]
+      amortization: [AmortizationOfIntangibleAssets, AmortisationExpense]
+    sum_requires: [depreciation]  # amortization alone is never D&A
   sbc:
     kind: duration
     unit: currency
@@ -192,7 +197,7 @@ line_items:
     unit: currency
     tags:
       us-gaap: [AccountsReceivableNetCurrent]
-      ifrs-full: [TradeAndOtherCurrentReceivables]
+      ifrs-full: [TradeAndOtherCurrentReceivables, CurrentTradeReceivables]
   inventory:
     kind: instant
     unit: currency
@@ -255,16 +260,16 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [DebtCurrent, LongTermDebtCurrent, ShortTermBorrowings, CommercialPaper]
+      us-gaap: [DebtCurrent, LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ShortTermBorrowings, CommercialPaper]
       ifrs-full: [CurrentPortionOfLongtermBorrowings, ShorttermBorrowings]
     sum_groups:  # DebtCurrent is a total; else current LTD + short-term borrowings (CP only if no STB)
-      current_ltd: [LongTermDebtCurrent, CurrentPortionOfLongtermBorrowings]
+      current_ltd: [LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, CurrentPortionOfLongtermBorrowings]
       short_term: [ShortTermBorrowings, CommercialPaper, ShorttermBorrowings]
   debt_noncurrent:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [LongTermDebtNoncurrent, LongTermDebt]
+      us-gaap: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt]
       ifrs-full: [LongtermBorrowings]
     includes_current: [LongTermDebt]
     tag_notes:
@@ -287,6 +292,7 @@ line_items:
     tags:
       us-gaap: [StockholdersEquity]
       ifrs-full: [EquityAttributableToOwnersOfParent]
+    derive: equity_incl_nci - minority_interest  # RIVN tags only equity incl. NCI since 2024-12
   equity_incl_nci:
     kind: instant
     unit: currency

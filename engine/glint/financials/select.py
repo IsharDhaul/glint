@@ -182,20 +182,22 @@ def select_item(concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]) -> 
     periods = sorted({p for p, _ in deduped})
     priority = [tag for _, tag in concept.tags_for(taxonomy)]
     totals = [t for t in priority if t in concept.total_tags]
-    groups = [[t for t in group if t in priority] for group in concept.sum_groups.values()]
+    groups = {
+        name: [t for t in group if t in priority] for name, group in concept.sum_groups.items()
+    }
     out: dict[Period, Value] = {}
     for period in periods:
         chosen = next((deduped[(period, t)] for t in totals if (period, t) in deduped), None)
         if chosen is not None:
             out[period] = _from_tag(concept.item, period, chosen)
             continue
-        parts = [
-            hit
-            for group in groups
+        hits = {
+            name: hit
+            for name, group in groups.items()
             if (hit := next((deduped[(period, t)] for t in group if (period, t) in deduped), None))
-        ]
-        if parts:
-            out[period] = _from_groups(concept.item, period, parts)
+        }
+        if hits and concept.sum_requires <= hits.keys():
+            out[period] = _from_groups(concept.item, period, list(hits.values()))
     return out
 
 

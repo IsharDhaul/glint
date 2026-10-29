@@ -80,6 +80,7 @@ class _ConceptFile(BaseModel):
     sign: Literal["positive_outflow"] | None = None
     additive: bool = True
     sum_groups: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
+    sum_requires: list[str] = Field(default_factory=list[str])
     includes_current: list[str] = Field(default_factory=list[str])
     not_applicable: list[Sector] = Field(default_factory=list[Sector])
     fallback: LineItem | None = None
@@ -138,6 +139,7 @@ class Concept:
     sign: str | None
     additive: bool
     sum_groups: Mapping[str, tuple[str, ...]]
+    sum_requires: frozenset[str]
     includes_current: frozenset[str]
     not_applicable: frozenset[Sector]
     fallback: LineItem | None
@@ -220,6 +222,9 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         stray = set(ts) - all_tags
         if stray:
             raise ContractError(f"{item}: sum group {name} uses unlisted tags {sorted(stray)}")
+    unknown = set(raw.sum_requires) - set(groups)
+    if unknown:
+        raise ContractError(f"{item}: sum_requires names unknown groups {sorted(unknown)}")
     stray = set(raw.includes_current) - all_tags
     if stray:
         raise ContractError(f"{item}: includes_current uses unlisted tags {sorted(stray)}")
@@ -234,6 +239,7 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         sign=raw.sign,
         additive=raw.additive,
         sum_groups=groups,
+        sum_requires=frozenset(raw.sum_requires),
         includes_current=frozenset(raw.includes_current),
         not_applicable=frozenset(raw.not_applicable),
         fallback=raw.fallback,
