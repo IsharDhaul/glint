@@ -126,7 +126,7 @@ def test_day_without_any_rows_is_empty() -> None:
 def test_everything_failed_is_a_source_error() -> None:
     empty = pd.DataFrame(columns=pd.MultiIndex.from_product([["NVDA"], FIELDS]))
     p = _provider(FakeDownload(empty))
-    with pytest.raises(SourceError, match="no bars at all"):
+    with pytest.raises(SourceError, match="no bars for any of 2 tickers in the window"):
         p.bars_for_date(date(2024, 6, 10))
 
 

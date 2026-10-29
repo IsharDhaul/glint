@@ -1,7 +1,10 @@
 """`YFinanceProvider`: the unofficial Yahoo fallback, used when there is no Massive key.
 
-yfinance can rate-limit or break at any time, so it stays behind the `PriceProvider` interface,
+Yahoo can rate-limit or break at any time, so it stays behind the `PriceProvider` interface,
 every failure becomes a `SourceError`, and nothing about a build depends on it succeeding.
+The default transport is `yahoo_chart.chart_download` (Yahoo's chart endpoint over plain TLS),
+not the yfinance library: yfinance 1.7.0's browser-impersonating TLS is reset by Yahoo (see
+`docs/decisions/WT-02.md`). The name stays "yfinance" because that is the settings value.
 
 Yahoo's `Close` and `Volume` are split-adjusted as of the download date. Glint stores unadjusted
 bars, so each window is downloaded through today and un-adjusted with the `Stock Splits` column:
@@ -19,6 +22,7 @@ from glint.core.log import get_logger, log_event
 from glint.ingest.prices.models import Bar, Split
 from glint.ingest.prices.provider import market_today
 from glint.ingest.prices.symbols import to_yahoo
+from glint.ingest.prices.yahoo_chart import chart_download
 
 SOURCE = "yfinance"
 BATCH_SIZE = 200
@@ -33,22 +37,6 @@ log = get_logger(__name__)
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
-
-
-def yf_download(symbols: list[str], start: date, end: date) -> Any:
-    import yfinance as yf  # noqa: PLC0415 — imported lazily: slow, and only the fallback needs it
-
-    return yf.download(  # pyright: ignore[reportUnknownMemberType]
-        symbols,
-        start=start.isoformat(),
-        end=end.isoformat(),
-        interval="1d",
-        auto_adjust=False,
-        actions=True,
-        group_by="ticker",
-        progress=False,
-        threads=True,
-    )
 
 
 def _num(value: Any) -> float | None:
@@ -119,7 +107,7 @@ class YFinanceProvider:
         tickers: Sequence[str],
         *,
         is_fallback: bool = True,
-        download: Downloader = yf_download,
+        download: Downloader = chart_download,
         batch_size: int = BATCH_SIZE,
         pause_s: float = BATCH_PAUSE_S,
         sleep: Callable[[float], None] = time.sleep,
@@ -214,7 +202,12 @@ class YFinanceProvider:
                 splits += [_split_with_ticker(s, ticker) for s in found]
             log_event(log, "yfinance_batch", batch=n + 1, of=len(batches), tickers=len(batch))
         if not by_day:
-            raise SourceError(SOURCE, f"no bars at all from {start}: Yahoo down or blocking us?")
+            raise SourceError(
+                SOURCE,
+                f"no bars for any of {len(self.tickers)} tickers in the window {start} → today "
+                f"(the requested dates plus {PREFETCH_SLACK_DAYS} days of slack): "
+                "Yahoo down or blocking us?",
+            )
         for day_bars in by_day.values():
             day_bars.sort(key=lambda b: b.ticker)
         self._bars = by_day
