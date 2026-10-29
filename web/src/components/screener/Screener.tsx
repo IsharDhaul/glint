@@ -1,17 +1,20 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
-import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen } from "@/lib/api/hooks";
+import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 import { DEFAULT_COLUMNS, effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
-import type { Screen } from "@/lib/screen/types";
+import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
+import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
+import { useDebounced } from "@/lib/useDebounced";
 import { CompanyDrawer } from "./CompanyDrawer";
-import { FilterPanel } from "./FilterPanel";
+import { FilterPanel, type PickTarget } from "./FilterPanel";
+import { MetricPicker } from "./MetricPicker";
 import { NearMisses } from "./NearMisses";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
@@ -19,21 +22,45 @@ import { Toolbar } from "./Toolbar";
 
 type Universe = components["schemas"]["Universe"];
 
+/** Typing in an input, select or editable area: global shortcuts stay out of the way. */
+function typingIn(el: EventTarget | null): boolean {
+  return el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
+}
+
 /** The main screen (SPEC §3.2): top bar, filter panel, sieve, results, near misses, drawer. */
 export function Screener() {
   const [screen, setScreen] = useState<Screen>(emptyScreen);
   const [ticker, setTicker] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
+  const [pick, setPick] = useState<PickTarget | null>(null);
   const qc = useQueryClient();
 
   const meta = useMeta();
   const metricsQ = useMetrics();
   const presets = usePresets();
-  const result = useScreen(screen);
+  const sectorsQ = useSectors();
   const metrics = useMemo(() => metricMap(metricsQ.data?.metrics ?? []), [metricsQ.data]);
 
+  // Only complete filters run; edits settle for 350 ms before a request goes out.
+  const run = useMemo(() => runnable(screen, metrics), [screen, metrics]);
+  const settled = useDebounced(run, 350);
+  const result = useScreen(metricsQ.data ? settled.screen : null);
+
   const data = result.data;
-  const stale = result.isPlaceholderData || (result.isError && data !== undefined);
+  const stale = result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run;
+  const steps = settled.stepOf.map((s) => (s !== null ? (data?.funnel[s] ?? null) : null));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target) || document.querySelector('[role="dialog"][aria-modal="true"]:not([inert])')) return;
+      if (e.key === "f" || e.key === "/") {
+        e.preventDefault();
+        setPick({ mode: "add" });
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const loadPreset = async (id: string) => {
     const res = await qc.fetchQuery({
@@ -48,18 +75,41 @@ export function Screener() {
   const patchUniverse = (patch: Partial<Universe>) =>
     setScreen((s) => ({ ...s, universe: { ...effectiveUniverse(s.universe), ...patch } }));
 
-  const removeFilter = (i: number) =>
-    setScreen((s) => ({ ...s, filters: { op: "and", children: (s.filters?.children ?? []).filter((_, j) => j !== i) } }));
+  const onPicked = (metric: string) => {
+    const target = pick;
+    setPick(null);
+    if (!target) return;
+    const c = newCondition(metric, metrics);
+    setScreen((s) => {
+      switch (target.mode) {
+        case "add":
+          return addFilter(s, c);
+        case "new_or":
+          return addOrGroup(s, c);
+        case "add_to_group":
+          return addFilter(s, c, target.top);
+        case "replace": {
+          // Keep the missing policy when swapping metrics; the value's meaning changes, so it resets.
+          const old = getAt(s, target.path);
+          return updateAt(s, target.path, old && !isGroup(old) ? { ...c, missing: old.missing } : c);
+        }
+      }
+    });
+  };
 
-  const jumpToFilter = (index: number) => {
-    const i = index - 1;
+  const onUpdate = (path: NodePath, c: Condition) => setScreen((s) => updateAt(s, path, c));
+  const onRemove = (path: NodePath) => setScreen((s) => removeAt(s, path));
+
+  const jumpToFilter = (stepIndex: number) => {
+    const i = settled.stepOf.indexOf(stepIndex);
+    if (i < 0) return;
     setHighlight(i);
     document.getElementById(`filter-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => setHighlight((h) => (h === i ? null : h)), 1500);
   };
 
   const doExport = async () => {
-    const { blob, filename } = await exportScreen(screen);
+    const { blob, filename } = await exportScreen(run.screen);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -81,13 +131,22 @@ export function Screener() {
         onShare={() => navigator.clipboard.writeText(window.location.href)}
       />
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside aria-label="Screen definition" className="lg:sticky lg:top-32 lg:self-start">
-          <FilterPanel screen={screen} metrics={metrics} onRemove={removeFilter} highlight={highlight} />
+      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+          <FilterPanel
+            screen={screen}
+            metrics={metrics}
+            sectors={(sectorsQ.data?.sectors ?? []).map((s) => s.sector)}
+            steps={steps}
+            highlight={highlight}
+            onUpdate={onUpdate}
+            onRemove={onRemove}
+            onPick={setPick}
+          />
         </aside>
 
         <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
-          <StatusBanner error={result.error} />
+          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} />
 
           <section aria-labelledby="sieve-h" className="space-y-2">
             <h2 id="sieve-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
@@ -136,6 +195,13 @@ export function Screener() {
       </div>
 
       <CompanyDrawer ticker={ticker} onClose={() => setTicker(null)} />
+      <MetricPicker
+        open={pick !== null}
+        title={pick?.mode === "replace" ? "Change metric" : pick?.mode === "new_or" ? "Start an OR group" : "Add a filter"}
+        metrics={metricsQ.data?.metrics ?? []}
+        onPick={onPicked}
+        onClose={() => setPick(null)}
+      />
     </div>
   );
 }

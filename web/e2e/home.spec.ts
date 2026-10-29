@@ -28,8 +28,8 @@ test("a preset loads its filters, sieve steps and ranking", async ({ page }) => 
 
 test("API down and no build show their states", async ({ page }) => {
   await page.goto("/?mock=down");
-  await expect(page.getByRole("alert").first()).toContainText("API unreachable");
+  await expect(page.getByRole("alert").filter({ hasText: "API unreachable" }).first()).toBeVisible();
   await page.goto("/?mock=nobuild");
-  await expect(page.getByRole("alert").first()).toContainText("glint refresh");
+  await expect(page.getByRole("alert").filter({ hasText: "glint refresh" }).first()).toBeVisible();
   await page.goto("/?mock=ok");
 });

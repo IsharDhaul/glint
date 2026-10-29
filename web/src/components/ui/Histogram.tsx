@@ -1,24 +1,28 @@
+import type { ReactNode } from "react";
 import type { components } from "@/lib/api/types";
-import { formatCount } from "@/lib/format";
+import { formatValue, type Unit } from "@/lib/format";
 
 export type HistogramBin = components["schemas"]["HistogramBin"];
 
 /**
- * Distribution under a threshold input. Bins on the passing side are teal, the rest grey, and a
- * gold marker sits at the threshold. `passCount` comes from the API: the browser never counts.
+ * Distribution under a threshold input. Bins wholly inside the passing range are teal, the rest
+ * grey, with a gold marker per threshold. The caption is the caller's: the browser never counts
+ * companies itself (the API has no pass count yet; see decisions, contract gap 1).
  */
 export function Histogram({
   bins,
-  threshold,
-  passSide,
-  passCount,
+  markers,
+  pass,
+  caption,
   label,
+  unit,
 }: {
   bins: HistogramBin[];
-  threshold: number | null;
-  passSide: "above" | "below";
-  passCount: number | null;
+  markers: number[];
+  pass: { min?: number; max?: number } | null;
+  caption: ReactNode;
   label: string;
+  unit?: Unit;
 }) {
   const W = 200;
   const H = 36;
@@ -28,10 +32,10 @@ export function Histogram({
   const peak = Math.max(1, ...bins.map((b) => b.count));
   const x = (v: number) => ((Math.min(Math.max(v, lo), hi) - lo) / span) * W;
   const passes = (b: HistogramBin) =>
-    threshold !== null && (passSide === "above" ? b.lo >= threshold : b.hi <= threshold);
+    pass !== null && (pass.min === undefined || b.lo >= pass.min) && (pass.max === undefined || b.hi <= pass.max);
 
   return (
-    <figure className="space-y-1">
+    <figure className="space-y-0.5">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-9 w-full" role="img" aria-label={label}>
         {bins.map((b) => {
           const h = Math.max((b.count / peak) * (H - 2), b.count > 0 ? 1 : 0);
@@ -46,21 +50,17 @@ export function Histogram({
             />
           );
         })}
-        {threshold !== null && (
-          <line
-            x1={x(threshold)}
-            x2={x(threshold)}
-            y1={0}
-            y2={H}
-            vectorEffect="non-scaling-stroke"
-            strokeWidth={2}
-            className="stroke-accent"
-          />
-        )}
+        {markers.map((m, i) => (
+          <line key={i} x1={x(m)} x2={x(m)} y1={0} y2={H} vectorEffect="non-scaling-stroke" strokeWidth={2} className="stroke-accent" />
+        ))}
       </svg>
-      <figcaption className="num text-[11px] text-muted">
-        {passCount === null ? "Pass count unavailable" : `${formatCount(passCount)} companies pass`}
-      </figcaption>
+      {unit && bins.length > 0 && (
+        <div aria-hidden className="num flex justify-between text-[10px] text-muted">
+          <span>{formatValue(unit, lo)}</span>
+          <span>{formatValue(unit, hi)}</span>
+        </div>
+      )}
+      <figcaption className="num text-[11px] text-muted">{caption}</figcaption>
     </figure>
   );
 }

@@ -205,7 +205,7 @@ export function KitchenSink() {
                   <span className="ml-1 text-sm text-muted">%</span>
                 </label>
               </div>
-              <Histogram bins={BINS} threshold={0.15} passSide="above" passCount={1104} label={`ROIC distribution with threshold at ${formatValue("frac", 0.15)}`} />
+              <Histogram bins={BINS} markers={[0.15]} pass={{ min: 0.15 }} unit="frac" caption={`${formatCount(1104)} kept at this step`} label={`ROIC distribution with threshold at ${formatValue("frac", 0.15)}`} />
               <label className="flex items-center gap-2 text-xs text-muted">
                 <input type="checkbox" className="accent-accent" /> Missing values pass
               </label>
@@ -216,7 +216,7 @@ export function KitchenSink() {
                 <IconButton label="Remove filter FCF yield">✕</IconButton>
               </div>
               <p className="num text-sm">≥ {formatValue("frac", 0.05)}</p>
-              <Histogram bins={BINS.slice(4)} threshold={0.05} passSide="above" passCount={287} label="FCF yield distribution" />
+              <Histogram bins={BINS.slice(4)} markers={[0.05]} pass={{ min: 0.05 }} unit="frac" caption={`${formatCount(287)} kept at this step`} label="FCF yield distribution" />
             </div>
             <div className="space-y-2 rounded border border-dashed border-accent-2/70 bg-surface p-panel">
               <span className="rounded-sm bg-accent-2/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-widest text-accent-2 uppercase">
