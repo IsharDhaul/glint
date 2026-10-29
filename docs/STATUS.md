@@ -2,7 +2,7 @@
 
 | WT | Name | Wave | Status | PR | Started | Merged | Sessions | Notes |
 |----|------|------|--------|----|---------|--------|----------|-------|
-| 00 | foundation | 0 | 🟦 | | 2026-10-28 | | 1 | |
+| 00 | foundation | 0 | ✅ | #1 | 2026-10-28 | 2026-10-29 | 1 | |
 | 01 | sec-ingest | 1 | ⬜ | |  | | | |
 | 02 | prices | 1 | ⬜ | |  | | | |
 | 03 | normalize | 1 | ⬜ | |  | | | |
