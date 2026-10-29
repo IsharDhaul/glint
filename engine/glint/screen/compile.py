@@ -33,7 +33,7 @@ from glint.contracts.screen import (
     Within,
 )
 from glint.screen.config import ScreenConfig
-from glint.screen.sql import SNAPSHOT_TABLE, AllowList, Params, alias
+from glint.screen.sql import SNAPSHOT_TABLE, AllowList, Params, alias, column_key
 
 ROW_KEYS = ("cik", "ticker", "name", "sector")
 _DIFF_UNITS = frozenset({Unit.FRAC, Unit.PP})  # vs-median is a difference for these, else ratio
@@ -336,7 +336,9 @@ class _Compiler:
         leaf_values = [(leaf, *self.leaf_value_sql(leaf)) for leaf in self.leaves]
         factors = self.factor_specs()
 
-        s_sql = _layer("u", [f"{expr} AS {name}" for name, expr in self.stats.items()])
+        s_sql = _layer(
+            "u", [f"{expr_sql} AS {name_sql}" for name_sql, expr_sql in self.stats.items()]
+        )
 
         l_parts: list[str] = []
         for leaf, value_sql, thr_sql in leaf_values:
@@ -348,14 +350,14 @@ class _Compiler:
         e_parts: list[str] = []
         for leaf in self.leaves:
             v_sql, test_sql = alias(f"l{leaf.index}_", "v"), self.leaf_test_sql(leaf)
-            ok_name, opt_name = alias(f"l{leaf.index}_", "ok"), alias(f"l{leaf.index}_", "opt")
+            ok_sql, opt_sql = alias(f"l{leaf.index}_", "ok"), alias(f"l{leaf.index}_", "opt")
             if leaf.cond.cmp in (Comparator.IS_NULL, Comparator.NOT_NULL):
-                e_parts += [f"{test_sql} AS {ok_name}", f"{test_sql} AS {opt_name}"]
+                e_parts += [f"{test_sql} AS {ok_sql}", f"{test_sql} AS {opt_sql}"]
             else:
                 policy_sql = "TRUE" if leaf.cond.missing is MissingPolicy.PASS else "FALSE"
                 e_parts += [
-                    f"CASE WHEN {v_sql} IS NULL THEN {policy_sql} ELSE {test_sql} END AS {ok_name}",
-                    f"CASE WHEN {v_sql} IS NULL THEN TRUE ELSE {test_sql} END AS {opt_name}",
+                    f"CASE WHEN {v_sql} IS NULL THEN {policy_sql} ELSE {test_sql} END AS {ok_sql}",
+                    f"CASE WHEN {v_sql} IS NULL THEN TRUE ELSE {test_sql} END AS {opt_sql}",
                 ]
             dist_sql = self.leaf_distance_sql(leaf)
             e_parts.append(f"{dist_sql} AS {alias(f'l{leaf.index}_', 'd')}")
@@ -370,20 +372,27 @@ class _Compiler:
             out[col] = self.allow.ident(col)
         for leaf in self.leaves:
             out[leaf.cond.metric] = self.allow.ident(leaf.cond.metric)
-            for kind in ("v", "ok", "opt", "d"):
-                out[f"l{leaf.index}_{kind}"] = alias(f"l{leaf.index}_", kind)
-            if leaf.cond.cmp in VS_MEDIAN_CMPS:
-                out[f"l{leaf.index}_t"] = alias(f"l{leaf.index}_", "t")
+            kinds = (
+                ("v", "ok", "opt", "d", "t")
+                if leaf.cond.cmp in VS_MEDIAN_CMPS
+                else ("v", "ok", "opt", "d")
+            )
+            for kind in kinds:
+                out[column_key(f"l{leaf.index}_", kind)] = alias(f"l{leaf.index}_", kind)
         for step in self.steps:
             step_leaves = [leaf for leaf in self.leaves if leaf.step == step.index - 1]
-            out[f"s{step.index}_ok"] = self.node_sql(step.node, list(step_leaves), "ok")
-            out[f"s{step.index}_opt"] = self.node_sql(step.node, list(step_leaves), "opt")
+            for kind in ("ok", "opt"):
+                out[column_key(f"s{step.index}_", kind)] = self.node_sql(
+                    step.node, list(step_leaves), kind
+                )
         for spec in factors:
             out[spec.metric] = self.allow.ident(spec.metric)
-            out[f"f_{spec.metric}"] = self.factor_column(spec)
+            out[column_key("f_", spec.metric)] = self.factor_column(spec)
             if self.screen.rank is not None and self.screen.rank.within is Within.SECTOR:
-                out[f"sp_{spec.metric}"] = alias("sp_", spec.metric)
-        select_sql = ",\n       ".join(f"{expr} AS {alias('', name)}" for name, expr in out.items())
+                out[column_key("sp_", spec.metric)] = alias("sp_", spec.metric)
+        select_sql = ",\n       ".join(
+            f"{expr_sql} AS {alias('', name)}" for name, expr_sql in out.items()
+        )
         order_sql = self.allow.ident("ticker")
         sql = (
             f"WITH u AS (\n    SELECT * FROM {SNAPSHOT_TABLE}\n    WHERE {where_sql}\n),\n"

@@ -49,9 +49,14 @@ class AllowList:
         return f'"{name}"'
 
 
-def alias(prefix: str, name: str | int) -> str:
-    """A quoted derived column name (`pr_s_roic`, `l3_ok`); must be snake_case."""
+def column_key(prefix: str, name: str | int) -> str:
+    """A derived column name (`pr_s_roic`, `l3_ok`), unquoted; must be snake_case."""
     full = f"{prefix}{name}"
     if not _IDENT_RE.match(full):
         raise ContractError(f"bad alias {full!r}")
-    return f'"{full}"'
+    return full
+
+
+def alias(prefix: str, name: str | int) -> str:
+    """`column_key`, quoted for SQL."""
+    return f'"{column_key(prefix, name)}"'

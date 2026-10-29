@@ -1,0 +1,384 @@
+"""Run a screen: validate, compile, execute, then assemble the funnel, near misses, ranks and
+result rows (steps 5–8). Reads `metrics_snapshot` and `metric_notes` only; computes no metrics.
+"""
+
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+import duckdb
+
+from glint.contracts.api import (
+    AsOf,
+    CellNote,
+    CellValue,
+    FunnelStep,
+    NearMiss,
+    ResultRow,
+    ScreenResponse,
+)
+from glint.contracts.enums import NoteCode, Sector
+from glint.contracts.metrics import MetricRegistry, load_registry
+from glint.contracts.screen import (
+    CATEGORICAL_FIELDS,
+    PCT_RANK_CMPS,
+    VS_MEDIAN_CMPS,
+    Condition,
+    Group,
+    LogicOp,
+    RankMethod,
+    Screen,
+    SortDir,
+)
+from glint.screen.compile import CompiledScreen, Leaf, compile_screen
+from glint.screen.config import ScreenConfig, load_screen_config
+from glint.screen.labels import node_label
+from glint.screen.validate import check_screen
+
+MAX_NEAR_MISSES = 25
+RANK_SCORE = "rank_score"
+_PARAM_RE = re.compile(r"\$(p\d+)\b")
+
+Row = dict[str, Any]
+
+
+@dataclass
+class ScreenRun:
+    response: ScreenResponse
+    compiled: CompiledScreen
+
+
+# --- build metadata ----------------------------------------------------------------------------
+
+
+def build_meta(con: duckdb.DuckDBPyConnection) -> dict[str, str]:
+    return dict(con.execute("SELECT key, value FROM build_meta").fetchall())
+
+
+def registry_for_build(con: duckdb.DuckDBPyConnection) -> MetricRegistry:
+    """Synthetic builds have a value for every metric, so every registry id counts as live."""
+    return load_registry(treat_all_as_live=build_meta(con).get("synthetic") == "true")
+
+
+def _as_of(meta: dict[str, str]) -> AsOf:
+    f, p = meta.get("as_of_fundamentals"), meta.get("as_of_prices")
+    return AsOf(
+        fundamentals=datetime.fromisoformat(f) if f else None,
+        prices=date.fromisoformat(p) if p else None,
+    )
+
+
+def _bound(sql: str, params: dict[str, Any]) -> dict[str, Any]:
+    """The params a statement actually uses (DuckDB rejects unused named parameters)."""
+    used = set(_PARAM_RE.findall(sql))
+    return {k: v for k, v in params.items() if k in used}
+
+
+# --- 5. funnel (sieve) -------------------------------------------------------------------------
+
+
+def _funnel(
+    compiled: CompiledScreen,
+    rows: list[Row],
+    counts: tuple[int, int, int],
+    registry: MetricRegistry,
+) -> list[FunnelStep]:
+    total, universe, universe_if_nulls_passed = counts
+    steps = [
+        FunnelStep(
+            index=0,
+            label="Universe",
+            filter_path=None,
+            remaining=universe,
+            removed=total - universe,
+            removed_missing=universe_if_nulls_passed - universe,
+            binding=False,
+        )
+    ]
+    alive = rows
+    for step in compiled.steps:
+        ok, opt = f"s{step.index}_ok", f"s{step.index}_opt"
+        kept = [r for r in alive if r[ok]]
+        steps.append(
+            FunnelStep(
+                index=step.index,
+                label=node_label(step.node, registry),
+                filter_path=step.path,
+                remaining=len(kept),
+                removed=len(alive) - len(kept),
+                # Removed only because of missing data: it would pass if every null passed.
+                removed_missing=sum(1 for r in alive if not r[ok] and r[opt]),
+                binding=False,
+            )
+        )
+        alive = kept
+    filter_steps = steps[1:]
+    if filter_steps and (top := max(s.removed for s in filter_steps)) > 0:
+        first = next(s for s in filter_steps if s.removed == top)
+        first.binding = True
+    return steps
+
+
+# --- 6. near misses ----------------------------------------------------------------------------
+
+
+def _leaf_count(node: Condition | Group) -> int:
+    return 1 if isinstance(node, Condition) else sum(_leaf_count(c) for c in node.children)
+
+
+def _split(node: Group, leaves: list[Leaf]) -> list[tuple[Condition | Group, list[Leaf]]]:
+    """Each child with its own leaves (leaves are in depth-first order)."""
+    out: list[tuple[Condition | Group, list[Leaf]]] = []
+    i = 0
+    for child in node.children:
+        n = _leaf_count(child)
+        out.append((child, leaves[i : i + n]))
+        i += n
+    return out
+
+
+def _node_ok(node: Condition | Group, leaves: list[Leaf], row: Row) -> bool:
+    if isinstance(node, Condition):
+        return bool(row[f"l{leaves[0].index}_ok"])
+    results = [_node_ok(child, sub, row) for child, sub in _split(node, leaves)]
+    return all(results) if node.op is LogicOp.AND else any(results)
+
+
+def _explain_failure(
+    node: Condition | Group, leaves: list[Leaf], row: Row
+) -> tuple[Leaf, float | None]:
+    """For a failed node, the leaf that explains the failure and its distance.
+
+    OR fails only if every child fails: report the closest child. AND fails if any child fails:
+    report the failing child furthest away (an unknown distance counts as furthest)."""
+    if isinstance(node, Condition):
+        d = row[f"l{leaves[0].index}_d"]
+        return leaves[0], (None if d is None else float(d))
+    failing = [
+        _explain_failure(child, sub, row)
+        for child, sub in _split(node, leaves)
+        if not _node_ok(child, sub, row)
+    ]
+    if node.op is LogicOp.OR:
+        known = [(lf, d) for lf, d in failing if d is not None]
+        return min(known, key=lambda t: t[1] or 0.0) if known else failing[0]
+    unknown = [(lf, d) for lf, d in failing if d is None]
+    return unknown[0] if unknown else max(failing, key=lambda t: t[1] or 0.0)
+
+
+def _near_misses(
+    compiled: CompiledScreen, rows: list[Row], registry: MetricRegistry
+) -> list[NearMiss]:
+    out: list[tuple[float | None, str, NearMiss]] = []
+    for row in rows:
+        failed = [s for s in compiled.steps if not row[f"s{s.index}_ok"]]
+        if len(failed) != 1:
+            continue
+        step = failed[0]
+        step_leaves = [lf for lf in compiled.leaves if lf.step == step.index - 1]
+        leaf, distance = _explain_failure(step.node, step_leaves, row)
+        value, threshold = _value_threshold(leaf, row)
+        out.append(
+            (
+                distance,
+                row["ticker"],
+                NearMiss(
+                    cik=row["cik"],
+                    ticker=row["ticker"],
+                    name=row["name"],
+                    sector=Sector(row["sector"]),
+                    failed_filter_path=step.path,
+                    failed_label=node_label(step.node, registry),
+                    metric=leaf.cond.metric,
+                    cmp=leaf.cond.cmp,
+                    value=value,
+                    threshold=threshold,
+                    distance=distance,
+                ),
+            )
+        )
+    out.sort(key=lambda t: (t[0] is None, t[0] or 0.0, t[1]))
+    return [nm for _, _, nm in out[:MAX_NEAR_MISSES]]
+
+
+def _value_threshold(leaf: Leaf, row: Row) -> tuple[CellValue, CellValue | list[CellValue]]:
+    """Percentile filters report the company's percentile against the percentile threshold;
+    vs-median filters report the raw value against the raw value the median implies."""
+    cond = leaf.cond
+    if cond.cmp in PCT_RANK_CMPS:
+        return row[f"l{leaf.index}_v"], cond.value  # pyright: ignore[reportReturnType]
+    if cond.cmp in VS_MEDIAN_CMPS:
+        return row[cond.metric], row[f"l{leaf.index}_t"]
+    value: CellValue = row[cond.metric]
+    if isinstance(cond.value, list):
+        return value, list(cond.value)
+    return value, cond.value
+
+
+# --- 7. ranking --------------------------------------------------------------------------------
+
+
+@dataclass
+class _Score:
+    score: float | None
+    contributions: dict[str, float | None]
+    note: CellNote | None
+
+
+def _score_row(screen: Screen, compiled: CompiledScreen, row: Row, tol: float) -> _Score:
+    rank = screen.rank
+    assert rank is not None
+    specs = compiled.factors
+    raw = {s.metric: row[f"f_{s.metric}"] for s in specs}
+    present = [s for s in specs if raw[s.metric] is not None]
+    total_w = sum(s.weight for s in specs)
+    present_w = sum(s.weight for s in present)
+    required = 1.0 if rank.method is RankMethod.RANK_SUM else rank.min_factor_coverage
+    if present_w / total_w < required - tol:
+        missing = [s.metric for s in specs if raw[s.metric] is None]
+        small = any(row.get(f"sp_{m}") for m in missing)
+        code = NoteCode.SMALL_PEER_GROUP if small else NoteCode.MISSING_INPUT
+        reason = "fewer than the minimum peers in its sector" if small else "missing"
+        message = f"Factor coverage {present_w / total_w:.0%} < {required:.0%}: " + (
+            f"{', '.join(missing)} {reason}."
+        )
+        return _Score(None, dict.fromkeys(raw), CellNote(code=code, message=message))
+    contributions: dict[str, float | None] = dict.fromkeys(raw)
+    if rank.method is RankMethod.PERCENTILE_COMPOSITE:
+        # Weights re-normalized over present factors; contributions sum to the score.
+        for s in present:
+            contributions[s.metric] = s.weight / present_w * float(raw[s.metric])
+    else:
+        # Weighted rank sum; equal weights give Greenblatt's plain sum of ranks.
+        mean_w = total_w / len(specs)
+        for s in present:
+            contributions[s.metric] = s.weight / mean_w * float(raw[s.metric])
+    score = sum(c for c in contributions.values() if c is not None)
+    return _Score(score, contributions, None)
+
+
+def _rank_positions(
+    screen: Screen, passing: list[Row], scores: dict[str, _Score]
+) -> dict[str, int]:
+    """1 = best; ties broken by ticker ascending. Unscored rows get no rank."""
+    assert screen.rank is not None
+    sign = -1.0 if screen.rank.method is RankMethod.PERCENTILE_COMPOSITE else 1.0
+    scored = [r for r in passing if scores[r["cik"]].score is not None]
+    scored.sort(key=lambda r: (sign * float(scores[r["cik"]].score or 0.0), r["ticker"]))
+    return {r["cik"]: i for i, r in enumerate(scored, start=1)}
+
+
+# --- 8. results --------------------------------------------------------------------------------
+
+
+def _sort_rows(screen: Screen, passing: list[Row], positions: dict[str, int] | None) -> list[Row]:
+    by_ticker = sorted(passing, key=lambda r: r["ticker"])
+    sort = screen.sort
+    if sort is None or sort.by == RANK_SCORE:
+        if positions is None:
+            return by_ticker
+        best_first = sort is None or sort.dir is SortDir.DESC
+        ranked = sorted(
+            (r for r in by_ticker if r["cik"] in positions), key=lambda r: positions[r["cik"]]
+        )
+        if not best_first:
+            ranked.reverse()
+        return ranked + [r for r in by_ticker if r["cik"] not in positions]
+    present = [r for r in by_ticker if r[sort.by] is not None]
+    # Stable sorts: sort by value within the ticker order; nulls always last.
+    # (`reverse=True` keeps equal values in their original, ticker-ascending order.)
+    present.sort(key=lambda r: r[sort.by], reverse=sort.dir is SortDir.DESC)
+    return present + [r for r in by_ticker if r[sort.by] is None]
+
+
+def _notes(
+    con: duckdb.DuckDBPyConnection, ciks: list[str], columns: list[str]
+) -> dict[str, dict[str, CellNote]]:
+    metric_cols = [c for c in columns if c not in CATEGORICAL_FIELDS]
+    out: dict[str, dict[str, CellNote]] = {}
+    if not ciks or not metric_cols:
+        return out
+    rows = con.execute(
+        "SELECT cik, metric_id, code, message FROM metric_notes "
+        "WHERE list_contains($ciks, cik) AND list_contains($metrics, metric_id)",
+        {"ciks": ciks, "metrics": metric_cols},
+    ).fetchall()
+    for cik, metric_id, code, message in rows:
+        out.setdefault(cik, {})[metric_id] = CellNote(code=NoteCode(code), message=message)
+    return out
+
+
+def _cell(value: Any) -> CellValue:
+    return value if value is None or isinstance(value, bool | str) else float(value)
+
+
+def run_screen(
+    con: duckdb.DuckDBPyConnection,
+    screen: Screen,
+    registry: MetricRegistry,
+    config: ScreenConfig | None = None,
+) -> ScreenRun:
+    """Validate and run `screen` on the build behind `con` (read-only is enough).
+
+    Raises `InvalidScreenError` (422) when the screen doesn't fit the registry."""
+    config = config or load_screen_config()
+    warnings = check_screen(screen, registry)
+    compiled = compile_screen(screen, registry, config)
+    meta = build_meta(con)
+
+    counts_row = con.execute(
+        compiled.counts_sql, _bound(compiled.counts_sql, compiled.params)
+    ).fetchone()
+    assert counts_row is not None
+    counts = (int(counts_row[0]), int(counts_row[1]), int(counts_row[2]))
+    cur = con.execute(compiled.sql, _bound(compiled.sql, compiled.params))
+    rows = [dict(zip(compiled.row_columns, r, strict=True)) for r in cur.fetchall()]
+
+    funnel = _funnel(compiled, rows, counts, registry)
+    passing = [r for r in rows if all(r[f"s{s.index}_ok"] for s in compiled.steps)]
+    near = _near_misses(compiled, rows, registry) if screen.near_misses else []
+
+    scores: dict[str, _Score] = {}
+    positions: dict[str, int] | None = None
+    if screen.rank is not None:
+        tol = config.float_tolerance
+        scores = {r["cik"]: _score_row(screen, compiled, r, tol) for r in passing}
+        positions = _rank_positions(screen, passing, scores)
+
+    page = _sort_rows(screen, passing, positions)[: screen.limit]
+    notes = _notes(con, [r["cik"] for r in page], compiled.columns)
+    results: list[ResultRow] = []
+    for r in page:
+        sc = scores.get(r["cik"])
+        values: dict[str, CellValue] = {c: _cell(r[c]) for c in compiled.columns}
+        row_notes = dict(notes.get(r["cik"], {}))
+        if RANK_SCORE in screen.columns:
+            values[RANK_SCORE] = sc.score if sc else None
+            if sc is not None and sc.note is not None:
+                row_notes[RANK_SCORE] = sc.note
+        results.append(
+            ResultRow(
+                cik=r["cik"],
+                ticker=r["ticker"],
+                name=r["name"],
+                sector=Sector(r["sector"]),
+                rank=positions.get(r["cik"]) if positions is not None else None,
+                rank_score=sc.score if sc else None,
+                factor_contributions=sc.contributions if sc else {},
+                values=values,
+                notes=row_notes,
+            )
+        )
+
+    response = ScreenResponse(
+        build_id=meta.get("build_id"),
+        as_of=_as_of(meta),
+        universe_count=counts[1],
+        funnel=funnel,
+        total=len(passing),
+        results=results,
+        near_misses=near,
+        warnings=warnings,
+    )
+    return ScreenRun(response=response, compiled=compiled)
