@@ -41,7 +41,8 @@ def test_exchange_normalization() -> None:
     assert normalize_exchange("Nasdaq") is Exchange.NASDAQ
     assert normalize_exchange("NYSE") is Exchange.NYSE
     assert normalize_exchange("OTC") is Exchange.OTC
-    assert normalize_exchange("TXSE") is None
+    assert normalize_exchange("TXSE") is Exchange.TXSE
+    assert normalize_exchange("LSE") is None
     assert normalize_exchange(None) is None
 
 
@@ -82,11 +83,20 @@ def test_nasdaq_style_derived_symbols_are_not_primary() -> None:
 
 
 def test_otc_only_and_unknown_exchanges_are_kept() -> None:
-    m = tmap([8, "Otc Co", "OTCC", "OTC"], [9, "Texas Co", "TXC", "TXSE"], [10, "New", "NEW", None])
+    m = tmap([8, "Otc Co", "OTCC", "OTC"], [9, "Odd Co", "ODD", "LSE"], [10, "New", "NEW", None])
     assert m["0000000008"].primary.exchange is Exchange.OTC
-    tx = m["0000000009"].primary
-    assert tx.exchange is None and tx.sec_exchange == "TXSE"
+    odd = m["0000000009"].primary
+    assert odd.exchange is None and odd.sec_exchange == "LSE"
     assert m["0000000010"].primary.exchange is None
+
+
+def test_txse_listing_is_a_default_exchange() -> None:
+    m = tmap([1276187, "Energy Transfer LP", "ET", "TXSE"], [1276187, "Energy Transfer LP", "ET-PI", "TXSE"],
+             [9, "Dual Co", "DUOF", "OTC"], [9, "Dual Co", "DUO", "TXSE"])  # fmt: skip
+    et = m["0001276187"].primary
+    assert et.ticker == "ET" and et.exchange is Exchange.TXSE
+    duo = m["0000000009"].primary
+    assert duo.ticker == "DUO" and duo.exchange is Exchange.TXSE  # TXSE outranks OTC
 
 
 def test_duplicate_rows_collapse() -> None:

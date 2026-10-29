@@ -5,7 +5,7 @@
 - Provisional `primary_ticker`: the first common-stock ticker (not a preferred, warrant, unit or
   right) on the CIK's best exchange, in SEC-file order. WT-06 finalizes it by liquidity.
 - `exchange` is the primary ticker's exchange, normalized to the `Exchange` enum. Labels outside
-  the enum (e.g. TXSE) give `exchange=None` and are kept in `sec_exchange`.
+  the enum give `exchange=None` and are kept in `sec_exchange`.
 - OTC listings are kept (with their exchange); the default universe excludes them.
 """
 
@@ -13,17 +13,15 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from glint.contracts.enums import Exchange
+from glint.contracts.enums import DEFAULT_EXCHANGES, Exchange
 
 # Preferreds (-PA…-PZ, -P), warrants (-WS/-WT), units (-U/-UN), rights (-R/-RI/-RT).
 NON_COMMON = re.compile(r"-(P[A-Z]?|WS|WT|U|UN|R|RI|RT)$")
 NASDAQ_DERIVED_SUFFIX = frozenset("WURP")
 _EXCHANGES = {e.value: e for e in Exchange}
 # Lower is better when choosing the primary listing.
-_RANK = {
-    Exchange.NYSE: 0,
-    Exchange.NASDAQ: 0,
-    Exchange.NYSE_AMERICAN: 0,
+_RANK: dict[Exchange | None, int] = {
+    **dict.fromkeys(DEFAULT_EXCHANGES, 0),
     Exchange.CBOE: 1,
     None: 2,
     Exchange.OTC: 3,

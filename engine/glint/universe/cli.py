@@ -25,8 +25,11 @@ def load_companies(sec_raw: Path) -> tuple[pl.DataFrame, Path]:
     return pl.read_parquet(folder / COMPANIES_FILE), folder
 
 
+DEFAULT_EXCHANGES_LABEL = "/".join(e.value for e in DEFAULT_EXCHANGES)
+
+
 def default_universe(df: pl.DataFrame) -> pl.DataFrame:
-    """Default universe (SPEC §2.3): listed on NYSE/Nasdaq/NYSE American, operating, has facts."""
+    """Default universe (SPEC §2.3): listed on a default exchange, operating, has facts."""
     return df.filter(
         pl.col("exchange").is_in([e.value for e in DEFAULT_EXCHANGES])
         & (pl.col("kind") == Kind.OPERATING.value)
@@ -50,7 +53,7 @@ def summary(df: pl.DataFrame, folder: Path) -> None:
     uni = default_universe(df)
     console.print(f"Universe from {folder} — {df.height:,} CIKs with tickers")
     console.print(
-        f"Default universe (NYSE/Nasdaq/NYSE American, operating, has facts): {uni.height:,}"
+        f"Default universe ({DEFAULT_EXCHANGES_LABEL}, operating, has facts): {uni.height:,}"
     )
     console.print(f"CIKs with no XBRL financial facts: {df.filter(~pl.col('has_facts')).height:,}")
     df = df.with_columns(

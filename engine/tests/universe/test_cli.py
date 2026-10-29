@@ -24,6 +24,9 @@ def write_companies(raw: Path) -> None:
         {**base, "cik": "0001999999", "name": "Otc Co", "tickers": ["OTCC"], "primary_ticker": "OTCC",
          "exchange": "OTC", "sector": "Unclassified", "kind": "operating",
          "is_foreign_filer": False, "is_reit": False, "has_facts": False},
+        {**base, "cik": "0001276187", "name": "Energy Transfer LP", "tickers": ["ET", "ET.PI"],
+         "primary_ticker": "ET", "exchange": "TXSE", "sector": "Energy", "kind": "operating",
+         "is_foreign_filer": False, "is_reit": False, "has_facts": True},
     ]  # fmt: skip
     pl.DataFrame(rows, schema=SCHEMA).write_parquet(folder / COMPANIES_FILE)
 
@@ -32,8 +35,8 @@ def test_summary(db_dir: Path) -> None:
     write_companies(db_dir.parent / "raw")
     r = runner.invoke(app, ["universe", "--summary"])
     assert r.exit_code == 0, r.output
-    assert "3 CIKs" in r.output
-    assert "Default universe (NYSE/Nasdaq/NYSE American, operating, has facts): 2" in r.output
+    assert "4 CIKs" in r.output
+    assert "Default universe (NYSE/Nasdaq/NYSE American/TXSE, operating, has facts): 3" in r.output
     assert "CIKs with no XBRL financial facts: 1" in r.output
     assert "Insurance" in r.output and "foreign" in r.output
 
