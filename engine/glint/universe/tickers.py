@@ -1,0 +1,100 @@
+"""Ticker map from company_tickers_exchange.json (WT-01 step 4). Pure functions.
+
+- Canonical symbols use a dot for classes (`BRK.B`); the SEC spelling (`BRK-B`) is kept as given.
+- One row per CIK with every ticker, in SEC-file order.
+- Provisional `primary_ticker`: the first common-stock ticker (not a preferred, warrant, unit or
+  right) on the CIK's best exchange, in SEC-file order. WT-06 finalizes it by liquidity.
+- `exchange` is the primary ticker's exchange, normalized to the `Exchange` enum. Labels outside
+  the enum (e.g. TXSE) give `exchange=None` and are kept in `sec_exchange`.
+- OTC listings are kept (with their exchange); the default universe excludes them.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from glint.contracts.enums import Exchange
+
+# Preferreds (-PA…-PZ, -P), warrants (-WS/-WT), units (-U/-UN), rights (-R/-RI/-RT).
+NON_COMMON = re.compile(r"-(P[A-Z]?|WS|WT|U|UN|R|RI|RT)$")
+_EXCHANGES = {e.value: e for e in Exchange}
+# Lower is better when choosing the primary listing.
+_RANK = {
+    Exchange.NYSE: 0,
+    Exchange.NASDAQ: 0,
+    Exchange.NYSE_AMERICAN: 0,
+    Exchange.CBOE: 1,
+    None: 2,
+    Exchange.OTC: 3,
+}
+
+
+def canonical_symbol(sec_symbol: str) -> str:
+    return sec_symbol.strip().upper().replace("-", ".")
+
+
+def is_common(sec_symbol: str) -> bool:
+    return NON_COMMON.search(sec_symbol.upper()) is None
+
+
+def normalize_exchange(label: str | None) -> Exchange | None:
+    return _EXCHANGES.get(label) if label else None
+
+
+@dataclass(frozen=True)
+class Listing:
+    sec_symbol: str
+    ticker: str
+    exchange: Exchange | None
+    sec_exchange: str | None
+
+
+@dataclass(frozen=True)
+class TickerInfo:
+    cik: str
+    sec_name: str
+    listings: list[Listing]
+    primary: Listing
+
+    @property
+    def tickers(self) -> list[str]:
+        return [listing.ticker for listing in self.listings]
+
+    @property
+    def sec_symbols(self) -> list[str]:
+        return [listing.sec_symbol for listing in self.listings]
+
+
+def _pick_primary(listings: list[Listing]) -> Listing:
+    common = [x for x in listings if is_common(x.sec_symbol)] or listings
+    best = min(_RANK[x.exchange] for x in common)
+    return next(x for x in common if _RANK[x.exchange] == best)
+
+
+def build_ticker_map(doc: dict[str, Any]) -> dict[str, TickerInfo]:
+    """company_tickers_exchange.json → TickerInfo by 10-digit CIK."""
+    idx = {f: i for i, f in enumerate(doc["fields"])}
+    rows: list[list[Any]] = doc["data"]
+    grouped: dict[str, tuple[str, list[Listing]]] = {}
+    for r in rows:
+        cik = f"{int(r[idx['cik']]):010d}"
+        sec_symbol = str(r[idx["ticker"]])
+        label = r[idx["exchange"]]
+        listing = Listing(
+            sec_symbol=sec_symbol,
+            ticker=canonical_symbol(sec_symbol),
+            exchange=normalize_exchange(label),
+            sec_exchange=str(label) if label else None,
+        )
+        _, listings = grouped.setdefault(cik, (str(r[idx["name"]]), []))
+        if listing.ticker not in {x.ticker for x in listings}:
+            listings.append(listing)
+    return {
+        cik: TickerInfo(cik=cik, sec_name=name, listings=listings, primary=_pick_primary(listings))
+        for cik, (name, listings) in grouped.items()
+    }
+
+
+def ticker_index(tmap: dict[str, TickerInfo]) -> dict[str, str]:
+    """Canonical ticker → CIK (for lookups like `glint universe BRK.B`)."""
+    return {t: info.cik for info in tmap.values() for t in info.tickers}
