@@ -35,7 +35,7 @@ def _index(build: Build) -> SearchIndex:
 
 
 @router.get("/api/search")
-def search(build: CurrentBuild, q: str = Query(min_length=1, max_length=100)) -> SearchResponse:
+def search(build: CurrentBuild, q: str = Query(min_length=1)) -> SearchResponse:
     """Up to 10 companies: exact ticker, then ticker prefix, then name prefix, then fuzzy name.
     Every kind is searchable; the hit says which kind it is."""
     query = q.strip()
@@ -133,9 +133,7 @@ def _sources(build: Build, cik: str) -> list[SourceFiling]:
 def company(
     ticker: str,
     build: CurrentBuild,
-    screen: Annotated[
-        str | None, Query(description="lz-string compressed Screen JSON (as in `?s=`)")
-    ] = None,
+    screen: Annotated[str | None, Query(description="lz-string compressed Screen JSON")] = None,
 ) -> CompanyResponse:
     """Any kind of company is served (200), with `company.kind` saying what it is. Unknown
     tickers are 404 UNKNOWN_TICKER. With `screen`, `why_passed` lists every filter leaf."""
