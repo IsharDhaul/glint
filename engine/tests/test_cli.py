@@ -11,7 +11,6 @@ SUB_APPS = [
 ]  # fmt: skip
 
 STUBS = [
-    (["financials", "AAPL", "--basis", "ttm"], "WT-03"),
     (["metrics", "AAPL"], "WT-06"),
     (["refresh", "--no-download"], "WT-07"),
     (["serve"], "WT-08"),

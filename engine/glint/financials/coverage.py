@@ -129,24 +129,28 @@ class CoverageReport:
         return sum(shares) / len(shares) if shares else None
 
 
+def add_company(
+    report: CoverageReport, group: Group, cf: CompanyFinancials, concepts: ConceptMap
+) -> None:
+    """Count one company into `report` (so a universe build never holds every company)."""
+    report.companies[group] += 1
+    for item in concepts.concepts:
+        b = _flow_basis(concepts, item, report.basis)
+        end = _end_for(cf, item, b)
+        v = cf.series(item, b).get(end) if end else None
+        if v is not None:
+            report.present.setdefault(item, Counter())[group] += 1
+            # Summed TTMs carry no single tag: attribute the latest FY (or MRQ) value's tag.
+            src = v if v.source_tag or v.derived else cf.latest(item, Basis.FY) or v
+            report.tags.setdefault(item, Counter())[src.source_tag or "derived"] += 1
+
+
 def coverage(
     companies: Iterable[tuple[Group, CompanyFinancials]],
     concepts: ConceptMap,
     basis: Basis = Basis.TTM,
 ) -> CoverageReport:
     report = CoverageReport(basis=basis)
-    for item in concepts.concepts:
-        report.present[item] = Counter()
-        report.tags[item] = Counter()
     for group, cf in companies:
-        report.companies[group] += 1
-        for item in concepts.concepts:
-            b = _flow_basis(concepts, item, basis)
-            end = _end_for(cf, item, b)
-            v = cf.series(item, b).get(end) if end else None
-            if v is not None:
-                report.present[item][group] += 1
-                # Summed TTMs carry no single tag: attribute the latest FY (or MRQ) value's tag.
-                src = v if v.source_tag or v.derived else cf.latest(item, Basis.FY) or v
-                report.tags[item][src.source_tag or "derived"] += 1
+        add_company(report, group, cf, concepts)
     return report
