@@ -1,8 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test("home shows the synthetic build from mock mode", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Glint" })).toBeVisible();
+test("screener layout: banner, as-of line, universe, sieve, results, drawer", async ({ page }) => {
+  await page.goto("/?mock=ok");
   await expect(page.getByTestId("synthetic-banner")).toHaveText("SYNTHETIC DATA: NOT REAL COMPANIES");
-  await expect(page.getByText("mock JSON (web/mocks)")).toBeVisible();
+  await expect(page.getByText(/Fundamentals: SEC bulk file of .* ET · Prices: close of/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Universe" })).toContainText("ex-SPACs/funds/shells");
+  await expect(page.getByText(/excluded$/)).toBeVisible();
+  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Universe");
+
+  const firstRow = page.locator("tbody tr").first();
+  await expect(firstRow).toContainText("SYN");
+  await firstRow.click();
+  await expect(page.getByRole("dialog")).toContainText("Synthetic Co");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("a preset loads its filters, sieve steps and ranking", async ({ page }) => {
+  await page.goto("/?mock=ok");
+  await page.getByRole("button", { name: "Presets" }).click();
+  await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
+  await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
+  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
+  await expect(page.getByRole("region", { name: "Rank by" })).toContainText("ROIC");
+  await expect(page.getByText(/Near misses/)).toBeVisible();
+});
+
+test("API down and no build show their states", async ({ page }) => {
+  await page.goto("/?mock=down");
+  await expect(page.getByRole("alert").first()).toContainText("API unreachable");
+  await page.goto("/?mock=nobuild");
+  await expect(page.getByRole("alert").first()).toContainText("glint refresh");
+  await page.goto("/?mock=ok");
 });

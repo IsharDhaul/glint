@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDateTimeEt,
   formatDays,
+  formatFiscalYearEnd,
   formatFrac,
   formatMetric,
   formatMultiple,
@@ -152,6 +153,14 @@ describe("dates", () => {
     expect(formatDate("2026-01-02T08:00:00Z")).toBe("2026-01-02");
     expect(formatDate(null)).toBe("—");
     expect(formatDate("not a date")).toBe("—");
+  });
+
+  it("formatFiscalYearEnd reads SEC MMDD", () => {
+    expect(formatFiscalYearEnd("1231")).toBe("Dec 31");
+    expect(formatFiscalYearEnd("0630")).toBe("Jun 30");
+    expect(formatFiscalYearEnd("0105")).toBe("Jan 5");
+    expect(formatFiscalYearEnd("1331")).toBe("1331");
+    expect(formatFiscalYearEnd(null)).toBe("—");
   });
 
   it("formatDateTimeEt converts to New York time, both DST and standard", () => {

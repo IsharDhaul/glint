@@ -116,6 +116,16 @@ export function formatDate(iso: string | null | undefined): string {
   return d ? dateFmt.format(d) : "—";
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** SEC fiscal year end "MMDD" ("1231", "0630") → "Dec 31"; anything else as given. */
+export function formatFiscalYearEnd(mmdd: string | null | undefined): string {
+  const m = mmdd ? /^(\d{2})(\d{2})$/.exec(mmdd) : null;
+  const month = m ? MONTHS[Number(m[1]) - 1] : undefined;
+  if (!m || !month) return mmdd ?? "—";
+  return `${month} ${Number(m[2])}`;
+}
+
 /** ISO timestamp → "2026-01-02 03:00 ET" (SPEC §2.11 freshness line). */
 export function formatDateTimeEt(iso: string | null | undefined): string {
   const d = iso ? parseDate(iso) : null;

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
-import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, requestedMetrics } from "./generate";
-import { MOCK_PRESETS } from "./presets";
+import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
+import { loadPresetFiles } from "./presetFiles";
+
+const MOCK_PRESETS = await loadPresetFiles();
 
 const screen: Screen = {
   dsl_version: 1,
@@ -21,7 +23,7 @@ const screen: Screen = {
       },
     ],
   },
-  columns: ["market_cap", "roic", "not_a_metric"],
+  columns: ["ticker", "name", "market_cap", "roic", "not_a_metric"],
   limit: 50,
   near_misses: true,
 };
@@ -52,7 +54,7 @@ describe("mockScreen", () => {
     expect(res.results.length).toBeLessThanOrEqual(Math.min(screen.limit, res.total));
     for (const row of res.results) {
       expect(row.ticker.startsWith("SYN")).toBe(true);
-      for (const id of requestedMetrics(screen)) expect(row.values).toHaveProperty(id);
+      expect(Object.keys(row.values)).toEqual(responseColumns(screen));
       expect(row.values.not_a_metric).toBeNull();
       expect(row.notes.not_a_metric?.code).toBe("MISSING_INPUT");
       for (const [id, v] of Object.entries(row.values)) {
@@ -80,8 +82,23 @@ describe("mockScreen", () => {
   });
 
   it("ranks 1..n when the screen ranks", () => {
-    const ranked = mockScreen(MOCK_DATA, MOCK_PRESETS[0]!.screen);
+    const ranked = mockScreen(MOCK_DATA, MOCK_PRESETS.find((p) => p.screen.rank)!.screen);
     expect(ranked.results.map((r) => r.rank)).toEqual(ranked.results.map((_, i) => i + 1));
+  });
+
+  it("matches the engine's column rules: defaults, categorical fields, rank_score", () => {
+    const bare = mockScreen(MOCK_DATA, { dsl_version: 1, name: "bare", limit: 10, near_misses: false });
+    expect(Object.keys(bare.results[0]!.values)).toEqual(["ticker", "name", "sector", "market_cap"]);
+    expect(bare.results[0]!.values.ticker).toBe(bare.results[0]!.ticker);
+    expect(bare.results.map((r) => r.ticker)).toEqual([...bare.results.map((r) => r.ticker)].sort());
+
+    const qc = MOCK_PRESETS.find((p) => p.id === "quality-compounders")!;
+    const ranked = mockScreen(MOCK_DATA, qc.screen);
+    for (const row of ranked.results) expect(row.values.rank_score).toBe(row.rank_score);
+  });
+
+  it("serves the real config/presets files", () => {
+    expect(MOCK_PRESETS.map((p) => p.id)).toEqual(expect.arrayContaining(["quality-compounders", "magic-formula", "dilution-watch"]));
   });
 
   it("every mock preset produces a response", () => {
@@ -112,7 +129,7 @@ describe("other mocks", () => {
   it("csv has visible columns, as-of stamps and notes", () => {
     const res = mockScreen(MOCK_DATA, screen);
     const [header, first] = mockCsv(res, screen).split("\n");
-    expect(header).toBe("ticker,name,sector,market_cap,roic,not_a_metric,fcf_yield,revenue_growth_yoy,operating_margin_change_yoy,as_of_fundamentals,as_of_prices,notes");
+    expect(header).toBe("ticker,name,market_cap,roic,not_a_metric,as_of_fundamentals,as_of_prices,notes");
     expect(first).toContain("not_a_metric: MISSING_INPUT");
   });
 });

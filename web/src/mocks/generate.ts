@@ -25,21 +25,26 @@ const SYNTHETIC_MISSING = (metric: string): S["CellNote"] => ({
   message: `Synthetic: ${metric} is not in the mock set.`,
 });
 
-/** Metrics a response must carry: requested columns, then filter metrics, rank factors and sort key. */
-export function requestedMetrics(screen: Screen): string[] {
-  const ids = new Set<string>(screen.columns ?? []);
-  const walk = (n: Condition | Group) => (isGroup(n) ? n.children?.forEach(walk) : ids.add(n.metric));
-  screen.filters?.children?.forEach(walk);
-  screen.rank?.factors.forEach((f) => ids.add(f.metric));
-  if (screen.sort) ids.add(screen.sort.by);
-  return [...ids];
+// Mirrors the engine (WT-04): `values` holds exactly `screen.columns`, in order, defaulting to
+// these; categorical fields come from the row; `rank_score` is filled in after ranking.
+export const DEFAULT_COLUMNS = ["ticker", "name", "sector", "market_cap"];
+const CATEGORICAL = new Set(["ticker", "name", "sector", "exchange", "kind"]);
+export const RANK_SCORE = "rank_score";
+
+export function responseColumns(screen: Screen): string[] {
+  return screen.columns && screen.columns.length > 0 ? screen.columns : DEFAULT_COLUMNS;
 }
 
-function project(row: MockRow, metrics: string[]): MockRow {
+function project(row: MockRow, columns: string[]): MockRow {
   const values: MockRow["values"] = {};
   const notes: MockRow["notes"] = {};
-  for (const id of metrics) {
-    if (id in row.values) {
+  for (const id of columns) {
+    if (CATEGORICAL.has(id)) {
+      values[id] = id === "kind" ? "synthetic" : id === "exchange" ? null : row[id as "ticker" | "name" | "sector"];
+      if (id === "exchange") notes[id] = SYNTHETIC_MISSING(id);
+    } else if (id === RANK_SCORE) {
+      values[id] = null;
+    } else if (id in row.values) {
       values[id] = row.values[id] ?? null;
       const note = row.notes[id];
       if (note) notes[id] = note;
@@ -51,14 +56,20 @@ function project(row: MockRow, metrics: string[]): MockRow {
   return { ...row, values, notes, rank: null, rank_score: null, factor_contributions: {} };
 }
 
+function sortKey(row: MockRow, by: string): unknown {
+  if (by === "ticker" || by === "name" || by === "sector") return row[by];
+  return row.values[by] ?? (by in row.values ? null : undefined);
+}
+
 function compareValues(a: unknown, b: unknown, dir: "asc" | "desc"): number {
   // Nulls last in both directions, like the API.
-  const an = typeof a === "number" ? a : null;
-  const bn = typeof b === "number" ? b : null;
+  const an = typeof a === "number" || typeof a === "string" ? a : null;
+  const bn = typeof b === "number" || typeof b === "string" ? b : null;
   if (an === null && bn === null) return 0;
   if (an === null) return 1;
   if (bn === null) return -1;
-  return dir === "asc" ? an - bn : bn - an;
+  const c = typeof an === "string" || typeof bn === "string" ? String(an).localeCompare(String(bn)) : an - bn;
+  return dir === "asc" ? c : -c;
 }
 
 export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boolean } = {}): S["ScreenResponse"] {
@@ -94,12 +105,13 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
     binding.binding = true;
   }
 
-  const cols = requestedMetrics(screen);
+  const cols = responseColumns(screen);
   const pool = shuffle(r, data.rows);
   const take = Math.min(screen.limit, remaining, pool.length);
   let results = pool.slice(0, take).map((row) => project(row, cols));
 
-  if (screen.rank && screen.rank.factors.length > 0) {
+  const ranked = Boolean(screen.rank && screen.rank.factors.length > 0);
+  if (screen.rank && ranked) {
     const factors = screen.rank.factors;
     const total = factors.reduce((s, f) => s + f.weight, 0) || 1;
     results = results.map((row) => {
@@ -107,14 +119,19 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
       const contributions = Object.fromEntries(
         factors.map((f) => [f.metric, Math.round(score * (f.weight / total) * 1000) / 1000]),
       );
-      return { ...row, rank_score: score, factor_contributions: contributions };
+      const values = RANK_SCORE in row.values ? { ...row.values, [RANK_SCORE]: score } : row.values;
+      return { ...row, values, rank_score: score, factor_contributions: contributions };
     });
     results.sort((a, b) => (b.rank_score ?? 0) - (a.rank_score ?? 0) || a.ticker.localeCompare(b.ticker));
     results = results.map((row, i) => ({ ...row, rank: i + 1 }));
   }
-  if (screen.sort) {
-    const { by, dir } = screen.sort;
-    results.sort((a, b) => compareValues(a.values[by], b.values[by], dir) || a.ticker.localeCompare(b.ticker));
+  // Engine default: rank_score desc (best first) when ranked, else ticker asc.
+  const sort = screen.sort ?? (ranked ? null : { by: "ticker", dir: "asc" as const });
+  if (sort && sort.by !== RANK_SCORE) {
+    const { by, dir } = sort;
+    results.sort((a, b) => compareValues(sortKey(a, by), sortKey(b, by), dir) || a.ticker.localeCompare(b.ticker));
+  } else if (sort?.by === RANK_SCORE && sort.dir === "asc") {
+    results.reverse();
   }
 
   const nearMisses: S["NearMiss"][] = [];
@@ -307,17 +324,14 @@ export function mockHistoryPoints(row: MockRow, metric: string): S["HistoryPoint
 
 /** CSV for /api/screen/export: visible columns + as-of stamps + null-reason notes (SPEC §2.12). */
 export function mockCsv(res: S["ScreenResponse"], screen: Screen): string {
-  const cols = requestedMetrics(screen);
+  const cols = responseColumns(screen);
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  const header = ["ticker", "name", "sector", ...cols, "as_of_fundamentals", "as_of_prices", "notes"];
+  const header = [...cols, "as_of_fundamentals", "as_of_prices", "notes"];
   const lines = res.results.map((row) => {
     const notes = Object.entries(row.notes)
       .map(([k, n]) => `${k}: ${n.code}`)
       .join("; ");
     return [
-      row.ticker,
-      row.name,
-      row.sector,
       ...cols.map((c) => (row.values[c] === null || row.values[c] === undefined ? "" : String(row.values[c]))),
       res.as_of.fundamentals ?? "",
       res.as_of.prices ?? "",

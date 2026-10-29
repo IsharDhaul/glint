@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { InlineScript } from "@/components/InlineScript";
+import { AppFooter, AppHeader } from "@/components/layout/AppHeader";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 import { isMockMode } from "@/lib/api/config";
 import { PREFS_SCRIPT } from "@/lib/prefs";
@@ -27,9 +28,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <InlineScript html={PREFS_SCRIPT} />
       </head>
-      <body className="min-h-screen font-sans antialiased">
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         {isMockMode() && <SyntheticBanner />}
-        <Providers>{children}</Providers>
+        <Providers>
+          <AppHeader />
+          <div className="flex-1">{children}</div>
+          <AppFooter />
+        </Providers>
       </body>
     </html>
   );

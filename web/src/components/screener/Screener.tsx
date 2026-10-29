@@ -1,0 +1,157 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { SieveBar } from "@/components/ui/SieveBar";
+import { api, unwrap } from "@/lib/api/client";
+import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen } from "@/lib/api/hooks";
+import type { components } from "@/lib/api/types";
+import { formatCount } from "@/lib/format";
+import { DEFAULT_COLUMNS, effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
+import { metricMap } from "@/lib/screen/describe";
+import type { Screen } from "@/lib/screen/types";
+import { CompanyDrawer } from "./CompanyDrawer";
+import { FilterPanel } from "./FilterPanel";
+import { NearMisses } from "./NearMisses";
+import { ResultsTable } from "./ResultsTable";
+import { StatusBanner } from "./StatusBanner";
+import { Toolbar } from "./Toolbar";
+
+type Universe = components["schemas"]["Universe"];
+
+/** The main screen (SPEC §3.2): top bar, filter panel, sieve, results, near misses, drawer. */
+export function Screener() {
+  const [screen, setScreen] = useState<Screen>(emptyScreen);
+  const [ticker, setTicker] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<number | null>(null);
+  const qc = useQueryClient();
+
+  const meta = useMeta();
+  const metricsQ = useMetrics();
+  const presets = usePresets();
+  const result = useScreen(screen);
+  const metrics = useMemo(() => metricMap(metricsQ.data?.metrics ?? []), [metricsQ.data]);
+
+  const data = result.data;
+  const stale = result.isPlaceholderData || (result.isError && data !== undefined);
+
+  const loadPreset = async (id: string) => {
+    const res = await qc.fetchQuery({
+      queryKey: queryKeys.preset(id),
+      queryFn: () => unwrap(api.GET("/api/presets/{preset_id}", { params: { path: { preset_id: id } } })),
+      staleTime: Infinity,
+    });
+    setScreen(res.preset.screen);
+    setTicker(null);
+  };
+
+  const patchUniverse = (patch: Partial<Universe>) =>
+    setScreen((s) => ({ ...s, universe: { ...effectiveUniverse(s.universe), ...patch } }));
+
+  const removeFilter = (i: number) =>
+    setScreen((s) => ({ ...s, filters: { op: "and", children: (s.filters?.children ?? []).filter((_, j) => j !== i) } }));
+
+  const jumpToFilter = (index: number) => {
+    const i = index - 1;
+    setHighlight(i);
+    document.getElementById(`filter-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => setHighlight((h) => (h === i ? null : h)), 1500);
+  };
+
+  const doExport = async () => {
+    const { blob, filename } = await exportScreen(screen);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="flex min-h-[calc(100vh-7rem)] flex-col">
+      <Toolbar
+        screen={screen}
+        onUniverse={patchUniverse}
+        presets={presets.data?.presets ?? []}
+        onPreset={(id) => void loadPreset(id)}
+        buildCount={meta.data?.universe_counts?.companies ?? null}
+        universeCount={data?.universe_count ?? null}
+        onExport={doExport}
+        onShare={() => navigator.clipboard.writeText(window.location.href)}
+      />
+
+      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <aside aria-label="Screen definition" className="lg:sticky lg:top-32 lg:self-start">
+          <FilterPanel screen={screen} metrics={metrics} onRemove={removeFilter} highlight={highlight} />
+        </aside>
+
+        <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
+          <StatusBanner error={result.error} />
+
+          <section aria-labelledby="sieve-h" className="space-y-2">
+            <h2 id="sieve-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+              Sieve
+            </h2>
+            {data ? (
+              <SieveBar steps={data.funnel} dimmed={stale || result.isFetching} onSelect={(s) => jumpToFilter(s.index)} />
+            ) : (
+              <div className="h-16 animate-pulse rounded bg-surface-2" aria-hidden />
+            )}
+          </section>
+
+          {data && data.warnings.length > 0 && (
+            <ul className="space-y-1 text-xs text-warn">
+              {data.warnings.map((w) => (
+                <li key={w}>⚠ {w}</li>
+              ))}
+            </ul>
+          )}
+
+          {data ? (
+            <div className={stale ? "opacity-50 transition-opacity duration-200" : "transition-opacity duration-200"}>
+              {data.total === 0 ? (
+                <EmptyResult funnel={data.funnel} />
+              ) : (
+                <ResultsTable
+                  rows={data.results}
+                  total={data.total}
+                  columns={screen.columns ?? DEFAULT_COLUMNS}
+                  metrics={metrics}
+                  selected={ticker}
+                  onOpen={setTicker}
+                />
+              )}
+            </div>
+          ) : result.isPending && !result.isError ? (
+            <div className="space-y-1" aria-label="Loading results">
+              {Array.from({ length: 8 }, (_, k) => (
+                <div key={k} className="h-row animate-pulse rounded bg-surface-2" />
+              ))}
+            </div>
+          ) : null}
+
+          {data && <NearMisses items={data.near_misses} metrics={metrics} onOpen={setTicker} />}
+        </main>
+      </div>
+
+      <CompanyDrawer ticker={ticker} onClose={() => setTicker(null)} />
+    </div>
+  );
+}
+
+function EmptyResult({ funnel }: { funnel: components["schemas"]["FunnelStep"][] }) {
+  const binding = funnel.find((s) => s.binding);
+  return (
+    <div className="rounded border border-line bg-surface p-panel text-sm">
+      <p className="font-medium">No companies pass.</p>
+      {binding ? (
+        <p className="text-muted">
+          Loosen the binding filter: <span className="text-accent">{binding.label}</span> (removed {formatCount(binding.removed)}).
+        </p>
+      ) : (
+        <p className="text-muted">The universe itself is empty. Widen it in the top bar.</p>
+      )}
+    </div>
+  );
+}

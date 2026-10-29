@@ -3,7 +3,7 @@ import type { components } from "@/lib/api/types";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
-import { MOCK_PRESETS } from "./presets";
+import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
 
 type S = components["schemas"];
@@ -35,18 +35,20 @@ export const handlers: HttpHandler[] = [
 
   http.get("*/api/sectors", async () => (await gate()) ?? HttpResponse.json(mockSectors(data))),
 
-  http.get("*/api/presets", async () =>
-    (await gate()) ??
-    HttpResponse.json<S["PresetListResponse"]>({
+  http.get("*/api/presets", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const presets = await mockPresets();
+    return HttpResponse.json<S["PresetListResponse"]>({
       build_id: buildId,
-      presets: MOCK_PRESETS.map(({ id, name, summary }) => ({ id, name, summary })),
-    }),
-  ),
+      presets: presets.map(({ id, name, summary }) => ({ id, name, summary })),
+    });
+  }),
 
   http.get("*/api/presets/:id", async ({ params }) => {
     const blocked = await gate();
     if (blocked) return blocked;
-    const preset = MOCK_PRESETS.find((p) => p.id === params.id);
+    const preset = (await mockPresets()).find((p) => p.id === params.id);
     return preset
       ? HttpResponse.json<S["PresetResponse"]>({ build_id: buildId, preset })
       : error(404, "UNKNOWN_PRESET", `No preset "${String(params.id)}".`);

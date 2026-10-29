@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DensityToggle, ThemeToggle } from "@/components/PrefsToggles";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Badge, Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
@@ -102,7 +101,7 @@ export function KitchenSink() {
   return (
     <div className="min-h-screen">
       {/* Top bar, as on the screener */}
-      <header className="sticky top-banner z-20 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="border-b border-line bg-surface">
         <div className="flex flex-wrap items-center gap-2 px-4 py-2">
           <span className="mr-2 flex items-center gap-1.5 text-sm font-bold tracking-[0.2em] text-accent">
             <span aria-hidden>◆</span> GLINT
@@ -119,8 +118,6 @@ export function KitchenSink() {
             <Button>Presets ▾</Button>
             <IconButton label="Export CSV">⤓</IconButton>
             <IconButton label="Copy share link">🔗</IconButton>
-            <ThemeToggle />
-            <DensityToggle />
           </div>
         </div>
         <p className="border-t border-line px-4 py-1 text-[11px] text-muted">
@@ -133,7 +130,7 @@ export function KitchenSink() {
         <div>
           <h1 className="text-2xl font-semibold">Kitchen sink</h1>
           <p className="text-sm text-muted">
-            WT-05 design pass. Every value is a hand-written sample. Toggle theme and density in the top bar.
+            WT-05 design pass. Every value is a hand-written sample. Toggle theme and density in the header.
           </p>
         </div>
 
