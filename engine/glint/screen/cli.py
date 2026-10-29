@@ -139,6 +139,8 @@ def _near_value(
         return f"{value * 100:.2f}%"
     if isinstance(value, float) and m is not None and m.unit is Unit.PP:
         return f"{value * 100:+.2f} pp"
+    if isinstance(value, float) and m is not None and m.unit is Unit.X:
+        return f"{value:.2f}x"
     return _cell(value, metric, registry)
 
 
