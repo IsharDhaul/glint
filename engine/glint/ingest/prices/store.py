@@ -6,6 +6,10 @@
     prices/holidays.json                        weekdays confirmed closed (never refetched)
     prices/reports/                             coverage / unmatched-symbol reports
 
+Files keep the symbol that traded that day. Reads (`read_bars`, `load_splits`) follow ticker
+changes in `config/ticker_changes.yaml`, so a renamed company's history arrives under its current
+symbol (see `ticker_changes`).
+
 Writes happen only inside `with store.writer():`, which holds `raw.lock`. Every file is written to
 a temp name and renamed into place, so a killed process leaves either the old file or the new
 one, never half of one; that is what makes the backfill safe to kill and restart.
@@ -27,6 +31,13 @@ from glint.core.errors import GlintError
 from glint.core.filelock import raw_lock
 from glint.core.paths import Paths
 from glint.ingest.prices.models import Bar, Split
+from glint.ingest.prices.ticker_changes import (
+    TickerChange,
+    effective_changes,
+    follow_changes,
+    load_ticker_changes,
+    related_symbols,
+)
 
 _DUCK_TO_POLARS: dict[str, Any] = {"VARCHAR": pl.String, "DATE": pl.Date, "DOUBLE": pl.Float64}
 BARS_SCHEMA: dict[str, Any] = {c: _DUCK_TO_POLARS[t] for c, t in PRICES_DAILY_COLUMNS.items()}
@@ -100,8 +111,13 @@ def splits_frame(splits: Iterable[Split]) -> pl.DataFrame:
 
 
 class PriceStore:
-    def __init__(self, paths: Paths) -> None:
+    def __init__(self, paths: Paths, ticker_changes: list[TickerChange] | None = None) -> None:
         self.paths = paths
+        self.ticker_changes = (
+            load_ticker_changes()
+            if ticker_changes is None
+            else sorted(ticker_changes, key=lambda c: c.effective)
+        )
         self.root = paths.prices_raw
         self.daily_dir = self.root / "daily"
         self.splits_path = self.root / "splits.parquet"
@@ -174,7 +190,7 @@ class PriceStore:
     def merge_splits(self, splits: Iterable[Split]) -> int:
         """Add splits not seen before (key: ticker + execution date). Returns how many were new."""
         self._require_lock()
-        old = self.load_splits()
+        old = self._raw_splits()
         new = splits_frame(splits)
         merged = (
             pl.concat([old, new])
@@ -218,10 +234,18 @@ class PriceStore:
     def holidays(self) -> set[date]:
         return {date.fromisoformat(e["date"]) for e in self._holiday_entries()}
 
-    def load_splits(self) -> pl.DataFrame:
+    def _raw_splits(self) -> pl.DataFrame:
         if not self.splits_path.exists():
             return pl.DataFrame(schema=SPLITS_SCHEMA)
         return pl.read_parquet(self.splits_path)
+
+    def active_changes(self) -> list[TickerChange]:
+        """Ticker changes already effective in the data (newest date on disk)."""
+        return effective_changes(self.ticker_changes, self.latest_date())
+
+    def load_splits(self) -> pl.DataFrame:
+        """Every split, under the symbol the company trades as now."""
+        return follow_changes(self._raw_splits(), self.active_changes(), "execution_date")
 
     def scan_bars(self) -> pl.LazyFrame:
         files = [self.partition_path(d) for d in self.dates_on_disk()]
@@ -235,12 +259,18 @@ class PriceStore:
         start: date | None = None,
         end: date | None = None,
     ) -> pl.DataFrame:
-        """Unadjusted bars, sorted by ticker then date."""
+        """Unadjusted bars under the current symbol (ticker changes followed), sorted by ticker
+        then date. Asking for a new symbol returns the old symbol's earlier bars too."""
+        changes = self.active_changes()
         lf = self.scan_bars()
-        if tickers is not None:
-            lf = lf.filter(pl.col("ticker").is_in(sorted(set(tickers))))
+        wanted = None if tickers is None else set(tickers)
+        if wanted is not None:
+            lf = lf.filter(pl.col("ticker").is_in(sorted(related_symbols(wanted, changes))))
         if start is not None:
             lf = lf.filter(pl.col("date") >= start)
         if end is not None:
             lf = lf.filter(pl.col("date") <= end)
-        return lf.sort(["ticker", "date"]).collect()
+        bars = follow_changes(lf.collect(), changes)
+        if wanted is not None:
+            bars = bars.filter(pl.col("ticker").is_in(sorted(wanted)))
+        return bars.sort(["ticker", "date"])
