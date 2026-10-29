@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@tanstack/react-query": "5.104.1",
+    "@tanstack/react-table": "9.2.8",
+    "@tanstack/react-virtual": "3.14.14",
     "geist": "1.7.2",
     "next": "^16.4.3",
     "openapi-fetch": "0.17.0",

@@ -7,11 +7,13 @@ import { api, unwrap } from "@/lib/api/client";
 import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
-import { DEFAULT_COLUMNS, effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
+import { nextSort, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
+import { effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
 import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
 import { useDebounced } from "@/lib/useDebounced";
+import { ColumnPicker } from "./ColumnPicker";
 import { CompanyDrawer } from "./CompanyDrawer";
 import { FilterPanel, type PickTarget } from "./FilterPanel";
 import { MetricPicker } from "./MetricPicker";
@@ -44,9 +46,21 @@ export function Screener() {
   // Only complete filters run; edits settle for 350 ms before a request goes out.
   const run = useMemo(() => runnable(screen, metrics), [screen, metrics]);
   const settled = useDebounced(run, 350);
-  const result = useScreen(metricsQ.data ? settled.screen : null);
+  const result = useScreen(metricsQ.data ? withBadgeColumns(settled.screen) : null);
 
   const data = result.data;
+
+  // New-entrant glint: rows not in the previous result set shimmer once (never on first load).
+  const [glint, setGlint] = useState<{ seen: typeof data; tickers: Set<string>; fresh: Set<string> }>({
+    seen: undefined,
+    tickers: new Set(),
+    fresh: new Set(),
+  });
+  if (data && !result.isPlaceholderData && data !== glint.seen) {
+    const tickers = new Set(data.results.map((r) => r.ticker));
+    const fresh = glint.seen ? new Set([...tickers].filter((t) => !glint.tickers.has(t))) : new Set<string>();
+    setGlint({ seen: data, tickers, fresh });
+  }
   const stale = result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run;
   const steps = settled.stepOf.map((s) => (s !== null ? (data?.funnel[s] ?? null) : null));
 
@@ -175,10 +189,21 @@ export function Screener() {
                 <ResultsTable
                   rows={data.results}
                   total={data.total}
-                  columns={screen.columns ?? DEFAULT_COLUMNS}
+                  screen={settled.screen}
+                  columns={responseColumns(data, settled.screen)}
                   metrics={metrics}
                   selected={ticker}
+                  freshTickers={glint.fresh}
                   onOpen={setTicker}
+                  onSort={(col, numeric) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) }))}
+                  actions={
+                    <ColumnPicker
+                      columns={userColumns(screen).slice(1)}
+                      metrics={metrics}
+                      ranked={Boolean(screen.rank)}
+                      onChange={(cols) => setScreen((s) => setColumns(s, cols))}
+                    />
+                  }
                 />
               )}
             </div>

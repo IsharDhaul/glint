@@ -91,9 +91,9 @@ export function ConditionEditor({
       )}
 
       {!compact && def && (kind === "number" || kind === "range") && (
-        <DistributionPanel metric={def} cond={cond} caption={<StepCaption step={step} complete={complete} />} />
+        <DistributionPanel metric={def} cond={cond} caption={<StepCaption step={step} complete={complete} inGroup={compact} />} />
       )}
-      {(compact || !(def && (kind === "number" || kind === "range"))) && <StepCaption step={step} complete={complete} />}
+      {(compact || !(def && (kind === "number" || kind === "range"))) && <StepCaption step={step} complete={complete} inGroup={compact} />}
     </div>
   );
 }
@@ -194,9 +194,9 @@ function ValueFields({
   }
 }
 
-function StepCaption({ step, complete }: { step?: FunnelStep; complete: boolean }) {
+function StepCaption({ step, complete, inGroup }: { step?: FunnelStep; complete: boolean; inGroup: boolean }) {
   if (!complete) return <p className="text-[11px] text-warn">Enter a value to apply this filter.</p>;
-  if (!step) return <p className="text-[11px] text-muted">Applies inside its group.</p>;
+  if (!step) return <p className="text-[11px] text-muted">{inGroup ? "Counted with its group." : "Updating…"}</p>;
   return (
     <p className="num text-[11px] text-muted">
       {formatCount(step.remaining)} kept · {formatCount(step.removed)} removed
