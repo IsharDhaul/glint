@@ -9,13 +9,16 @@ from glint.contracts.enums import Better, Unit
 from glint.contracts.metrics import MetricRegistry
 from glint.contracts.screen import (
     NUMERIC_CMPS,
+    SPECIAL_COLUMNS,
     VS_MEDIAN_CMPS,
     Comparator,
     Condition,
     FilterValue,
     Group,
+    RankMethod,
     Screen,
     ScreenIssue,
+    Within,
     validate_against_registry,
 )
 from glint.core.errors import ContractError
@@ -23,6 +26,8 @@ from glint.core.errors import ContractError
 # A `frac` or `pp` threshold above this in absolute value is probably a whole-number percent.
 FRACTION_WARN_ABS = 2
 
+RANK_SCORE = "rank_score"
+assert RANK_SCORE in SPECIAL_COLUMNS
 _FRACTION_UNITS = frozenset({Unit.FRAC, Unit.PP})
 _FRACTION_CMPS = NUMERIC_CMPS | VS_MEDIAN_CMPS | {Comparator.BETWEEN}
 
@@ -51,10 +56,31 @@ def _leaves(group: Group, path: list[str | int]) -> list[tuple[list[str | int], 
     return out
 
 
+def _universe_issues(screen: Screen) -> list[ScreenIssue]:
+    if not screen.universe.exchanges:
+        # An empty list would silently empty the universe (an empty sectors_include means
+        # "all sectors", so "none" here would read inconsistently).
+        return [ScreenIssue(path=["universe", "exchanges"], message="pick at least one exchange")]
+    return []
+
+
 def _rank_issues(screen: Screen, registry: MetricRegistry) -> list[ScreenIssue]:
     if screen.rank is None:
+        if RANK_SCORE in screen.columns:
+            i = screen.columns.index(RANK_SCORE)
+            return [ScreenIssue(path=["columns", i], message="rank_score needs a rank block")]
         return []
     issues: list[ScreenIssue] = []
+    if screen.rank.method is RankMethod.RANK_SUM and screen.rank.within is Within.SECTOR:
+        # Ordinal ranks within sectors aren't comparable across sectors of different sizes
+        # (a 9-company sector can't rank worse than 9). Percentiles are; use those.
+        issues.append(
+            ScreenIssue(
+                path=["rank", "within"],
+                message="rank_sum ranks aren't comparable across sectors; "
+                "use percentile_composite for within: sector",
+            )
+        )
     seen: set[str] = set()
     for i, f in enumerate(screen.rank.factors):
         path: list[str | int] = ["rank", "factors", i, "metric"]
@@ -98,7 +124,11 @@ def _as_fraction(value: FilterValue) -> str:
 
 def check_screen(screen: Screen, registry: MetricRegistry) -> list[str]:
     """Raise InvalidScreenError if the screen can't run; otherwise return its warnings."""
-    issues = validate_against_registry(screen, registry) + _rank_issues(screen, registry)
+    issues = (
+        validate_against_registry(screen, registry)
+        + _universe_issues(screen)
+        + _rank_issues(screen, registry)
+    )
     if issues:
         raise InvalidScreenError(issues)
     return _fraction_warnings(screen, registry)

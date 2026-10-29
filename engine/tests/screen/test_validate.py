@@ -82,3 +82,26 @@ def test_whole_number_percent_warns(live_registry: MetricRegistry) -> None:
     assert len(warnings) == 2
     assert "did you mean 0.15" in warnings[0]
     assert "filters.children.2" in warnings[1]
+
+
+def test_rank_score_column_needs_a_rank(live_registry: MetricRegistry) -> None:
+    with pytest.raises(InvalidScreenError, match="rank_score needs a rank block") as exc:
+        check_screen(_screen(columns=["ticker", "rank_score"]), live_registry)
+    assert exc.value.issues[0].path == ["columns", 1]
+
+
+def test_rank_sum_within_sector_is_rejected(live_registry: MetricRegistry) -> None:
+    s = _screen(
+        rank={
+            "method": "rank_sum",
+            "within": "sector",
+            "factors": [{"metric": "roic", "weight": 1}, {"metric": "fcf_yield", "weight": 1}],
+        }
+    )
+    with pytest.raises(InvalidScreenError, match="percentile_composite"):
+        check_screen(s, live_registry)
+
+
+def test_empty_exchanges_is_rejected(live_registry: MetricRegistry) -> None:
+    with pytest.raises(InvalidScreenError, match="at least one exchange"):
+        check_screen(_screen(universe={"exchanges": []}), live_registry)

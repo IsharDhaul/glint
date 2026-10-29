@@ -108,7 +108,9 @@ class _Compiler:
         """The universe `WHERE`. A null never satisfies a numeric bound (a company without a
         market cap isn't "≥ $1B"); `optimistic` lets nulls pass, to count those exclusions."""
         u, c, p = self.screen.universe, self.allow.ident, self.p.bind
-        where = [f"list_contains({p([e.value for e in u.exchanges])}, {c('exchange')})"]
+        exchange_sql = f"list_contains({p([e.value for e in u.exchanges])}, {c('exchange')})"
+        # A company with no known exchange is out of the universe, but counted as missing data.
+        where = [f"({c('exchange')} IS NULL OR {exchange_sql})" if optimistic else exchange_sql]
         if u.sectors_include:
             where.append(f"list_contains({p([s.value for s in u.sectors_include])}, {c('sector')})")
         if u.sectors_exclude:
@@ -369,7 +371,10 @@ class _Compiler:
             v_sql, test_sql = alias(f"l{leaf.index}_", "v"), self.leaf_test_sql(leaf)
             ok_sql, opt_sql = alias(f"l{leaf.index}_", "ok"), alias(f"l{leaf.index}_", "opt")
             if leaf.cond.cmp in (Comparator.IS_NULL, Comparator.NOT_NULL):
-                e_parts += [f"{test_sql} AS {ok_sql}", f"{test_sql} AS {opt_sql}"]
+                # `not_null` removes a company only for missing data, so it would pass if
+                # nulls passed; `is_null` removes companies that *have* data.
+                opt_test_sql = "TRUE" if leaf.cond.cmp is Comparator.NOT_NULL else test_sql
+                e_parts += [f"{test_sql} AS {ok_sql}", f"{opt_test_sql} AS {opt_sql}"]
             else:
                 policy_sql = "TRUE" if leaf.cond.missing is MissingPolicy.PASS else "FALSE"
                 e_parts += [

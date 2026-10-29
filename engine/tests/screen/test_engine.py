@@ -2,6 +2,7 @@
 
 import itertools
 import random
+import statistics
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,7 @@ from glint.contracts.api import ScreenResponse
 from glint.contracts.enums import NoteCode
 from glint.contracts.metrics import MetricRegistry
 from glint.contracts.screen import Screen
+from glint.fixtures.synthetic import generate, write_build
 from glint.screen.compile import compile_screen
 from glint.screen.config import ScreenConfig
 from glint.screen.engine import MAX_NEAR_MISSES, registry_for_build, run_screen
@@ -299,6 +301,124 @@ def test_columns_notes_sort_and_limit(
     assert [x.ticker for x in limited.results] == sorted(x.ticker for x in limited.results)
 
 
+def test_rank_score_keeps_its_column_position(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    cols = ["ticker", "rank_score", "roic"]
+    s = screen(rank={"factors": [{"metric": "roic", "weight": 1}]}, columns=cols, limit=3)
+    for row in _run(con, s, live_registry).results:
+        assert list(row.values) == cols
+
+
+def test_rank_sorted_ascending_is_worst_first_unranked_last(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    rank = {"factors": [{"metric": "roic", "weight": 1}]}
+    cols = ["ticker", "rank_score"]
+    best = _run(con, screen(rank=rank, columns=cols, limit=1000), live_registry).results
+    worst = _run(
+        con,
+        screen(rank=rank, columns=cols, sort={"by": "rank_score", "dir": "asc"}, limit=1000),
+        live_registry,
+    ).results
+    ranked = [x.ticker for x in best if x.rank is not None]
+    assert [x.ticker for x in worst if x.rank is not None] == ranked[::-1]
+    n = len(ranked)
+    assert all(x.rank is None for x in worst[n:]) and len(worst) > n
+
+
+def test_small_peer_group_note_on_the_rank_cell(
+    tmp_path: Path, live_registry: MetricRegistry, screen_config: ScreenConfig
+) -> None:
+    db = tmp_path / "tiny.duckdb"
+    write_build(generate(60, 3, live_registry), live_registry, db)
+    s = screen(
+        universe={"exchanges": ["NYSE", "Nasdaq", "NYSE American"], "avg_dollar_volume_min": None},
+        rank={"within": "sector", "factors": [{"metric": "fcf_yield", "weight": 1}]},
+        columns=["ticker", "sector", "fcf_yield", "rank_score"],
+        limit=1000,
+    )
+    with duckdb.connect(str(db), read_only=True) as c:
+        r = run_screen(c, s, live_registry, screen_config).response
+    per_sector: dict[str, int] = {}
+    for x in r.results:
+        if x.values["fcf_yield"] is not None:
+            per_sector[x.sector] = per_sector.get(x.sector, 0) + 1
+    small = {sec for sec, n in per_sector.items() if n < screen_config.small_peer_group_min}
+    assert small, "the tiny build should have a sector with fewer than 5 values"
+    for x in r.results:
+        if x.sector in small and x.values["fcf_yield"] is not None:
+            assert x.rank_score is None and x.rank is None
+            assert x.notes["rank_score"].code is NoteCode.SMALL_PEER_GROUP
+
+
+def test_near_miss_in_mixed_nesting(
+    con: duckdb.DuckDBPyConnection, synthetic_db: Path, live_registry: MetricRegistry
+) -> None:
+    """Step 2 = OR(AND(roic ≥ 0.5, pe ≤ 10), growth ≥ 0.6): the AND reports its furthest
+    failing leaf, the OR its closest child."""
+    s = screen(
+        filters=and_(
+            cond("sector", "neq", "Banks"),
+            or_(
+                and_(cond("roic", "gte", 0.5), cond("pe_ttm", "lte", 10)),
+                cond("revenue_growth_yoy", "gte", 0.6),
+            ),
+        )
+    )
+    r = _run(con, s, live_registry)
+    snap = {
+        x["ticker"]: x
+        for x in snapshot(synthetic_db, "ticker", "roic", "pe_ttm", "revenue_growth_yoy")
+    }
+
+    def gap(x: float | None, t: float) -> float | None:
+        return None if x is None else abs(x - t) / abs(t)
+
+    step2 = [nm for nm in r.near_misses if nm.failed_filter_path == ["filters", "children", 1]]
+    assert step2
+    for nm in step2:
+        row = snap[nm.ticker]
+        failing_and = [
+            gap(row["roic"], 0.5) if not (row["roic"] is not None and row["roic"] >= 0.5) else 0,
+            gap(row["pe_ttm"], 10)
+            if not (row["pe_ttm"] is not None and row["pe_ttm"] <= 10)
+            else 0,
+        ]
+        failing_and = [d for d in failing_and if d != 0]
+        and_d = None if None in failing_and else max(d for d in failing_and if d is not None)
+        options = [d for d in (and_d, gap(row["revenue_growth_yoy"], 0.6)) if d is not None]
+        expected = min(options) if options else None
+        assert nm.distance == (pytest.approx(expected) if expected is not None else None)
+
+
+def test_vs_median_ratio_with_non_positive_median_reads_as_missing(
+    con: duckdb.DuckDBPyConnection, synthetic_db: Path, live_registry: MetricRegistry
+) -> None:
+    base = _run(con, screen(limit=1000), live_registry)
+    universe = {x.ticker for x in base.results}
+    tech = [
+        x["net_debt"]
+        for x in snapshot(synthetic_db, "ticker", "sector", "net_debt")
+        if x["ticker"] in universe and x["sector"] == "Technology" and x["net_debt"] is not None
+    ]
+    assert len(tech) >= 5 and statistics.median(tech) <= 0  # precondition of the synthetic model
+    s = screen(filters=and_(cond("net_debt", "vs_sector_median_gte", 0.5)), limit=1000)
+    r = _run(con, s, live_registry)
+    assert all(x.sector != "Technology" for x in r.results)
+    assert r.funnel[1].removed_missing >= len(tech)
+
+
+def test_not_null_removals_count_as_missing_data(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    r = _run(con, screen(filters=and_(cond("dividend_yield", "not_null"))), live_registry)
+    assert r.funnel[1].removed > 0
+    assert r.funnel[1].removed_missing == r.funnel[1].removed
+    r = _run(con, screen(filters=and_(cond("dividend_yield", "is_null"))), live_registry)
+    assert r.funnel[1].removed > 0 and r.funnel[1].removed_missing == 0
+
+
 def test_response_metadata_and_warnings(
     con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
 ) -> None:
@@ -324,68 +444,130 @@ def test_invalid_screen_raises(
 
 _NUMERIC = ["roic", "pe_ttm", "fcf_margin", "revenue_growth_yoy", "gross_margin", "net_debt",
             "debt_to_equity", "dividend_yield", "share_count_change_yoy", "operating_margin"]  # fmt: skip
+_DIFF = {"roic", "fcf_margin", "revenue_growth_yoy", "gross_margin", "dividend_yield",
+         "share_count_change_yoy", "operating_margin"}  # frac: vs-median is a difference  # fmt: skip
+_SECTORS = ["Technology", "Industrials", "Health Care", "Banks", "Energy", "Utilities"]
+_SMALL_PEERS = 5  # thresholds.yaml metrics.small_peer_group_min
+_TOL = 1e-9
 
 
-def _random_leaf(rng: random.Random, values: dict[str, list[float]]) -> dict[str, Any]:
+class _Reference:
+    """Independent stats over the universe rows: percentiles and sector medians."""
+
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self.values = {m: [x[m] for x in rows if x[m] is not None] for m in _NUMERIC}
+        self.pct_u: dict[str, dict[str, float]] = {}
+        self.pct_s: dict[str, dict[str, float | None]] = {}
+        self.median: dict[str, dict[str, float | None]] = {}
+        for m in _NUMERIC:
+            self.pct_u[m] = {
+                x["ticker"]: _pr(self.values[m], x[m]) for x in rows if x[m] is not None
+            }
+            by_sector: dict[str, list[float]] = {}
+            for x in rows:
+                if x[m] is not None:
+                    by_sector.setdefault(x["sector"], []).append(x[m])
+            self.median[m] = {
+                s: statistics.median(v) if len(v) >= _SMALL_PEERS else None
+                for s, v in by_sector.items()
+            }
+            self.pct_s[m] = {
+                x["ticker"]: _pr(by_sector[x["sector"]], x[m])
+                if len(by_sector[x["sector"]]) >= _SMALL_PEERS
+                else None
+                for x in rows
+                if x[m] is not None
+            }
+
+    def compared(self, c: dict[str, Any], row: dict[str, Any]) -> Any:
+        m, cmp = c["metric"], c["cmp"]
+        if cmp.startswith("pct_rank"):
+            table = self.pct_s[m] if c["within"] == "sector" else self.pct_u[m]
+            return table.get(row["ticker"])
+        if cmp.startswith("vs_sector_median"):
+            med = self.median[m].get(row["sector"])
+            if row[m] is None or med is None:
+                return None
+            if m in _DIFF:
+                return row[m] - med
+            return row[m] / med if med > 0 else None
+        return row[m]
+
+
+def _pr(values: list[float], x: float) -> float:
+    return 0.0 if len(values) == 1 else sum(1 for v in values if v < x) / (len(values) - 1)
+
+
+def _random_leaf(rng: random.Random, ref: _Reference) -> dict[str, Any]:
     kind = rng.random()
     missing = rng.choice(["fail", "pass"])
-    if kind < 0.1:
-        return cond(rng.choice(_NUMERIC), rng.choice(["is_null", "not_null"]))
-    if kind < 0.2:
-        sectors = rng.sample(["Technology", "Industrials", "Health Care", "Banks", "Energy"], 2)
-        return cond("sector", "in", sectors, missing=missing)
     metric = rng.choice(_NUMERIC)
-    if kind < 0.35:
-        return cond(
-            metric, rng.choice(["pct_rank_gte", "pct_rank_lte"]), rng.random(), missing=missing
-        )
-    q = sorted(rng.choice(values[metric]) for _ in range(2))
-    if kind < 0.5:
+    if kind < 0.08:
+        return cond(metric, rng.choice(["is_null", "not_null"]))
+    if kind < 0.14:
+        return cond("sector", "in", rng.sample(_SECTORS, 2), missing=missing)
+    if kind < 0.18:
+        return cond("sector", rng.choice(["eq", "neq"]), rng.choice(_SECTORS), missing=missing)
+    if kind < 0.22:
+        return cond("dps_no_cut_5y", rng.choice(["eq", "neq"]), rng.random() < 0.5, missing=missing)
+    if kind < 0.36:
+        within = rng.choice(["universe", "sector"])
+        cmp = rng.choice(["pct_rank_gte", "pct_rank_lte"])
+        return cond(metric, cmp, rng.random(), within=within, missing=missing)
+    if kind < 0.46:
+        cmp = rng.choice(["vs_sector_median_gte", "vs_sector_median_lte"])
+        value = rng.uniform(-0.1, 0.1) if metric in _DIFF else rng.uniform(0.5, 1.5)
+        return cond(metric, cmp, value, missing=missing)
+    q = sorted(rng.choice(ref.values[metric]) for _ in range(2))
+    if kind < 0.6:
         return cond(metric, "between", q, missing=missing)
     return cond(metric, rng.choice(["gt", "gte", "lt", "lte"]), q[0], missing=missing)
 
 
-def _random_screen(rng: random.Random, values: dict[str, list[float]]) -> Screen:
-    children: list[dict[str, Any]] = []
-    for _ in range(rng.randint(1, 5)):
-        if rng.random() < 0.25:
-            children.append(or_(*(_random_leaf(rng, values) for _ in range(rng.randint(2, 3)))))
-        else:
-            children.append(_random_leaf(rng, values))
+def _random_node(rng: random.Random, ref: _Reference, depth: int) -> dict[str, Any]:
+    """A leaf, or (below depth 3) a group of 2–3 nodes: AND inside OR and OR inside AND."""
+    if depth < 3 and rng.random() < 0.3:
+        op = or_ if depth % 2 else and_
+        return op(*(_random_node(rng, ref, depth + 1) for _ in range(rng.randint(2, 3))))
+    return _random_leaf(rng, ref)
+
+
+def _random_screen(rng: random.Random, ref: _Reference) -> Screen:
+    children = [_random_node(rng, ref, 1) for _ in range(rng.randint(1, 5))]
     return screen(filters=and_(*children), limit=1000)
 
 
-def _reference_ok(c: dict[str, Any], row: dict[str, Any], pct: dict[str, dict[str, float]]) -> bool:
-    """Independent evaluation of one leaf on a universe row (tolerance-free thresholds are drawn
-    from actual values, so only exact ties sit on the boundary)."""
+def _reference_ok(c: dict[str, Any], row: dict[str, Any], ref: _Reference) -> bool:
+    """Independent evaluation of one leaf on a universe row."""
     cmp, v = c["cmp"], c["value"]
-    x = pct[c["metric"]].get(row["ticker"]) if cmp.startswith("pct_rank") else row[c["metric"]]
+    x = ref.compared(c, row)
     if cmp == "is_null":
         return x is None
     if cmp == "not_null":
         return x is not None
     if x is None:
         return c["missing"] == "pass"
-    tol = 1e-9
     return {
-        "gt": lambda: x > v + tol,
-        "gte": lambda: x >= v - tol,
-        "lt": lambda: x < v - tol,
-        "lte": lambda: x <= v + tol,
-        "between": lambda: v[0] - tol <= x <= v[1] + tol,
+        "gt": lambda: x > v + _TOL,
+        "gte": lambda: x >= v - _TOL,
+        "lt": lambda: x < v - _TOL,
+        "lte": lambda: x <= v + _TOL,
+        "between": lambda: v[0] - _TOL <= x <= v[1] + _TOL,
         "in": lambda: x in v,
-        "pct_rank_gte": lambda: x >= v - tol,
-        "pct_rank_lte": lambda: x <= v + tol,
+        "eq": lambda: x == v,
+        "neq": lambda: x != v,
+        "pct_rank_gte": lambda: x >= v - _TOL,
+        "pct_rank_lte": lambda: x <= v + _TOL,
+        "vs_sector_median_gte": lambda: x >= v - _TOL,
+        "vs_sector_median_lte": lambda: x <= v + _TOL,
     }[cmp]()
 
 
-def _reference_node(
-    node: dict[str, Any], row: dict[str, Any], pct: dict[str, dict[str, float]]
-) -> bool:
+def _reference_node(node: dict[str, Any], row: dict[str, Any], ref: _Reference) -> bool:
     if "op" in node:
-        results = [_reference_node(ch, row, pct) for ch in node["children"]]
+        results = [_reference_node(ch, row, ref) for ch in node["children"]]
         return all(results) if node["op"] == "and" else any(results)
-    return _reference_ok(node, row, pct)
+    return _reference_ok(node, row, ref)
 
 
 def test_property_random_screens(
@@ -396,26 +578,20 @@ def test_property_random_screens(
     base = _run(con, screen(limit=1000), live_registry)
     universe = {x.ticker for x in base.results}
     snap = [
-        x for x in snapshot(synthetic_db, "ticker", "sector", *_NUMERIC) if x["ticker"] in universe
+        x
+        for x in snapshot(synthetic_db, "ticker", "sector", "dps_no_cut_5y", *_NUMERIC)
+        if x["ticker"] in universe
     ]
-    values = {m: [x[m] for x in snap if x[m] is not None] for m in _NUMERIC}
-    pct: dict[str, dict[str, float]] = {}
-    for m in _NUMERIC:
-        vals = values[m]
-        pct[m] = {
-            x["ticker"]: sum(1 for v in vals if v < x[m]) / (len(vals) - 1)
-            for x in snap
-            if x[m] is not None
-        }
+    by_ticker = {x["ticker"]: x for x in snap}
+    ref = _Reference(snap)
 
     rng = random.Random(20261029)
-    for _ in range(40):
-        s = _random_screen(rng, values)
+    for _ in range(60):
+        s = _random_screen(rng, ref)
         r = _run(con, s, live_registry)
         tops = s.model_dump(mode="json")["filters"]["children"]
-        by_ticker = {x["ticker"]: x for x in snap}
         # Every result satisfies every filter, and nothing that does is left out.
-        expected = {x["ticker"] for x in snap if all(_reference_node(t, x, pct) for t in tops)}
+        expected = {x["ticker"] for x in snap if all(_reference_node(t, x, ref) for t in tops)}
         assert {x.ticker for x in r.results} == expected
         # Sieve counts never increase.
         remaining = [f.remaining for f in r.funnel]
@@ -424,7 +600,7 @@ def test_property_random_screens(
         # Every near miss fails exactly one top-level filter.
         for nm in r.near_misses:
             row = by_ticker[nm.ticker]
-            failed = [i for i, t in enumerate(tops) if not _reference_node(t, row, pct)]
+            failed = [i for i, t in enumerate(tops) if not _reference_node(t, row, ref)]
             assert failed == [nm.failed_filter_path[-1]]
 
 

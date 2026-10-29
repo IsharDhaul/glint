@@ -1,6 +1,7 @@
 """Universe stage, relative stats and the filter compiler (steps 2–4)."""
 
 import math
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -365,3 +366,20 @@ def test_text_values_are_bound_not_spliced(
     assert compiled_rows(synthetic_db, s, live_registry, screen_config)
     with duckdb.connect(str(synthetic_db), read_only=True) as con:
         assert con.execute("SELECT count(*) FROM metrics_snapshot").fetchone() == (800,)
+
+
+def test_null_exchange_counts_as_missing_in_the_universe(
+    synthetic_db: Path, tmp_path: Path, live_registry: MetricRegistry, screen_config: ScreenConfig
+) -> None:
+    db = tmp_path / "copy.duckdb"
+    shutil.copy(synthetic_db, db)
+    with duckdb.connect(str(db)) as con:
+        con.execute(
+            "UPDATE metrics_snapshot SET exchange = NULL WHERE ticker IN ('SYN0001', 'SYN0002')"
+        )
+    c = compile_screen(screen(universe=_open_universe()), live_registry, screen_config)
+    with duckdb.connect(str(db), read_only=True) as con:
+        used = {k: v for k, v in c.params.items() if f"${k}" in c.counts_sql}
+        total, universe, if_nulls_passed = con.execute(c.counts_sql, used).fetchone() or (0, 0, 0)
+    assert universe == total - 2
+    assert if_nulls_passed == total

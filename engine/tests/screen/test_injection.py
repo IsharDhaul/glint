@@ -71,6 +71,76 @@ def test_no_string_concatenation_into_execute() -> None:
     assert bad == []
 
 
+def _safe_or_const(expr: ast.expr) -> bool:
+    if isinstance(expr, ast.Constant):
+        return True
+    if isinstance(expr, ast.IfExp):
+        return _safe_or_const(expr.body) and _safe_or_const(expr.orelse)
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        return _safe_or_const(expr.left) and _safe_or_const(expr.right)
+    if isinstance(expr, ast.JoinedStr):
+        return True  # checked by _unsafe_interpolations
+    return _is_safe(expr)
+
+
+def _stringy(expr: ast.expr) -> bool:
+    """Looks like string building (integer and list arithmetic is not SQL)."""
+    if isinstance(expr, ast.Constant):
+        return isinstance(expr.value, str)
+    if isinstance(expr, ast.JoinedStr):
+        return True
+    if isinstance(expr, ast.Name):
+        return expr.id.endswith("_sql")
+    if isinstance(expr, ast.Attribute):
+        return expr.attr.endswith("_sql")
+    if isinstance(expr, ast.Call):
+        return _call_name(expr) == "str" or _is_safe(expr)
+    if isinstance(expr, ast.IfExp):
+        return _stringy(expr.body) or _stringy(expr.orelse)
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        return _stringy(expr.left) or _stringy(expr.right)
+    return False
+
+
+def _unsafe_string_building(path: Path) -> list[str]:
+    """`.format()`, `%`-formatting, and `+` concatenation of anything but constants or safe
+    SQL fragments."""
+    bad: list[str] = []
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Call) and _call_name(node) == "format":
+            bad.append(f"{path.name}:{node.lineno}: .format()")
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
+            if isinstance(node.left, ast.Constant | ast.JoinedStr):
+                bad.append(f"{path.name}:{node.lineno}: % formatting")
+        elif (
+            isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Add)
+            and _stringy(node)
+            and not (_safe_or_const(node.left) and _safe_or_const(node.right))
+        ):
+            bad.append(f"{path.name}:{node.lineno}: {ast.unparse(node)}")
+    return bad
+
+
+def test_no_concatenation_or_formatting_of_user_values() -> None:
+    assert _unsafe_string_building(SCREEN_DIR / "compile.py") == []
+
+
+def test_the_concatenation_check_catches_splices(tmp_path: Path) -> None:
+    sample = tmp_path / "sample.py"
+    sample.write_text(
+        "def f(cond, x_sql):\n"
+        "    a = 'x >= ' + str(cond.value)\n"
+        "    b = 'y = {}'.format(cond.value)\n"
+        "    c = 'z = %s' % cond.value\n"
+        "    d = x_sql + ' AND ' + x_sql\n"
+        "    return a, b, c, d\n"
+    )
+    found = _unsafe_string_building(sample)
+    assert len(found) == 3
+    assert not any(":5:" in f for f in found)
+
+
 def test_the_check_catches_a_spliced_value(tmp_path: Path) -> None:
     sample = tmp_path / "sample.py"
     sample.write_text('def f(cond, p):\n    return f"x >= {cond.value} AND y = {p(1)}"\n')

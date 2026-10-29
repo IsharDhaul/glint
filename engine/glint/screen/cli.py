@@ -132,7 +132,13 @@ def _near_value(
     if cmp.startswith("pct_rank"):
         return f"pctile {value:.2f}" if isinstance(value, float) else "—"
     if isinstance(value, list):
-        return " – ".join(_cell(v, metric, registry) for v in value)
+        return " – ".join(_near_value(v, metric, cmp, registry) for v in value)
+    m = registry.get(metric)
+    # Near misses sit close to the threshold: one decimal would print "10.0% vs 10.0%".
+    if isinstance(value, float) and m is not None and m.unit is Unit.FRAC:
+        return f"{value * 100:.2f}%"
+    if isinstance(value, float) and m is not None and m.unit is Unit.PP:
+        return f"{value * 100:+.2f} pp"
     return _cell(value, metric, registry)
 
 

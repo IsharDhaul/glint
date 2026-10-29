@@ -373,14 +373,14 @@ def run_screen(
     results: list[ResultRow] = []
     for r in page:
         sc = scores.get(r["cik"])
+        # Values in the order the screen asked for them (rank_score included).
         values: dict[str, CellValue] = {
-            c: _cell(page_values[r["cik"]][c]) for c in compiled.columns
+            c: (sc.score if sc else None) if c == RANK_SCORE else _cell(page_values[r["cik"]][c])
+            for c in screen.columns
         }
         row_notes = dict(notes.get(r["cik"], {}))
-        if RANK_SCORE in screen.columns:
-            values[RANK_SCORE] = sc.score if sc else None
-            if sc is not None and sc.note is not None:
-                row_notes[RANK_SCORE] = sc.note
+        if RANK_SCORE in screen.columns and sc is not None and sc.note is not None:
+            row_notes[RANK_SCORE] = sc.note
         results.append(
             ResultRow(
                 cik=r["cik"],
