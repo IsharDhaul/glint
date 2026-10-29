@@ -1,8 +1,10 @@
 """End to end on fixtures: ticker file + submissions.zip + facts_raw → companies.parquet."""
 
+import shutil
 import zipfile
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import orjson
 import polars as pl
@@ -84,3 +86,40 @@ def test_contract_columns_load_into_the_ddl(folder: Path) -> None:
     con.execute(f"INSERT INTO companies ({cols}) SELECT {cols} FROM read_parquet(?)", [str(path)])
     assert con.execute("SELECT count(*) FROM companies").fetchone() == (len(TICKERS) + 1,)
     assert pl.read_parquet(path).height == len(TICKERS) + 1
+
+
+def test_report_lists_ciks_without_submissions(folder: Path) -> None:
+    assert write_companies(folder, date(2026, 10, 29)).missing_submissions == ["1999999999"]
+
+
+def test_successor_without_annual_report_uses_predecessors(folder: Path, tmp_path: Path) -> None:
+    """XOM (2115436) has only a 10-Q; config/cik_predecessors.yaml links it to Exxon (34088)."""
+    d = shutil.copytree(folder, tmp_path / "2026-10-29")
+    succ = orjson.loads((FIXTURE_DIR / "XOM.submissions.json").read_bytes())
+    pred: dict[str, Any] = {
+        **succ,
+        "cik": "0000034088",
+        "name": "EXXON MOBIL CORP",
+        "tickers": [],
+        "exchanges": [],
+    }
+    pred["filings"] = {"recent": {
+        "acceptanceDateTime": ["2026-02-18T16:05:00.000Z"], "accessionNumber": ["0000034088-26-000010"],
+        "filingDate": ["2026-02-18"], "form": ["10-K"], "isInlineXBRL": [1], "isXBRL": [1],
+        "primaryDocument": ["xom-20251231.htm"], "reportDate": ["2025-12-31"],
+    }, "files": []}  # fmt: skip
+    with zipfile.ZipFile(d / "submissions.zip", "a") as zf:
+        zf.writestr("CIK0000034088.json", orjson.dumps(pred))
+    xom = (
+        build_companies(d, date(2026, 10, 29))
+        .filter(pl.col("primary_ticker") == "XOM")
+        .row(0, named=True)
+    )
+    assert xom["cik"] == "0002115436" and xom["predecessor_cik"] == "0000034088"
+    assert (xom["last_annual_form"], xom["last_annual_accn"]) == ("10-K", "0000034088-26-000010")
+    assert "last annual report from predecessor CIK 0000034088" in xom["classification_notes"]
+
+
+def test_empty_facts_dir_means_no_facts(tmp_path: Path) -> None:
+    (tmp_path / "facts_raw").mkdir()
+    assert facts_profiles(tmp_path / "facts_raw", revenue_tags()) == {}

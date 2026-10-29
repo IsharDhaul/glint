@@ -1,4 +1,8 @@
-"""`glint ingest sec` end to end: download, extract facts, build companies, under one raw.lock."""
+"""`glint ingest sec` end to end: download, extract facts, build companies, under one raw.lock.
+
+Readers use the newest folder with `companies.parquet` (a finished ingest); old folders are pruned
+only after today's build succeeds.
+"""
 
 from dataclasses import dataclass
 from datetime import date
@@ -16,9 +20,10 @@ from glint.ingest.sec.download import (
     dated_folders,
     download_bulk,
     latest_folder,
+    prune,
 )
 from glint.ingest.sec.extract import FACTS_DIR, ExtractStats, extract_facts
-from glint.universe.build import BuildReport, write_companies
+from glint.universe.build import COMPANIES_FILE, BuildReport, write_companies
 
 
 @dataclass(frozen=True)
@@ -27,6 +32,7 @@ class IngestReport:
     download: DownloadReport | None
     facts: ExtractStats
     companies: BuildReport
+    removed_folders: list[Path]
 
 
 def extract_folder(folder: Path, *, force: bool = False) -> ExtractStats:
@@ -59,4 +65,5 @@ async def run_ingest(
             folder = latest
         facts = extract_folder(folder, force=force_extract)
         companies = write_companies(folder, as_of=date.fromisoformat(folder.name))
-    return IngestReport(folder, report, facts, companies)
+        removed = prune(sec_raw, marker=COMPANIES_FILE)
+    return IngestReport(folder, report, facts, companies, removed)

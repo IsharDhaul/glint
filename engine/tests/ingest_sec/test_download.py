@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import io
 import zipfile
 from datetime import UTC, date, datetime
@@ -16,6 +17,7 @@ from glint.ingest.sec.download import (
     TICKERS,
     DownloadReport,
     download_bulk,
+    prune,
     run_download,
     sha256_file,
 )
@@ -128,15 +130,41 @@ def test_corrupt_zip_is_discarded(settings: Settings, tmp_path: Path) -> None:
     assert not (folder / "manifest.json").exists()
 
 
-def test_keeps_last_three_folders(settings: Settings, tmp_path: Path) -> None:
+def test_prune_keeps_three_marked_folders_and_anything_newer(tmp_path: Path) -> None:
+    sec = tmp_path / "sec"
+    marked = ["2026-10-22", "2026-10-24", "2026-10-26", "2026-10-27"]
+    for day in [*marked, "2026-10-23", "2026-10-25", "2026-10-28"]:
+        (sec / day).mkdir(parents=True)
+    for day in marked:
+        (sec / day / "done").write_text("")
+    removed = prune(sec, keep=3, marker="done")
+    assert [p.name for p in removed] == ["2026-10-22", "2026-10-23"]
+    # 2026-10-25 (crashed) sits between kept folders; 2026-10-28 is today's, still building.
+    assert [p.name for p in sorted(sec.iterdir())] == [
+        "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28",
+    ]  # fmt: skip
+    assert prune(sec, keep=5, marker="done") == []
+
+
+def test_crash_after_a_200_does_not_reuse_the_old_manifest_entry(
+    settings: Settings, tmp_path: Path
+) -> None:
     fake = FakeSec()
     sec = tmp_path / "sec"
-    report = None
-    for day in range(25, 30):
-        report = run(settings, fake, sec, date(2026, 10, day))
-    assert report is not None
-    assert sorted(p.name for p in sec.iterdir()) == ["2026-10-27", "2026-10-28", "2026-10-29"]
-    assert [p.name for p in report.removed_folders] == ["2026-10-26"]
+    run(settings, fake, sec, date(2026, 10, 29))
+    fake.version = 2
+    new_zip = zip_bytes({"CIK0000320193.json": b'{"cik": 2}'})
+    fake.bodies["companyfacts.zip"] = new_zip
+    fake.bodies["submissions.zip"] = b"not a zip"  # the run dies after companyfacts got its 200
+    with pytest.raises(SourceError):
+        run(settings, fake, sec, date(2026, 10, 30))
+    fake.bodies["submissions.zip"] = zip_bytes({"CIK0000320193.json": b"{}"})
+    second = run(settings, fake, sec, date(2026, 10, 30))
+    entry = orjson.loads((second.folder / "manifest.json").read_bytes())["files"][
+        "companyfacts.zip"
+    ]
+    assert entry["sha256"] == hashlib.sha256(new_zip).hexdigest()
+    assert entry["etag"] == '"companyfacts.zip-v2"' and entry["bytes"] == len(new_zip)
 
 
 def test_refuses_while_another_process_holds_raw_lock(settings: Settings) -> None:

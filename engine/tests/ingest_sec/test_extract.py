@@ -180,6 +180,29 @@ def test_reuses_previous_day_by_hard_link(tmp_path: Path) -> None:
     assert changed.reused_from is None and not changed.skipped
 
 
+def test_interrupted_reuse_leaves_no_stamped_partial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import glint.ingest.sec.extract as ex  # noqa: PLC0415
+
+    z = make_zip(tmp_path / "companyfacts.zip", [AAPL])
+    day1, day2 = tmp_path / "d1" / "facts_raw", tmp_path / "d2" / "facts_raw"
+    extract_facts(z, day1, source_sha256="abc", whitelist=WHITELIST)
+
+    def link_stamp_then_die(src: Path, dst: Path) -> None:
+        dst.mkdir(parents=True)
+        (dst / ex.STAMP).hardlink_to(src / ex.STAMP)
+        raise OSError("interrupted")
+
+    with monkeypatch.context() as m:
+        m.setattr(ex, "_link_tree", link_stamp_then_die)
+        with pytest.raises(OSError, match="interrupted"):
+            extract_facts(z, day2, source_sha256="abc", whitelist=WHITELIST, previous_out=[day1])
+    assert not day2.exists()
+    stats = extract_facts(z, day2, source_sha256="abc", whitelist=WHITELIST, previous_out=[day1])
+    assert stats.reused_from == str(day1) and any(day2.rglob("*.parquet"))
+
+
 def test_bad_member_leaves_no_partial_output(tmp_path: Path) -> None:
     z = tmp_path / "companyfacts.zip"
     with zipfile.ZipFile(z, "w") as zf:

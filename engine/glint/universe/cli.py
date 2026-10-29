@@ -19,8 +19,8 @@ console = Console()
 
 
 def load_companies(sec_raw: Path) -> tuple[pl.DataFrame, Path]:
-    folder = latest_folder(sec_raw)
-    if folder is None or not (folder / COMPANIES_FILE).exists():
+    folder = latest_folder(sec_raw, marker=COMPANIES_FILE)
+    if folder is None:
         raise FileNotFoundError(f"no {COMPANIES_FILE} under {sec_raw}; run `glint ingest sec`")
     return pl.read_parquet(folder / COMPANIES_FILE), folder
 

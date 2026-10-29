@@ -75,12 +75,16 @@ class BuildReport:
     seconds: float
 
 
+# Kind/foreign status of these rows is unverified; the build report lists them.
+NO_SUBMISSIONS = "no submissions member"
+
+
 def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl.DataFrame:
     rules = rules or load_rules()
     tmap = build_ticker_map(orjson.loads((folder / "company_tickers_exchange.json").read_bytes()))
     predecessors = load_predecessors()
     wanted = set(tmap) | {link.predecessor_cik for link in predecessors.values()}
-    subs, _missing = read_submissions(folder / "submissions.zip", wanted, as_of)
+    subs, _ = read_submissions(folder / "submissions.zip", wanted, as_of)
     profiles = facts_profiles(folder / "facts_raw", revenue_tags())
     none = FactsProfile(False, None, None)
 
@@ -115,7 +119,7 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
         if rec is None:
             row.update(sector=rules.default_sector.value, kind="operating", is_foreign_filer=False,
                        is_reit=False, nt_filing_12m=False, fy_end_changed=False,
-                       classification_notes=["no submissions member"])  # fmt: skip
+                       classification_notes=[NO_SUBMISSIONS])  # fmt: skip
         else:
             c = classify(rec, info.tickers, rules)
             row.update(
@@ -151,6 +155,7 @@ def write_companies(folder: Path, as_of: date) -> BuildReport:
     tmp = path.with_suffix(".parquet.tmp")
     df.write_parquet(tmp, compression="zstd")
     tmp.replace(path)
-    report = BuildReport(path, df.height, [], round(time.monotonic() - started, 1))
+    missing = df.filter(pl.col("classification_notes").list.contains(NO_SUBMISSIONS))["cik"]
+    report = BuildReport(path, df.height, missing.to_list(), round(time.monotonic() - started, 1))
     log_event(log, "companies_written", rows=df.height, path=str(path), seconds=report.seconds)
     return report

@@ -64,6 +64,8 @@ _SOURCES: tuple[tuple[str, Basis], ...] = (
 
 
 def facts_profiles(facts_dir: Path, tags: list[tuple[str, str]]) -> dict[str, FactsProfile]:
+    if not any(facts_dir.glob("*/*.parquet")):
+        return {}  # no company had kept facts: every CIK gets has_facts=false
     con = duckdb.connect()
     glob = str(facts_dir / "*" / "*.parquet").replace("'", "''")
     # Views can't take bound parameters; the path is ours (a local folder), quoted above.

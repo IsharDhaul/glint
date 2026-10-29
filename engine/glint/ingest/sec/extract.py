@@ -197,17 +197,20 @@ def extract_facts(
         log_event(log, "facts_extract_skipped", reason="already extracted", dir=str(out_dir))
         return _from_stamp(current)
 
+    tmp = out_dir.with_name(out_dir.name + ".tmp")
     if not force:
         for prev in previous_out:
             stamp = _read_stamp(prev) if prev.exists() else None
             if stamp is not None and _same(stamp, wanted_stamp):
+                # Link into tmp and swap, so an interrupted link never leaves a stamped partial.
+                shutil.rmtree(tmp, ignore_errors=True)
+                _link_tree(prev, tmp)
                 shutil.rmtree(out_dir, ignore_errors=True)
-                _link_tree(prev, out_dir)
+                tmp.replace(out_dir)
                 log_event(log, "facts_extract_reused", source=str(prev))
                 return _from_stamp(stamp, reused_from=str(prev))
 
     started = time.monotonic()
-    tmp = out_dir.with_name(out_dir.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     stats = ExtractStats()
     buf = _Columns()

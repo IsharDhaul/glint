@@ -30,3 +30,6 @@ web/next-env.d.ts
 .pr.md
 .DS_Store
 !.env.local.example
+
+# Claude Code per-user settings
+.claude/settings.local.json

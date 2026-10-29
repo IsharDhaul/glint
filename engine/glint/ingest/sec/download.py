@@ -5,8 +5,10 @@
   and the gateway's `<file>.meta.json` (ETag / Last-Modified) is copied, so the conditional GET
   turns an unchanged file into a 304 and no bytes move. A second run the same day is a no-op.
 - Changed zips are CRC-checked in full; a corrupt download is deleted so the next run refetches.
-- `manifest.json` records url, bytes, sha256, etag, last-modified and fetched_at per file.
-- Only the newest `KEEP_FOLDERS` dated folders are kept.
+- `manifest.json` records url, bytes, sha256, etag, last-modified and fetched_at per file. An
+  unchanged file carries its previous entry forward only if etag and size still match it (after a
+  run that died midway, the meta can be newer than the last manifest).
+- `prune` keeps the newest `KEEP_FOLDERS` folders that have a marker file, plus anything newer.
 """
 
 import hashlib
@@ -66,7 +68,6 @@ class FileResult:
 class DownloadReport:
     folder: Path
     files: list[FileResult]
-    removed_folders: list[Path]
 
     @property
     def unchanged(self) -> bool:
@@ -84,9 +85,9 @@ def dated_folders(sec_raw: Path) -> list[Path]:
     return sorted(p for p in sec_raw.iterdir() if p.is_dir() and _DATED.match(p.name))
 
 
-def latest_folder(sec_raw: Path) -> Path | None:
-    """The newest dated folder that has a manifest (i.e. a completed download)."""
-    done = [f for f in dated_folders(sec_raw) if (f / MANIFEST).exists()]
+def latest_folder(sec_raw: Path, marker: str = MANIFEST) -> Path | None:
+    """The newest dated folder that has `marker` (default: the manifest of a completed download)."""
+    done = [f for f in dated_folders(sec_raw) if (f / marker).exists()]
     return done[-1] if done else None
 
 
@@ -132,9 +133,15 @@ def _discard(path: Path) -> None:
     _meta(path).unlink(missing_ok=True)
 
 
-def prune(sec_raw: Path, keep: int = KEEP_FOLDERS) -> list[Path]:
+def prune(sec_raw: Path, keep: int = KEEP_FOLDERS, marker: str = MANIFEST) -> list[Path]:
+    """Keep the newest `keep` folders that have `marker`, and every folder newer than the oldest of
+    them (e.g. today's, still being built). Older folders go, complete or not."""
     folders = dated_folders(sec_raw)
-    removed = folders[:-keep] if len(folders) > keep else []
+    done = [f for f in folders if (f / marker).exists()]
+    if len(done) < keep:
+        return []
+    oldest_kept = done[-keep]
+    removed = [f for f in folders if f < oldest_kept]
     for f in removed:
         shutil.rmtree(f)
     return removed
@@ -147,9 +154,8 @@ async def download_bulk(
     today: date | None = None,
     files: Sequence[BulkFile] = BULK_FILES,
     now: Callable[[], datetime] = _utcnow,
-    keep: int = KEEP_FOLDERS,
 ) -> DownloadReport:
-    """Fetch the bulk files into sec_raw/<today>/. Caller holds raw.lock."""
+    """Fetch the bulk files into sec_raw/<today>/. Caller holds raw.lock and prunes afterwards."""
     today = today or now().date()
     folder = sec_raw / today.isoformat()
     previous = latest_folder(sec_raw)
@@ -168,7 +174,11 @@ async def download_bulk(
         dest = folder / f.name
         res = await gateway.download(f.url, dest)
         prior = old_manifest.get(f.name)
-        if res.changed or prior is None:
+        same = prior is not None and (prior.get("etag"), prior.get("bytes")) == (
+            res.etag,
+            res.bytes,
+        )
+        if res.changed or not same:
             if f.is_zip:
                 try:
                     members = verify_zip(dest)
@@ -185,7 +195,7 @@ async def download_bulk(
                 "fetched_at": now().isoformat(timespec="seconds"),
             }
         else:
-            entry = {**prior, "etag": res.etag or prior.get("etag")}
+            entry = prior
         entries[f.name] = entry
         results.append(FileResult(f.name, res.changed, res.bytes))
         log_event(log, "sec_file", file=f.name, changed=res.changed, bytes=res.bytes)
@@ -194,15 +204,13 @@ async def download_bulk(
     tmp = folder / (MANIFEST + ".tmp")
     tmp.write_bytes(orjson.dumps(manifest, option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS))
     tmp.replace(folder / MANIFEST)
-    removed = prune(sec_raw, keep)
-    report = DownloadReport(folder, results, removed)
+    report = DownloadReport(folder, results)
     log_event(
         log,
         "sec_download_done",
         folder=str(folder),
         changed=sum(r.changed for r in results),
         unchanged=sum(not r.changed for r in results),
-        pruned=len(removed),
     )
     return report
 

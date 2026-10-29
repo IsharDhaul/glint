@@ -28,8 +28,6 @@ def _print_download(report: DownloadReport) -> None:
     console.print(table)
     if report.unchanged:
         console.print("Nothing changed since the last download (no-op).")
-    for p in report.removed_folders:
-        console.print(f"pruned old folder {p.name}")
 
 
 def _print_facts(stats: ExtractStats) -> None:
@@ -75,3 +73,10 @@ def ingest_sec(
         f"companies: {report.companies.companies:,} rows → {report.companies.path} "
         f"({report.companies.seconds:,.0f} s)"
     )
+    if missing := report.companies.missing_submissions:
+        console.print(
+            f"[yellow]{len(missing):,} CIKs have no submissions record (kind and foreign status "
+            f"unverified): {', '.join(missing[:20])}{' …' if len(missing) > 20 else ''}[/yellow]"
+        )
+    for p in report.removed_folders:
+        console.print(f"pruned old folder {p.name}")
