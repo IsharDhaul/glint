@@ -118,8 +118,10 @@ class _Fetcher:
                 "prices_empty_unconfirmed",
                 dates=",".join(d.isoformat() for d in self.result.not_yet_available),
             )
+        # Splits only need refreshing when new bars arrived; a run with nothing to fetch makes
+        # no calls at all (for yfinance, a splits call is a full-universe history download).
         dates = sorted(self.any_bars)
-        if dates:
+        if dates and self.result.fetched:
             self.result.splits_new = self.store.merge_splits(self.provider.splits(dates[0]))
             log_event(
                 log, "prices_splits_merged", since=dates[0].isoformat(), new=self.result.splits_new

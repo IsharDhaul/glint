@@ -115,6 +115,15 @@ def test_ingest_catches_up_after_newest_on_disk(store: PriceStore) -> None:
     assert len(r.fetched) == 4
 
 
+def test_nothing_to_fetch_makes_no_calls(store: PriceStore) -> None:
+    backfill(store, FakeProvider(), 3, now=NOW)
+    p = FakeProvider()
+    backfill(store, p, 3, now=NOW)
+    ingest_dates(store, p, [WEEKDAYS[0]], now=NOW)
+    assert p.calls == []
+    assert p.splits_since == []  # no splits refresh either
+
+
 def test_ingest_explicit_date_skips_saved(store: PriceStore) -> None:
     ingest_dates(store, FakeProvider(), [WEEKDAYS[3]], now=NOW)
     p = FakeProvider()
