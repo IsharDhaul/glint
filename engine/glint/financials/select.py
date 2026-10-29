@@ -32,8 +32,9 @@ class Value:
     filed: date
     first_filed_value: float | None
     first_filed_date: date | None
-    derived: bool
+    derived: bool  # built by a rule-9 derivation or from sum-group components (DERIVED_INPUT)
     inputs: tuple[str, ...] = ()  # what a derived value was built from (for --sources)
+    quarter_derived: bool = False  # a quarter computed from year-to-date values (§4.3 rule 5)
 
 
 @dataclass
