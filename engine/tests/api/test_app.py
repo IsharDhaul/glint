@@ -13,13 +13,13 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("POST", "/api/screen", {}),
     ("POST", "/api/screen/export", {}),
     ("GET", "/api/distribution?metric=roic", None),
+    ("GET", "/api/search?q=appel", None),
+    ("GET", "/api/companies/AAPL", None),
+    ("GET", "/api/companies/AAPL/history?metric=roic", None),
 ]
 """§5.5 MVP routes that need a build: 503 NO_BUILD without one."""
 
 STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
-    ("GET", "/api/search?q=appel", None),
-    ("GET", "/api/companies/AAPL", None),
-    ("GET", "/api/companies/AAPL/history?metric=roic", None),
     ("GET", "/api/screens", None),
     ("POST", "/api/screens", {"name": "x", "screen": {}}),
     ("GET", "/api/screens/s1", None),
@@ -31,7 +31,8 @@ STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("DELETE", "/api/watchlists/w1/items/AAPL", None),
     ("POST", "/api/nl-screen", {"prompt": "profitable small caps"}),
 ]
-"""v1 (WT-12) and v2 (WT-13) routes: 501 until their worktree lands."""
+"""v1 (WT-12) and v2 (WT-13) routes: 501 until their worktree lands. Every §5.5 MVP route is
+implemented (WT-08)."""
 
 BUILDLESS_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/health", None),
@@ -117,8 +118,8 @@ def test_invalid_screen_is_422_with_path(client: TestClient) -> None:
     assert body["path"] == ["limit"]
 
 
-def test_bad_query_is_invalid_request(bare_client: TestClient) -> None:
-    r = bare_client.get("/api/search")
+def test_bad_query_is_invalid_request(client: TestClient) -> None:
+    r = client.get("/api/search")
     assert r.status_code == 422
     assert r.json()["error"] == "INVALID_REQUEST"
 

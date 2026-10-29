@@ -38,6 +38,13 @@ def _as_datetime(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
+def as_of(build: Build) -> AsOf:
+    return AsOf(
+        fundamentals=_as_datetime(build.meta.get("as_of_fundamentals")),
+        prices=_as_date(build.meta.get("as_of_prices")),
+    )
+
+
 def _no_build_meta() -> MetaResponse:
     return MetaResponse(
         build_id=None,
