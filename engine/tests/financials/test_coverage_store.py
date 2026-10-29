@@ -105,7 +105,8 @@ def test_coverage_by_group() -> None:
     rep = coverage(companies, concepts(), Basis.TTM)
     assert rep.companies == {Group.DOMESTIC: 2, Group.FINANCIAL: 1, Group.FOREIGN: 1}
     assert rep.share(LineItem.REVENUE, Group.DOMESTIC) == 1.0
-    assert rep.share(LineItem.DNA, Group.DOMESTIC) == 0.5  # MSFT's D&A tag isn't mapped yet
+    assert rep.share(LineItem.DNA, Group.DOMESTIC) == 1.0  # MSFT: Depreciation + amortization
+    assert rep.tags[LineItem.DNA]["derived"] >= 1
     assert rep.share(LineItem.INVENTORY, Group.FINANCIAL) == 0.0
     assert rep.tags[LineItem.REVENUE]["RevenueFromContractWithCustomerExcludingAssessedTax"] >= 1
     core = rep.core_share(concepts().core, Group.DOMESTIC)

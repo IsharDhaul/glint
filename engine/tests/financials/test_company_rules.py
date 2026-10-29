@@ -102,7 +102,9 @@ def test_real_share_counts() -> None:
     # Ford stopped tagging a single cover-page total in 2011: diluted count, flagged.
     ford = normalize_company("0000037996", fixture_facts("F"), concepts())
     fs = ford.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
-    assert fs is not None and fs.derived and ford.shares_as_of == D("2026-03-31")
+    dil = ford.latest(LineItem.DILUTED_SHARES, Basis.Q)
+    assert fs is not None and fs.derived and dil is not None
+    assert ford.shares_as_of == dil.period.end and fs.value == dil.value
     # BRK has neither a recent count nor a diluted count: kept as filed, with a warning.
     brk = normalize_company("0001067983", fixture_facts("BRK.B"), concepts())
     assert brk.shares_as_of == D("2011-04-29")
