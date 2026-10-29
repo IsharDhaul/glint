@@ -11,7 +11,12 @@ from glint.core.log import configure_logging
 from glint.core.paths import Paths
 from glint.core.settings import get_settings
 from glint.ingest.prices.backfill import IngestResult, backfill, eta_minutes, ingest_dates
-from glint.ingest.prices.coverage import UniverseTicker, coverage_report, load_universe
+from glint.ingest.prices.coverage import (
+    RECENT_SESSIONS,
+    UniverseTicker,
+    coverage_report,
+    load_universe,
+)
 from glint.ingest.prices.factory import make_provider
 from glint.ingest.prices.store import PriceStore
 from glint.ingest.prices.symbols import canonical_from_sec
@@ -111,13 +116,20 @@ def _coverage(store: PriceStore, universe: tuple[list[UniverseTicker], Path] | N
         typer.echo("coverage: skipped (no SEC company_tickers_exchange.json in GLINT_RAW_DIR/sec)")
         return
     tickers, source = universe
+    recent = store.dates_on_disk()[-RECENT_SESSIONS:]
     report = coverage_report(
-        tickers, store.read_bars(start=latest, end=latest), latest, source=str(source)
+        tickers, store.read_bars(start=recent[0], end=latest), latest, source=str(source)
     )
     with store.writer():
         path = store.write_report(f"coverage-{latest.isoformat()}.json", report)
-    pct = "n/a" if report["coverage"] is None else f"{report['coverage']:.1%}"
+    n = report["common_listings"]
     typer.echo(
-        f"coverage {latest}: {report['priced']:,}/{report['universe_tickers']:,} listed tickers "
-        f"priced ({pct}); {len(report['universe_without_price'])} without a price → {path}"
+        f"coverage {latest}: {report['priced_latest']:,}/{n:,} common listings priced that day "
+        f"({_pct(report['coverage_latest'])}); {report['priced_recent']:,}/{n:,} within the last "
+        f"{report['recent_sessions']} sessions ({_pct(report['coverage_recent'])}); "
+        f"{report['other_listings']:,} warrants/units/rights/preferreds counted separately → {path}"
     )
+
+
+def _pct(share: float | None) -> str:
+    return "n/a" if share is None else f"{share:.1%}"

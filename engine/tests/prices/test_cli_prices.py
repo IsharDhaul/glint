@@ -60,11 +60,11 @@ def test_ingest_backfill_with_coverage(raw: Path, monkeypatch: pytest.MonkeyPatc
     assert "provider: fake" in result.output
     assert "fetched 3 dates (6 bars), 0 already on disk" in result.output
     # AAPL + MSFT priced; BRK.B not (the fake only returns AAPL and MSFT); OTC not counted
-    assert "2/3 listed tickers priced (66.7%); 1 without a price" in result.output
+    assert "2/3 common listings priced that day (66.7%)" in result.output
     assert seen["tickers"] == ["AAPL", "BRK.B", "MSFT"]
     reports = list((raw / "prices" / "reports").glob("coverage-*.json"))
     assert len(reports) == 1
-    assert orjson.loads(reports[0].read_bytes())["universe_without_price"] == ["BRK.B"]
+    assert orjson.loads(reports[0].read_bytes())["common_without_price_recent"] == ["BRK.B"]
 
     again = runner.invoke(app, ["ingest", "prices", "--backfill", "3"])
     assert "fetched 0 dates (0 bars), 3 already on disk" in again.output

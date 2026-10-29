@@ -17,23 +17,29 @@ from glint.ingest.prices.symbols import (
     canonical_from_massive,
     canonical_from_sec,
     canonical_from_yahoo,
+    is_common_listing,
     to_massive,
     to_yahoo,
 )
 from tests.prices.helpers import bar
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "sec" / "company_tickers_exchange.json"
-DAY = date(2026, 10, 27)
+DAY = date(2026, 10, 28)
+PREV = date(2026, 10, 27)
 
 
+# Spellings as observed in real Massive and SEC files (2026-10-28/29).
 @pytest.mark.parametrize(
     ("canonical", "massive", "yahoo", "sec"),
     [
         ("AAPL", "AAPL", "AAPL", "AAPL"),
         ("BRK.B", "BRK.B", "BRK-B", "BRK-B"),
-        ("BRK.A", "BRK.A", "BRK-A", "BRK-A"),
-        ("GOOG", "GOOG", "GOOG", "GOOG"),
-        ("F", "F", "F", "F"),
+        ("BF.A", "BF.A", "BF-A", "BF-A"),
+        ("AAC.WS", "AAC.WS", "AAC-WT", "AAC-WT"),
+        ("AAC.U", "AAC.U", "AAC-UN", "AAC-UN"),
+        ("ABR.PD", "ABRpD", "ABR-PD", "ABR-PD"),
+        ("TY.P", "TYp", "TY-P", "TY-P"),
+        ("SOUL.R", "SOULr", "SOUL-R", "SOUL-RI"),
     ],
 )
 def test_symbol_round_trips(canonical: str, massive: str, yahoo: str, sec: str) -> None:
@@ -44,9 +50,28 @@ def test_symbol_round_trips(canonical: str, massive: str, yahoo: str, sec: str) 
     assert canonical_from_sec(sec) == canonical
 
 
-def test_massive_preferred_is_left_alone() -> None:
-    # lower-case marks a preferred; it must never collapse into a common ticker
-    assert canonical_from_massive("BACpB") == "BACpB"
+@pytest.mark.parametrize(
+    ("ticker", "exchange", "common"),
+    [
+        ("AAPL", "Nasdaq", True),
+        ("BRK.B", "NYSE", True),
+        ("BF.A", "NYSE", True),
+        ("AGM.A", "NYSE", True),
+        ("AAC.WS", "NYSE", False),
+        ("AAC.U", "NYSE", False),
+        ("ABR.PD", "NYSE", False),
+        ("TY.P", "NYSE", False),
+        ("SOUL.R", "Nasdaq", False),
+        ("BANFP", "Nasdaq", False),  # Nasdaq fifth letter P: preferred
+        ("BCTXZ", "Nasdaq", False),  # fifth letter Z: miscellaneous (here a warrant)
+        ("GOOGL", "Nasdaq", True),  # fifth letter L: a share class, not a marker
+        ("ABCDW", "NYSE", True),  # the fifth-letter rule is Nasdaq's only
+        ("MSGK.WI", "NYSE", False),  # when issued
+        ("NE.WTA", "NYSE", False),  # warrant series A
+    ],
+)
+def test_is_common_listing(ticker: str, exchange: str, common: bool) -> None:
+    assert is_common_listing(ticker, exchange) is common
 
 
 def test_universe_from_real_sec_fixture() -> None:
@@ -77,22 +102,40 @@ def test_coverage_report() -> None:
     universe = [
         UniverseTicker("AAPL", "Nasdaq"),
         UniverseTicker("BRK.B", "NYSE"),
-        UniverseTicker("GONE", "NYSE"),
-        UniverseTicker("TINY", "NYSE American"),
+        UniverseTicker("THIN", "NYSE"),  # traded yesterday, not today
+        UniverseTicker("GONE", "NYSE"),  # no recent bars at all
+        UniverseTicker("ABR.PD", "NYSE"),  # preferred: counted separately
+        UniverseTicker("AAC.WS", "NYSE"),
     ]
     bars = bars_frame(
         [
             bar("AAPL", DAY, 260.0, 1e6),
             bar("BRK.B", DAY, 450.0, 1e5),
-            bar("TINY", DAY, 1.0, 10),
+            bar("ABR.PD", DAY, 20.0, 1e3),
+            bar("THIN", PREV, 3.0, 10),
+            bar("AAPL", PREV, 259.0, 1e6),
             bar("SPY", DAY, 600.0, 1e7),  # ETF: priced, not in the universe
             bar("QQQ", DAY, 500.0, 1e7),
         ]
     )
-    r = coverage_report(universe, bars, DAY, source="sec/2026-10-27")
-    assert (r["universe_tickers"], r["priced"]) == (4, 3)
-    assert r["coverage"] == 0.75
-    assert r["universe_without_price"] == ["GONE"]
+    r = coverage_report(universe, bars, DAY, source="sec/2026-10-29")
+    assert r["common_listings"] == 4
+    assert (r["priced_latest"], r["coverage_latest"]) == (2, 0.5)
+    assert (r["priced_recent"], r["coverage_recent"]) == (3, 0.75)
+    assert r["recent_sessions"] == 2
+    assert r["common_without_price_recent"] == ["GONE"]
+    assert r["common_without_price_latest_only"] == ["THIN"]
+    assert (r["other_listings"], r["other_listings_priced_latest"]) == (2, 1)
     assert [x["ticker"] for x in r["prices_not_in_universe_top50"]] == ["SPY", "QQQ"]
     assert r["prices_not_in_universe_count"] == 2
-    assert r["by_exchange"]["NYSE"] == {"universe": 2, "priced": 1}
+    assert r["by_exchange"]["NYSE"] == {
+        "common_listings": 3,
+        "priced_latest": 1,
+        "priced_recent": 2,
+    }
+
+
+def test_coverage_empty_universe() -> None:
+    r = coverage_report([], bars_frame([bar("SPY", DAY, 1.0)]), DAY)
+    assert r["coverage_latest"] is None
+    assert r["coverage_recent"] is None
