@@ -1,11 +1,12 @@
 from fastapi import APIRouter
 
-from glint.api.build import current_build_id
+from glint.api.deps import Builds
 from glint.contracts.api import HealthResponse
 
 router = APIRouter(tags=["meta"])
 
 
 @router.get("/api/health")
-def health() -> HealthResponse:
-    return HealthResponse(build_id=current_build_id())
+def health(builds: Builds) -> HealthResponse:
+    """Always 200 while the process is up, with or without a build."""
+    return HealthResponse(build_id=builds.build_id())
