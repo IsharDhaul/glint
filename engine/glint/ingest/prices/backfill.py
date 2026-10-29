@@ -12,7 +12,8 @@ oldest end it may mean "beyond the plan's history". Neither is a holiday, so nei
 
 Stop rule: the backfill gives up walking back after `MAX_EMPTY_RUN` empty weekdays in a row (no
 US market closure has been that long since 2001's four days) or after `sessions × 2 + 30`
-weekdays in total, and says so.
+weekdays in total, and says so. A provider's "older than your plan" refusal
+(`HistoryLimitError`) stops it the same way.
 """
 
 import time
@@ -22,7 +23,11 @@ from datetime import date, datetime, timedelta
 from itertools import takewhile
 
 from glint.core.log import get_logger, log_event
-from glint.ingest.prices.provider import PriceProvider, latest_requestable
+from glint.ingest.prices.provider import (
+    HistoryLimitError,
+    PriceProvider,
+    latest_requestable,
+)
 from glint.ingest.prices.store import PriceStore
 
 MAX_EMPTY_RUN = 5
@@ -173,7 +178,13 @@ def backfill(
                     f.result.on_disk += 1
                     have += 1
                 continue
-            if f.fetch(day, todo_left=max(sessions - have - 1, 0)):
+            try:
+                got = f.fetch(day, todo_left=max(sessions - have - 1, 0))
+            except HistoryLimitError as exc:
+                f.result.history_exhausted = True
+                log_event(log, "prices_history_limit", date=day.isoformat(), error=exc.message)
+                break
+            if got:
                 have += 1
                 empty_run = 0
             else:

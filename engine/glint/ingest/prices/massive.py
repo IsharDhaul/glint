@@ -25,7 +25,7 @@ from glint.core.log import get_logger, log_event
 from glint.core.settings import REPO_ROOT, Settings
 from glint.ingest.prices.models import Bar, Split
 from glint.ingest.prices.pacing import Pacer
-from glint.ingest.prices.provider import MARKET_TZ, market_today
+from glint.ingest.prices.provider import MARKET_TZ, HistoryLimitError, market_today
 from glint.ingest.prices.symbols import canonical_from_massive, to_massive
 
 DEFAULT_BASE_URL = "https://api.massive.com"
@@ -270,6 +270,8 @@ class MassiveProvider:
                 last_error = f"HTTP {status} {detail}"
                 self._backoff(attempt, path, last_error)
                 continue
+            if status == 403 and "entitlement" in detail.lower():
+                raise HistoryLimitError(SOURCE, f"{path}: {detail}", status=status)
             hint = " (check MASSIVE_API_KEY and your plan)" if status in (401, 403) else ""
             raise SourceError(SOURCE, f"HTTP {status} for {path}: {detail}{hint}", status=status)
         raise SourceError(

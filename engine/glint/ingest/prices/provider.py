@@ -12,9 +12,16 @@ from datetime import date, datetime, timedelta
 from typing import Protocol, runtime_checkable
 from zoneinfo import ZoneInfo
 
+from glint.core.errors import SourceError
 from glint.ingest.prices.models import Bar, Split
 
 MARKET_TZ = ZoneInfo("America/New_York")
+
+
+class HistoryLimitError(SourceError):
+    """The date is older than the provider plan's history (e.g. Massive's free ~2 years)."""
+
+    code = "PRICE_HISTORY_LIMIT"
 
 
 @runtime_checkable
