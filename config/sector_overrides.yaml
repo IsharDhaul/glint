@@ -1,7 +1,11 @@
 # Manual sector overrides (SPEC §4.4): SIC codes can be stale. WT-01 owns this file.
 # Every override shows up on the methodology page.
-# Format:
+# Format (sector and/or kind; reason is required):
 #   - ticker: XYZ
 #     sector: Technology
 #     reason: "SIC 3829 (instruments) but sells software"
+#   - ticker: ABC
+#     kind: shell
+#     reason: "10-K cover page checks 'shell company' (accn ...)"
+# Bulk SEC data has no shell-company signal, so `kind: shell` is set only here, by hand.
 overrides: []

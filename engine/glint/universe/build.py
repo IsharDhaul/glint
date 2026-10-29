@@ -1,0 +1,161 @@
+"""Build the `companies` table for one SEC download folder (WT-01 steps 3–5).
+
+One row per CIK in company_tickers_exchange.json. Written to <folder>/companies.parquet with the
+contract's `companies` columns first, then provenance columns (`sec_*`, filing accessions,
+evidence) that WT-07 may ignore. CIKs with tickers but no XBRL facts stay, with has_facts=false.
+"""
+
+import time
+from dataclasses import dataclass, replace
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import orjson
+import polars as pl
+
+from glint.core.log import get_logger, log_event
+from glint.universe.classify import Rules, classify, load_rules
+from glint.universe.facts_profile import FactsProfile, facts_profiles, revenue_tags
+from glint.universe.predecessors import load_predecessors
+from glint.universe.submissions import read_submissions
+from glint.universe.tickers import build_ticker_map
+
+log = get_logger(__name__)
+
+COMPANIES_FILE = "companies.parquet"
+CONTRACT_COLUMNS = (
+    "cik", "name", "tickers", "primary_ticker", "exchange", "sic", "sic_description", "sector",
+    "state_of_inc", "fiscal_year_end", "filer_category", "kind", "is_foreign_filer", "is_reit",
+    "has_facts", "taxonomy", "reporting_currency", "last_annual_date", "last_quarterly_date",
+    "nt_filing_12m", "fy_end_changed",
+)  # fmt: skip
+SCHEMA: dict[str, Any] = {
+    "cik": pl.String,
+    "name": pl.String,
+    "tickers": pl.List(pl.String),
+    "primary_ticker": pl.String,
+    "exchange": pl.String,
+    "sic": pl.Int32,
+    "sic_description": pl.String,
+    "sector": pl.String,
+    "state_of_inc": pl.String,
+    "fiscal_year_end": pl.String,
+    "filer_category": pl.String,
+    "kind": pl.String,
+    "is_foreign_filer": pl.Boolean,
+    "is_reit": pl.Boolean,
+    "has_facts": pl.Boolean,
+    "taxonomy": pl.String,
+    "reporting_currency": pl.String,
+    "last_annual_date": pl.Date,
+    "last_quarterly_date": pl.Date,
+    "nt_filing_12m": pl.Boolean,
+    "fy_end_changed": pl.Boolean,
+    # provenance (not in the contract)
+    "sec_symbols": pl.List(pl.String),
+    "sec_exchange": pl.String,
+    "entity_type": pl.String,
+    "former_names": pl.List(pl.String),
+    "last_annual_form": pl.String,
+    "last_annual_accn": pl.String,
+    "last_quarterly_accn": pl.String,
+    "fy_change_evidence": pl.List(pl.String),
+    "classification_notes": pl.List(pl.String),
+    "predecessor_cik": pl.String,
+    "currency_basis": pl.String,
+}
+
+
+@dataclass(frozen=True)
+class BuildReport:
+    path: Path
+    companies: int
+    missing_submissions: list[str]
+    seconds: float
+
+
+# Kind/foreign status of these rows is unverified; the build report lists them.
+NO_SUBMISSIONS = "no submissions member"
+
+
+def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl.DataFrame:
+    rules = rules or load_rules()
+    tmap = build_ticker_map(orjson.loads((folder / "company_tickers_exchange.json").read_bytes()))
+    predecessors = load_predecessors()
+    wanted = set(tmap) | {link.predecessor_cik for link in predecessors.values()}
+    subs, _ = read_submissions(folder / "submissions.zip", wanted, as_of)
+    profiles = facts_profiles(folder / "facts_raw", revenue_tags())
+    none = FactsProfile(False, None, None)
+
+    rows: list[dict[str, Any]] = []
+    for cik in sorted(tmap):
+        info = tmap[cik]
+        rec = subs.get(cik)
+        prof = profiles.get(cik, none)
+        link = predecessors.get(cik)
+        notes: list[str] = []
+        if link is not None:
+            pred = subs.get(link.predecessor_cik)
+            if not prof.has_facts or prof.taxonomy is None:
+                prof = profiles.get(link.predecessor_cik, prof)
+            if rec is not None and rec.last_annual is None and pred and pred.last_annual:
+                rec = replace(rec, last_annual=pred.last_annual)
+                notes.append(f"last annual report from predecessor CIK {link.predecessor_cik}")
+        row: dict[str, Any] = {
+            "cik": cik,
+            "name": (rec.name if rec else "") or info.sec_name,
+            "tickers": info.tickers,
+            "primary_ticker": info.primary.ticker,
+            "exchange": info.primary.exchange.value if info.primary.exchange else None,
+            "sec_symbols": info.sec_symbols,
+            "sec_exchange": info.primary.sec_exchange,
+            "has_facts": prof.has_facts,
+            "taxonomy": prof.taxonomy,
+            "reporting_currency": prof.reporting_currency,
+            "currency_basis": prof.basis,
+            "predecessor_cik": link.predecessor_cik if link else None,
+        }
+        if rec is None:
+            row.update(sector=rules.default_sector.value, kind="operating", is_foreign_filer=False,
+                       is_reit=False, nt_filing_12m=False, fy_end_changed=False,
+                       classification_notes=[NO_SUBMISSIONS])  # fmt: skip
+        else:
+            c = classify(rec, info.tickers, rules)
+            row.update(
+                sic=rec.sic,
+                sic_description=rec.sic_description,
+                sector=c.sector.value,
+                state_of_inc=rec.state_of_inc,
+                fiscal_year_end=rec.fiscal_year_end,
+                filer_category=rec.category,
+                kind=c.kind.value,
+                is_foreign_filer=c.is_foreign_filer,
+                is_reit=c.is_reit,
+                last_annual_date=rec.last_annual.filed if rec.last_annual else None,
+                last_quarterly_date=rec.last_quarterly.filed if rec.last_quarterly else None,
+                nt_filing_12m=rec.nt_filing_12m,
+                fy_end_changed=rec.fy_end_changed,
+                entity_type=rec.entity_type,
+                former_names=rec.former_names,
+                last_annual_form=rec.last_annual.form if rec.last_annual else None,
+                last_annual_accn=rec.last_annual.accn if rec.last_annual else None,
+                last_quarterly_accn=rec.last_quarterly.accn if rec.last_quarterly else None,
+                fy_change_evidence=rec.fy_change_evidence,
+                classification_notes=c.reasons + notes,
+            )
+        rows.append(row)
+    return pl.DataFrame(rows, schema=SCHEMA)
+
+
+def write_companies(folder: Path, as_of: date) -> BuildReport:
+    started = time.monotonic()
+    df = build_companies(folder, as_of)
+    path = folder / COMPANIES_FILE
+    tmp = path.with_suffix(".parquet.tmp")
+    df.write_parquet(tmp, compression="zstd")
+    tmp.replace(path)
+    missing = df.filter(pl.col("classification_notes").list.contains(NO_SUBMISSIONS))["cik"]
+    report = BuildReport(path, df.height, missing.to_list(), round(time.monotonic() - started, 1))
+    log_event(log, "companies_written", rows=df.height, path=str(path), seconds=report.seconds)
+    return report

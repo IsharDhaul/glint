@@ -31,8 +31,8 @@ Educational tool. Not investment advice.
 | make dev | API + web together | (planned WT-09) |
 | glint fixtures sec | real trimmed SEC fixtures for Appendix D → engine/tests/fixtures/sec | live |
 | glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
-| glint ingest sec | download + extract SEC bulk files | (planned WT-01) |
-| glint universe --summary / glint universe TICKER | universe counts / one company | (planned WT-01) |
+| glint ingest sec [--no-download] [--force-extract] | download + extract SEC bulk files, build companies.parquet | live |
+| glint universe --summary / glint universe TICKER | universe counts / one company | live |
 | glint ingest prices [--backfill N] | daily bars | (planned WT-02) |
 | glint price TICKER | bars + price stats | (planned WT-02) |
 | glint financials TICKER [--basis] [--sources] / --coverage | normalized series | (planned WT-03) |

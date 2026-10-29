@@ -3,7 +3,7 @@
 | WT | Name | Wave | Status | PR | Started | Merged | Sessions | Notes |
 |----|------|------|--------|----|---------|--------|----------|-------|
 | 00 | foundation | 0 | ✅ | #1 | 2026-10-28 | 2026-10-29 | 1 | |
-| 01 | sec-ingest | 1 | ⬜ | |  | | | |
+| 01 | sec-ingest | 1 | 🟦 | | 2026-10-29 | | 2 | TXSE + has_facts contracts (#2, #4) |
 | 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
 | 03 | normalize | 1 | ⬜ | |  | | | |
 | 04 | screen-engine | 1 | ⬜ | |  | | | |
