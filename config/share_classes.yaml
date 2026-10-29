@@ -1,0 +1,8 @@
+# Manual share-class entries for market cap (SPEC §4.3 rule 11). WT-01 owns this file.
+# Used only when companyfacts has no usable single total, or classes trade at very different prices.
+# Format:
+#   - cik: "0001067983"
+#     classes:
+#       - {ticker: BRK.A, conversion_ratio: 1500, reason: "1 A = 1,500 B"}
+#       - {ticker: BRK.B, conversion_ratio: 1, reason: "base class"}
+companies: []

@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Design tokens (SPEC §3.4, proposal; WT-05 finalizes in docs/DESIGN.md).
+   Components use token classes only (bg-surface, text-muted, …), never raw colours. */
+
+:root,
+[data-theme="dark"] {
+  --bg: #0e1114;
+  --surface: #171c21;
+  --surface-2: #202830;
+  --line: #2c343c;
+  --text: #e8e6e1;
+  --text-muted: #9aa3ab;
+  --accent: #e3b341;
+  --accent-2: #3c8d93;
+  --pos: #3fb68b;
+  --neg: #e5534b;
+  --warn: #d29922;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4f2ec;
+  --surface: #ffffff;
+  --surface-2: #ece9e1;
+  --line: #d9d5cb;
+  --text: #14181c;
+  --text-muted: #55606a;
+  --accent: #9a7414;
+  --accent-2: #2b6e73;
+  --pos: #1a7f5a;
+  --neg: #b42318;
+  --warn: #9a6700;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-warn: var(--warn);
+  --font-sans: ui-sans-serif, "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Geist Mono", monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
