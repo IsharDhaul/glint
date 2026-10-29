@@ -17,6 +17,7 @@ from glint.contracts.enums import Exchange
 
 # Preferreds (-PA…-PZ, -P), warrants (-WS/-WT), units (-U/-UN), rights (-R/-RI/-RT).
 NON_COMMON = re.compile(r"-(P[A-Z]?|WS|WT|U|UN|R|RI|RT)$")
+NASDAQ_DERIVED_SUFFIX = frozenset("WURP")
 _EXCHANGES = {e.value: e for e in Exchange}
 # Lower is better when choosing the primary listing.
 _RANK = {
@@ -65,8 +66,18 @@ class TickerInfo:
         return [listing.sec_symbol for listing in self.listings]
 
 
+def is_derived(sec_symbol: str, siblings: set[str]) -> bool:
+    """Nasdaq style: another listing's symbol plus W/U/R/P (warrant, unit, right, preferred),
+    e.g. ABLVW next to ABLV, AGNCP next to AGNC."""
+    s = sec_symbol.upper()
+    return len(s) >= 2 and s[-1] in NASDAQ_DERIVED_SUFFIX and s[:-1] in siblings
+
+
 def _pick_primary(listings: list[Listing]) -> Listing:
-    common = [x for x in listings if is_common(x.sec_symbol)] or listings
+    symbols = {x.sec_symbol.upper() for x in listings}
+    common = [
+        x for x in listings if is_common(x.sec_symbol) and not is_derived(x.sec_symbol, symbols)
+    ] or listings
     best = min(_RANK[x.exchange] for x in common)
     return next(x for x in common if _RANK[x.exchange] == best)
 

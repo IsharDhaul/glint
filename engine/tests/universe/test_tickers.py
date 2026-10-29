@@ -70,6 +70,17 @@ def test_primary_skips_warrants_units_and_otc() -> None:
     assert m["0000000007"].primary.ticker == "XYZ.PA"  # nothing common: fall back to first
 
 
+def test_nasdaq_style_derived_symbols_are_not_primary() -> None:
+    m = tmap(
+        [11, "Spac", "ABLVW", "Nasdaq"], [11, "Spac", "ABLV", "Nasdaq"],
+        [12, "Reit", "AGNCP", "Nasdaq"], [12, "Reit", "AGNC", "Nasdaq"],
+        [13, "Real 4-letter", "GOOGW", "Nasdaq"],  # no sibling root: stays common
+    )  # fmt: skip
+    assert m["0000000011"].primary.ticker == "ABLV"
+    assert m["0000000012"].primary.ticker == "AGNC"
+    assert m["0000000013"].primary.ticker == "GOOGW"
+
+
 def test_otc_only_and_unknown_exchanges_are_kept() -> None:
     m = tmap([8, "Otc Co", "OTCC", "OTC"], [9, "Texas Co", "TXC", "TXSE"], [10, "New", "NEW", None])
     assert m["0000000008"].primary.exchange is Exchange.OTC

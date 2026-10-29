@@ -5,4 +5,9 @@
 #     classes:
 #       - {ticker: BRK.A, conversion_ratio: 1500, reason: "1 A = 1,500 B"}
 #       - {ticker: BRK.B, conversion_ratio: 1, reason: "base class"}
+# Needed now (see docs/decisions/WT-01.md, multi-class investigation):
+#   Berkshire Hathaway (CIK 0001067983): companyfacts has no current share count, so enter
+#   Class A and Class B shares outstanding from the latest 10-K/10-Q cover page, and the A→B
+#   conversion ratio, each with its accession number. Keyed by a person from the filing.
+#   Alphabet needs no entry (a us-gaap total is available and classes trade at ~the same price).
 companies: []
