@@ -517,7 +517,7 @@ export interface components {
          * Exchange
          * @enum {string}
          */
-        Exchange: "NYSE" | "Nasdaq" | "NYSE American" | "CBOE" | "OTC";
+        Exchange: "NYSE" | "Nasdaq" | "NYSE American" | "TXSE" | "CBOE" | "OTC";
         /** Factor */
         Factor: {
             /** Metric */
