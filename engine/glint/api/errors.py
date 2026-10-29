@@ -26,6 +26,9 @@ class ApiError(Exception):
         self.path = path
 
 
+PRESET_BODY_HINT = (
+    "This looks like a whole preset: POST its `screen` object (`.preset.screen`), not the preset"
+)
 DISCRIMINATOR_TAGS = frozenset({"condition", "group"})  # pydantic union tags, not Screen fields
 
 
@@ -93,6 +96,9 @@ def install_error_handlers(app: FastAPI) -> None:
         errors: list[dict[str, Any]] = list(exc.errors())
         message = str(errors[0].get("msg", "invalid request")) if errors else "invalid request"
         is_screen = request.url.path.startswith("/api/screen")
+        body: object = exc.body
+        if is_screen and isinstance(body, dict) and "screen" in body:
+            message = PRESET_BODY_HINT
         code = ErrorCode.INVALID_SCREEN if is_screen else ErrorCode.INVALID_REQUEST
         path = validation_path(errors, frozenset({"body"}))
         return _error(request, 422, code, message, path=path)
