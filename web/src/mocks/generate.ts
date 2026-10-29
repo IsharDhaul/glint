@@ -1,0 +1,330 @@
+// Shape-correct synthetic responses for mock mode (WT-05 step 2).
+//
+// These NEVER pretend to filter correctly. Rows are sampled from the synthetic companies by a
+// seed derived from the request, funnel steps are named after the request's filters with made-up
+// decreasing counts, and the requested columns are present. They exist to exercise UI states.
+
+import type { components } from "@/lib/api/types";
+import { describeNode, metricMap } from "@/lib/screen/describe";
+import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
+import { hashString, pick, rng, shuffle } from "./rng";
+
+type S = components["schemas"];
+export type MockRow = S["ResultRow"];
+
+export type MockData = {
+  meta: S["MetaResponse"];
+  metrics: MetricDefinition[];
+  rows: MockRow[];
+};
+
+export const MOCK_WARNING = "Synthetic mock response: rows are sampled, not filtered.";
+
+const SYNTHETIC_MISSING = (metric: string): S["CellNote"] => ({
+  code: "MISSING_INPUT",
+  message: `Synthetic: ${metric} is not in the mock set.`,
+});
+
+/** Metrics a response must carry: requested columns, then filter metrics, rank factors and sort key. */
+export function requestedMetrics(screen: Screen): string[] {
+  const ids = new Set<string>(screen.columns ?? []);
+  const walk = (n: Condition | Group) => (isGroup(n) ? n.children?.forEach(walk) : ids.add(n.metric));
+  screen.filters?.children?.forEach(walk);
+  screen.rank?.factors.forEach((f) => ids.add(f.metric));
+  if (screen.sort) ids.add(screen.sort.by);
+  return [...ids];
+}
+
+function project(row: MockRow, metrics: string[]): MockRow {
+  const values: MockRow["values"] = {};
+  const notes: MockRow["notes"] = {};
+  for (const id of metrics) {
+    if (id in row.values) {
+      values[id] = row.values[id] ?? null;
+      const note = row.notes[id];
+      if (note) notes[id] = note;
+    } else {
+      values[id] = null;
+      notes[id] = SYNTHETIC_MISSING(id);
+    }
+  }
+  return { ...row, values, notes, rank: null, rank_score: null, factor_contributions: {} };
+}
+
+function compareValues(a: unknown, b: unknown, dir: "asc" | "desc"): number {
+  // Nulls last in both directions, like the API.
+  const an = typeof a === "number" ? a : null;
+  const bn = typeof b === "number" ? b : null;
+  if (an === null && bn === null) return 0;
+  if (an === null) return 1;
+  if (bn === null) return -1;
+  return dir === "asc" ? an - bn : bn - an;
+}
+
+export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boolean } = {}): S["ScreenResponse"] {
+  const r = rng(hashString(JSON.stringify(screen)));
+  const metrics = metricMap(data.metrics);
+  const companies = data.meta.universe_counts?.companies ?? data.rows.length;
+  const universeCount = Math.round(companies * (0.55 + r() * 0.3));
+  const top = screen.filters?.children ?? [];
+
+  // Funnel: universe, then one step per top-level child, each keeping 25–85% of the last.
+  const funnel: S["FunnelStep"][] = [
+    { index: 0, label: "Universe", filter_path: null, remaining: universeCount, removed: 0, removed_missing: 0, binding: false },
+  ];
+  let remaining = universeCount;
+  top.forEach((node, i) => {
+    const last = i === top.length - 1;
+    const kept = opts.empty && last ? 0 : Math.max(opts.empty ? 1 : 3, Math.round(remaining * (0.25 + r() * 0.6)));
+    const removed = remaining - Math.min(kept, remaining);
+    funnel.push({
+      index: i + 1,
+      label: describeNode(node, metrics),
+      filter_path: ["filters", "children", i],
+      remaining: remaining - removed,
+      removed,
+      removed_missing: Math.round(removed * r() * 0.3),
+      binding: false,
+    });
+    remaining -= removed;
+  });
+  const steps = funnel.slice(1);
+  if (steps.length > 0) {
+    const binding = steps.reduce((a, b) => (b.removed > a.removed ? b : a));
+    binding.binding = true;
+  }
+
+  const cols = requestedMetrics(screen);
+  const pool = shuffle(r, data.rows);
+  const take = Math.min(screen.limit, remaining, pool.length);
+  let results = pool.slice(0, take).map((row) => project(row, cols));
+
+  if (screen.rank && screen.rank.factors.length > 0) {
+    const factors = screen.rank.factors;
+    const total = factors.reduce((s, f) => s + f.weight, 0) || 1;
+    results = results.map((row) => {
+      const score = Math.round(r() * 1000) / 1000;
+      const contributions = Object.fromEntries(
+        factors.map((f) => [f.metric, Math.round(score * (f.weight / total) * 1000) / 1000]),
+      );
+      return { ...row, rank_score: score, factor_contributions: contributions };
+    });
+    results.sort((a, b) => (b.rank_score ?? 0) - (a.rank_score ?? 0) || a.ticker.localeCompare(b.ticker));
+    results = results.map((row, i) => ({ ...row, rank: i + 1 }));
+  }
+  if (screen.sort) {
+    const { by, dir } = screen.sort;
+    results.sort((a, b) => compareValues(a.values[by], b.values[by], dir) || a.ticker.localeCompare(b.ticker));
+  }
+
+  const nearMisses: S["NearMiss"][] = [];
+  if (screen.near_misses && top.length > 0) {
+    const n = Math.floor(r() * 12) + 3;
+    for (const row of pool.slice(take, take + n)) {
+      const idx = Math.floor(r() * top.length);
+      const node = top[idx] as Condition | Group;
+      const cond = firstCondition(node);
+      if (!cond) continue;
+      nearMisses.push({
+        cik: row.cik,
+        ticker: row.ticker,
+        name: row.name,
+        sector: row.sector,
+        failed_filter_path: ["filters", "children", idx],
+        failed_label: describeNode(node, metrics),
+        metric: cond.metric,
+        cmp: cond.cmp,
+        value: row.values[cond.metric] ?? null,
+        threshold: cond.value ?? null,
+        distance: null,
+      });
+    }
+  }
+
+  return {
+    build_id: data.meta.build_id,
+    as_of: data.meta.as_of,
+    universe_count: universeCount,
+    funnel,
+    total: remaining,
+    results,
+    near_misses: nearMisses,
+    warnings: [MOCK_WARNING],
+  };
+}
+
+function firstCondition(node: Condition | Group): Condition | null {
+  if (!isGroup(node)) return node;
+  for (const ch of node.children ?? []) {
+    const c = firstCondition(ch);
+    if (c) return c;
+  }
+  return null;
+}
+
+/** Histogram of the synthetic sample: 24 bins between the 2nd and 98th percentile. */
+export function mockDistribution(
+  data: MockData,
+  metric: string,
+  within: S["Within"],
+  sector: S["Sector"] | null,
+): S["DistributionResponse"] {
+  const rows = within === "sector" && sector ? data.rows.filter((row) => row.sector === sector) : data.rows;
+  const vals = rows.map((row) => row.values[metric]).filter((v): v is number => typeof v === "number");
+  vals.sort((a, b) => a - b);
+  const q = (p: number) => vals[Math.min(vals.length - 1, Math.max(0, Math.floor(p * (vals.length - 1))))] ?? 0;
+  const lo = q(0.02);
+  const hi = q(0.98);
+  const nBins = 24;
+  const width = (hi - lo) / nBins || 1;
+  const bins = Array.from({ length: nBins }, (_, i) => ({ lo: lo + i * width, hi: lo + (i + 1) * width, count: 0 }));
+  for (const v of vals) {
+    const i = Math.min(nBins - 1, Math.max(0, Math.floor((v - lo) / width)));
+    (bins[i] as S["HistogramBin"]).count++;
+  }
+  return {
+    build_id: data.meta.build_id,
+    metric,
+    within,
+    sector,
+    count: vals.length,
+    null_count: rows.length - vals.length,
+    bins,
+    percentiles: { p5: q(0.05), p25: q(0.25), p50: q(0.5), p75: q(0.75), p95: q(0.95) },
+  };
+}
+
+export function mockSectors(data: MockData): S["SectorsResponse"] {
+  const counts = new Map<S["Sector"], number>();
+  for (const row of data.rows) counts.set(row.sector, (counts.get(row.sector) ?? 0) + 1);
+  return {
+    build_id: data.meta.build_id,
+    sectors: [...counts].map(([sector, count]) => ({ sector, count })).sort((a, b) => b.count - a.count),
+  };
+}
+
+export function mockSearch(data: MockData, q: string): S["SearchResponse"] {
+  const needle = q.trim().toUpperCase();
+  const results: S["SearchHit"][] = [];
+  for (const row of data.rows) {
+    const t = row.ticker.toUpperCase();
+    const n = row.name.toUpperCase();
+    const match: S["MatchType"] | null =
+      t === needle ? "exact" : t.startsWith(needle) ? "ticker_prefix" : n.startsWith(needle) ? "name_prefix" : n.includes(needle) ? "fuzzy" : null;
+    if (!match) continue;
+    const score = { exact: 1, ticker_prefix: 0.8, name_prefix: 0.6, fuzzy: 0.3 }[match];
+    results.push({ cik: row.cik, ticker: row.ticker, name: row.name, exchange: null, sector: row.sector, kind: "synthetic", match, score });
+  }
+  results.sort((a, b) => b.score - a.score || a.ticker.localeCompare(b.ticker));
+  return { build_id: data.meta.build_id, query: q, results: results.slice(0, 20) };
+}
+
+const EXCHANGES: S["Exchange"][] = ["NYSE", "Nasdaq", "NYSE American"];
+
+const MOCK_FLAGS: S["FlagOut"][] = [
+  {
+    flag_id: "dilution",
+    question: "Synthetic: share count is up in a year. What's driving the dilution?",
+    evidence: { note: "Synthetic evidence, not from a filing." },
+  },
+  {
+    flag_id: "heavy_sbc",
+    question: "Synthetic: stock comp is a large share of revenue. What are FCF and margins after SBC?",
+    evidence: { note: "Synthetic evidence, not from a filing." },
+  },
+  {
+    flag_id: "stale_filing",
+    question: "Synthetic: the latest annual report is old. Is the company late or delisting?",
+    evidence: { note: "Synthetic evidence, not from a filing." },
+  },
+];
+
+// Registry ids closest to SPEC §2.9's revenue / operating margin / FCF / share count sparklines.
+export const HISTORY_METRICS = ["revenue_ttm", "operating_margin", "fcf_margin", "share_count_change_yoy"] as const;
+
+export function mockCompany(data: MockData, ticker: string): S["CompanyResponse"] | null {
+  const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
+  if (!row) return null;
+  const r = rng(hashString(row.cik));
+  const metrics: S["CompanyResponse"]["metrics"] = {};
+  for (const def of data.metrics) {
+    metrics[def.id] = { value: row.values[def.id] ?? null, note: row.notes[def.id] ?? (def.id in row.values ? null : SYNTHETIC_MISSING(def.id)) };
+  }
+  const flags = MOCK_FLAGS.filter(() => r() < 0.3);
+  const history = Object.fromEntries(HISTORY_METRICS.map((m) => [m, mockHistoryPoints(row, m)]));
+  return {
+    build_id: data.meta.build_id,
+    company: {
+      cik: row.cik,
+      name: row.name,
+      tickers: [row.ticker],
+      primary_ticker: row.ticker,
+      exchange: pick(r, EXCHANGES),
+      sector: row.sector,
+      sic: null,
+      sic_description: `Synthetic ${row.sector}`,
+      kind: "synthetic",
+      is_foreign_filer: false,
+      is_reit: row.sector === "Real Estate",
+      has_facts: true,
+      filer_category: "Synthetic filer",
+      fiscal_year_end: "1231",
+      reporting_currency: "USD",
+      last_annual_date: "2025-02-15",
+      last_quarterly_date: "2025-11-05",
+    },
+    as_of: data.meta.as_of,
+    metrics,
+    flags,
+    history,
+    // Accession numbers are deliberately fake and link nowhere real.
+    sources: [
+      { accn: "0009999999-25-000001", form: "10-Q", filed: "2025-11-05", url: "#synthetic-filing" },
+      { accn: "0009999999-25-000000", form: "10-K", filed: "2025-02-15", url: "#synthetic-filing" },
+    ],
+    why_passed: null,
+  };
+}
+
+/** 10 FY points and 12 TTM points, a seeded random walk. Synthetic, like everything here. */
+export function mockHistoryPoints(row: MockRow, metric: string): S["HistoryPoint"][] {
+  const r = rng(hashString(row.cik + metric));
+  const isFrac = metric !== "revenue_ttm";
+  const current = row.values[metric];
+  const anchor = typeof current === "number" ? current : isFrac ? 0.1 : 1e9;
+  const step = () => (isFrac ? anchor + (r() - 0.5) * 0.08 : anchor * (0.6 + r() * 0.5));
+  const round = (v: number) => (isFrac ? Math.round(v * 1e4) / 1e4 : Math.round(v));
+  const points: S["HistoryPoint"][] = [];
+  for (let y = 2015; y <= 2024; y++) {
+    points.push({ basis: "fy", period_end: `${y}-12-31`, value: r() < 0.05 ? null : round(step()) });
+  }
+  const QUARTER_ENDS = ["03-31", "06-30", "09-30", "12-31"];
+  for (let q = 0; q < 12; q++) {
+    points.push({ basis: "ttm", period_end: `${2023 + Math.floor(q / 4)}-${QUARTER_ENDS[q % 4]}`, value: round(step()) });
+  }
+  return points;
+}
+
+/** CSV for /api/screen/export: visible columns + as-of stamps + null-reason notes (SPEC §2.12). */
+export function mockCsv(res: S["ScreenResponse"], screen: Screen): string {
+  const cols = requestedMetrics(screen);
+  const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const header = ["ticker", "name", "sector", ...cols, "as_of_fundamentals", "as_of_prices", "notes"];
+  const lines = res.results.map((row) => {
+    const notes = Object.entries(row.notes)
+      .map(([k, n]) => `${k}: ${n.code}`)
+      .join("; ");
+    return [
+      row.ticker,
+      row.name,
+      row.sector,
+      ...cols.map((c) => (row.values[c] === null || row.values[c] === undefined ? "" : String(row.values[c]))),
+      res.as_of.fundamentals ?? "",
+      res.as_of.prices ?? "",
+      notes,
+    ]
+      .map((x) => esc(String(x)))
+      .join(",");
+  });
+  return [header.join(","), ...lines].join("\n") + "\n";
+}

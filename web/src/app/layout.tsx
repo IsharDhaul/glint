@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { InlineScript } from "@/components/InlineScript";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 import { isMockMode } from "@/lib/api/config";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import "./globals.css";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Glint",
@@ -23,11 +25,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        <InlineScript html={PREFS_SCRIPT} />
       </head>
       <body className="min-h-screen font-sans antialiased">
         {isMockMode() && <SyntheticBanner />}
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

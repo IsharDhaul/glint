@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import type { Screen } from "@/lib/screen/types";
+import { MOCK_DATA } from "./data";
+import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, requestedMetrics } from "./generate";
+import { MOCK_PRESETS } from "./presets";
+
+const screen: Screen = {
+  dsl_version: 1,
+  name: "Test screen",
+  filters: {
+    op: "and",
+    children: [
+      { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" },
+      { metric: "fcf_yield", cmp: "gte", value: 0.05, missing: "fail" },
+      {
+        op: "or",
+        children: [
+          { metric: "revenue_growth_yoy", cmp: "gte", value: 0.05, missing: "fail" },
+          { metric: "operating_margin_change_yoy", cmp: "gte", value: 0.02, missing: "fail" },
+        ],
+      },
+    ],
+  },
+  columns: ["market_cap", "roic", "not_a_metric"],
+  limit: 50,
+  near_misses: true,
+};
+
+describe("mockScreen", () => {
+  const res = mockScreen(MOCK_DATA, screen);
+
+  it("names one funnel step per top-level filter after the request, with decreasing counts", () => {
+    expect(res.funnel.map((s) => s.label)).toEqual([
+      "Universe",
+      "ROIC ≥ 15.0%",
+      "FCF yield ≥ 5.0%",
+      expect.stringContaining(" OR "),
+    ]);
+    for (let i = 1; i < res.funnel.length; i++) {
+      const prev = res.funnel[i - 1]!;
+      const step = res.funnel[i]!;
+      expect(step.remaining).toBeLessThanOrEqual(prev.remaining);
+      expect(step.removed).toBe(prev.remaining - step.remaining);
+      expect(step.removed_missing).toBeLessThanOrEqual(step.removed);
+    }
+    expect(res.funnel.filter((s) => s.binding)).toHaveLength(1);
+    expect(res.total).toBe(res.funnel.at(-1)!.remaining);
+  });
+
+  it("returns synthetic rows carrying every requested column, nulls with a reason", () => {
+    expect(res.results.length).toBeGreaterThan(0);
+    expect(res.results.length).toBeLessThanOrEqual(Math.min(screen.limit, res.total));
+    for (const row of res.results) {
+      expect(row.ticker.startsWith("SYN")).toBe(true);
+      for (const id of requestedMetrics(screen)) expect(row.values).toHaveProperty(id);
+      expect(row.values.not_a_metric).toBeNull();
+      expect(row.notes.not_a_metric?.code).toBe("MISSING_INPUT");
+      for (const [id, v] of Object.entries(row.values)) {
+        if (v === null) expect(row.notes[id], `${row.ticker}.${id} is null without a reason`).toBeDefined();
+      }
+    }
+  });
+
+  it("is deterministic per request and says it is a mock", () => {
+    expect(mockScreen(MOCK_DATA, screen)).toEqual(res);
+    expect(res.warnings).toContain(MOCK_WARNING);
+  });
+
+  it("near misses point at a real top-level filter", () => {
+    for (const nm of res.near_misses) {
+      expect(nm.ticker.startsWith("SYN")).toBe(true);
+      expect(res.funnel.some((s) => s.label === nm.failed_label)).toBe(true);
+    }
+  });
+
+  it("empty scenario ends at zero with no rows", () => {
+    const empty = mockScreen(MOCK_DATA, screen, { empty: true });
+    expect(empty.total).toBe(0);
+    expect(empty.results).toEqual([]);
+  });
+
+  it("ranks 1..n when the screen ranks", () => {
+    const ranked = mockScreen(MOCK_DATA, MOCK_PRESETS[0]!.screen);
+    expect(ranked.results.map((r) => r.rank)).toEqual(ranked.results.map((_, i) => i + 1));
+  });
+
+  it("every mock preset produces a response", () => {
+    for (const p of MOCK_PRESETS) expect(mockScreen(MOCK_DATA, p.screen).funnel[0]!.label).toBe("Universe");
+  });
+});
+
+describe("other mocks", () => {
+  it("distribution bins cover every non-null value", () => {
+    const d = mockDistribution(MOCK_DATA, "roic", "universe", null);
+    expect(d.bins.reduce((s, b) => s + b.count, 0)).toBe(d.count);
+    expect(d.count + d.null_count).toBe(MOCK_DATA.rows.length);
+  });
+
+  it("company lookup is synthetic and links nowhere real", () => {
+    const ticker = MOCK_DATA.rows[0]!.ticker;
+    const c = mockCompany(MOCK_DATA, ticker.toLowerCase())!;
+    expect(c.company.kind).toBe("synthetic");
+    expect(c.sources.every((s) => !s.url.startsWith("http"))).toBe(true);
+    expect(mockCompany(MOCK_DATA, "AAPL")).toBeNull();
+  });
+
+  it("search ranks exact before prefix", () => {
+    const t = MOCK_DATA.rows[0]!.ticker;
+    expect(mockSearch(MOCK_DATA, t).results[0]?.match).toBe("exact");
+  });
+
+  it("csv has visible columns, as-of stamps and notes", () => {
+    const res = mockScreen(MOCK_DATA, screen);
+    const [header, first] = mockCsv(res, screen).split("\n");
+    expect(header).toBe("ticker,name,sector,market_cap,roic,not_a_metric,fcf_yield,revenue_growth_yoy,operating_margin_change_yoy,as_of_fundamentals,as_of_prices,notes");
+    expect(first).toContain("not_a_metric: MISSING_INPUT");
+  });
+});
