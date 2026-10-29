@@ -166,10 +166,13 @@ def screen_cmd(
     _print(run.response, screen, registry, show)
     if explain:
         c = run.compiled
-        console.rule("SQL: universe counts")
-        console.print(c.counts_sql, markup=False, highlight=False)
-        console.rule("SQL: screen")
-        console.print(c.sql, markup=False, highlight=False)
+        for title, query_sql in (
+            ("SQL 1/3: universe counts", c.counts_sql),
+            ("SQL 2/3: passing rows + near-miss candidates, with funnel counts", c.rows_sql),
+            ("SQL 3/3: requested columns for the result page ($ciks)", c.page_sql),
+        ):
+            console.rule(title)
+            console.print(query_sql, markup=False, highlight=False)
         console.rule("Bound parameters")
         for name, value in c.params.items():
             console.print(f"${name} = {value!r}", markup=False, highlight=False)

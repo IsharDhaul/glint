@@ -13,9 +13,11 @@ from glint.contracts.api import ScreenResponse
 from glint.contracts.enums import NoteCode
 from glint.contracts.metrics import MetricRegistry
 from glint.contracts.screen import Screen
+from glint.screen.compile import compile_screen
+from glint.screen.config import ScreenConfig
 from glint.screen.engine import MAX_NEAR_MISSES, registry_for_build, run_screen
 from glint.screen.validate import InvalidScreenError
-from tests.screen.helpers import and_, cond, or_, screen, snapshot
+from tests.screen.helpers import and_, compiled_rows, cond, or_, screen, snapshot
 
 
 @pytest.fixture
@@ -424,3 +426,42 @@ def test_property_random_screens(
             row = by_ticker[nm.ticker]
             failed = [i for i, t in enumerate(tops) if not _reference_node(t, row, pct)]
             assert failed == [nm.failed_filter_path[-1]]
+
+
+def _python_funnel(
+    synthetic_db: Path, s: Screen, registry: MetricRegistry, config: ScreenConfig
+) -> list[tuple[int, int, int]]:
+    """(remaining, removed, removed_missing) per filter step, recounted from the full eval."""
+    c = compile_screen(s, registry, config)
+    rows = compiled_rows(synthetic_db, s, registry, config)
+    out: list[tuple[int, int, int]] = []
+    alive = rows
+    for step in c.steps:
+        ok, opt = f"s{step.index}_ok", f"s{step.index}_opt"
+        kept = [r for r in alive if r[ok]]
+        missing = sum(1 for r in alive if not r[ok] and r[opt])
+        out.append((len(kept), len(alive) - len(kept), missing))
+        alive = kept
+    return out
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        # Rows come back: the funnel rides along on them.
+        and_(cond("roic", "gte", 0.1), or_(cond("pe_ttm", "lte", 15), cond("pb", "lte", 1))),
+        # Every row fails both steps: no rows, so the funnel comes from funnel_sql.
+        and_(cond("roic", "gte", 50), cond("pe_ttm", "gte", 1e9)),
+    ],
+)
+def test_funnel_matches_a_python_recount(
+    con: duckdb.DuckDBPyConnection,
+    synthetic_db: Path,
+    live_registry: MetricRegistry,
+    screen_config: ScreenConfig,
+    filters: dict[str, Any],
+) -> None:
+    s = screen(filters=filters)
+    r = _run(con, s, live_registry)
+    got = [(f.remaining, f.removed, f.removed_missing) for f in r.funnel[1:]]
+    assert got == _python_funnel(synthetic_db, s, live_registry, screen_config)

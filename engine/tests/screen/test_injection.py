@@ -15,7 +15,9 @@ import glint.screen
 
 SCREEN_DIR = Path(glint.screen.__file__).parent
 EXECUTE_MODULES = ("compile.py", "sql.py", "engine.py")
-SAFE_CALLS = frozenset({"c", "p", "b", "ident", "bind", "alias", "_layer"})  # c/p/b: local aliases
+SAFE_CALLS = frozenset(
+    {"c", "p", "b", "ident", "bind", "alias", "_layer", "_projection"}
+)  # c/p/b: local aliases
 
 
 def _call_name(node: ast.Call) -> str | None:

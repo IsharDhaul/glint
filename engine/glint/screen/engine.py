@@ -80,10 +80,12 @@ def _bound(sql: str, params: dict[str, Any]) -> dict[str, Any]:
 
 def _funnel(
     compiled: CompiledScreen,
-    rows: list[Row],
+    agg: tuple[Any, ...],
     counts: tuple[int, int, int],
     registry: MetricRegistry,
 ) -> list[FunnelStep]:
+    """`agg` is the `funnel_sql` row: n0, then (n_k, m_k) per step: survivors after step k,
+    and rows step k removed that would pass if every null passed."""
     total, universe, universe_if_nulls_passed = counts
     steps = [
         FunnelStep(
@@ -96,19 +98,17 @@ def _funnel(
             binding=False,
         )
     ]
-    alive = rows
-    for step in compiled.steps:
-        ok, opt = f"s{step.index}_ok", f"s{step.index}_opt"
-        kept = [r for r in alive if r[ok]]
+    alive = int(agg[0])
+    for k, step in enumerate(compiled.steps):
+        kept, removed_missing = int(agg[1 + 2 * k]), int(agg[2 + 2 * k])
         steps.append(
             FunnelStep(
                 index=step.index,
                 label=node_label(step.node, registry),
                 filter_path=step.path,
-                remaining=len(kept),
-                removed=len(alive) - len(kept),
-                # Removed only because of missing data: it would pass if every null passed.
-                removed_missing=sum(1 for r in alive if not r[ok] and r[opt]),
+                remaining=kept,
+                removed=alive - kept,
+                removed_missing=removed_missing,
                 binding=False,
             )
         )
@@ -309,6 +309,23 @@ def _notes(
     return out
 
 
+def _page_values(
+    con: duckdb.DuckDBPyConnection, compiled: CompiledScreen, ciks: list[str]
+) -> dict[str, Row]:
+    """Requested columns for the result page only, straight from the snapshot."""
+    if not ciks:
+        return {}
+    names = list(dict.fromkeys(["cik", *compiled.columns]))
+    rows = con.execute(compiled.page_sql, {"ciks": ciks}).fetchall()
+    return {r[0]: dict(zip(names, r, strict=True)) for r in rows}
+
+
+def _one(con: duckdb.DuckDBPyConnection, query_sql: str, params: dict[str, Any]) -> tuple[Any, ...]:
+    row = con.execute(query_sql, _bound(query_sql, params)).fetchone()
+    assert row is not None, "aggregate queries return one row"
+    return row
+
+
 def _cell(value: Any) -> CellValue:
     return value if value is None or isinstance(value, bool | str) else float(value)
 
@@ -327,15 +344,18 @@ def run_screen(
     compiled = compile_screen(screen, registry, config)
     meta = build_meta(con)
 
-    counts_row = con.execute(
-        compiled.counts_sql, _bound(compiled.counts_sql, compiled.params)
-    ).fetchone()
-    assert counts_row is not None
+    counts_row = _one(con, compiled.counts_sql, compiled.params)
     counts = (int(counts_row[0]), int(counts_row[1]), int(counts_row[2]))
-    cur = con.execute(compiled.sql, _bound(compiled.sql, compiled.params))
-    rows = [dict(zip(compiled.row_columns, r, strict=True)) for r in cur.fetchall()]
+    cur = con.execute(compiled.rows_sql, _bound(compiled.rows_sql, compiled.params))
+    rows = [dict(zip(compiled.narrow_columns, r, strict=True)) for r in cur.fetchall()]
+    # The funnel counts ride along on every row; with no rows, ask for them directly.
+    agg = (
+        tuple(rows[0][f"w_{name}"] for name in compiled.funnel_columns)
+        if rows
+        else _one(con, compiled.funnel_sql, compiled.params)
+    )
+    funnel = _funnel(compiled, agg, counts, registry)
 
-    funnel = _funnel(compiled, rows, counts, registry)
     passing = [r for r in rows if all(r[f"s{s.index}_ok"] for s in compiled.steps)]
     near = _near_misses(compiled, rows, registry) if screen.near_misses else []
 
@@ -347,11 +367,15 @@ def run_screen(
         positions = _rank_positions(screen, passing, scores)
 
     page = _sort_rows(screen, passing, positions)[: screen.limit]
-    notes = _notes(con, [r["cik"] for r in page], compiled.columns)
+    page_ciks = [r["cik"] for r in page]
+    notes = _notes(con, page_ciks, compiled.columns)
+    page_values = _page_values(con, compiled, page_ciks)
     results: list[ResultRow] = []
     for r in page:
         sc = scores.get(r["cik"])
-        values: dict[str, CellValue] = {c: _cell(r[c]) for c in compiled.columns}
+        values: dict[str, CellValue] = {
+            c: _cell(page_values[r["cik"]][c]) for c in compiled.columns
+        }
         row_notes = dict(notes.get(r["cik"], {}))
         if RANK_SCORE in screen.columns:
             values[RANK_SCORE] = sc.score if sc else None

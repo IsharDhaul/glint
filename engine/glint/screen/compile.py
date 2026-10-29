@@ -64,14 +64,23 @@ class FactorSpec:
 
 @dataclass
 class CompiledScreen:
+    """`sql` evaluates every universe row (tests, --explain). The engine runs `counts_sql`,
+    `funnel_sql` and `rows_sql` (passing rows + near-miss candidates only), then `page_sql`
+    with `$ciks` bound to the result page. All share `params`."""
+
     sql: str
     counts_sql: str
+    funnel_sql: str
+    rows_sql: str
+    page_sql: str
     params: dict[str, Any]
     leaves: list[Leaf]
     steps: list[Step]
     factors: list[FactorSpec]
-    columns: list[str]  # requested value columns present in the rows (not rank_score)
-    row_columns: list[str] = field(default_factory=list[str])  # names of the result columns
+    columns: list[str]  # requested value columns (not rank_score)
+    row_columns: list[str] = field(default_factory=list[str])  # columns of `sql`
+    narrow_columns: list[str] = field(default_factory=list[str])  # columns of `rows_sql`
+    funnel_columns: list[str] = field(default_factory=list[str])  # columns of `funnel_sql`
 
 
 def _unit(metric: str, registry: MetricRegistry) -> Unit:
@@ -335,6 +344,14 @@ class _Compiler:
         self.collect()
         leaf_values = [(leaf, *self.leaf_value_sql(leaf)) for leaf in self.leaves]
         factors = self.factor_specs()
+        # Carry only the columns the screen touches: window operators materialize every column.
+        needed = dict.fromkeys(
+            [*ROW_KEYS]
+            + [c for c in self.screen.columns if c not in SPECIAL_COLUMNS]
+            + [leaf.cond.metric for leaf in self.leaves]
+            + [f.metric for f in factors]
+        )
+        u_cols_sql = ", ".join(self.allow.ident(col) for col in needed)
 
         s_sql = _layer(
             "u", [f"{expr_sql} AS {name_sql}" for name_sql, expr_sql in self.stats.items()]
@@ -363,54 +380,133 @@ class _Compiler:
             e_parts.append(f"{dist_sql} AS {alias(f'l{leaf.index}_', 'd')}")
         e_sql = _layer("l", e_parts)
 
-        # Final projection: identity, requested values, leaf outputs, steps and factor stats.
-        out: dict[str, str] = {}
-        for key in ROW_KEYS:
-            out[key] = self.allow.ident(key)
-        columns = [col for col in self.screen.columns if col not in SPECIAL_COLUMNS]
-        for col in columns:
-            out[col] = self.allow.ident(col)
-        for leaf in self.leaves:
-            out[leaf.cond.metric] = self.allow.ident(leaf.cond.metric)
-            kinds = (
-                ("v", "ok", "opt", "d", "t")
-                if leaf.cond.cmp in VS_MEDIAN_CMPS
-                else ("v", "ok", "opt", "d")
-            )
-            for kind in kinds:
-                out[column_key(f"l{leaf.index}_", kind)] = alias(f"l{leaf.index}_", kind)
+        f_parts: list[str] = []
         for step in self.steps:
             step_leaves = [leaf for leaf in self.leaves if leaf.step == step.index - 1]
             for kind in ("ok", "opt"):
-                out[column_key(f"s{step.index}_", kind)] = self.node_sql(
-                    step.node, list(step_leaves), kind
-                )
-        for spec in factors:
-            out[spec.metric] = self.allow.ident(spec.metric)
-            out[column_key("f_", spec.metric)] = self.factor_column(spec)
-            if self.screen.rank is not None and self.screen.rank.within is Within.SECTOR:
-                out[column_key("sp_", spec.metric)] = alias("sp_", spec.metric)
-        select_sql = ",\n       ".join(
-            f"{expr_sql} AS {alias('', name)}" for name, expr_sql in out.items()
-        )
-        order_sql = self.allow.ident("ticker")
-        sql = (
-            f"WITH u AS (\n    SELECT * FROM {SNAPSHOT_TABLE}\n    WHERE {where_sql}\n),\n"
+                node_sql = self.node_sql(step.node, list(step_leaves), kind)
+                f_parts.append(f"{node_sql} AS {alias(f's{step.index}_', kind)}")
+        f_sql = _layer("e", f_parts)
+
+        cte_sql = (
+            f"WITH u AS (\n    SELECT {u_cols_sql}\n    FROM {SNAPSHOT_TABLE}\n"
+            f"    WHERE {where_sql}\n),\n"
             f"s AS (\n    {s_sql}\n),\n"
             f"l AS (\n    {l_sql}\n),\n"
-            f"e AS (\n    {e_sql}\n)\n"
-            f"SELECT {select_sql}\nFROM e\nORDER BY {order_sql}"
+            f"e AS (\n    {e_sql}\n),\n"
+            f"f AS (\n    {f_sql}\n)\n"
+        )
+        order_sql = self.allow.ident("ticker")
+        columns = [col for col in self.screen.columns if col not in SPECIAL_COLUMNS]
+
+        # Full evaluation, one row per universe company (tests and --explain).
+        full = self._identity()
+        for col in columns:
+            full[col] = self.allow.ident(col)
+        for leaf in self.leaves:
+            full |= self._leaf_columns(leaf, with_opt=True)
+        for step in self.steps:
+            for kind in ("ok", "opt"):
+                full[column_key(f"s{step.index}_", kind)] = alias(f"s{step.index}_", kind)
+        full |= self._factor_columns(factors)
+        sql = f"{cte_sql}SELECT {_projection(full)}\nFROM f\nORDER BY {order_sql}"
+
+        narrow, rows_sql = self._rows_query(cte_sql, factors, order_sql)
+        funnel = self._funnel_counts()
+        funnel_sql = f"{cte_sql}SELECT {_projection(funnel)}\nFROM f"
+
+        page_cols_sql = ", ".join(self.allow.ident(col) for col in dict.fromkeys(["cik", *columns]))
+        cik_sql = self.allow.ident("cik")
+        page_sql = (
+            f"SELECT {page_cols_sql}\nFROM {SNAPSHOT_TABLE}\nWHERE list_contains($ciks, {cik_sql})"
         )
         return CompiledScreen(
             sql=sql,
             counts_sql=counts_sql,
+            funnel_sql=funnel_sql,
+            rows_sql=rows_sql,
+            page_sql=page_sql,
             params=dict(self.p.values),
             leaves=self.leaves,
             steps=self.steps,
             factors=factors,
             columns=columns,
-            row_columns=list(out),
+            row_columns=list(full),
+            narrow_columns=list(narrow),
+            funnel_columns=list(funnel),
         )
+
+    def _funnel_counts(self) -> dict[str, str]:
+        """n0, then per step k: survivors after step k (`n<k>`) and rows step k removed that
+        would pass if every null passed (`m<k>`)."""
+        out = {"n0": "count(*)"}
+        prefix_sql = "TRUE"
+        for step in self.steps:
+            ok_sql, opt_sql = alias(f"s{step.index}_", "ok"), alias(f"s{step.index}_", "opt")
+            removed_missing_sql = f"{prefix_sql} AND NOT {ok_sql} AND {opt_sql}"
+            prefix_sql = f"{prefix_sql} AND {ok_sql}"
+            out[column_key("n", step.index)] = f"count(*) FILTER (WHERE {prefix_sql})"
+            out[column_key("m", step.index)] = f"count(*) FILTER (WHERE {removed_missing_sql})"
+        return out
+
+    def _rows_query(
+        self, cte_sql: str, factors: list[FactorSpec], order_sql: str
+    ) -> tuple[dict[str, str], str]:
+        """Rows that pass, plus near-miss candidates (fail exactly one step), each carrying the
+        funnel counts from a one-row aggregate over every universe row. `f` is materialized,
+        so the screen is evaluated once for both."""
+        narrow = self._identity()
+        sort = self.screen.sort
+        if sort is not None and sort.by not in SPECIAL_COLUMNS:
+            narrow[sort.by] = self.allow.ident(sort.by)
+        if self.screen.near_misses:
+            for leaf in self.leaves:
+                narrow |= self._leaf_columns(leaf, with_opt=False)
+        for step in self.steps:
+            narrow[column_key(f"s{step.index}_", "ok")] = alias(f"s{step.index}_", "ok")
+        narrow |= self._factor_columns(factors)
+        counts = {
+            column_key("w_", name): expr_sql for name, expr_sql in self._funnel_counts().items()
+        }
+        agg_sql = _projection(counts)
+        narrow |= {name: alias("", name) for name in counts}
+        fails = [f"(NOT {alias(f's{step.index}_', 'ok')})::INTEGER" for step in self.steps]
+        fails_sql = " + ".join(fails) or "0"
+        max_fails_sql = "1" if self.screen.near_misses else "0"
+        materialized_sql = cte_sql.rstrip().replace("f AS (", "f AS MATERIALIZED (", 1)
+        rows_sql = (
+            f"{materialized_sql},\nagg AS (\n    SELECT {agg_sql}\n    FROM f\n)\n"
+            f"SELECT {_projection(narrow)}\nFROM f CROSS JOIN agg\n"
+            f"WHERE {fails_sql} <= {max_fails_sql}\nORDER BY {order_sql}"
+        )
+        return narrow, rows_sql
+
+    def _identity(self) -> dict[str, str]:
+        return {key: self.allow.ident(key) for key in ROW_KEYS}
+
+    def _leaf_columns(self, leaf: Leaf, *, with_opt: bool) -> dict[str, str]:
+        out = {leaf.cond.metric: self.allow.ident(leaf.cond.metric)}
+        kinds = ["v", "ok", "d"] + (["opt"] if with_opt else [])
+        if leaf.cond.cmp in VS_MEDIAN_CMPS:
+            kinds.append("t")
+        for kind in kinds:
+            out[column_key(f"l{leaf.index}_", kind)] = alias(f"l{leaf.index}_", kind)
+        return out
+
+    def _factor_columns(self, factors: list[FactorSpec]) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for spec in factors:
+            out[spec.metric] = self.allow.ident(spec.metric)
+            out[column_key("f_", spec.metric)] = self.factor_column(spec)
+            if self.screen.rank is not None and self.screen.rank.within is Within.SECTOR:
+                out[column_key("sp_", spec.metric)] = alias("sp_", spec.metric)
+        return out
+
+
+def _projection(columns: dict[str, str]) -> str:
+    return ",\n       ".join(
+        f"{expr_sql} AS {alias('', name)}" for name, expr_sql in columns.items()
+    )
 
 
 def _layer(source_sql: str, parts_sql: list[str]) -> str:
