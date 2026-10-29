@@ -199,6 +199,21 @@ def select_item(concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]) -> 
     return out
 
 
+def select_group(
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact], group: str
+) -> dict[Period, Value]:
+    """One sum-group component on its own: per period, the first tag in the group with a value."""
+    deduped = _dedupe(facts)
+    allowed = {tag for _, tag in concept.tags_for(taxonomy)}
+    tags = [t for t in concept.sum_groups.get(group, ()) if t in allowed]
+    out: dict[Period, Value] = {}
+    for period in sorted({p for p, _ in deduped}):
+        hit = next((deduped[(period, t)] for t in tags if (period, t) in deduped), None)
+        if hit is not None:
+            out[period] = _from_tag(concept.item, period, hit)
+    return out
+
+
 def select_all(
     usable: Mapping[LineItem, list[Fact]], concepts: ConceptMap, taxonomy: Taxonomy
 ) -> dict[LineItem, dict[Period, Value]]:

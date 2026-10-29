@@ -6,6 +6,7 @@ from datetime import date
 
 from glint.contracts.enums import Basis, LineItem, PeriodKind, Taxonomy
 from glint.financials.concepts import ConceptMap
+from glint.financials.derive import derive_items
 from glint.financials.facts import Fact
 from glint.financials.instants import last_n, latest
 from glint.financials.periods import Period
@@ -16,6 +17,7 @@ from glint.financials.select import (
     company_taxonomy,
     reporting_currency,
     select_all,
+    select_group,
     usable_facts,
 )
 from glint.financials.ttm import ttm_series
@@ -120,6 +122,13 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
     out = CompanyFinancials(cik=cik, taxonomy=taxonomy, currency=currency)
     usable = usable_facts(facts, concepts, taxonomy, currency, out.rejections)
     selected: dict[LineItem, dict[Period, Value]] = select_all(usable, concepts, taxonomy)
+    short_term = select_group(
+        concepts[LineItem.DEBT_CURRENT],
+        taxonomy,
+        usable.get(LineItem.DEBT_CURRENT, []),
+        "short_term",
+    )
+    selected = derive_items(selected, concepts, short_term)
 
     params = concepts.params
     for item, values in selected.items():

@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Literal
 
@@ -248,6 +249,11 @@ def parse_concepts(raw: object) -> ConceptMap:
                     raise ContractError(f"{item}: derivation mixes durations and instants")
         if c.fallback and concepts[c.fallback].unit is not c.unit:
             raise ContractError(f"{item}: fallback {c.fallback} has a different unit")
+    graph = {i: set(c.derive.inputs) for i, c in concepts.items() if c.derive is not None}
+    try:
+        tuple(TopologicalSorter(graph).static_order())
+    except CycleError as e:
+        raise ContractError(f"derivations form a cycle: {e.args[1]}") from e
     n = parsed.normalize
     params = NormalizeParams(
         ttm_fy_tolerance=n.ttm_fy_tolerance,
