@@ -408,6 +408,8 @@ export interface components {
             is_foreign_filer: boolean;
             /** Is Reit */
             is_reit: boolean;
+            /** Has Facts */
+            has_facts: boolean;
             /** Filer Category */
             filer_category: string | null;
             /** Fiscal Year End */
@@ -1144,6 +1146,11 @@ export interface components {
              * @default false
              */
             include_stale: boolean;
+            /**
+             * Include No Facts
+             * @default false
+             */
+            include_no_facts: boolean;
             /** Market Cap Min */
             market_cap_min?: number | null;
             /** Market Cap Max */

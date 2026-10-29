@@ -2013,6 +2013,10 @@
             "type": "boolean",
             "title": "Is Reit"
           },
+          "has_facts": {
+            "type": "boolean",
+            "title": "Has Facts"
+          },
           "filer_category": {
             "anyOf": [
               {
@@ -2085,6 +2089,7 @@
           "kind",
           "is_foreign_filer",
           "is_reit",
+          "has_facts",
           "filer_category",
           "fiscal_year_end",
           "reporting_currency",
@@ -4133,6 +4138,11 @@
           "include_stale": {
             "type": "boolean",
             "title": "Include Stale",
+            "default": false
+          },
+          "include_no_facts": {
+            "type": "boolean",
+            "title": "Include No Facts",
             "default": false
           },
           "market_cap_min": {
