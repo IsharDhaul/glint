@@ -256,6 +256,7 @@ class CompanyHeader(_Model):
     kind: Kind
     is_foreign_filer: bool
     is_reit: bool
+    has_facts: bool
     filer_category: str | None
     fiscal_year_end: str | None
     reporting_currency: str | None

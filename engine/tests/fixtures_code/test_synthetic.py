@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
+from glint.contracts.db import DB_SCHEMA_VERSION
 from glint.contracts.enums import NON_NULL_NOTE_CODES, NoteCode
 from glint.contracts.metrics import load_registry
 from glint.core.paths import Paths
@@ -38,7 +39,7 @@ def test_rows_are_unmistakably_synthetic(
         assert names == ("SYN0001", f"Synthetic Co {N:04d}", "9000000001")
         meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
         assert meta["synthetic"] == "true"
-        assert meta["db_schema_version"] == "1"
+        assert meta["db_schema_version"] == str(DB_SCHEMA_VERSION)
 
 
 def test_every_null_has_a_valid_reason(built: tuple[Path, Path, synthetic.SyntheticBuild]) -> None:

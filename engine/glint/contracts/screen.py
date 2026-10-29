@@ -113,6 +113,7 @@ class Universe(_Strict):
     exclude_kinds: list[Kind] = Field(default_factory=lambda: [Kind.SPAC, Kind.FUND, Kind.SHELL])
     include_foreign_filers: bool = True
     include_stale: bool = False
+    include_no_facts: bool = False  # CIKs with tickers but no XBRL facts (§2.3)
     market_cap_min: float | None = Field(default=None, ge=0)
     market_cap_max: float | None = Field(default=None, ge=0)
     avg_dollar_volume_min: float | None = Field(default=1_000_000, ge=0)

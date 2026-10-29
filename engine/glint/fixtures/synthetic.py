@@ -437,6 +437,7 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
             "kind": [Kind.SYNTHETIC.value] * len(cs),
             "is_foreign_filer": [c.is_foreign for c in cs],
             "is_reit": [c.is_reit for c in cs],
+            "has_facts": [True] * len(cs),
             "taxonomy": ["us-gaap"] * len(cs),
             # Foreign filers report in non-USD, so FOREIGN_PRICE_BASIS applies (§4.3 rule 13).
             "reporting_currency": [
@@ -459,6 +460,7 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
             "exchange": [c.exchange.value for c in cs],
             "is_foreign_filer": [c.is_foreign for c in cs],
             "is_stale": [c.is_stale for c in cs],
+            "has_facts": [True] * len(cs),
         }
         schema: dict[str, Any] = {}
         for m in registry:

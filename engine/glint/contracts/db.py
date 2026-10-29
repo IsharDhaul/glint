@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition
 
-DB_SCHEMA_VERSION = 1
+DB_SCHEMA_VERSION = 2
 
 # --- Build database (data/builds/<build_id>.duckdb) -------------------------------------------
 
@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS companies (
     kind VARCHAR NOT NULL,                 -- operating | spac | fund | shell | synthetic
     is_foreign_filer BOOLEAN NOT NULL,
     is_reit BOOLEAN NOT NULL,
+    has_facts BOOLEAN NOT NULL,           -- false: tickers but no XBRL financial facts
     taxonomy VARCHAR,                      -- us-gaap | ifrs-full
     reporting_currency VARCHAR,
     last_annual_date DATE,
@@ -135,6 +136,7 @@ SNAPSHOT_FIXED_COLUMNS: tuple[tuple[str, str], ...] = (
     ("exchange", "VARCHAR"),
     ("is_foreign_filer", "BOOLEAN NOT NULL"),
     ("is_stale", "BOOLEAN NOT NULL"),
+    ("has_facts", "BOOLEAN NOT NULL"),
 )
 
 

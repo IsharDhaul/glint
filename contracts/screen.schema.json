@@ -301,6 +301,11 @@
           "title": "Include Stale",
           "type": "boolean"
         },
+        "include_no_facts": {
+          "default": false,
+          "title": "Include No Facts",
+          "type": "boolean"
+        },
         "market_cap_min": {
           "anyOf": [
             {
