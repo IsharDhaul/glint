@@ -29,6 +29,7 @@ normalize:
   ttm_fy_tolerance: 0.005      # §4.3 rule 6: TTM vs FY at a fiscal year end, as a fraction
   quarter_gap_days: 1          # contiguous quarters: next start = previous end + this many days
   year_ago_window_days: 45     # §4.3 rule 7: instant nearest one year earlier, ± days
+  fy_change_shift_days: 10     # §4.3 rule 14: FY ends further apart on the calendar → a FY change (52/53-week drift ≤ 7)
   shares_stale_days: 365       # cover/balance-sheet share count older than the latest diluted count by more → fallback
   keep: {fy: 10, q: 12, ttm: 12, instant: 12}  # periods kept per series in the financials table
 

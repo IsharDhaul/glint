@@ -94,6 +94,7 @@ class _Normalize(BaseModel):
     ttm_fy_tolerance: float = Field(gt=0, lt=1)
     quarter_gap_days: int = Field(ge=0)
     year_ago_window_days: int = Field(gt=0)
+    fy_change_shift_days: int = Field(gt=0)
     shares_stale_days: int = Field(gt=0)
     keep: dict[Literal["fy", "q", "ttm", "instant"], int]
 
@@ -164,6 +165,7 @@ class NormalizeParams:
     ttm_fy_tolerance: float
     quarter_gap_days: int
     year_ago_window_days: int
+    fy_change_shift_days: int
     shares_stale_days: int
     keep_fy: int
     keep_q: int
@@ -259,6 +261,7 @@ def parse_concepts(raw: object) -> ConceptMap:
         ttm_fy_tolerance=n.ttm_fy_tolerance,
         quarter_gap_days=n.quarter_gap_days,
         year_ago_window_days=n.year_ago_window_days,
+        fy_change_shift_days=n.fy_change_shift_days,
         shares_stale_days=n.shares_stale_days,
         keep_fy=n.keep["fy"],
         keep_q=n.keep["q"],
