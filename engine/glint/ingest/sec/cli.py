@@ -71,3 +71,7 @@ def ingest_sec(
     if report.download is not None:
         _print_download(report.download)
     _print_facts(report.facts)
+    console.print(
+        f"companies: {report.companies.companies:,} rows → {report.companies.path} "
+        f"({report.companies.seconds:,.0f} s)"
+    )

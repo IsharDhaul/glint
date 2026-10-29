@@ -132,7 +132,47 @@ ranges:
   - sic: [[8700, 8799]]
     sector: "Industrials"
     note: "Engineering and management services (biotech labs under 8731: check)"
+  # --- Added by WT-01 (2026-10-29) for SICs on listed CIKs that Appendix C left unmapped ---
+  - sic: [[3730, 3749]]
+    sector: "Industrials"
+    note: "Ship & boat building, railroad equipment (GD, HII, WAB, TRN)"
+  - sic: [[6792, 6792]]
+    sector: "Energy"
+    note: "Oil royalty traders and trusts (TPL, SJT)"
+  - sic: [[6794, 6794]]
+    sector: "Technology"
+    note: "Patent owners & lessors (DLB, IDCC); mixed bag: check case by case"
+  - sic: [[6795, 6795]]
+    sector: "Materials"
+    note: "Mineral royalty traders (RGLD)"
+  - sic: [[6799, 6799]]
+    sector: "Capital Markets"
+    note: "Investors, NEC"
+  - sic: [[7500, 7599]]
+    sector: "Consumer Discretionary"
+    note: "Automotive repair, services and parking (MNRO, EVGO)"
+  - sic: [[7510, 7519]]
+    sector: "Industrials"
+    note: "Auto rental and truck leasing (CAR, HTZ, R, UHAL)"
+  - sic: [[7600, 7699]]
+    sector: "Industrials"
+    note: "Miscellaneous repair services"
+  - sic: [[8100, 8199]]
+    sector: "Industrials"
+    note: "Legal services"
+  - sic: [[8200, 8299]]
+    sector: "Consumer Discretionary"
+    note: "Educational services (CHGG, LRN, STRA)"
+  - sic: [[8300, 8399]]
+    sector: "Consumer Discretionary"
+    note: "Social services, child day care (BFAM)"
+# Left Unclassified on purpose: 8880 (ADRs: says nothing about the business), 8900, 9995.
 # Kinds (excluded from the default universe), by SIC code.
 kinds:
   - {sic: [6722, 6726], kind: fund}
   - {sic: [6770], kind: spac}
+# Funds rarely carry SIC 6722/6726 on EDGAR (0 of 8,023 listed CIKs on 2026-10-29); closed-end
+# funds have a blank SIC. A blank-SIC registrant is a fund if its entityType is "investment" or
+# its recent filings include any of these investment-company forms (WT-01 decision).
+fund_entity_types: [investment]
+fund_forms: [N-CSR, N-CSRS, NPORT-P, NPORT-EX, N-CEN, N-2, N-2/A, 485BPOS, N-PX, 24F-2NT]

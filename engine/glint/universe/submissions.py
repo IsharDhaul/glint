@@ -52,6 +52,7 @@ class SubmissionRecord:
     nt_filing_12m: bool
     fy_end_changed: bool
     fy_change_evidence: list[str] = field(default_factory=list[str])
+    recent_forms: frozenset[str] = frozenset()
 
 
 def _date(value: Any) -> date | None:
@@ -152,7 +153,7 @@ def parse_submission(
         name=str(doc.get("name") or "").strip(),
         sec_tickers=[str(t) for t in tickers],
         sec_exchanges=[str(e) if e else None for e in exchanges],
-        sic=int(sic) if sic.isdigit() else None,
+        sic=int(sic) if sic.isdigit() and int(sic) > 0 else None,  # "0000" means no SIC
         sic_description=doc.get("sicDescription") or None,
         state_of_inc=doc.get("stateOfIncorporation") or None,
         fiscal_year_end=doc.get("fiscalYearEnd") or None,
@@ -164,6 +165,7 @@ def parse_submission(
         nt_filing_12m=any(f.form in NT_FORMS and f.filed >= window for f in filings),
         fy_end_changed=bool(fy_evidence),
         fy_change_evidence=fy_evidence,
+        recent_forms=frozenset(f.form for f in recent),
     )
 
 

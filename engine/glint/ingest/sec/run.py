@@ -1,6 +1,7 @@
-"""`glint ingest sec` end to end: download, then extract, under one raw.lock."""
+"""`glint ingest sec` end to end: download, extract facts, build companies, under one raw.lock."""
 
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import orjson
@@ -17,6 +18,7 @@ from glint.ingest.sec.download import (
     latest_folder,
 )
 from glint.ingest.sec.extract import FACTS_DIR, ExtractStats, extract_facts
+from glint.universe.build import BuildReport, write_companies
 
 
 @dataclass(frozen=True)
@@ -24,6 +26,7 @@ class IngestReport:
     folder: Path
     download: DownloadReport | None
     facts: ExtractStats
+    companies: BuildReport
 
 
 def extract_folder(folder: Path, *, force: bool = False) -> ExtractStats:
@@ -55,4 +58,5 @@ async def run_ingest(
                 )
             folder = latest
         facts = extract_folder(folder, force=force_extract)
-    return IngestReport(folder, report, facts)
+        companies = write_companies(folder, as_of=date.fromisoformat(folder.name))
+    return IngestReport(folder, report, facts, companies)
