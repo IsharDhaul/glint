@@ -115,7 +115,7 @@ def test_roundtrips_through_json() -> None:
 
 def test_defaults() -> None:
     s = Screen()
-    assert [e.value for e in s.universe.exchanges] == ["NYSE", "Nasdaq", "NYSE American"]
+    assert [e.value for e in s.universe.exchanges] == ["NYSE", "Nasdaq", "NYSE American", "TXSE"]
     assert s.universe.avg_dollar_volume_min == 1_000_000
     assert s.limit == 100
     assert s.sort is None

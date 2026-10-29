@@ -90,11 +90,12 @@ class Exchange(StrEnum):
     NYSE = "NYSE"
     NASDAQ = "Nasdaq"
     NYSE_AMERICAN = "NYSE American"
+    TXSE = "TXSE"  # Texas Stock Exchange (primary listings from Oct 2026)
     CBOE = "CBOE"
     OTC = "OTC"
 
 
-DEFAULT_EXCHANGES = (Exchange.NYSE, Exchange.NASDAQ, Exchange.NYSE_AMERICAN)
+DEFAULT_EXCHANGES = (Exchange.NYSE, Exchange.NASDAQ, Exchange.NYSE_AMERICAN, Exchange.TXSE)
 
 
 class NoteCode(StrEnum):

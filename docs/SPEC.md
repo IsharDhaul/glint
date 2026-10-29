@@ -130,7 +130,7 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 
 **Default universe:**
 
-- Every CIK with at least one ticker on **NYSE, Nasdaq or NYSE American**, from the SEC's `company_tickers_exchange.json`.
+- Every CIK with at least one ticker on **NYSE, Nasdaq, NYSE American or TXSE** (Texas Stock Exchange), from the SEC's `company_tickers_exchange.json`.
 - **Excluded by default** (each is a toggleable chip):
   - SPACs and blank checks (SIC 6770)
   - Funds and trusts (SIC 6722, 6726)
