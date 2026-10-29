@@ -6,7 +6,7 @@
 | 01 | sec-ingest | 1 | ✅ | #6 | 2026-10-29 | 2026-10-29 | 2 | TXSE + has_facts contracts (#2, #4); BRK share classes pending (WT-06) |
 | 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
 | 03 | normalize | 1 | ⬜ | |  | | | |
-| 04 | screen-engine | 1 | 🟦 | | 2026-10-29 | | 1 | NearMiss has no note field: SMALL_PEER_GROUP on near misses needs a contract change |
+| 04 | screen-engine | 1 | 🟦 | #10 | 2026-10-29 | | 1 | NearMiss has no note field: SMALL_PEER_GROUP on near misses needs a contract change |
 | 05 | web-ui | 1 | ⬜ | |  | | | |
 | 06 | metrics | 2 | ⬜ | |  | | | |
 | 07 | pipeline | 2 | ⬜ | |  | | | |
