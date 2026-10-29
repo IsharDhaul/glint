@@ -23,6 +23,7 @@ from glint.ingest.prices.symbols import to_yahoo
 SOURCE = "yfinance"
 BATCH_SIZE = 200
 BATCH_PAUSE_S = 2.0
+PREFETCH_SLACK_DAYS = 21
 
 Downloader = Callable[[list[str], date, date], Any]
 """(yahoo symbols, start, end exclusive) -> a pandas DataFrame shaped like `yf.download`."""
@@ -57,6 +58,10 @@ def _num(value: Any) -> float | None:
     return None if math.isnan(f) else f
 
 
+def _times(value: float | None, factor: float) -> float | None:
+    return None if value is None else value * factor
+
+
 def unadjust(rows: list[tuple[date, dict[str, float | None]]]) -> tuple[list[Bar], list[Split]]:
     """Un-adjust one ticker's Yahoo rows (oldest first) whose keys are Yahoo column names.
 
@@ -75,11 +80,11 @@ def unadjust(rows: list[tuple[date, dict[str, float | None]]]) -> tuple[list[Bar
             Bar(
                 ticker="",
                 date=d,
-                open=(row.get("Open") or close) * factor,
-                high=(row.get("High") or close) * factor,
-                low=(row.get("Low") or close) * factor,
+                open=_times(row.get("Open"), factor),
+                high=_times(row.get("High"), factor),
+                low=_times(row.get("Low"), factor),
                 close=close * factor,
-                volume=(row.get("Volume") or 0.0) / factor,
+                volume=_times(row.get("Volume"), 1 / factor),
                 vwap=None,
             )
         )
@@ -144,8 +149,9 @@ class YFinanceProvider:
     # --- PriceProvider ---------------------------------------------------------------------
 
     def prefetch(self, days: Sequence[date]) -> None:
+        # Slack, so a backfill that walks past a few holidays stays inside one download.
         if days:
-            self._load_window(min(days))
+            self._load_window(min(days) - timedelta(days=PREFETCH_SLACK_DAYS))
 
     def bars_for_date(self, day: date) -> list[Bar]:
         self._refuse_today(day)
@@ -159,7 +165,10 @@ class YFinanceProvider:
         return [_with_ticker(b, ticker) for b in bars if start <= b.date <= end]
 
     def splits(self, since: date) -> list[Split]:
-        if self._window_start is None or since < self._window_start:
+        # A loaded window runs through today, so it holds every split that can still affect
+        # its bars; splits before it were merged by the runs that stored those older bars.
+        # Only download (the whole universe) when nothing is loaded yet.
+        if self._window_start is None:
             self._load_window(since)
         return [s for s in self._splits if s.execution_date >= since]
 

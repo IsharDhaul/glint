@@ -20,8 +20,8 @@ def store(settings: Settings) -> PriceStore:
 
 def test_write_and_read_partitions(store: PriceStore) -> None:
     with store.writer():
-        store.write_day(D1, [bar("MSFT", D1, 400.0), bar("AAPL", D1, 260.0)])
-        store.write_day(D2, [bar("AAPL", D2, 262.0)])
+        store.write_day(D1, [bar("MSFT", D1, 400.0), bar("AAPL", D1, 260.0)], source="massive")
+        store.write_day(D2, [bar("AAPL", D2, 262.0)], source="massive")
     assert store.partition_path(D1).name == "part.parquet"
     assert store.partition_path(D1).parent.name == "date=2026-10-26"
     assert store.dates_on_disk() == [D1, D2]
@@ -38,7 +38,7 @@ def test_write_and_read_partitions(store: PriceStore) -> None:
 
 def test_writes_need_the_lock(store: PriceStore) -> None:
     with pytest.raises(NotLockedError):
-        store.write_day(D1, [bar("AAPL", D1, 1.0)])
+        store.write_day(D1, [bar("AAPL", D1, 1.0)], source="massive")
     with pytest.raises(NotLockedError):
         store.add_holiday(D1, source="test")
 
@@ -52,14 +52,14 @@ def test_writer_takes_raw_lock(store: PriceStore) -> None:
 def test_rejects_empty_and_mismatched_days(store: PriceStore) -> None:
     with store.writer():
         with pytest.raises(ValueError, match="holiday"):
-            store.write_day(D1, [])
+            store.write_day(D1, [], source="massive")
         with pytest.raises(ValueError, match="passed as"):
-            store.write_day(D1, [bar("AAPL", D2, 1.0)])
+            store.write_day(D1, [bar("AAPL", D2, 1.0)], source="massive")
 
 
 def test_no_temp_files_left(store: PriceStore) -> None:
     with store.writer():
-        store.write_day(D1, [bar("AAPL", D1, 1.0)])
+        store.write_day(D1, [bar("AAPL", D1, 1.0)], source="massive")
     leftovers = [p for p in store.root.rglob("*") if p.name.endswith(".tmp")]
     assert leftovers == []
 

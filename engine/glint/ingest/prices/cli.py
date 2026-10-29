@@ -75,13 +75,20 @@ def ingest_prices(
             )
             result = backfill(store, provider, backfill_sessions, seconds_per_call=per_call)
         else:
-            days = [date.fromisoformat(day)] if day else None
+            days = [_parse_date(day)] if day else None
             result = ingest_dates(store, provider, days, seconds_per_call=per_call)
     except GlintError as exc:
         typer.echo(f"error: {exc.message}", err=True)
         raise typer.Exit(1) from exc
     _summary(result)
     _coverage(store, universe)
+
+
+def _parse_date(text: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise typer.BadParameter(f"{text!r} is not a YYYY-MM-DD date", param_hint="--date") from exc
 
 
 def _summary(r: IngestResult) -> None:
@@ -91,7 +98,9 @@ def _summary(r: IngestResult) -> None:
     )
     if r.not_yet_available:
         dates = ", ".join(d.isoformat() for d in r.not_yet_available)
-        typer.echo(f"not published yet (will retry next run): {dates}")
+        typer.echo(f"empty, not confirmed as holidays (asked again next run): {dates}")
+    if r.history_exhausted:
+        typer.echo(f"history ran out after {r.sessions} sessions (provider/plan limit?)")
 
 
 def _coverage(store: PriceStore, universe: tuple[list[UniverseTicker], Path] | None) -> None:
@@ -107,8 +116,8 @@ def _coverage(store: PriceStore, universe: tuple[list[UniverseTicker], Path] | N
     )
     with store.writer():
         path = store.write_report(f"coverage-{latest.isoformat()}.json", report)
-    pct = report["coverage"]
+    pct = "n/a" if report["coverage"] is None else f"{report['coverage']:.1%}"
     typer.echo(
         f"coverage {latest}: {report['priced']:,}/{report['universe_tickers']:,} listed tickers "
-        f"priced ({pct:.1%}); {len(report['universe_without_price'])} without a price → {path}"
+        f"priced ({pct}); {len(report['universe_without_price'])} without a price → {path}"
     )

@@ -1,12 +1,18 @@
 """Fetch grouped-daily dates into the store: a resumable backfill and the daily catch-up.
 
-Resume rule: a date with a partition on disk, or recorded as a holiday, is never fetched again.
-Each date is written atomically as soon as it arrives, so killing the process loses at most the
-date in flight, and the next run carries on from there.
+Resume rule: a date with a usable partition on disk, or recorded as a holiday, is never fetched
+again. Each date is written atomically as soon as it arrives, so killing the process loses at
+most the date in flight, and the next run carries on from there. "Usable" depends on who is
+asking: Massive (whole-market grouped daily) only trusts partitions Massive wrote, so dates a
+yfinance fallback filled for a few tickers are fetched again once a key is configured.
 
-Holiday rule: a weekday with no bars is recorded as a holiday only when a *later* session already
-has bars on disk. An empty answer for the newest dates may just mean "not published yet", so
-those are skipped and asked again next run.
+Holiday rule: a weekday with no bars is recorded as a holiday only when sessions *on both sides*
+of it have bars on disk. An empty answer at the newest end may mean "not published yet"; at the
+oldest end it may mean "beyond the plan's history". Neither is a holiday, so neither is recorded.
+
+Stop rule: the backfill gives up walking back after `MAX_EMPTY_RUN` empty weekdays in a row (no
+US market closure has been that long since 2001's four days) or after `sessions × 2 + 30`
+weekdays in total, and says so.
 """
 
 import time
@@ -18,6 +24,9 @@ from itertools import takewhile
 from glint.core.log import get_logger, log_event
 from glint.ingest.prices.provider import PriceProvider, latest_requestable
 from glint.ingest.prices.store import PriceStore
+
+MAX_EMPTY_RUN = 5
+"""Consecutive empty weekdays after which the backfill decides history has run out."""
 
 log = get_logger(__name__)
 
@@ -31,6 +40,7 @@ class IngestResult:
     rows: int = 0
     splits_new: int = 0
     seconds: float = 0.0
+    history_exhausted: bool = False
 
     @property
     def sessions(self) -> int:
@@ -50,51 +60,60 @@ def eta_minutes(calls: int, seconds_per_call: float) -> float:
     return calls * seconds_per_call / 60
 
 
+def usable_sources(provider: PriceProvider) -> frozenset[str] | None:
+    """Partition sources this provider may skip. None = any partition will do."""
+    return frozenset({"massive"}) if provider.name == "massive" else None
+
+
 class _Fetcher:
-    def __init__(
-        self,
-        store: PriceStore,
-        provider: PriceProvider,
-        seconds_per_call: float,
-        clock: Callable[[], float],
-    ) -> None:
+    def __init__(self, store: PriceStore, provider: PriceProvider, seconds_per_call: float) -> None:
         self.store = store
         self.provider = provider
         self.seconds_per_call = seconds_per_call
-        self.clock = clock
         self.result = IngestResult()
-        self.on_disk = set(store.dates_on_disk())
+        self.on_disk = set(store.dates_on_disk(sources=usable_sources(provider)))
+        self.any_bars = set(store.dates_on_disk())
         self.closed = store.holidays()
+        self.empty: list[date] = []
 
     def fetch(self, day: date, *, todo_left: int) -> bool:
         """Fetch and store one date. True if it produced a session."""
         bars = self.provider.bars_for_date(day)
-        if bars:
-            rows = self.store.write_day(day, bars)
-            self.on_disk.add(day)
-            self.result.fetched.append(day)
-            self.result.rows += rows
+        if not bars:
+            self.empty.append(day)
+            log_event(log, "prices_date_empty", date=day.isoformat())
+            return False
+        rows = self.store.write_day(day, bars, source=self.provider.name)
+        self.on_disk.add(day)
+        self.any_bars.add(day)
+        self.result.fetched.append(day)
+        self.result.rows += rows
+        log_event(
+            log,
+            "prices_date_saved",
+            date=day.isoformat(),
+            rows=rows,
+            left=todo_left,
+            eta_min=round(eta_minutes(todo_left, self.seconds_per_call), 1),
+        )
+        return True
+
+    def finish(self) -> None:
+        """Confirm holidays (bars on both sides), then merge splits since the oldest date."""
+        for day in sorted(self.empty):
+            if any(d > day for d in self.any_bars) and any(d < day for d in self.any_bars):
+                self.store.add_holiday(day, source=self.provider.name)
+                self.result.holidays.append(day)
+                log_event(log, "prices_holiday_recorded", date=day.isoformat())
+            else:
+                self.result.not_yet_available.append(day)
+        if self.result.not_yet_available:
             log_event(
                 log,
-                "prices_date_saved",
-                date=day.isoformat(),
-                rows=rows,
-                left=todo_left,
-                eta_min=round(eta_minutes(todo_left, self.seconds_per_call), 1),
+                "prices_empty_unconfirmed",
+                dates=",".join(d.isoformat() for d in self.result.not_yet_available),
             )
-            return True
-        if any(d > day for d in self.on_disk):
-            self.store.add_holiday(day, source=self.provider.name)
-            self.closed.add(day)
-            self.result.holidays.append(day)
-            log_event(log, "prices_holiday_recorded", date=day.isoformat())
-        else:
-            self.result.not_yet_available.append(day)
-            log_event(log, "prices_not_yet_available", date=day.isoformat())
-        return False
-
-    def finish_with_splits(self) -> None:
-        dates = sorted(self.on_disk)
+        dates = sorted(self.any_bars)
         if dates:
             self.result.splits_new = self.store.merge_splits(self.provider.splits(dates[0]))
             log_event(
@@ -114,7 +133,7 @@ def backfill(
     """Make sure the newest `sessions` trading days up to yesterday (New York) are on disk."""
     started = clock()
     with store.writer():
-        f = _Fetcher(store, provider, seconds_per_call, clock)
+        f = _Fetcher(store, provider, seconds_per_call)
         newest = latest_requestable(now)
         window: list[date] = []
         for day in weekdays_back(newest):
@@ -135,19 +154,31 @@ def backfill(
         )
         provider.prefetch(todo)
         have = f.result.on_disk
-        candidates = weekdays_back(newest)
-        for day in candidates:
+        empty_run = 0
+        max_walk = sessions * 2 + 30
+        for walked, day in enumerate(weekdays_back(newest)):
             if have >= sessions:
+                break
+            if walked >= max_walk or empty_run >= MAX_EMPTY_RUN:
+                f.result.history_exhausted = True
+                log_event(
+                    log, "prices_history_exhausted", oldest_tried=day.isoformat(), sessions=have
+                )
                 break
             if day in f.closed:
                 continue
             if day in f.on_disk:
+                empty_run = 0
                 if day not in window:  # pulled in to replace a holiday found on the way
                     f.result.on_disk += 1
                     have += 1
                 continue
-            have += f.fetch(day, todo_left=max(sessions - have - 1, 0))
-        f.finish_with_splits()
+            if f.fetch(day, todo_left=max(sessions - have - 1, 0)):
+                have += 1
+                empty_run = 0
+            else:
+                empty_run += 1
+        f.finish()
     f.result.seconds = clock() - started
     _log_done("prices_backfill_done", f.result)
     return f.result
@@ -165,17 +196,21 @@ def ingest_dates(
     """Fetch the given dates, or (by default) every weekday after the newest one on disk."""
     started = clock()
     with store.writer():
-        f = _Fetcher(store, provider, seconds_per_call, clock)
+        f = _Fetcher(store, provider, seconds_per_call)
         newest = latest_requestable(now)
         if days is None:
             last = max(f.on_disk) if f.on_disk else newest - timedelta(days=1)
             days = list(takewhile(lambda d: d > last, weekdays_back(newest)))[::-1]
+        weekend = [d for d in days if d.weekday() >= 5]
+        if weekend:
+            log_event(log, "prices_weekend_skipped", dates=",".join(map(str, weekend)))
+        days = [d for d in days if d.weekday() < 5]
         todo = sorted((d for d in days if d not in f.on_disk and d not in f.closed), reverse=True)
         f.result.on_disk = sum(d in f.on_disk for d in days)
         provider.prefetch(todo)
         for i, day in enumerate(todo):
             f.fetch(day, todo_left=len(todo) - i - 1)
-        f.finish_with_splits()
+        f.finish()
     f.result.seconds = clock() - started
     _log_done("prices_ingest_done", f.result)
     return f.result
@@ -191,5 +226,6 @@ def _log_done(event: str, r: IngestResult) -> None:
         not_yet=len(r.not_yet_available),
         rows=r.rows,
         splits_new=r.splits_new,
+        history_exhausted=r.history_exhausted,
         seconds=round(r.seconds, 1),
     )

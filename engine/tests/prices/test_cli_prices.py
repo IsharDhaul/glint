@@ -88,7 +88,9 @@ def _seed(raw: Path) -> date:
     days = [last - timedelta(days=i) for i in range(30)][::-1]
     with store.writer():
         for i, d in enumerate(days):
-            store.write_day(d, [bar("AAPL", d, 100.0 + i, 1_000.0), bar("BRK.B", d, 450.0)])
+            store.write_day(
+                d, [bar("AAPL", d, 100.0 + i, 1_000.0), bar("BRK.B", d, 450.0)], source="massive"
+            )
         store.merge_splits([Split("AAPL", days[-5], 1, 4)])
     return last
 

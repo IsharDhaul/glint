@@ -59,6 +59,14 @@ def _bar_date(ms: int) -> date:
     return datetime.fromtimestamp(ms / 1000, tz=UTC).astimezone(MARKET_TZ).date()
 
 
+def _retry_after_s(header: str | None) -> float:
+    """`Retry-After` in seconds; an HTTP-date or junk value falls back to a full minute."""
+    try:
+        return max(float(header), 1.0) if header else DEFAULT_RETRY_AFTER_S
+    except ValueError:
+        return DEFAULT_RETRY_AFTER_S
+
+
 def _float_or_none(value: Any) -> float | None:
     return None if value is None else float(value)
 
@@ -122,6 +130,8 @@ class MassiveProvider:
             f"/v2/aggs/grouped/locale/us/market/stocks/{day.isoformat()}",
             {"adjusted": "false"},
         )
+        if doc.get("status") not in (None, "OK", "DELAYED"):
+            raise SourceError(SOURCE, f"grouped daily {day}: status {doc.get('status')!r}")
         if doc.get("adjusted") is True:
             raise SourceError(SOURCE, f"asked for unadjusted bars on {day}, got adjusted ones")
         rows: list[dict[str, Any]] = doc.get("results") or []
@@ -133,11 +143,11 @@ class MassiveProvider:
                 Bar(
                     ticker=canonical_from_massive(str(row["T"])),
                     date=day,
-                    open=float(row["o"]),
-                    high=float(row["h"]),
-                    low=float(row["l"]),
+                    open=_float_or_none(row.get("o")),
+                    high=_float_or_none(row.get("h")),
+                    low=_float_or_none(row.get("l")),
                     close=float(row["c"]),
-                    volume=float(row.get("v") or 0.0),
+                    volume=_float_or_none(row.get("v")),
                     vwap=_float_or_none(row.get("vw")),
                 )
             )
@@ -160,11 +170,11 @@ class MassiveProvider:
             Bar(
                 ticker=ticker,
                 date=_bar_date(int(r["t"])),
-                open=float(r["o"]),
-                high=float(r["h"]),
-                low=float(r["l"]),
+                open=_float_or_none(r.get("o")),
+                high=_float_or_none(r.get("h")),
+                low=_float_or_none(r.get("l")),
                 close=float(r["c"]),
-                volume=float(r.get("v") or 0.0),
+                volume=_float_or_none(r.get("v")),
                 vwap=_float_or_none(r.get("vw")),
             )
             for r in rows
@@ -251,7 +261,7 @@ class MassiveProvider:
                 return orjson.loads(resp.content)
             detail = self._error_detail(resp)
             if status == 429:
-                retry_after = float(resp.headers.get("Retry-After") or DEFAULT_RETRY_AFTER_S)
+                retry_after = _retry_after_s(resp.headers.get("Retry-After"))
                 log_event(log, "massive_rate_limited", path=path, retry_after_s=retry_after)
                 self.pacer.penalize(retry_after)
                 last_error = f"HTTP 429 {detail}"

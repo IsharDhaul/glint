@@ -1,6 +1,7 @@
 """Raw price storage in `GLINT_RAW_DIR/prices/` (shared by every worktree).
 
     prices/daily/date=YYYY-MM-DD/part.parquet   one grouped-daily date, unadjusted bars
+    prices/daily/date=YYYY-MM-DD/source.json    who wrote it (massive | yfinance) + rows
     prices/splits.parquet                       every split seen, deduplicated
     prices/holidays.json                        weekdays confirmed closed (never refetched)
     prices/reports/                             coverage / unmatched-symbol reports
@@ -10,6 +11,7 @@ a temp name and renamed into place, so a killed process leaves either the old fi
 one, never half of one; that is what makes the backfill safe to kill and restart.
 """
 
+import os
 import re
 from collections.abc import Generator, Iterable
 from contextlib import contextmanager
@@ -42,10 +44,19 @@ class NotLockedError(GlintError):
     code = "RAW_NOT_LOCKED"
 
 
+def _fsync(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(data)
+    _fsync(tmp)
     tmp.replace(path)
 
 
@@ -53,6 +64,7 @@ def _atomic_write_parquet(path: Path, frame: pl.DataFrame) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     frame.write_parquet(tmp)
+    _fsync(tmp)
     tmp.replace(path)
 
 
@@ -115,7 +127,17 @@ class PriceStore:
     def partition_path(self, day: date) -> Path:
         return self.daily_dir / f"date={day.isoformat()}" / "part.parquet"
 
-    def write_day(self, day: date, bars: list[Bar]) -> int:
+    def source_path(self, day: date) -> Path:
+        return self.partition_path(day).with_name("source.json")
+
+    def partition_source(self, day: date) -> str | None:
+        """Who wrote the partition; None if unknown (no sidecar, e.g. killed before it)."""
+        path = self.source_path(day)
+        if not path.exists():
+            return None
+        return orjson.loads(path.read_bytes()).get("source")
+
+    def write_day(self, day: date, bars: list[Bar], *, source: str) -> int:
         """Write one date's bars, replacing any earlier file for that date. Returns rows."""
         self._require_lock()
         if not bars:
@@ -124,7 +146,12 @@ class PriceStore:
         if wrong:
             raise ValueError(f"bars for {sorted(wrong)} passed as {day}")
         frame = bars_frame(bars).unique(subset="ticker", keep="first").sort("ticker")
+        # bars first, sidecar second: a kill in between leaves source unknown → refetched
+        self.source_path(day).unlink(missing_ok=True)
         _atomic_write_parquet(self.partition_path(day), frame)
+        _atomic_write_bytes(
+            self.source_path(day), orjson.dumps({"source": source, "rows": frame.height})
+        )
         return frame.height
 
     def add_holiday(self, day: date, *, source: str) -> None:
@@ -165,14 +192,18 @@ class PriceStore:
 
     # --- reading (no lock needed: files are only ever replaced atomically) -----------------
 
-    def dates_on_disk(self) -> list[date]:
+    def dates_on_disk(self, *, sources: Iterable[str] | None = None) -> list[date]:
+        """Dates with bars; with `sources`, only partitions written by one of them."""
         if not self.daily_dir.exists():
             return []
+        wanted = None if sources is None else set(sources)
         out: list[date] = []
         for d in self.daily_dir.iterdir():
             m = _PARTITION_RE.match(d.name)
             if m and (d / "part.parquet").exists():
-                out.append(date.fromisoformat(m.group(1)))
+                day = date.fromisoformat(m.group(1))
+                if wanted is None or self.partition_source(day) in wanted:
+                    out.append(day)
         return sorted(out)
 
     def latest_date(self) -> date | None:

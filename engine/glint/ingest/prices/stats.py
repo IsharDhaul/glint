@@ -13,6 +13,7 @@ with `INSUFFICIENT_HISTORY` says how many sessions it needed and had.
 | pct_from_52w_high     | adj close / high_52w − 1                               | 252          |
 | volatility_1y         | sample stdev of the last 252 daily log returns × √252  | 253          |
 | avg_dollar_volume_3m  | mean(close × volume) over the last 63 sessions         | 63           |
+|                       | (null, MISSING_INPUT, if any of those volumes is missing)|            |
 | history_days          | sessions on disk up to `as_of`                          | —            |
 """
 
@@ -116,25 +117,47 @@ def price_stats(
                 pl.col("adj_close").tail(w.vol + 1).log().diff().std(ddof=1)
                 * math.sqrt(w.annualize),
             ).alias("volatility_1y"),
-            _if_rows(
-                need["avg_dollar_volume_3m"],
-                (pl.col("close") * pl.col("volume")).tail(w.adv).mean(),
-            ).alias("avg_dollar_volume_3m"),
+            pl.when(pl.col("volume").tail(w.adv).null_count() > 0)
+            .then(None)
+            .otherwise(
+                _if_rows(
+                    need["avg_dollar_volume_3m"],
+                    (pl.col("close") * pl.col("volume")).tail(w.adv).mean(),
+                )
+            )
+            .alias("avg_dollar_volume_3m"),
+            pl.col("volume").tail(w.adv).null_count().alias("_adv_missing_volume"),
             pl.len().cast(pl.Int32).alias("history_days"),
         )
-        .select("ticker", "as_of", *STAT_COLUMNS, "history_days")
     )
+    missing_volume = stats.filter(
+        (pl.col("_adv_missing_volume") > 0)
+        & (pl.col("history_days") >= need["avg_dollar_volume_3m"])
+    ).select(
+        "ticker",
+        pl.lit("avg_dollar_volume_3m").alias("stat"),
+        pl.lit(NoteCode.MISSING_INPUT.value).alias("code"),
+        pl.format(
+            "avg_dollar_volume_3m: volume missing on {} of the last {} sessions",
+            "_adv_missing_volume",
+            pl.lit(w.adv),
+        ).alias("message"),
+    )
+    stats = stats.select("ticker", "as_of", *STAT_COLUMNS, "history_days")
     notes = pl.concat(
         [
-            stats.filter(pl.col("history_days") < n).select(
-                "ticker",
-                pl.lit(stat).alias("stat"),
-                pl.lit(NoteCode.INSUFFICIENT_HISTORY.value).alias("code"),
-                pl.format(f"{stat} needs {n} sessions of prices; has {{}}", "history_days").alias(
-                    "message"
-                ),
-            )
-            for stat, n in need.items()
+            missing_volume,
+            *(
+                stats.filter(pl.col("history_days") < n).select(
+                    "ticker",
+                    pl.lit(stat).alias("stat"),
+                    pl.lit(NoteCode.INSUFFICIENT_HISTORY.value).alias("code"),
+                    pl.format(
+                        f"{stat} needs {n} sessions of prices; has {{}}", "history_days"
+                    ).alias("message"),
+                )
+                for stat, n in need.items()
+            ),
         ]
     ).sort(["ticker", "stat"])
     return PriceStats(stats=stats, notes=notes)
