@@ -128,3 +128,12 @@ def test_rows_are_written_to_the_financials_table(tmp_path: Path) -> None:
         assert got == [(102_466e6, None, True)]
         n_derived = con.execute("SELECT count(*) FROM financials WHERE derived").fetchone()
         assert n_derived is not None and n_derived[0] > 0
+
+
+def test_missing_input_message_carries_the_item_note() -> None:
+    """Ford tags automotive debt only as components after 2020: null, and the gap says why."""
+    g = gaps(_cf("F"), concepts(), [LineItem.TOTAL_DEBT], Basis.FY)
+    gap = g[LineItem.TOTAL_DEBT]
+    assert gap.code is NoteCode.MISSING_INPUT
+    assert gap.message.endswith(f". {concepts()[LineItem.TOTAL_DEBT].note}")
+    assert "isn't summed" in gap.message

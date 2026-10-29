@@ -49,6 +49,8 @@ def _source(v: Value) -> str:
         return f"{v.source_tag} · {v.source_accn}"
     if v.derived or v.quarter_derived:
         return "derived: " + "; ".join(v.inputs)
+    if v.inputs and v.inputs[0].startswith("FY "):
+        return f"{' '.join(v.inputs)} · latest {v.source_accn}"
     return f"Σ quarters · latest {v.source_accn}"
 
 

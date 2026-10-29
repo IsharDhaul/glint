@@ -183,6 +183,7 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
             gap_days=params.quarter_gap_days,
             tolerance=params.ttm_fy_tolerance,
             breaks=breaks,
+            ytd=values,
         )
         out.fy[item], out.q[item], out.ttm[item] = fys, qs, ttm.values
         out.warnings += ttm.warnings

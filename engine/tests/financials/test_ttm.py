@@ -1,5 +1,6 @@
 """TTM: 4 contiguous quarters, FY at a fiscal year end, never across a fiscal-year change."""
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -120,3 +121,104 @@ def test_ttm_at_fy_end_matches_fy_and_quarters(ticker: str, fy_end: str, item: L
     assert sum(q.value for q in four) == res.values[end].value
     # Older years may warn (e.g. MSFT FY2016 was restated for ASC 606; its old 10-Qs weren't).
     assert not [w for w in res.warnings if fy_end in w]
+
+
+# Waters (WAT) capex, as filed: its 2025 10-Qs used a net-of-proceeds tag, so the 9M 2025
+# year-to-date is missing under the mapped tag and Q3/Q4 2025 can't be split.
+WAT_FY = _v("2025-01-01", "2025-12-31", 112_745_000)
+WAT_YTD = [
+    _v("2025-01-01", "2025-03-29", 26_000_000),
+    _v("2025-01-01", "2025-06-28", 49_000_000),
+    WAT_FY,
+    _v("2026-01-01", "2026-04-04", 39_000_000),
+    _v("2026-01-01", "2026-07-04", 87_000_000),
+]
+
+
+def _ytd(*vs: Value) -> dict[Period, Value]:
+    return {v.period: v for v in vs}
+
+
+def _wat(breaks: tuple[date, ...] = ()) -> dict[date, Value]:
+    cm = concepts()
+    vals = _ytd(*WAT_YTD)
+    qs = discrete_quarters(vals, cm.durations)
+    fys = fiscal_years(vals, cm.durations)
+    return ttm_series(fys, qs, cm.durations, ytd=vals, breaks=breaks).values
+
+
+def test_fy_plus_ytd_minus_prior_ytd_when_quarters_are_missing() -> None:
+    res = _wat()
+    h1 = res[D("2026-07-04")]
+    assert h1.value == 112_745_000 + 87_000_000 - 49_000_000
+    assert h1.period == Period(end=D("2026-07-04"), start=D("2025-06-29"))
+    assert h1.source_tag is None and not h1.derived
+    assert h1.inputs == (
+        "FY 2025-01-01..2025-12-31",
+        "+ 2026-01-01..2026-07-04",
+        "− 2025-01-01..2025-06-28",
+    )
+    assert h1.first_filed_value == h1.value and h1.source_accn == "a-2026-07-04"
+    q1 = res[D("2026-04-04")]  # Q1 is a year-to-date too; Q2-Q4 2025 aren't all known
+    assert q1.value == 112_745_000 + 39_000_000 - 26_000_000
+    assert res[D("2025-12-31")] == WAT_FY
+
+
+def test_bridge_not_across_a_fiscal_year_change() -> None:
+    assert D("2026-07-04") not in _wat(breaks=(D("2025-12-31"),))
+
+
+def test_bridge_needs_same_length_prior_ytd_and_a_year_span() -> None:
+    cm = concepts()
+    fy = WAT_FY
+    cur = _v("2026-01-01", "2026-07-04", 87)
+    nine = _v("2025-01-01", "2025-09-27", 70)  # different class than the 6M year-to-date
+    vals = _ytd(fy, cur, nine)
+    assert ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=vals).values == {fy.period.end: fy}
+    # An odd-length stub ending on the same day is skipped; the 6M year-to-date still bridges.
+    stub = _v("2026-05-05", "2026-07-04", 30)
+    vals = _ytd(fy, stub, cur, _v("2025-01-01", "2025-06-28", 49))
+    t = ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=vals).values
+    assert t[D("2026-07-04")].value == fy.value + 87 - 49
+    # A year-to-date that doesn't start right after a FY: no bridge.
+    late = _v("2026-02-01", "2026-07-31", 87)
+    h1 = _v("2025-01-01", "2025-06-28", 49)
+    vals = _ytd(fy, late, h1)
+    assert D("2026-07-31") not in ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=vals).values
+
+
+def test_bridge_carries_derived_inputs_and_skips_non_additive() -> None:
+    cm = concepts()
+    fy = _v("2025-01-01", "2025-12-31", 100, derived=True)
+    cur, prior = _v("2026-01-01", "2026-06-30", 60), _v("2025-01-01", "2025-06-30", 50)
+    vals = _ytd(fy, cur, prior)
+    res = ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=vals)
+    assert res.values[D("2026-06-30")].value == 110 and res.values[D("2026-06-30")].derived
+    res = ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=vals, additive=False)
+    assert list(res.values) == [D("2025-12-31")]
+
+
+def test_bridge_first_filed_needs_every_input() -> None:
+    cm = concepts()
+    fy = _v("2025-01-01", "2025-12-31", 100)
+    cur = replace(_v("2026-01-01", "2026-06-30", 60), first_filed_value=None, first_filed_date=None)
+    prior = _v("2025-01-01", "2025-06-30", 50)
+    t = ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=_ytd(fy, cur, prior)).values
+    assert t[D("2026-06-30")].first_filed_value is None
+    assert t[D("2026-06-30")].first_filed_date is None
+
+
+@pytest.mark.parametrize("ticker", ["AAPL", "MSFT", "KO", "NVDA"])
+@pytest.mark.parametrize("item", [LineItem.REVENUE, LineItem.CFO])
+def test_bridge_matches_four_quarters_where_both_exist(ticker: str, item: LineItem) -> None:
+    """The fallback is the same arithmetic: on real filings it agrees with Σ4 quarters."""
+    cm = concepts()
+    usable = usable_facts(fixture_facts(ticker), cm, Taxonomy.US_GAAP, "USD", Rejections())
+    vals = select_item(cm[item], Taxonomy.US_GAAP, usable[item])
+    fys = fiscal_years(vals, cm.durations)
+    summed = ttm_series(fys, discrete_quarters(vals, cm.durations), cm.durations).values
+    bridged = ttm_series(fys, {}, cm.durations, ytd=vals).values
+    shared = [e for e in bridged if e in summed and e not in fys and e >= D("2023-01-01")]
+    assert shared, "expected quarter ends with both a Σ4 and a bridged TTM"
+    for e in shared:
+        assert bridged[e].value == pytest.approx(summed[e].value, rel=0.005), e

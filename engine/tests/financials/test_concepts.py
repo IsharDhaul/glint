@@ -66,6 +66,17 @@ def test_debt_rules() -> None:
     assert dc.total_tags == {"DebtCurrent"}
     assert set(dc.sum_groups) == {"current_ltd", "short_term"}
     assert cm[LineItem.DEBT_NONCURRENT].includes_current == {"LongTermDebt"}
+    note = cm[LineItem.TOTAL_DEBT].note
+    assert note is not None and "isn't summed" in note
+    assert cm[LineItem.REVENUE].note is None
+
+
+def test_cost_of_revenue_ex_dna_is_last_and_explained() -> None:
+    """Lowest priority (only when no inclusive tag is filed) and its definition is stated."""
+    c = load_concepts()[LineItem.COST_OF_REVENUE]
+    tag = "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization"
+    assert c.tags[Taxonomy.US_GAAP][-1] == tag
+    assert "excludes D&A" in c.tag_notes[tag]
 
 
 def test_not_applicable_sectors() -> None:

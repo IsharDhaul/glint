@@ -107,7 +107,8 @@ def _missing_message(cf: CompanyFinancials, concepts: ConceptMap, item: LineItem
         tried += f"; derive {c.derive}"
     known = [e for b in (Basis.FY, Basis.Q, Basis.TTM, Basis.MRQ) for e in cf.series(item, b)]
     last = f"; latest value {max(known)}" if known else ""
-    return f"{item}: nothing for {end} ({tried}{last})"
+    note = f". {c.note}" if c.note else ""
+    return f"{item}: nothing for {end} ({tried}{last}){note}"
 
 
 @dataclass

@@ -2,7 +2,9 @@
 
 TTM at a quarter end is the sum of the 4 discrete quarters ending there, which must be contiguous
 and must not straddle a fiscal-year change (rule 14). At a fiscal year end, TTM is the FY value,
-and the sum of the 4 quarters is checked against it.
+and the sum of the 4 quarters is checked against it. When the 4 quarters aren't all known, TTM is
+FY + year-to-date − the prior year's year-to-date of the same length (the same arithmetic over
+filed cumulative values), under the same span and fiscal-year-change checks.
 """
 
 from collections.abc import Iterable, Mapping
@@ -10,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 from glint.financials.concepts import DurationBounds, DurationClass
-from glint.financials.periods import Period, classify, is_contiguous
+from glint.financials.periods import Period, classify, is_contiguous, next_day
 from glint.financials.select import Value
 
 
@@ -68,6 +70,81 @@ def _summed(quarters: tuple[Value, ...]) -> Value:
     )
 
 
+_PARTIAL_YEAR = (DurationClass.QUARTER, DurationClass.HALF_YEAR, DurationClass.NINE_MONTHS)
+
+
+def _ytd_bridge(
+    end: date,
+    fiscal_years: Mapping[date, Value],
+    ytd: Mapping[Period, Value],
+    *,
+    bounds: DurationBounds,
+    gap_days: int,
+    breaks: tuple[date, ...],
+) -> Value | None:
+    """FY + year-to-date ending at `end` − prior year-to-date. The year-to-date starts the day after
+    the FY ends; the prior one has the FY's start and the same duration class; the span it leaves
+    must be fiscal-year length and must not straddle a fiscal-year change."""
+    for cur in (v for p, v in ytd.items() if p.end == end and p.start is not None):
+        cls = classify(cur.period, bounds)
+        if cls not in _PARTIAL_YEAR:
+            continue
+        fy = next(
+            (
+                f
+                for f in fiscal_years.values()
+                if next_day(f.period.end, gap_days) == cur.period.start
+            ),
+            None,
+        )
+        if fy is None:
+            continue
+        for p, prior in ytd.items():
+            if (
+                p.start != fy.period.start
+                or p.end >= fy.period.end
+                or classify(p, bounds) is not cls
+            ):
+                continue
+            start = next_day(p.end, gap_days)
+            span = Period(end=end, start=start)
+            if not _straddles(start, end, breaks) and (
+                classify(span, bounds) is DurationClass.FISCAL_YEAR
+            ):
+                return _bridged(fy, cur, prior, start)
+    return None
+
+
+def _bridged(fy: Value, cur: Value, prior: Value, start: date) -> Value:
+    parts = (fy, cur, prior)
+    latest = max(parts, key=lambda v: (v.filed, v.source_accn or ""))
+    f_fy, f_cur, f_prior = fy.first_filed_value, cur.first_filed_value, prior.first_filed_value
+    first = (
+        f_fy + f_cur - f_prior
+        if f_fy is not None and f_cur is not None and f_prior is not None
+        else None
+    )
+    return Value(
+        item=fy.item,
+        period=Period(end=cur.period.end, start=start),
+        value=fy.value + cur.value - prior.value,
+        unit=latest.unit,
+        source_tag=None,
+        source_accn=latest.source_accn,
+        filed=latest.filed,
+        first_filed_value=first,
+        first_filed_date=(
+            max(v.first_filed_date or v.filed for v in parts) if first is not None else None
+        ),
+        derived=any(v.derived for v in parts),
+        inputs=(
+            f"FY {fy.period.label()}",
+            f"+ {cur.period.label()}",
+            f"− {prior.period.label()}",
+        ),
+    )
+
+
 def ttm_series(
     fiscal_years: Mapping[date, Value],
     quarters: Mapping[date, Value],
@@ -77,11 +154,15 @@ def ttm_series(
     gap_days: int = 1,
     tolerance: float = 0.005,
     breaks: Iterable[date] = (),
+    ytd: Mapping[Period, Value] | None = None,
 ) -> TtmResult:
-    """TTM values keyed by period end, oldest first, plus FY consistency warnings."""
+    """TTM values keyed by period end, oldest first, plus FY consistency warnings. `ytd` is
+    every selected duration value of the item, for the FY + YTD − prior YTD fallback."""
     breaks = tuple(breaks)
+    ytd = ytd if additive and ytd else {}
     out = TtmResult()
-    for end in sorted(set(quarters) | set(fiscal_years)):
+    partial_ends = {p.end for p in ytd if classify(p, bounds) in _PARTIAL_YEAR}
+    for end in sorted(set(quarters) | set(fiscal_years) | partial_ends):
         four = four_quarters(end, quarters, gap_days) if additive else None
         if four is not None:
             start = four[0].period.start
@@ -102,4 +183,10 @@ def ttm_series(
                     )
         elif four is not None:
             out.values[end] = _summed(four)
+        elif (
+            bridged := _ytd_bridge(
+                end, fiscal_years, ytd, bounds=bounds, gap_days=gap_days, breaks=breaks
+            )
+        ) is not None:
+            out.values[end] = bridged
     return out

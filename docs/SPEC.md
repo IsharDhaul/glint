@@ -609,7 +609,8 @@ serve    →   FastAPI (read-only connection) → Next.js UI
    - **Q4 = FY − 9M** (Q4 is never filed on its own).
    - Mark derived quarters `derived=true`.
 6. **TTM for flows:**
-   - TTM is the sum of the last 4 discrete quarters, which must have contiguous end dates. If any is missing, TTM is null (`INSUFFICIENT_HISTORY`).
+   - TTM is the sum of the last 4 discrete quarters, which must have contiguous end dates.
+   - If a quarter can't be built, TTM = FY + year-to-date − the prior year's year-to-date of the same length (for example FY2025 + 6M 2026 − 6M 2025). This is the same arithmetic over filed cumulative values. The span must be fiscal-year length and must not straddle a fiscal-year change. Otherwise TTM is null (`INSUFFICIENT_HISTORY`).
    - If the latest period is a fiscal year, TTM = FY.
    - Check: TTM at a fiscal year end must equal FY within 0.5%, or log a warning.
 7. **Instants:** use the value at the latest period end (MRQ). For averages, use the instant nearest to one year earlier (within ±45 days).

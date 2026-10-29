@@ -12,6 +12,8 @@
 #   includes_current       tags of this item that already include the current portion
 #   not_applicable         sectors where a missing value is n/m by design, not a gap
 #   fallback               item used for the latest value when this one has none (flagged derived)
+#   tag_notes              per-tag definition notes (shown with the source tag)
+#   note                   appended to the MISSING_INPUT message when the item has no value
 version: 1
 
 # §4.3 rule 2: duration classes by length in days (end − start), inclusive bounds.
@@ -54,8 +56,10 @@ line_items:
     unit: currency
     not_applicable: [Banks, Insurance, Capital Markets]
     tags:
-      us-gaap: [CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold, CostOfServices]
+      us-gaap: [CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold, CostOfServices, CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization]
       ifrs-full: [CostOfSales]
+    tag_notes:
+      CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization: excludes D&A, so gross margin is higher than for peers whose cost of revenue includes it
   gross_profit:
     kind: duration
     unit: currency
@@ -325,6 +329,7 @@ line_items:
     unit: currency
     tags: {}
     derive: debt_current + debt_noncurrent  # no double count when only LongTermDebt exists; leases excluded
+    note: debt reported only as components (notes, convertibles, loans, credit lines) without a debt total isn't summed, because components often overlap
   ebitda:
     kind: duration
     unit: currency

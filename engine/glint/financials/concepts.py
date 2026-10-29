@@ -144,6 +144,7 @@ class Concept:
     not_applicable: frozenset[Sector]
     fallback: LineItem | None
     tag_notes: Mapping[str, str]
+    note: str | None = None
 
     def tags_for(self, taxonomy: Taxonomy) -> tuple[tuple[Taxonomy, str], ...]:
         """Tags in priority order for a company reporting in `taxonomy`: dei cover tags first."""
@@ -244,6 +245,7 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         not_applicable=frozenset(raw.not_applicable),
         fallback=raw.fallback,
         tag_notes=dict(raw.tag_notes),
+        note=raw.note,
     )
 
 
