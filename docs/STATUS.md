@@ -4,7 +4,7 @@
 |----|------|------|--------|----|---------|--------|----------|-------|
 | 00 | foundation | 0 | ✅ | #1 | 2026-10-28 | 2026-10-29 | 1 | |
 | 01 | sec-ingest | 1 | ⬜ | |  | | | |
-| 02 | prices | 1 | 🟦 | #3 | 2026-10-29 | | 1 | yfinance dep now unused (WT-00 to remove) |
+| 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
 | 03 | normalize | 1 | ⬜ | |  | | | |
 | 04 | screen-engine | 1 | ⬜ | |  | | | |
 | 05 | web-ui | 1 | ⬜ | |  | | | |
