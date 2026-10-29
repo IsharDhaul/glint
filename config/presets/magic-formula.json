@@ -1,0 +1,27 @@
+{
+  "name": "Magic Formula",
+  "summary": "Good businesses at cheap prices: high return on capital and a high earnings yield, ranked together.",
+  "how_to_read": "Each company gets two ranks: one for EBIT / EV (cheapness) and one for Greenblatt's return on capital (quality). The lowest sum of the two ranks is first. Financials and utilities are left out because EV and invested capital mean something different for them. It's a ranking, not a filter, so every company in the universe that has both inputs gets a place. Companies missing either input are listed last without a rank. It misses businesses whose value isn't in today's EBIT: early-stage growth, cyclicals at a trough, and companies with large one-off items. Glint shows the list. It doesn't test or claim any returns.",
+  "source": "Greenblatt, The Little Book That Beats the Market (2005)",
+  "screen": {
+    "dsl_version": 1,
+    "name": "Magic Formula",
+    "universe": {
+      "sectors_exclude": ["Banks", "Insurance", "Capital Markets", "Utilities"],
+      "market_cap_min": 1000000000
+    },
+    "filters": { "op": "and", "children": [] },
+    "rank": {
+      "method": "rank_sum",
+      "within": "universe",
+      "factors": [
+        { "metric": "ebit_ev", "weight": 1 },
+        { "metric": "greenblatt_roc", "weight": 1 }
+      ]
+    },
+    "columns": ["ticker", "name", "sector", "market_cap", "ebit_ev", "greenblatt_roc", "rank_score"],
+    "sort": { "by": "rank_score", "dir": "desc" },
+    "limit": 30,
+    "near_misses": false
+  }
+}
