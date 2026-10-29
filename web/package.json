@@ -17,6 +17,7 @@
     "gen:types": "openapi-typescript ../contracts/openapi.json -o src/lib/api/types.ts"
   },
   "dependencies": {
+    "geist": "1.7.2",
     "next": "^16.4.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

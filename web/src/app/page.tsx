@@ -18,11 +18,6 @@ export default async function Home() {
         </p>
       ) : (
         <section aria-labelledby="build" className="space-y-4">
-          {result.meta.synthetic && (
-            <p role="status" className="rounded bg-warn px-4 py-2 font-medium text-bg">
-              Synthetic data: these are not real companies or numbers.
-            </p>
-          )}
           <h2 id="build" className="text-lg font-medium">
             Current build
           </h2>

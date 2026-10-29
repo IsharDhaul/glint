@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import { SyntheticBanner } from "@/components/SyntheticBanner";
+import { isMockMode } from "@/lib/api/config";
+import { PREFS_SCRIPT } from "@/lib/prefs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,8 +14,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark">
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html
+      lang="en"
+      data-theme="dark"
+      data-density="compact"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      // PREFS_SCRIPT rewrites data-theme / data-density before hydration.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+      </head>
+      <body className="min-h-screen font-sans antialiased">
+        {isMockMode() && <SyntheticBanner />}
+        {children}
+      </body>
     </html>
   );
 }
