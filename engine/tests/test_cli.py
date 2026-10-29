@@ -12,10 +12,8 @@ SUB_APPS = [
 
 STUBS = [
     (["ingest", "sec"], "WT-01"),
-    (["ingest", "prices", "--backfill", "5"], "WT-02"),
     (["universe", "--summary"], "WT-01"),
     (["universe", "AAPL"], "WT-01"),
-    (["price", "AAPL"], "WT-02"),
     (["financials", "AAPL", "--basis", "ttm"], "WT-03"),
     (["metrics", "AAPL"], "WT-06"),
     (["screen", "magic-formula"], "WT-04"),

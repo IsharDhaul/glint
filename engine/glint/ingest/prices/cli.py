@@ -1,5 +1,114 @@
-"""`glint ingest prices` (WT-02). Stub until WT-02 fills it in."""
+"""`glint ingest prices [--date D] [--backfill N]`: fetch daily bars into GLINT_RAW_DIR/prices."""
 
-from glint.core.cli_stub import stub_app
+from datetime import date
+from pathlib import Path
+from typing import Annotated
 
-app = stub_app("WT-02", "Fetch daily price bars (--backfill N).")
+import typer
+
+from glint.core.errors import GlintError
+from glint.core.log import configure_logging
+from glint.core.paths import Paths
+from glint.core.settings import get_settings
+from glint.ingest.prices.backfill import IngestResult, backfill, eta_minutes, ingest_dates
+from glint.ingest.prices.coverage import UniverseTicker, coverage_report, load_universe
+from glint.ingest.prices.factory import make_provider
+from glint.ingest.prices.store import PriceStore
+from glint.ingest.prices.symbols import canonical_from_sec
+
+app = typer.Typer(help="Fetch daily price bars (--backfill N).")
+
+
+@app.callback(invoke_without_command=True)
+def ingest_prices(
+    day: Annotated[str | None, typer.Option("--date", help="Fetch one date (YYYY-MM-DD).")] = None,
+    backfill_sessions: Annotated[
+        int | None,
+        typer.Option("--backfill", min=1, help="Make sure the last N sessions are on disk."),
+    ] = None,
+    tickers: Annotated[
+        str | None,
+        typer.Option(help="Comma-separated tickers (yfinance only; default: the SEC universe)."),
+    ] = None,
+    provider_name: Annotated[
+        str | None,
+        typer.Option("--provider", help="massive | yfinance (default: GLINT_PRICE_PROVIDER)."),
+    ] = None,
+) -> None:
+    """Fetch grouped-daily bars. With no options: catch up from the newest date on disk."""
+    configure_logging()
+    if day and backfill_sessions:
+        raise typer.BadParameter("use --date or --backfill, not both")
+    settings = get_settings()
+    paths = Paths.from_settings(settings)
+    store = PriceStore(paths)
+    universe = load_universe(paths)
+    symbols = (
+        [canonical_from_sec(t) for t in tickers.split(",") if t.strip()]
+        if tickers
+        else [u.ticker for u in universe[0]]
+        if universe
+        else []
+    )
+    try:
+        provider = make_provider(settings, tickers=symbols, force=provider_name)
+        is_massive = provider.name == "massive"
+        if provider.is_fallback:
+            typer.echo(
+                "provider: yfinance (FALLBACK: MASSIVE_API_KEY is not set; "
+                f"unofficial source, {len(symbols)} tickers)"
+            )
+        else:
+            typer.echo(f"provider: {provider.name}")
+        if not is_massive and not symbols:
+            raise GlintError(
+                "yfinance needs a ticker list: run `glint ingest sec` first or pass --tickers"
+            )
+        per_call = 60 / settings.massive_calls_per_min if is_massive else 0.0
+        if backfill_sessions:
+            typer.echo(
+                f"backfill: {backfill_sessions} sessions; worst case "
+                f"~{eta_minutes(backfill_sessions, per_call):.0f} min at "
+                f"{settings.massive_calls_per_min} calls/min"
+                if is_massive
+                else f"backfill: {backfill_sessions} sessions"
+            )
+            result = backfill(store, provider, backfill_sessions, seconds_per_call=per_call)
+        else:
+            days = [date.fromisoformat(day)] if day else None
+            result = ingest_dates(store, provider, days, seconds_per_call=per_call)
+    except GlintError as exc:
+        typer.echo(f"error: {exc.message}", err=True)
+        raise typer.Exit(1) from exc
+    _summary(result)
+    _coverage(store, universe)
+
+
+def _summary(r: IngestResult) -> None:
+    typer.echo(
+        f"fetched {len(r.fetched)} dates ({r.rows:,} bars), {r.on_disk} already on disk, "
+        f"{len(r.holidays)} holidays recorded, {r.splits_new} new splits, {r.seconds:.0f}s"
+    )
+    if r.not_yet_available:
+        dates = ", ".join(d.isoformat() for d in r.not_yet_available)
+        typer.echo(f"not published yet (will retry next run): {dates}")
+
+
+def _coverage(store: PriceStore, universe: tuple[list[UniverseTicker], Path] | None) -> None:
+    latest = store.latest_date()
+    if latest is None:
+        return
+    if universe is None:
+        typer.echo("coverage: skipped (no SEC company_tickers_exchange.json in GLINT_RAW_DIR/sec)")
+        return
+    tickers, source = universe
+    report = coverage_report(
+        tickers, store.read_bars(start=latest, end=latest), latest, source=str(source)
+    )
+    with store.writer():
+        path = store.write_report(f"coverage-{latest.isoformat()}.json", report)
+    pct = report["coverage"]
+    typer.echo(
+        f"coverage {latest}: {report['priced']:,}/{report['universe_tickers']:,} listed tickers "
+        f"priced ({pct:.1%}); {len(report['universe_without_price'])} without a price → {path}"
+    )

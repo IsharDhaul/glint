@@ -1,5 +1,4 @@
 import logging
-from collections.abc import Sequence
 from datetime import date
 
 import pytest
@@ -8,9 +7,9 @@ from glint.core.errors import SourceError
 from glint.core.paths import Paths
 from glint.core.settings import Settings
 from glint.ingest.prices.backfill import backfill, eta_minutes, ingest_dates, weekdays_back
-from glint.ingest.prices.models import Bar, Split
+from glint.ingest.prices.models import Split
 from glint.ingest.prices.store import PriceStore
-from tests.prices.helpers import bar, fixed_now
+from tests.prices.helpers import FakeProvider, fixed_now
 
 NOW = fixed_now(date(2026, 10, 29))  # Thursday → newest requestable is Wed 28 Oct
 # The 8 weekdays up to Wed 28 Oct 2026, newest first.
@@ -24,42 +23,6 @@ WEEKDAYS = [
     date(2026, 10, 20),
     date(2026, 10, 19),
 ]
-
-
-class FakeProvider:
-    name = "fake"
-    is_fallback = False
-
-    def __init__(
-        self,
-        closed: Sequence[date] = (),
-        fail_after: int | None = None,
-        splits: Sequence[Split] = (),
-    ) -> None:
-        self.closed = set(closed)
-        self.fail_after = fail_after
-        self._splits = list(splits)
-        self.calls: list[date] = []
-        self.prefetched: list[date] = []
-        self.splits_since: list[date] = []
-
-    def bars_for_date(self, day: date) -> list[Bar]:
-        if self.fail_after is not None and len(self.calls) >= self.fail_after:
-            raise SourceError("fake", "killed")
-        self.calls.append(day)
-        if day in self.closed:
-            return []
-        return [bar("AAPL", day, 100.0 + day.day), bar("MSFT", day, 400.0)]
-
-    def history(self, ticker: str, start: date, end: date) -> list[Bar]:
-        return []
-
-    def splits(self, since: date) -> list[Split]:
-        self.splits_since.append(since)
-        return [s for s in self._splits if s.execution_date >= since]
-
-    def prefetch(self, days: Sequence[date]) -> None:
-        self.prefetched = list(days)
 
 
 @pytest.fixture
