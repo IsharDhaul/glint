@@ -1,0 +1,246 @@
+"""Raw price storage in `GLINT_RAW_DIR/prices/` (shared by every worktree).
+
+    prices/daily/date=YYYY-MM-DD/part.parquet   one grouped-daily date, unadjusted bars
+    prices/daily/date=YYYY-MM-DD/source.json    who wrote it (massive | yfinance) + rows
+    prices/splits.parquet                       every split seen, deduplicated
+    prices/holidays.json                        weekdays confirmed closed (never refetched)
+    prices/reports/                             coverage / unmatched-symbol reports
+
+Writes happen only inside `with store.writer():`, which holds `raw.lock`. Every file is written to
+a temp name and renamed into place, so a killed process leaves either the old file or the new
+one, never half of one; that is what makes the backfill safe to kill and restart.
+"""
+
+import os
+import re
+from collections.abc import Generator, Iterable
+from contextlib import contextmanager
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+import orjson
+import polars as pl
+
+from glint.contracts.db import PRICES_DAILY_COLUMNS
+from glint.core.errors import GlintError
+from glint.core.filelock import raw_lock
+from glint.core.paths import Paths
+from glint.ingest.prices.models import Bar, Split
+
+_DUCK_TO_POLARS: dict[str, Any] = {"VARCHAR": pl.String, "DATE": pl.Date, "DOUBLE": pl.Float64}
+BARS_SCHEMA: dict[str, Any] = {c: _DUCK_TO_POLARS[t] for c, t in PRICES_DAILY_COLUMNS.items()}
+SPLITS_SCHEMA: dict[str, Any] = {
+    "ticker": pl.String,
+    "execution_date": pl.Date,
+    "split_from": pl.Float64,
+    "split_to": pl.Float64,
+    "adjustment_type": pl.String,
+}
+_PARTITION_RE = re.compile(r"^date=(\d{4}-\d{2}-\d{2})$")
+
+
+class NotLockedError(GlintError):
+    code = "RAW_NOT_LOCKED"
+
+
+def _fsync(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    _fsync(tmp)
+    tmp.replace(path)
+
+
+def _atomic_write_parquet(path: Path, frame: pl.DataFrame) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    frame.write_parquet(tmp)
+    _fsync(tmp)
+    tmp.replace(path)
+
+
+def bars_frame(bars: Iterable[Bar]) -> pl.DataFrame:
+    rows = [
+        {
+            "ticker": b.ticker,
+            "date": b.date,
+            "open": b.open,
+            "high": b.high,
+            "low": b.low,
+            "close": b.close,
+            "volume": b.volume,
+            "vwap": b.vwap,
+        }
+        for b in bars
+    ]
+    return pl.DataFrame(rows, schema=BARS_SCHEMA, orient="row")
+
+
+def splits_frame(splits: Iterable[Split]) -> pl.DataFrame:
+    rows = [
+        {
+            "ticker": s.ticker,
+            "execution_date": s.execution_date,
+            "split_from": s.split_from,
+            "split_to": s.split_to,
+            "adjustment_type": s.adjustment_type,
+        }
+        for s in splits
+    ]
+    return pl.DataFrame(rows, schema=SPLITS_SCHEMA, orient="row")
+
+
+class PriceStore:
+    def __init__(self, paths: Paths) -> None:
+        self.paths = paths
+        self.root = paths.prices_raw
+        self.daily_dir = self.root / "daily"
+        self.splits_path = self.root / "splits.parquet"
+        self.holidays_path = self.root / "holidays.json"
+        self.reports_dir = self.root / "reports"
+        self._locked = False
+
+    # --- writing (under raw.lock) ----------------------------------------------------------
+
+    @contextmanager
+    def writer(self, *, timeout_s: float = 0) -> Generator["PriceStore"]:
+        with raw_lock(self.paths.raw_dir, timeout_s=timeout_s):
+            self._locked = True
+            try:
+                yield self
+            finally:
+                self._locked = False
+
+    def _require_lock(self) -> None:
+        if not self._locked:
+            raise NotLockedError("price writes must happen inside `with store.writer():`")
+
+    def partition_path(self, day: date) -> Path:
+        return self.daily_dir / f"date={day.isoformat()}" / "part.parquet"
+
+    def source_path(self, day: date) -> Path:
+        return self.partition_path(day).with_name("source.json")
+
+    def partition_source(self, day: date) -> str | None:
+        """Who wrote the partition; None if unknown (no sidecar, e.g. killed before it)."""
+        path = self.source_path(day)
+        if not path.exists():
+            return None
+        return orjson.loads(path.read_bytes()).get("source")
+
+    def write_day(self, day: date, bars: list[Bar], *, source: str) -> int:
+        """Write one date's bars, replacing any earlier file for that date. Returns rows."""
+        self._require_lock()
+        if not bars:
+            raise ValueError(f"no bars for {day}; record a holiday instead")
+        wrong = {b.date for b in bars if b.date != day}
+        if wrong:
+            raise ValueError(f"bars for {sorted(wrong)} passed as {day}")
+        frame = bars_frame(bars).unique(subset="ticker", keep="first").sort("ticker")
+        # bars first, sidecar second: a kill in between leaves source unknown → refetched
+        self.source_path(day).unlink(missing_ok=True)
+        _atomic_write_parquet(self.partition_path(day), frame)
+        _atomic_write_bytes(
+            self.source_path(day), orjson.dumps({"source": source, "rows": frame.height})
+        )
+        return frame.height
+
+    def add_holiday(self, day: date, *, source: str) -> None:
+        self._require_lock()
+        entries = self._holiday_entries()
+        if any(e["date"] == day.isoformat() for e in entries):
+            return
+        entries.append(
+            {
+                "date": day.isoformat(),
+                "source": source,
+                "recorded_at": datetime.now(UTC).isoformat(),
+            }
+        )
+        entries.sort(key=lambda e: e["date"])
+        _atomic_write_bytes(
+            self.holidays_path, orjson.dumps({"holidays": entries}, option=orjson.OPT_INDENT_2)
+        )
+
+    def merge_splits(self, splits: Iterable[Split]) -> int:
+        """Add splits not seen before (key: ticker + execution date). Returns how many were new."""
+        self._require_lock()
+        old = self.load_splits()
+        new = splits_frame(splits)
+        merged = (
+            pl.concat([old, new])
+            .unique(subset=["ticker", "execution_date"], keep="first")
+            .sort(["execution_date", "ticker"])
+        )
+        _atomic_write_parquet(self.splits_path, merged)
+        return merged.height - old.height
+
+    def write_report(self, name: str, doc: dict[str, Any]) -> Path:
+        self._require_lock()
+        path = self.reports_dir / name
+        _atomic_write_bytes(path, orjson.dumps(doc, option=orjson.OPT_INDENT_2))
+        return path
+
+    # --- reading (no lock needed: files are only ever replaced atomically) -----------------
+
+    def dates_on_disk(self, *, sources: Iterable[str] | None = None) -> list[date]:
+        """Dates with bars; with `sources`, only partitions written by one of them."""
+        if not self.daily_dir.exists():
+            return []
+        wanted = None if sources is None else set(sources)
+        out: list[date] = []
+        for d in self.daily_dir.iterdir():
+            m = _PARTITION_RE.match(d.name)
+            if m and (d / "part.parquet").exists():
+                day = date.fromisoformat(m.group(1))
+                if wanted is None or self.partition_source(day) in wanted:
+                    out.append(day)
+        return sorted(out)
+
+    def latest_date(self) -> date | None:
+        dates = self.dates_on_disk()
+        return dates[-1] if dates else None
+
+    def _holiday_entries(self) -> list[dict[str, str]]:
+        if not self.holidays_path.exists():
+            return []
+        return orjson.loads(self.holidays_path.read_bytes())["holidays"]
+
+    def holidays(self) -> set[date]:
+        return {date.fromisoformat(e["date"]) for e in self._holiday_entries()}
+
+    def load_splits(self) -> pl.DataFrame:
+        if not self.splits_path.exists():
+            return pl.DataFrame(schema=SPLITS_SCHEMA)
+        return pl.read_parquet(self.splits_path)
+
+    def scan_bars(self) -> pl.LazyFrame:
+        files = [self.partition_path(d) for d in self.dates_on_disk()]
+        if not files:
+            return pl.LazyFrame(schema=BARS_SCHEMA)
+        return pl.scan_parquet(files, hive_partitioning=False)
+
+    def read_bars(
+        self,
+        tickers: Iterable[str] | None = None,
+        start: date | None = None,
+        end: date | None = None,
+    ) -> pl.DataFrame:
+        """Unadjusted bars, sorted by ticker then date."""
+        lf = self.scan_bars()
+        if tickers is not None:
+            lf = lf.filter(pl.col("ticker").is_in(sorted(set(tickers))))
+        if start is not None:
+            lf = lf.filter(pl.col("date") >= start)
+        if end is not None:
+            lf = lf.filter(pl.col("date") <= end)
+        return lf.sort(["ticker", "date"]).collect()
