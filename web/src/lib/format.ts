@@ -1,5 +1,6 @@
-// The only place numbers become strings (SPEC §3.3). Values arrive in storage units
-// (fractions for frac/pp); this module only renders them. Step 3 adds exhaustive tests.
+// The only place numbers and dates become strings (SPEC §3.3), enforced by
+// no-stray-formatting.test.ts. Values arrive in storage units (fractions for frac/pp);
+// this module only renders them. Input parsing and display↔storage conversion live in units.ts.
 
 import type { components } from "./api/types";
 
@@ -80,6 +81,47 @@ export function formatScore(v: number, max?: number): string {
 
 export function formatBool(v: boolean): string {
   return v ? "Yes" : "No";
+}
+
+// Score metrics with a fixed integer scale, shown as "7/9". The contract has no scale field yet
+// (see docs/decisions/WT-05.md, contract gap 4); this is display metadata, not a threshold.
+const SCORE_MAX: Record<string, number> = { piotroski_f: 9 };
+
+/** Format a metric's non-null value using its definition (unit, score scale). */
+export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {
+  return formatValue(def.unit, v, { scoreMax: SCORE_MAX[def.id] });
+}
+
+// Dates: fixed locale and time zone, so server and browser render identical text.
+const dateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" });
+const etFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function parseDate(iso: string): Date | null {
+  // Bare dates ("2026-01-01") are calendar dates: pin them to UTC midnight.
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00Z` : iso);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** "2026-01-01" or any ISO timestamp → "2026-01-01" (the UTC calendar date). */
+export function formatDate(iso: string | null | undefined): string {
+  const d = iso ? parseDate(iso) : null;
+  return d ? dateFmt.format(d) : "—";
+}
+
+/** ISO timestamp → "2026-01-02 03:00 ET" (SPEC §2.11 freshness line). */
+export function formatDateTimeEt(iso: string | null | undefined): string {
+  const d = iso ? parseDate(iso) : null;
+  if (!d) return "—";
+  const parts = Object.fromEntries(etFmt.formatToParts(d).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ET`;
 }
 
 /**

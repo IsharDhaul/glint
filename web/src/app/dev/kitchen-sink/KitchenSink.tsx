@@ -6,19 +6,20 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { Badge, Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
 import { Histogram, type HistogramBin } from "@/components/ui/Histogram";
-import { InfoMark, NullValue } from "@/components/ui/NullValue";
+import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { formatCount, formatValue, type Unit } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
 
-// Hand-written samples. Display strings are literal until format.ts lands in step 3.
+// Hand-written samples in storage units, rendered through format.ts like real data.
 // Tickers start with SYN and names are obviously fake (SPEC §3.3 mock rules).
 
 const STEPS: FunnelStep[] = [
   { index: 0, label: "Universe", filter_path: null, remaining: 4812, removed: 0, removed_missing: 0, binding: false },
-  { index: 1, label: "ROIC ≥ 15%", filter_path: ["filters", 0], remaining: 1104, removed: 3708, removed_missing: 412, binding: true },
-  { index: 2, label: "FCF yield ≥ 5%", filter_path: ["filters", 1], remaining: 287, removed: 817, removed_missing: 96, binding: false },
-  { index: 3, label: "ND/EBITDA ≤ 2", filter_path: ["filters", 2], remaining: 164, removed: 123, removed_missing: 0, binding: false },
+  { index: 1, label: `ROIC ≥ ${formatValue("frac", 0.15)}`, filter_path: ["filters", 0], remaining: 1104, removed: 3708, removed_missing: 412, binding: true },
+  { index: 2, label: `FCF yield ≥ ${formatValue("frac", 0.05)}`, filter_path: ["filters", 1], remaining: 287, removed: 817, removed_missing: 96, binding: false },
+  { index: 3, label: `ND/EBITDA ≤ ${formatValue("x", 2)}`, filter_path: ["filters", 2], remaining: 164, removed: 123, removed_missing: 0, binding: false },
   { index: 4, label: "Rev growth OR Δ margin", filter_path: ["filters", 3], remaining: 58, removed: 106, removed_missing: 31, binding: false },
 ];
 
@@ -26,47 +27,52 @@ const BINS: HistogramBin[] = [3, 9, 21, 48, 96, 170, 260, 340, 390, 360, 300, 23
   (count, i) => ({ lo: -0.2 + i * 0.03, hi: -0.2 + (i + 1) * 0.03, count }),
 );
 
-type Cell = { text: string; tone?: "pos" | "neg" } | { note: CellNote } | { text: string; info: CellNote };
+type ColKey = "market_cap" | "roic" | "fcf_yield" | "pe_ttm" | "operating_margin_change_yoy";
+type Cell = { v: number | null; note?: CellNote };
 
 type Row = {
   ticker: string;
   name: string;
   sector: string;
-  mcap: Cell;
-  roic: Cell;
-  fcf: Cell;
-  pe: Cell;
-  marginChg: Cell;
+  cells: Record<ColKey, Cell>;
   flags: number;
-  coverage: string;
+  coverage: number;
   fresh?: boolean;
 };
 
+const n = (v: number): Cell => ({ v });
+const nul = (code: CellNote["code"], message: string): Cell => ({ v: null, note: { code, message } });
+
 const ROWS: Row[] = [
-  { ticker: "SYNA", name: "Synthetic Alpha Holdings", sector: "Technology", mcap: { text: "$12.4B" }, roic: { text: "31.2%" }, fcf: { text: "6.1%" }, pe: { text: "18.4x" }, marginChg: { text: "▲ +2.3 pp", tone: "pos" }, flags: 0, coverage: "100%" },
-  { ticker: "SYNB", name: "Synthetic Beta Industrial", sector: "Industrials", mcap: { text: "$3.10B" }, roic: { text: "22.8%", info: { code: "ASSUMED_TAX_RATE", message: "No income tax line; used 21%." } }, fcf: { text: "7.4%" }, pe: { text: "14.2x" }, marginChg: { text: "▼ −1.1 pp", tone: "neg" }, flags: 2, coverage: "92%", fresh: true },
-  { ticker: "SYNC", name: "Synthetic Gamma Bancorp", sector: "Financials", mcap: { text: "$842M" }, roic: { note: { code: "NOT_APPLICABLE_SECTOR", message: "ROIC isn't meaningful for banks (§4.5)." } }, fcf: { text: "9.0%" }, pe: { text: "9.8x" }, marginChg: { note: { code: "NOT_APPLICABLE_SECTOR", message: "Operating margin isn't defined for banks." } }, flags: 0, coverage: "71%" },
-  { ticker: "SYND", name: "Synthetic Delta Therapeutics", sector: "Health Care", mcap: { text: "$1.96B" }, roic: { text: "17.5%" }, fcf: { text: "5.2%" }, pe: { note: { code: "NEGATIVE_DENOMINATOR", message: "Net income (TTM) is negative." } }, marginChg: { text: "▲ +6.8 pp", tone: "pos" }, flags: 1, coverage: "88%" },
-  { ticker: "SYNE", name: "Synthetic Epsilon Retail", sector: "Consumer Disc.", mcap: { text: "$512M" }, roic: { text: "15.9%" }, fcf: { note: { code: "MISSING_INPUT", message: "PaymentsToAcquirePropertyPlantAndEquipment not tagged." } }, pe: { text: "11.0x" }, marginChg: { note: { code: "INSUFFICIENT_HISTORY", message: "Fewer than 8 quarters filed." } }, flags: 3, coverage: "64%" },
+  { ticker: "SYNA", name: "Synthetic Alpha Holdings", sector: "Technology", flags: 0, coverage: 1,
+    cells: { market_cap: n(12.4e9), roic: n(0.312), fcf_yield: n(0.061), pe_ttm: n(18.4), operating_margin_change_yoy: n(0.023) } },
+  { ticker: "SYNB", name: "Synthetic Beta Industrial", sector: "Industrials", flags: 2, coverage: 0.92, fresh: true,
+    cells: { market_cap: n(3.1e9), roic: { v: 0.228, note: { code: "ASSUMED_TAX_RATE", message: "No income tax line; used 21%." } }, fcf_yield: n(0.074), pe_ttm: n(14.2), operating_margin_change_yoy: n(-0.011) } },
+  { ticker: "SYNC", name: "Synthetic Gamma Bancorp", sector: "Banks", flags: 0, coverage: 0.71,
+    cells: { market_cap: n(842e6), roic: nul("NOT_APPLICABLE_SECTOR", "ROIC isn't meaningful for banks (§4.5)."), fcf_yield: n(0.09), pe_ttm: n(9.8), operating_margin_change_yoy: nul("NOT_APPLICABLE_SECTOR", "Operating margin isn't defined for banks.") } },
+  { ticker: "SYND", name: "Synthetic Delta Therapeutics", sector: "Health Care", flags: 1, coverage: 0.88,
+    cells: { market_cap: n(1.96e9), roic: n(0.175), fcf_yield: n(0.052), pe_ttm: nul("NEGATIVE_DENOMINATOR", "Net income (TTM) is negative."), operating_margin_change_yoy: n(0.068) } },
+  { ticker: "SYNE", name: "Synthetic Epsilon Retail", sector: "Consumer Discretionary", flags: 3, coverage: 0.64,
+    cells: { market_cap: n(512e6), roic: n(0.159), fcf_yield: nul("MISSING_INPUT", "PaymentsToAcquirePropertyPlantAndEquipment not tagged."), pe_ttm: n(11), operating_margin_change_yoy: nul("INSUFFICIENT_HISTORY", "Fewer than 8 quarters filed.") } },
 ];
 
-const COLUMNS: { key: keyof Pick<Row, "mcap" | "roic" | "fcf" | "pe" | "marginChg">; label: string; def: string }[] = [
-  { key: "mcap", label: "Mkt cap", def: "Price × shares outstanding, all classes. Price tier · close of sample date · usd" },
-  { key: "roic", label: "ROIC", def: "NOPAT / avg invested capital · TTM · frac" },
-  { key: "fcf", label: "FCF yld", def: "(CFO − capex) TTM / market cap · frac" },
-  { key: "pe", label: "P/E", def: "market_cap / net_income_ttm. n/m if NI ≤ 0 · x" },
-  { key: "marginChg", label: "Op margin Δ", def: "Operating margin TTM minus a year earlier · pp" },
+const COLUMNS: { key: ColKey; unit: Unit; label: string; def: string }[] = [
+  { key: "market_cap", unit: "usd", label: "Mkt cap", def: "Price × shares outstanding, all classes. Price tier · close of sample date · usd" },
+  { key: "roic", unit: "frac", label: "ROIC", def: "NOPAT / avg invested capital · TTM · frac" },
+  { key: "fcf_yield", unit: "frac", label: "FCF yld", def: "(CFO − capex) TTM / market cap · frac" },
+  { key: "pe_ttm", unit: "x", label: "P/E", def: "market_cap / net_income_ttm. n/m if NI ≤ 0 · x" },
+  { key: "operating_margin_change_yoy", unit: "pp", label: "Op margin Δ", def: "Operating margin TTM minus a year earlier · pp" },
 ];
 
-function CellView({ cell }: { cell: Cell }) {
-  if ("note" in cell) return <NullValue note={cell.note} />;
-  return (
-    <span className={"tone" in cell && cell.tone ? (cell.tone === "pos" ? "text-pos" : "text-neg") : ""}>
-      {cell.text}
-      {"info" in cell && <InfoMark note={cell.info} />}
-    </span>
-  );
+function CellView({ col, cell }: { col: (typeof COLUMNS)[number]; cell: Cell }) {
+  return <MetricValue def={{ id: col.key, unit: col.unit }} value={cell.v} note={cell.note} />;
 }
+
+const NEAR_MISSES: { ticker: string; filter: string; unit: Unit; value: number; cmp: string; threshold: number }[] = [
+  { ticker: "SYNF", filter: "FCF yield", unit: "frac", value: 0.048, cmp: "≥", threshold: 0.05 },
+  { ticker: "SYNG", filter: "ROIC", unit: "frac", value: 0.146, cmp: "≥", threshold: 0.15 },
+  { ticker: "SYNH", filter: "ND/EBITDA", unit: "x", value: 2.2, cmp: "≤", threshold: 2 },
+];
 
 function Section({ title, children, note }: { title: string; children: ReactNode; note?: string }) {
   return (
@@ -91,7 +97,7 @@ const SWATCHES = [
 export function KitchenSink() {
   const [drawerRow, setDrawerRow] = useState<Row | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [universe, setUniverse] = useState(["US", "NYSE + Nasdaq", "ex-SPAC/funds", "≥ $300M", "≥ $1M/day"]);
+  const [universe, setUniverse] = useState(["US", "NYSE + Nasdaq", "ex-SPAC/funds", `≥ ${formatValue("usd", 300e6)}`, `≥ ${formatValue("usd", 1e6)}/day`]);
 
   return (
     <div className="min-h-screen">
@@ -147,8 +153,8 @@ export function KitchenSink() {
             <div className="space-y-1">
               <p className="text-2xl font-semibold">Geist Sans — Quality compounders</p>
               <p className="text-base">Body: companies that pass the universe and every filter.</p>
-              <p className="text-sm text-muted">Secondary: 58 of 4,812 remain after 4 filters.</p>
-              <p className="num text-sm">Tabular: 1,104 · 287 · 164 · 58</p>
+              <p className="text-sm text-muted">Secondary: {formatCount(58)} of {formatCount(4812)} remain after 4 filters.</p>
+              <p className="num text-sm">Tabular: {[1104, 287, 164, 58].map(formatCount).join(" · ")}</p>
             </div>
             <div className="space-y-1 rounded border border-line bg-surface p-panel">
               <p className="font-mono text-sm text-accent">SYNA · SYNB · SYNC</p>
@@ -168,13 +174,13 @@ export function KitchenSink() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Chip>Technology</Chip>
-            <Chip tone="accent">Ranked by ROIC 50% · FCF yield 50%</Chip>
+            <Chip tone="accent">Ranked by ROIC {formatValue("frac", 0.5)} · FCF yield {formatValue("frac", 0.5)}</Chip>
             <Chip tone="warn">STALE</Chip>
             <Chip onRemove={() => {}} removeLabel="Remove sector Industrials">
               Industrials
             </Chip>
             <Badge title="2 flags">⚑ 2</Badge>
-            <Badge tone="warn" title="Coverage: 64% of requested metrics present">64%</Badge>
+            <Badge tone="warn" title="Coverage: share of requested metrics present">{formatValue("frac", 0.64)}</Badge>
             <Tooltip tip="Tooltips open on hover and on keyboard focus.">
               <span className="text-sm text-accent-2 underline decoration-dotted underline-offset-2">Focus me</span>
             </Tooltip>
@@ -202,7 +208,7 @@ export function KitchenSink() {
                   <span className="ml-1 text-sm text-muted">%</span>
                 </label>
               </div>
-              <Histogram bins={BINS} threshold={0.15} passSide="above" passCount={1104} label="ROIC distribution with threshold at 15%" />
+              <Histogram bins={BINS} threshold={0.15} passSide="above" passCount={1104} label={`ROIC distribution with threshold at ${formatValue("frac", 0.15)}`} />
               <label className="flex items-center gap-2 text-xs text-muted">
                 <input type="checkbox" className="accent-accent" /> Missing values pass
               </label>
@@ -212,15 +218,15 @@ export function KitchenSink() {
                 <span className="text-sm font-medium">FCF yield</span>
                 <IconButton label="Remove filter FCF yield">✕</IconButton>
               </div>
-              <p className="num text-sm">≥ 5.0%</p>
+              <p className="num text-sm">≥ {formatValue("frac", 0.05)}</p>
               <Histogram bins={BINS.slice(4)} threshold={0.05} passSide="above" passCount={287} label="FCF yield distribution" />
             </div>
             <div className="space-y-2 rounded border border-dashed border-accent-2/70 bg-surface p-panel">
               <span className="rounded-sm bg-accent-2/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-widest text-accent-2 uppercase">
                 Any of (OR)
               </span>
-              <div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-sm">Revenue growth ≥ 5.0%</div>
-              <div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-sm">Op margin Δ ≥ +2.0 pp</div>
+              <div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-sm">Revenue growth ≥ {formatValue("frac", 0.05)}</div>
+              <div className="rounded border border-line bg-surface-2 px-2 py-1.5 text-sm">Op margin Δ ≥ {formatValue("pp", 0.02)}</div>
               <Button variant="ghost" className="w-full justify-center">
                 + Add to group
               </Button>
@@ -250,13 +256,13 @@ export function KitchenSink() {
                     <th
                       key={c.key}
                       scope="col"
-                      aria-sort={c.key === "mcap" ? "descending" : "none"}
+                      aria-sort={c.key === "market_cap" ? "descending" : "none"}
                       className="px-cell text-right font-medium"
                     >
                       <Tooltip tip={c.def} side="bottom">
-                        <span className={c.key === "mcap" ? "text-text" : ""}>
+                        <span className={c.key === "market_cap" ? "text-text" : ""}>
                           {c.label}
-                          {c.key === "mcap" && <span aria-hidden> ↓</span>}
+                          {c.key === "market_cap" && <span aria-hidden> ↓</span>}
                         </span>
                       </Tooltip>
                     </th>
@@ -282,7 +288,7 @@ export function KitchenSink() {
                     <td className="px-cell text-muted">{r.sector}</td>
                     {COLUMNS.map((c) => (
                       <td key={c.key} className="num px-cell text-right">
-                        <CellView cell={r[c.key]} />
+                        <CellView col={c} cell={r.cells[c.key]} />
                       </td>
                     ))}
                     <td className="px-cell text-right">
@@ -290,7 +296,7 @@ export function KitchenSink() {
                         {r.flags}
                       </Badge>
                     </td>
-                    <td className="num px-cell text-right text-muted">{r.coverage}</td>
+                    <td className="num px-cell text-right text-muted">{formatValue("frac", r.coverage)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -301,16 +307,14 @@ export function KitchenSink() {
 
         <Section title="Near misses" note="Failed exactly one filter.">
           <ul className="divide-y divide-line rounded border border-line bg-surface text-sm">
-            {[
-              ["SYNF", "FCF yield", "4.8%", "≥ 5.0%"],
-              ["SYNG", "ROIC", "14.6%", "≥ 15.0%"],
-              ["SYNH", "ND/EBITDA", "2.2x", "≤ 2.0x"],
-            ].map(([t, f, v, th]) => (
-              <li key={t} className="flex h-row items-center gap-3 px-cell">
-                <span className="w-14 font-mono text-accent">{t}</span>
-                <span className="text-muted">failed {f}:</span>
-                <span className="num">{v}</span>
-                <span className="text-muted">vs {th}</span>
+            {NEAR_MISSES.map((m) => (
+              <li key={m.ticker} className="flex h-row items-center gap-3 px-cell">
+                <span className="w-14 font-mono text-accent">{m.ticker}</span>
+                <span className="text-muted">failed {m.filter}:</span>
+                <span className="num">{formatValue(m.unit, m.value)}</span>
+                <span className="text-muted">
+                  vs {m.cmp} {formatValue(m.unit, m.threshold)}
+                </span>
               </li>
             ))}
           </ul>
@@ -327,7 +331,7 @@ export function KitchenSink() {
             <div className="space-y-1 rounded border border-line bg-surface p-panel">
               <p className="text-sm font-medium">No companies pass</p>
               <p className="text-sm text-muted">
-                Loosen the binding filter: <span className="text-accent">ROIC ≥ 15%</span>
+                Loosen the binding filter: <span className="text-accent">ROIC ≥ {formatValue("frac", 0.15)}</span>
               </p>
             </div>
             <div role="alert" className="space-y-1 rounded border border-neg/60 bg-neg/10 p-panel">
@@ -366,7 +370,7 @@ export function KitchenSink() {
                   <div key={c.key} className="flex items-center justify-between rounded bg-surface-2 px-cell py-1.5">
                     <dt className="text-muted">{c.label}</dt>
                     <dd className="num">
-                      <CellView cell={drawerRow[c.key]} />
+                      <CellView col={c} cell={drawerRow.cells[c.key]} />
                     </dd>
                   </div>
                 ))}
@@ -375,8 +379,8 @@ export function KitchenSink() {
             <section className="space-y-2">
               <h3 className="text-xs font-semibold tracking-widest text-muted uppercase">Flags</h3>
               <div className="rounded border border-warn/50 bg-warn/10 p-panel text-sm">
-                <p className="font-medium">Share count is up 7.2% in a year. What&apos;s driving the dilution?</p>
-                <p className="mt-1 text-xs text-muted">Evidence: dei:EntityCommonStockSharesOutstanding 41.2M → 44.2M</p>
+                <p className="font-medium">Share count is up {formatValue("frac", 0.072)} in a year. What&apos;s driving the dilution?</p>
+                <p className="mt-1 text-xs text-muted">Evidence: dei:EntityCommonStockSharesOutstanding {formatCount(41.2e6)} → {formatCount(44.2e6)}</p>
               </div>
             </section>
             <section className="space-y-2">

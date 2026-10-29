@@ -1,4 +1,4 @@
-import { formatValue } from "@/lib/format";
+import { formatMetric, formatValue } from "@/lib/format";
 import { isGroup, type Comparator, type Condition, type Group, type MetricDefinition } from "./types";
 
 const SYMBOL: Partial<Record<Comparator, string>> = {
@@ -15,7 +15,7 @@ type Value = Condition["value"];
 function show(metric: MetricDefinition | undefined, v: Value): string {
   if (v === null || v === undefined) return "?";
   if (Array.isArray(v)) return v.map((x) => show(metric, x)).join(", ");
-  return formatValue(metric?.unit ?? "text", v);
+  return metric ? formatMetric(metric, v) : formatValue("text", v);
 }
 
 /** Human label for one condition, e.g. "ROIC ≥ 15.0%". Used by filter cards and the mock sieve. */

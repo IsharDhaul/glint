@@ -1,4 +1,5 @@
 import { loadMeta } from "@/lib/api/meta";
+import { formatCount } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function Home() {
             <dt className="text-muted">Prices as of</dt>
             <dd>{result.meta.as_of.prices ?? "—"}</dd>
             <dt className="text-muted">Companies</dt>
-            <dd>{result.meta.universe_counts?.companies.toLocaleString("en-US") ?? "—"}</dd>
+            <dd>{result.meta.universe_counts ? formatCount(result.meta.universe_counts.companies) : "—"}</dd>
             <dt className="text-muted">Source</dt>
             <dd>{result.source === "mock" ? "mock JSON (web/mocks)" : "API"}</dd>
           </dl>
