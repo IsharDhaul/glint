@@ -18,6 +18,7 @@ from glint.financials.select import (
     company_taxonomy,
     reporting_currency,
     select_all,
+    select_alternatives,
     select_group,
     usable_facts,
 )
@@ -172,8 +173,13 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
             out.instants[item] = {p.end: v for p, v in sorted(values.items())}
             continue
         fys = fiscal_years(values, concepts.durations)
+        alts = select_alternatives(c, taxonomy, usable.get(item, []))
         qs = discrete_quarters(
-            values, concepts.durations, additive=c.additive, gap_days=params.quarter_gap_days
+            values,
+            concepts.durations,
+            additive=c.additive,
+            gap_days=params.quarter_gap_days,
+            alternatives=alts,
         )
         ttm = ttm_series(
             fys,
@@ -184,9 +190,17 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
             tolerance=params.ttm_fy_tolerance,
             breaks=breaks,
             ytd=values,
+            alternatives=alts,
         )
         out.fy[item], out.q[item], out.ttm[item] = fys, qs, ttm.values
         out.warnings += ttm.warnings
+        if c.nonnegative:
+            out.warnings += [
+                f"{item}: derived quarter {q.period.label()} is negative ({q.value:,.0f}); "
+                "check the year-to-date facts behind it"
+                for q in qs.values()
+                if q.quarter_derived and q.value < 0
+            ]
 
     shares = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
     diluted = {

@@ -170,3 +170,22 @@ def test_comparative_in_a_10kt_is_not_the_transition() -> None:
 def test_no_false_changes_for_52_53_week_or_regular_years() -> None:
     for ticker, cik in (("NVDA", "0001045810"), ("AAPL", "0000320193"), ("MSFT", "0000789019")):
         assert normalize_company(cik, fixture_facts(ticker), concepts()).fy_changes == [], ticker
+
+
+def test_negative_derived_quarters_are_warned_not_changed() -> None:
+    """ANAB's 10-KT restates FY2024 SBC to 7.2M (10-Ks: 34.0M); latest filed wins (rule 3), so
+    Q4 2024 = FY − 9M comes out negative. It's kept, and logged."""
+    cf = normalize_company("ANAB", fixture_facts("ANAB"), concepts())
+    q4 = cf.q[LineItem.SBC][D("2024-12-31")]
+    assert q4.value < 0 and q4.quarter_derived
+    assert any(
+        w.startswith("sbc: derived quarter 2024-10-01..2024-12-31 is negative") for w in cf.warnings
+    )
+    aapl = normalize_company("AAPL", fixture_facts("AAPL"), concepts())
+    assert not [w for w in aapl.warnings if "is negative" in w]
+
+
+def test_nonnegative_items_are_configured() -> None:
+    cm = concepts()
+    assert cm[LineItem.SBC].nonnegative and cm[LineItem.CAPEX].nonnegative
+    assert not cm[LineItem.NET_INCOME].nonnegative and not cm[LineItem.CFO].nonnegative

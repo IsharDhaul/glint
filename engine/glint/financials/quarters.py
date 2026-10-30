@@ -3,7 +3,9 @@
 Quarters come from filed 3-month facts where they exist. Otherwise a quarter is the difference of
 two year-to-date values with the same start: Q2 = H1 − Q1, Q3 = 9M − H1, Q4 = FY − 9M. When the
 earlier year-to-date value isn't filed, the sum of the contiguous quarters it covers stands in
-(the same arithmetic). Derived quarters carry `quarter_derived=True`.
+(the same arithmetic). Both sides must come from the same tag(s) (`Value.tag_key`). When the
+winning tags differ, the same tag filed for both periods is used instead (`alternatives`);
+otherwise the quarter stays unknown. Derived quarters carry `quarter_derived=True`.
 """
 
 from collections import defaultdict
@@ -13,7 +15,7 @@ from datetime import date
 
 from glint.financials.concepts import DurationBounds, DurationClass
 from glint.financials.periods import Period, classify, next_day
-from glint.financials.select import Value
+from glint.financials.select import Alternatives, Value, as_lineage
 
 _YTD = (
     DurationClass.QUARTER,
@@ -92,7 +94,28 @@ def _difference(ytd: Value, cum: _Cum, period: Period) -> Value:
         derived=any(p.derived for p in parts),
         quarter_derived=True,
         inputs=(f"{ytd.period.label()} − {ytd.period.start}..{cum.parts[-1].period.end}",),
+        lineage=ytd.tag_key,
     )
+
+
+def _filed_pair(v: Value, earlier: Value, alts: Alternatives) -> tuple[Value, _Cum] | None:
+    """The longer and earlier year-to-date under one lineage: v's tag first, then the earlier's."""
+    for key in (v.tag_key, earlier.tag_key):
+        a, b = as_lineage(v, key, alts), as_lineage(earlier, key, alts)
+        if a is not None and b is not None:
+            return a, _Cum(b.value, b.first_filed_value, b.first_filed_date, (b,))
+    return None
+
+
+def _summed_pair(v: Value, cum: _Cum | None, alts: Alternatives) -> tuple[Value, _Cum] | None:
+    """Summed quarters stand in for the earlier year-to-date only if they share one lineage."""
+    if cum is None:
+        return None
+    keys = {p.tag_key for p in cum.parts}
+    if len(keys) != 1:
+        return None
+    a = as_lineage(v, keys.pop(), alts)
+    return (a, cum) if a is not None else None
 
 
 def discrete_quarters(
@@ -101,8 +124,10 @@ def discrete_quarters(
     *,
     additive: bool = True,
     gap_days: int = 1,
+    alternatives: Alternatives | None = None,
 ) -> dict[date, Value]:
     """Discrete quarters keyed by period end, oldest first."""
+    alts = alternatives or {}
     classes = {p: classify(p, bounds) for p in values}
     filed_quarters = [v for p, v in values.items() if classes[p] is DurationClass.QUARTER]
     quarters = _latest_per_end(filed_quarters)
@@ -134,12 +159,12 @@ def discrete_quarters(
             if classify(period, bounds) is not DurationClass.QUARTER:
                 continue
             filed = ytd[start].get(cut)
-            cum = (
-                _Cum(filed.value, filed.first_filed_value, filed.first_filed_date, (filed,))
+            pair = (
+                _filed_pair(v, filed, alts)
                 if filed is not None
-                else _sum_quarters(start, cut, quarters, gap_days)
+                else _summed_pair(v, _sum_quarters(start, cut, quarters, gap_days), alts)
             )
-            if cum is not None:
-                quarters[end] = _difference(v, cum, period)
+            if pair is not None:
+                quarters[end] = _difference(*pair, period)
                 break
     return dict(sorted(quarters.items()))

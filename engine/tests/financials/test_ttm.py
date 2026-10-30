@@ -222,3 +222,33 @@ def test_bridge_matches_four_quarters_where_both_exist(ticker: str, item: LineIt
     assert shared, "expected quarter ends with both a Σ4 and a bridged TTM"
     for e in shared:
         assert bridged[e].value == pytest.approx(summed[e].value, rel=0.005), e
+
+
+def test_bridge_needs_one_tag_across_its_inputs() -> None:
+    cm = concepts()
+    fy = WAT_FY
+    cur = _v("2026-01-01", "2026-07-04", 87)
+    prior = replace(
+        _v("2025-01-01", "2025-06-28", 49),
+        source_tag="RevenueFromContractWithCustomerExcludingAssessedTax",
+    )
+    t = ttm_series({fy.period.end: fy}, {}, cm.durations, ytd=_ytd(fy, cur, prior)).values
+    assert D("2026-07-04") not in t
+
+
+def test_bridge_uses_a_shared_tag_when_winners_differ() -> None:
+    cm = concepts()
+    rfc = "RevenueFromContractWithCustomerExcludingAssessedTax"
+    fy = WAT_FY
+    cur = _v("2026-01-01", "2026-07-04", 87)
+    prior = replace(_v("2025-01-01", "2025-06-28", 49), source_tag=rfc)
+    alts = {
+        fy.period: {"Revenues": fy, rfc: replace(fy, source_tag=rfc)},
+        cur.period: {"Revenues": cur, rfc: replace(cur, source_tag=rfc)},
+        prior.period: {rfc: prior},
+    }
+    t = ttm_series(
+        {fy.period.end: fy}, {}, cm.durations, ytd=_ytd(fy, cur, prior), alternatives=alts
+    )
+    v = t.values[D("2026-07-04")]
+    assert v.value == fy.value + 87 - 49 and v.tag_key == rfc

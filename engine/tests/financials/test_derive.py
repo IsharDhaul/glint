@@ -77,8 +77,7 @@ def test_ebitda_and_total_liabilities() -> None:
         ((30, None), (70, "LongTermDebtNoncurrent"), None, 100),  # current + noncurrent
         ((30, None), (100, "LongTermDebt"), (5, "ShortTermBorrowings"), 105),  # no double count
         ((30, "DebtCurrent"), (100, "LongTermDebt"), None, 100),  # current LTD inside LongTermDebt
-        (None, (70, "LongTermDebtNoncurrent"), None, 70),  # only what's tagged
-        ((30, None), None, None, 30),
+        (None, (70, "LongTermDebtNoncurrent"), None, 70),  # nothing due within a year
     ],
 )
 def test_total_debt_rule(
@@ -101,6 +100,23 @@ def test_total_debt_rule(
 
 def test_no_debt_tags_means_no_total_debt() -> None:
     assert total_debt({}, {}, frozenset({"LongTermDebt"})) == {}
+
+
+def test_current_debt_alone_is_not_total_debt() -> None:
+    """A missing long-term side is usually an unmapped tag, not zero (principle 3)."""
+    sel = {LineItem.DEBT_CURRENT: {INST: _v(LineItem.DEBT_CURRENT, 30, INST, "DebtCurrent")}}
+    st = {INST: _v(LineItem.DEBT_CURRENT, 5, INST, "ShortTermBorrowings")}
+    assert total_debt(sel, st, frozenset({"LongTermDebt"})) == {}
+
+
+def test_real_jpm_has_no_total_debt_from_short_term_borrowings_alone() -> None:
+    """JPM tags ShortTermBorrowings but no mapped long-term debt tag: null, not ~65B."""
+    cf = normalize_company("0000019617", fixture_facts("JPM"), concepts())
+    current = cf.latest(LineItem.DEBT_CURRENT, Basis.MRQ)
+    assert current is not None and current.period.end == D("2026-06-30")
+    assert D("2026-06-30") not in cf.series(LineItem.TOTAL_DEBT, Basis.MRQ)
+    last = cf.latest(LineItem.TOTAL_DEBT, Basis.MRQ)  # 2014, while LongTermDebt was still tagged
+    assert last is not None and last.period.end == D("2014-06-30")
 
 
 def test_real_total_debt_aapl() -> None:

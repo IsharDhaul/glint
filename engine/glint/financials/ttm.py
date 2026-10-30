@@ -4,7 +4,8 @@ TTM at a quarter end is the sum of the 4 discrete quarters ending there, which m
 and must not straddle a fiscal-year change (rule 14). At a fiscal year end, TTM is the FY value,
 and the sum of the 4 quarters is checked against it. When the 4 quarters aren't all known, TTM is
 FY + year-to-date − the prior year's year-to-date of the same length (the same arithmetic over
-filed cumulative values), under the same span and fiscal-year-change checks.
+filed cumulative values, all three from the same tag(s)), under the same span and fiscal-year-change
+checks.
 """
 
 from collections.abc import Iterable, Mapping
@@ -13,7 +14,7 @@ from datetime import date
 
 from glint.financials.concepts import DurationBounds, DurationClass
 from glint.financials.periods import Period, classify, is_contiguous, next_day
-from glint.financials.select import Value
+from glint.financials.select import Alternatives, Value, as_lineage
 
 
 @dataclass
@@ -81,10 +82,12 @@ def _ytd_bridge(
     bounds: DurationBounds,
     gap_days: int,
     breaks: tuple[date, ...],
+    alternatives: Alternatives,
 ) -> Value | None:
-    """FY + year-to-date ending at `end` − prior year-to-date. The year-to-date starts the day after
-    the FY ends; the prior one has the FY's start and the same duration class; the span it leaves
-    must be fiscal-year length and must not straddle a fiscal-year change."""
+    """FY + year-to-date ending at `end` − prior year-to-date, all three under one lineage (the
+    winning tags, or the same tag filed for each). The year-to-date starts the day after the FY
+    ends; the prior one has the FY's start and the same duration class; the span it leaves must be
+    fiscal-year length and must not straddle a fiscal-year change."""
     for cur in (v for p, v in ytd.items() if p.end == end and p.start is not None):
         cls = classify(cur.period, bounds)
         if cls not in _PARTIAL_YEAR:
@@ -108,10 +111,16 @@ def _ytd_bridge(
                 continue
             start = next_day(p.end, gap_days)
             span = Period(end=end, start=start)
-            if not _straddles(start, end, breaks) and (
-                classify(span, bounds) is DurationClass.FISCAL_YEAR
+            if _straddles(start, end, breaks) or (
+                classify(span, bounds) is not DurationClass.FISCAL_YEAR
             ):
-                return _bridged(fy, cur, prior, start)
+                continue
+            for key in (cur.tag_key, fy.tag_key, prior.tag_key):
+                parts = [as_lineage(x, key, alternatives) for x in (fy, cur, prior)]
+                if all(x is not None for x in parts):
+                    f, c, pr = parts
+                    assert f is not None and c is not None and pr is not None
+                    return _bridged(f, c, pr, start)
     return None
 
 
@@ -137,6 +146,7 @@ def _bridged(fy: Value, cur: Value, prior: Value, start: date) -> Value:
             max(v.first_filed_date or v.filed for v in parts) if first is not None else None
         ),
         derived=any(v.derived for v in parts),
+        lineage=fy.tag_key,
         inputs=(
             f"FY {fy.period.label()}",
             f"+ {cur.period.label()}",
@@ -155,6 +165,7 @@ def ttm_series(
     tolerance: float = 0.005,
     breaks: Iterable[date] = (),
     ytd: Mapping[Period, Value] | None = None,
+    alternatives: Alternatives | None = None,
 ) -> TtmResult:
     """TTM values keyed by period end, oldest first, plus FY consistency warnings. `ytd` is
     every selected duration value of the item, for the FY + YTD − prior YTD fallback."""
@@ -185,7 +196,13 @@ def ttm_series(
             out.values[end] = _summed(four)
         elif (
             bridged := _ytd_bridge(
-                end, fiscal_years, ytd, bounds=bounds, gap_days=gap_days, breaks=breaks
+                end,
+                fiscal_years,
+                ytd,
+                bounds=bounds,
+                gap_days=gap_days,
+                breaks=breaks,
+                alternatives=alternatives or {},
             )
         ) is not None:
             out.values[end] = bridged

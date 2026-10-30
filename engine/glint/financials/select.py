@@ -35,6 +35,13 @@ class Value:
     derived: bool  # built by a rule-9 derivation or from sum-group components (DERIVED_INPUT)
     inputs: tuple[str, ...] = ()  # what a derived value was built from (for --sources)
     quarter_derived: bool = False  # a quarter computed from year-to-date values (§4.3 rule 5)
+    lineage: str | None = None  # the tags behind the value; None = just `source_tag`
+
+    @property
+    def tag_key(self) -> str:
+        """What the value is made of. Only values with the same key are subtracted: a Q4 from
+        an FY under one tag and a 9M under another would mix alternative tags (rule 4)."""
+        return self.lineage if self.lineage is not None else (self.source_tag or "")
 
 
 @dataclass
@@ -173,6 +180,7 @@ def _from_groups(item: LineItem, period: Period, parts: list[_TagValue]) -> Valu
         first_filed_date=max(p.first.filed for p in parts),
         derived=True,
         inputs=tuple(p.tag for p in parts),
+        lineage="+".join(sorted(p.tag for p in parts)),
     )
 
 
@@ -199,6 +207,28 @@ def select_item(concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]) -> 
         if hits and concept.sum_requires <= hits.keys():
             out[period] = _from_groups(concept.item, period, list(hits.values()))
     return out
+
+
+Alternatives = Mapping[Period, Mapping[str, Value]]
+
+
+def select_alternatives(
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]
+) -> Alternatives:
+    """Every total tag's value per period, not just the winning one. Used only to subtract like
+    from like: when FY and 9M won under different tags, the same tag may be filed for both."""
+    deduped = _dedupe(facts)
+    totals = {t for _, t in concept.tags_for(taxonomy)} & concept.total_tags
+    out: dict[Period, dict[str, Value]] = {}
+    for (period, tag), tv in deduped.items():
+        if tag in totals:
+            out.setdefault(period, {})[tag] = _from_tag(concept.item, period, tv)
+    return out
+
+
+def as_lineage(v: Value, key: str, alternatives: Alternatives) -> Value | None:
+    """`v`, or the same period's value under tag `key`, or None."""
+    return v if v.tag_key == key else alternatives.get(v.period, {}).get(key)
 
 
 def select_group(

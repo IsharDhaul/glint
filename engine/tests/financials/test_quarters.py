@@ -153,3 +153,56 @@ def test_cash_flow_quarters_on_real_filings() -> None:
     assert len(year) == 4
     assert [v.quarter_derived for v in year] == [False, True, True, True]
     assert sum(v.value for v in year) == fy.value
+
+
+def test_no_difference_across_different_tags() -> None:
+    """FY under one tag minus 9M under another mixes alternative tags: the quarter stays unknown."""
+    fy = _v("2025-01-01", "2025-12-31", 100)
+    nine = dataclasses.replace(
+        _v("2025-01-01", "2025-09-30", 70),
+        source_tag="NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    )
+    assert D("2025-12-31") not in discrete_quarters(_map(fy, nine), concepts().durations)
+    # Summed quarters must match too: Q1-Q3 filed under the other tag.
+    other = "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+    qs = [
+        dataclasses.replace(_v(s, e, 20), source_tag=other)
+        for s, e in [
+            ("2025-01-01", "2025-03-31"),
+            ("2025-04-01", "2025-06-30"),
+            ("2025-07-01", "2025-09-30"),
+        ]
+    ]
+    out = discrete_quarters(_map(fy, *qs), concepts().durations)
+    assert D("2025-12-31") not in out and len(out) == 3
+
+
+def test_derived_quarter_keeps_its_lineage() -> None:
+    fy, nine = _v("2025-01-01", "2025-12-31", 100), _v("2025-01-01", "2025-09-30", 70)
+    q4 = discrete_quarters(_map(fy, nine), concepts().durations)[D("2025-12-31")]
+    assert q4.value == 30 and q4.tag_key == "NetCashProvidedByUsedInOperatingActivities"
+
+
+def test_real_khc_options_fy_minus_issuance_9m_is_not_a_quarter() -> None:
+    """KHC FY2015 stock_issued is ProceedsFromStockOptionsExercised (29M) but its 9M is
+    ProceedsFromIssuanceOfCommonStock (10,000M, the merger issuance): Q4 was −9,971M."""
+    cm = concepts()
+    usable = usable_facts(fixture_facts("KHC"), cm, Taxonomy.US_GAAP, "USD", Rejections())
+    vals = select_item(cm[LineItem.STOCK_ISSUED], Taxonomy.US_GAAP, usable[LineItem.STOCK_ISSUED])
+    assert vals[Period(end=D("2016-01-03"), start=D("2014-12-29"))].source_tag == (
+        "ProceedsFromStockOptionsExercised"
+    )
+    assert D("2016-01-03") not in discrete_quarters(vals, cm.durations)
+
+
+def test_same_tag_alternative_is_used_when_winners_differ() -> None:
+    """GD: the 10-K tags FY under both Revenues (wins) and RevenueFromContract…; its 10-Qs only
+    the latter. Q4 = FY − 9M is taken under the shared tag."""
+    rfc = "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+    fy = _v("2025-01-01", "2025-12-31", 100)
+    fy_alt = dataclasses.replace(fy, source_tag=rfc, value=100)
+    nine = dataclasses.replace(_v("2025-01-01", "2025-09-30", 70), source_tag=rfc)
+    alts = {fy.period: {fy.source_tag or "": fy, rfc: fy_alt}, nine.period: {rfc: nine}}
+    assert D("2025-12-31") not in discrete_quarters(_map(fy, nine), concepts().durations)
+    q4 = discrete_quarters(_map(fy, nine), concepts().durations, alternatives=alts)[D("2025-12-31")]
+    assert q4.value == 30 and q4.tag_key == rfc and q4.quarter_derived

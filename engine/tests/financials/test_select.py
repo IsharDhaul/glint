@@ -9,9 +9,11 @@ from glint.financials.periods import Period
 from glint.financials.select import (
     Rejections,
     Value,
+    as_lineage,
     company_taxonomy,
     reporting_currency,
     select_all,
+    select_alternatives,
     select_item,
     usable_facts,
 )
@@ -169,3 +171,16 @@ def test_comparatives_do_not_use_fy_fp() -> None:
     assert sel[LineItem.REVENUE][fy2024].source_accn == "0000320193-25-000079"
     scrambled = [dataclasses.replace(f, fy=1900 + i % 7, fp="Q4") for i, f in enumerate(facts)]
     assert _selected(scrambled) == sel
+
+
+def test_alternatives_hold_every_total_tag_but_no_components() -> None:
+    cm = concepts()
+    usable = usable_facts(fixture_facts("AAPL"), cm, Taxonomy.US_GAAP, "USD", Rejections())
+    alts = select_alternatives(
+        cm[LineItem.DEBT_CURRENT], Taxonomy.US_GAAP, usable[LineItem.DEBT_CURRENT]
+    )
+    components = {t for g in cm[LineItem.DEBT_CURRENT].sum_groups.values() for t in g}
+    assert all(not (set(by_tag) & components) for by_tag in alts.values())
+    rev = select_alternatives(cm[LineItem.REVENUE], Taxonomy.US_GAAP, usable[LineItem.REVENUE])
+    assert rev and all(v.source_tag == tag for by_tag in rev.values() for tag, v in by_tag.items())
+    assert as_lineage(next(iter(next(iter(rev.values())).values())), "NoSuchTag", rev) is None

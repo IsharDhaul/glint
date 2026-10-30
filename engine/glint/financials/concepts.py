@@ -79,6 +79,7 @@ class _ConceptFile(BaseModel):
     derive: str | None = None
     sign: Literal["positive_outflow"] | None = None
     additive: bool = True
+    nonnegative: bool = False
     sum_groups: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     sum_requires: list[str] = Field(default_factory=list[str])
     includes_current: list[str] = Field(default_factory=list[str])
@@ -145,6 +146,7 @@ class Concept:
     fallback: LineItem | None
     tag_notes: Mapping[str, str]
     note: str | None = None
+    nonnegative: bool = False
 
     def tags_for(self, taxonomy: Taxonomy) -> tuple[tuple[Taxonomy, str], ...]:
         """Tags in priority order for a company reporting in `taxonomy`: dei cover tags first."""
@@ -246,6 +248,7 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         fallback=raw.fallback,
         tag_notes=dict(raw.tag_notes),
         note=raw.note,
+        nonnegative=raw.nonnegative,
     )
 
 

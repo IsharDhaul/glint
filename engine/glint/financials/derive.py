@@ -5,8 +5,10 @@ for that same `(start, end)`. Every derived value carries `derived=True`.
 
 `total_debt` has its own rule: debt_current + debt_noncurrent, except that when debt_noncurrent
 comes from a tag that already includes the current portion (`LongTermDebt`), only the short-term
-borrowings component of debt_current is added. Whichever parts are tagged are added; with none,
-there's no value. Operating leases are never debt.
+borrowings component of debt_current is added. Without a non-current value there's no total: a
+missing long-term side is more often an unmapped tag than no long-term debt, and adding only the
+current side would understate debt. A missing current side means nothing is due within a year.
+Operating leases are never debt.
 """
 
 from collections.abc import Mapping
@@ -43,6 +45,7 @@ def combine(item: LineItem, period: Period, terms: list[tuple[int, Value]]) -> V
         first_filed_date=(max(v.first_filed_date or v.filed for v in vals) if has_first else None),
         derived=True,
         inputs=tuple(_describe(s, v) for s, v in terms),
+        lineage=" ".join(f"{'−' if s < 0 else '+'}{v.item.value}[{v.tag_key}]" for s, v in terms),
     )
 
 
@@ -63,9 +66,9 @@ def total_debt(
     current = selected.get(LineItem.DEBT_CURRENT, {})
     noncurrent = selected.get(LineItem.DEBT_NONCURRENT, {})
     out: dict[Period, Value] = {}
-    for p in sorted(set(current) | set(noncurrent)):
-        n, c = noncurrent.get(p), current.get(p)
-        if n is not None and n.source_tag in includes_current:
+    for p in sorted(noncurrent):
+        n, c = noncurrent[p], current.get(p)
+        if n.source_tag in includes_current:
             parts = [n] + ([short_term[p]] if p in short_term else [])
         else:
             parts = [x for x in (c, n) if x is not None]
