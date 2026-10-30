@@ -105,20 +105,32 @@ def item(i: LineItem, slot: Slot, label: str | None = None) -> In:
     return In(label, pl.col(name), code, message, derived, item=i, slot=slot)
 
 
-PRIOR_SLOT = {MRQ: MRQ_1Y, MRQ_1Y: MRQ_2Y}  # the balance sheet about a year before each slot
+PRIOR_SLOT = {MRQ: MRQ_1Y, MRQ_1Y: MRQ_2Y}
+NONE_EVEN_IF_TAGGED_BEFORE = frozenset(
+    {LineItem.DEBT_CURRENT}
+)  # user decision 2026-10-30  # the balance sheet about a year before each slot
 
 
 def optional(i: LineItem, slot: Slot) -> In:
     """A balance-sheet part that counts as none when not tagged at the slot's date (user decision
     2026-10-30: preferred, minority_interest, st_investments; debt_current per WT-03). It is
     MISSING_INPUT instead when the part was tagged on the balance sheet about a year earlier
-    (user decision after the NVDA hand-check), and null when there is no balance sheet at that
-    slot. The ⓘ note names it."""
+    (user decision after the NVDA hand-check), except current debt, which still counts as none
+    and whose note gives last year's value (nothing due within a year is common). Null when
+    there is no balance sheet at that slot. The ⓘ note names it."""
     base = item(i, slot)
     name = col_name(i, slot)
     prior = PRIOR_SLOT[slot]
-    gone = pl.col(name).is_null() & pl.col(col_name(i, prior)).is_not_null()
+    prior_value = pl.col(col_name(i, prior))
+    keep_none = i in NONE_EVEN_IF_TAGGED_BEFORE
+    gone = pl.lit(False) if keep_none else pl.col(name).is_null() & prior_value.is_not_null()
     absent = pl.col(name).is_null() & pl.col(slot.end_col).is_not_null() & ~gone
+    note = pl.lit(f"{base.label} (not tagged, counted as none)")
+    if keep_none:
+        note = pl.when(prior_value.is_not_null()).then(
+            pl.format(f"{base.label} (not tagged, counted as none; {{}} a year earlier)",
+                      prior_value.cast(pl.Int64))
+        ).otherwise(note)  # fmt: skip
     return In(
         base.label,
         pl.when(absent).then(0.0).otherwise(pl.col(name)),
@@ -133,7 +145,7 @@ def optional(i: LineItem, slot: Slot) -> In:
         )
         .otherwise(base.message),
         base.derived | absent,
-        pl.when(absent).then(pl.lit(f"{base.label} (not tagged, counted as none)")),
+        pl.when(absent).then(note),
         item=i,
         slot=slot,
     )

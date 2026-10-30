@@ -60,6 +60,23 @@ def test_year_ago_side_checks_two_years_back(out: pl.DataFrame) -> None:
     assert m == "st_investments_mrq_1y: tagged at 2024-06-30 but not at 2025-06-30"
 
 
+def test_current_debt_keeps_counting_as_none_with_last_years_value() -> None:
+    """User decision: debt_current is excluded from the rule (nothing due within a year is
+    common); the ⓘ note gives the value a year earlier instead."""
+    rows = [
+        ("D", "operating_income", "ttm", NOW, 100),
+        *bs("D", NOW, current_assets=500, cash=100, current_liabilities=200, ppe_net=300),
+        *bs("D", Y1, debt_current=40),
+    ]
+    out = run(rows, [{"cik": "D"}])
+    v, c, m = cell(out, "D", "greenblatt_roc")
+    assert v == pytest.approx(100 / ((500 - 100) - (200 - 0) + 300))  # debt_current as none
+    assert c == "DERIVED_INPUT"
+    assert (
+        m is not None and "debt_current_mrq (not tagged, counted as none; 40 a year earlier)" in m
+    )
+
+
 def test_history_follows_the_same_rule() -> None:
     fy0, fy1 = D(2025, 12, 31), D(2024, 12, 31)
     rows = [
