@@ -33,6 +33,7 @@ FLOWS = [
     "revenue", "gross_profit", "operating_income", "fcf", "pretax_income", "income_tax", "ebitda",
 ]  # fmt: skip
 INSTANTS = ["total_debt", "equity", "minority_interest", "cash", "st_investments"]
+OPTIONAL = ["minority_interest", "st_investments"]  # untagged = none, unless tagged a year earlier
 SHARES = "diluted_shares"
 
 
@@ -47,14 +48,16 @@ def _wide(rows: pl.DataFrame, items: list[str], prefix: str = "") -> pl.DataFram
 
 
 def _with_year_ago(
-    frame: pl.DataFrame, source: pl.DataFrame, cols: list[str], window: int
+    frame: pl.DataFrame, source: pl.DataFrame, cols: list[str], window: int, years: int = 1
 ) -> pl.DataFrame:
-    """Join `source` columns (as `<col>_1y`) at the end nearest one year before each period end."""
-    target = frame.with_columns(pl.col("period_end").dt.offset_by("-1y").alias("_target")).sort(
-        "_target"
-    )
+    """Join `source` columns (as `<col>_<years>y`) at the end nearest `years` before each end."""
+    target = frame.with_columns(
+        pl.col("period_end").dt.offset_by(f"-{years}y").alias("_target")
+    ).sort("_target")
     src = source.select(
-        "cik", pl.col("period_end").alias("_target"), *(pl.col(c).alias(f"{c}_1y") for c in cols)
+        "cik",
+        pl.col("period_end").alias("_target"),
+        *(pl.col(c).alias(f"{c}_{years}y") for c in cols),
     ).sort("_target")
     return target.join_asof(
         src,
@@ -75,6 +78,7 @@ def _basis_points(fin: pl.DataFrame, basis: Basis, window: int) -> pl.DataFrame:
     pts = flows.join(inst, on=["cik", "period_end"], how="left")
     pts = pts.join(shares, on=["cik", "period_end"], how="left")
     pts = _with_year_ago(pts, inst, INSTANTS, window)
+    pts = _with_year_ago(pts, inst.select("cik", "period_end", *OPTIONAL), OPTIONAL, window, 2)
     pts = _with_year_ago(pts, shares.drop_nulls(SHARES), [SHARES], window)
     pts = _with_year_ago(pts, flows.select("cik", "period_end", "revenue"), ["revenue"], window)
     return pts.with_columns(pl.lit(basis.value).alias("basis"))
@@ -83,9 +87,14 @@ def _basis_points(fin: pl.DataFrame, basis: Basis, window: int) -> pl.DataFrame:
 def _formulas(p: Params) -> dict[str, pl.Expr]:
     rev = pl.when(pl.col("revenue") > 0).then(pl.col("revenue"))
 
+    def part(c: str, sfx: str) -> pl.Expr:
+        """As the snapshot: untagged counts as none, unless it was tagged a year earlier."""
+        prior = pl.col(c + {"": "_1y", "_1y": "_2y"}[sfx])
+        now = pl.col(c + sfx)
+        return pl.when(now.is_null() & prior.is_null()).then(0.0).otherwise(now)
+
     def ic(sfx: str) -> pl.Expr:
-        none = {"minority_interest", "st_investments"}  # untagged counts as none (as the snapshot)
-        v = {c: pl.col(c + sfx).fill_null(0.0) if c in none else pl.col(c + sfx) for c in INSTANTS}
+        v = {c: part(c, sfx) if c in OPTIONAL else pl.col(c + sfx) for c in INSTANTS}
         return (
             v["total_debt"] + v["equity"] + v["minority_interest"] - v["cash"] - v["st_investments"]
         )
@@ -108,9 +117,7 @@ def _formulas(p: Params) -> dict[str, pl.Expr]:
         "revenue_growth_yoy": pl.col("revenue")
         / pl.when(pl.col("revenue_1y") > 0).then(pl.col("revenue_1y"))
         - 1,
-        "net_debt_to_ebitda": (
-            pl.col("total_debt") - pl.col("cash") - pl.col("st_investments").fill_null(0.0)
-        )
+        "net_debt_to_ebitda": (pl.col("total_debt") - pl.col("cash") - part("st_investments", ""))
         / pl.when(pl.col("ebitda") > 0).then(pl.col("ebitda")),
     }
 

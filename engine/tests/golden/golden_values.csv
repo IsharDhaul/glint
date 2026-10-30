@@ -5,3 +5,32 @@ KO,revenue,2025-12-31,47941000000,USD,0001628280-26-010047,"10-K FY2025, Consoli
 KO,cfo,2025-12-31,7408000000,USD,0001628280-26-010047,"10-K FY2025, Consolidated Statements of Cash Flows: Net cash provided by operating activities",Ishar Dhaul,2026-10-29
 NVDA,revenue,2026-01-25,215938000000,USD,0001045810-26-000021,"10-K FY2026, Consolidated Statements of Income: Revenue",Ishar Dhaul,2026-10-29
 NVDA,cfo,2026-01-25,102718000000,USD,0001045810-26-000021,"10-K FY2026, Consolidated Statements of Cash Flows: Net cash provided by operating activities",Ishar Dhaul,2026-10-29
+AAPL,gross_margin,2025-09-27,0.469052,frac,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: gross profit / revenue",Ishar Dhaul,2026-10-30
+AAPL,operating_margin,2025-09-27,0.319708,frac,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: operating income / revenue",Ishar Dhaul,2026-10-30
+AAPL,roic,2025-09-27,1.039152,frac,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (FY end and prior FY end)",Ishar Dhaul,2026-10-30
+AAPL,fcf_margin,2025-09-27,0.237329,frac,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
+AAPL,net_debt_to_ebitda,2025-09-27,0.303700,x,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: (total debt − cash − short-term investments) / (operating income + D&A)",Ishar Dhaul,2026-10-30
+AAPL,revenue_growth_yoy,2025-09-27,0.064255,frac,0000320193-25-000079,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+KO,gross_margin,2025-12-31,0.616257,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: gross profit / revenue",Ishar Dhaul,2026-10-30
+KO,operating_margin,2025-12-31,0.287061,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: operating income / revenue",Ishar Dhaul,2026-10-30
+KO,roic,2025-12-31,0.175008,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (FY end and prior FY end)",Ishar Dhaul,2026-10-30
+KO,fcf_margin,2025-12-31,0.110469,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
+KO,revenue_growth_yoy,2025-12-31,0.018699,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+NVDA,gross_margin,2026-01-25,0.710681,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: gross profit / revenue",Ishar Dhaul,2026-10-30
+NVDA,operating_margin,2026-01-25,0.603817,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: operating income / revenue",Ishar Dhaul,2026-10-30
+NVDA,roic,2026-01-25,1.4978,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (103,205 + 44,580) / 2; short-term investments 51,951M (cash, equivalents and marketable securities 62,556M − cash 10,605M)",Ishar Dhaul,2026-10-30
+NVDA,fcf_margin,2026-01-25,0.447703,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
+NVDA,net_debt_to_ebitda,2026-01-25,-0.4060,x,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: (8,468 − 62,556) / 133,230; short-term investments 51,951M (cash, equivalents and marketable securities 62,556M − cash 10,605M)",Ishar Dhaul,2026-10-30
+NVDA,revenue_growth_yoy,2026-01-25,0.654735,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+KHC,gross_margin,2025-12-27,0.333133,frac,0001637459-26-000009,"10-K FY2025, metric recomputed from the statements: gross profit / revenue",Ishar Dhaul,2026-10-30
+KHC,operating_margin,2025-12-27,-0.187194,frac,0001637459-26-000009,"10-K FY2025, metric recomputed from the statements: operating income / revenue",Ishar Dhaul,2026-10-30
+KHC,roic,2025-12-27,-0.058007,frac,0001637459-26-000009,"10-K FY2025, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (FY end and prior FY end)",Ishar Dhaul,2026-10-30
+KHC,fcf_margin,2025-12-27,0.146781,frac,0001637459-26-000009,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
+KHC,net_debt_to_ebitda,2025-12-27,,x,0001637459-26-000009,"10-K FY2025: n/m, FY2025 EBITDA ≤ 0 (impairments); expected null",Ishar Dhaul,2026-10-30
+KHC,revenue_growth_yoy,2025-12-27,-0.034976,frac,0001637459-26-000009,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+XOM,gross_margin,2025-12-31,,frac,0000034088-26-000045,"10-K FY2025: not reported, no cost-of-revenue line; expected null",Ishar Dhaul,2026-10-30
+XOM,operating_margin,2025-12-31,,frac,0000034088-26-000045,"10-K FY2025: not reported, no operating income line; expected null",Ishar Dhaul,2026-10-30
+XOM,roic,2025-12-31,,frac,0000034088-26-000045,"10-K FY2025: not reported, no operating income line; expected null",Ishar Dhaul,2026-10-30
+XOM,fcf_margin,2025-12-31,0.071070,frac,0000034088-26-000045,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
+XOM,net_debt_to_ebitda,2025-12-31,,x,0000034088-26-000045,"10-K FY2025: not reported, no operating income line (EBITDA); expected null",Ishar Dhaul,2026-10-30
+XOM,revenue_growth_yoy,2025-12-31,-0.049622,frac,0000034088-26-000045,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30

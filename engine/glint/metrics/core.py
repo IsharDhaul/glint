@@ -18,7 +18,7 @@ import polars as pl
 
 from glint.contracts.enums import LineItem, NoteCode
 from glint.financials.concepts import ConceptMap, load_concepts
-from glint.metrics.inputs import MRQ, MRQ_1Y, TTM, TTM_1Y, Slot, col_name
+from glint.metrics.inputs import MRQ, MRQ_1Y, MRQ_2Y, TTM, TTM_1Y, Slot, col_name
 from glint.metrics.params import Params
 
 C = NoteCode
@@ -105,18 +105,33 @@ def item(i: LineItem, slot: Slot, label: str | None = None) -> In:
     return In(label, pl.col(name), code, message, derived, item=i, slot=slot)
 
 
+PRIOR_SLOT = {MRQ: MRQ_1Y, MRQ_1Y: MRQ_2Y}  # the balance sheet about a year before each slot
+
+
 def optional(i: LineItem, slot: Slot) -> In:
     """A balance-sheet part that counts as none when not tagged at the slot's date (user decision
-    2026-10-30: preferred, minority_interest, st_investments; debt_current per WT-03). It is still
-    null when the company has no balance sheet at that slot. The ⓘ note names it."""
+    2026-10-30: preferred, minority_interest, st_investments; debt_current per WT-03). It is
+    MISSING_INPUT instead when the part was tagged on the balance sheet about a year earlier
+    (user decision after the NVDA hand-check), and null when there is no balance sheet at that
+    slot. The ⓘ note names it."""
     base = item(i, slot)
     name = col_name(i, slot)
-    absent = pl.col(name).is_null() & pl.col(slot.end_col).is_not_null()
+    prior = PRIOR_SLOT[slot]
+    gone = pl.col(name).is_null() & pl.col(col_name(i, prior)).is_not_null()
+    absent = pl.col(name).is_null() & pl.col(slot.end_col).is_not_null() & ~gone
     return In(
         base.label,
         pl.when(absent).then(0.0).otherwise(pl.col(name)),
-        base.code,
-        base.message,
+        pl.when(gone).then(pl.lit(C.MISSING_INPUT.value)).otherwise(base.code),
+        pl.when(gone)
+        .then(
+            pl.format(
+                f"{base.label}: tagged at {{}} but not at {{}}",
+                _s(pl.col(prior.end_col)),
+                _s(pl.col(slot.end_col)),
+            )
+        )
+        .otherwise(base.message),
         base.derived | absent,
         pl.when(absent).then(pl.lit(f"{base.label} (not tagged, counted as none)")),
         item=i,

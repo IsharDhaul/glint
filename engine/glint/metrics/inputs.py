@@ -40,6 +40,7 @@ TTM = Slot("ttm", Basis.TTM, "ttm_end")
 TTM_1Y = Slot("ttm_1y", Basis.TTM, "ttm_1y_end")
 MRQ = Slot("mrq", Basis.MRQ, "mrq_end")
 MRQ_1Y = Slot("mrq_1y", Basis.MRQ, "mrq_1y_end")
+MRQ_2Y = Slot("mrq_2y", Basis.MRQ, "mrq_2y_end")  # only for the "tagged a year earlier" check
 Q = Slot("q", Basis.Q, "q_end")
 Q_1Y = Slot("q_1y", Basis.Q, "q_1y_end")
 FY = tuple(Slot(f"fy{k}", Basis.FY, f"fy{k}_end") for k in range(FY_DEPTH + 1))
@@ -47,7 +48,7 @@ FY = tuple(Slot(f"fy{k}", Basis.FY, f"fy{k}_end") for k in range(FY_DEPTH + 1))
 SHARES_NOW = Slot("now", Basis.MRQ, "shares_as_of")  # the share count at its own date
 
 FLOW_SLOTS = (TTM, TTM_1Y, Q, Q_1Y, *FY)
-INSTANT_SLOTS = (MRQ, MRQ_1Y, *FY)
+INSTANT_SLOTS = (MRQ, MRQ_1Y, MRQ_2Y, *FY)
 
 PRICE_COLUMNS = (
     "close",
@@ -129,11 +130,12 @@ def period_ends(fin: pl.DataFrame, concepts: ConceptMap, window: int) -> pl.Data
     targets = out.with_columns(
         _years_back(pl.col("ttm_end"), 1).alias("_ttm_t"),
         _years_back(pl.col("mrq_end"), 1).alias("_mrq_t"),
+        _years_back(pl.col("mrq_end"), 2).alias("_mrq2_t"),
         _years_back(pl.col("q_end"), 1).alias("_q_t"),
         *(_years_back(pl.col("fy0_end"), k).alias(f"_fy{k}_t") for k in range(1, FY_DEPTH + 1)),
     )
     for cand, t, name in ((ttm, "_ttm_t", "ttm_1y_end"), (mrq, "_mrq_t", "mrq_1y_end"),
-                          (q, "_q_t", "q_1y_end")):  # fmt: skip
+                          (mrq, "_mrq2_t", "mrq_2y_end"), (q, "_q_t", "q_1y_end")):  # fmt: skip
         out = out.join(_nearest_end(cand, targets, t, name, window), on="cik", how="left")
     for k in range(1, FY_DEPTH + 1):
         out = out.join(
