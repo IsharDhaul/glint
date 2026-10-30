@@ -63,6 +63,7 @@ filterwarnings = [
 markers = [
     "live: hits the real network (SEC, price providers); never runs in CI",
     "slow: takes more than a few seconds",
+    "perf: timing budgets; CI only (`make perf` runs them locally, on a quiet machine)",
 ]
 
 [dependency-groups]

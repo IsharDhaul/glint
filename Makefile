@@ -2,7 +2,7 @@ SHELL := /bin/bash
 ENGINE := cd engine &&
 WEB := cd web &&
 
-.PHONY: setup check test e2e contracts docs dev-api dev-web fixtures synthetic
+.PHONY: setup check test perf e2e contracts docs dev-api dev-web fixtures synthetic
 
 setup:  ## uv sync + npm ci
 	$(ENGINE) uv sync
@@ -12,14 +12,17 @@ check:  ## lint, typecheck and tests for engine + web
 	$(ENGINE) uv run ruff check .
 	$(ENGINE) uv run ruff format --check .
 	$(ENGINE) uv run pyright
-	$(ENGINE) uv run pytest -m "not live" -q
+	$(ENGINE) uv run pytest -m "not live and not perf" -q
 	$(WEB) npx tsc --noEmit
 	$(WEB) npx eslint .
 	$(WEB) npx vitest run
 
 test:  ## tests only
-	$(ENGINE) uv run pytest -m "not live" -q
+	$(ENGINE) uv run pytest -m "not live and not perf" -q
 	$(WEB) npx vitest run
+
+perf:  ## timing budgets (CI runs these; locally, run on a quiet machine)
+	$(ENGINE) uv run pytest -m perf -q
 
 e2e:  ## Playwright against mock mode (needs `npx playwright install chromium` once)
 	$(WEB) npx playwright test

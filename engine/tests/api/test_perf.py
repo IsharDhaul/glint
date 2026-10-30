@@ -1,7 +1,8 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 """Step 10: SPEC §5.10 budgets, end to end through the app (HTTP layer, validation, JSON) on
 the 6,000-row synthetic build: `/api/screen` with 10 filters + near misses p95 < 300 ms,
-`/api/companies/{t}` p95 < 150 ms."""
+`/api/companies/{t}` p95 < 150 ms. Marked `perf`: CI only, or `make perf` (see
+tests/screen/test_perf.py)."""
 
 import json
 import time
@@ -39,6 +40,7 @@ def _p50_p95(call: Callable[[int], Any]) -> tuple[float, float]:
 
 
 @pytest.mark.slow
+@pytest.mark.perf
 def test_screen_p95(
     perf_client: TestClient, record_property: Callable[[str, object], None]
 ) -> None:
@@ -55,6 +57,7 @@ def test_screen_p95(
 
 
 @pytest.mark.slow
+@pytest.mark.perf
 def test_company_p95(
     perf_client: TestClient, record_property: Callable[[str, object], None]
 ) -> None:
@@ -69,6 +72,7 @@ def test_company_p95(
 
 
 @pytest.mark.slow
+@pytest.mark.perf
 def test_company_with_why_passed_p95(
     perf_client: TestClient, record_property: Callable[[str, object], None]
 ) -> None:
