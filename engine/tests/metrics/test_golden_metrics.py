@@ -15,15 +15,7 @@ from glint.metrics.stage import MetricsOutput
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "golden_values.csv"
 TOLERANCE = 0.005  # §5.8
-PENDING = {
-    # NVDA FY2026 marketable securities (51,951M) aren't in a single tag; until WT-03 can read
-    # them, the year is MISSING_INPUT rather than a value (decisions 2026-10-30).
-    ("NVDA", "roic"): "NVDA FY2026 short-term investments not tagged (WT-03 follow-up)",
-    (
-        "NVDA",
-        "net_debt_to_ebitda",
-    ): "NVDA FY2026 short-term investments not tagged (WT-03 follow-up)",
-}
+PENDING: dict[tuple[str, str], str] = {}  # (ticker, metric) → reason, run as strict xfails
 
 
 NOT_IN_FIXTURES = {

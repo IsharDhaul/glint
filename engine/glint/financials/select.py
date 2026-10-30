@@ -235,9 +235,16 @@ def select_group(
     concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact], group: str
 ) -> dict[Period, Value]:
     """One sum-group component on its own: per period, the first tag in the group with a value."""
+    return select_tags(concept, taxonomy, facts, concept.sum_groups.get(group, ()))
+
+
+def select_tags(
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact], wanted: Iterable[str]
+) -> dict[Period, Value]:
+    """Per period, the first of `wanted` (in order) with a value, under its own tag."""
     deduped = _dedupe(facts)
     allowed = {tag for _, tag in concept.tags_for(taxonomy)}
-    tags = [t for t in concept.sum_groups.get(group, ()) if t in allowed]
+    tags = [t for t in wanted if t in allowed]
     out: dict[Period, Value] = {}
     for period in sorted({p for p, _ in deduped}):
         hit = next((deduped[(period, t)] for t in tags if (period, t) in deduped), None)

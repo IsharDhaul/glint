@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from graphlib import CycleError, TopologicalSorter
@@ -88,12 +88,26 @@ class _ConceptFile(BaseModel):
     tag_notes: dict[str, str] = Field(default_factory=dict[str, str])
     verify: bool = False
     note: str | None = None
+    guarded_short_term: list[str] = Field(default_factory=list[str])
+    component_only: list[str] = Field(default_factory=list[str])
+    cik_sums: dict[str, "_CikSumFile"] = Field(default_factory=dict[str, "_CikSumFile"])
+
+
+class _CikSumFile(BaseModel):
+    """A line that exists only as components for one company, reproduced from its filing."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    tags: list[str] = Field(min_length=2)
+    evidence: str = Field(min_length=1)
+    keyed_by: str = Field(min_length=1)
 
 
 class _Normalize(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     ttm_fy_tolerance: float = Field(gt=0, lt=1)
+    match_tolerance: float = Field(gt=0, lt=1)
     quarter_gap_days: int = Field(ge=0)
     year_ago_window_days: int = Field(gt=0)
     fy_change_shift_days: int = Field(gt=0)
@@ -131,6 +145,15 @@ class _File(BaseModel):
 
 
 @dataclass(frozen=True)
+class CikSum:
+    """A line that exists only as components for one company (`cik_sums`, guards.py)."""
+
+    tags: tuple[str, ...]
+    evidence: str
+    keyed_by: str
+
+
+@dataclass(frozen=True)
 class Concept:
     item: LineItem
     kind: PeriodKind
@@ -147,6 +170,9 @@ class Concept:
     tag_notes: Mapping[str, str]
     note: str | None = None
     nonnegative: bool = False
+    guarded: frozenset[str] = frozenset()  # extracted, used only through guards.py rules
+    component_only: frozenset[str] = frozenset()  # extracted, never a value on its own
+    cik_sums: Mapping[str, CikSum] = field(default_factory=dict[str, CikSum])
 
     def tags_for(self, taxonomy: Taxonomy) -> tuple[tuple[Taxonomy, str], ...]:
         """Tags in priority order for a company reporting in `taxonomy`: dei cover tags first."""
@@ -159,6 +185,7 @@ class Concept:
     def total_tags(self) -> frozenset[str]:
         """Tags outside every sum group: complete values on their own."""
         grouped = {t for group in self.sum_groups.values() for t in group}
+        grouped |= self.guarded | self.component_only
         return frozenset(t for tags in self.tags.values() for t in tags if t not in grouped)
 
 
@@ -176,6 +203,7 @@ class DurationBounds:
 @dataclass(frozen=True)
 class NormalizeParams:
     ttm_fy_tolerance: float
+    match_tolerance: float
     quarter_gap_days: int
     year_ago_window_days: int
     fy_change_shift_days: int
@@ -231,6 +259,14 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
     stray = set(raw.includes_current) - all_tags
     if stray:
         raise ContractError(f"{item}: includes_current uses unlisted tags {sorted(stray)}")
+    for name, listed in (
+        ("guarded_short_term", raw.guarded_short_term),
+        ("component_only", raw.component_only),
+        *((f"cik_sums[{k}]", r.tags) for k, r in raw.cik_sums.items()),
+    ):
+        stray = set(listed) - all_tags
+        if stray:
+            raise ContractError(f"{item}: {name} uses unlisted tags {sorted(stray)}")
     if not raw.additive and raw.kind is not PeriodKind.DURATION:
         raise ContractError(f"{item}: additive applies to durations only")
     return Concept(
@@ -248,6 +284,12 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         fallback=raw.fallback,
         tag_notes=dict(raw.tag_notes),
         note=raw.note,
+        guarded=frozenset(raw.guarded_short_term),
+        component_only=frozenset(raw.component_only),
+        cik_sums={
+            k.zfill(10): CikSum(tuple(r.tags), r.evidence, r.keyed_by)
+            for k, r in raw.cik_sums.items()
+        },
         nonnegative=raw.nonnegative,
     )
 
@@ -286,6 +328,7 @@ def parse_concepts(raw: object) -> ConceptMap:
     n = parsed.normalize
     params = NormalizeParams(
         ttm_fy_tolerance=n.ttm_fy_tolerance,
+        match_tolerance=n.match_tolerance,
         quarter_gap_days=n.quarter_gap_days,
         year_ago_window_days=n.year_ago_window_days,
         fy_change_shift_days=n.fy_change_shift_days,
