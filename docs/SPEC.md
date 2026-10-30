@@ -326,7 +326,7 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 
 - **Sieve:** a sequential count after the universe step, then after each **top-level AND** filter in the user's order. An OR group counts as one step. Each step records `remaining`, `removed` and `removed_missing`.
 - **Binding filter:** the step with the largest `removed`. The UI highlights it.
-- **Near misses:** companies that pass the universe and **fail exactly one** top-level filter. Up to 25 are shown, sorted by how close they came: `|value − threshold| / |threshold|`, or the percentile gap. Each shows the failed filter, its value and the threshold.
+- **Near misses:** companies that pass the universe and **fail exactly one** top-level filter. Up to 25 are shown, sorted by how close they came: `|value − threshold| / |threshold|`, or the percentile gap. Each shows the failed filter, its value and the threshold. When the compared value is null, the near miss carries its reason code (`note`): the metric's own null reason, `SMALL_PEER_GROUP` when the sector is too small for a sector percentile or median, or `NEGATIVE_DENOMINATOR` when a ratio vs-median filter meets a sector median ≤ 0.
 
 ## 2.8 Presets
 

@@ -641,3 +641,70 @@ def test_funnel_matches_a_python_recount(
     r = _run(con, s, live_registry)
     got = [(f.remaining, f.removed, f.removed_missing) for f in r.funnel[1:]]
     assert got == _python_funnel(synthetic_db, s, live_registry, screen_config)
+
+
+# --- near-miss notes (CONTRACT: NearMiss.note) -------------------------------------------------
+
+
+def test_near_miss_note_small_peer_group(
+    tmp_path: Path, live_registry: MetricRegistry, screen_config: ScreenConfig
+) -> None:
+    db = tmp_path / "tiny.duckdb"
+    write_build(generate(60, 3, live_registry), live_registry, db)
+    s = screen(
+        universe={"exchanges": ["NYSE", "Nasdaq", "NYSE American"], "avg_dollar_volume_min": None},
+        filters=and_(cond("fcf_yield", "pct_rank_gte", 0.0, within="sector")),
+        limit=1000,
+    )
+    with duckdb.connect(str(db), read_only=True) as c:
+        r = run_screen(c, s, live_registry, screen_config).response
+    small = [nm for nm in r.near_misses if nm.note and nm.note.code is NoteCode.SMALL_PEER_GROUP]
+    assert small, "the tiny build should have a sector with fewer than 5 fcf_yield values"
+    for nm in r.near_misses:
+        assert nm.value is None and nm.note is not None  # pct ≥ 0 fails only on a null
+    min_peers = screen_config.small_peer_group_min
+    assert all(
+        f"Fewer than {min_peers} fcf_yield" in ((nm.note and nm.note.message) or "") for nm in small
+    )
+
+
+def test_near_miss_note_carries_the_stored_reason(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    s = screen(filters=and_(cond("roic", "not_null", None)), limit=1000)
+    r = _run(con, s, live_registry)
+    assert r.near_misses
+    stored = {
+        (cik, code)
+        for cik, code in con.execute(
+            "SELECT cik, code FROM metric_notes WHERE metric_id = 'roic'"
+        ).fetchall()
+    }
+    for nm in r.near_misses:
+        assert nm.value is None and nm.note is not None
+        assert (nm.cik, nm.note.code.value) in stored
+
+
+def test_near_miss_note_non_positive_median(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    s = screen(
+        filters=and_(
+            cond("sector", "eq", "Technology"), cond("net_debt", "vs_sector_median_gte", 0.5)
+        ),
+        limit=1000,
+    )
+    r = _run(con, s, live_registry)
+    tech = [nm for nm in r.near_misses if nm.metric == "net_debt" and nm.value is not None]
+    assert tech, "Technology's net_debt median is ≤ 0 in the synthetic model"
+    for nm in tech:
+        assert nm.threshold is None and nm.distance is None
+        assert nm.note is not None and nm.note.code is NoteCode.NEGATIVE_DENOMINATOR
+
+
+def test_near_miss_with_a_value_has_no_note(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    s = screen(filters=and_(cond("roic", "gte", 0.15), cond("fcf_margin", "gte", 0.1)))
+    for nm in _run(con, s, live_registry).near_misses:
+        assert (nm.note is None) == (nm.value is not None)

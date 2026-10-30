@@ -811,6 +811,8 @@ export interface components {
              * @description |value − threshold| / |threshold|, or pct gap
              */
             distance: number | null;
+            /** @description Why the compared value (or the percentile/median it goes through) is null; null when it is present */
+            note?: components["schemas"]["CellNote"] | null;
         };
         /**
          * NlScreenRequest

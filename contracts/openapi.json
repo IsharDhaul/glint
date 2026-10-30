@@ -3206,6 +3206,17 @@
             ],
             "title": "Distance",
             "description": "|value − threshold| / |threshold|, or pct gap"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the compared value (or the percentile/median it goes through) is null; null when it is present"
           }
         },
         "additionalProperties": false,
