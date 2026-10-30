@@ -9,8 +9,9 @@ Foreign scope → FOREIGN_PRICE_BASIS; every other scope → NOT_APPLICABLE_SECT
 
 import polars as pl
 
-from glint.contracts.enums import ApplicabilityScope, NoteCode, Sector
-from glint.contracts.metrics import MetricDefinition
+from glint.contracts.enums import ApplicabilityScope, NoteCode, Sector, Tier, Unit
+from glint.contracts.metrics import MetricDefinition, MetricRegistry
+from glint.financials.concepts import ConceptMap, UnitKind
 from glint.metrics.core import first
 
 S = ApplicabilityScope
@@ -67,4 +68,43 @@ def apply_applicability(frame: pl.DataFrame, m: MetricDefinition) -> pl.DataFram
         pl.when(hit).then(None).otherwise(pl.col(m.id)).alias(m.id),
         first(codes, pl.col(f"{m.id}__code")).alias(f"{m.id}__code"),
         first(msgs, pl.col(f"{m.id}__msg")).alias(f"{m.id}__msg"),
+    )
+
+
+def currency_sensitive(registry: MetricRegistry, concepts: ConceptMap) -> frozenset[str]:
+    """Metrics that mix currencies when a filer doesn't report in USD (user decision 2026-10-30,
+    principle 7): sec-tier USD amounts, and price-tier metrics that combine the USD price with a
+    monetary line item (directly or through another metric). Ratios of two reporting-currency
+    amounts (margins, growth) are currency-free and not listed."""
+    money = {i.value for i, c in concepts.concepts.items() if c.unit is UnitKind.CURRENCY}
+
+    def uses_money(mid: str, seen: frozenset[str] = frozenset()) -> bool:
+        m = registry.get(mid)
+        if m is None or mid in seen:
+            return False
+        return any(i in money or uses_money(i, seen | {mid}) for i in m.inputs)
+
+    out = {m.id for m in registry if m.tier is Tier.SEC and m.unit is Unit.USD}
+    out |= {m.id for m in registry if m.tier is Tier.PRICE and uses_money(m.id)}
+    return frozenset(out)
+
+
+def apply_currency(frame: pl.DataFrame, m: MetricDefinition) -> pl.DataFrame:
+    """Null a currency-sensitive metric (FOREIGN_PRICE_BASIS) for a non-USD reporter, unless a
+    §4.5 scope already explains the cell."""
+    other = pl.col("reporting_currency").is_not_null() & (pl.col("reporting_currency") != "USD")
+    scoped = pl.col(f"{m.id}__code").is_in(
+        [NoteCode.NOT_APPLICABLE_SECTOR.value, NoteCode.FOREIGN_PRICE_BASIS.value]
+    )
+    hit = other & ~scoped.fill_null(False)
+    msg = pl.format(
+        f"{m.id}: reported in {{}}, not USD; no FX conversion until F20", "reporting_currency"
+    )
+    return frame.with_columns(
+        pl.when(hit).then(None).otherwise(pl.col(m.id)).alias(m.id),
+        pl.when(hit)
+        .then(pl.lit(NoteCode.FOREIGN_PRICE_BASIS.value))
+        .otherwise(pl.col(f"{m.id}__code"))
+        .alias(f"{m.id}__code"),
+        pl.when(hit).then(msg).otherwise(pl.col(f"{m.id}__msg")).alias(f"{m.id}__msg"),
     )

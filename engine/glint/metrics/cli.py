@@ -32,7 +32,7 @@ app = typer.Typer(
 console = Console()
 
 
-def _open(db: Path | None) -> duckdb.DuckDBPyConnection:
+def open_build(db: Path | None) -> duckdb.DuckDBPyConnection:
     if db is not None:
         return connect_read_only(db)
     paths = Paths.from_settings()
@@ -136,7 +136,7 @@ def metrics(
     db: Path | None = typer.Option(None, "--db", help="Build DuckDB (default: current build)."),
 ) -> None:
     """Metrics for a ticker from a build, or --explain one of them."""
-    with _open(db) as con:
+    with open_build(db) as con:
         cik = _cik(con, ticker)
         if explain_id is not None:
             show_explain(con, cik, explain_id)

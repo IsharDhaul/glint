@@ -6,6 +6,8 @@ a sibling's symbol plus W/U/R/P, WT-01's `is_derived`). Ties and missing volumes
 provisional choice, which comes first. A company with no priced candidate keeps it too.
 """
 
+import re
+
 import polars as pl
 
 from glint.ingest.prices.symbols import is_common_listing
@@ -37,3 +39,23 @@ def finalize_primary(companies: pl.DataFrame, stats: pl.DataFrame) -> pl.DataFra
         pl.col("primary_ticker").alias("primary_ticker_provisional"),
         pl.Series("primary_ticker", picked, dtype=pl.String),
     )
+
+
+PREFERRED = re.compile(r"\.P[A-Z]?$")
+
+
+def listing_kind(ticker: str | None, siblings: list[str], exchange: str | None) -> str | None:
+    """'common', 'preferred' or 'other' for the primary ticker (price metrics need 'common')."""
+    if ticker is None:
+        return None
+    if ticker in _candidates(siblings or [ticker], exchange):
+        return "common"
+    return "preferred" if PREFERRED.search(ticker) else "other"
+
+
+def with_listing_kind(frame: pl.DataFrame) -> pl.DataFrame:
+    kinds = [
+        listing_kind(t, list(ts or []), e)
+        for t, ts, e in frame.select("primary_ticker", "tickers", "exchange").iter_rows()
+    ]
+    return frame.with_columns(pl.Series("listing_kind", kinds, dtype=pl.String))

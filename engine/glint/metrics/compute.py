@@ -11,15 +11,15 @@ import polars as pl
 
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricRegistry
-from glint.financials.concepts import ConceptMap
+from glint.financials.concepts import ConceptMap, load_concepts
 from glint.metrics import defs
-from glint.metrics.applicability import apply_applicability
+from glint.metrics.applicability import apply_applicability, apply_currency, currency_sensitive
 from glint.metrics.core import REGISTRY
 from glint.metrics.foreign import with_foreign_price_ok
 from glint.metrics.inputs import build_inputs, join_prices
 from glint.metrics.params import Params
 from glint.metrics.prices import add_split_ratios
-from glint.metrics.primary import finalize_primary
+from glint.metrics.primary import finalize_primary, with_listing_kind
 from glint.metrics.share_classes import ShareClassEntry, with_share_classes
 
 CATEGORY_MODULES = defs.__all__  # importing `defs` registers every metric function
@@ -53,6 +53,7 @@ def prepare(
     splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
     frame = add_split_ratios(frame, splits)
     frame = with_foreign_price_ok(frame)
+    frame = with_listing_kind(frame)
     return with_share_classes(frame, share_classes, stats, splits)
 
 
@@ -68,6 +69,7 @@ def compute_metrics(
 ) -> pl.DataFrame:
     """Adds `<id>`, `<id>__code` and `<id>__msg` for every metric that has a function (or just
     `only`). `flag_count` runs only once `n_flags` exists."""
+    sensitive = currency_sensitive(registry, load_concepts())
     for m in registry:
         fn = REGISTRY.get(m.id)
         if fn is None or (only is not None and m.id not in only):
@@ -82,4 +84,6 @@ def compute_metrics(
             e.message.alias(f"{m.id}__msg"),
         )
         frame = apply_applicability(frame, m)
+        if m.id in sensitive:
+            frame = apply_currency(frame, m)
     return frame

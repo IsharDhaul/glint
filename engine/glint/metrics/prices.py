@@ -36,10 +36,12 @@ def price_in(stat: str, p: Params, label: str | None = None) -> In:
     stale = price_stale(p)
     need = NEED[stat]
     no_ticker = pl.col("primary_ticker").is_null()
+    not_common = pl.col("listing_kind").is_in(["preferred", "other"])
     no_bars = pl.col("price_as_of").is_null()
     short = pl.col("history_days") < need
     code = (
         pl.when(no_ticker).then(pl.lit(C.MISSING_INPUT.value))
+        .when(not_common).then(pl.lit(C.MISSING_INPUT.value))
         .when(no_bars).then(pl.lit(C.MISSING_INPUT.value))
         .when(stale).then(pl.lit(C.STALE_DATA.value))
         .when(short).then(pl.lit(C.INSUFFICIENT_HISTORY.value))
@@ -48,6 +50,10 @@ def price_in(stat: str, p: Params, label: str | None = None) -> In:
     days_old = (pl.col("as_of_prices") - pl.col("price_as_of")).dt.total_days()
     message = (
         pl.when(no_ticker).then(pl.lit(f"{label}: no listed ticker"))
+        .when(not_common).then(pl.format(
+            f"{label}: no common share listing (only {{}} {{}})",
+            pl.when(pl.col("listing_kind") == "preferred").then(pl.lit("preferred"))
+            .otherwise(pl.lit("non-common")), "primary_ticker"))
         .when(no_bars).then(pl.format(f"{label}: no price bars for {{}}", "primary_ticker"))
         .when(stale).then(pl.format(
             f"{label}: last close of {{}} is from {{}}, {{}} days before the build's price "
@@ -59,7 +65,7 @@ def price_in(stat: str, p: Params, label: str | None = None) -> In:
         .otherwise(pl.format(f"{label}: volume missing in the last {need} sessions of {{}}",
                              "primary_ticker"))
     )  # fmt: skip
-    value = pl.when(stale).then(None).otherwise(pl.col(f"px__{stat}"))
+    value = pl.when(stale | not_common).then(None).otherwise(pl.col(f"px__{stat}"))
     return In(label, value, code, message, pl.lit(False))
 
 
