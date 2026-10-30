@@ -1,0 +1,278 @@
+"use client";
+
+import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Badge } from "@/components/ui/Chip";
+import { MetricValue } from "@/components/ui/MetricValue";
+import { NullValue } from "@/components/ui/NullValue";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { formatCount, formatValue } from "@/lib/format";
+import { effectiveSort } from "@/lib/screen/columns";
+import type { MetricDefinition, ResultRow, Screen } from "@/lib/screen/types";
+import { columnDef, type ColumnDef } from "./columns";
+
+// Table settings (decisions file): core features only. Sorting is server-side because the API
+// applies `limit` after sorting, so the table never re-orders rows itself.
+const features = tableFeatures({});
+const helper = createColumnHelper<typeof features, ResultRow>();
+const noRows: ResultRow[] = [];
+
+type Meta = { def: ColumnDef; kind: "index" | "ticker" | "value" | "flags" | "coverage" };
+
+/**
+ * Results (SPEC §3.2, WT-05 step 6): TanStack Table + Virtual, pinned ticker, server sorting,
+ * "—" / "n/m" with reasons, flag and coverage badges. Click or Enter opens the drawer; j/k and
+ * ↑/↓ move between rows.
+ */
+export function ResultsTable({
+  rows,
+  total,
+  screen,
+  columns,
+  metrics,
+  selected,
+  freshTickers,
+  onOpen,
+  onSort,
+  actions,
+  badges,
+}: {
+  rows: ResultRow[];
+  total: number;
+  screen: Screen;
+  /** User columns, ticker first. */
+  columns: string[];
+  metrics: Map<string, MetricDefinition>;
+  selected: string | null;
+  /** Tickers that newly entered since the last run: one glint each. */
+  freshTickers: ReadonlySet<string>;
+  onOpen: (ticker: string) => void;
+  onSort: (column: string, numeric: boolean) => void;
+  actions?: ReactNode;
+  /** Badge columns the response carries (only live metrics are requested). */
+  badges: string[];
+}) {
+  const sort = effectiveSort(screen);
+
+  const tableColumns = useMemo(() => {
+    const meta = (def: ColumnDef, kind: Meta["kind"]): Meta => ({ def, kind });
+    return helper.columns([
+      helper.display({ id: "#", header: "#", meta: meta({ id: "#", label: "#", unit: "score", numeric: true, definition: null }, "index") }),
+      ...columns.map((id) =>
+        helper.accessor((r) => r.values[id], { id, header: columnDef(id, metrics).label, meta: meta(columnDef(id, metrics), id === "ticker" ? "ticker" : "value") }),
+      ),
+      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "⚑", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
+      ...(badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
+    ]);
+  }, [columns, metrics, badges]);
+
+  const table = useTable({ features, columns: tableColumns, data: rows.length ? rows : noRows, getRowId: (r) => r.cik });
+  const tableRows = table.getRowModel().rows;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual is designed for this; the compiler just skips memoizing here.
+  const virtualizer = useVirtualizer({
+    count: tableRows.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => 34,
+    getItemKey: (i) => tableRows[i]?.id ?? i,
+    overscan: 12,
+  });
+  const items = virtualizer.getVirtualItems();
+  const padTop = items[0]?.start ?? 0;
+  const padBottom = virtualizer.getTotalSize() - (items.at(-1)?.end ?? 0);
+
+  // Roving focus: one row is tabbable; j/k/↑/↓ move it, scrolling virtual rows into view.
+  const [active, setActive] = useState(0);
+  const [focusPending, setFocusPending] = useState(false);
+  const activeIndex = Math.min(active, Math.max(tableRows.length - 1, 0));
+  // Runs after every render on purpose: the target row may only mount once the virtualizer has
+  // scrolled, so this retries until it exists, then clears the flag.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!focusPending) return;
+    const el = scrollRef.current?.querySelector<HTMLElement>(`tr[data-index="${activeIndex}"]`);
+    if (el) {
+      el.focus();
+      setFocusPending(false);
+    }
+  });
+  const moveTo = (i: number) => {
+    const next = Math.max(0, Math.min(tableRows.length - 1, i));
+    setActive(next);
+    virtualizer.scrollToIndex(next, { align: "auto" });
+    setFocusPending(true);
+  };
+
+  const colCount = table.getAllLeafColumns().length;
+
+  return (
+    <section aria-labelledby="results-h" className="space-y-2">
+      <div className="flex items-center gap-2">
+        <h2 id="results-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+          Results
+        </h2>
+        <p className="num text-xs text-muted" aria-live="polite">
+          {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} companies`}
+        </p>
+        <div className="ml-auto">{actions}</div>
+      </div>
+      <div ref={scrollRef} className="max-h-[70vh] overflow-auto rounded border border-line" data-testid="results-scroll">
+        <table className="w-full border-collapse text-sm" aria-rowcount={tableRows.length + 1}>
+          <thead className="sticky top-0 z-20 bg-surface-2 text-left text-xs text-muted">
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id} className="h-row">
+                {group.headers.map((h) => {
+                  const { def, kind } = h.column.columnDef.meta as Meta;
+                  const sortable = kind === "value" || kind === "ticker" || kind === "flags" || kind === "coverage";
+                  const sorted = sort.by === h.column.id ? sort.dir : null;
+                  const label = kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label;
+                  return (
+                    <th
+                      key={h.id}
+                      scope="col"
+                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
+                      className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
+                        kind === "ticker" ? "sticky left-0 z-10 bg-surface-2" : ""
+                      }`}
+                    >
+                      {sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
+                          className={`inline-flex items-center gap-1 rounded-sm hover:text-text ${sorted ? "text-text" : ""}`}
+                        >
+                          <HeaderLabel def={def} text={kind === "flags" ? "⚑" : kind === "coverage" ? "Cov." : def.label} srText={label} />
+                          <span aria-hidden className="w-2">
+                            {sorted === "asc" ? "↑" : sorted === "desc" ? "↓" : ""}
+                          </span>
+                        </button>
+                      ) : (
+                        def.label
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {padTop > 0 && (
+              <tr aria-hidden style={{ height: padTop }}>
+                <td colSpan={colCount} />
+              </tr>
+            )}
+            {items.map((item) => {
+              const row = tableRows[item.index];
+              if (!row) return null;
+              const r = row.original;
+              return (
+                <tr
+                  key={row.id}
+                  data-index={item.index}
+                  ref={virtualizer.measureElement}
+                  aria-rowindex={item.index + 2}
+                  aria-selected={selected === r.ticker}
+                  tabIndex={item.index === activeIndex ? 0 : -1}
+                  onFocus={() => setActive(item.index)}
+                  onClick={() => {
+                    setActive(item.index);
+                    onOpen(r.ticker);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") onOpen(r.ticker);
+                    else if (e.key === "j" || e.key === "ArrowDown") moveTo(item.index + 1);
+                    else if (e.key === "k" || e.key === "ArrowUp") moveTo(item.index - 1);
+                    else if (e.key === "Home") moveTo(0);
+                    else if (e.key === "End") moveTo(tableRows.length - 1);
+                    else return;
+                    e.preventDefault();
+                  }}
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-surface-2 focus-visible:bg-surface-2 aria-selected:bg-accent/10 ${
+                    freshTickers.has(r.ticker) ? "glint-new" : ""
+                  }`}
+                >
+                  {row.getAllCells().map((cell) => {
+                    const { def, kind } = cell.column.columnDef.meta as Meta;
+                    const v = r.values[cell.column.id];
+                    const note = r.notes[cell.column.id];
+                    switch (kind) {
+                      case "index":
+                        return (
+                          <td key={cell.id} className="num w-10 px-cell text-right text-muted">
+                            {formatCount(r.rank ?? item.index + 1)}
+                          </td>
+                        );
+                      case "ticker":
+                        return (
+                          <th key={cell.id} scope="row" className="sticky left-0 z-10 bg-bg px-cell text-left font-mono font-medium text-accent group-hover:bg-surface-2 group-focus-visible:bg-surface-2">
+                            {r.ticker}
+                          </th>
+                        );
+                      case "flags":
+                        return (
+                          <td key={cell.id} className="px-cell text-right">
+                            {typeof v === "number" ? (
+                              <Badge tone={v > 0 ? "warn" : "neutral"} title={`${formatCount(v)} active flags: open the row to read them`}>
+                                {formatCount(v)}
+                              </Badge>
+                            ) : (
+                              <NullValue note={note} />
+                            )}
+                          </td>
+                        );
+                      case "coverage":
+                        return (
+                          <td key={cell.id} className="px-cell text-right">
+                            {typeof v === "number" ? (
+                              <Badge title={`Coverage: ${def.definition ?? ""}`}>{formatValue("frac", v)}</Badge>
+                            ) : (
+                              <NullValue note={note} />
+                            )}
+                          </td>
+                        );
+                      default:
+                        return (
+                          <td
+                            key={cell.id}
+                            className={`px-cell whitespace-nowrap ${def.numeric ? "num text-right" : cell.column.id === "name" ? "max-w-64 truncate" : "text-muted"}`}
+                          >
+                            <MetricValue def={def} value={v} note={note} />
+                          </td>
+                        );
+                    }
+                  })}
+                </tr>
+              );
+            })}
+            {padBottom > 0 && (
+              <tr aria-hidden style={{ height: padBottom }}>
+                <td colSpan={colCount} />
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** Header text; when it's an abbreviation or icon, screen readers get the full label instead. */
+function HeaderLabel({ def, text, srText }: { def: ColumnDef; text: string; srText: string }) {
+  const body =
+    text === srText ? (
+      text
+    ) : (
+      <>
+        <span aria-hidden>{text}</span>
+        <span className="sr-only">{srText}</span>
+      </>
+    );
+  if (!def.definition) return <span>{body}</span>;
+  return (
+    <Tooltip tip={`${def.label}: ${def.definition}`} side="bottom">
+      {body}
+    </Tooltip>
+  );
+}

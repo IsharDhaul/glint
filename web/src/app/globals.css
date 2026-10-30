@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
-/* Design tokens (SPEC §3.4, proposal; WT-05 finalizes in docs/DESIGN.md).
-   Components use token classes only (bg-surface, text-muted, …), never raw colours. */
+/* Design tokens. Source of truth: docs/DESIGN.md.
+   Components use token classes only (bg-surface, text-muted, h-row, …), never raw colours.
+   Every text token meets 4.5:1 against bg, surface and surface-2 in its theme. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
 [data-theme="dark"] {
@@ -9,13 +12,16 @@
   --surface: #171c21;
   --surface-2: #202830;
   --line: #2c343c;
+  --line-strong: #3d4751;
   --text: #e8e6e1;
   --text-muted: #9aa3ab;
   --accent: #e3b341;
-  --accent-2: #3c8d93;
-  --pos: #3fb68b;
-  --neg: #e5534b;
-  --warn: #d29922;
+  --on-accent: #0e1114;
+  --accent-2: #5fb3b9;
+  --pos: #3dbe95;
+  --neg: #f2667a;
+  --warn: #f08c3a;
+  --on-warn: #0e1114;
   color-scheme: dark;
 }
 
@@ -24,14 +30,45 @@
   --surface: #ffffff;
   --surface-2: #ece9e1;
   --line: #d9d5cb;
+  --line-strong: #b9b3a6;
   --text: #14181c;
   --text-muted: #55606a;
-  --accent: #9a7414;
-  --accent-2: #2b6e73;
-  --pos: #1a7f5a;
-  --neg: #b42318;
-  --warn: #9a6700;
+  --accent: #7a5a0c;
+  --on-accent: #ffffff;
+  --accent-2: #256a70;
+  --pos: #09694b;
+  --neg: #b3203c;
+  --warn: #a24a00;
+  --on-warn: #ffffff;
   color-scheme: light;
+}
+
+/* The mock banner is the same bright amber in both themes so it can't be mistaken for UI chrome. */
+:root {
+  --banner: #e0a030;
+  --on-banner: #0e1114;
+  --banner-h: 0px;
+}
+
+/* Sticky headers and the drawer sit below the banner when it is present. */
+:root:has([data-synthetic-banner]) {
+  --banner-h: 1.75rem;
+}
+
+/* Density: compact (default, 32 px rows) and comfortable (40 px rows). */
+:root,
+[data-density="compact"] {
+  --row-h: 2rem;
+  --ctl-h: 1.75rem;
+  --cell-x: 0.5rem;
+  --panel-pad: 0.75rem;
+}
+
+[data-density="comfortable"] {
+  --row-h: 2.5rem;
+  --ctl-h: 2.25rem;
+  --cell-x: 0.75rem;
+  --panel-pad: 1rem;
 }
 
 @theme inline {
@@ -39,20 +76,50 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-accent-2: var(--accent-2);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
   --color-warn: var(--warn);
-  --font-sans: ui-sans-serif, "Inter", system-ui, sans-serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "Geist Mono", monospace;
+  --color-on-warn: var(--on-warn);
+  --color-banner: var(--banner);
+  --color-on-banner: var(--on-banner);
+
+  --spacing-banner: var(--banner-h);
+
+  --spacing-row: var(--row-h);
+  --spacing-ctl: var(--ctl-h);
+  --spacing-cell: var(--cell-x);
+  --spacing-panel: var(--panel-pad);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-glint: glint 900ms var(--ease-out) 1;
+
+  @keyframes glint {
+    0% {
+      background-position: -150% 0;
+    }
+    100% {
+      background-position: 250% 0;
+    }
+  }
 }
 
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Tables and every number use tabular numerals. */
+.num,
+table {
   font-variant-numeric: tabular-nums;
 }
 
@@ -61,9 +128,26 @@ body {
   outline-offset: 2px;
 }
 
+/* One soft shimmer on a row that newly entered the results. */
+.glint-new {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--accent) 22%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-position: 250% 0; /* resting state is off-element, so reduced motion shows nothing */
+  background-repeat: no-repeat;
+  animation: var(--animate-glint);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

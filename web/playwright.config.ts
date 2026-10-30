@@ -10,10 +10,13 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: `http://localhost:${port}`, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // CI runs a production build: no on-demand dev compiles to abort navigations or slow first
+  // hits. Locally, reuse a running `make dev-web` (or start `next dev`).
   webServer: {
-    command: `npm run dev`,
+    command: process.env.CI ? `npm run build && npm run start` : `npm run dev`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
+    timeout: process.env.CI ? 300_000 : 60_000,
     env: { NEXT_PUBLIC_GLINT_MOCK: "1", PORT: String(port) },
   },
 });

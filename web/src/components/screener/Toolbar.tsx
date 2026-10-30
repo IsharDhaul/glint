@@ -1,0 +1,96 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { Menu } from "@/components/ui/Menu";
+import { Tooltip } from "@/components/ui/Tooltip";
+import type { components } from "@/lib/api/types";
+import { formatCount } from "@/lib/format";
+import { universeChips } from "@/lib/screen/universe";
+import type { Screen } from "@/lib/screen/types";
+
+type Universe = components["schemas"]["Universe"];
+type PresetSummary = components["schemas"]["PresetSummary"];
+
+export function Toolbar({
+  screen,
+  onUniverse,
+  presets,
+  onPreset,
+  buildCount,
+  excluded,
+  onExport,
+  onShare,
+}: {
+  screen: Screen;
+  onUniverse: (patch: Partial<Universe>) => void;
+  presets: PresetSummary[];
+  onPreset: (id: string) => void;
+  buildCount: number | null;
+  /** Companies outside the universe: the funnel's universe step `removed`. */
+  excluded: number | null;
+  onExport: () => Promise<void>;
+  onShare: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState<"export" | "share" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const run = async (kind: "export" | "share", fn: () => Promise<void>, done: string) => {
+    setBusy(kind);
+    try {
+      await fn();
+      setNotice(done);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(null);
+      setTimeout(() => setNotice(null), 2500);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-2">
+      <h1 className="mr-1 truncate text-sm font-semibold" title={screen.name}>
+        {screen.name}
+      </h1>
+      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
+        {universeChips(screen.universe).map((c) => (
+          <li key={`${c.key}-${c.label}`}>
+            <Chip
+              onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
+              removeLabel={`Remove universe rule: ${c.label}`}
+            >
+              {c.label}
+            </Chip>
+          </li>
+        ))}
+        {excluded !== null && (
+          <li>
+            <Tooltip
+              side="bottom"
+              tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
+            >
+              <Chip tone="warn">{formatCount(excluded)} excluded</Chip>
+            </Tooltip>
+          </li>
+        )}
+      </ul>
+      <div className="ml-auto flex items-center gap-1">
+        <span aria-live="polite" className="mr-1 text-xs text-muted">
+          {notice}
+        </span>
+        <Menu
+          label="Presets"
+          items={presets.map((p) => ({ id: p.id, label: p.name, hint: p.summary, onSelect: () => onPreset(p.id) }))}
+        />
+        <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
+          <span aria-hidden>⤓</span> CSV
+        </Button>
+        <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
+          <span aria-hidden>🔗</span> Share
+        </Button>
+      </div>
+    </div>
+  );
+}

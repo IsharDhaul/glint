@@ -1,0 +1,298 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useMemo, type ReactNode } from "react";
+import { CATEGORY_LABEL } from "@/lib/labels";
+import { Badge, Chip } from "@/components/ui/Chip";
+import { MetricValue } from "@/components/ui/MetricValue";
+import { NullValue } from "@/components/ui/NullValue";
+import { Tooltip } from "@/components/ui/Tooltip";
+import type { components } from "@/lib/api/types";
+import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
+import { formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
+import { describeNode } from "@/lib/screen/describe";
+import { nodeAtPath } from "@/lib/screen/funnel";
+import { isGroup, type MetricDefinition, type Screen } from "@/lib/screen/types";
+
+type Company = components["schemas"]["CompanyResponse"];
+type Category = components["schemas"]["Category"];
+
+// Recharts only loads with the drawer or company page, never with the table.
+const Sparklines = dynamic(() => import("./Sparklines"), {
+  ssr: false,
+  loading: () => <div className="h-24 animate-pulse rounded bg-surface-2" role="status" aria-label="Loading charts" />,
+});
+
+const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
+const KIND_LABEL: Record<string, string> = { spac: "SPAC", fund: "Fund", shell: "Shell company", synthetic: "Synthetic", operating: "Operating" };
+
+/** SPEC §2.9 company view: the drawer body and the /company/[ticker] page. Display only. */
+export function CompanyView({
+  data,
+  metrics,
+  screen,
+  variant,
+}: {
+  data: Company;
+  metrics: MetricDefinition[];
+  /** The screen the company was opened from, to label why_passed. */
+  screen: Screen | null;
+  variant: "drawer" | "page";
+}) {
+  const defs = useMemo(() => new Map(metrics.map((m) => [m.id, m])), [metrics]);
+  const c = data.company;
+
+  return (
+    <div className="space-y-6 text-sm">
+      {variant === "page" && <Header data={data} />}
+      <Facts data={data} />
+
+      {data.why_passed && data.why_passed.length > 0 && (
+        <Section title="Why it passed" note="Each filter in the screen, the company's value, and its percentile within its sector.">
+          <WhyPassed outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} />
+        </Section>
+      )}
+
+      <Section title="Flags" note="Questions to look into, not verdicts.">
+        {data.flags.length === 0 ? (
+          <p className="text-muted">No flags raised.</p>
+        ) : (
+          <ul className="space-y-2">
+            {data.flags.map((f) => (
+              <li key={f.flag_id} className="rounded border border-warn/50 bg-warn/10 p-panel">
+                <p className="font-medium">{f.question}</p>
+                {Object.keys(f.evidence).length > 0 && (
+                  <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
+                    {Object.entries(f.evidence).map(([k, v]) => (
+                      <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs)} />
+                    ))}
+                  </dl>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="History" note="Last 10 fiscal years and last 12 trailing-twelve-month points.">
+        <Sparklines history={data.history} metrics={defs} />
+      </Section>
+
+      <Section title="Key metrics" note="Hover or focus a name for its formula, basis and unit.">
+        <MetricsByCategory data={data} metrics={metrics} variant={variant} />
+      </Section>
+
+      <Section title="Sources" note="The filings this build used.">
+        {data.sources.length === 0 ? (
+          <p className="text-muted">No filings recorded.</p>
+        ) : (
+          <ul className="space-y-1">
+            {data.sources.map((s) => {
+              const href = sourceHref(s.url);
+              return (
+                <li key={s.accn} className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="w-14 text-muted">{s.form ?? <Tooltip tip="The build doesn't record this filing's form type.">—</Tooltip>}</span>
+                  {href ? (
+                    <a href={href} target="_blank" rel="noreferrer noopener" className="font-mono text-xs text-accent-2 underline underline-offset-2">
+                      {s.accn}
+                      <span className="sr-only"> (opens SEC EDGAR in a new tab)</span>
+                    </a>
+                  ) : (
+                    <span className="font-mono text-xs text-muted" title="Not an SEC EDGAR link (synthetic data)">
+                      {s.accn}
+                    </span>
+                  )}
+                  <span className="text-xs text-muted">filed {formatDate(s.filed)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="text-xs text-muted">
+          CIK <span className="font-mono">{c.cik}</span>
+        </p>
+      </Section>
+    </div>
+  );
+}
+
+function Header({ data }: { data: Company }) {
+  const c = data.company;
+  return (
+    <header className="space-y-1">
+      <h1 className="text-2xl font-semibold">
+        <span className="font-mono text-accent">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {c.name}
+      </h1>
+      <p className="text-muted">{[c.sic_description ?? c.sector, c.exchange].filter(Boolean).join(" · ")}</p>
+    </header>
+  );
+}
+
+function Facts({ data }: { data: Company }) {
+  const c = data.company;
+  const badges: ReactNode[] = [];
+  if (c.kind !== "operating") badges.push(<Chip key="kind" tone="warn">{KIND_LABEL[c.kind] ?? c.kind}</Chip>);
+  if (c.is_foreign_filer) badges.push(<Chip key="ff" tone="warn">Foreign filer</Chip>);
+  if (c.is_reit) badges.push(<Chip key="reit">REIT</Chip>);
+  if (c.reporting_currency && c.reporting_currency !== "USD") badges.push(<Chip key="ccy" tone="warn">Reports in {c.reporting_currency}</Chip>);
+  if (!c.has_facts) badges.push(<Chip key="nf" tone="warn">No XBRL facts</Chip>);
+  return (
+    <div className="space-y-2">
+      {(c.tickers.length > 1 || badges.length > 0) && (
+        <div className="flex flex-wrap gap-1">
+          {c.tickers.length > 1 && c.tickers.map((t) => <Chip key={t}>{t}</Chip>)}
+          {badges}
+        </div>
+      )}
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+        <Fact label="Sector">
+          {c.sector}
+          {c.sic !== null && <span className="text-muted"> · SIC {c.sic}</span>}
+        </Fact>
+        <Fact label="Filer type">{c.filer_category ?? <NotRecorded />}</Fact>
+        <Fact label="Fiscal year ends">{c.fiscal_year_end ? formatFiscalYearEnd(c.fiscal_year_end) : <NotRecorded />}</Fact>
+        <Fact label="Latest 10-K / 10-Q">
+          {c.last_annual_date ? formatDate(c.last_annual_date) : <NotRecorded />} / {c.last_quarterly_date ? formatDate(c.last_quarterly_date) : <NotRecorded />}
+        </Fact>
+        <Fact label="Fundamentals as of">{data.as_of.fundamentals ? formatDateTimeEt(data.as_of.fundamentals) : <NotRecorded />}</Fact>
+        <Fact label="Prices as of">{data.as_of.prices ? `close of ${formatDate(data.as_of.prices)}` : <NotRecorded />}</Fact>
+      </dl>
+    </div>
+  );
+}
+
+/** A fact the build doesn't record: "—" with a reason, never a bare dash (principle 3). */
+function NotRecorded() {
+  return <NullValue note={null} fallbackReason="Not recorded in this build." />;
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-muted">{label}</dt>
+      <dd>{children}</dd>
+    </>
+  );
+}
+
+function EvidenceRow({ label, value }: { label: string; value: string }) {
+  return (
+    <>
+      <dt className="text-muted">{label}</dt>
+      <dd className="num">{value}</dd>
+    </>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2" aria-label={title}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <h3 className="text-xs font-semibold tracking-widest text-muted uppercase">{title}</h3>
+        {note && <p className="text-[11px] text-muted">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function WhyPassed({
+  outcomes,
+  screen,
+  defs,
+  cells,
+}: {
+  outcomes: components["schemas"]["FilterOutcome"][];
+  screen: Screen | null;
+  defs: Map<string, MetricDefinition>;
+  /** The company's metric cells, for the reason behind a null filter value. */
+  cells: Company["metrics"];
+}) {
+  return (
+    <ul className="divide-y divide-line rounded border border-line">
+      {outcomes.map((o) => {
+        const node = screen ? nodeAtPath(screen, o.filter_path) : null;
+        const label = o.filter_path[0] === "universe" ? "In the screen's universe" : node ? describeNode(node, defs) : o.label;
+        const metric = node && !isGroup(node) ? node.metric : null;
+        const def = metric ? (defs.get(metric) ?? { id: metric, unit: "text" as const }) : null;
+        return (
+          <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
+            <span className={`w-16 shrink-0 text-xs font-semibold ${o.passed ? "text-pos" : "text-neg"}`}>
+              <span aria-hidden>{o.passed ? "✓ " : "✗ "}</span>
+              {o.passed ? "Passed" : "Failed"}
+            </span>
+            <span className="min-w-0 flex-1">{label}</span>
+            {def && (
+              <span className="num">
+                <MetricValue def={def} value={o.value} note={metric ? (cells[metric]?.note ?? null) : null} />
+              </span>
+            )}
+            {o.sector_percentile !== null && (
+              <span className="num text-xs text-muted">
+                {formatValue("frac", o.sector_percentile)} sector pct.
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics: MetricDefinition[]; variant: "drawer" | "page" }) {
+  const groups = new Map<Category, MetricDefinition[]>();
+  for (const m of metrics) {
+    if (!(m.id in data.metrics)) continue;
+    const list = groups.get(m.category) ?? [];
+    list.push(m);
+    groups.set(m.category, list);
+  }
+  return (
+    <div className={variant === "page" ? "grid gap-3 md:grid-cols-2 xl:grid-cols-3" : "space-y-2"}>
+      {[...groups].map(([cat, defs]) => (
+        <details key={cat} open={variant === "page" || DRAWER_OPEN.includes(cat)} className="rounded border border-line">
+          <summary className="cursor-pointer px-cell py-1.5 text-xs font-medium">
+            {CATEGORY_LABEL[cat]} <span className="text-muted">· {formatCount(defs.length)}</span>
+          </summary>
+          <dl className="divide-y divide-line border-t border-line">
+            {defs.map((m) => {
+              const cell = data.metrics[m.id];
+              return (
+                <div key={m.id} className="flex items-baseline justify-between gap-3 px-cell py-1">
+                  <dt className="min-w-0 text-muted">
+                    <Tooltip
+                      tip={
+                        <>
+                          <span className="block">{m.definition}</span>
+                          <span className="mt-1 block text-muted">
+                            {m.basis.toUpperCase()} · {m.unit}
+                            {m.tier === "price" ? ` · price as of ${formatDate(data.as_of.prices)}` : " · SEC filings"}
+                          </span>
+                          {m.inputs.length > 0 && <span className="mt-1 block font-mono text-[10px] text-muted">{m.inputs.join(", ")}</span>}
+                        </>
+                      }
+                      side="bottom"
+                    >
+                      {m.name}
+                    </Tooltip>
+                    {m.tier === "price" && (
+                      <span className="ml-1 inline-block align-middle">
+                      <Badge title="Needs a market price (tier 2)">
+                        <span aria-hidden>$</span>
+                        <span className="sr-only">price tier</span>
+                      </Badge>
+                      </span>
+                    )}
+                  </dt>
+                  <dd className="num shrink-0">
+                    <MetricValue def={m} value={cell?.value} note={cell?.note} />
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </details>
+      ))}
+    </div>
+  );
+}

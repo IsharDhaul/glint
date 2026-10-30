@@ -1,0 +1,28 @@
+import type { Unit } from "@/lib/format";
+import type { MetricDefinition } from "@/lib/screen/types";
+
+// Result columns: registry metrics plus the contract's categorical fields and rank_score.
+export type ColumnDef = { id: string; label: string; unit: Unit; numeric: boolean; definition: string | null };
+
+const FIXED: Record<string, Omit<ColumnDef, "id">> = {
+  ticker: { label: "Ticker", unit: "text", numeric: false, definition: null },
+  name: { label: "Name", unit: "text", numeric: false, definition: null },
+  sector: { label: "Sector", unit: "text", numeric: false, definition: "Glint sector from the SIC code (§4.5)" },
+  exchange: { label: "Exchange", unit: "text", numeric: false, definition: null },
+  kind: { label: "Kind", unit: "text", numeric: false, definition: null },
+  rank_score: { label: "Rank score", unit: "score", numeric: true, definition: "Composite rank score from the screen's rank block" },
+};
+
+export function columnDef(id: string, metrics: Map<string, MetricDefinition>): ColumnDef {
+  const fixed = FIXED[id];
+  if (fixed) return { id, ...fixed };
+  const m = metrics.get(id);
+  if (!m) return { id, label: id, unit: "text", numeric: false, definition: null };
+  return {
+    id,
+    label: m.name,
+    unit: m.unit,
+    numeric: m.unit !== "text" && m.unit !== "bool",
+    definition: `${m.definition} · ${m.basis.toUpperCase()} · ${m.unit}${m.tier === "price" ? " · price tier" : ""}`,
+  };
+}
