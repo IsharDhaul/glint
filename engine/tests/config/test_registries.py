@@ -100,4 +100,4 @@ def test_thresholds_cover_every_flag() -> None:
 
 def test_empty_override_files_parse() -> None:
     assert load("sector_overrides.yaml") == {"overrides": []}
-    assert load("share_classes.yaml") == {"companies": []}
+    assert [c["cik"] for c in load("share_classes.yaml")["companies"]] == ["0001067983"]

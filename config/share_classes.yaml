@@ -10,4 +10,23 @@
 #   Class A and Class B shares outstanding from the latest 10-K/10-Q cover page, and the A→B
 #   conversion ratio, each with its accession number. Keyed by a person from the filing.
 #   Alphabet needs no entry (a us-gaap total is available and classes trade at ~the same price).
-companies: []
+# Market cap = Σ class shares_outstanding × that class's own close (WT-06). conversion_ratio is
+# B shares per share of the class, kept for reference; it isn't used to price a class.
+companies:
+  - cik: "0001067983"
+    name: "Berkshire Hathaway Inc."
+    source: "10-Q for the period ended 2026-06-30, cover page; accn 0001193125-26-341032"
+    keyed_by: "Ishar Dhaul, 2026-10-30. Replace from the Q3 2026 10-Q (due early November 2026)."
+    classes:
+      - ticker: BRK.A
+        shares_outstanding: 488450
+        as_of: 2026-07-29
+        accn: "0001193125-26-341032"
+        conversion_ratio: 1500
+        reason: "Class A; 1 A converts into 1,500 B"
+      - ticker: BRK.B
+        shares_outstanding: 1408035161
+        as_of: 2026-07-29
+        accn: "0001193125-26-341032"
+        conversion_ratio: 1
+        reason: "Class B (base class)"

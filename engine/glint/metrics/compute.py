@@ -1,0 +1,73 @@
+"""Inputs → every registered metric, in registry order, with applicability applied after each.
+
+Registry order lets a metric read an earlier one (`metric_in`): market_cap before pe_ttm,
+dividend_yield before shareholder_yield. A metric that reads another inherits its null reason.
+"""
+
+from collections.abc import Mapping
+from datetime import date
+
+import polars as pl
+
+from glint.contracts.enums import Unit
+from glint.contracts.metrics import MetricRegistry
+from glint.financials.concepts import ConceptMap
+from glint.metrics import defs
+from glint.metrics.applicability import apply_applicability
+from glint.metrics.core import REGISTRY
+from glint.metrics.foreign import with_foreign_price_ok
+from glint.metrics.inputs import build_inputs, join_prices
+from glint.metrics.params import Params
+from glint.metrics.prices import add_split_ratios
+from glint.metrics.primary import finalize_primary
+from glint.metrics.share_classes import ShareClassEntry, with_share_classes
+
+CATEGORY_MODULES = defs.__all__  # importing `defs` registers every metric function
+
+SPLITS_SCHEMA = {
+    "ticker": pl.String,
+    "execution_date": pl.Date,
+    "split_from": pl.Float64,
+    "split_to": pl.Float64,
+}
+
+
+def prepare(
+    companies: pl.DataFrame,
+    fin: pl.DataFrame,
+    stats: pl.DataFrame,
+    splits: pl.DataFrame | None,
+    concepts: ConceptMap,
+    *,
+    as_of_fundamentals: date,
+    as_of_prices: date | None,
+    share_classes: Mapping[str, ShareClassEntry],
+) -> pl.DataFrame:
+    """The inputs frame with prices for the final primary ticker, split ratios and eligibility."""
+    companies = finalize_primary(companies, stats)
+    frame = join_prices(build_inputs(companies, fin, concepts), stats)
+    frame = frame.with_columns(
+        pl.lit(as_of_fundamentals, pl.Date).alias("as_of_fundamentals"),
+        pl.lit(as_of_prices, pl.Date).alias("as_of_prices"),
+    )
+    splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
+    frame = add_split_ratios(frame, splits)
+    frame = with_foreign_price_ok(frame)
+    return with_share_classes(frame, share_classes, stats, splits)
+
+
+def compute_metrics(frame: pl.DataFrame, registry: MetricRegistry, params: Params) -> pl.DataFrame:
+    """Adds `<id>`, `<id>__code` and `<id>__msg` for every metric that has a function."""
+    for m in registry:
+        fn = REGISTRY.get(m.id)
+        if fn is None:
+            continue
+        e = fn(params)
+        dtype = pl.Boolean if m.unit is Unit.BOOL else pl.Float64
+        frame = frame.with_columns(
+            e.value.cast(dtype).alias(m.id),
+            e.code.alias(f"{m.id}__code"),
+            e.message.alias(f"{m.id}__msg"),
+        )
+        frame = apply_applicability(frame, m)
+    return frame

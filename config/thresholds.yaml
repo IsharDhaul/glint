@@ -49,6 +49,9 @@ flags:
 freshness:
   stale_annual_report_months: 15
   build_banner_after_days: 3
+  # A price-tier cell is STALE_DATA when its ticker's last bar is older than the build's price
+  # date by more than this many calendar days (thin names skip sessions; halted ones stop).
+  price_stale_days: 7
 
 # Normalization tolerances and windows (SPEC §4.3).
 normalization:
@@ -65,6 +68,7 @@ metrics:
   roic_tax_rate_clamp: [0.0, 0.35]
   roic_statutory_tax_rate: 0.21
   dps_cut_tolerance: 0.01
+  dps_no_cut_years: 5
   small_peer_group_min: 5
   adv_sessions: 63
   return_sessions: {return_1m: 21, return_3m: 63, return_6m: 126, return_12m: 252}
