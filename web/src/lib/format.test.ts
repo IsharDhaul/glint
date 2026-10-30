@@ -144,6 +144,7 @@ describe("formatMetric", () => {
     expect(formatMetric({ id: "piotroski_f", unit: "score" }, 8)).toBe("8/9");
     expect(formatMetric({ id: "altman_z", unit: "score" }, 3)).toBe("3.00");
     expect(formatMetric({ id: "roic", unit: "frac" }, 0.312)).toBe("31.2%");
+    expect(formatMetric({ id: "flag_count", unit: "score" }, 2)).toBe("2");
   });
 });
 

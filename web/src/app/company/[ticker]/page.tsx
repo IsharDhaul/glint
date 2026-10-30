@@ -1,8 +1,17 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CompanyPage } from "./CompanyPage";
+
+export async function generateMetadata({ params }: { params: Promise<{ ticker: string }> }): Promise<Metadata> {
+  const { ticker } = await params;
+  return { title: `${decodeURIComponent(ticker).toUpperCase()} · Glint` };
+}
 
 export default async function Page({ params }: { params: Promise<{ ticker: string }> }) {
   const { ticker } = await params;
   return (
-    <Placeholder title={decodeURIComponent(ticker).toUpperCase()}>The full company page arrives in WT-05 step 9.</Placeholder>
+    <Suspense>
+      <CompanyPage ticker={decodeURIComponent(ticker)} />
+    </Suspense>
   );
 }

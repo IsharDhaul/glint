@@ -247,7 +247,7 @@ export function Screener() {
         </main>
       </div>
 
-      <CompanyDrawer ticker={ticker} onClose={() => setTicker(null)} />
+      <CompanyDrawer ticker={ticker} screen={settled.screen} onClose={() => setTicker(null)} />
       <MetricPicker
         open={pick !== null}
         title={pick?.mode === "replace" ? "Change metric" : pick?.mode === "new_or" ? "Start an OR group" : "Add a filter"}

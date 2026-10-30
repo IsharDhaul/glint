@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen, Sector } from "@/lib/screen/types";
 import { api, ApiError, unwrap } from "./client";
 import type { components } from "./types";
@@ -19,7 +20,7 @@ export const queryKeys = {
   screen: (s: Screen) => ["screen", s] as const,
   distribution: (metric: string, within: Within, sector: Sector | null) => ["distribution", metric, within, sector] as const,
   search: (q: string) => ["search", q] as const,
-  company: (ticker: string) => ["company", ticker] as const,
+  company: (ticker: string, screen: string | null) => ["company", ticker, screen] as const,
   history: (ticker: string, metric: string) => ["history", ticker, metric] as const,
 };
 
@@ -80,11 +81,20 @@ export function useSearch(q: string) {
   });
 }
 
-export function useCompany(ticker: string | null) {
+/** One company (SPEC §2.9). With a screen that has filters, the API adds `why_passed`. */
+export function useCompany(ticker: string | null, screen: Screen | null = null) {
+  const encoded = screen && (screen.filters?.children?.length ?? 0) > 0 ? encodeScreen(screen) : null;
   return useQuery({
-    queryKey: queryKeys.company(ticker ?? ""),
-    queryFn: () => unwrap(api.GET("/api/companies/{ticker}", { params: { path: { ticker: ticker ?? "" } } })),
+    queryKey: queryKeys.company(ticker ?? "", encoded),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/companies/{ticker}", {
+          params: { path: { ticker: ticker ?? "" }, query: encoded ? { screen: encoded } : undefined },
+        }),
+      ),
     enabled: ticker !== null,
+    // Same company, new screen: keep showing it while why_passed refreshes.
+    placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === ticker ? prev : undefined),
     ...STATIC,
   });
 }

@@ -86,9 +86,12 @@ export function formatBool(v: boolean): string {
 // Score metrics with a fixed integer scale, shown as "7/9". The contract has no scale field yet
 // (see docs/decisions/WT-05.md, contract gap 4); this is display metadata, not a threshold.
 const SCORE_MAX: Record<string, number> = { piotroski_f: 9 };
+// Score metrics that are plain counts ("2", not "2.00"); same caveat as SCORE_MAX.
+const COUNT_METRICS: ReadonlySet<string> = new Set(["flag_count"]);
 
-/** Format a metric's non-null value using its definition (unit, score scale). */
+/** Format a metric's non-null value using its definition (unit, score scale, counts). */
 export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {
+  if (COUNT_METRICS.has(def.id) && typeof v === "number" && Number.isInteger(v)) return formatCount(v);
   return formatValue(def.unit, v, { scoreMax: SCORE_MAX[def.id] });
 }
 

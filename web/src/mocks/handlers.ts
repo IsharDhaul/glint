@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse, type HttpHandler } from "msw";
 import type { components } from "@/lib/api/types";
+import { decodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
@@ -103,10 +104,13 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(row, metric) });
   }),
 
-  http.get("*/api/companies/:ticker", async ({ params }) => {
+  http.get("*/api/companies/:ticker", async ({ params, request }) => {
     const blocked = await gate();
     if (blocked) return blocked;
-    const company = mockCompany(data, String(params.ticker));
+    const encoded = new URL(request.url).searchParams.get("screen");
+    const screen = encoded ? decodeScreen(encoded) : null;
+    if (encoded && !screen) return error(422, "INVALID_SCREEN", "screen is not lz-string compressed Screen JSON");
+    const company = mockCompany(data, String(params.ticker), screen);
     return company ? HttpResponse.json(company) : error(404, "UNKNOWN_TICKER", `No company "${String(params.ticker)}".`);
   }),
 ];

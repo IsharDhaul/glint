@@ -201,6 +201,43 @@ function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick
   return { value: raw === undefined ? null : raw, threshold: t, distance };
 }
 
+/**
+ * why_passed shaped like the API (WT-08): a universe outcome at ["universe"], then one outcome
+ * per filter leaf with its path. Simple numeric tests are evaluated on the synthetic value so the
+ * drawer is self-consistent; percentile, vs-median and categorical tests get a synthetic verdict.
+ */
+export function mockWhyPassed(row: MockRow, screen: Screen, r: () => number): S["FilterOutcome"][] {
+  const out: S["FilterOutcome"][] = [{ filter_path: ["universe"], label: "Universe", passed: true, value: null, sector_percentile: null }];
+  const walk = (node: Condition | Group, path: (string | number)[]) => {
+    if (isGroup(node)) {
+      (node.children ?? []).forEach((ch, j) => walk(ch, [...path, "children", j]));
+      return;
+    }
+    const raw = node.metric === "sector" ? row.sector : row.values[node.metric];
+    const v = raw === undefined ? null : raw;
+    const t = node.value;
+    let passed: boolean;
+    if (typeof v === "number" && typeof t === "number" && ["gt", "gte", "lt", "lte"].includes(node.cmp)) {
+      passed = node.cmp === "gt" ? v > t : node.cmp === "gte" ? v >= t : node.cmp === "lt" ? v < t : v <= t;
+    } else if (typeof v === "number" && Array.isArray(t) && typeof t[0] === "number" && typeof t[1] === "number") {
+      passed = v >= t[0] && v <= t[1];
+    } else if (v === null) {
+      passed = node.missing === "pass" || node.cmp === "is_null";
+    } else {
+      passed = r() < 0.6;
+    }
+    out.push({
+      filter_path: path,
+      label: node.metric,
+      passed,
+      value: v,
+      sector_percentile: typeof v === "number" ? Math.round(r() * 1000) / 1000 : null,
+    });
+  };
+  (screen.filters?.children ?? []).forEach((n, i) => walk(n, ["filters", "children", i]));
+  return out;
+}
+
 function firstCondition(node: Condition | Group): Condition | null {
   if (!isGroup(node)) return node;
   for (const ch of node.children ?? []) {
@@ -273,24 +310,24 @@ const MOCK_FLAGS: S["FlagOut"][] = [
   {
     flag_id: "dilution",
     question: "Synthetic: share count is up in a year. What's driving the dilution?",
-    evidence: { note: "Synthetic evidence, not from a filing." },
+    evidence: { share_count_change_yoy: 0.124, note: "Synthetic evidence, not from a filing." },
   },
   {
     flag_id: "heavy_sbc",
     question: "Synthetic: stock comp is a large share of revenue. What are FCF and margins after SBC?",
-    evidence: { note: "Synthetic evidence, not from a filing." },
+    evidence: { sbc_to_revenue: 0.181, note: "Synthetic evidence, not from a filing." },
   },
   {
     flag_id: "stale_filing",
     question: "Synthetic: the latest annual report is old. Is the company late or delisting?",
-    evidence: { note: "Synthetic evidence, not from a filing." },
+    evidence: { days_since_filing: 482, note: "Synthetic evidence, not from a filing." },
   },
 ];
 
 // Registry ids closest to SPEC §2.9's revenue / operating margin / FCF / share count sparklines.
 export const HISTORY_METRICS = ["revenue_ttm", "operating_margin", "fcf_margin", "share_count_change_yoy"] as const;
 
-export function mockCompany(data: MockData, ticker: string): S["CompanyResponse"] | null {
+export function mockCompany(data: MockData, ticker: string, screen: Screen | null = null): S["CompanyResponse"] | null {
   const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
   if (!row) return null;
   const r = rng(hashString(row.cik));
@@ -329,8 +366,9 @@ export function mockCompany(data: MockData, ticker: string): S["CompanyResponse"
     sources: [
       { accn: "0009999999-25-000001", form: "10-Q", filed: "2025-11-05", url: "#synthetic-filing" },
       { accn: "0009999999-25-000000", form: "10-K", filed: "2025-02-15", url: "#synthetic-filing" },
+      { accn: "0009999999-24-000007", form: null, filed: "2024-08-07", url: "#synthetic-filing" },
     ],
-    why_passed: null,
+    why_passed: screen ? mockWhyPassed(row, screen, rng(hashString(row.cik + JSON.stringify(screen.filters)))) : null,
   };
 }
 
