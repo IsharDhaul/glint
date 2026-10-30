@@ -354,7 +354,11 @@ class Financials(BaseStage):
             report = build_financials(
                 folder / FACTS_DIR, companies, load_predecessors(), concepts, con=con
             )
-        counts = {"companies": report.companies, "rows": report.rows, "warnings": report.warnings}
+        counts = {
+            "companies": report.companies,
+            "rows": report.rows,
+            "normalize_warnings": report.warnings,
+        }
         # Coverage (TTM flows / MRQ instants) as integer counts, so it's stored in
         # pipeline_runs and the next build's report can compare with it.
         cov = report.coverage_ttm
