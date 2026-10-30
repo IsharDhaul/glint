@@ -56,11 +56,23 @@ def prepare(
     return with_share_classes(frame, share_classes, stats, splits)
 
 
-def compute_metrics(frame: pl.DataFrame, registry: MetricRegistry, params: Params) -> pl.DataFrame:
-    """Adds `<id>`, `<id>__code` and `<id>__msg` for every metric that has a function."""
+AFTER_FLAGS = frozenset({"flag_count"})  # needs the flag engine's output (`n_flags`)
+
+
+def compute_metrics(
+    frame: pl.DataFrame,
+    registry: MetricRegistry,
+    params: Params,
+    *,
+    only: frozenset[str] | None = None,
+) -> pl.DataFrame:
+    """Adds `<id>`, `<id>__code` and `<id>__msg` for every metric that has a function (or just
+    `only`). `flag_count` runs only once `n_flags` exists."""
     for m in registry:
         fn = REGISTRY.get(m.id)
-        if fn is None:
+        if fn is None or (only is not None and m.id not in only):
+            continue
+        if m.id in AFTER_FLAGS and "n_flags" not in frame.columns:
             continue
         e = fn(params)
         dtype = pl.Boolean if m.unit is Unit.BOOL else pl.Float64

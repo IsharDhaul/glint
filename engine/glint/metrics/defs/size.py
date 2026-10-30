@@ -46,6 +46,7 @@ def market_cap(p: Params) -> MetricExprs:
         pl.when(use).then(classes.value).otherwise(single.value),
         pl.when(use).then(classes.code).otherwise(single.code),
         pl.when(use).then(classes.message).otherwise(single.message),
+        single.inputs,
     )
 
 

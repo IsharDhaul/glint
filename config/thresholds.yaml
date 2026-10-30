@@ -40,6 +40,8 @@ flags:
     question: "Stock comp is over 15% of revenue. What are FCF and margins after SBC?"
   restated:  # P1
     change_gt: 0.01
+    lookback_fys: 2  # the latest two fiscal years
+    items: [revenue, operating_income, net_income, cfo, total_assets, equity]
     question: "Prior figures were revised. What changed?"
   fy_change:
     lookback_years: 2

@@ -4,7 +4,7 @@ from typing import Any
 
 import yaml
 
-from glint.contracts.enums import FlagId, LineItem, MetricStatus, Sector, Taxonomy
+from glint.contracts.enums import FlagId, LineItem, Sector, Taxonomy
 from glint.contracts.metrics import METRIC_ID_RE, load_registry
 from glint.core.settings import REPO_ROOT
 
@@ -40,8 +40,6 @@ def test_metrics_registry_matches_spec() -> None:
     assert sorted(ids) == sorted(SPEC_METRIC_IDS)
     assert len(ids) == len(set(ids))
     assert all(METRIC_ID_RE.match(i) for i in ids)
-    assert all(m.status is MetricStatus.PLANNED for m in reg)
-    assert reg.live() == []
 
 
 def test_metric_inputs_are_known() -> None:

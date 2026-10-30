@@ -44,6 +44,8 @@ Q = Slot("q", Basis.Q, "q_end")
 Q_1Y = Slot("q_1y", Basis.Q, "q_1y_end")
 FY = tuple(Slot(f"fy{k}", Basis.FY, f"fy{k}_end") for k in range(FY_DEPTH + 1))
 
+SHARES_NOW = Slot("now", Basis.MRQ, "shares_as_of")  # the share count at its own date
+
 FLOW_SLOTS = (TTM, TTM_1Y, Q, Q_1Y, *FY)
 INSTANT_SLOTS = (MRQ, MRQ_1Y, *FY)
 
@@ -225,7 +227,7 @@ def build_inputs(
         out = out.join(_slot_values(fin, ends, instants, slot), on="cik", how="left")
     shares = LineItem.SHARES_OUTSTANDING.value
     out = out.join(
-        _slot_values(fin, ends, [shares], Slot("now", Basis.MRQ, "shares_as_of")),
+        _slot_values(fin, ends, [shares], SHARES_NOW),
         on="cik",
         how="left",
     )

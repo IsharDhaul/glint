@@ -39,6 +39,9 @@ class In:
     message: pl.Expr
     derived: pl.Expr
     note: pl.Expr | None = None  # how the ⓘ note names this input, when not just `label`
+    item: LineItem | None = None  # provenance, for `glint metrics --explain`
+    slot: Slot | None = None
+    metric_id: str | None = None
 
     def __neg__(self) -> pl.Expr:
         return -self.value
@@ -98,7 +101,8 @@ def item(i: LineItem, slot: Slot, label: str | None = None) -> In:
             pl.format(f"{label}: nothing for {{}} (latest value {{}}){tail}", _s(end), _s(last))
         )
     )
-    return In(label, pl.col(name), code, message, pl.col(name + "__d").fill_null(False))
+    derived = pl.col(name + "__d").fill_null(False)
+    return In(label, pl.col(name), code, message, derived, item=i, slot=slot)
 
 
 def optional(i: LineItem, slot: Slot) -> In:
@@ -115,6 +119,8 @@ def optional(i: LineItem, slot: Slot) -> In:
         base.message,
         base.derived | absent,
         pl.when(absent).then(pl.lit(f"{base.label} (not tagged, counted as none)")),
+        item=i,
+        slot=slot,
     )
 
 
@@ -128,6 +134,7 @@ def average(i: LineItem) -> In:
         pl.when(first).then(now.code).otherwise(ago.code),
         pl.when(first).then(now.message).otherwise(ago.message),
         now.derived | ago.derived,
+        item=i,  # slot None: both MRQ and MRQ_1Y (see `glint.metrics.explain`)
     )
 
 
@@ -140,6 +147,7 @@ def metric_in(metric_id: str) -> In:
         code,
         pl.col(f"{metric_id}__msg"),
         code == C.DERIVED_INPUT.value,
+        metric_id=metric_id,
     )
 
 
@@ -176,6 +184,7 @@ class MetricExprs:
     value: pl.Expr
     code: pl.Expr
     message: pl.Expr
+    inputs: tuple[In, ...] = ()
 
 
 def _lit(m: str | pl.Expr) -> pl.Expr:
@@ -226,6 +235,7 @@ def result(
         value=pl.when(is_null).then(None).otherwise(value),
         code=first([(c, k) for c, k, _ in cases], none),
         message=first([(c, m) for c, _, m in cases], none),
+        inputs=tuple(inputs),
     )
 
 

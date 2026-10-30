@@ -45,3 +45,9 @@ def days_since_filing(p: Params) -> MetricExprs:
         "days_since_filing: no 10-K, 10-Q, 20-F or 40-F on file",
     )
     return result(days, [], [none])
+
+
+@metric("flag_count")
+def flag_count(p: Params) -> MetricExprs:
+    """Raised flags (computed after the flag engine has run on the other metrics)."""
+    return result(pl.col("n_flags").cast(pl.Float64), [])

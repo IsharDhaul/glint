@@ -9,7 +9,7 @@ from glint.financials.store import SCHEMA as FIN_SCHEMA
 
 
 def fin(rows: list[tuple[Any, ...]]) -> pl.DataFrame:
-    """financials rows from (cik, line_item, basis, period_end, value[, derived])."""
+    """financials rows from (cik, line_item, basis, period_end, value[, derived[, first_filed]])."""
     out: list[dict[str, Any]] = []
     for r in rows:
         cik, item, basis, end, value, *rest = r
@@ -17,7 +17,8 @@ def fin(rows: list[tuple[Any, ...]]) -> pl.DataFrame:
             "cik": cik, "line_item": item, "basis": basis, "period_end": end,
             "period_start": None, "value": float(value), "unit": "USD",
             "source_tag": f"Tag{item}", "source_accn": "0000000000-26-000001",
-            "filed": end, "first_filed_value": float(value), "first_filed_date": end,
+            "filed": end, "first_filed_date": end,
+            "first_filed_value": float(rest[1]) if len(rest) > 1 else float(value),
             "derived": bool(rest[0]) if rest else False,
         })  # fmt: skip
     return pl.DataFrame(out, schema=FIN_SCHEMA)

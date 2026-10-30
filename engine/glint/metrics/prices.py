@@ -10,11 +10,12 @@ from datetime import date
 
 import polars as pl
 
-from glint.contracts.enums import NoteCode
+from glint.contracts.enums import LineItem, NoteCode
 from glint.financials.concepts import load_concepts
 from glint.ingest.prices.splits import SplitIndex
 from glint.ingest.prices.stats import DEFAULT_WINDOWS
 from glint.metrics.core import In, Info
+from glint.metrics.inputs import SHARES_NOW
 from glint.metrics.params import Params
 
 C = NoteCode
@@ -91,6 +92,8 @@ def shares_in() -> tuple[In, Info]:
         code,
         message,
         pl.col("shares_outstanding__now__d").fill_null(False),
+        item=LineItem.SHARES_OUTSTANDING,
+        slot=SHARES_NOW,
     )
     split = Info(
         pl.col("split_ratio").is_not_null(),
