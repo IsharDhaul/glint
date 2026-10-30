@@ -24,6 +24,9 @@ from glint.contracts.api import (
     SourceFiling,
 )
 from glint.contracts.enums import FlagId, NoteCode
+from glint.core.log import get_logger, log_event
+
+log = get_logger(__name__)
 
 router = APIRouter(tags=["companies"])
 
@@ -122,11 +125,26 @@ def _history(build: Build, cik: str, metric: str | None = None) -> dict[str, lis
 def _sources(build: Build, cik: str) -> list[SourceFiling]:
     """The filings the financials came from (distinct `financials.source_accn`), newest first.
 
-    TODO(WT-08): pending CONTRACT nullable `SourceFiling.form` (docs/decisions/WT-08.md). No
-    build table records a filing's form and the contract requires one, so until that lands
-    this lists nothing rather than inventing a form."""
-    del build, cik
-    return []
+    `form` is null: no build table records a filing's form, and it is never guessed."""
+    rows = (
+        build.cursor()
+        .execute(
+            "SELECT source_accn, max(filed) AS filed FROM financials "
+            "WHERE cik = ? AND source_accn IS NOT NULL GROUP BY source_accn "
+            "ORDER BY filed DESC NULLS LAST, source_accn",
+            [cik],
+        )
+        .fetchall()
+    )
+    undated = [accn for accn, filed in rows if filed is None]
+    if undated:
+        # `filed` is required by the contract; say so instead of dropping them quietly.
+        log_event(log, "sources_without_filed_date", cik=cik, accns=",".join(undated))
+    return [
+        SourceFiling(accn=accn, form=None, filed=filed, url=sec_filing_url(cik, accn))
+        for accn, filed in rows
+        if filed is not None
+    ]
 
 
 @router.get("/api/companies/{ticker}")

@@ -212,17 +212,25 @@ def test_sec_filing_url() -> None:
     )
 
 
-@pytest.mark.xfail(reason="pending CONTRACT: nullable SourceFiling.form", strict=True)
 def test_sources_list_the_filings_used(client_for: ClientFor, tmp_path: Path,
                                        live_registry: MetricRegistry) -> None:  # fmt: skip
+    """One entry per accession, newest first, form null (never guessed), derived rows skipped."""
     data = tmp_path / "data"
     db = write_test_build(data, "src", live_registry, 10)
+    rows = [
+        # line_item, period_end, accn, filed
+        ("revenue", "2025-09-27", "0009000001-25-000079", "2025-10-31"),
+        ("net_income", "2025-09-27", "0009000001-25-000079", "2025-10-31"),  # same filing
+        ("revenue", "2024-09-28", "0009000001-24-000123", "2024-11-01"),
+        ("fcf", "2025-09-27", None, None),  # derived: no source filing
+    ]
     with duckdb.connect(str(db)) as con:
-        con.execute(
-            "INSERT INTO financials VALUES ('9000000001', 'revenue', 'fy', '2025-09-27', "
-            "'2024-09-29', 1.0, 'USD', 'Revenues', '0009000001-25-000079', '2025-10-31', "
-            "1.0, '2025-10-31', false)"
-        )
+        for item, end, accn, filed in rows:
+            con.execute(
+                "INSERT INTO financials VALUES ('9000000001', ?, 'fy', ?, NULL, 1.0, 'USD', "
+                "NULL, ?, ?, 1.0, ?, ?)",
+                [item, end, accn, filed, filed, accn is None],
+            )
     sources = client_for(data).get("/api/companies/SYN0001").json()["sources"]
     assert sources == [
         {
@@ -230,8 +238,19 @@ def test_sources_list_the_filings_used(client_for: ClientFor, tmp_path: Path,
             "form": None,
             "filed": "2025-10-31",
             "url": "https://www.sec.gov/Archives/edgar/data/9000000001/000900000125000079/",
-        }
+        },
+        {
+            "accn": "0009000001-24-000123",
+            "form": None,
+            "filed": "2024-11-01",
+            "url": "https://www.sec.gov/Archives/edgar/data/9000000001/000900000124000123/",
+        },
     ]
+
+
+def test_synthetic_company_has_no_sources(client: TestClient) -> None:
+    """Synthetic builds have no financials, so no filings to cite (and none invented)."""
+    assert client.get("/api/companies/SYN0001").json()["sources"] == []
 
 
 # --- why passed --------------------------------------------------------------------------------
