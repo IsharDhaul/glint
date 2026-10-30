@@ -22,6 +22,7 @@ Educational tool. Not investment advice.
 | make check | lint + typecheck + tests (engine + web) | live |
 | make contracts | regenerate OpenAPI, JSON Schema, TS types | live |
 | make test | tests only (engine + web) | live |
+| make perf | timing budgets (`perf` marker; CI runs them, `make check` doesn't) | live |
 | make e2e | Playwright against mock mode (`npx playwright install chromium` once) | live |
 | make docs | regenerate docs/metrics.md | live |
 | make dev-api | API with reload on `${GLINT_API_PORT:-8000}` | live |
