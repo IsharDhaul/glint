@@ -2,6 +2,7 @@
 
 from glint.metrics.defs import (
     balance,
+    composites,
     data_quality,
     efficiency,
     growth,
@@ -14,6 +15,7 @@ from glint.metrics.defs import (
 
 __all__ = [
     "balance",
+    "composites",
     "data_quality",
     "efficiency",
     "growth",
