@@ -184,6 +184,11 @@ class NearMiss(_Model):
     value: CellValue
     threshold: CellValue | list[CellValue]
     distance: float | None = Field(description="|value − threshold| / |threshold|, or pct gap")
+    note: CellNote | None = Field(
+        default=None,
+        description="Why the compared value (or the percentile/median it goes through) is null; "
+        "null when it is present",
+    )
 
 
 class ScreenResponse(ApiResponse):

@@ -168,9 +168,13 @@ def _explain_failure(
 
 
 def _near_misses(
-    compiled: CompiledScreen, rows: list[Row], registry: MetricRegistry
+    con: duckdb.DuckDBPyConnection,
+    compiled: CompiledScreen,
+    rows: list[Row],
+    registry: MetricRegistry,
+    config: ScreenConfig,
 ) -> list[NearMiss]:
-    out: list[tuple[float | None, str, NearMiss]] = []
+    out: list[tuple[float | None, str, Leaf, NearMiss]] = []
     for row in rows:
         failed = [s for s in compiled.steps if not row[f"s{s.index}_ok"]]
         if len(failed) != 1:
@@ -183,6 +187,7 @@ def _near_misses(
             (
                 distance,
                 row["ticker"],
+                leaf,
                 NearMiss(
                     cik=row["cik"],
                     ticker=row["ticker"],
@@ -199,7 +204,37 @@ def _near_misses(
             )
         )
     out.sort(key=lambda t: (t[0] is None, t[0] or 0.0, t[1]))
-    return [nm for _, _, nm in out[:MAX_NEAR_MISSES]]
+    shown = out[:MAX_NEAR_MISSES]
+    by_cik = {r["cik"]: r for r in rows}
+    null_leaves = [(lf, nm) for _, _, lf, nm in shown if by_cik[nm.cik][f"l{lf.index}_v"] is None]
+    stored = _notes(
+        con, [nm.cik for _, nm in null_leaves], [lf.cond.metric for lf, _ in null_leaves]
+    )
+    for lf, nm in null_leaves:
+        nm.note = _near_miss_note(lf, by_cik[nm.cik], stored.get(nm.cik, {}), config)
+    return [nm for _, _, _, nm in shown]
+
+
+def _near_miss_note(
+    leaf: Leaf, row: Row, stored: dict[str, CellNote], config: ScreenConfig
+) -> CellNote:
+    """Why a near miss's compared value is null: the metric's own reason, a small sector, or a
+    sector median ≤ 0 under a ratio vs-median filter."""
+    metric = leaf.cond.metric
+    if row[metric] is None:
+        return stored.get(metric) or CellNote(
+            code=NoteCode.MISSING_INPUT, message=f"{metric} is missing; no reason recorded."
+        )
+    if row.get(f"sp_{metric}"):
+        return CellNote(
+            code=NoteCode.SMALL_PEER_GROUP,
+            message=f"Fewer than {config.small_peer_group_min} {metric} values in "
+            f"{row['sector']}: no sector percentile or median.",
+        )
+    return CellNote(
+        code=NoteCode.NEGATIVE_DENOMINATOR,
+        message=f"{row['sector']} median {metric} is ≤ 0: a ratio to it isn't meaningful.",
+    )
 
 
 def _value_threshold(leaf: Leaf, row: Row) -> tuple[CellValue, CellValue | list[CellValue]]:
@@ -357,7 +392,7 @@ def run_screen(
     funnel = _funnel(compiled, agg, counts, registry)
 
     passing = [r for r in rows if all(r[f"s{s.index}_ok"] for s in compiled.steps)]
-    near = _near_misses(compiled, rows, registry) if screen.near_misses else []
+    near = _near_misses(con, compiled, rows, registry, config) if screen.near_misses else []
 
     scores: dict[str, _Score] = {}
     positions: dict[str, int] | None = None

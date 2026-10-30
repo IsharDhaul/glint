@@ -238,6 +238,8 @@ class _Compiler:
     def leaf_value_sql(self, leaf: Leaf) -> tuple[str, str | None]:
         """(value compared, raw threshold for vs-median leaves)."""
         cond, x_sql = leaf.cond, self.allow.ident(leaf.cond.metric)
+        if _sector_scoped(cond):
+            self.small_peer_flag(cond.metric)  # near misses explain a null percentile/median
         if cond.cmp in PCT_RANK_CMPS:
             return self.percentile(cond.metric, cond.within or Within.UNIVERSE), None
         if cond.cmp in VS_MEDIAN_CMPS:
@@ -496,6 +498,8 @@ class _Compiler:
             kinds.append("t")
         for kind in kinds:
             out[column_key(f"l{leaf.index}_", kind)] = alias(f"l{leaf.index}_", kind)
+        if _sector_scoped(leaf.cond):
+            out[column_key("sp_", leaf.cond.metric)] = alias("sp_", leaf.cond.metric)
         return out
 
     def _factor_columns(self, factors: list[FactorSpec]) -> dict[str, str]:
@@ -506,6 +510,12 @@ class _Compiler:
             if self.screen.rank is not None and self.screen.rank.within is Within.SECTOR:
                 out[column_key("sp_", spec.metric)] = alias("sp_", spec.metric)
         return out
+
+
+def _sector_scoped(cond: Condition) -> bool:
+    """Compared through a sector percentile or sector median (null for small sectors)."""
+    pct_in_sector = cond.cmp in PCT_RANK_CMPS and cond.within is Within.SECTOR
+    return pct_in_sector or cond.cmp in VS_MEDIAN_CMPS
 
 
 def _projection(columns: dict[str, str]) -> str:
