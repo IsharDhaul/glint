@@ -31,6 +31,7 @@ forms: [10-K, 10-K/A, 10-KT, 10-KT/A, 10-Q, 10-Q/A, 10-QT, 10-QT/A, 20-F, 20-F/A
 
 normalize:
   ttm_fy_tolerance: 0.005      # §4.3 rule 6: TTM vs FY at a fiscal year end, as a fraction
+  match_tolerance: 0.005       # "same value" checks in guards.py (e.g. notes payable = current LTD)
   quarter_gap_days: 1          # contiguous quarters: next start = previous end + this many days
   year_ago_window_days: 45     # §4.3 rule 7: instant nearest one year earlier, ± days
   fy_change_shift_days: 10     # §4.3 rule 14: FY ends further apart on the calendar → a FY change (52/53-week drift ≤ 7)
@@ -205,8 +206,17 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent]
+      us-gaap: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent, DebtSecuritiesCurrent, EquitySecuritiesFvNi]
       ifrs-full: [CurrentFinancialAssetsAtFairValueThroughProfitOrLoss]
+    # EquitySecuritiesFvNi is often a long-term stake (it equals the non-current tag in 64 cases and a
+    # current-equity tag in none since 2023), so it is never a value on its own: only inside a
+    # company's current line, listed in cik_sums with the filing evidence.
+    component_only: [EquitySecuritiesFvNi]
+    cik_sums:
+      "0001045810":  # NVIDIA: the FY2026 10-K tags no single concept for its marketable securities
+        tags: [DebtSecuritiesCurrent, EquitySecuritiesFvNi]
+        evidence: "10-K FY2026 (0001045810-26-000021) balance sheet: marketable securities 51,951M = DebtSecuritiesCurrent 39,065M + EquitySecuritiesFvNi 12,886M (cash, cash equivalents and marketable securities 62,556M − cash 10,605M)"
+        keyed_by: "Ishar Dhaul, 2026-10-30 (hand-check)"
     verify: true
   receivables:
     kind: instant
@@ -276,11 +286,14 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [DebtCurrent, LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ShortTermBorrowings, CommercialPaper]
+      us-gaap: [DebtCurrent, LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ShortTermBorrowings, CommercialPaper, NotesAndLoansPayable]
       ifrs-full: [CurrentPortionOfLongtermBorrowings, ShorttermBorrowings]
     sum_groups:  # DebtCurrent is a total; else current LTD + short-term borrowings (CP only if no STB)
       current_ltd: [LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, CurrentPortionOfLongtermBorrowings]
       short_term: [ShortTermBorrowings, CommercialPaper, ShorttermBorrowings]
+    # NotesAndLoansPayable replaces the short-term pick only under guards.py's checks (≥ that pick,
+    # < tagged long-term debt, ≠ current maturities): often it is a total of all notes instead.
+    guarded_short_term: [NotesAndLoansPayable]
   debt_noncurrent:
     kind: instant
     unit: currency

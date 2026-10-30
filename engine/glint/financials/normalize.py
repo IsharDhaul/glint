@@ -9,6 +9,7 @@ from glint.financials.concepts import ConceptMap, DurationClass
 from glint.financials.derive import derive_items
 from glint.financials.facts import Fact
 from glint.financials.fychange import FiscalYearChange, detect_changes
+from glint.financials.guards import apply_cik_sum, apply_notes_and_loans
 from glint.financials.instants import last_n, latest
 from glint.financials.periods import Period, classify
 from glint.financials.quarters import discrete_quarters, fiscal_years
@@ -20,6 +21,7 @@ from glint.financials.select import (
     select_all,
     select_alternatives,
     select_group,
+    select_tags,
     usable_facts,
 )
 from glint.financials.shares import share_count
@@ -146,12 +148,25 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
     out = CompanyFinancials(cik=cik, taxonomy=taxonomy, currency=currency)
     usable = usable_facts(facts, concepts, taxonomy, currency, out.rejections)
     selected: dict[LineItem, dict[Period, Value]] = select_all(usable, concepts, taxonomy)
-    short_term = select_group(
-        concepts[LineItem.DEBT_CURRENT],
-        taxonomy,
-        usable.get(LineItem.DEBT_CURRENT, []),
-        "short_term",
-    )
+    dc = concepts[LineItem.DEBT_CURRENT]
+    dc_facts = usable.get(LineItem.DEBT_CURRENT, [])
+    short_term = select_group(dc, taxonomy, dc_facts, "short_term")
+    if dc.guarded:
+        selected[LineItem.DEBT_CURRENT], short_term = apply_notes_and_loans(
+            selected.get(LineItem.DEBT_CURRENT, {}),
+            short_term,
+            select_group(dc, taxonomy, dc_facts, "current_ltd"),
+            select_tags(dc, taxonomy, dc_facts, sorted(dc.guarded)),
+            selected.get(LineItem.DEBT_NONCURRENT, {}),
+            tolerance=concepts.params.match_tolerance,
+        )
+    for item, concept in concepts.concepts.items():
+        rule = concept.cik_sums.get(cik)
+        if rule is None:
+            continue
+        item_facts = usable.get(item, [])
+        parts = {t: select_tags(concept, taxonomy, item_facts, [t]) for t in rule.tags}
+        selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
     selected = derive_items(selected, concepts, short_term)
 
     params = concepts.params
