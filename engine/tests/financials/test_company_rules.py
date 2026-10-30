@@ -189,3 +189,30 @@ def test_nonnegative_items_are_configured() -> None:
     cm = concepts()
     assert cm[LineItem.SBC].nonnegative and cm[LineItem.CAPEX].nonnegative
     assert not cm[LineItem.NET_INCOME].nonnegative and not cm[LineItem.CFO].nonnegative
+
+
+def _capex(start: str | None, end: str, val: float, filed: str) -> Fact:
+    return Fact(
+        taxonomy=Taxonomy.US_GAAP,
+        tag="PaymentsToAcquirePropertyPlantAndEquipment",
+        unit="USD",
+        start=D(start) if start else None,
+        end=D(end),
+        val=val,
+        accn=f"a-{filed}",
+        fy=None,
+        fp=None,
+        form="10-Q",
+        filed=D(filed),
+    )
+
+
+def test_negative_bridged_ttm_is_warned_not_changed() -> None:
+    facts = [
+        _capex("2025-01-01", "2025-12-31", 100, "2026-02-01"),
+        _capex("2025-01-01", "2025-06-30", 120, "2026-08-01"),  # restated above the FY
+        _capex("2026-01-01", "2026-06-30", 10, "2026-08-01"),
+    ]
+    cf = normalize_company("X", facts, concepts())
+    assert cf.ttm[LineItem.CAPEX][D("2026-06-30")].value == -10
+    assert any(w.startswith("capex: TTM 2025-07-01..2026-06-30") for w in cf.warnings)

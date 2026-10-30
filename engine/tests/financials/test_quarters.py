@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 
 from glint.contracts.enums import LineItem, Taxonomy
+from glint.financials.normalize import normalize_company
 from glint.financials.periods import Period
 from glint.financials.quarters import discrete_quarters, fiscal_years
 from glint.financials.select import Rejections, Value, select_item, usable_facts
@@ -48,7 +49,10 @@ def test_ytd_only_cash_flow_becomes_four_quarters() -> None:
     q4 = q[D("2025-12-31")]
     assert q4.period == Period(end=D("2025-12-31"), start=D("2025-10-01"))
     assert q4.source_tag is None and not q4.derived
-    assert q4.inputs == ("2025-01-01..2025-12-31 − 2025-01-01..2025-09-30",)
+    assert q4.inputs == (
+        "2025-01-01..2025-12-31 − 2025-01-01..2025-09-30 "
+        "[NetCashProvidedByUsedInOperatingActivities]",
+    )
     assert sum(x.value for x in q.values()) == 70
 
 
@@ -206,3 +210,29 @@ def test_same_tag_alternative_is_used_when_winners_differ() -> None:
     assert D("2025-12-31") not in discrete_quarters(_map(fy, nine), concepts().durations)
     q4 = discrete_quarters(_map(fy, nine), concepts().durations, alternatives=alts)[D("2025-12-31")]
     assert q4.value == 30 and q4.tag_key == rfc and q4.quarter_derived
+
+
+def test_summed_quarters_stand_in_when_the_filed_ytd_has_another_tag() -> None:
+    """FY and Q1-Q3 under tag A, the 9M only under tag B: Q4 = FY_A − ΣQ1..Q3_A."""
+    other = "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+    fy = _v("2025-01-01", "2025-12-31", 100)
+    nine = dataclasses.replace(_v("2025-01-01", "2025-09-30", 70), source_tag=other)
+    qs = [
+        _v("2025-01-01", "2025-03-31", 20),
+        _v("2025-04-01", "2025-06-30", 25),
+        _v("2025-07-01", "2025-09-30", 26),
+    ]
+    q4 = discrete_quarters(_map(fy, nine, *qs), concepts().durations)[D("2025-12-31")]
+    assert q4.value == 100 - 71 and q4.tag_key == fy.source_tag
+
+
+def test_real_aapl_q4_uses_one_tag_and_names_it() -> None:
+    """AAPL FY2013 D&A: the FY winner (DepreciationAndAmortization, 5,800M) has no 9M; the 9M is
+    DepreciationAmortizationAndAccretionNet (4,974M), also filed for the FY (6,757M). Q4 is taken
+    under that one tag (1,783M; mixing the two gave 826M), and the tag is named in its inputs."""
+    cf = normalize_company("0000320193", fixture_facts("AAPL"), concepts())
+    q4 = cf.q[LineItem.DNA][D("2013-09-28")]
+    assert q4.value == pytest.approx(1_783e6) and q4.quarter_derived
+    assert q4.tag_key == "DepreciationAmortizationAndAccretionNet"
+    assert q4.inputs[0].endswith("[DepreciationAmortizationAndAccretionNet]")
+    assert cf.fy[LineItem.DNA][D("2013-09-28")].source_tag == "DepreciationAndAmortization"

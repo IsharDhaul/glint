@@ -157,6 +157,7 @@ def test_fy_plus_ytd_minus_prior_ytd_when_quarters_are_missing() -> None:
         "FY 2025-01-01..2025-12-31",
         "+ 2026-01-01..2026-07-04",
         "− 2025-01-01..2025-06-28",
+        "[Revenues]",
     )
     assert h1.first_filed_value == h1.value and h1.source_accn == "a-2026-07-04"
     q1 = res[D("2026-04-04")]  # Q1 is a year-to-date too; Q2-Q4 2025 aren't all known

@@ -151,6 +151,7 @@ def _bridged(fy: Value, cur: Value, prior: Value, start: date) -> Value:
             f"FY {fy.period.label()}",
             f"+ {cur.period.label()}",
             f"− {prior.period.label()}",
+            f"[{fy.tag_key}]",
         ),
     )
 

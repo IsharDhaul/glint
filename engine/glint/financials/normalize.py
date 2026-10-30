@@ -201,6 +201,12 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
                 for q in qs.values()
                 if q.quarter_derived and q.value < 0
             ]
+            out.warnings += [
+                f"{item}: TTM {t.period.label()} (FY + YTD − prior YTD) is negative "
+                f"({t.value:,.0f}); check the year-to-date facts behind it"
+                for t in ttm.values.values()
+                if t.inputs[:1] and t.inputs[0].startswith("FY ") and t.value < 0
+            ]
 
     shares = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
     diluted = {

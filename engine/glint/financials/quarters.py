@@ -93,7 +93,10 @@ def _difference(ytd: Value, cum: _Cum, period: Period) -> Value:
         first_filed_date=max(first_dates) if first is not None else None,
         derived=any(p.derived for p in parts),
         quarter_derived=True,
-        inputs=(f"{ytd.period.label()} − {ytd.period.start}..{cum.parts[-1].period.end}",),
+        inputs=(
+            f"{ytd.period.label()} − {ytd.period.start}..{cum.parts[-1].period.end}"
+            f" [{ytd.tag_key}]",
+        ),
         lineage=ytd.tag_key,
     )
 
@@ -159,11 +162,9 @@ def discrete_quarters(
             if classify(period, bounds) is not DurationClass.QUARTER:
                 continue
             filed = ytd[start].get(cut)
-            pair = (
-                _filed_pair(v, filed, alts)
-                if filed is not None
-                else _summed_pair(v, _sum_quarters(start, cut, quarters, gap_days), alts)
-            )
+            pair = _filed_pair(v, filed, alts) if filed is not None else None
+            if pair is None:
+                pair = _summed_pair(v, _sum_quarters(start, cut, quarters, gap_days), alts)
             if pair is not None:
                 quarters[end] = _difference(*pair, period)
                 break
