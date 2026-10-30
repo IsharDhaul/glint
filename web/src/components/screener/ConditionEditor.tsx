@@ -91,9 +91,9 @@ export function ConditionEditor({
       )}
 
       {!compact && def && (kind === "number" || kind === "range") && (
-        <DistributionPanel metric={def} cond={cond} caption={<StepCaption step={step} complete={complete} inGroup={compact} />} />
+        <DistributionPanel metric={def} cond={cond} caption={<StepCaption step={step} complete={complete} inGroup={compact} hint={incompleteHint(cond, kind)} />} />
       )}
-      {(compact || !(def && (kind === "number" || kind === "range"))) && <StepCaption step={step} complete={complete} inGroup={compact} />}
+      {(compact || !(def && (kind === "number" || kind === "range"))) && <StepCaption step={step} complete={complete} inGroup={compact} hint={incompleteHint(cond, kind)} />}
     </div>
   );
 }
@@ -194,8 +194,16 @@ function ValueFields({
   }
 }
 
-function StepCaption({ step, complete, inGroup }: { step?: FunnelStep; complete: boolean; inGroup: boolean }) {
-  if (!complete) return <p className="text-[11px] text-warn">Enter a value to apply this filter.</p>;
+/** Why a value the user typed can't run yet, when there's a more specific reason than "empty". */
+function incompleteHint(cond: Condition, kind: ReturnType<typeof valueKind>): string | null {
+  const v = cond.value;
+  if (kind === "percentile" && typeof v === "number" && (v < 0 || v > 1)) return "Enter a percentile from 0 to 100.";
+  if (kind === "range" && Array.isArray(v) && typeof v[0] === "number" && typeof v[1] === "number" && v[0] > v[1]) return "The lower bound is above the upper bound.";
+  return null;
+}
+
+function StepCaption({ step, complete, inGroup, hint }: { step?: FunnelStep; complete: boolean; inGroup: boolean; hint: string | null }) {
+  if (!complete) return <p className="text-[11px] text-warn">{hint ?? "Enter a value to apply this filter."}</p>;
   if (!step) return <p className="text-[11px] text-muted">{inGroup ? "Counted with its group." : "Updating…"}</p>;
   return (
     <p className="num text-[11px] text-muted">

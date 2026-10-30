@@ -2,8 +2,9 @@
 
 import { Line, LineChart, ResponsiveContainer, Tooltip, YAxis } from "recharts";
 import type { components } from "@/lib/api/types";
+import { NullValue } from "@/components/ui/NullValue";
 import { series } from "@/lib/company";
-import { formatDate, formatMetric } from "@/lib/format";
+import { formatCount, formatDate, formatMetric } from "@/lib/format";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 type HistoryPoint = components["schemas"]["HistoryPoint"];
@@ -43,6 +44,8 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
   const shown = points.filter((p) => p.value !== null);
   const first = shown[0];
   const last = shown.at(-1);
+  // "Latest" is the newest period, even when it is missing (review fix: never an older year's value).
+  const newest = points.at(-1);
   const summary =
     first && last
       ? `${def.name}, ${label}: ${formatMetric(def, first.value as number)} (${formatDate(first.period_end)}) to ${formatMetric(def, last.value as number)} (${formatDate(last.period_end)}), ${points.length} points${
@@ -50,15 +53,21 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
         }`
       : `${def.name}, ${label}: no values`;
   return (
-    <div role="img" aria-label={summary} className="min-w-0">
+    <div className="min-w-0">
       <div className="flex items-baseline justify-between text-[10px] text-muted">
         <span>
-          {label} · {points.length}
+          {label} · {formatCount(points.length)}
         </span>
-        <span className="num text-text">{last ? formatMetric(def, last.value as number) : "—"}</span>
+        <span className="num text-text">
+          {newest && newest.value !== null ? (
+            formatMetric(def, newest.value)
+          ) : (
+            <NullValue note={null} fallbackReason={newest ? `No value for the latest period (${formatDate(newest.period_end)}) in this build.` : "No points in this build."} />
+          )}
+        </span>
       </div>
       {shown.length > 1 ? (
-        <div aria-hidden className="h-10">
+        <div role="img" aria-label={summary} className="h-10">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }} accessibilityLayer={false}>
               <YAxis hide domain={["dataMin", "dataMax"]} />
@@ -79,7 +88,9 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="flex h-10 items-center text-[10px] text-muted">Not enough points</div>
+        <div role="img" aria-label={summary} className="flex h-10 items-center text-[10px] text-muted">
+          Not enough points
+        </div>
       )}
     </div>
   );

@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { emptyScreen } from "./defaults";
-import { effectiveSort, nextSort, responseColumns, setColumns, userColumns, withBadgeColumns } from "./columns";
+import { effectiveSort, nextSort, responseColumns, setColumns, userColumns, responseBadges, withBadgeColumns } from "./columns";
 import type { Screen } from "./types";
 
 describe("columns", () => {
   it("ticker first, badges excluded from the user's columns", () => {
     const s = { ...emptyScreen(), columns: ["name", "roic", "ticker", "flag_count"] };
     expect(userColumns(s)).toEqual(["ticker", "name", "roic"]);
-    expect(withBadgeColumns(s).columns).toEqual(["ticker", "name", "roic", "flag_count", "data_coverage"]);
+    expect(withBadgeColumns(s, new Set(["flag_count", "data_coverage"])).columns).toEqual(["ticker", "name", "roic", "flag_count", "data_coverage"]);
+    // A real build serves only live metrics: planned badge columns must not be requested (engine 422s).
+    expect(withBadgeColumns(s, new Set(["roic"])).columns).toEqual(["ticker", "name", "roic"]);
+    expect(responseBadges({ results: [{ values: { ticker: "X", data_coverage: 1 } }] })).toEqual(["data_coverage"]);
+    expect(responseBadges({ results: [] })).toEqual([]);
   });
 
   it("defaults when the screen has none", () => {

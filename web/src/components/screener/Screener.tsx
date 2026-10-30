@@ -7,7 +7,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
-import { nextSort, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
+import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
@@ -36,7 +36,7 @@ function typingIn(el: EventTarget | null): boolean {
 /** The main screen (SPEC §3.2): top bar, filter panel, sieve, results, near misses, drawer. */
 export function Screener() {
   // The screen lives in ?s=: shared links open it, each settled edit is a history entry.
-  const [screen, setScreen] = useScreenUrlState();
+  const [screen, setScreen, { brokenLink }] = useScreenUrlState();
   const [ticker, setTicker] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);
@@ -51,7 +51,7 @@ export function Screener() {
   // Only complete filters run; edits settle for 350 ms before a request goes out.
   const run = useMemo(() => runnable(screen, metrics), [screen, metrics]);
   const settled = useDebounced(run, 350);
-  const result = useScreen(metricsQ.data ? withBadgeColumns(settled.screen) : null);
+  const result = useScreen(metricsQ.data ? withBadgeColumns(settled.screen, metrics) : null);
 
   const fresh = result.data;
 
@@ -72,6 +72,7 @@ export function Screener() {
   const data = fresh ?? (result.isError ? glint.seen : undefined);
   // Label kept rows with the screen that produced them, not the newer one that failed.
   const dataScreen = fresh && !result.isPlaceholderData ? settled.screen : glint.seenScreen;
+  const badges = useMemo(() => (data ? responseBadges(data) : []), [data]);
   const stale = result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run;
   // Cards show their own step only for a current response; while stale they say "Updating…".
   const steps = settled.stepOf.map((s) => (s !== null && !result.isPlaceholderData && !result.isError ? (data?.funnel[s] ?? null) : null));
@@ -155,13 +156,14 @@ export function Screener() {
 
   const doExport = async () => {
     // Export what the table shows: the visible columns, badges included (SPEC §2.12).
-    const { blob, filename } = await exportScreen(withBadgeColumns(run.screen));
+    const { blob, filename } = await exportScreen(withBadgeColumns(run.screen, metrics));
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    // Revoke later: some browsers (Safari, Firefox) cancel a download whose URL is revoked at once.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   return (
@@ -193,6 +195,12 @@ export function Screener() {
 
         <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
           <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} />
+          {brokenLink && (
+            <div role="alert" className="rounded border border-warn/60 bg-warn/10 p-panel text-sm">
+              <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
+              <p className="text-muted">The screener opened with an empty screen. The link is unchanged in the address bar; it may be cut off or from another app.</p>
+            </div>
+          )}
 
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
@@ -235,6 +243,7 @@ export function Screener() {
               ) : (
                 <ResultsTable
                   rows={data.results}
+                  badges={badges}
                   total={data.total}
                   screen={settled.screen}
                   columns={responseColumns(data, settled.screen)}

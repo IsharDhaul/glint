@@ -77,3 +77,11 @@ test("Share copies a clean link that opens the same screen", async ({ page, cont
   await expect(other.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
   await expect(other.getByRole("list", { name: /Sieve/ })).toContainText("FCF margin ≥ 10.0%");
 });
+
+test("an unreadable share link is reported and left in the address bar (review fix)", async ({ page }) => {
+  await page.goto("/?mock=ok&s=not-a-screen");
+  await expect(page.getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
+  await expect(page.getByText(/No filters yet/)).toBeVisible();
+  await page.waitForTimeout(800); // past the URL debounce
+  expect(new URL(page.url()).searchParams.get("s")).toBe("not-a-screen");
+});

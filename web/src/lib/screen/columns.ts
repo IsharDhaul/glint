@@ -1,8 +1,9 @@
 import { DEFAULT_COLUMNS } from "./defaults";
 import type { Screen } from "./types";
 
-// Table chrome: the flag-count and coverage badges are registry metrics every results request
-// carries, whatever the user picked. They render as badges, not as ordinary columns.
+// Table chrome: the flag-count and coverage badges are registry metrics that results requests
+// carry whatever the user picked, but only when the build serves them: the API rejects columns
+// that aren't live (review fix: on a real build they're `planned` until WT-06).
 export const BADGE_COLUMNS = ["flag_count", "data_coverage"] as const;
 
 /** Columns the user chose (the screen's own), ticker first, badges excluded. */
@@ -12,9 +13,18 @@ export function userColumns(screen: Screen): string[] {
   return ["ticker", ...rest];
 }
 
-/** The screen as requested: user columns plus the badge columns. */
-export function withBadgeColumns(screen: Screen): Screen {
-  return { ...screen, columns: [...userColumns(screen), ...BADGE_COLUMNS] };
+/**
+ * The screen as requested: user columns plus whichever badge columns are live. `live` is the
+ * set of metric ids `/api/metrics` returned (it lists live metrics only).
+ */
+export function withBadgeColumns(screen: Screen, live: { has(id: string): boolean }): Screen {
+  return { ...screen, columns: [...userColumns(screen), ...BADGE_COLUMNS.filter((c) => live.has(c))] };
+}
+
+/** Badge columns a response actually carries (absent ones aren't drawn, rather than shown as "—"). */
+export function responseBadges(res: { results: { values: Record<string, unknown> }[] }): string[] {
+  const first = res.results[0];
+  return first ? BADGE_COLUMNS.filter((c) => c in first.values) : [];
 }
 
 /**

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useDebounced } from "@/lib/useDebounced";
 import type { Screen } from "./types";
+import { decodeScreen } from "./codec";
 import { sameScreen, screenFromParam, screenParam, withScreenParam } from "./url";
 
 /**
@@ -13,7 +14,7 @@ import { sameScreen, screenFromParam, screenParam, withScreenParam } from "./url
  * - Back/Forward (or any outside URL change) replaces the screen with the URL's.
  * `lastWritten` tells our own pushes apart from outside changes, so the two never loop.
  */
-export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction<Screen>>] {
+export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction<Screen>>, { brokenLink: boolean }] {
   const params = useSearchParams();
   const urlS = params.get("s");
   const [screen, setScreen] = useState<Screen>(() => screenFromParam(urlS));
@@ -34,6 +35,13 @@ export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction
   useEffect(() => {
     const current = new URLSearchParams(window.location.search).get("s");
     const replace = first.current;
+    // An unreadable ?s= stays in the address bar (review fix: never erase a link silently); the
+    // screener says it opened empty. The next real edit pushes a valid URL as usual.
+    if (replace && current !== null && decodeScreen(current) === null) {
+      first.current = false;
+      lastWritten.current = current;
+      return;
+    }
     first.current = false;
     // The URL moved (Back/Forward) but React hasn't absorbed it yet: writing now would push a
     // stale screen over the user's navigation. The absorb effect will set the screen instead.
@@ -53,5 +61,7 @@ export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction
     else window.history.pushState(null, "", url);
   }, [settled]);
 
-  return [screen, setScreen];
+  // The link is broken while the URL still carries the unreadable value.
+  const brokenLink = urlS !== null && decodeScreen(urlS) === null;
+  return [screen, setScreen, { brokenLink }];
 }

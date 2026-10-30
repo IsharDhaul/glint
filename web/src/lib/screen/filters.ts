@@ -135,7 +135,8 @@ export function runnable(screen: Screen, metrics: Map<string, MetricDefinition>)
     stepOf.push(k ? children.length + 1 : null);
     if (k) children.push(k);
   }
-  return { screen: { ...screen, filters: { op: "and", children } }, stepOf };
+  // Keep the top-level operator: a shared or hand-written screen may be a top-level OR.
+  return { screen: { ...screen, filters: { op: screen.filters?.op ?? "and", children } }, stepOf };
 }
 
 // ---- Tree edits. The UI supports top-level AND children plus one level of OR groups. ----
@@ -148,7 +149,7 @@ function topChildren(s: Screen): (Condition | Group)[] {
 }
 
 function withTop(s: Screen, children: (Condition | Group)[]): Screen {
-  return { ...s, filters: { op: "and", children } };
+  return { ...s, filters: { op: s.filters?.op ?? "and", children } };
 }
 
 export function addFilter(s: Screen, c: Condition, intoGroup?: number): Screen {

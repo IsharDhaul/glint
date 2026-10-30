@@ -61,3 +61,10 @@ test("virtualised rows: End reaches the last row", async ({ page }) => {
   expect(idx).toBeGreaterThan(20);
   expect(await page.locator("tbody tr[data-index]").count()).toBeLessThan(idx + 1); // not every row is in the DOM
 });
+
+test("text columns sort A→Z first, numbers biggest first (review fix)", async ({ page }) => {
+  await page.getByRole("button", { name: "Name" }).click();
+  await expect(page.getByRole("columnheader", { name: "Name" })).toHaveAttribute("aria-sort", "ascending");
+  await page.getByRole("button", { name: "Market cap" }).click();
+  await expect(page.getByRole("columnheader", { name: "Market cap" })).toHaveAttribute("aria-sort", "descending");
+});

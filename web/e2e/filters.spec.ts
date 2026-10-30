@@ -66,3 +66,12 @@ test("Esc closes the picker without adding anything", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeHidden();
   await expect(page.getByText(/No filters yet/)).toBeVisible();
 });
+
+test("a percentile above 100 says so instead of 'enter a value' (review fix)", async ({ page }) => {
+  await page.keyboard.press("f");
+  await page.getByRole("combobox", { name: "Search metrics" }).fill("gross margin");
+  await page.keyboard.press("Enter");
+  await page.getByRole("combobox", { name: /Comparator for Gross margin/ }).selectOption("pct_rank_gte");
+  await page.getByRole("textbox", { name: /percentile/ }).fill("150");
+  await expect(page.getByText("Enter a percentile from 0 to 100.")).toBeVisible();
+});

@@ -12,9 +12,11 @@ export const NOTE_DISPLAY: Record<NoteCode, { shown: "missing" | "n/m" | "info";
   INSUFFICIENT_HISTORY: { shown: "missing", label: "Not enough history yet" },
   STALE_DATA: { shown: "missing", label: "Inputs are older than the freshness limit" },
   NO_INTEREST_EXPENSE: { shown: "n/m", label: "Not meaningful: no interest expense reported" },
-  SMALL_PEER_GROUP: { shown: "missing", label: "Sector has fewer than 5 companies, so no sector percentile" },
+  // Labels name the rule, not its threshold: the numbers live in config/thresholds.yaml and the
+  // API message (shown under the label) states them (review fix, principle 8).
+  SMALL_PEER_GROUP: { shown: "missing", label: "Too few companies in the sector for a sector comparison" },
   DERIVED_INPUT: { shown: "info", label: "Uses a derived input" },
-  ASSUMED_TAX_RATE: { shown: "info", label: "Uses the 21% statutory tax rate" },
+  ASSUMED_TAX_RATE: { shown: "info", label: "Uses the statutory tax rate" },
 };
 
 export const MISSING_GLYPH = "—";

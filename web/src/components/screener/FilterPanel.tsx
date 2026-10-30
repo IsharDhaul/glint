@@ -42,7 +42,7 @@ export function FilterPanel({
       <section aria-labelledby="filters-h" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 id="filters-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
-            Filters <span className="font-normal normal-case">(all must pass)</span>
+            Filters <span className="font-normal normal-case">{screen.filters?.op === "or" ? "(any one may pass)" : "(all must pass)"}</span>
           </h2>
           <div className="flex gap-1">
             <Button onClick={() => onPick({ mode: "new_or" })} title="Add a group where any one condition passes">

@@ -117,10 +117,10 @@ export function NearMisses({
                               <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={null} />
                             )}
                           </span>
-                          {m.value !== null && m.note ? (
-                            // The value exists but what it was compared with doesn't (small sector, median ≤ 0).
+                          {(m.value !== null && m.note) || (m.threshold === null && m.cmp !== "is_null" && m.cmp !== "not_null") ? (
+                            // What the value was compared with is missing (small sector, median ≤ 0, or no threshold sent).
                             <span className="text-muted">
-                              vs <NullValue note={m.note} />
+                              vs <NullValue note={m.note} fallbackReason="No threshold to compare with, and no reason given." />
                             </span>
                           ) : (
                             <span className="text-muted">vs {describeThreshold(m, metrics)}</span>

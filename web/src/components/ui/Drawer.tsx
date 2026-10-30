@@ -22,6 +22,12 @@ export function Drawer({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // onClose is read through a ref so a parent re-render (often a new arrow) never re-runs the
+  // effect below, which would bounce focus to the opener and back (review fix).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +36,7 @@ export function Drawer({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       } else if (e.key === "Tab" && panel.current) {
         const focusables = panel.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
@@ -52,7 +58,7 @@ export function Drawer({
       document.removeEventListener("keydown", onKey);
       opener?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <div className={`fixed inset-x-0 top-banner bottom-0 z-30 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>

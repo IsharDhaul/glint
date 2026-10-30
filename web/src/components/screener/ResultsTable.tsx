@@ -36,6 +36,7 @@ export function ResultsTable({
   onOpen,
   onSort,
   actions,
+  badges,
 }: {
   rows: ResultRow[];
   total: number;
@@ -49,6 +50,8 @@ export function ResultsTable({
   onOpen: (ticker: string) => void;
   onSort: (column: string, numeric: boolean) => void;
   actions?: ReactNode;
+  /** Badge columns the response carries (only live metrics are requested). */
+  badges: string[];
 }) {
   const sort = effectiveSort(screen);
 
@@ -59,10 +62,10 @@ export function ResultsTable({
       ...columns.map((id) =>
         helper.accessor((r) => r.values[id], { id, header: columnDef(id, metrics).label, meta: meta(columnDef(id, metrics), id === "ticker" ? "ticker" : "value") }),
       ),
-      helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "⚑", meta: meta(columnDef("flag_count", metrics), "flags") }),
-      helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") }),
+      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "⚑", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
+      ...(badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
     ]);
-  }, [columns, metrics]);
+  }, [columns, metrics, badges]);
 
   const table = useTable({ features, columns: tableColumns, data: rows.length ? rows : noRows, getRowId: (r) => r.cik });
   const tableRows = table.getRowModel().rows;
@@ -137,7 +140,7 @@ export function ResultsTable({
                       {sortable ? (
                         <button
                           type="button"
-                          onClick={() => onSort(h.column.id, def.numeric || kind !== "ticker")}
+                          onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
                           className={`inline-flex items-center gap-1 rounded-sm hover:text-text ${sorted ? "text-text" : ""}`}
                         >
                           <HeaderLabel def={def} text={kind === "flags" ? "⚑" : kind === "coverage" ? "Cov." : def.label} srText={label} />

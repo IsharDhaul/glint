@@ -106,6 +106,18 @@ describe("runnable", () => {
   });
 });
 
+describe("top-level operator", () => {
+  it("runnable and edits keep a top-level OR (a shared screen must run as written)", () => {
+    const a: Condition = { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" };
+    const b: Condition = { metric: "pe_ttm", cmp: "lte", value: 20, missing: "fail" };
+    const s = { ...emptyScreen(), filters: { op: "or" as const, children: [a] } };
+    expect(runnable(s, metrics).screen.filters?.op).toBe("or");
+    expect(addFilter(s, b).filters?.op).toBe("or");
+    expect(removeAt(addFilter(s, b), { top: 0 }).filters).toEqual({ op: "or", children: [b] });
+    expect(updateAt(s, { top: 0 }, { ...a, value: 0.2 }).filters?.op).toBe("or");
+  });
+});
+
 describe("tree edits", () => {
   const a: Condition = { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" };
   const b: Condition = { metric: "pe_ttm", cmp: "lte", value: 20, missing: "fail" };

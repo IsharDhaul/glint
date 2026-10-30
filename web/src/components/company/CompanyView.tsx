@@ -5,10 +5,11 @@ import { useMemo, type ReactNode } from "react";
 import { CATEGORY_LABEL } from "@/lib/labels";
 import { Badge, Chip } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
+import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
 import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
-import { formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
+import { formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
 import { describeNode } from "@/lib/screen/describe";
 import { nodeAtPath } from "@/lib/screen/funnel";
 import { isGroup, type MetricDefinition, type Screen } from "@/lib/screen/types";
@@ -48,7 +49,7 @@ export function CompanyView({
 
       {data.why_passed && data.why_passed.length > 0 && (
         <Section title="Why it passed" note="Each filter in the screen, the company's value, and its percentile within its sector.">
-          <WhyPassed outcomes={data.why_passed} screen={screen} defs={defs} />
+          <WhyPassed outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} />
         </Section>
       )}
 
@@ -148,16 +149,21 @@ function Facts({ data }: { data: Company }) {
           {c.sector}
           {c.sic !== null && <span className="text-muted"> · SIC {c.sic}</span>}
         </Fact>
-        <Fact label="Filer type">{c.filer_category ?? "—"}</Fact>
-        <Fact label="Fiscal year ends">{formatFiscalYearEnd(c.fiscal_year_end)}</Fact>
+        <Fact label="Filer type">{c.filer_category ?? <NotRecorded />}</Fact>
+        <Fact label="Fiscal year ends">{c.fiscal_year_end ? formatFiscalYearEnd(c.fiscal_year_end) : <NotRecorded />}</Fact>
         <Fact label="Latest 10-K / 10-Q">
-          {formatDate(c.last_annual_date)} / {formatDate(c.last_quarterly_date)}
+          {c.last_annual_date ? formatDate(c.last_annual_date) : <NotRecorded />} / {c.last_quarterly_date ? formatDate(c.last_quarterly_date) : <NotRecorded />}
         </Fact>
-        <Fact label="Fundamentals as of">{formatDateTimeEt(data.as_of.fundamentals)}</Fact>
-        <Fact label="Prices as of">close of {formatDate(data.as_of.prices)}</Fact>
+        <Fact label="Fundamentals as of">{data.as_of.fundamentals ? formatDateTimeEt(data.as_of.fundamentals) : <NotRecorded />}</Fact>
+        <Fact label="Prices as of">{data.as_of.prices ? `close of ${formatDate(data.as_of.prices)}` : <NotRecorded />}</Fact>
       </dl>
     </div>
   );
+}
+
+/** A fact the build doesn't record: "—" with a reason, never a bare dash (principle 3). */
+function NotRecorded() {
+  return <NullValue note={null} fallbackReason="Not recorded in this build." />;
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -194,10 +200,13 @@ function WhyPassed({
   outcomes,
   screen,
   defs,
+  cells,
 }: {
   outcomes: components["schemas"]["FilterOutcome"][];
   screen: Screen | null;
   defs: Map<string, MetricDefinition>;
+  /** The company's metric cells, for the reason behind a null filter value. */
+  cells: Company["metrics"];
 }) {
   return (
     <ul className="divide-y divide-line rounded border border-line">
@@ -215,7 +224,7 @@ function WhyPassed({
             <span className="min-w-0 flex-1">{label}</span>
             {def && (
               <span className="num">
-                <MetricValue def={def} value={o.value} note={null} />
+                <MetricValue def={def} value={o.value} note={metric ? (cells[metric]?.note ?? null) : null} />
               </span>
             )}
             {o.sector_percentile !== null && (
@@ -243,7 +252,7 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
       {[...groups].map(([cat, defs]) => (
         <details key={cat} open={variant === "page" || DRAWER_OPEN.includes(cat)} className="rounded border border-line">
           <summary className="cursor-pointer px-cell py-1.5 text-xs font-medium">
-            {CATEGORY_LABEL[cat]} <span className="text-muted">· {defs.length}</span>
+            {CATEGORY_LABEL[cat]} <span className="text-muted">· {formatCount(defs.length)}</span>
           </summary>
           <dl className="divide-y divide-line border-t border-line">
             {defs.map((m) => {
