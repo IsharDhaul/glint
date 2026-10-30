@@ -4056,8 +4056,16 @@
             "title": "Accn"
           },
           "form": {
-            "type": "string",
-            "title": "Form"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form",
+            "description": "Form type (10-K, 10-Q, …); null when the build doesn't record it"
           },
           "filed": {
             "type": "string",
