@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("mock mode serves every hook with synthetic data", async ({ page }) => {
-  await page.goto("/dev/data?mock=ok");
+  await page.goto("/dev/hooks?mock=ok");
   await expect(page.getByTestId("hook-meta")).toContainText("synthetic=true");
   await expect(page.getByTestId("hook-metrics")).toContainText("metrics");
   await expect(page.getByTestId("hook-screen")).toContainText("Universe → ROIC ≥ 15.0%");
@@ -11,10 +11,10 @@ test("mock mode serves every hook with synthetic data", async ({ page }) => {
 });
 
 test("mock scenarios drive the API-down and no-build errors", async ({ page }) => {
-  await page.goto("/dev/data?mock=down");
+  await page.goto("/dev/hooks?mock=down");
   await expect(page.getByTestId("hook-meta")).toContainText("network:");
-  await page.goto("/dev/data?mock=nobuild");
+  await page.goto("/dev/hooks?mock=nobuild");
   await expect(page.getByTestId("hook-meta")).toContainText("no_build:");
-  await page.goto("/dev/data?mock=ok");
+  await page.goto("/dev/hooks?mock=ok");
   await expect(page.getByTestId("hook-meta")).toContainText("synthetic=true");
 });
