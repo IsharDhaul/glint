@@ -1,8 +1,5 @@
-"""The real stages end to end, against a fake SEC and a fake price provider.
-
-metrics and flags_quality are stand-ins (WT-06 hasn't merged): they write an empty-valued
-metrics_snapshot and no flags, so archive_snapshot and publish run for real.
-"""
+"""The real stages end to end, WT-06's metrics included, against a fake SEC and a fake price
+provider."""
 
 from datetime import date
 from pathlib import Path
@@ -11,8 +8,6 @@ import duckdb
 import httpx
 import pytest
 
-from glint.contracts.db import metrics_snapshot_ddl
-from glint.contracts.metrics import load_registry
 from glint.contracts.pipeline import BuildContext, BuildOptions
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
@@ -24,7 +19,7 @@ from glint.pipeline.runner import Runner
 from glint.pipeline.stages import BaseStage, connect_build, default_stages
 from glint.pipeline.swap import read_pointer
 from tests.ingest_sec.test_run import bodies
-from tests.pipeline.helpers import FakeStage, ticking_clock
+from tests.pipeline.helpers import ticking_clock
 from tests.prices.helpers import FakeProvider
 
 
@@ -43,31 +38,11 @@ def fake_sec() -> tuple[httpx.MockTransport, list[str]]:
     return httpx.MockTransport(handler), seen
 
 
-def write_snapshot(ctx: BuildContext) -> None:
-    registry = load_registry()
-    with connect_build(ctx) as con:
-        con.execute("DROP TABLE IF EXISTS metrics_snapshot")
-        con.execute(metrics_snapshot_ddl(registry))
-        con.execute(
-            "INSERT INTO metrics_snapshot (cik, ticker, name, sector, kind, exchange, "
-            "is_foreign_filer, is_stale, has_facts) SELECT cik, coalesce(primary_ticker, cik), "
-            "name, sector, kind, exchange, is_foreign_filer, false, has_facts FROM companies"
-        )
-
-
 def stages(transport: httpx.MockTransport, provider: PriceProvider) -> list[BaseStage]:
-    out: list[BaseStage] = []
-    for s in default_stages(
+    return default_stages(
         gateway=lambda settings: SecGateway(settings, transport=transport),
         provider=lambda _settings, _tickers: provider,
-    ):
-        if s.name == "metrics":
-            out.append(FakeStage("metrics", s.deps, action=write_snapshot))
-        elif s.name == "flags_quality":
-            out.append(FakeStage("flags_quality", s.deps))
-        else:
-            out.append(s)
-    return out
+    )
 
 
 @pytest.fixture
@@ -105,9 +80,15 @@ def test_cold_then_warm_then_offline(settings: Settings, user_db_spy: list[Path]
     assert stats == [("AAPL",), ("MSFT",)]
     assert meta["build_id"] == cold.build_id and meta["synthetic"] == "false"
     assert meta["as_of_prices"] == provider.calls[-1].isoformat()
-    archive = paths.snapshots / "date=2026-10-30"
+    with duckdb.connect(str(cold.build_db), read_only=True) as con:
+        snapshot = con.execute("SELECT count(*) FROM metrics_snapshot").fetchone()
+    assert snapshot == (5,)
+    assert cold.comparison is not None and cold.comparison.nulls is not None
+    (archive,) = paths.snapshots.iterdir()
+    assert archive.name == f"date={meta['as_of_fundamentals'][:10]}"
     assert sorted(p.name for p in archive.iterdir()) == [
-        "build.json", "flags.parquet", "metric_notes.parquet", "metrics_snapshot.parquet",
+        "flags.parquet", "metric_history.parquet", "metric_notes.parquet",
+        "metrics_snapshot.parquet",
     ]  # fmt: skip
 
     # Same day again: SEC answers 304, facts_raw and companies.parquet are reused.

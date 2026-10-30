@@ -12,15 +12,13 @@ Each stage wraps one module's public entry point; how a stage does its work live
 | financials       | financials     | build `financials` (always recomputed)             |
 | prices           | ingest/prices  | raw prices/ (missing dates only)                   |
 | price_stats      | ingest/prices  | build `price_stats` (bars via PriceStore.read_bars)|
-| metrics          | metrics        | build `metrics_snapshot`, notes, history (WT-06)   |
-| flags_quality    | flags, quality | build `flags` (WT-06)                              |
-| archive_snapshot | pipeline       | raw snapshots/date=<d>/                            |
+| metrics          | metrics, flags | build `metrics_snapshot`, notes, history, `flags`; |
+|                  |                | raw snapshots/date=<d>/ (WT-06's `MetricsStage`)   |
 | publish          | pipeline       | build_meta, then current.json (atomic swap)        |
 """
 
 import asyncio
 import hashlib
-import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -57,6 +55,7 @@ from glint.ingest.sec.download import COMPANYFACTS, MANIFEST, SUBMISSIONS, TICKE
 from glint.ingest.sec.download import latest_folder as latest_sec_folder
 from glint.ingest.sec.extract import FACTS_DIR, STAMP, load_whitelist, whitelist_hash
 from glint.ingest.sec.run import extract_folder
+from glint.metrics.stage import MetricsStage
 from glint.universe.build import COMPANIES_FILE, CONTRACT_COLUMNS, write_companies
 from glint.universe.predecessors import load_predecessors
 
@@ -74,8 +73,6 @@ UNIVERSE_SOURCE = REPO_ROOT / "engine" / "glint" / "universe"
 
 PRICE_STATS_SESSIONS = 260
 """Sessions read for price stats: the longest window (252 + 1) plus a margin."""
-
-SNAPSHOT_TABLES = ("metrics_snapshot", "metric_notes", "flags")
 
 
 class StageFailedError(GlintError):
@@ -476,63 +473,6 @@ class PriceStats(BaseStage):
         return Outcome(status, counts, warnings, note=f"prices as of {as_of}")
 
 
-class NotBuiltYet(BaseStage):
-    """A stage whose module hasn't landed. Fails clearly; never fakes its output."""
-
-    writes_build = True
-
-    def __init__(self, name: str, deps: tuple[str, ...], owner: str, module: str) -> None:
-        super().__init__()
-        self.name, self.deps, self.owner, self.module = name, deps, owner, module
-
-    def execute(self, ctx: BuildContext) -> Outcome:
-        raise StageFailedError(
-            f"{self.name} isn't implemented yet: {self.module} is a stub until {self.owner} "
-            "merges. Nothing is published without it; the current build stays live."
-        )
-
-
-class ArchiveSnapshot(BaseStage):
-    """Copy the snapshot tables to GLINT_RAW_DIR/snapshots/date=<d>/ (parquet, under raw.lock).
-
-    `d` is the UTC date of the build. A second build the same day replaces that day's archive.
-    """
-
-    name = "archive_snapshot"
-    deps = ("flags_quality",)
-    writes_build = True
-
-    def execute(self, ctx: BuildContext) -> Outcome:
-        day = build_date(ctx.build_id)
-        target = ctx.paths.snapshots / f"date={day.isoformat()}"
-        tmp = target.with_name(target.name + ".tmp")
-        counts: dict[str, int] = {}
-        with raw_lock(ctx.paths.raw_dir):
-            shutil.rmtree(tmp, ignore_errors=True)
-            tmp.mkdir(parents=True)
-            with connect_build(ctx) as con:
-                for table in SNAPSHOT_TABLES:
-                    keys = (
-                        "cik"
-                        if table == "metrics_snapshot"
-                        else "cik, " + ("metric_id" if table == "metric_notes" else "flag_id")
-                    )
-                    con.execute(
-                        f"COPY (SELECT * FROM {table} ORDER BY {keys}) TO ? (FORMAT parquet)",
-                        [str(tmp / f"{table}.parquet")],
-                    )
-                    row = con.execute(f"SELECT count(*) FROM {table}").fetchone()
-                    counts[table] = int(row[0]) if row else 0
-            (tmp / "build.json").write_bytes(orjson.dumps({"build_id": ctx.build_id}))
-            shutil.rmtree(target, ignore_errors=True)
-            tmp.replace(target)
-        return Outcome(counts=counts, note=str(target))
-
-
-def build_date(build_id: str) -> date:
-    return datetime.strptime(build_id, BUILD_ID_FORMAT).date()  # noqa: DTZ007 (UTC by format)
-
-
 BUILD_ID_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
@@ -545,31 +485,66 @@ def as_of_fundamentals(folder: Path) -> str:
     return str(entry["fetched_at"])
 
 
+def write_build_meta(ctx: BuildContext) -> int:
+    """build_meta for this build: schema version, id, and the as-of dates of its sources."""
+    folder = sec_folder(ctx)
+    prices_as_of = PriceStore(ctx.paths).latest_date()
+    meta = {
+        "db_schema_version": str(DB_SCHEMA_VERSION),
+        "build_id": ctx.build_id,
+        "synthetic": "false",
+        "created_at": datetime.strptime(ctx.build_id, BUILD_ID_FORMAT).isoformat()  # noqa: DTZ007
+        + "+00:00",
+        "as_of_fundamentals": as_of_fundamentals(folder),
+    }
+    if prices_as_of is not None:
+        meta["as_of_prices"] = prices_as_of.isoformat()
+    with connect_build(ctx) as con:
+        con.execute("DELETE FROM build_meta")
+        con.executemany("INSERT INTO build_meta VALUES (?, ?)", sorted(meta.items()))
+    return len(meta)
+
+
+class Metrics(BaseStage):
+    """WT-06's `MetricsStage`: metrics_snapshot, metric_notes, metric_history and flags, then the
+    point-in-time archive in GLINT_RAW_DIR/snapshots/ (under raw.lock).
+
+    It reads its as-of dates from build_meta, so they're written first (publish rewrites them).
+    """
+
+    name = "metrics"
+    deps = ("financials", "price_stats")
+    writes_build = True
+
+    def __init__(self, inner: MetricsStage | None = None) -> None:
+        super().__init__()
+        self.inner = inner or MetricsStage()
+
+    def execute(self, ctx: BuildContext) -> Outcome:
+        write_build_meta(ctx)
+        result = self.inner.run(ctx)
+        if result.status is StageStatus.FAILED:
+            raise StageFailedError(result.error or "metrics failed (no message)")
+        n = result.counts.get("metrics_snapshot", 0)
+        flags = result.counts.get("flags_raised", 0)
+        return Outcome(
+            result.status, dict(result.counts), list(result.warnings),
+            note=f"{n:,} companies, {flags:,} flags raised; snapshot archived",
+        )  # fmt: skip
+
+
 class Publish(BaseStage):
     """Record build_meta. The runner swaps current.json once this succeeds."""
 
     name = "publish"
-    deps = ("archive_snapshot",)
+    deps = ("metrics",)
     writes_build = True
 
     def execute(self, ctx: BuildContext) -> Outcome:
-        folder = sec_folder(ctx)
-        prices_as_of = PriceStore(ctx.paths).latest_date()
-        meta = {
-            "db_schema_version": str(DB_SCHEMA_VERSION),
-            "build_id": ctx.build_id,
-            "synthetic": "false",
-            "created_at": datetime.strptime(ctx.build_id, BUILD_ID_FORMAT).isoformat()  # noqa: DTZ007
-            + "+00:00",
-            "as_of_fundamentals": as_of_fundamentals(folder),
-        }
-        if prices_as_of is not None:
-            meta["as_of_prices"] = prices_as_of.isoformat()
+        n = write_build_meta(ctx)
         with connect_build(ctx) as con:
-            con.execute("DELETE FROM build_meta")
-            con.executemany("INSERT INTO build_meta VALUES (?, ?)", sorted(meta.items()))
             con.execute("CHECKPOINT")
-        return Outcome(counts={"build_meta_keys": len(meta)})
+        return Outcome(counts={"build_meta_keys": n})
 
 
 def source_timestamps(ctx: BuildContext) -> dict[str, str]:
@@ -598,9 +573,7 @@ def default_stages(
         Financials(),
         Prices(provider),
         PriceStats(),
-        NotBuiltYet("metrics", ("financials", "price_stats"), "WT-06", "engine/glint/metrics/"),
-        NotBuiltYet("flags_quality", ("metrics",), "WT-06", "engine/glint/flags/ + quality/"),
-        ArchiveSnapshot(),
+        Metrics(),
         Publish(),
     ]
 
