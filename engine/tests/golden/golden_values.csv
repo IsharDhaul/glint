@@ -16,6 +16,7 @@ KO,operating_margin,2025-12-31,0.287061,frac,0001628280-26-010047,"10-K FY2025, 
 KO,roic,2025-12-31,0.175008,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (FY end and prior FY end)",Ishar Dhaul,2026-10-30
 KO,fcf_margin,2025-12-31,0.110469,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
 KO,revenue_growth_yoy,2025-12-31,0.018699,frac,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+KO,net_debt_to_ebitda,2025-12-31,2.37794,x,0001628280-26-010047,"10-K FY2025, metric recomputed from the statements: (total debt 45,492 − cash 10,270) / EBITDA 14,812; total debt includes loans and notes payable 1,551 (NotesAndLoansPayable)",Ishar Dhaul,2026-10-30
 NVDA,gross_margin,2026-01-25,0.710681,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: gross profit / revenue",Ishar Dhaul,2026-10-30
 NVDA,operating_margin,2026-01-25,0.603817,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: operating income / revenue",Ishar Dhaul,2026-10-30
 NVDA,roic,2026-01-25,1.4978,frac,0001045810-26-000021,"10-K FY2026, metric recomputed from the statements: EBIT × (1 − tax / pretax) / average invested capital (103,205 + 44,580) / 2; short-term investments 51,951M (cash, equivalents and marketable securities 62,556M − cash 10,605M)",Ishar Dhaul,2026-10-30
