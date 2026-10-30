@@ -42,7 +42,7 @@ export function PresetGallery() {
       <StatusBanner error={list.error ?? metrics.error} />
 
       {list.isPending ? (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="Loading presets">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading presets">
           {Array.from({ length: 3 }, (_, k) => (
             <div key={k} className="h-64 animate-pulse rounded bg-surface-2" />
           ))}
@@ -55,7 +55,7 @@ export function PresetGallery() {
               const preset = details[i]?.data?.preset;
               return (
                 <li key={p.id}>
-                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded bg-surface-2" aria-label={`Loading ${p.name}`} />}
+                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded bg-surface-2" role="status" aria-label={`Loading ${p.name}`} />}
                 </li>
               );
             })}

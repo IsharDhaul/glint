@@ -67,7 +67,7 @@ export function MetricsDictionary() {
           placeholder="Search by name, id, formula or input…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="h-ctl w-72 max-w-full rounded border border-line-strong bg-bg px-2.5 text-sm outline-none focus:border-accent"
+          className="h-ctl w-72 max-w-full rounded border border-line-strong bg-bg px-2.5 text-sm focus:border-accent"
         />
         <p className="num text-xs text-muted" aria-live="polite">
           {formatCount(shown.length)} of {formatCount(all.length)}
@@ -91,7 +91,7 @@ export function MetricsDictionary() {
       </div>
 
       {metrics.isPending ? (
-        <div className="space-y-2" aria-label="Loading metrics">
+        <div className="space-y-2" role="status" aria-label="Loading metrics">
           {Array.from({ length: 6 }, (_, k) => (
             <div key={k} className="h-20 animate-pulse rounded bg-surface-2" />
           ))}

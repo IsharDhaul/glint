@@ -23,7 +23,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
       {err ? (
         <StatusBanner error={err} />
       ) : !company.data || !metrics.data ? (
-        <div className="space-y-2" aria-label="Loading company">
+        <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 8 }, (_, k) => (
             <div key={k} className="h-6 animate-pulse rounded bg-surface-2" />
           ))}

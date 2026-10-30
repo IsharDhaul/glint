@@ -11,7 +11,7 @@ import { nextSort, responseColumns, setColumns, userColumns, withBadgeColumns } 
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition } from "@/lib/screen/types";
+import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
 import { shareUrl } from "@/lib/screen/url";
 import { useScreenUrlState } from "@/lib/screen/useScreenUrlState";
@@ -53,21 +53,28 @@ export function Screener() {
   const settled = useDebounced(run, 350);
   const result = useScreen(metricsQ.data ? withBadgeColumns(settled.screen) : null);
 
-  const data = result.data;
+  const fresh = result.data;
 
   // New-entrant glint: rows not in the previous result set shimmer once (never on first load).
-  const [glint, setGlint] = useState<{ seen: typeof data; tickers: Set<string>; fresh: Set<string> }>({
+  const [glint, setGlint] = useState<{ seen: typeof fresh; seenScreen: Screen; tickers: Set<string>; fresh: Set<string> }>({
     seen: undefined,
+    seenScreen: settled.screen,
     tickers: new Set(),
     fresh: new Set(),
   });
-  if (data && !result.isPlaceholderData && data !== glint.seen) {
-    const tickers = new Set(data.results.map((r) => r.ticker));
-    const fresh = glint.seen ? new Set([...tickers].filter((t) => !glint.tickers.has(t))) : new Set<string>();
-    setGlint({ seen: data, tickers, fresh });
+  if (fresh && !result.isPlaceholderData && fresh !== glint.seen) {
+    const tickers = new Set(fresh.results.map((r) => r.ticker));
+    const entered = glint.seen ? new Set([...tickers].filter((t) => !glint.tickers.has(t))) : new Set<string>();
+    setGlint({ seen: fresh, seenScreen: settled.screen, tickers, fresh: entered });
   }
+  // API down: React Query drops placeholder rows once the request fails, but §3.3 keeps the last
+  // results on screen, greyed out. glint.seen is the last successful response.
+  const data = fresh ?? (result.isError ? glint.seen : undefined);
+  // Label kept rows with the screen that produced them, not the newer one that failed.
+  const dataScreen = fresh && !result.isPlaceholderData ? settled.screen : glint.seenScreen;
   const stale = result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run;
-  const steps = settled.stepOf.map((s) => (s !== null ? (data?.funnel[s] ?? null) : null));
+  // Cards show their own step only for a current response; while stale they say "Updating…".
+  const steps = settled.stepOf.map((s) => (s !== null && !result.isPlaceholderData && !result.isError ? (data?.funnel[s] ?? null) : null));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,6 +82,14 @@ export function Screener() {
       if (e.key === "f" || e.key === "/") {
         e.preventDefault();
         setPick({ mode: "add" });
+      } else if ((e.key === "j" || e.key === "k") && !(e.target instanceof Element && e.target.closest("tbody tr"))) {
+        // From anywhere on the page, j/k jump into the results at the current row; once a row
+        // has focus, the table's own handler moves between rows.
+        const row = document.querySelector<HTMLElement>('[data-testid="results-scroll"] tbody tr[tabindex="0"]');
+        if (row) {
+          e.preventDefault();
+          row.focus();
+        }
       }
     };
     document.addEventListener("keydown", onKey);
@@ -136,7 +151,7 @@ export function Screener() {
     card?.focus({ preventScroll: true });
     setTimeout(() => setHighlight((h) => (h === i ? null : h)), 1500);
   };
-  const labelFor = (s: { filter_path: (string | number)[] | null; label: string }) => stepLabel(s, settled.screen, metrics);
+  const labelFor = (s: { filter_path: (string | number)[] | null; label: string }) => stepLabel(s, dataScreen, metrics);
 
   const doExport = async () => {
     const { blob, filename } = await exportScreen(run.screen);
@@ -176,7 +191,7 @@ export function Screener() {
         </aside>
 
         <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
-          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} />
+          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} />
 
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
@@ -239,7 +254,7 @@ export function Screener() {
               )}
             </div>
           ) : result.isPending && !result.isError ? (
-            <div className="space-y-1" aria-label="Loading results">
+            <div className="space-y-1" role="status" aria-label="Loading results">
               {Array.from({ length: 8 }, (_, k) => (
                 <div key={k} className="h-row animate-pulse rounded bg-surface-2" />
               ))}

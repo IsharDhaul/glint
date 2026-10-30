@@ -31,7 +31,7 @@ export function CompanyDrawer({ ticker, screen, onClose }: { ticker: string | nu
           {company.error.message}
         </p>
       ) : !company.data || !same || !metrics.data ? (
-        <div className="space-y-2" aria-label="Loading company">
+        <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 6 }, (_, k) => (
             <div key={k} className="h-6 animate-pulse rounded bg-surface-2" />
           ))}

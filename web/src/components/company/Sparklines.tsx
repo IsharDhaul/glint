@@ -60,7 +60,7 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
       {shown.length > 1 ? (
         <div aria-hidden className="h-10">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+            <LineChart data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }} accessibilityLayer={false}>
               <YAxis hide domain={["dataMin", "dataMax"]} />
               <Line type="monotone" dataKey="value" stroke="var(--accent-2)" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
               <Tooltip

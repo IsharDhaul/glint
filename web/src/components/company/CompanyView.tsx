@@ -19,7 +19,7 @@ type Category = components["schemas"]["Category"];
 // Recharts only loads with the drawer or company page, never with the table.
 const Sparklines = dynamic(() => import("./Sparklines"), {
   ssr: false,
-  loading: () => <div className="h-24 animate-pulse rounded bg-surface-2" aria-label="Loading charts" />,
+  loading: () => <div className="h-24 animate-pulse rounded bg-surface-2" role="status" aria-label="Loading charts" />,
 });
 
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];

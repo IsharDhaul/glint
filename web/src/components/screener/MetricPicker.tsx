@@ -93,7 +93,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
               setActive(0);
             }}
             onKeyDown={onKey}
-            className="h-ctl w-full rounded border border-line-strong bg-bg px-2.5 text-sm outline-none focus:border-accent"
+            className="h-ctl w-full rounded border border-line-strong bg-bg px-2.5 text-sm focus:border-accent"
           />
         </div>
         <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_18rem]">

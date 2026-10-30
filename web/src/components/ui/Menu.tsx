@@ -84,7 +84,7 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
                 item.onSelect();
                 close();
               }}
-              className="block w-full rounded-sm px-2.5 py-1.5 text-left text-sm hover:bg-surface focus:bg-surface focus:outline-none"
+              className="block w-full rounded-sm px-2.5 py-1.5 text-left text-sm hover:bg-surface focus:bg-surface"
             >
               <span className="block">{item.label}</span>
               {item.hint && <span className="block text-xs text-muted">{item.hint}</span>}

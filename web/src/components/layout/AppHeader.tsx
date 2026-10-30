@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DensityToggle, ThemeToggle } from "@/components/PrefsToggles";
 import { AsOfLine } from "./AsOfLine";
+import { ShortcutsHelp } from "./ShortcutsHelp";
 
 const NAV = [
   { href: "/", label: "Screener" },
@@ -36,6 +37,7 @@ export function AppHeader() {
           })}
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-1">
+          <ShortcutsHelp />
           <ThemeToggle />
           <DensityToggle />
         </div>

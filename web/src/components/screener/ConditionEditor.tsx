@@ -218,7 +218,7 @@ function DistributionPanel({ metric, cond, caption }: { metric: MetricDefinition
     pass = { min: v[0], max: v[1] };
   }
   if (dist.error) return <div className="space-y-1">{caption}<p className="text-[11px] text-muted">Distribution unavailable.</p></div>;
-  if (!dist.data) return <div className="h-12 animate-pulse rounded bg-surface-2" aria-label="Loading distribution" />;
+  if (!dist.data) return <div className="h-12 animate-pulse rounded bg-surface-2" role="status" aria-label="Loading distribution" />;
   const d = dist.data;
   const median = d.percentiles.p50;
   return (

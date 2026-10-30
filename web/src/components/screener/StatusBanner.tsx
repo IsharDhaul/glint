@@ -1,7 +1,7 @@
 import { ApiError } from "@/lib/api/client";
 
 /** API-down / no-build / error banner above the results (SPEC §3.3 states). */
-export function StatusBanner({ error }: { error: unknown }) {
+export function StatusBanner({ error, keptStale = false }: { error: unknown; /** Older results are still on screen, dimmed. */ keptStale?: boolean }) {
   if (!error) return null;
   const kind = error instanceof ApiError ? error.kind : "http";
   if (kind === "no_build") {
@@ -18,7 +18,7 @@ export function StatusBanner({ error }: { error: unknown }) {
     <div role="alert" className="rounded border border-neg/60 bg-neg/10 p-panel text-sm">
       <p className="font-medium text-neg">{kind === "network" ? "API unreachable" : "The screen failed"}</p>
       <p className="text-muted">
-        {kind === "network" ? "Showing the last results, greyed out. " : ""}
+        {kind === "network" && keptStale ? "Showing the last results, greyed out until it is back. " : ""}
         {error instanceof Error ? error.message : String(error)}
       </p>
     </div>
