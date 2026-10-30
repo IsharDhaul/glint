@@ -11,7 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Health */
+        /**
+         * Health
+         * @description Always 200 while the process is up, with or without a build.
+         */
         get: operations["health_api_health_get"];
         put?: never;
         post?: never;
@@ -28,7 +31,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Meta */
+        /**
+         * Meta
+         * @description 200 with a warning when there is no build yet (the header still renders); 503 when
+         *     current.json is unreadable, points at a missing file, or the schema doesn't match.
+         */
         get: operations["meta_api_meta_get"];
         put?: never;
         post?: never;
@@ -45,7 +52,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Metrics */
+        /**
+         * Metrics
+         * @description Live metrics only, in registry order (a synthetic build treats every metric as live).
+         */
         get: operations["metrics_api_metrics_get"];
         put?: never;
         post?: never;
@@ -62,7 +72,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sectors */
+        /**
+         * Sectors
+         * @description Every sector in enum order, with its company count in the snapshot (0 if none).
+         */
         get: operations["sectors_api_sectors_get"];
         put?: never;
         post?: never;
@@ -96,7 +109,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preset */
+        /**
+         * Preset
+         * @description The preset with its `screen`: POST that object (not the whole preset) to /api/screen.
+         */
         get: operations["preset_api_presets__preset_id__get"];
         put?: never;
         post?: never;
@@ -115,7 +131,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Run Screen */
+        /**
+         * Run Screen
+         * @description 422 INVALID_SCREEN (with the field path) when the screen doesn't fit this build.
+         */
         post: operations["run_screen_api_screen_post"];
         delete?: never;
         options?: never;
@@ -132,7 +151,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Export Screen */
+        /**
+         * Export Screen
+         * @description The result rows (as many as `limit`) with the screen's columns, plus `rank` when
+         *     ranked, `ticker` if not already a column, the as-of dates and the null reasons.
+         */
         post: operations["export_screen_api_screen_export_post"];
         delete?: never;
         options?: never;
@@ -147,7 +170,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Distribution */
+        /**
+         * Distribution
+         * @description Over the default universe (§2.3), or one sector of it with `within=sector&sector=…`.
+         */
         get: operations["distribution_api_distribution_get"];
         put?: never;
         post?: never;
@@ -164,7 +190,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search */
+        /**
+         * Search
+         * @description Up to 10 companies: exact ticker, then ticker prefix, then name prefix, then fuzzy name.
+         *     Every kind is searchable; the hit says which kind it is.
+         */
         get: operations["search_api_search_get"];
         put?: never;
         post?: never;
@@ -181,7 +211,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Company */
+        /**
+         * Company
+         * @description Any kind of company is served (200), with `company.kind` saying what it is. Unknown
+         *     tickers are 404 UNKNOWN_TICKER. With `screen`, `why_passed` lists every filter leaf.
+         */
         get: operations["company_api_companies__ticker__get"];
         put?: never;
         post?: never;
@@ -198,7 +232,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** History */
+        /**
+         * History
+         * @description One metric's FY and TTM series (empty if the build keeps no history for it).
+         */
         get: operations["history_api_companies__ticker__history_get"];
         put?: never;
         post?: never;

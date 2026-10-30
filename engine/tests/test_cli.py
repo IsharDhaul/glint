@@ -13,7 +13,6 @@ SUB_APPS = [
 STUBS = [
     (["metrics", "AAPL"], "WT-06"),
     (["refresh", "--no-download"], "WT-07"),
-    (["serve"], "WT-08"),
     (["audit"], "WT-06"),
     (["smoke"], "WT-09"),
 ]

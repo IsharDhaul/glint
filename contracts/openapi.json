@@ -12,6 +12,7 @@
           "meta"
         ],
         "summary": "Health",
+        "description": "Always 200 while the process is up, with or without a build.",
         "operationId": "health_api_health_get",
         "responses": {
           "200": {
@@ -83,6 +84,7 @@
           "meta"
         ],
         "summary": "Meta",
+        "description": "200 with a warning when there is no build yet (the header still renders); 503 when\ncurrent.json is unreadable, points at a missing file, or the schema doesn't match.",
         "operationId": "meta_api_meta_get",
         "responses": {
           "200": {
@@ -154,6 +156,7 @@
           "catalog"
         ],
         "summary": "Metrics",
+        "description": "Live metrics only, in registry order (a synthetic build treats every metric as live).",
         "operationId": "metrics_api_metrics_get",
         "responses": {
           "200": {
@@ -225,6 +228,7 @@
           "catalog"
         ],
         "summary": "Sectors",
+        "description": "Every sector in enum order, with its company count in the snapshot (0 if none).",
         "operationId": "sectors_api_sectors_get",
         "responses": {
           "200": {
@@ -367,6 +371,7 @@
           "catalog"
         ],
         "summary": "Preset",
+        "description": "The preset with its `screen`: POST that object (not the whole preset) to /api/screen.",
         "operationId": "preset_api_presets__preset_id__get",
         "parameters": [
           {
@@ -449,6 +454,7 @@
           "screen"
         ],
         "summary": "Run Screen",
+        "description": "422 INVALID_SCREEN (with the field path) when the screen doesn't fit this build.",
         "operationId": "run_screen_api_screen_post",
         "requestBody": {
           "content": {
@@ -530,6 +536,7 @@
           "screen"
         ],
         "summary": "Export Screen",
+        "description": "The result rows (as many as `limit`) with the screen's columns, plus `rank` when\nranked, `ticker` if not already a column, the as-of dates and the null reasons.",
         "operationId": "export_screen_api_screen_export_post",
         "requestBody": {
           "content": {
@@ -607,6 +614,7 @@
           "screen"
         ],
         "summary": "Distribution",
+        "description": "Over the default universe (§2.3), or one sector of it with `within=sector&sector=…`.",
         "operationId": "distribution_api_distribution_get",
         "parameters": [
           {
@@ -714,6 +722,7 @@
           "companies"
         ],
         "summary": "Search",
+        "description": "Up to 10 companies: exact ticker, then ticker prefix, then name prefix, then fuzzy name.\nEvery kind is searchable; the hit says which kind it is.",
         "operationId": "search_api_search_get",
         "parameters": [
           {
@@ -797,6 +806,7 @@
           "companies"
         ],
         "summary": "Company",
+        "description": "Any kind of company is served (200), with `company.kind` saying what it is. Unknown\ntickers are 404 UNKNOWN_TICKER. With `screen`, `why_passed` lists every filter leaf.",
         "operationId": "company_api_companies__ticker__get",
         "parameters": [
           {
@@ -897,6 +907,7 @@
           "companies"
         ],
         "summary": "History",
+        "description": "One metric's FY and TTM series (empty if the build keeps no history for it).",
         "operationId": "history_api_companies__ticker__history_get",
         "parameters": [
           {

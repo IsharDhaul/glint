@@ -40,7 +40,7 @@ Educational tool. Not investment advice.
 | glint metrics TICKER [--explain id] | metrics with inputs | (planned WT-06) |
 | glint audit | distribution + outlier checks | (planned WT-06) |
 | glint refresh [--no-download] [--only/--from] | full pipeline, build-then-swap | (planned WT-07) |
-| glint serve | API | (planned WT-08) |
+| glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
 | glint smoke | presets + company lookups on a real build | (planned WT-09) |
 
 ## Conventions

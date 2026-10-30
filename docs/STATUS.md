@@ -10,7 +10,7 @@
 | 05 | web-ui | 1 | ⬜ | |  | | | |
 | 06 | metrics | 2 | ⬜ | |  | | | |
 | 07 | pipeline | 2 | ⬜ | |  | | | |
-| 08 | api | 2 | ⬜ | |  | | | |
+| 08 | api | 2 | 🟦 | | 2026-10-29 | | 1 | CONTRACT #13 (nullable SourceFiling.form) |
 | 09 | integration | 3 | ⬜ | |  | | | |
 | 10 | presets-methodology | 3 | ⬜ | |  | | | |
 | 11 | verify-release | 3 | ⬜ | |  | | | |
