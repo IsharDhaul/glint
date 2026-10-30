@@ -62,6 +62,15 @@ def test_explain_lists_inputs_with_sources(build: Path) -> None:
     assert "stored snapshot value differs" not in r.output
 
 
+def test_explain_eps_shares_come_from_filings(build: Path) -> None:
+    r = runner.invoke(app, ["metrics", "AAPL", "--explain", "eps_growth_yoy", "--db", str(build)],
+                      env={"COLUMNS": "240"})  # fmt: skip
+    assert r.exit_code == 0, r.output
+    share_lines = [ln for ln in r.output.splitlines() if "diluted_shares" in ln]
+    assert share_lines and not any("price_stats" in ln for ln in share_lines)
+    assert any("WeightedAverageNumberOfDilutedSharesOutstanding" in ln for ln in share_lines)
+
+
 def test_unknown_ticker_and_metric(build: Path) -> None:
     assert runner.invoke(app, ["metrics", "ZZZZ", "--db", str(build)]).exit_code == 1
     r = runner.invoke(app, ["metrics", "AAPL", "--explain", "nope", "--db", str(build)])

@@ -3,8 +3,8 @@ earlier; CAGRs use fiscal years K years apart (a skipped year is INSUFFICIENT_HI
 
 import polars as pl
 
+from glint.contracts.enums import Basis, NoteCode
 from glint.contracts.enums import LineItem as L
-from glint.contracts.enums import NoteCode
 from glint.metrics.core import Guard, In, MetricExprs, den_le_zero, item, metric, metric_in, result
 from glint.metrics.inputs import FY, Q_1Y, TTM, TTM_1Y, Q, Slot
 from glint.metrics.params import Params
@@ -104,6 +104,9 @@ def _diluted(suffix: str, slot: Slot) -> In:
     """Diluted shares at the TTM end (see `inputs._eps_shares`), with item()'s null reasons."""
     base = item(L.DILUTED_SHARES, slot, label=f"diluted_shares_{slot.name}")
     col = f"diluted_shares__{suffix}"
+    derived = pl.col(col + "__d").fill_null(False)
+    at_end = Slot(suffix, Basis.Q, slot.end_col)  # the quarter at the TTM end (else the FY)
     return In(
-        base.label, pl.col(col), base.code, base.message, pl.col(col + "__d").fill_null(False)
-    )
+        base.label, pl.col(col), base.code, base.message, derived,
+        item=L.DILUTED_SHARES, slot=at_end,
+    )  # fmt: skip

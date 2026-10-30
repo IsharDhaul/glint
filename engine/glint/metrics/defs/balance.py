@@ -58,7 +58,10 @@ def net_debt(p: Params) -> MetricExprs:
 
 @metric("net_debt_to_ebitda")
 def net_debt_to_ebitda(p: Params) -> MetricExprs:
-    return ratio(metric_in("net_debt"), item(L.EBITDA, TTM))
+    """Built from net debt's inputs, not the `net_debt` metric: the ratio is currency-free, while
+    `net_debt` itself is a USD amount that the currency rule nulls for non-USD reporters."""
+    debt, cash, sti = item(L.TOTAL_DEBT, MRQ), item(L.CASH, MRQ), optional(L.ST_INVESTMENTS, MRQ)
+    return over(debt.value - cash.value - sti.value, [debt, cash, sti], item(L.EBITDA, TTM))
 
 
 @metric("debt_to_equity")

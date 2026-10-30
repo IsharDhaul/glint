@@ -21,6 +21,8 @@ class Params:
     price_stale_days: int = 7
     stale_annual_report_months: int = 15
     float_tolerance: float = 1e-9
+    history_fy_points: int = 10
+    history_ttm_points: int = 12
 
 
 def params_from(doc: dict[str, Any]) -> Params:
@@ -34,6 +36,8 @@ def params_from(doc: dict[str, Any]) -> Params:
         price_stale_days=int(doc["freshness"]["price_stale_days"]),
         stale_annual_report_months=int(doc["freshness"]["stale_annual_report_months"]),
         float_tolerance=float(doc["float_tolerance"]),
+        history_fy_points=int(m["history_points"]["fy"]),
+        history_ttm_points=int(m["history_points"]["ttm"]),
     )
 
 

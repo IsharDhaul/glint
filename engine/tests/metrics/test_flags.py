@@ -102,3 +102,17 @@ def test_restated(flags: pl.DataFrame) -> None:
 
 def test_quiet_company(flags: pl.DataFrame) -> None:
     assert of(flags, "F6") == {}
+
+
+def test_zero_or_negative_denominators_never_flag() -> None:
+    rows = [
+        ("Z", "revenue", "ttm", NOW, 100), ("Z", "revenue", "ttm", YEAR_AGO, 100),
+        ("Z", "inventory", "mrq", NOW, 0), ("Z", "inventory", "mrq", YEAR_AGO, 0),
+        ("Z", "receivables", "mrq", NOW, 0), ("Z", "receivables", "mrq", YEAR_AGO, 0),
+        ("Y", "revenue", "ttm", NOW, 100), ("Y", "revenue", "ttm", YEAR_AGO, 100),
+        ("Y", "inventory", "mrq", NOW, 50), ("Y", "inventory", "mrq", YEAR_AGO, 0),
+        ("X", "revenue", "ttm", NOW, 100), ("X", "revenue", "ttm", YEAR_AGO, -10),
+        ("X", "inventory", "mrq", NOW, 50), ("X", "inventory", "mrq", YEAR_AGO, 40),
+    ]  # fmt: skip
+    flags = evaluate_flags(run(rows, [{"cik": c} for c in "ZYX"]), fin(rows), load_rules())
+    assert flags.height == 0

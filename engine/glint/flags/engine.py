@@ -42,11 +42,15 @@ def rules(cfg: dict[str, Any]) -> list[Rule]:
     def c(i: str, slot: Slot) -> pl.Expr:
         return pl.col(col_name(i, slot))
 
-    rev_growth = c("revenue", TTM) / c("revenue", TTM_1Y) - 1
-    dso_change = (c("receivables", MRQ) / c("revenue", TTM)) / (
-        c("receivables", MRQ_1Y) / c("revenue", TTM_1Y)
-    ) - 1
-    inv_minus_rev = (c("inventory", MRQ) / c("inventory", MRQ_1Y) - 1) - rev_growth
+    def pos(e: pl.Expr) -> pl.Expr:
+        """A denominator: null unless > 0, so a ratio never becomes NaN or inf."""
+        return pl.when(e > 0).then(e)
+
+    rev_growth = c("revenue", TTM) / pos(c("revenue", TTM_1Y)) - 1
+    dso_now = c("receivables", MRQ) / pos(c("revenue", TTM))
+    dso_ago = c("receivables", MRQ_1Y) / pos(c("revenue", TTM_1Y))
+    dso_change = dso_now / pos(dso_ago) - 1
+    inv_minus_rev = (c("inventory", MRQ) / pos(c("inventory", MRQ_1Y)) - 1) - rev_growth
     years = cfg["earnings_without_cash"]["consecutive_fys"]
     no_cash = pl.all_horizontal(
         *((c("net_income", FY[k]) > 0) & (c("cfo", FY[k]) < 0) for k in range(years))
@@ -168,7 +172,7 @@ def evaluate_flags(frame: pl.DataFrame, fin: pl.DataFrame, cfg: dict[str, Any]) 
             q = question.replace("{x}", rule.x(ev)) if rule.x else question
             out.append({
                 "cik": row["cik"], "flag_id": rule.flag_id.value, "question": q,
-                "evidence": json.dumps(ev, sort_keys=False),
+                "evidence": json.dumps(ev, sort_keys=False, allow_nan=False),
             })  # fmt: skip
     flags = pl.DataFrame(out, schema=FLAG_SCHEMA)
     flags = pl.concat([flags, restatements(fin, frame, cfg)])

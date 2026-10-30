@@ -50,11 +50,10 @@ def fmt_value(v: Any, unit: Unit | None = None) -> str:
 def _source(fin: pl.DataFrame, item: LineItem, basis: str, end: date | None) -> tuple[str, str]:
     if end is None:
         return "—", "no period"
-    hit = fin.filter(
-        (pl.col("line_item") == item.value)
-        & (pl.col("basis") == basis)
-        & (pl.col("period_end") == end)
-    )
+    at = fin.filter((pl.col("line_item") == item.value) & (pl.col("period_end") == end))
+    hit = at.filter(pl.col("basis") == basis)
+    if hit.is_empty() and basis == "q":  # a fiscal year end: Q4 isn't filed, the FY row is used
+        hit, basis = at.filter(pl.col("basis") == "fy"), "fy"
     if hit.is_empty():
         return f"{basis.upper()} {end}", "not in the filings for this period"
     r = hit.row(0, named=True)

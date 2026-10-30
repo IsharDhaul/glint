@@ -28,7 +28,7 @@ flags:
   stale_filing:
     annual_report_age_months_gt: 15
     question: "The latest annual report is over 15 months old. Is the company late or delisting?"
-  late_filer:
+  late_filer:  # computed by WT-01 (universe/submissions.py, nt_filing_12m); keys document it
     lookback_months: 12
     forms: ["NT 10-K", "NT 10-Q"]
     question: "The company filed a late-filing notice. What delayed it?"
@@ -43,7 +43,7 @@ flags:
     lookback_fys: 2  # the latest two fiscal years
     items: [revenue, operating_income, net_income, cfo, total_assets, equity]
     question: "Prior figures were revised. What changed?"
-  fy_change:
+  fy_change:  # computed by WT-01 (universe/submissions.py, fy_end_changed); keys document it
     lookback_years: 2
     question: "Fiscal year end changed. Are periods comparable?"
 
@@ -71,6 +71,7 @@ metrics:
   roic_statutory_tax_rate: 0.21
   dps_cut_tolerance: 0.01
   dps_no_cut_years: 5
+  history_points: {fy: 10, ttm: 12}  # metric_history: latest FY ends / TTM ends per series
   small_peer_group_min: 5
   adv_sessions: 63
   return_sessions: {return_1m: 21, return_3m: 63, return_6m: 126, return_12m: 252}

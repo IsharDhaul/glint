@@ -1,6 +1,6 @@
 """metric_history: per-period series for the drawer sparklines (FY last 10, TTM last 12)."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import polars as pl
 import pytest
@@ -77,3 +77,30 @@ def test_applicability_and_no_null_rows(hist: pl.DataFrame) -> None:
     assert point(hist, "K", "gross_margin", "ttm", E0) is None  # n/m for banks: no series
     assert point(hist, "K", "revenue_ttm", "ttm", E0) == 10
     assert hist["value"].null_count() == 0
+
+
+def test_cap_currency_and_eligibility() -> None:
+    fy_end = D(2025, 12, 31)
+    rows: list[tuple[object, ...]] = []
+    for k in range(15):  # 15 fiscal years and 15 TTM ends
+        rows.append(("A", "revenue", "fy", D(2025 - k, 12, 31), 100 + k))
+        rows.append(("A", "revenue", "ttm", E0 - timedelta(days=91 * k), 100))
+    rows += [("E", "revenue", "fy", fy_end, 100), ("E", "operating_income", "fy", fy_end, 10)]
+    rows += [
+        ("C", "revenue", "fy", fy_end, 100), ("C", "ebitda", "fy", fy_end, 50),
+        ("C", "total_debt", "fy", fy_end, 80), ("C", "cash", "fy", fy_end, 30),
+    ]  # fmt: skip
+    cos = companies([
+        {"cik": "A"},
+        {"cik": "E", "reporting_currency": "EUR"},
+        {"cik": "C", "is_foreign_filer": True, "last_annual_form": "40-F"},
+    ])  # fmt: skip
+    h = build_history(cos, fin(rows), Params(), window=45)
+    a = h.filter((pl.col("cik") == "A") & (pl.col("metric_id") == "revenue_ttm"))
+    assert a.filter(pl.col("basis") == "fy").height == 10
+    assert a.filter(pl.col("basis") == "ttm").height == 12
+    assert a.filter(pl.col("basis") == "fy")["period_end"].min() == D(2016, 12, 31)
+    e = h.filter(pl.col("cik") == "E")
+    assert "revenue_ttm" not in e["metric_id"].to_list()  # a EUR amount is not a USD series
+    assert point(h, "E", "operating_margin", "fy", fy_end) == pytest.approx(0.1)
+    assert point(h, "C", "net_debt_to_ebitda", "fy", fy_end) == pytest.approx(1.0)  # 40-F USD

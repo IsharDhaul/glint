@@ -14,7 +14,9 @@ import polars as pl
 
 from glint.contracts.enums import Basis
 from glint.contracts.metrics import MetricRegistry, load_registry
-from glint.metrics.applicability import scope_expr
+from glint.financials.concepts import load_concepts
+from glint.metrics.applicability import currency_sensitive, scope_expr
+from glint.metrics.foreign import with_foreign_price_ok
 from glint.metrics.params import Params
 
 HISTORY_METRICS = (
@@ -127,16 +129,23 @@ def build_history(
         [_basis_points(fin, Basis.FY, window), _basis_points(fin, Basis.TTM, window)],
         how="diagonal",
     )
-    meta = companies.select(
-        "cik", "sector", "is_reit", "is_foreign_filer", pl.lit(False).alias("foreign_price_ok")
+    extra = ["last_annual_form"] if "last_annual_form" in companies.columns else []
+    meta = with_foreign_price_ok(
+        companies.select(
+            "cik", "sector", "is_reit", "is_foreign_filer", "reporting_currency", *extra
+        )
     )
     pts = pts.join(meta, on="cik", how="inner")
+    sensitive = currency_sensitive(registry, load_concepts())
+    non_usd = pl.col("reporting_currency").is_not_null() & (pl.col("reporting_currency") != "USD")
     parts: list[pl.DataFrame] = []
     for mid, expr in _formulas(p).items():
         m = registry.get(mid)
         n_m = pl.any_horizontal(
             pl.lit(False), *(scope_expr(s) for s in (m.applicability.not_meaningful if m else []))
         )
+        if mid in sensitive:
+            n_m = n_m | non_usd
         parts.append(
             pts.select(
                 "cik",
@@ -147,4 +156,9 @@ def build_history(
             )
         )
     out = pl.concat(parts).filter(pl.col("value").is_not_null() & pl.col("value").is_finite())
-    return out.sort("cik", "metric_id", "basis", "period_end")
+    keep = {"fy": p.history_fy_points, "ttm": p.history_ttm_points}
+    out = out.sort("cik", "metric_id", "basis", "period_end").filter(
+        pl.int_range(pl.len()).reverse().over("cik", "metric_id", "basis")
+        < pl.col("basis").replace_strict(keep, return_dtype=pl.Int64)
+    )
+    return out

@@ -16,6 +16,7 @@ def rows(cik: str) -> list[tuple[object, ...]]:
         (cik, "revenue", "ttm", NOW, 1000),
         (cik, "operating_income", "ttm", NOW, 100),
         (cik, "net_income", "ttm", NOW, 50),
+        (cik, "ebitda", "ttm", NOW, 150, True),
         (cik, "total_debt", "mrq", NOW, 200, True),
         (cik, "cash", "mrq", NOW, 80),
         (cik, "equity", "mrq", NOW, 400),
@@ -60,3 +61,8 @@ def test_non_usd_amounts(out: pl.DataFrame) -> None:
     assert cell(out, "E", "operating_margin")[0] == pytest.approx(0.1)  # currency cancels
     assert cell(out, "U", "revenue_ttm")[0] == 1000.0
     assert cell(out, "U", "pe_ttm")[0] == pytest.approx(10.0)
+
+
+def test_currency_free_ratio_survives(out: pl.DataFrame) -> None:
+    # EUR reporter: (200 − 80) / 150 = 0.8, the currency cancels
+    assert cell(out, "E", "net_debt_to_ebitda")[0] == pytest.approx(0.8)
