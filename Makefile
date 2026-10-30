@@ -2,7 +2,8 @@ SHELL := /bin/bash
 ENGINE := cd engine &&
 WEB := cd web &&
 
-.PHONY: setup check test perf e2e contracts docs dev-api dev-web fixtures synthetic
+.PHONY: setup check test perf e2e contracts docs dev-api dev-web fixtures synthetic \
+	schedule-install schedule-remove
 
 setup:  ## uv sync + npm ci
 	$(ENGINE) uv sync
@@ -45,3 +46,21 @@ fixtures:  ## rebuild real SEC fixtures (network; needs GLINT_SEC_USER_AGENT in 
 
 synthetic:  ## rebuild the synthetic build + web mocks
 	$(ENGINE) uv run glint fixtures synthetic
+
+SCHEDULE_LABEL := com.glint.refresh
+SCHEDULE_PLIST := $(HOME)/Library/LaunchAgents/$(SCHEDULE_LABEL).plist
+
+schedule-install:  ## launchd: `glint refresh` daily at 09:15 London (optional; scripts/launchd)
+	@[[ "$$(readlink /etc/localtime)" == *Europe/London ]] || \
+		echo "warning: this Mac's time zone isn't Europe/London; 09:15 is local time"
+	@mkdir -p "$(HOME)/GlintData/logs" "$(HOME)/Library/LaunchAgents"
+	sed -e "s|__REPO__|$(CURDIR)|g" -e "s|__UV__|$$(command -v uv)|g" -e "s|__HOME__|$(HOME)|g" \
+		scripts/launchd/$(SCHEDULE_LABEL).plist.template > "$(SCHEDULE_PLIST)"
+	plutil -lint "$(SCHEDULE_PLIST)"
+	-launchctl bootout gui/$$(id -u) "$(SCHEDULE_PLIST)" 2>/dev/null
+	launchctl bootstrap gui/$$(id -u) "$(SCHEDULE_PLIST)"
+	@echo "installed: glint refresh at 09:15 daily from $(CURDIR); logs in ~/GlintData/logs"
+
+schedule-remove:  ## remove the launchd job
+	-launchctl bootout gui/$$(id -u) "$(SCHEDULE_PLIST)"
+	rm -f "$(SCHEDULE_PLIST)"
