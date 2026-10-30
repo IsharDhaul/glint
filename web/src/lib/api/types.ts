@@ -1106,8 +1106,11 @@ export interface components {
         SourceFiling: {
             /** Accn */
             accn: string;
-            /** Form */
-            form: string;
+            /**
+             * Form
+             * @description Form type (10-K, 10-Q, …); null when the build doesn't record it
+             */
+            form: string | null;
             /**
              * Filed
              * Format: date

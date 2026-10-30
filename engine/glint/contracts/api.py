@@ -283,7 +283,9 @@ class HistoryPoint(_Model):
 
 class SourceFiling(_Model):
     accn: str
-    form: str
+    form: str | None = Field(
+        description="Form type (10-K, 10-Q, …); null when the build doesn't record it"
+    )
     filed: date
     url: str
 
