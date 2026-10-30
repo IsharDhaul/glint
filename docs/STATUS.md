@@ -7,7 +7,7 @@
 | 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
 | 03 | normalize | 1 | ✅ | #12 | 2026-10-29 | 2026-10-30 | 2 | Core coverage 83.6% (domestic non-fin, TTM/MRQ) after review fixes: R1 tripwire, not 90%; §4.3 rule 6 amended (TTM bridge); hand-offs: NVRI predecessor (WT-01), EPS TTM + common TTM end (WT-06), debt component tags in whitelist (WT-00) |
 | 04 | screen-engine | 1 | ✅ | #10 | 2026-10-29 | 2026-10-29 | 1 | NearMiss.note contract change proposed (decisions/WT-04.md); web/mocks stale since #6 (WT-00/WT-05) |
-| 05 | web-ui | 1 | 🟨 | #19 | 2026-10-29 | | 2 | Mock mode only; contract gaps 1–4 in decisions/WT-05.md for §8.6; web/mocks regenerated; real-API switch is WT-09 |
+| 05 | web-ui | 1 | ✅ | #19 | 2026-10-29 | 2026-10-30 | 2 | Mock mode only; contract gaps 1–4 in decisions/WT-05.md for §8.6; web/mocks regenerated; real-API switch is WT-09 |
 | 06 | metrics | 2 | ⬜ | |  | | | |
 | 07 | pipeline | 2 | ⬜ | |  | | | |
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
