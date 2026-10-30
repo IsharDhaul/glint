@@ -1,14 +1,18 @@
 """The real stages end to end, WT-06's metrics included, against a fake SEC and a fake price
 provider."""
 
-from datetime import date
+import threading
+from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
 import httpx
+import orjson
+import polars as pl
 import pytest
 
 from glint.contracts.pipeline import BuildContext, BuildOptions
+from glint.core.filelock import raw_lock
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
 from glint.core.settings import Settings
@@ -142,3 +146,84 @@ def test_price_stats_follow_ticker_changes(settings: Settings) -> None:
     with duckdb.connect(str(ctx.build_db), read_only=True) as con:
         rows = con.execute("SELECT ticker, history_days, close FROM price_stats").fetchall()
     assert rows == [("TXCP", 5, 60.0)]
+
+
+def meta_of(db: Path) -> dict[str, str]:
+    with duckdb.connect(str(db), read_only=True) as con:
+        return dict(con.execute("SELECT key, value FROM build_meta").fetchall())
+
+
+def test_partial_run_stays_on_its_build_s_sources(settings: Settings) -> None:
+    """--only metrics after a newer SEC folder and newer bars appear on disk: the build's
+    as-of dates and the archive date stay those of the data it was built from."""
+    paths = Paths.from_settings(settings)
+    transport, _ = fake_sec()
+    provider = FakeProvider()
+    runner = Runner(settings, stages(transport, provider), clock=ticking_clock())
+    cold = runner.run()
+    assert cold.published, cold.error
+    before = meta_of(cold.build_db)
+
+    (old,) = [p for p in paths.sec_raw.iterdir() if p.is_dir()]
+    newer = paths.sec_raw / "2099-01-01"
+    newer.mkdir()
+    m = orjson.loads((old / "manifest.json").read_bytes())
+    for entry in m["files"].values():
+        entry["fetched_at"], entry["last_modified"] = "2099-01-01T06:00:00+00:00", None
+    (newer / "manifest.json").write_bytes(orjson.dumps(m))
+    store = PriceStore(paths)
+    later = date.fromisoformat(before["as_of_prices"]) + timedelta(days=7)
+    with store.writer():
+        store.write_day(later, [Bar("AAPL", later, 1, 1, 1, 1, 1, 1)], source="t")
+
+    partial = runner.run(only=["metrics"])
+    assert partial.published, partial.error
+    after = meta_of(partial.build_db)
+    assert after["as_of_fundamentals"] == before["as_of_fundamentals"]
+    assert after["as_of_prices"] == before["as_of_prices"]
+    assert [p.name for p in paths.snapshots.iterdir()] == [
+        f"date={before['as_of_fundamentals'][:10]}"
+    ]
+
+
+def test_a_rewritten_companies_parquet_is_not_reused(settings: Settings) -> None:
+    from glint.pipeline.stages import companies_are_current  # noqa: PLC0415
+    from glint.universe.build import COMPANIES_FILE  # noqa: PLC0415
+
+    paths = Paths.from_settings(settings)
+    transport, _ = fake_sec()
+    runner = Runner(settings, stages(transport, FakeProvider()), clock=ticking_clock())
+    assert runner.run().published
+    (folder,) = [p for p in paths.sec_raw.iterdir() if p.is_dir()]
+    assert companies_are_current(folder)
+    # another checkout's `glint ingest sec` rewrites it (here: one company fewer)
+    df = pl.read_parquet(folder / COMPANIES_FILE)
+    df.head(df.height - 1).write_parquet(folder / COMPANIES_FILE)
+    assert not companies_are_current(folder)
+    # financials alone notices it no longer matches what the companies stage loaded
+    report = runner.run(only=["financials"])
+    assert report.status == "failed" and report.failed_stage == "financials"
+    assert "--from companies" in (report.error or "")
+    again = runner.run(BuildOptions(no_download=True))
+    assert again.published, again.error
+    assert "rebuilt" in ({s.name: s for s in again.stages}["companies"].note or "")
+
+
+def test_stages_wait_for_another_holder_of_raw_lock(settings: Settings) -> None:
+    paths = Paths.from_settings(settings)
+    transport, _ = fake_sec()
+    runner = Runner(settings, stages(transport, FakeProvider()), clock=ticking_clock())
+    held, release = threading.Event(), threading.Event()
+
+    def other_worktree() -> None:
+        with raw_lock(paths.raw_dir):
+            held.set()
+            release.wait(5)
+
+    t = threading.Thread(target=other_worktree)
+    t.start()
+    held.wait(5)
+    threading.Timer(0.5, release.set).start()
+    report = runner.run()
+    t.join()
+    assert report.published, report.error

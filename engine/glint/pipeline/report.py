@@ -228,6 +228,7 @@ def render(report: "RunReport", cmp: Comparison | None) -> str:
 
     warnings = [f"{s.name}: {w}" for s in report.stages if s.result for w in s.result.warnings]
     warnings += [f"report: {w}" for w in (cmp.warnings if cmp else [])]
+    warnings += [f"publish: {n}" for n in report.notices]
     lines += ["", "## Warnings", ""]
     lines += [f"- {w}" for w in warnings] or ["None."]
     lines += ["", "_Educational tool. Not investment advice._", ""]

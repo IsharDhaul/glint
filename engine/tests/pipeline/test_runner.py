@@ -166,3 +166,38 @@ def test_user_db_is_never_opened(settings: Settings, monkeypatch: pytest.MonkeyP
     assert opened, "the spy saw the build connections"
     assert paths.user_db.resolve() not in opened
     assert (paths.user_db.read_bytes(), paths.user_db.stat().st_mtime_ns) == before
+
+
+def test_partial_run_carries_over_counts_and_leaves_the_live_build_alone(
+    settings: Settings,
+) -> None:
+    paths = Paths.from_settings(settings)
+    first = runner(settings, financials={"counts": {"coverage.domestic.revenue": 90}}).run()
+    live = first.build_db.read_bytes(), first.build_db.stat().st_mtime_ns
+    second = runner(settings).run(from_="metrics")
+    assert second.published
+    assert (first.build_db.read_bytes(), first.build_db.stat().st_mtime_ns) == live
+    counts = orjson.loads(str(run_row(second.build_db)["counts"]))
+    # financials didn't rerun, but the next build's comparison still needs its numbers
+    assert counts["financials"] == {"coverage.domestic.revenue": 90}
+    assert set(counts) == {"download_sec", "financials", "metrics", "publish"}
+    assert read_pointer(paths).build_id == second.build_id  # type: ignore[union-attr]
+
+
+def test_a_failure_after_the_swap_is_a_notice_not_a_failure(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(*_: object, **__: object) -> None:
+        raise OSError("disk said no")
+
+    monkeypatch.setattr("glint.pipeline.runner.prune_sec_folders", boom)
+    report = runner(settings).run()
+    assert report.published and report.status == "warn"
+    assert report.notices == ["old SEC folders not pruned (next run retries): disk said no"]
+    assert report.report_path is not None and "disk said no" in report.report_path.read_text()
+
+
+def test_dry_run_checks_a_partial_run_too(settings: Settings) -> None:
+    report = runner(settings).run(BuildOptions(dry_run=True), only=["metrics"])
+    assert report.status == "dry-run" and "full `glint refresh`" in (report.error or "")
+    assert not settings.db_dir.exists()

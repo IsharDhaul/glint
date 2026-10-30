@@ -11,7 +11,7 @@
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,7 @@ from glint.ingest.sec.download import prune as prune_sec_folders
 from glint.pipeline.report import Comparison, compare, render, write_report
 from glint.pipeline.stages import (
     BUILD_ID_FORMAT,
+    SEC_FOLDER_KEY,
     BaseStage,
     connect_build,
     init_build_tables,
@@ -87,10 +88,18 @@ class RunReport:
     log_path: Path | None = None
     comparison: Comparison | None = None
     report_path: Path | None = None
+    # --only/--from: counts of the stages not rerun, carried over from the copied build so the
+    # next run's comparison still has every stage's numbers.
+    inherited_counts: dict[str, dict[str, int]] = field(default_factory=dict[str, dict[str, int]])
+    notices: list[str] = field(default_factory=list[str])  # after the swap (can't fail the run)
 
     @property
     def build_db(self) -> Path:
         return self.paths.build_db(self.build_id)
+
+    def counts(self) -> dict[str, dict[str, int]]:
+        ran = {s.name: s.result.counts for s in self.stages if s.result is not None}
+        return {**self.inherited_counts, **ran}
 
     def result(self, name: str) -> StageResult | None:
         return next((s.result for s in self.stages if s.name == name), None)
@@ -194,38 +203,74 @@ class Runner:
         return report
 
     def _dry_run(self, ctx: BuildContext, report: RunReport) -> None:
+        if report.partial and self._needs_build(report):
+            try:
+                self._inherit(ctx, report, pointer_db(self.paths, self._partial_source(report)))
+            except GlintError as exc:
+                report.error = exc.message
+        downloads = False
         for run in report.stages:
             if not run.selected:
+                continue
+            if run.name == "extract_facts" and downloads:
+                run.note = "runs unless SEC answers 304 (decided after download_sec)"
                 continue
             stage = self._stage(run.name)
             try:
                 run.skip_reason = stage.skip_reason(ctx)
             except GlintError as exc:
                 run.skip_reason = f"would fail: {exc.message}"
+            downloads = downloads or (run.name == "download_sec" and run.skip_reason is None)
         report.status = "dry-run"
 
     def _stage(self, name: str) -> BaseStage:
         return next(s for s in self.stages if s.name == name)
 
+    def _needs_build(self, report: RunReport) -> bool:
+        return any(r.selected and self._stage(r.name).writes_build for r in report.stages)
+
+    def _partial_source(self, report: RunReport) -> CurrentPointer:
+        prev = report.previous
+        if prev is None or prev.synthetic:
+            raise RefreshError(
+                "--only/--from rerun stages on a copy of the current real build, and there "
+                "isn't one (current.json is missing or synthetic): run a full `glint refresh`"
+            )
+        if prev.db_schema_version != DB_SCHEMA_VERSION:
+            raise RefreshError(
+                f"current build is schema v{prev.db_schema_version}, engine is "
+                f"v{DB_SCHEMA_VERSION}: run a full `glint refresh`"
+            )
+        return prev
+
+    def _inherit(self, ctx: BuildContext, report: RunReport, db: Path) -> None:
+        """A partial run keeps the copied build's SEC folder (unless it rebuilds companies) and
+        the counts of the stages it doesn't rerun."""
+        with duckdb.connect(str(db), read_only=True) as con:
+            row = con.execute(
+                "SELECT counts, source_timestamps FROM pipeline_runs "
+                "WHERE status IN ('ok', 'warn') ORDER BY finished DESC LIMIT 1"
+            ).fetchone()
+        if row is None:
+            return
+        counts: dict[str, dict[str, int]] = orjson.loads(row[0])
+        sources: dict[str, str] = orjson.loads(row[1])
+        selected = {r.name for r in report.stages if r.selected}
+        report.inherited_counts = {k: v for k, v in counts.items() if k not in selected}
+        folder = sources.get(SEC_FOLDER_KEY)
+        if folder is not None and "companies" not in selected:
+            ctx.raw_date = date.fromisoformat(folder)
+
     def _prepare_build(self, ctx: BuildContext, report: RunReport) -> bool:
         """Create (or, for a partial run, seed) the build file. False: no build needed."""
-        if not any(r.selected and self._stage(r.name).writes_build for r in report.stages):
+        if not self._needs_build(report):
             return False
         if ctx.build_db.exists():
             raise RefreshError(f"{ctx.build_db} already exists; wait a second and rerun")
         if report.partial:
-            prev = report.previous
-            if prev is None or prev.synthetic:
-                raise RefreshError(
-                    "--only/--from rerun stages on a copy of the current real build, and there "
-                    "isn't one (current.json is missing or synthetic): run a full `glint refresh`"
-                )
-            if prev.db_schema_version != DB_SCHEMA_VERSION:
-                raise RefreshError(
-                    f"current build is schema v{prev.db_schema_version}, engine is "
-                    f"v{DB_SCHEMA_VERSION}: run a full `glint refresh`"
-                )
-            seed_from(pointer_db(self.paths, prev), ctx.build_db)
+            source = pointer_db(self.paths, self._partial_source(report))
+            self._inherit(ctx, report, source)
+            seed_from(source, ctx.build_db)
         ctx.build_db.parent.mkdir(parents=True, exist_ok=True)
         with connect_build(ctx) as con:
             init_build_tables(con)
@@ -254,9 +299,8 @@ class Runner:
                     break
                 if has_build:
                     if run.name == PUBLISH:
-                        counts = {r.stage: r.counts for r in ctx.results.values()}
                         report.comparison = compare(
-                            self.paths, ctx.build_db, counts, report.previous
+                            self.paths, ctx.build_db, report.counts(), report.previous
                         )
                         report.status = _final_status(report)
                         report.finished = self.clock()
@@ -341,7 +385,7 @@ class Runner:
             report.finished,
             report.status,
             orjson.dumps({r.stage: r.duration_s for r in results}).decode(),
-            orjson.dumps({r.stage: r.counts for r in results}).decode(),
+            orjson.dumps(report.counts()).decode(),
             orjson.dumps(source_timestamps(ctx)).decode(),
             orjson.dumps(_warnings(report)).decode(),
         ]
@@ -358,20 +402,32 @@ class Runner:
         created = datetime.strptime(ctx.build_id, BUILD_ID_FORMAT).replace(tzinfo=UTC)
         write_pointer(self.paths, ctx.build_id, created)
         report.published = True
+        # The build is live: tidying up can only add a notice, never turn this into a failure.
         keep = {ctx.build_id}
         if report.previous is not None:
             keep.add(report.previous.build_id)
         assert len(keep) <= KEEP_BUILDS
-        report.pruned_builds = prune_builds(self.paths, keep)
+        try:
+            report.pruned_builds = prune_builds(self.paths, keep)
+        except OSError as exc:
+            report.notices.append(f"old builds not pruned: {exc}")
         # Old SEC folders go only after a build from the new one succeeded (WT-01's rule).
-        with raw_lock(self.paths.raw_dir, timeout_s=60):
-            prune_sec_folders(self.paths.sec_raw, marker=COMPANIES_FILE)
+        try:
+            with raw_lock(self.paths.raw_dir, timeout_s=60):
+                prune_sec_folders(self.paths.sec_raw, marker=COMPANIES_FILE)
+        except (GlintError, OSError) as exc:
+            msg = exc.message if isinstance(exc, GlintError) else str(exc)
+            report.notices.append(f"old SEC folders not pruned (next run retries): {msg}")
+        if report.notices:
+            log.warning("post_publish_notices", extra={"notices": report.notices})
+            report.status = "warn"
 
 
 def _warnings(report: RunReport) -> list[str]:
     out = [f"{s.name}: {w}" for s in report.stages if s.result for w in s.result.warnings]
     cmp = report.comparison
-    return out + [f"report: {w}" for w in (cmp.warnings if cmp else [])]
+    out += [f"report: {w}" for w in (cmp.warnings if cmp else [])]
+    return out + [f"publish: {n}" for n in report.notices]
 
 
 def _final_status(report: RunReport) -> str:

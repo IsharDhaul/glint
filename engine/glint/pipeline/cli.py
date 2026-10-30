@@ -64,13 +64,15 @@ def _print_plan(report: RunReport) -> None:
         elif run.skip_reason:
             table.add_row(run.name, f"skip: {run.skip_reason}")
         else:
-            table.add_row(run.name, "run")
+            table.add_row(run.name, f"run ({run.note})" if run.note else "run")
     console.print(table)
     prev = report.previous
     current = "none" if prev is None else prev.build_id + (" (synthetic)" if prev.synthetic else "")
     console.print(f"current build: {current} · new build would go to {report.build_db}")
     if report.partial:
         console.print("partial run: starts from a copy of the current build")
+    if report.error:
+        console.print(f"[red]would fail:[/red] {report.error}")
     console.print("dry run: nothing was downloaded or written.")
 
 
@@ -141,5 +143,7 @@ def _print_outcome(report: RunReport) -> None:
         )
         if report.pruned_builds:
             console.print(f"  removed old builds: {', '.join(report.pruned_builds)}")
+        for n in report.notices:
+            console.print(f"[yellow]⚠ {n}[/yellow]")
     else:
         console.print(f"✓ done ({report.status}); no build stage selected, nothing published")

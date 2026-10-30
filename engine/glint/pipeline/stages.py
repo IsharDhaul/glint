@@ -71,6 +71,9 @@ COMPANIES_INPUT_CONFIGS = (
 )
 UNIVERSE_SOURCE = REPO_ROOT / "engine" / "glint" / "universe"
 
+RAW_LOCK_WAIT_S = 600.0
+"""How long a stage waits for `raw.lock` (another worktree's ingest) before failing the run."""
+
 PRICE_STATS_SESSIONS = 260
 """Sessions read for price stats: the longest window (252 + 1) plus a margin."""
 
@@ -167,6 +170,10 @@ def init_build_tables(con: duckdb.DuckDBPyConnection) -> None:
         con.execute(ddl)
 
 
+def _sha_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def _sha_files(paths: list[Path]) -> str:
     h = hashlib.sha256()
     for p in paths:
@@ -206,12 +213,23 @@ def extract_is_current(folder: Path) -> bool:
 
 
 def companies_are_current(folder: Path) -> bool:
+    """The stamp matches today's inputs *and* the parquet is the one this pipeline wrote (another
+    checkout's `glint ingest sec` may have rewritten it with different code)."""
     stamp = _read_json(folder / COMPANIES_STAMP)
-    return (
-        stamp is not None
-        and (folder / COMPANIES_FILE).exists()
-        and stamp == companies_inputs(folder)
-    )
+    if stamp is None or not (folder / COMPANIES_FILE).exists():
+        return False
+    parquet = stamp.pop("parquet_sha256", None)
+    return stamp == companies_inputs(folder) and parquet == _sha_file(folder / COMPANIES_FILE)
+
+
+def check_companies_unchanged(folder: Path) -> None:
+    """Financials re-reads companies.parquet: fail if it changed since the companies stage."""
+    stamp = _read_json(folder / COMPANIES_STAMP) or {}
+    if stamp.get("parquet_sha256") != _sha_file(folder / COMPANIES_FILE):
+        raise StageFailedError(
+            f"{folder.name}/{COMPANIES_FILE} isn't the one the companies stage loaded (another "
+            "process rewrote it): rerun with --from companies"
+        )
 
 
 # --- stages ----------------------------------------------------------------------------------
@@ -242,7 +260,7 @@ class DownloadSec(BaseStage):
             async with self.gateway(ctx.settings) as gw:
                 return await download_bulk(gw, ctx.paths.sec_raw)
 
-        with raw_lock(ctx.paths.raw_dir):
+        with raw_lock(ctx.paths.raw_dir, timeout_s=RAW_LOCK_WAIT_S):
             report = asyncio.run(go())
         ctx.raw_date = date.fromisoformat(report.folder.name)
         changed = [f for f in report.files if f.changed]
@@ -272,7 +290,7 @@ class ExtractFacts(BaseStage):
 
     def execute(self, ctx: BuildContext) -> Outcome:
         folder = sec_folder(ctx)
-        with raw_lock(ctx.paths.raw_dir):
+        with raw_lock(ctx.paths.raw_dir, timeout_s=RAW_LOCK_WAIT_S):
             stats = extract_folder(folder)
         counts = {
             "companies": stats.companies,
@@ -299,10 +317,14 @@ class Companies(BaseStage):
         if companies_are_current(folder):
             note = f"reused {folder.name}/{COMPANIES_FILE} (same SEC files, config and code)"
         else:
-            with raw_lock(ctx.paths.raw_dir):
+            with raw_lock(ctx.paths.raw_dir, timeout_s=RAW_LOCK_WAIT_S):
                 report = write_companies(folder, as_of=date.fromisoformat(folder.name))
+                stamp = {
+                    **companies_inputs(folder),
+                    "parquet_sha256": _sha_file(folder / COMPANIES_FILE),
+                }
                 (folder / COMPANIES_STAMP).write_bytes(
-                    orjson.dumps(companies_inputs(folder), option=orjson.OPT_INDENT_2)
+                    orjson.dumps(stamp, option=orjson.OPT_INDENT_2)
                 )
             note = f"rebuilt {COMPANIES_FILE} in {report.seconds:,.0f} s"
             if report.missing_submissions:
@@ -344,6 +366,7 @@ class Financials(BaseStage):
 
     def execute(self, ctx: BuildContext) -> Outcome:
         folder = sec_folder(ctx)
+        check_companies_unchanged(folder)
         companies = pl.read_parquet(folder / COMPANIES_FILE)
         concepts = load_concepts()
         with connect_build(ctx) as con:
@@ -488,7 +511,10 @@ def as_of_fundamentals(folder: Path) -> str:
 def write_build_meta(ctx: BuildContext) -> int:
     """build_meta for this build: schema version, id, and the as-of dates of its sources."""
     folder = sec_folder(ctx)
-    prices_as_of = PriceStore(ctx.paths).latest_date()
+    with connect_build(ctx) as con:
+        row = con.execute("SELECT max(as_of) FROM price_stats").fetchone()
+    # The bars this build's price_stats came from, not whatever is newest on disk now.
+    prices_as_of = row[0] if row and row[0] is not None else None
     meta = {
         "db_schema_version": str(DB_SCHEMA_VERSION),
         "build_id": ctx.build_id,
@@ -498,7 +524,7 @@ def write_build_meta(ctx: BuildContext) -> int:
         "as_of_fundamentals": as_of_fundamentals(folder),
     }
     if prices_as_of is not None:
-        meta["as_of_prices"] = prices_as_of.isoformat()
+        meta["as_of_prices"] = prices_as_of.isoformat()[:10]
     with connect_build(ctx) as con:
         con.execute("DELETE FROM build_meta")
         con.executemany("INSERT INTO build_meta VALUES (?, ?)", sorted(meta.items()))
@@ -547,6 +573,10 @@ class Publish(BaseStage):
         return Outcome(counts={"build_meta_keys": n})
 
 
+SEC_FOLDER_KEY = "sec.folder"
+"""In `pipeline_runs.sources`: the SEC download folder the build was made from."""
+
+
 def source_timestamps(ctx: BuildContext) -> dict[str, str]:
     """For pipeline_runs: when each source was last changed / fetched."""
     out: dict[str, str] = {}
@@ -555,6 +585,7 @@ def source_timestamps(ctx: BuildContext) -> dict[str, str]:
     except StageFailedError:
         folder = None
     if folder is not None:
+        out[SEC_FOLDER_KEY] = folder.name
         for name, entry in manifest(folder)["files"].items():
             out[f"sec.{name}"] = str(entry.get("last_modified") or entry.get("fetched_at"))
     latest = PriceStore(ctx.paths).latest_date()
