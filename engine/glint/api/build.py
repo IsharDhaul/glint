@@ -163,41 +163,46 @@ class BuildManager:
         return self._paths
 
     def _refresh(self) -> None:
-        """Stat the pointer (at most every `check_interval` s while a build is being served,
-        on every call while there isn't one) and reopen if it changed."""
+        """Stat the pointer at most every `check_interval` s while a build is being served; on
+        every call while there isn't one. Reopen when it changed, and retry a failed open every
+        `check_interval` s even if it didn't (the file it points at may appear, or a lock clear)."""
         now = self._clock()
+        due = self._checked_at is None or now - self._checked_at >= self.check_interval
         healthy = self._build is not None
-        if (
-            healthy
-            and self._checked_at is not None
-            and now - self._checked_at < self.check_interval
-        ):
+        if healthy and not due:
             return
-        self._checked_at = now
         stat = _stat_key(self.paths.current_pointer)
-        if self._loaded and stat == self._stat:
+        changed = not self._loaded or stat != self._stat
+        if not changed and (healthy or not due):
+            if healthy:
+                self._checked_at = now
             return
-        self._loaded, self._stat = True, stat
-        previous = self._build.build_id if self._build else None
+        self._checked_at, self._loaded, self._stat = now, True, stat
+        old = self._build
         self._build, self._error = None, None
         try:
             pointer = read_pointer(self.paths)
             if pointer is None:
                 self._error = BuildUnavailableError(ErrorCode.NO_BUILD, NO_BUILD_MESSAGE, None)
             else:
+                if old is not None and old.path == build_db_path(pointer, self.paths):
+                    # Rebuilt in place (e.g. `glint fixtures synthetic`): DuckDB would hand back
+                    # the cached, unlinked database while the old connection is open.
+                    old.con.close()
                 self._build = _open(pointer, self.paths)
         except BuildUnavailableError as exc:
             self._error = exc
         except ContractError as exc:
             self._error = BuildUnavailableError(ErrorCode.NO_BUILD, exc.message, None)
-        except duckdb.Error as exc:
+        except Exception as exc:  # any open failure is "no usable build", not a 500 loop
+            log.exception("build_open_failed")
             self._error = BuildUnavailableError(
                 ErrorCode.NO_BUILD, f"The build can't be opened: {exc}", None
             )
         log_event(
             log,
             "build_opened",
-            previous=previous,
+            previous=old.build_id if old else None,
             build=self._build.build_id if self._build else None,
             error=self._error.code if self._error else None,
         )
@@ -217,6 +222,16 @@ class BuildManager:
             return self.get()
         except BuildUnavailableError:
             return None
+
+    def last_build_id(self) -> str | None:
+        """The build id as of the last check, without re-checking (safe in async code; only
+        the very first call, before any check, looks at the pointer)."""
+        with self._lock:
+            if not self._loaded:
+                self._refresh()
+            if self._build is not None:
+                return self._build.build_id
+            return self._error.build_id if self._error else None
 
     def build_id(self) -> str | None:
         """For `build_id` on every response, including 503s."""

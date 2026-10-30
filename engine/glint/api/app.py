@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import glint
 from glint.api.build import BuildManager
+from glint.api.deps import response_build_id
 from glint.api.errors import install_error_handlers
 from glint.api.routers import catalog, companies, health, meta, nl, saved, screen
 from glint.contracts.api import ErrorResponse
@@ -53,7 +54,7 @@ def create_app(builds: BuildManager | None = None) -> FastAPI:
     ) -> Response:
         start = time.perf_counter()
         response = await call_next(request)
-        build_id = manager.build_id()
+        build_id = response_build_id(request)
         if build_id is not None:
             response.headers[BUILD_HEADER] = build_id
         log_event(

@@ -120,6 +120,22 @@ def test_export_nulls_are_empty_with_a_reason(client: TestClient) -> None:
     assert "rank" not in rows[0]
 
 
+def test_export_null_rank_says_why(client: TestClient) -> None:
+    """Ranked without `rank_score` as a column: a null rank still carries its reason."""
+    body = {
+        "rank": {"method": "rank_sum", "factors": [{"metric": "roic", "weight": 1},
+                                                   {"metric": "pe_ttm", "weight": 1}]},
+        "columns": ["ticker", "roic"],
+        "limit": 1000,
+    }  # fmt: skip
+    rows = list(csv.DictReader(io.StringIO(client.post("/api/screen/export", json=body).text)))
+    assert "rank_score" not in rows[0]
+    unranked = [r for r in rows if r["rank"] == ""]
+    assert unranked, "rank_sum needs every factor, so some rows are unranked"
+    assert all("rank: " in r["notes"] for r in unranked)
+    assert all("rank_score" not in r["notes"] for r in rows)
+
+
 def test_export_adds_ticker_when_not_a_column(client: TestClient) -> None:
     r = client.post("/api/screen/export", json={"columns": ["roic"], "limit": 3})
     header = next(csv.reader(io.StringIO(r.text)))

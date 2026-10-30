@@ -7,7 +7,17 @@ import duckdb
 import pytest
 from fastapi.testclient import TestClient
 
-from glint.api.build import POINTER_CHECK_SECONDS, BuildManager, BuildUnavailableError
+import glint.api.build as build_module
+from glint.api.build import (
+    POINTER_CHECK_SECONDS,
+    Build,
+    BuildManager,
+    BuildUnavailableError,
+    read_pointer,
+)
+from glint.api.routers import catalog
+from glint.contracts.api import SectorCount
+from glint.contracts.db import CurrentPointer
 from glint.contracts.metrics import MetricRegistry
 from glint.core.paths import Paths
 from tests.api.conftest import ClientFor, point_at, write_test_build
@@ -157,3 +167,89 @@ def test_cors_allows_only_local_web_ports(client: TestClient, origin: str, allow
         headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
     )
     assert (r.headers.get("access-control-allow-origin") == origin) is allowed
+
+
+# --- review fixes --------------------------------------------------------------------------------
+
+
+def test_failed_open_is_retried_without_a_pointer_change(
+    client_for: ClientFor, tmp_path: Path, live_registry: MetricRegistry
+) -> None:
+    """The pointer can land before its file (or hit a lock): retry every check interval."""
+    data = tmp_path / "data"
+    data.mkdir()
+    point_at(data, "late")
+    clock = FakeClock()
+    c = client_for(data, clock=clock)
+    assert c.get("/api/sectors").status_code == 503
+    write_test_build(data, "late", live_registry, 20, point=False)  # pointer untouched
+    assert c.get("/api/sectors").status_code == 503  # not retried before the interval
+    clock.now += POINTER_CHECK_SECONDS
+    assert c.get("/api/sectors").status_code == 200
+
+
+def test_unexpected_open_error_is_503_then_recovers(
+    client_for: ClientFor,
+    tmp_path: Path,
+    live_registry: MetricRegistry,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = tmp_path / "data"
+    write_test_build(data, "b1", live_registry, 20)
+    calls = {"n": 0}
+
+    def flaky(paths: Paths | None = None) -> CurrentPointer | None:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise PermissionError("current.json: permission denied")
+        return read_pointer(paths)
+
+    monkeypatch.setattr(build_module, "read_pointer", flaky)
+    clock = FakeClock()
+    c = client_for(data, clock=clock)
+    r = c.get("/api/sectors")
+    assert r.status_code == 503
+    assert "permission denied" in r.json()["message"]
+    clock.now += POINTER_CHECK_SECONDS
+    assert c.get("/api/sectors").status_code == 200
+
+
+def test_rebuild_in_place_serves_the_new_file(
+    client_for: ClientFor, tmp_path: Path, live_registry: MetricRegistry
+) -> None:
+    """`glint fixtures synthetic` rewrites builds/synthetic.duckdb under the same name."""
+    data = tmp_path / "data"
+    write_test_build(data, "same", live_registry, 30)
+    clock = FakeClock()
+    c = client_for(data, clock=clock)
+    assert c.get("/api/meta").json()["universe_counts"]["companies"] == 30
+    # The CLI (another process) unlinks and rewrites the file: a new inode at the same path.
+    staged = write_test_build(tmp_path / "staging", "same", live_registry, 45, point=False)
+    staged.replace(data / "builds" / "same.duckdb")
+    point_at(data, "same")
+    clock.now += POINTER_CHECK_SECONDS
+    assert c.get("/api/meta").json()["universe_counts"]["companies"] == 45
+
+
+def test_header_names_the_build_the_request_used(
+    client_for: ClientFor,
+    tmp_path: Path,
+    live_registry: MetricRegistry,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A swap that lands mid-request doesn't relabel the response."""
+    data = tmp_path / "data"
+    write_test_build(data, "a", live_registry, 20)
+    write_test_build(data, "b", live_registry, 20, point=False)
+    clock = FakeClock()
+    real = catalog._sector_counts  # pyright: ignore[reportPrivateUsage]
+
+    def swap_mid_request(build: Build) -> list[SectorCount]:
+        point_at(data, "b")
+        clock.now += POINTER_CHECK_SECONDS
+        return real(build)
+
+    monkeypatch.setattr(catalog, "_sector_counts", swap_mid_request)
+    r = client_for(data, clock=clock).get("/api/sectors")
+    assert r.json()["build_id"] == "a"
+    assert r.headers["x-glint-build-id"] == "a"

@@ -30,6 +30,10 @@
       "encoded": "N4IgdghgtgpiBcIBCEAmACANgSytgLiADQg56HwCsADLQL5A"
     },
     {
+      "text": "{\"name\":\"Nested\",\"filters\":{\"op\":\"and\",\"children\":[{\"metric\":\"roic\",\"cmp\":\"gte\",\"value\":0.05},{\"op\":\"or\",\"children\":[{\"metric\":\"fcf_margin\",\"cmp\":\"gte\",\"value\":0.1},{\"op\":\"and\",\"children\":[{\"metric\":\"gross_margin\",\"cmp\":\"pct_rank_gte\",\"value\":0.5,\"within\":\"sector\"},{\"metric\":\"sector\",\"cmp\":\"neq\",\"value\":\"Utilities\"}]}]},{\"metric\":\"net_debt_to_ebitda\",\"cmp\":\"lte\",\"value\":3,\"missing\":\"pass\"}]}}",
+      "encoded": "N4IgdghgtgpiBcIByMDOAXGATEAaEAZgJYA2mATqgqAPYAOCIEYO+AxgBalbkxgIBtULHTkibRuRri8INlAaIA5plkA3CCQCuceAAYAdHoCsAX1y1FIGuVmduvfvCEgRYiYgJsCAfSgRyJSJ+dgVGFTh8DW1dQwBGc0tGZlY5LhIePkFhGFEZZSlUVD8AoJC5MMQ6NnQfcmYAax8I9U0dBENjfAB3InQuJxBUGBqbEETXXPdGYdHbUKswGABHVpjGAFV0Uj6iNHGAXVMji0m8j3BcnywYACNa9BofO76sCDtKkDJIkGj2+AAzPgoEQisElIw6BAiodTKYgA"
+    },
+    {
       "text": "{\"dsl_version\":1,\"name\":\"Magic Formula\",\"universe\":{\"sectors_exclude\":[\"Banks\",\"Insurance\",\"Capital Markets\",\"Utilities\"],\"market_cap_min\":1000000000},\"filters\":{\"op\":\"and\",\"children\":[]},\"rank\":{\"method\":\"rank_sum\",\"within\":\"universe\",\"factors\":[{\"metric\":\"ebit_ev\",\"weight\":1},{\"metric\":\"greenblatt_roc\",\"weight\":1}]},\"columns\":[\"ticker\",\"name\",\"sector\",\"market_cap\",\"ebit_ev\",\"greenblatt_roc\",\"rank_score\"],\"sort\":{\"by\":\"rank_score\",\"dir\":\"desc\"},\"limit\":30,\"near_misses\":false}",
       "encoded": "N4IgJgzgNg+gbgUwE4QJYHsB2IBcBGAGhEwEMBbBXEAWRIHNUBjAAgDF0kyBXKEkIrplSIUlHKAgJGAFw4QYCAB6MoXMGIDaIAEIlMAawj8QASUwQuSPY0pEAwiQAOqaSSjNaSfQmlGiAVWlUKBdUBCMAXSIyEi8fGEYnGDJUbHwABkysrIBfIgAzYOlkI3EQdEcqPTBjRgALYLAkBDSNCLyQKwNcUAppOvQanE69fRgLMmMAdxcGtJBBYRLbEHySGTlcDV6fJCYqBAAjFwU4aYRUOjrpXDw8nek9xio6ZpbD3mlpGCR0Z6Iphcrjd8Dl2kRGOhVGRzFsQEFGN4kMZSBRjJINsjorFvN9EpUiEcTggzkRXgh3p9vr9-iMDONIc0QFEQBAOCDQIcAJ5ULpjCCMlZgVDI4bqAUgDohFIggDM6SImAQsWSqAgklKaygkhyQA"
     },

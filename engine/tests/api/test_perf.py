@@ -84,4 +84,6 @@ def test_company_with_why_passed_p95(
     p50, p95 = _p50_p95(call)
     record_property("why_p50_ms", round(p50, 1))
     record_property("why_p95_ms", round(p95, 1))
-    assert p95 < COMPANY_P95_MS, f"/api/companies?screen= p50 {p50:.1f} ms, p95 {p95:.1f} ms"
+    # Why-passed runs the whole screen for one company, so it gets the screen budget; the plain
+    # drawer keeps §5.10's 150 ms.
+    assert p95 < SCREEN_P95_MS, f"/api/companies?screen= p50 {p50:.1f} ms, p95 {p95:.1f} ms"

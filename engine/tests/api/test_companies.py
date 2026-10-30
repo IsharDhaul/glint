@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 
 from glint.api.lzstring import LzStringError, decompress_from_encoded_uri_component
 from glint.api.routers.companies import sec_filing_url
-from glint.api.search import ticker_key
+from glint.api.search import Entry, SearchIndex, ticker_key
+from glint.contracts.enums import Kind, Sector
 from glint.contracts.metrics import MetricRegistry
 from tests.api.conftest import ClientFor, write_test_build
 
@@ -127,6 +128,21 @@ def test_blank_query_is_invalid(search_client: TestClient) -> None:
     r = search_client.get("/api/search", params={"q": "   "})
     assert r.status_code == 422
     assert r.json()["error"] == "INVALID_REQUEST"
+
+
+def test_exact_stored_ticker_beats_a_punctuation_match() -> None:
+    def entry(cik: str, ticker: str, mcap: float) -> Entry:
+        return Entry(cik=cik, name=f"Co {cik}", name_key=f"co {cik}", tickers=(ticker,),
+                     ticker_keys=(ticker_key(ticker),), primary_ticker=ticker, exchange=None,
+                     sector=Sector.UNCLASSIFIED, kind=Kind.SYNTHETIC, market_cap=mcap)  # fmt: skip
+
+    index = SearchIndex([entry("1", "SYNH.B", 9e11), entry("2", "SYNHB", 1e6)])
+    assert [h.ticker for h in index.search("synhb")] == ["SYNHB", "SYNH.B"]
+    assert [h.ticker for h in index.search("synh.b")] == ["SYNH.B", "SYNHB"]
+    exact = index.lookup("synhb")
+    assert exact is not None and exact[1] == "SYNHB"
+    loose = index.lookup("synh b")  # no exact spelling: the bigger company
+    assert loose is not None and loose[1] == "SYNH.B"
 
 
 def test_ticker_key() -> None:
@@ -248,6 +264,31 @@ def test_why_passed_agrees_with_the_screen(client: TestClient) -> None:
     why = client.get(f"/api/companies/{miss['ticker']}", params={"screen": encoded}).json()
     failed = [o for o in why["why_passed"] if not o["passed"]]
     assert [o["filter_path"] for o in failed] == [miss["failed_filter_path"]]
+
+
+def test_why_passed_nested_groups(client: TestClient) -> None:
+    """Leaf paths and verdicts line up through AND/OR/AND nesting."""
+    encoded = _encoded("Nested")
+    screen = json.loads(decompress_from_encoded_uri_component(encoded))
+    screened = client.post("/api/screen", json=screen).json()
+    top0, top2 = ("filters", "children", 0), ("filters", "children", 2)
+    or_a = ("filters", "children", 1, "children", 0)
+    and_a = ("filters", "children", 1, "children", 1, "children", 0)
+    and_b = ("filters", "children", 1, "children", 1, "children", 1)
+    assert screened["results"] and screened["near_misses"]
+    for row in screened["results"][:5]:
+        why = client.get(f"/api/companies/{row['ticker']}", params={"screen": encoded}).json()
+        outcomes = why["why_passed"][1:]
+        assert [tuple(o["filter_path"]) for o in outcomes] == [top0, or_a, and_a, and_b, top2]
+        ok = {tuple(o["filter_path"]): o["passed"] for o in outcomes}
+        # It passed: both top-level ANDs hold, and the OR has a passing branch.
+        assert ok[top0] and ok[top2] and (ok[or_a] or (ok[and_a] and ok[and_b]))
+    for miss in screened["near_misses"][:5]:
+        why = client.get(f"/api/companies/{miss['ticker']}", params={"screen": encoded}).json()
+        failed_steps = {
+            tuple(o["filter_path"][:3]) for o in why["why_passed"][1:] if not o["passed"]
+        }
+        assert tuple(miss["failed_filter_path"]) in failed_steps
 
 
 def test_why_passed_outside_the_universe(client: TestClient, small_data_dir: Path) -> None:

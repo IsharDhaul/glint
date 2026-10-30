@@ -7,7 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from glint.api.build import BuildManager, BuildUnavailableError
+from glint.api.build import BuildUnavailableError
+from glint.api.deps import response_build_id
 from glint.contracts.api import ErrorCode, ErrorResponse
 from glint.core.log import get_logger
 from glint.screen.validate import InvalidScreenError
@@ -45,8 +46,7 @@ def validation_path(
 
 
 def request_build_id(request: Request) -> str | None:
-    builds: BuildManager = request.app.state.builds
-    return builds.build_id()
+    return response_build_id(request)
 
 
 def error_json(request: Request, status: int, body: ErrorResponse) -> JSONResponse:

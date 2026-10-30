@@ -30,6 +30,7 @@ from glint.contracts.enums import Sector, Unit
 from glint.contracts.screen import Screen, Universe, Within
 from glint.screen.compile import compile_screen
 from glint.screen.config import load_screen_config
+from glint.screen.engine import RANK_SCORE
 from glint.screen.engine import run_screen as run_engine
 
 router = APIRouter(tags=["screen"])
@@ -66,12 +67,23 @@ def _csv_cell(value: CellValue | int | date) -> str:
     return str(value)
 
 
-def _notes_cell(row: ResultRow) -> str:
-    return "; ".join(f"{k}: {n.code.value} ({n.message})" for k, n in sorted(row.notes.items()))
+def _notes_cell(row: ResultRow, columns: list[str], ranked: bool) -> str:
+    """Null reasons for the exported cells. A null `rank` carries the `rank_score` reason."""
+    notes = {k: n for k, n in row.notes.items() if k in columns}
+    if ranked and row.rank is None and RANK_SCORE in row.notes:
+        notes["rank"] = row.notes[RANK_SCORE]
+    return "; ".join(f"{k}: {n.code.value} ({n.message})" for k, n in sorted(notes.items()))
 
 
 def _export_rows(screen: Screen, build: Build) -> tuple[list[str], list[list[str]]]:
-    response = run_engine(build.cursor(), screen, build.registry).response
+    ranked = screen.rank is not None
+    # Ask for rank_score too, so the engine attaches the reason when a rank is null.
+    run_columns = [
+        *screen.columns,
+        *([RANK_SCORE] if ranked and RANK_SCORE not in screen.columns else []),
+    ]
+    run = screen.model_copy(update={"columns": run_columns})
+    response = run_engine(build.cursor(), run, build.registry).response
     ciks = [r.cik for r in response.results]
     as_of = {
         cik: (f, p)
@@ -83,23 +95,20 @@ def _export_rows(screen: Screen, build: Build) -> tuple[list[str], list[list[str
         )
         .fetchall()
     }
-    lead = (["rank"] if screen.rank is not None else []) + (
-        [] if "ticker" in screen.columns else ["ticker"]
-    )
-    header = [*lead, *screen.columns, *EXPORT_EXTRA_COLUMNS]
+    add_ticker = "ticker" not in screen.columns
+    header = [*(["rank"] if ranked else []), *(["ticker"] if add_ticker else []),
+              *screen.columns, *EXPORT_EXTRA_COLUMNS]  # fmt: skip
     rows: list[list[str]] = []
     for r in response.results:
         fundamentals, prices = as_of.get(r.cik, (None, None))
-        lead_cells = ([_csv_cell(r.rank)] if screen.rank is not None else []) + (
-            [] if "ticker" in screen.columns else [r.ticker]
-        )
         rows.append(
             [
-                *lead_cells,
+                *([_csv_cell(r.rank)] if ranked else []),
+                *([r.ticker] if add_ticker else []),
                 *(_csv_cell(r.values.get(c)) for c in screen.columns),
                 _csv_cell(fundamentals),
                 _csv_cell(prices),
-                _notes_cell(r),
+                _notes_cell(r, screen.columns, ranked),
             ]
         )
     return header, rows

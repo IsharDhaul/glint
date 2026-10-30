@@ -92,9 +92,12 @@ class SearchIndex:
         )
 
     def lookup(self, ticker: str) -> tuple[Entry, str] | None:
-        """The company listing `ticker` (any share class) and the ticker as stored."""
-        found = self._by_ticker.get(ticker_key(ticker))
-        return found[0] if found else None
+        """The company listing `ticker` (any share class) and the ticker as stored. An exact
+        stored ticker wins over a punctuation-insensitive match (`BRKB` vs `BRK.B`)."""
+        found = self._by_ticker.get(ticker_key(ticker), [])
+        wanted = ticker.strip().upper()
+        exact = [(e, t) for e, t in found if t.upper() == wanted]
+        return (exact or found or [None])[0]
 
     def search(self, query: str, limit: int = MAX_RESULTS) -> list[SearchHit]:
         q_ticker, q_name = ticker_key(query), utils.default_process(query)
@@ -108,7 +111,10 @@ class SearchIndex:
             return len(hits) >= limit
 
         if q_ticker:
-            for e, t in self._by_ticker.get(q_ticker, []):
+            wanted = query.strip().upper()
+            exact = self._by_ticker.get(q_ticker, [])
+            # A stored ticker typed exactly comes before one that only matches without punctuation.
+            for e, t in sorted(exact, key=lambda et: et[1].upper() != wanted):
                 if add(e, MatchType.EXACT, TIER_SCORES[MatchType.EXACT], t):
                     return hits
             for e in self.entries:
