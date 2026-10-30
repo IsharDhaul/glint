@@ -1,7 +1,6 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
@@ -9,12 +8,13 @@ import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, us
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 import { nextSort, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
-import { effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
+import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
-import { decodeScreen } from "@/lib/screen/codec";
+import { isGroup, type Condition } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
+import { shareUrl } from "@/lib/screen/url";
+import { useScreenUrlState } from "@/lib/screen/useScreenUrlState";
 import { useDebounced } from "@/lib/useDebounced";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ColumnPicker } from "./ColumnPicker";
@@ -35,9 +35,8 @@ function typingIn(el: EventTarget | null): boolean {
 
 /** The main screen (SPEC §3.2): top bar, filter panel, sieve, results, near misses, drawer. */
 export function Screener() {
-  // A shared link or preset card opens with its screen (?s=); step 11 adds two-way URL sync.
-  const params = useSearchParams();
-  const [screen, setScreen] = useState<Screen>(() => decodeScreen(params.get("s")) ?? emptyScreen());
+  // The screen lives in ?s=: shared links open it, each settled edit is a history entry.
+  const [screen, setScreen] = useScreenUrlState();
   const [ticker, setTicker] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);
@@ -159,7 +158,7 @@ export function Screener() {
         buildCount={meta.data?.universe_counts?.companies ?? null}
         excluded={data?.funnel[0]?.removed ?? null}
         onExport={doExport}
-        onShare={() => navigator.clipboard.writeText(window.location.href)}
+        onShare={() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen))}
       />
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)]">

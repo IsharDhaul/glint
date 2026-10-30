@@ -16,7 +16,8 @@ export function decodeScreen(text: string | null | undefined): Screen | null {
     if (!json) return null;
     const s = JSON.parse(json) as Partial<Screen> | null;
     if (!s || typeof s !== "object" || s.dsl_version !== 1 || typeof s.name !== "string") return null;
-    return { limit: 100, near_misses: true, ...s } as Screen;
+    // Keep the link's key order (defaults only fill gaps), so an unchanged screen re-encodes identically.
+    return { ...s, limit: s.limit ?? 100, near_misses: s.near_misses ?? true } as Screen;
   } catch {
     return null;
   }
