@@ -24,6 +24,7 @@ def hist() -> pl.DataFrame:
             ("A", "fcf", basis, end, 50 * scale, True),
             ("A", "pretax_income", basis, end, 80 * scale),
             ("A", "income_tax", basis, end, 16 * scale),
+            ("A", "ebitda", basis, end, 120 * scale, True),
         ]
     rows += [
         ("A", "diluted_shares", "q", E0, 105),
@@ -58,6 +59,12 @@ def test_series(hist: pl.DataFrame) -> None:
     assert point(hist, "A", "gross_margin", "fy", D(2025, 12, 31)) == pytest.approx(0.4)
     assert point(hist, "A", "fcf_margin", "ttm", E0) == pytest.approx(0.05)
     assert point(hist, "A", "share_count_change_yoy", "ttm", E0) == pytest.approx(0.05)
+
+
+def test_growth_and_leverage_points(hist: pl.DataFrame) -> None:
+    assert point(hist, "A", "revenue_growth_yoy", "ttm", E0) == pytest.approx(0.25)  # 1,000/800
+    # net debt 300 − 100 = 200 over EBITDA 100 + D&A 20 = 120 (TTM to E0)
+    assert point(hist, "A", "net_debt_to_ebitda", "ttm", E0) == pytest.approx(200 / 120)
 
 
 def test_roic_point(hist: pl.DataFrame) -> None:

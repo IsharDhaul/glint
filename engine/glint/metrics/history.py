@@ -24,8 +24,12 @@ HISTORY_METRICS = (
     "fcf_margin",
     "share_count_change_yoy",
     "roic",
+    "revenue_growth_yoy",
+    "net_debt_to_ebitda",
 )
-FLOWS = ["revenue", "gross_profit", "operating_income", "fcf", "pretax_income", "income_tax"]
+FLOWS = [
+    "revenue", "gross_profit", "operating_income", "fcf", "pretax_income", "income_tax", "ebitda",
+]  # fmt: skip
 INSTANTS = ["total_debt", "equity", "minority_interest", "cash", "st_investments"]
 SHARES = "diluted_shares"
 
@@ -70,6 +74,7 @@ def _basis_points(fin: pl.DataFrame, basis: Basis, window: int) -> pl.DataFrame:
     pts = pts.join(shares, on=["cik", "period_end"], how="left")
     pts = _with_year_ago(pts, inst, INSTANTS, window)
     pts = _with_year_ago(pts, shares.drop_nulls(SHARES), [SHARES], window)
+    pts = _with_year_ago(pts, flows.select("cik", "period_end", "revenue"), ["revenue"], window)
     return pts.with_columns(pl.lit(basis.value).alias("basis"))
 
 
@@ -98,6 +103,13 @@ def _formulas(p: Params) -> dict[str, pl.Expr]:
         "fcf_margin": pl.col("fcf") / rev,
         "share_count_change_yoy": pl.col(SHARES) / pl.when(prior > 0).then(prior) - 1,
         "roic": pl.col("operating_income") * (1 - t) / pl.when(avg_ic > 0).then(avg_ic),
+        "revenue_growth_yoy": pl.col("revenue")
+        / pl.when(pl.col("revenue_1y") > 0).then(pl.col("revenue_1y"))
+        - 1,
+        "net_debt_to_ebitda": (
+            pl.col("total_debt") - pl.col("cash") - pl.col("st_investments").fill_null(0.0)
+        )
+        / pl.when(pl.col("ebitda") > 0).then(pl.col("ebitda")),
     }
 
 
