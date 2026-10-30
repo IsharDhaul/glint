@@ -9,10 +9,13 @@ export function NearMisses({
   items,
   metrics,
   onOpen,
+  labelFor,
 }: {
   items: NearMiss[];
   metrics: Map<string, MetricDefinition>;
   onOpen: (ticker: string) => void;
+  /** Label for the failed filter, built from the screen (format.ts), not the API string. */
+  labelFor: (m: NearMiss) => string;
 }) {
   if (items.length === 0) return null;
   return (
@@ -31,7 +34,7 @@ export function NearMisses({
                 className="flex h-row w-full items-center gap-3 px-cell text-left hover:bg-surface-2"
               >
                 <span className="w-20 shrink-0 font-mono text-accent">{m.ticker}</span>
-                <span className="min-w-0 truncate text-muted">failed <span className="text-text">{m.failed_label}</span> with</span>
+                <span className="min-w-0 truncate text-muted">failed <span className="text-text">{labelFor(m)}</span> with</span>
                 <span className="num shrink-0">
                   <MetricValue def={def} value={m.value} note={null} />
                 </span>

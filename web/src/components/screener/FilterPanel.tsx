@@ -66,6 +66,7 @@ export function FilterPanel({
                 <li
                   key={i}
                   id={`filter-${i}`}
+                  tabIndex={-1}
                   className={`scroll-mt-32 rounded border p-panel transition-colors duration-200 ease-out ${
                     lit ? "border-accent bg-accent/10" : step?.binding ? "border-accent/60 bg-surface" : isGroup(node) ? "border-dashed border-accent-2/70 bg-surface" : "border-line bg-surface"
                   }`}

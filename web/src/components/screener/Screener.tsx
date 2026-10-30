@@ -12,7 +12,9 @@ import { effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
 import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
+import { stepLabel } from "@/lib/screen/funnel";
 import { useDebounced } from "@/lib/useDebounced";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { ColumnPicker } from "./ColumnPicker";
 import { CompanyDrawer } from "./CompanyDrawer";
 import { FilterPanel, type PickTarget } from "./FilterPanel";
@@ -114,13 +116,24 @@ export function Screener() {
   const onUpdate = (path: NodePath, c: Condition) => setScreen((s) => updateAt(s, path, c));
   const onRemove = (path: NodePath) => setScreen((s) => removeAt(s, path));
 
-  const jumpToFilter = (stepIndex: number) => {
+  /** Sieve click: the universe tray goes to the universe chips; a filter tray to its card. */
+  const jumpToStep = (stepIndex: number) => {
+    const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (stepIndex === 0) {
+      const chips = document.getElementById("universe-chips");
+      chips?.scrollIntoView({ behavior: smooth, block: "center" });
+      chips?.focus({ preventScroll: true });
+      return;
+    }
     const i = settled.stepOf.indexOf(stepIndex);
     if (i < 0) return;
     setHighlight(i);
-    document.getElementById(`filter-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const card = document.getElementById(`filter-${i}`);
+    card?.scrollIntoView({ behavior: smooth, block: "center" });
+    card?.focus({ preventScroll: true });
     setTimeout(() => setHighlight((h) => (h === i ? null : h)), 1500);
   };
+  const labelFor = (s: { filter_path: (string | number)[] | null; label: string }) => stepLabel(s, settled.screen, metrics);
 
   const doExport = async () => {
     const { blob, filename } = await exportScreen(run.screen);
@@ -140,7 +153,7 @@ export function Screener() {
         presets={presets.data?.presets ?? []}
         onPreset={(id) => void loadPreset(id)}
         buildCount={meta.data?.universe_counts?.companies ?? null}
-        universeCount={data?.universe_count ?? null}
+        excluded={data?.funnel[0]?.removed ?? null}
         onExport={doExport}
         onShare={() => navigator.clipboard.writeText(window.location.href)}
       />
@@ -163,11 +176,26 @@ export function Screener() {
           <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} />
 
           <section aria-labelledby="sieve-h" className="space-y-2">
-            <h2 id="sieve-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
-              Sieve
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 id="sieve-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+                Sieve
+              </h2>
+              <Tooltip
+                tip={
+                  <>
+                    Each tray is what is left after that filter, in your order. <span className="text-warn">−k missing</span> counts companies
+                    removed because the value is missing rather than failing the test. The binding filter removes the most. Click a tray to jump
+                    to its filter.
+                  </>
+                }
+              >
+                <span className="text-xs text-muted" aria-label="How to read the sieve">
+                  ⓘ
+                </span>
+              </Tooltip>
+            </div>
             {data ? (
-              <SieveBar steps={data.funnel} dimmed={stale || result.isFetching} onSelect={(s) => jumpToFilter(s.index)} />
+              <SieveBar steps={data.funnel} dimmed={stale || result.isFetching} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
             ) : (
               <div className="h-16 animate-pulse rounded bg-surface-2" aria-hidden />
             )}
@@ -184,7 +212,7 @@ export function Screener() {
           {data ? (
             <div className={stale ? "opacity-50 transition-opacity duration-200" : "transition-opacity duration-200"}>
               {data.total === 0 ? (
-                <EmptyResult funnel={data.funnel} />
+                <EmptyResult funnel={data.funnel} labelFor={labelFor} />
               ) : (
                 <ResultsTable
                   rows={data.results}
@@ -215,7 +243,7 @@ export function Screener() {
             </div>
           ) : null}
 
-          {data && <NearMisses items={data.near_misses} metrics={metrics} onOpen={setTicker} />}
+          {data && <NearMisses items={data.near_misses} metrics={metrics} onOpen={setTicker} labelFor={(m) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label })} />}
         </main>
       </div>
 
@@ -231,14 +259,14 @@ export function Screener() {
   );
 }
 
-function EmptyResult({ funnel }: { funnel: components["schemas"]["FunnelStep"][] }) {
+function EmptyResult({ funnel, labelFor }: { funnel: components["schemas"]["FunnelStep"][]; labelFor: (s: components["schemas"]["FunnelStep"]) => string }) {
   const binding = funnel.find((s) => s.binding);
   return (
     <div className="rounded border border-line bg-surface p-panel text-sm">
       <p className="font-medium">No companies pass.</p>
       {binding ? (
         <p className="text-muted">
-          Loosen the binding filter: <span className="text-accent">{binding.label}</span> (removed {formatCount(binding.removed)}).
+          Loosen the binding filter: <span className="text-accent">{labelFor(binding)}</span> (removed {formatCount(binding.removed)}).
         </p>
       ) : (
         <p className="text-muted">The universe itself is empty. Widen it in the top bar.</p>

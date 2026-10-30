@@ -81,7 +81,15 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
 
   // Funnel: universe, then one step per top-level child, each keeping 25–85% of the last.
   const funnel: S["FunnelStep"][] = [
-    { index: 0, label: "Universe", filter_path: null, remaining: universeCount, removed: 0, removed_missing: 0, binding: false },
+    {
+      index: 0,
+      label: "Universe",
+      filter_path: null,
+      remaining: universeCount,
+      removed: companies - universeCount,
+      removed_missing: Math.round((companies - universeCount) * r() * 0.1),
+      binding: false,
+    },
   ];
   let remaining = universeCount;
   top.forEach((node, i) => {
@@ -102,7 +110,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
   const steps = funnel.slice(1);
   if (steps.length > 0) {
     const binding = steps.reduce((a, b) => (b.removed > a.removed ? b : a));
-    binding.binding = true;
+    binding.binding = binding.removed > 0; // engine: no binding step when nothing was removed
   }
 
   const cols = responseColumns(screen);

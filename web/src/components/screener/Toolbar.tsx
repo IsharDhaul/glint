@@ -19,7 +19,7 @@ export function Toolbar({
   presets,
   onPreset,
   buildCount,
-  universeCount,
+  excluded,
   onExport,
   onShare,
 }: {
@@ -28,13 +28,13 @@ export function Toolbar({
   presets: PresetSummary[];
   onPreset: (id: string) => void;
   buildCount: number | null;
-  universeCount: number | null;
+  /** Companies outside the universe: the funnel's universe step `removed`. */
+  excluded: number | null;
   onExport: () => Promise<void>;
   onShare: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const excluded = buildCount !== null && universeCount !== null ? Math.max(0, buildCount - universeCount) : null;
 
   const run = async (kind: "export" | "share", fn: () => Promise<void>, done: string) => {
     setBusy(kind);
@@ -54,7 +54,7 @@ export function Toolbar({
       <h1 className="mr-1 truncate text-sm font-semibold" title={screen.name}>
         {screen.name}
       </h1>
-      <ul aria-label="Universe" className="flex flex-wrap items-center gap-1">
+      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
         {universeChips(screen.universe).map((c) => (
           <li key={`${c.key}-${c.label}`}>
             <Chip
@@ -69,7 +69,7 @@ export function Toolbar({
           <li>
             <Tooltip
               side="bottom"
-              tip={`${formatCount(excluded)} of ${formatCount(buildCount ?? 0)} companies in this build are outside the universe. The screen never covers them.`}
+              tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
             >
               <Chip tone="warn">{formatCount(excluded)} excluded</Chip>
             </Tooltip>
