@@ -499,13 +499,17 @@ class PriceStats(BaseStage):
 BUILD_ID_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
-def as_of_fundamentals(folder: Path) -> str:
-    """When SEC last rebuilt companyfacts.zip (its Last-Modified), as an ISO UTC timestamp."""
-    entry = manifest(folder)["files"][COMPANYFACTS.name]
+def _changed_at(entry: dict[str, Any]) -> str:
+    """A manifest entry's Last-Modified (HTTP date) or, without one, its fetch time, as ISO UTC."""
     lm = entry.get("last_modified")
     if lm:
         return datetime.strptime(lm, "%a, %d %b %Y %H:%M:%S GMT").isoformat() + "+00:00"  # noqa: DTZ007
     return str(entry["fetched_at"])
+
+
+def as_of_fundamentals(folder: Path) -> str:
+    """When SEC last rebuilt companyfacts.zip, as an ISO UTC timestamp."""
+    return _changed_at(manifest(folder)["files"][COMPANYFACTS.name])
 
 
 def write_build_meta(ctx: BuildContext) -> int:
@@ -578,7 +582,8 @@ SEC_FOLDER_KEY = "sec.folder"
 
 
 def source_timestamps(ctx: BuildContext) -> dict[str, str]:
-    """For pipeline_runs: when each source was last changed / fetched."""
+    """For pipeline_runs: when each source was last changed / fetched. Every value is ISO 8601
+    (the API reads them as datetimes; `sec.folder` is the download folder's date)."""
     out: dict[str, str] = {}
     try:
         folder = sec_folder(ctx)
@@ -587,7 +592,7 @@ def source_timestamps(ctx: BuildContext) -> dict[str, str]:
     if folder is not None:
         out[SEC_FOLDER_KEY] = folder.name
         for name, entry in manifest(folder)["files"].items():
-            out[f"sec.{name}"] = str(entry.get("last_modified") or entry.get("fetched_at"))
+            out[f"sec.{name}"] = _changed_at(entry)
     latest = PriceStore(ctx.paths).latest_date()
     if latest is not None:
         out["prices.latest_date"] = latest.isoformat()

@@ -2,7 +2,7 @@
 provider."""
 
 import threading
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -37,7 +37,8 @@ def fake_sec() -> tuple[httpx.MockTransport, list[str]]:
             seen.append(f"304 {name}")
             return httpx.Response(304)
         seen.append(f"200 {name}")
-        return httpx.Response(200, content=files[name], headers={"ETag": f'"{name}"'})
+        headers = {"ETag": f'"{name}"', "Last-Modified": "Mon, 26 Oct 2026 21:10:44 GMT"}
+        return httpx.Response(200, content=files[name], headers=headers)
 
     return httpx.MockTransport(handler), seen
 
@@ -80,6 +81,11 @@ def test_cold_then_warm_then_offline(settings: Settings, user_db_spy: list[Path]
         financials = con.execute("SELECT count(DISTINCT cik) FROM financials").fetchone()
         stats = con.execute("SELECT ticker FROM price_stats ORDER BY ticker").fetchall()
         meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
+        (sources,) = con.execute("SELECT source_timestamps FROM pipeline_runs").fetchone() or ("",)
+    # The API reads every one as a datetime (contracts/api.py: dict[str, datetime | None]).
+    parsed = {k: datetime.fromisoformat(v) for k, v in orjson.loads(sources).items()}
+    assert parsed["sec.companyfacts.zip"] == datetime(2026, 10, 26, 21, 10, 44, tzinfo=UTC)
+    assert meta["as_of_fundamentals"] == "2026-10-26T21:10:44+00:00"
     assert companies == (5,) and financials is not None and financials[0] >= 3
     assert stats == [("AAPL",), ("MSFT",)]
     assert meta["build_id"] == cold.build_id and meta["synthetic"] == "false"
