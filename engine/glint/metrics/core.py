@@ -124,6 +124,26 @@ def optional(i: LineItem, slot: Slot) -> In:
     )
 
 
+def shareholder_flow(i: LineItem, slot: Slot) -> In:
+    """Dividends paid, buybacks or stock issued: untagged counts as none (0, noted) when the
+    period's cash-flow statement is tagged (CFO present at the slot), else the usual reason
+    (user decision 2026-10-30: a non-payer files no dividend line)."""
+    base = item(i, slot)
+    name = col_name(i, slot)
+    absent = pl.col(name).is_null() & pl.col(col_name(LineItem.CFO, slot)).is_not_null()
+    note = f"{base.label} (not tagged; cash-flow statement filed, counted as none)"
+    return In(
+        base.label,
+        pl.when(absent).then(0.0).otherwise(pl.col(name)),
+        base.code,
+        base.message,
+        base.derived | absent,
+        pl.when(absent).then(pl.lit(note)),
+        item=i,
+        slot=slot,
+    )
+
+
 def average(i: LineItem) -> In:
     """(MRQ + the balance sheet about a year earlier) / 2 (§2.4 basis)."""
     now, ago = item(i, MRQ), item(i, MRQ_1Y)

@@ -11,6 +11,7 @@ from glint.metrics.core import (
     over,
     ratio,
     result,
+    shareholder_flow,
 )
 from glint.metrics.inputs import MRQ, TTM, Slot
 from glint.metrics.params import Params
@@ -82,12 +83,13 @@ def pb(p: Params) -> MetricExprs:
 
 @metric("dividend_yield")
 def dividend_yield(p: Params) -> MetricExprs:
-    return _over_mcap(L.DIVIDENDS_PAID)
+    return ratio(shareholder_flow(L.DIVIDENDS_PAID, TTM), metric_in("market_cap"))
 
 
 @metric("buyback_yield")
 def buyback_yield(p: Params) -> MetricExprs:
-    bb, si, mc = item(L.BUYBACKS, TTM), item(L.STOCK_ISSUED, TTM), metric_in("market_cap")
+    bb, si = shareholder_flow(L.BUYBACKS, TTM), shareholder_flow(L.STOCK_ISSUED, TTM)
+    mc = metric_in("market_cap")
     return over(bb.value - si.value, [bb, si], mc)
 
 

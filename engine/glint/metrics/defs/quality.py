@@ -4,7 +4,16 @@
 import polars as pl
 
 from glint.contracts.enums import LineItem as L
-from glint.metrics.core import MetricExprs, average, item, metric, over, ratio, result
+from glint.metrics.core import (
+    MetricExprs,
+    average,
+    item,
+    metric,
+    over,
+    ratio,
+    result,
+    shareholder_flow,
+)
 from glint.metrics.inputs import FY, TTM
 from glint.metrics.params import Params
 
@@ -17,12 +26,12 @@ def accruals_ratio(p: Params) -> MetricExprs:
 
 @metric("payout_ratio")
 def payout_ratio(p: Params) -> MetricExprs:
-    return ratio(item(L.DIVIDENDS_PAID, TTM), item(L.NET_INCOME, TTM))
+    return ratio(shareholder_flow(L.DIVIDENDS_PAID, TTM), item(L.NET_INCOME, TTM))
 
 
 @metric("fcf_payout_ratio")
 def fcf_payout_ratio(p: Params) -> MetricExprs:
-    return ratio(item(L.DIVIDENDS_PAID, TTM), item(L.FCF, TTM))
+    return ratio(shareholder_flow(L.DIVIDENDS_PAID, TTM), item(L.FCF, TTM))
 
 
 @metric("dps_no_cut_5y")

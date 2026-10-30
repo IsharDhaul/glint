@@ -216,7 +216,7 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "dividends_paid_ttm / market_cap (dividends are a positive outflow in XBRL)."
+    definition: "dividends_paid_ttm / market_cap (dividends are a positive outflow in XBRL). Untagged dividends / buybacks / issuance count as none (noted) when the period's cash-flow statement is tagged (CFO present); otherwise MISSING_INPUT."
     inputs: [dividends_paid, market_cap]
     applicability:
       not_meaningful: [foreign_filers]
@@ -231,7 +231,7 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "(buybacks_ttm − stock_issued_ttm) / market_cap."
+    definition: "(buybacks_ttm − stock_issued_ttm) / market_cap. Untagged dividends / buybacks / issuance count as none (noted) when the period's cash-flow statement is tagged (CFO present); otherwise MISSING_INPUT."
     inputs: [buybacks, stock_issued, market_cap]
     applicability:
       not_meaningful: [foreign_filers]
@@ -749,7 +749,7 @@ metrics:
     tier: sec
     priority: P1
     basis: ttm
-    definition: "dividends_paid_ttm / net_income_ttm. Null (NEGATIVE_DENOMINATOR) if NI ≤ 0."
+    definition: "dividends_paid_ttm / net_income_ttm. Null (NEGATIVE_DENOMINATOR) if NI ≤ 0. Untagged dividends / buybacks / issuance count as none (noted) when the period's cash-flow statement is tagged (CFO present); otherwise MISSING_INPUT."
     inputs: [dividends_paid, net_income]
     status: live
   - id: fcf_payout_ratio
@@ -760,7 +760,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "dividends_paid_ttm / fcf_ttm. Null (NEGATIVE_DENOMINATOR) if FCF ≤ 0."
+    definition: "dividends_paid_ttm / fcf_ttm. Null (NEGATIVE_DENOMINATOR) if FCF ≤ 0. Untagged dividends / buybacks / issuance count as none (noted) when the period's cash-flow statement is tagged (CFO present); otherwise MISSING_INPUT."
     inputs: [dividends_paid, fcf]
     status: live
   - id: dps_no_cut_5y
