@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from glint.contracts.enums import MetricStatus
 from glint.contracts.metrics import MetricRegistry, load_registry
 from glint.fixtures.synthetic import generate, write_build
 from glint.screen.config import ScreenConfig, load_screen_config
@@ -20,8 +21,10 @@ def live_registry() -> MetricRegistry:
 
 @pytest.fixture(scope="session")
 def strict_registry() -> MetricRegistry:
-    """The real registry with real statuses (P0 metrics are still `planned` before WT-06)."""
-    return load_registry()
+    """The real registry with every metric `planned` (since WT-06 every real metric is live)."""
+    return MetricRegistry(
+        [m.model_copy(update={"status": MetricStatus.PLANNED}) for m in load_registry()]
+    )
 
 
 @pytest.fixture(scope="session")

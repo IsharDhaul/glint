@@ -38,8 +38,8 @@ Educational tool. Not investment advice.
 | glint price TICKER | bars + price stats | (planned WT-02) |
 | glint financials TICKER [--basis fy\|q\|ttm\|mrq] [--periods N] [--sources] / --coverage [--write DB] [--facts-dir DIR] | normalized series / universe coverage | live |
 | glint screen PRESET-OR-FILE [--synthetic] [--explain] [--show N] | run a screen in the terminal (funnel, results, near misses; --explain prints SQL + params) | live |
-| glint metrics TICKER [--explain id] | metrics with inputs | (planned WT-06) |
-| glint audit | distribution + outlier checks | (planned WT-06) |
+| glint metrics TICKER [--category c] [--explain id] [--db PATH] | metrics from a build, by category; --explain: formula, inputs (value, period, tag, accession), result | live |
+| glint audit [--db PATH] [--top N] [--extremes N] | §4.6 rules, per-metric distributions, P0 null rates (default universe) | live |
 | glint refresh [--no-download] [--only/--from] | full pipeline, build-then-swap | (planned WT-07) |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
 | glint smoke | presets + company lookups on a real build | (planned WT-09) |

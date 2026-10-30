@@ -17,7 +17,10 @@ FIXTURE_TICKERS = {"AAPL", "KO", "NVDA"}  # rows this worktree verified against 
 
 def _rows() -> list[dict[str, str]]:
     with GOLDEN.open(newline="") as f:
-        return [r for r in csv.DictReader(f) if r["ticker"] in FIXTURE_TICKERS]
+        items = {li.value for li in LineItem}  # metric rows (WT-06) are checked in tests/metrics
+        return [
+            r for r in csv.DictReader(f) if r["ticker"] in FIXTURE_TICKERS and r["item"] in items
+        ]
 
 
 @pytest.mark.parametrize(
