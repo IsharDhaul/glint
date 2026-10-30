@@ -13,12 +13,12 @@
       "synthetic": 6000
     },
     "by_exchange": {
-      "NYSE": 2193,
-      "Nasdaq": 3509,
-      "NYSE American": 298
+      "NYSE": 2178,
+      "Nasdaq": 3491,
+      "NYSE American": 331
     },
-    "foreign_filers": 294,
-    "stale": 185
+    "foreign_filers": 300,
+    "stale": 187
   },
   "source_timestamps": {},
   "last_run": null,
