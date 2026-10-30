@@ -1,0 +1,228 @@
+"""Raw facts for one company → FY / Q / TTM / instant series per line item, with sources."""
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+from datetime import date
+
+from glint.contracts.enums import Basis, LineItem, PeriodKind, Taxonomy
+from glint.financials.concepts import ConceptMap, DurationClass
+from glint.financials.derive import derive_items
+from glint.financials.facts import Fact
+from glint.financials.fychange import FiscalYearChange, detect_changes
+from glint.financials.instants import last_n, latest
+from glint.financials.periods import Period, classify
+from glint.financials.quarters import discrete_quarters, fiscal_years
+from glint.financials.select import (
+    Rejections,
+    Value,
+    company_taxonomy,
+    reporting_currency,
+    select_all,
+    select_alternatives,
+    select_group,
+    usable_facts,
+)
+from glint.financials.shares import share_count
+from glint.financials.ttm import ttm_series
+
+Series = dict[date, Value]
+
+
+@dataclass(frozen=True, slots=True)
+class FinancialRow:
+    """One row of the `financials` table (contracts/db.py)."""
+
+    cik: str
+    line_item: str
+    basis: str
+    period_end: date
+    period_start: date | None
+    value: float
+    unit: str
+    source_tag: str | None
+    source_accn: str | None
+    filed: date | None
+    first_filed_value: float | None
+    first_filed_date: date | None
+    derived: bool
+
+
+@dataclass
+class CompanyFinancials:
+    cik: str
+    taxonomy: Taxonomy
+    currency: str | None
+    fy: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
+    q: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
+    ttm: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
+    instants: dict[LineItem, Series] = field(default_factory=dict[LineItem, Series])
+    fy_changes: list[FiscalYearChange] = field(default_factory=list[FiscalYearChange])
+    shares_stale: bool = False  # the share count predates the balance sheet by > shares_stale_days
+    warnings: list[str] = field(default_factory=list[str])
+    rejections: Rejections = field(default_factory=Rejections)
+
+    @property
+    def shares_as_of(self) -> date | None:
+        """Date of the share count used for market cap (cover page, balance sheet or diluted)."""
+        v = self.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
+        return v.period.end if v else None
+
+    @property
+    def balance_sheet_date(self) -> date | None:
+        """The latest balance-sheet date (MRQ). Cover-page share dates don't count."""
+        return max(
+            (
+                e
+                for i, s in self.instants.items()
+                if i is not LineItem.SHARES_OUTSTANDING
+                for e in s
+            ),
+            default=None,
+        )
+
+    @property
+    def fy_ends(self) -> tuple[date, ...]:
+        """Every fiscal year end seen on any flow, oldest first."""
+        return tuple(sorted({e for s in self.fy.values() for e in s}))
+
+    def series(self, item: LineItem, basis: Basis) -> Series:
+        """FY / Q / TTM for flows; FY-end or every balance-sheet date (MRQ) for instants."""
+        if item in self.instants:
+            inst = self.instants[item]
+            if basis is Basis.FY:
+                ends = set(self.fy_ends)
+                return {e: v for e, v in inst.items() if e in ends}
+            return inst if basis is Basis.MRQ else {}
+        by_basis = {Basis.FY: self.fy, Basis.Q: self.q, Basis.TTM: self.ttm}
+        return by_basis.get(basis, {}).get(item, {})
+
+    def latest(self, item: LineItem, basis: Basis) -> Value | None:
+        return latest(self.series(item, basis))
+
+    def rows(self, keep: Mapping[Basis, int]) -> list[FinancialRow]:
+        """Rows for the `financials` table, keeping the latest `keep[basis]` periods per series."""
+        out: list[FinancialRow] = []
+        items = sorted({*self.fy, *self.q, *self.ttm, *self.instants})
+        for item in items:
+            for basis, n in keep.items():
+                for v in last_n(self.series(item, basis), n).values():
+                    derived = v.derived or (basis is Basis.Q and v.quarter_derived)
+                    out.append(_row(self.cik, basis, v, derived))
+        return out
+
+
+def _row(cik: str, basis: Basis, v: Value, derived: bool) -> FinancialRow:
+    return FinancialRow(
+        cik=cik,
+        line_item=v.item.value,
+        basis=basis.value,
+        period_end=v.period.end,
+        period_start=v.period.start,
+        value=v.value,
+        unit=v.unit,
+        source_tag=v.source_tag,
+        source_accn=v.source_accn,
+        filed=v.filed,
+        first_filed_value=v.first_filed_value,
+        first_filed_date=v.first_filed_date,
+        derived=derived,
+    )
+
+
+def keep_from(concepts: ConceptMap) -> dict[Basis, int]:
+    p = concepts.params
+    return {
+        Basis.FY: p.keep_fy,
+        Basis.Q: p.keep_q,
+        Basis.TTM: p.keep_ttm,
+        Basis.MRQ: p.keep_instant,
+    }
+
+
+def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> CompanyFinancials:
+    facts = list(facts)
+    taxonomy = company_taxonomy(facts, concepts)
+    currency = reporting_currency(facts, concepts)
+    out = CompanyFinancials(cik=cik, taxonomy=taxonomy, currency=currency)
+    usable = usable_facts(facts, concepts, taxonomy, currency, out.rejections)
+    selected: dict[LineItem, dict[Period, Value]] = select_all(usable, concepts, taxonomy)
+    short_term = select_group(
+        concepts[LineItem.DEBT_CURRENT],
+        taxonomy,
+        usable.get(LineItem.DEBT_CURRENT, []),
+        "short_term",
+    )
+    selected = derive_items(selected, concepts, short_term)
+
+    params = concepts.params
+    durations = {i: v for i, v in selected.items() if concepts[i].kind is PeriodKind.DURATION}
+    fy_periods = {
+        p
+        for values in durations.values()
+        for p in values
+        if classify(p, concepts.durations) is DurationClass.FISCAL_YEAR
+    }
+    out.fy_changes = detect_changes(
+        facts, fy_periods, concepts.durations, params.fy_change_shift_days
+    )
+    breaks = [b for ch in out.fy_changes for b in ch.breaks]
+
+    for item, values in selected.items():
+        c = concepts[item]
+        if c.kind is PeriodKind.INSTANT:
+            out.instants[item] = {p.end: v for p, v in sorted(values.items())}
+            continue
+        fys = fiscal_years(values, concepts.durations)
+        alts = select_alternatives(c, taxonomy, usable.get(item, []))
+        qs = discrete_quarters(
+            values,
+            concepts.durations,
+            additive=c.additive,
+            gap_days=params.quarter_gap_days,
+            alternatives=alts,
+        )
+        ttm = ttm_series(
+            fys,
+            qs,
+            concepts.durations,
+            additive=c.additive,
+            gap_days=params.quarter_gap_days,
+            tolerance=params.ttm_fy_tolerance,
+            breaks=breaks,
+            ytd=values,
+            alternatives=alts,
+        )
+        out.fy[item], out.q[item], out.ttm[item] = fys, qs, ttm.values
+        out.warnings += ttm.warnings
+        if c.nonnegative:
+            out.warnings += [
+                f"{item}: derived quarter {q.period.label()} is negative ({q.value:,.0f}); "
+                "check the year-to-date facts behind it"
+                for q in qs.values()
+                if q.quarter_derived and q.value < 0
+            ]
+            out.warnings += [
+                f"{item}: TTM {t.period.label()} (FY + YTD − prior YTD) is negative "
+                f"({t.value:,.0f}); check the year-to-date facts behind it"
+                for t in ttm.values.values()
+                if t.inputs[:1] and t.inputs[0].startswith("FY ") and t.value < 0
+            ]
+
+    shares = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
+    diluted = {
+        **out.fy.get(LineItem.DILUTED_SHARES, {}),
+        **out.q.get(LineItem.DILUTED_SHARES, {}),
+    }
+    count = share_count(shares, diluted, params.shares_stale_days)
+    if count is not None and count.derived:
+        out.instants[LineItem.SHARES_OUTSTANDING] = {**shares, count.period.end: count}
+    last_balance = out.balance_sheet_date
+    if count is not None and last_balance is not None:
+        age = (last_balance - count.period.end).days
+        if age > params.shares_stale_days:
+            out.shares_stale = True
+            out.warnings.append(
+                f"shares_outstanding: latest count is from {count.period.end}, "
+                f"{age} days before the latest balance sheet ({last_balance})"
+            )
+    return out

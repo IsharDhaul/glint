@@ -35,7 +35,7 @@ Educational tool. Not investment advice.
 | glint universe --summary / glint universe TICKER | universe counts / one company | live |
 | glint ingest prices [--backfill N] | daily bars | (planned WT-02) |
 | glint price TICKER | bars + price stats | (planned WT-02) |
-| glint financials TICKER [--basis] [--sources] / --coverage | normalized series | (planned WT-03) |
+| glint financials TICKER [--basis fy\|q\|ttm\|mrq] [--periods N] [--sources] / --coverage [--write DB] [--facts-dir DIR] | normalized series / universe coverage | live |
 | glint screen PRESET-OR-FILE [--synthetic] [--explain] [--show N] | run a screen in the terminal (funnel, results, near misses; --explain prints SQL + params) | live |
 | glint metrics TICKER [--explain id] | metrics with inputs | (planned WT-06) |
 | glint audit | distribution + outlier checks | (planned WT-06) |
