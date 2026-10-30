@@ -215,8 +215,8 @@ line_items:
     cik_sums:
       "0001045810":  # NVIDIA: the FY2026 10-K tags no single concept for its marketable securities
         tags: [DebtSecuritiesCurrent, EquitySecuritiesFvNi]
-        evidence: "10-K FY2026 (0001045810-26-000021) balance sheet: marketable securities 51,951M = DebtSecuritiesCurrent 39,065M + EquitySecuritiesFvNi 12,886M (cash, cash equivalents and marketable securities 62,556M − cash 10,605M)"
-        keyed_by: "Ishar Dhaul, 2026-10-30 (hand-check)"
+        evidence: "10-K FY2026 (0001045810-26-000021) balance sheet: marketable securities 51,951M = DebtSecuritiesCurrent 39,065M + EquitySecuritiesFvNi 12,886M (cash, cash equivalents and marketable securities 62,556M − cash 10,605M). Q1 FY2027 release, 2026-04-26: 67,335M = 37,098 + 30,237. Q2 FY2027 release, 2026-07-26: 76,926M = 34,143 + 42,783. Both balance sheets list them as current marketable securities."
+        keyed_by: "Ishar Dhaul, 2026-10-30 (FY2026 hand-check; Q1 and Q2 FY2027 verified against the releases)"
     verify: true
   receivables:
     kind: instant
