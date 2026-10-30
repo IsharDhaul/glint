@@ -243,7 +243,7 @@ export function Screener() {
             </div>
           ) : null}
 
-          {data && <NearMisses items={data.near_misses} metrics={metrics} onOpen={setTicker} labelFor={(m) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label })} />}
+          {data && <NearMisses items={data.near_misses} enabled={screen.near_misses} onToggle={(on) => setScreen((s) => ({ ...s, near_misses: on }))} metrics={metrics} onOpen={setTicker} labelFor={(m) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label })} />}
         </main>
       </div>
 

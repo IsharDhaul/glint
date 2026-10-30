@@ -144,7 +144,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
 
   const nearMisses: S["NearMiss"][] = [];
   if (screen.near_misses && top.length > 0) {
-    const n = Math.floor(r() * 12) + 3;
+    const n = Math.floor(r() * 20) + 3;
     for (const row of pool.slice(take, take + n)) {
       const idx = Math.floor(r() * top.length);
       const node = top[idx] as Condition | Group;
@@ -159,11 +159,12 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
         failed_label: describeNode(node, metrics),
         metric: cond.metric,
         cmp: cond.cmp,
-        value: row.values[cond.metric] ?? null,
-        threshold: cond.value ?? null,
-        distance: null,
+        ...mockNearMissValue(row, cond, r),
       });
     }
+    // Engine order: closest first, no-distance last, then ticker; at most 25.
+    nearMisses.sort((a, b) => (a.distance === null ? 1 : 0) - (b.distance === null ? 1 : 0) || (a.distance ?? 0) - (b.distance ?? 0) || a.ticker.localeCompare(b.ticker));
+    nearMisses.splice(25);
   }
 
   return {
@@ -176,6 +177,28 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
     near_misses: nearMisses,
     warnings: [MOCK_WARNING],
   };
+}
+
+/**
+ * value / threshold / distance shaped like the engine's (WT-04): percentile filters report a
+ * percentile; vs-median would report a raw threshold implied by a median the mock doesn't have,
+ * so it reports none; distance = |x − t| / |t| (|x| when t = 0), or the nearer bound for between.
+ * The values are the synthetic row's, so they rarely look like a genuine near miss.
+ */
+function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick<S["NearMiss"], "value" | "threshold" | "distance"> {
+  const t = cond.value ?? null;
+  if (cond.cmp === "pct_rank_gte" || cond.cmp === "pct_rank_lte") {
+    const pct = Math.round(r() * 1000) / 1000;
+    return { value: pct, threshold: t, distance: typeof t === "number" ? Math.abs(pct - t) : null };
+  }
+  const raw = row.values[cond.metric];
+  const x = typeof raw === "number" ? raw : null;
+  if (cond.cmp === "vs_sector_median_gte" || cond.cmp === "vs_sector_median_lte") return { value: x, threshold: null, distance: null };
+  const rel = (v: number, at: number) => (at === 0 ? Math.abs(v) : Math.abs(v - at) / Math.abs(at));
+  let distance: number | null = null;
+  if (x !== null && typeof t === "number") distance = rel(x, t);
+  else if (x !== null && Array.isArray(t) && typeof t[0] === "number" && typeof t[1] === "number") distance = Math.min(rel(x, t[0]), rel(x, t[1]));
+  return { value: raw === undefined ? null : raw, threshold: t, distance };
 }
 
 function firstCondition(node: Condition | Group): Condition | null {

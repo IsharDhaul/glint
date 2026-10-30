@@ -75,6 +75,18 @@ describe("mockScreen", () => {
     }
   });
 
+  it("near misses follow the engine: at most 25, closest first, no-distance last", () => {
+    for (let k = 0; k < 10; k++) {
+      const list = mockScreen(MOCK_DATA, { ...screen, name: `nm ${k}` }).near_misses;
+      expect(list.length).toBeLessThanOrEqual(25);
+      const d = list.map((m) => m.distance);
+      const firstNull = d.indexOf(null);
+      const numeric = (firstNull < 0 ? d : d.slice(0, firstNull)) as number[];
+      expect(numeric).toEqual([...numeric].sort((a, b) => a - b));
+      if (firstNull >= 0) expect(d.slice(firstNull).every((x) => x === null)).toBe(true);
+    }
+  });
+
   it("empty scenario ends at zero with no rows", () => {
     const empty = mockScreen(MOCK_DATA, screen, { empty: true });
     expect(empty.total).toBe(0);

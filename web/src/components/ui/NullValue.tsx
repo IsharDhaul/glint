@@ -2,7 +2,7 @@ import { MISSING_GLYPH, NOTE_DISPLAY, NOT_MEANINGFUL_GLYPH, type CellNote } from
 import { Tooltip } from "./Tooltip";
 
 /** A null cell: "—" for missing, "n/m" for not meaningful, with the reason in a tooltip. */
-export function NullValue({ note }: { note: CellNote | null | undefined }) {
+export function NullValue({ note, fallbackReason }: { note: CellNote | null | undefined; fallbackReason?: string }) {
   const display = note ? NOTE_DISPLAY[note.code] : null;
   const glyph = display?.shown === "n/m" ? NOT_MEANINGFUL_GLYPH : MISSING_GLYPH;
   const tip = display ? (
@@ -12,7 +12,7 @@ export function NullValue({ note }: { note: CellNote | null | undefined }) {
       <span className="mt-1 block font-mono text-[10px] text-muted">{note?.code}</span>
     </>
   ) : (
-    "No value and no reason recorded"
+    (fallbackReason ?? "No value and no reason recorded")
   );
   return (
     <Tooltip tip={tip}>
