@@ -8,7 +8,7 @@ import { countByFilter, describeDistance, describeThreshold, nearMissNote, nearM
 import type { MetricDefinition, NearMiss } from "@/lib/screen/types";
 
 // The contract has NearMiss.note now; this only shows if the API sends a null value without one.
-const NO_NOTE = "Missing value, and the API sent no reason code.";
+const NO_NOTE = "Missing value; no reason given.";
 
 /**
  * Near misses (SPEC §2.7): companies that pass the universe and fail exactly one top-level
@@ -114,10 +114,17 @@ export function NearMisses({
                             {m.value === null ? (
                               <NullValue note={nearMissNote(m)} fallbackReason={NO_NOTE} />
                             ) : (
-                              <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={nearMissNote(m)} />
+                              <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={null} />
                             )}
                           </span>
-                          <span className="text-muted">vs {describeThreshold(m, metrics)}</span>
+                          {m.value !== null && m.note ? (
+                            // The value exists but what it was compared with doesn't (small sector, median ≤ 0).
+                            <span className="text-muted">
+                              vs <NullValue note={m.note} />
+                            </span>
+                          ) : (
+                            <span className="text-muted">vs {describeThreshold(m, metrics)}</span>
+                          )}
                           {distance && <span className="text-xs text-warn">{distance}</span>}
                         </span>
                       </div>

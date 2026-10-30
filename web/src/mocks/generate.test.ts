@@ -75,13 +75,30 @@ describe("mockScreen", () => {
     }
   });
 
-  it("every null near-miss value carries a reason (CONTRACT #18), present values none", () => {
-    for (let k = 0; k < 10; k++) {
-      for (const m of mockScreen(MOCK_DATA, { ...screen, name: `note ${k}` }).near_misses) {
-        if (m.value === null) expect(m.note?.code, m.ticker).toBeDefined();
-        else expect(m.note).toBeNull();
+
+  it("note is set exactly when the compared value is null (CONTRACT #18)", () => {
+    const sectorScreen: Screen = {
+      ...screen,
+      filters: {
+        op: "and",
+        children: [
+          { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" },
+          { metric: "gross_margin", cmp: "pct_rank_gte", value: 0.7, within: "sector", missing: "fail" },
+          { metric: "pe_ttm", cmp: "vs_sector_median_lte", value: 0.8, missing: "fail" },
+        ],
+      },
+    };
+    const codes = new Set<string>();
+    for (let k = 0; k < 20; k++) {
+      for (const m of mockScreen(MOCK_DATA, { ...sectorScreen, name: `note ${k}` }).near_misses) {
+        const comparedIsNull = m.value === null || (m.cmp.startsWith("vs_sector_median") && m.threshold === null);
+        expect(m.note !== null && m.note !== undefined, `${m.ticker} ${m.cmp}`).toBe(comparedIsNull);
+        if (m.note) codes.add(m.note.code);
       }
     }
+    // Mock mode exercises every display path: a plain missing value, a small sector, n/m.
+    expect(codes).toContain("SMALL_PEER_GROUP");
+    expect(codes).toContain("NEGATIVE_DENOMINATOR");
   });
 
   it("near misses follow the engine: at most 25, closest first, no-distance last", () => {

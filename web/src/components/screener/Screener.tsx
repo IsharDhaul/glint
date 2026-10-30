@@ -154,7 +154,8 @@ export function Screener() {
   const labelFor = (s: { filter_path: (string | number)[] | null; label: string }) => stepLabel(s, dataScreen, metrics);
 
   const doExport = async () => {
-    const { blob, filename } = await exportScreen(run.screen);
+    // Export what the table shows: the visible columns, badges included (SPEC §2.12).
+    const { blob, filename } = await exportScreen(withBadgeColumns(run.screen));
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

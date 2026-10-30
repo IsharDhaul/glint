@@ -159,7 +159,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
         failed_label: describeNode(node, metrics),
         metric: cond.metric,
         cmp: cond.cmp,
-        ...mockNearMissValue(row, cond, r),
+        ...mockNearMissValue(row, cond, metrics.get(cond.metric)?.unit ?? "text", r),
       });
     }
     // Engine order: closest first, no-distance last, then ticker; at most 25.
@@ -180,20 +180,31 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
 }
 
 /**
- * value / threshold / distance shaped like the engine's (WT-04): percentile filters report a
- * percentile; vs-median would report a raw threshold implied by a median the mock doesn't have,
- * so it reports none; distance = |x − t| / |t| (|x| when t = 0), or the nearer bound for between.
+ * value / threshold / distance / note shaped like the engine's (WT-04, CONTRACT #18):
+ * - percentile filters report a percentile; a sector percentile is sometimes null (small sector);
+ * - vs-median reports the raw value; the mock has no medians, so the compared value is always
+ *   null: NEGATIVE_DENOMINATOR or SMALL_PEER_GROUP for ratio units, SMALL_PEER_GROUP for frac/pp;
+ * - distance = |x − t| / |t| (|x| when t = 0), or the nearer bound for between;
+ * - `note` is set exactly when the compared value is null (the row's reason, else MISSING_INPUT).
  * The values are the synthetic row's, so they rarely look like a genuine near miss.
  */
-function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick<S["NearMiss"], "value" | "threshold" | "distance" | "note"> {
+function mockNearMissValue(row: MockRow, cond: Condition, unit: S["Unit"], r: () => number): Pick<S["NearMiss"], "value" | "threshold" | "distance" | "note"> {
   const t = cond.value ?? null;
+  const smallSector: S["CellNote"] = { code: "SMALL_PEER_GROUP", message: `Synthetic: too few ${cond.metric} values in ${row.sector} for a sector comparison.` };
   if (cond.cmp === "pct_rank_gte" || cond.cmp === "pct_rank_lte") {
+    if (cond.within === "sector" && r() < 0.2) return { value: null, threshold: t, distance: null, note: smallSector };
     const pct = Math.round(r() * 1000) / 1000;
-    return { value: pct, threshold: t, distance: typeof t === "number" ? Math.abs(pct - t) : null };
+    return { value: pct, threshold: t, distance: typeof t === "number" ? Math.abs(pct - t) : null, note: null };
   }
   const raw = row.values[cond.metric];
   const x = typeof raw === "number" ? raw : null;
-  if (cond.cmp === "vs_sector_median_gte" || cond.cmp === "vs_sector_median_lte") return { value: x, threshold: null, distance: null, note: x === null ? missingNote(row, cond.metric) : null };
+  if (cond.cmp === "vs_sector_median_gte" || cond.cmp === "vs_sector_median_lte") {
+    if (x === null) return { value: null, threshold: null, distance: null, note: missingNote(row, cond.metric) };
+    const ratio = unit !== "frac" && unit !== "pp";
+    const note: S["CellNote"] =
+      ratio && r() < 0.5 ? { code: "NEGATIVE_DENOMINATOR", message: `Synthetic: ${row.sector} median ${cond.metric} is ≤ 0, so a ratio to it isn't meaningful.` } : smallSector;
+    return { value: x, threshold: null, distance: null, note };
+  }
   const rel = (v: number, at: number) => (at === 0 ? Math.abs(v) : Math.abs(v - at) / Math.abs(at));
   let distance: number | null = null;
   if (x !== null && typeof t === "number") distance = rel(x, t);
