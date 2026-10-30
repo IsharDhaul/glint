@@ -4,25 +4,11 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Chip";
 import type { components } from "@/lib/api/types";
 import { FILTER_FIELDS } from "@/lib/screen/filters";
+import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 type Category = components["schemas"]["Category"];
 
-export const CATEGORY_LABEL: Record<Category | "classification", string> = {
-  size_liquidity: "Size & liquidity",
-  valuation: "Valuation",
-  profitability: "Profitability",
-  growth: "Growth",
-  balance_sheet: "Balance sheet",
-  efficiency: "Efficiency",
-  quality: "Quality",
-  price_momentum: "Price & momentum",
-  data_quality: "Data quality",
-  classification: "Classification",
-};
-
-const BASIS: Record<string, string> = { ttm: "TTM", mrq: "MRQ", fy: "FY", q: "Quarter", daily: "Daily", mixed: "Mixed", build: "Build" };
-const UNIT: Record<string, string> = { usd: "US dollars", frac: "percent", pp: "percentage points", x: "multiple (x)", days: "days", score: "score", bool: "yes / no", text: "text" };
 
 type Option = { id: string; name: string; group: Category | "classification"; def: MetricDefinition | null };
 
@@ -52,7 +38,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
       ...Object.entries(FILTER_FIELDS).map(([id, f]) => ({ id, name: f.name, group: "classification" as const, def: null })),
     ];
     const needle = q.trim().toLowerCase();
-    const order = Object.keys(CATEGORY_LABEL);
+    const order: string[] = CATEGORY_ORDER;
     return all
       .filter((o) => !needle || o.name.toLowerCase().includes(needle) || o.id.includes(needle) || (o.def?.definition.toLowerCase().includes(needle) ?? false))
       .sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
@@ -163,13 +149,13 @@ function Preview({ option }: { option: Option }) {
       <p className="text-muted">{d.definition}</p>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
         <dt className="text-muted">Unit</dt>
-        <dd>{UNIT[d.unit] ?? d.unit}</dd>
+        <dd>{UNIT_LABEL[d.unit]}</dd>
         <dt className="text-muted">Basis</dt>
-        <dd>{BASIS[d.basis] ?? d.basis}</dd>
+        <dd>{BASIS_LABEL[d.basis]}</dd>
         <dt className="text-muted">Better</dt>
-        <dd>{d.better === "higher" ? "↑ higher" : d.better === "lower" ? "↓ lower" : "· neutral"}</dd>
+        <dd>{BETTER_LABEL[d.better]}</dd>
         <dt className="text-muted">Tier</dt>
-        <dd>{d.tier === "price" ? "needs a market price (tier 2)" : "SEC filings (tier 1)"}</dd>
+        <dd>{TIER_LABEL[d.tier]}</dd>
       </dl>
       {d.inputs.length > 0 && <p className="font-mono text-[10px] break-words text-muted">inputs: {d.inputs.join(", ")}</p>}
     </div>

@@ -5,7 +5,7 @@ import { IconButton } from "@/components/ui/Button";
 import { BADGE_COLUMNS } from "@/lib/screen/columns";
 import type { MetricDefinition } from "@/lib/screen/types";
 import { columnDef } from "./columns";
-import { CATEGORY_LABEL } from "./MetricPicker";
+import { CATEGORY_LABEL } from "@/lib/labels";
 
 const FIELDS = ["name", "sector", "exchange"];
 

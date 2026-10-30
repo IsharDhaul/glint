@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
@@ -12,6 +13,7 @@ import { effectiveUniverse, emptyScreen } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
 import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
+import { decodeScreen } from "@/lib/screen/codec";
 import { stepLabel } from "@/lib/screen/funnel";
 import { useDebounced } from "@/lib/useDebounced";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -33,7 +35,9 @@ function typingIn(el: EventTarget | null): boolean {
 
 /** The main screen (SPEC §3.2): top bar, filter panel, sieve, results, near misses, drawer. */
 export function Screener() {
-  const [screen, setScreen] = useState<Screen>(emptyScreen);
+  // A shared link or preset card opens with its screen (?s=); step 11 adds two-way URL sync.
+  const params = useSearchParams();
+  const [screen, setScreen] = useState<Screen>(() => decodeScreen(params.get("s")) ?? emptyScreen());
   const [ticker, setTicker] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);

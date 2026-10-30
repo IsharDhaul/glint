@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, type ReactNode } from "react";
-import { CATEGORY_LABEL } from "@/components/screener/MetricPicker";
+import { CATEGORY_LABEL } from "@/lib/labels";
 import { Badge, Chip } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { Tooltip } from "@/components/ui/Tooltip";
