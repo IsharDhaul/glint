@@ -57,9 +57,9 @@ describe("near-miss display", () => {
     expect(describeDistance(nm({ distance: null }))).toBeNull();
   });
 
-  it("reads a note when the contract carries one", () => {
+  it("reads NearMiss.note (CONTRACT #18)", () => {
     expect(nearMissNote(nm({}))).toBeNull();
-    expect(nearMissNote({ ...nm({ value: null }), note: { code: "SMALL_PEER_GROUP", message: "x" } } as NearMiss)?.code).toBe("SMALL_PEER_GROUP");
+    expect(nearMissNote(nm({ value: null, note: { code: "SMALL_PEER_GROUP", message: "x" } }))?.code).toBe("SMALL_PEER_GROUP");
   });
 
   it("counts by failed filter in first-seen order", () => {

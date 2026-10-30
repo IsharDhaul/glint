@@ -185,7 +185,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
  * so it reports none; distance = |x − t| / |t| (|x| when t = 0), or the nearer bound for between.
  * The values are the synthetic row's, so they rarely look like a genuine near miss.
  */
-function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick<S["NearMiss"], "value" | "threshold" | "distance"> {
+function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick<S["NearMiss"], "value" | "threshold" | "distance" | "note"> {
   const t = cond.value ?? null;
   if (cond.cmp === "pct_rank_gte" || cond.cmp === "pct_rank_lte") {
     const pct = Math.round(r() * 1000) / 1000;
@@ -193,12 +193,13 @@ function mockNearMissValue(row: MockRow, cond: Condition, r: () => number): Pick
   }
   const raw = row.values[cond.metric];
   const x = typeof raw === "number" ? raw : null;
-  if (cond.cmp === "vs_sector_median_gte" || cond.cmp === "vs_sector_median_lte") return { value: x, threshold: null, distance: null };
+  if (cond.cmp === "vs_sector_median_gte" || cond.cmp === "vs_sector_median_lte") return { value: x, threshold: null, distance: null, note: x === null ? missingNote(row, cond.metric) : null };
   const rel = (v: number, at: number) => (at === 0 ? Math.abs(v) : Math.abs(v - at) / Math.abs(at));
   let distance: number | null = null;
   if (x !== null && typeof t === "number") distance = rel(x, t);
   else if (x !== null && Array.isArray(t) && typeof t[0] === "number" && typeof t[1] === "number") distance = Math.min(rel(x, t[0]), rel(x, t[1]));
-  return { value: raw === undefined ? null : raw, threshold: t, distance };
+  const value = raw === undefined ? null : raw;
+  return { value, threshold: t, distance, note: value === null ? missingNote(row, cond.metric) : null };
 }
 
 /**
@@ -236,6 +237,11 @@ export function mockWhyPassed(row: MockRow, screen: Screen, r: () => number): S[
   };
   (screen.filters?.children ?? []).forEach((n, i) => walk(n, ["filters", "children", i]));
   return out;
+}
+
+/** The row's own reason for a null metric (CONTRACT #18 NearMiss.note), or the mock's MISSING_INPUT. */
+function missingNote(row: MockRow, metric: string): S["CellNote"] {
+  return row.notes[metric] ?? SYNTHETIC_MISSING(metric);
 }
 
 function firstCondition(node: Condition | Group): Condition | null {

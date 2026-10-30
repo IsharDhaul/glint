@@ -38,13 +38,9 @@ export function describeDistance(m: NearMiss): string | null {
   return `${formatValue("frac", m.distance)} away`;
 }
 
-/**
- * The reason for a null near-miss value. `NearMiss` has no notes field yet (WT-04's proposed
- * `note`, §8.6); when the contract adds it this picks it up, until then it says so plainly.
- */
+/** The reason for a null near-miss value (`NearMiss.note`, CONTRACT #18). */
 export function nearMissNote(m: NearMiss): CellNote | null {
-  const note = (m as NearMiss & { note?: CellNote | null }).note;
-  return note ?? null;
+  return m.note ?? null;
 }
 
 /** Counts per failed filter, in first-seen order, for the panel's filter chips. */

@@ -7,7 +7,8 @@ import { formatCount } from "@/lib/format";
 import { countByFilter, describeDistance, describeThreshold, nearMissNote, nearMissUnit } from "@/lib/screen/nearMiss";
 import type { MetricDefinition, NearMiss } from "@/lib/screen/types";
 
-const NO_NOTE = "Missing value. The API doesn't send a reason for near misses yet (proposed: a note on NearMiss).";
+// The contract has NearMiss.note now; this only shows if the API sends a null value without one.
+const NO_NOTE = "Missing value, and the API sent no reason code.";
 
 /**
  * Near misses (SPEC §2.7): companies that pass the universe and fail exactly one top-level

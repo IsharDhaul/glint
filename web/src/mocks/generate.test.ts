@@ -75,6 +75,15 @@ describe("mockScreen", () => {
     }
   });
 
+  it("every null near-miss value carries a reason (CONTRACT #18), present values none", () => {
+    for (let k = 0; k < 10; k++) {
+      for (const m of mockScreen(MOCK_DATA, { ...screen, name: `note ${k}` }).near_misses) {
+        if (m.value === null) expect(m.note?.code, m.ticker).toBeDefined();
+        else expect(m.note).toBeNull();
+      }
+    }
+  });
+
   it("near misses follow the engine: at most 25, closest first, no-distance last", () => {
     for (let k = 0; k < 10; k++) {
       const list = mockScreen(MOCK_DATA, { ...screen, name: `nm ${k}` }).near_misses;
