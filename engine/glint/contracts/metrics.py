@@ -50,6 +50,10 @@ class MetricDefinition(BaseModel):
     )
     applicability: Applicability = Field(default_factory=Applicability)
     status: MetricStatus = MetricStatus.PLANNED
+    tells_you: str | None = Field(
+        default=None, description="What the metric tells you, in plain words (optional)"
+    )
+    misleads: str | None = Field(default=None, description="When the metric can mislead (optional)")
 
     @field_validator("id")
     @classmethod

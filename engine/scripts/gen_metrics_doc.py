@@ -3,7 +3,7 @@
 import sys
 
 from glint.contracts.enums import Better, Category
-from glint.contracts.metrics import load_registry
+from glint.contracts.metrics import MetricDefinition, load_registry
 from glint.core.settings import REPO_ROOT
 
 COLUMNS = (
@@ -37,6 +37,16 @@ def cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+def definition_cell(m: MetricDefinition) -> str:
+    """The definition, plus tells_you / misleads when the registry provides them."""
+    parts = [cell(m.definition)]
+    if m.tells_you:
+        parts.append(f"**Tells you:** {cell(m.tells_you)}")
+    if m.misleads:
+        parts.append(f"**Misleads when:** {cell(m.misleads)}")
+    return "<br>".join(parts)
+
+
 def main() -> int:
     reg = load_registry()
     lines = [
@@ -61,7 +71,7 @@ def main() -> int:
         for m in metrics:
             nm = ", ".join(s.value for s in m.applicability.not_meaningful) or "—"
             lines.append(
-                f"| `{m.id}` | {cell(m.name)} | {cell(m.definition)} | {', '.join(m.inputs)} "
+                f"| `{m.id}` | {cell(m.name)} | {definition_cell(m)} | {', '.join(m.inputs)} "
                 f"| {m.unit.value} | {ARROWS[m.better]} | {m.tier.value} | {m.basis.value} "
                 f"| {m.priority.value} | {nm} | {m.status.value} |"
             )

@@ -759,6 +759,16 @@ export interface components {
             applicability?: components["schemas"]["Applicability"];
             /** @default planned */
             status: components["schemas"]["MetricStatus"];
+            /**
+             * Tells You
+             * @description What the metric tells you, in plain words (optional)
+             */
+            tells_you?: string | null;
+            /**
+             * Misleads
+             * @description When the metric can mislead (optional)
+             */
+            misleads?: string | null;
         };
         /**
          * MetricStatus
