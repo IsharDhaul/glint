@@ -26,7 +26,7 @@ from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import Settings
 from glint.ingest.sec.download import prune as prune_sec_folders
-from glint.pipeline.report import Comparison, compare, render, write_report
+from glint.pipeline.report import Comparison, compare, render, run_warnings, write_report
 from glint.pipeline.stages import (
     BUILD_ID_FORMAT,
     SEC_FOLDER_KEY,
@@ -156,9 +156,27 @@ class Runner:
         names = select_stages(order, only, from_)
         partial = bool(only or from_)
         by_name = {s.name: s for s in self.stages}
+        stale = self._stale_dependents(names)
+        if stale:
+            raise RefreshError(
+                f"--only {','.join(names)} would publish {', '.join(stale)} computed from the "
+                f"old data: add {'it' if len(stale) == 1 else 'them'} to --only, or use --from"
+            )
         if any(by_name[n].writes_build for n in names) and PUBLISH not in names:
             names.append(PUBLISH)
         return [StageRun(s.name, s.name in names) for s in self.stages], partial
+
+    def _stale_dependents(self, names: Sequence[str]) -> list[str]:
+        """Build tables not rerun that are derived from ones that are: publishing them would
+        mix old and new data in one build."""
+        changed = {n for n in names if self._stage(n).writes_build}
+        stale: list[str] = []
+        for s in self.stages:  # dependency order, so staleness carries downstream
+            fresh = s.name in names or s.name == PUBLISH or not s.writes_build
+            if not fresh and any(d in changed for d in s.deps):
+                stale.append(s.name)
+                changed.add(s.name)
+        return stale
 
     # --- running -------------------------------------------------------------------------
 
@@ -246,11 +264,16 @@ class Runner:
     def _inherit(self, ctx: BuildContext, report: RunReport, db: Path) -> None:
         """A partial run keeps the copied build's SEC folder (unless it rebuilds companies) and
         the counts of the stages it doesn't rerun."""
-        with duckdb.connect(str(db), read_only=True) as con:
-            row = con.execute(
-                "SELECT counts, source_timestamps FROM pipeline_runs "
-                "WHERE status IN ('ok', 'warn') ORDER BY finished DESC LIMIT 1"
-            ).fetchone()
+        try:
+            with duckdb.connect(str(db), read_only=True) as con:
+                row = con.execute(
+                    "SELECT counts, source_timestamps FROM pipeline_runs "
+                    "WHERE status IN ('ok', 'warn') ORDER BY finished DESC LIMIT 1"
+                ).fetchone()
+        except duckdb.Error as exc:
+            raise RefreshError(
+                f"can't read the current build {db.name} ({exc}): run a full `glint refresh`"
+            ) from exc
         if row is None:
             return
         counts: dict[str, dict[str, int]] = orjson.loads(row[0])
@@ -259,6 +282,11 @@ class Runner:
         report.inherited_counts = {k: v for k, v in counts.items() if k not in selected}
         folder = sources.get(SEC_FOLDER_KEY)
         if folder is not None and "companies" not in selected:
+            if not (self.paths.sec_raw / folder / COMPANIES_FILE).exists():
+                raise RefreshError(
+                    f"the current build was made from SEC folder {folder}, which has since been "
+                    "pruned: use --from companies or run a full `glint refresh`"
+                )
             ctx.raw_date = date.fromisoformat(folder)
 
     def _prepare_build(self, ctx: BuildContext, report: RunReport) -> bool:
@@ -307,6 +335,10 @@ class Runner:
                     self._record(ctx, report)
         except GlintError as exc:
             report.error = exc.message
+        except Exception as exc:
+            # A bug or I/O error between stages (recording, comparing): a failed run, not a crash.
+            log.exception("refresh_error")
+            report.error = f"{type(exc).__name__}: {exc}"
         except BaseException:
             # Ctrl-C (or anything else): record the abort if we can, never swap, re-raise.
             report.error = report.error or "interrupted"
@@ -379,21 +411,21 @@ class Runner:
     def _record(self, ctx: BuildContext, report: RunReport, *, quiet: bool = False) -> None:
         """Upsert this run's `pipeline_runs` row in the build (never the live one)."""
         results = [r.result for r in report.stages if r.result is not None]
-        row: list[Any] = [
-            ctx.build_id,
-            report.started,
-            report.finished,
-            report.status,
-            orjson.dumps({r.stage: r.duration_s for r in results}).decode(),
-            orjson.dumps(report.counts()).decode(),
-            orjson.dumps(source_timestamps(ctx)).decode(),
-            orjson.dumps(_warnings(report)).decode(),
-        ]
         try:
+            row: list[Any] = [
+                ctx.build_id,
+                report.started,
+                report.finished,
+                report.status,
+                orjson.dumps({r.stage: r.duration_s for r in results}).decode(),
+                orjson.dumps(report.counts()).decode(),
+                orjson.dumps(source_timestamps(ctx)).decode(),
+                orjson.dumps(run_warnings(report)).decode(),
+            ]
             with connect_build(ctx) as con:
                 con.execute("DELETE FROM pipeline_runs WHERE run_id = ?", [ctx.build_id])
                 con.execute("INSERT INTO pipeline_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)", row)
-        except (duckdb.Error, GlintError):
+        except Exception:
             if not quiet:
                 raise
             log.exception("pipeline_runs_not_recorded")
@@ -423,13 +455,6 @@ class Runner:
             report.status = "warn"
 
 
-def _warnings(report: RunReport) -> list[str]:
-    out = [f"{s.name}: {w}" for s in report.stages if s.result for w in s.result.warnings]
-    cmp = report.comparison
-    out += [f"report: {w}" for w in (cmp.warnings if cmp else [])]
-    return out + [f"publish: {n}" for n in report.notices]
-
-
 def _final_status(report: RunReport) -> str:
     warn = any(r.result is not None and r.result.status is StageStatus.WARN for r in report.stages)
-    return "warn" if warn or _warnings(report) else "ok"
+    return "warn" if warn or run_warnings(report) else "ok"

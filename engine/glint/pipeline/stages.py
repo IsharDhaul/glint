@@ -19,7 +19,6 @@ Each stage wraps one module's public entry point; how a stage does its work live
 
 import asyncio
 import hashlib
-import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -40,6 +39,7 @@ from glint.contracts.pipeline import BuildContext, StageResult, StageStatus
 from glint.core.errors import GlintError
 from glint.core.filelock import raw_lock
 from glint.core.http import SecGateway
+from glint.core.log import get_logger
 from glint.core.settings import REPO_ROOT, Settings
 from glint.financials.build import build_financials
 from glint.financials.concepts import load_concepts
@@ -49,18 +49,27 @@ from glint.ingest.prices.coverage import load_universe
 from glint.ingest.prices.factory import make_provider
 from glint.ingest.prices.provider import PriceProvider
 from glint.ingest.prices.splits import adjust_for_splits
-from glint.ingest.prices.stats import price_stats
+from glint.ingest.prices.stats import DEFAULT_WINDOWS, price_stats
 from glint.ingest.prices.store import PriceStore
-from glint.ingest.sec.download import COMPANYFACTS, MANIFEST, SUBMISSIONS, TICKERS, download_bulk
+from glint.ingest.sec.download import (
+    COMPANYFACTS,
+    MANIFEST,
+    SUBMISSIONS,
+    TICKERS,
+    download_bulk,
+    sha256_file,
+)  # fmt: skip
 from glint.ingest.sec.download import latest_folder as latest_sec_folder
 from glint.ingest.sec.extract import FACTS_DIR, STAMP, load_whitelist, whitelist_hash
 from glint.ingest.sec.run import extract_folder
+from glint.metrics.io import insert_frame as append_frame
 from glint.metrics.stage import MetricsStage
 from glint.universe.build import COMPANIES_FILE, CONTRACT_COLUMNS, write_companies
 from glint.universe.predecessors import load_predecessors
 
 COMPANIES_STAMP = "_companies.pipeline.json"
 """Pipeline-owned stamp next to companies.parquet: the inputs it was built from."""
+MISSING_KEY = "missing_submissions"  # also in the stamp, so a reuse still warns
 
 COMPANIES_INPUT_CONFIGS = (
     "sectors.yaml",
@@ -71,11 +80,10 @@ COMPANIES_INPUT_CONFIGS = (
 )
 UNIVERSE_SOURCE = REPO_ROOT / "engine" / "glint" / "universe"
 
+log = get_logger(__name__)
+
 RAW_LOCK_WAIT_S = 600.0
 """How long a stage waits for `raw.lock` (another worktree's ingest) before failing the run."""
-
-PRICE_STATS_SESSIONS = 260
-"""Sessions read for price stats: the longest window (252 + 1) plus a margin."""
 
 
 class StageFailedError(GlintError):
@@ -156,22 +164,13 @@ def connect_build(ctx: BuildContext) -> duckdb.DuckDBPyConnection:
 def insert_frame(con: duckdb.DuckDBPyConnection, table: str, frame: pl.DataFrame) -> None:
     """Replace `table`'s rows with `frame` (via parquet: DuckDB reads polars only via pyarrow)."""
     con.execute(f"DELETE FROM {table}")
-    if frame.is_empty():
-        return
-    with tempfile.TemporaryDirectory(prefix="glint-pipeline-") as tmp:
-        path = Path(tmp) / f"{table}.parquet"
-        frame.write_parquet(path)
-        con.execute(f"INSERT INTO {table} BY NAME SELECT * FROM read_parquet(?)", [str(path)])
+    append_frame(con, table, frame)
 
 
 def init_build_tables(con: duckdb.DuckDBPyConnection) -> None:
     """Every contract table except `metrics_snapshot` (its DDL comes from the metrics registry)."""
     for ddl in BUILD_TABLES.values():
         con.execute(ddl)
-
-
-def _sha_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _sha_files(paths: list[Path]) -> str:
@@ -219,13 +218,14 @@ def companies_are_current(folder: Path) -> bool:
     if stamp is None or not (folder / COMPANIES_FILE).exists():
         return False
     parquet = stamp.pop("parquet_sha256", None)
-    return stamp == companies_inputs(folder) and parquet == _sha_file(folder / COMPANIES_FILE)
+    stamp.pop(MISSING_KEY, None)
+    return stamp == companies_inputs(folder) and parquet == sha256_file(folder / COMPANIES_FILE)
 
 
 def check_companies_unchanged(folder: Path) -> None:
     """Financials re-reads companies.parquet: fail if it changed since the companies stage."""
     stamp = _read_json(folder / COMPANIES_STAMP) or {}
-    if stamp.get("parquet_sha256") != _sha_file(folder / COMPANIES_FILE):
+    if stamp.get("parquet_sha256") != sha256_file(folder / COMPANIES_FILE):
         raise StageFailedError(
             f"{folder.name}/{COMPANIES_FILE} isn't the one the companies stage loaded (another "
             "process rewrote it): rerun with --from companies"
@@ -313,25 +313,27 @@ class Companies(BaseStage):
 
     def execute(self, ctx: BuildContext) -> Outcome:
         folder = sec_folder(ctx)
-        warnings: list[str] = []
         if companies_are_current(folder):
             note = f"reused {folder.name}/{COMPANIES_FILE} (same SEC files, config and code)"
+            missing = int((_read_json(folder / COMPANIES_STAMP) or {}).get(MISSING_KEY, 0))
         else:
             with raw_lock(ctx.paths.raw_dir, timeout_s=RAW_LOCK_WAIT_S):
                 report = write_companies(folder, as_of=date.fromisoformat(folder.name))
+                missing = len(report.missing_submissions)
                 stamp = {
                     **companies_inputs(folder),
-                    "parquet_sha256": _sha_file(folder / COMPANIES_FILE),
+                    "parquet_sha256": sha256_file(folder / COMPANIES_FILE),
+                    MISSING_KEY: missing,
                 }
                 (folder / COMPANIES_STAMP).write_bytes(
                     orjson.dumps(stamp, option=orjson.OPT_INDENT_2)
                 )
             note = f"rebuilt {COMPANIES_FILE} in {report.seconds:,.0f} s"
-            if report.missing_submissions:
-                warnings.append(
-                    f"{len(report.missing_submissions):,} CIKs have no submissions record "
-                    "(kind and foreign status unverified)"
-                )
+        warnings: list[str] = []
+        if missing:
+            warnings.append(
+                f"{missing:,} CIKs have no submissions record (kind and foreign status unverified)"
+            )
         df = pl.read_parquet(folder / COMPANIES_FILE).select(CONTRACT_COLUMNS)
         with connect_build(ctx) as con:
             insert_frame(con, "companies", df)
@@ -427,11 +429,13 @@ class Prices(BaseStage):
                 60 / ctx.settings.massive_calls_per_min if provider.name == "massive" else 0.0
             )
             result = ingest_dates(store, provider, seconds_per_call=per_call)
-        except GlintError as exc:
+        except Exception as exc:  # any provider failure, not just ours: §4.1 says warn
+            log.exception("price_fetch_failed")
+            msg = exc.message if isinstance(exc, GlintError) else f"{type(exc).__name__}: {exc}"
             return Outcome(
                 StageStatus.WARN,
                 warnings=[f"price fetch failed, using bars on disk up to "
-                          f"{store.latest_date()}: {exc.message}"],
+                          f"{store.latest_date()}: {msg}"],
             )  # fmt: skip
         counts = {
             "dates_fetched": len(result.fetched),
@@ -473,7 +477,8 @@ class PriceStats(BaseStage):
                 warnings=["no price bars on disk: price-tier metrics will be null"],
             )
         as_of = dates[-1]
-        start = dates[-PRICE_STATS_SESSIONS:][0]
+        need = max(DEFAULT_WINDOWS.required().values())
+        start = dates[-need:][0]
         bars = store.read_bars(start=start, end=as_of)
         adjusted = adjust_for_splits(bars, store.load_splits(), as_of)
         result = price_stats(adjusted, as_of)
@@ -487,10 +492,10 @@ class PriceStats(BaseStage):
             "notes": result.notes.height,
         }
         warnings: list[str] = []
-        if len(dates) < PRICE_STATS_SESSIONS:
+        if len(dates) < need:
             warnings.append(
-                f"only {len(dates)} sessions on disk: 12-month stats need 253 "
-                "(run `glint ingest prices --backfill 260`)"
+                f"only {len(dates)} sessions on disk: 12-month stats need {need} "
+                f"(run `glint ingest prices --backfill {need}`)"
             )
         status = StageStatus.WARN if warnings else StageStatus.OK
         return Outcome(status, counts, warnings, note=f"prices as of {as_of}")

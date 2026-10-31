@@ -207,7 +207,7 @@ def test_a_rewritten_companies_parquet_is_not_reused(settings: Settings) -> None
     df.head(df.height - 1).write_parquet(folder / COMPANIES_FILE)
     assert not companies_are_current(folder)
     # financials alone notices it no longer matches what the companies stage loaded
-    report = runner.run(only=["financials"])
+    report = runner.run(only=["financials", "metrics"])
     assert report.status == "failed" and report.failed_stage == "financials"
     assert "--from companies" in (report.error or "")
     again = runner.run(BuildOptions(no_download=True))
@@ -233,3 +233,51 @@ def test_stages_wait_for_another_holder_of_raw_lock(settings: Settings) -> None:
     report = runner.run()
     t.join()
     assert report.published, report.error
+
+
+class BrokenProvider(FakeProvider):
+    def bars_for_date(self, day: date) -> list[Bar]:
+        raise ValueError("maintenance page, not JSON")
+
+
+def test_any_price_provider_error_is_a_warning(settings: Settings) -> None:
+    """SPEC §4.1: prices failing never stops the fundamentals build, whatever the exception."""
+    transport, _ = fake_sec()
+    runner = Runner(settings, stages(transport, BrokenProvider()), clock=ticking_clock())
+    report = runner.run()
+    assert report.published, report.error
+    prices = report.result("prices")
+    assert prices is not None and prices.status == "warn"
+    assert "ValueError: maintenance page" in prices.warnings[0]
+
+
+def test_a_reused_companies_parquet_keeps_its_warning(settings: Settings) -> None:
+    from glint.pipeline.stages import COMPANIES_STAMP, MISSING_KEY  # noqa: PLC0415
+
+    paths = Paths.from_settings(settings)
+    transport, _ = fake_sec()
+    runner = Runner(settings, stages(transport, FakeProvider()), clock=ticking_clock())
+    assert runner.run().published
+    (folder,) = [p for p in paths.sec_raw.iterdir() if p.is_dir()]
+    stamp = orjson.loads((folder / COMPANIES_STAMP).read_bytes())
+    stamp[MISSING_KEY] = 3  # as if 3 CIKs had no submissions record when it was built
+    (folder / COMPANIES_STAMP).write_bytes(orjson.dumps(stamp))
+    again = runner.run(BuildOptions(no_download=True))
+    run = {s.name: s for s in again.stages}["companies"]
+    assert "reused" in (run.note or "") and run.result is not None
+    assert run.result.warnings == [
+        "3 CIKs have no submissions record (kind and foreign status unverified)"
+    ]
+
+
+def test_partial_run_after_its_sec_folder_was_pruned(settings: Settings) -> None:
+    from glint.universe.build import COMPANIES_FILE  # noqa: PLC0415
+
+    paths = Paths.from_settings(settings)
+    transport, _ = fake_sec()
+    runner = Runner(settings, stages(transport, FakeProvider()), clock=ticking_clock())
+    assert runner.run().published
+    (folder,) = [p for p in paths.sec_raw.iterdir() if p.is_dir()]
+    (folder / COMPANIES_FILE).unlink()
+    report = runner.run(only=["metrics"])
+    assert report.status == "failed" and "has since been pruned" in (report.error or "")

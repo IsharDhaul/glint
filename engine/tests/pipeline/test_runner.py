@@ -201,3 +201,38 @@ def test_dry_run_checks_a_partial_run_too(settings: Settings) -> None:
     report = runner(settings).run(BuildOptions(dry_run=True), only=["metrics"])
     assert report.status == "dry-run" and "full `glint refresh`" in (report.error or "")
     assert not settings.db_dir.exists()
+
+
+def test_only_refuses_to_publish_tables_derived_from_old_data(settings: Settings) -> None:
+    runner(settings).run()
+    with pytest.raises(RefreshError, match="would publish metrics computed from the old data"):
+        runner(settings).run(only=["financials"])
+    assert runner(settings).run(only=["financials", "metrics"]).published
+
+
+def test_an_unexpected_error_between_stages_fails_the_run_with_a_report(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = Paths.from_settings(settings)
+    runner(settings).run()
+    pointer_before = paths.current_pointer.read_bytes()
+
+    def boom(*_: object, **__: object) -> None:
+        raise ValueError("bad yaml")
+
+    monkeypatch.setattr("glint.pipeline.runner.compare", boom)
+    report = runner(settings).run()
+    assert report.status == "failed" and report.error == "ValueError: bad yaml"
+    assert not report.published
+    assert paths.current_pointer.read_bytes() == pointer_before
+    assert report.report_path is not None and report.report_path.exists()
+    assert run_row(report.build_db)["status"] == "failed"
+
+
+def test_partial_run_on_an_unreadable_current_build(settings: Settings) -> None:
+    first = runner(settings).run()
+    first.build_db.unlink()
+    report = runner(settings).run(from_="metrics")
+    assert report.status == "failed" and "can't read the current build" in (report.error or "")
+    dry = runner(settings).run(BuildOptions(dry_run=True), from_="metrics")
+    assert "can't read the current build" in (dry.error or "")

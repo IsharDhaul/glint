@@ -189,6 +189,14 @@ def _times(dt: datetime) -> str:
     )
 
 
+def run_warnings(report: "RunReport") -> list[str]:
+    """Every warning of a run, prefixed by where it came from (also `pipeline_runs.warnings`)."""
+    out = [f"{s.name}: {w}" for s in report.stages if s.result for w in s.result.warnings]
+    cmp = report.comparison
+    out += [f"report: {w}" for w in (cmp.warnings if cmp else [])]
+    return out + [f"publish: {n}" for n in report.notices]
+
+
 def render(report: "RunReport", cmp: Comparison | None) -> str:
     """Markdown for one run."""
     lines = [
@@ -226,11 +234,8 @@ def render(report: "RunReport", cmp: Comparison | None) -> str:
     if cmp is not None:
         lines += _universe_section(cmp) + _coverage_section(cmp) + _nulls_section(cmp)
 
-    warnings = [f"{s.name}: {w}" for s in report.stages if s.result for w in s.result.warnings]
-    warnings += [f"report: {w}" for w in (cmp.warnings if cmp else [])]
-    warnings += [f"publish: {n}" for n in report.notices]
     lines += ["", "## Warnings", ""]
-    lines += [f"- {w}" for w in warnings] or ["None."]
+    lines += [f"- {w}" for w in run_warnings(report)] or ["None."]
     lines += ["", "_Educational tool. Not investment advice._", ""]
     return "\n".join(lines)
 
