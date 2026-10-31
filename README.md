@@ -72,10 +72,11 @@ make e2e                        # Playwright, mock mode
 cd web && npx playwright test -c e2e/real   # Playwright on your real build (local only)
 ```
 
-`e2e/real` reuses a running `make dev`, or starts one. For the UI timings in
-`e2e/real/perf.spec.ts`, serve a production build instead: run `uv run glint serve --no-reload` in
-`engine/`, then `npm run build && npm run start` in `web/` with `NEXT_PUBLIC_GLINT_MOCK=0` and
-`NEXT_PUBLIC_GLINT_API_URL` set. `next dev` is several times slower.
+`e2e/real` reuses a running `make dev`, or starts one. The UI timings in `e2e/real/perf.spec.ts`
+are opt-in (`GLINT_E2E_PERF=1`) and need a production build, because `next dev` is several times
+slower. Run `uv run glint serve --no-reload` in `engine/`. Then, in `web/`, run `npm run build &&
+npm run start` with `NEXT_PUBLIC_GLINT_MOCK=0` and `NEXT_PUBLIC_GLINT_API_URL` set, and finally
+`GLINT_E2E_PERF=1 npx playwright test -c e2e/real`.
 
 ## Layout
 

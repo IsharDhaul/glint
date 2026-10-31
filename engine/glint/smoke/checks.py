@@ -173,6 +173,8 @@ def check_preset(client: Client, preset_id: str, total_range: tuple[int, int]) -
     for before, after in pairwise(remaining):
         if after > before:
             c.problems.append(f"sieve count goes up: {before} → {after}")
+    if remaining and remaining[-1] != out.total:
+        c.problems.append(f"total {out.total} but the sieve ends at {remaining[-1]}")
     c.detail = f"{out.total} results · sieve " + " → ".join(f"{n:,}" for n in remaining)
     return c
 
@@ -215,7 +217,12 @@ def check_company(
             got = code(metric_id) or f"value {body.metrics[metric_id].value!r}"
             c.problems.append(f"{metric_id}: expected {expected}, got {got}")
 
-    # The registry's applicability matrix, as the API serves it.
+    # Every live metric is served, and the registry's applicability matrix holds. The foreign
+    # scope also depends on `foreign_price_ok`, which the header doesn't carry, so foreign filers
+    # are pinned in `notes` instead.
+    missing = [m.id for m in registry.live() if m.id not in body.metrics]
+    if missing:
+        c.problems.append(f"live metrics missing from the response: {', '.join(missing)}")
     scopes = _sector_scopes(co)
     for m in registry.live():
         nm = scopes & set(m.applicability.not_meaningful)

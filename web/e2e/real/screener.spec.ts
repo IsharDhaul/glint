@@ -31,9 +31,9 @@ test("real build: preset → drawer → sec.gov source → CSV → share URL", a
   await expect(page.getByText(new RegExp(`(of ${total.toLocaleString("en-US")}|^${total.toLocaleString("en-US")} companies)$`))).toBeVisible();
   const first = page.locator("tbody tr[data-index]").first();
   await expect(first).toBeVisible();
-  await expect(first).not.toContainText(/^SYN/);
   const ticker = (await first.getByRole("rowheader").textContent())?.trim() ?? "";
   expect(ticker).toMatch(/^[A-Z][A-Z0-9.]*$/);
+  expect(ticker, "a synthetic ticker on a real build").not.toMatch(/^SYN\d{4}$/);
   await page.screenshot({ path: SHOT, fullPage: false });
 
   // Open the drawer: every source links to SEC EDGAR

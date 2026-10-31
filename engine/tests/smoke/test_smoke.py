@@ -2,8 +2,12 @@
 """glint smoke over a synthetic build: the checks pass where they should and name the failure
 where they shouldn't. The real-build run is the WT-09 acceptance evidence, not a test."""
 
+import copy
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import pytest
@@ -27,6 +31,35 @@ from tests.api.conftest import ClientFor, write_test_build
 
 MANIFEST = Path(__file__).parents[1] / "fixtures" / "sec" / "manifest.json"
 SECOND_CLASSES = {"BRK.A", "GOOG"}  # Appendix D's other share classes; one fixture per CIK
+
+
+@dataclass
+class _Edited:
+    status_code: int
+    body: Any
+
+    def json(self) -> Any:
+        return self.body
+
+
+class TamperedClient:
+    """The real API, with one response body edited: each check must catch its own defect."""
+
+    def __init__(self, client: TestClient, path: str, edit: Callable[[Any], None]) -> None:
+        self.client, self.path, self.edit = client, path, edit
+
+    def _wrap(self, url: str, resp: Any) -> Any:
+        if not url.startswith(self.path):
+            return resp
+        body = copy.deepcopy(resp.json())
+        self.edit(body)
+        return _Edited(resp.status_code, body)
+
+    def get(self, url: str, **kwargs: Any) -> Any:
+        return self._wrap(url, self.client.get(url, **kwargs))
+
+    def post(self, url: str, **kwargs: Any) -> Any:
+        return self._wrap(url, self.client.post(url, **kwargs))
 
 
 @pytest.fixture
@@ -116,3 +149,65 @@ def test_perf_times_both_endpoints(client: TestClient, synthetic: dict[str, obje
     slow = fast.model_copy(update={"screen_p95_ms": 0.0})
     assert not check_perf(client, slow, tickers)[0].ok
     assert check_perf(client, None, tickers)[0].problems
+
+
+def _grow_sieve(body: Any) -> None:
+    grown = {**body["funnel"][-1], "remaining": body["funnel"][-1]["remaining"] + 1}
+    body["funnel"].append(grown)
+    body["total"] = grown["remaining"]
+
+
+def _total_off_sieve(body: Any) -> None:
+    body["total"] += 1
+
+
+@pytest.mark.parametrize(
+    ("edit", "problem"),
+    [(_grow_sieve, "sieve count goes up"), (_total_off_sieve, "but the sieve ends at")],
+)
+def test_preset_defects_fail(client: TestClient, edit: Callable[[Any], None], problem: str) -> None:
+    checks = check_presets(TamperedClient(client, "/api/screen", edit), (0, 10**6))
+    assert checks and all(any(problem in p for p in c.problems) for c in checks)
+
+
+def _null_without_reason(body: Any) -> None:
+    metric = next(k for k, v in body["metrics"].items() if v["value"] is not None)
+    body["metrics"][metric] = {"value": None, "note": None}
+
+
+def _off_sec_source(body: Any) -> None:
+    body["sources"].append(
+        {"accn": "0000000000-26-000001", "form": "10-K", "filed": "2026-01-02",
+         "url": "https://example.com/filing"}
+    )  # fmt: skip
+
+
+def _now_a_bank(body: Any) -> None:
+    body["company"]["sector"] = "Banks"
+
+
+def _drop_a_metric(body: Any) -> None:
+    del body["metrics"]["roic"]
+
+
+@pytest.mark.parametrize(
+    ("edit", "problem"),
+    [
+        (_null_without_reason, "null without a reason"),
+        (_off_sec_source, "source links off sec.gov"),
+        (_now_a_bank, "n/m for Banks but got"),
+        (_drop_a_metric, "live metrics missing from the response: roic"),
+    ],
+)
+def test_company_defects_fail(
+    client: TestClient,
+    synthetic: dict[str, object],
+    live_registry: MetricRegistry,
+    edit: Callable[[Any], None],
+    problem: str,
+) -> None:
+    ticker = str(synthetic["primary_ticker"])
+    tampered = TamperedClient(client, f"/api/companies/{ticker}", edit)
+    want = CompanyExpect(kind=Kind.SYNTHETIC)
+    c = check_company(tampered, ticker, want, live_registry)
+    assert any(problem in p for p in c.problems), c.problems

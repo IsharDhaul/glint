@@ -3,15 +3,19 @@ import { expect, test } from "@playwright/test";
 
 const { compressToEncodedURIComponent, decompressFromEncodedURIComponent } = lzString;
 
-// WT-09 step 6: the §5.10 UI budgets on a real build. Judge them on a production build only
-// (`npm run build && npm run start`, real mode). `next dev` is several times slower. "Apply a filter → table updated" is timed
-// from the keystroke to the new total on screen (debounce, request, render). Scroll is measured
-// on the largest table the API serves: the contract caps `limit` at 1,000 rows, under the
-// budget's 2,000 (decisions/WT-09.md).
+// WT-09 step 6: the §5.10 UI budgets on a real build. Opt-in (GLINT_E2E_PERF=1) and only against
+// a production build (`npm run build && npm run start`, real mode): `next dev`, which the config
+// starts by default, is several times slower and would fail them. "Apply a filter → table
+// updated" is timed from the keystroke to the new total on screen (debounce, request, render).
+// Scroll is measured on the largest table the API serves: the contract caps `limit` at 1,000
+// rows, under the budget's 2,000 (decisions/WT-09.md).
 
 const APPLY_BUDGET_MS = 500;
 const MIN_FPS = 55; // 60 fps budget, less headless-timer jitter
 const SCROLL_MS = 3_000;
+const CHANGE_TIMEOUT_MS = 5_000;
+
+test.skip(!process.env.GLINT_E2E_PERF, "UI timings: GLINT_E2E_PERF=1, against a production build");
 
 // Measured, not pass/fail on the 500 ms budget: on the real build it straddles it (425–612 ms
 // across runs, 350 ms of it the screener's debounce; decisions/WT-09.md). The assertion only
@@ -38,18 +42,24 @@ test("apply a filter → table updated (budget 500 ms, reported)", async ({ page
     const prev = await count.textContent();
     const handles = [await count.elementHandle(), await box.elementHandle()] as const;
     const changed = page.evaluate(
-      ([el, input]) =>
+      ([[el, input], wait]) =>
         new Promise<number>((done, fail) => {
           if (!el || !input) return fail(new Error("count or threshold box not found"));
           let start: number | null = null;
           input.addEventListener("input", () => (start = performance.now()), { once: true });
-          new MutationObserver((_, obs) => {
+          const obs = new MutationObserver(() => {
             if (start === null) return; // a change from before this edit
             obs.disconnect();
             done(performance.now() - start);
-          }).observe(el, { characterData: true, childList: true, subtree: true });
+          });
+          obs.observe(el, { characterData: true, childList: true, subtree: true });
+          // Two thresholds can give the same count; fail with a reason instead of hanging.
+          setTimeout(() => {
+            obs.disconnect();
+            fail(new Error(`count didn't change within ${wait} ms`));
+          }, wait);
         }),
-      handles,
+      [handles, CHANGE_TIMEOUT_MS] as const,
     );
     await box.fill(v);
     timings.push(Math.round(await changed));

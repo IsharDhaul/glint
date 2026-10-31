@@ -3,8 +3,9 @@ ENGINE := cd engine &&
 WEB := cd web &&
 
 # One value from the root .env (not sourced: it isn't shell syntax). The shell env wins, as in
-# the engine's settings.
-dotenv = $(shell sed -n 's/^$(1)=\([^ \#]*\).*/\1/p' .env 2>/dev/null)
+# the engine's settings. Like python-dotenv: optional `export ` and quotes, CRLF, last one wins.
+dotenv = $(shell cat .env 2>/dev/null | tr -d '\r' | \
+	sed -n "s/^\(export \)\{0,1\}$(1)=[\"']\{0,1\}\([^ \#\"']*\).*/\2/p" | tail -n 1)
 DEV_API_PORT := $(or $(GLINT_API_PORT),$(call dotenv,GLINT_API_PORT),8000)
 DEV_WEB_PORT := $(or $(PORT),$(call dotenv,PORT),3000)
 
