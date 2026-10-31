@@ -8,6 +8,8 @@ WT-01's `last_annual_form` from companies.parquet, and writes back into the same
 
 import shutil
 import time
+import traceback
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -20,7 +22,8 @@ from glint.contracts.db import FLAGS, METRIC_HISTORY, METRIC_NOTES, metrics_snap
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition, MetricRegistry, load_registry
 from glint.contracts.pipeline import BuildContext, StageResult, StageStatus
-from glint.core.filelock import raw_lock
+from glint.core.errors import GlintError
+from glint.core.filelock import LockTimeoutError, raw_lock
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.financials.concepts import ConceptMap, load_concepts
@@ -36,6 +39,10 @@ from glint.metrics.share_classes import ShareClassEntry, load_share_classes
 from glint.universe.cli import load_companies
 
 log = get_logger(__name__)
+
+ARCHIVE_LOCK_WAIT_S = 600.0
+"""How long the archive waits for `raw.lock`. Same as the pipeline's `RAW_LOCK_WAIT_S` (a test
+pins them together; importing it here would be circular: pipeline.stages imports this module)."""
 
 
 @dataclass(frozen=True)
@@ -172,12 +179,24 @@ def write_metrics(
     return counts
 
 
-def archive(out: MetricsOutput, paths: Paths, as_of: date) -> Path:
+def archive(
+    out: MetricsOutput, paths: Paths, as_of: date, *, lock_wait_s: float = ARCHIVE_LOCK_WAIT_S
+) -> Path:
     """Write the snapshot to GLINT_RAW_DIR/snapshots/date=<as_of>/ (point-in-time history).
-    Built in a temp dir and swapped in under raw.lock; a rerun for the same date replaces it."""
+    Built in a temp dir and swapped in under raw.lock (waiting up to `lock_wait_s` for another
+    worktree's ingest to finish); a rerun for the same date replaces it."""
     final = paths.snapshots / f"date={as_of.isoformat()}"
     tmp = final.with_name(final.name + ".tmp")
-    with raw_lock(paths.raw_dir):
+    lock = ExitStack()
+    try:
+        lock.enter_context(raw_lock(paths.raw_dir, timeout_s=lock_wait_s))
+    except LockTimeoutError as exc:
+        raise LockTimeoutError(
+            f"metrics archive waited {lock_wait_s:g} s for {paths.raw_lock} and gave up: "
+            "another process (an ingest in another worktree?) still holds it. Nothing was "
+            "archived; rerun `glint refresh` once the other process is done."
+        ) from exc
+    with lock:
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         tables = {
@@ -243,6 +262,23 @@ def build(
     return out, counts
 
 
+def where(exc: BaseException) -> str:
+    """One line: the error and the innermost Glint frame it came through (a library frame only
+    if no Glint frame is on the stack), e.g. `KeyError: 'x' at glint/metrics/compute.py:123 in
+    prepare`. The full traceback goes to the log."""
+    msg = exc.message if isinstance(exc, GlintError) else str(exc)
+    head = " ".join(f"{type(exc).__name__}: {msg}".split())
+    frames = traceback.extract_tb(exc.__traceback__)
+    if not frames:
+        return head
+    ours = [f for f in frames if "/glint/" in Path(f.filename).as_posix()]
+    f = (ours or frames)[-1]
+    path = Path(f.filename).as_posix()
+    if "/glint/" in path:
+        path = "glint/" + path.rsplit("/glint/", 1)[1]
+    return f"{head} at {path}:{f.lineno} in {f.name}"
+
+
 @dataclass(frozen=True)
 class MetricsStage:
     """Pipeline stage (contracts/pipeline.py) for WT-07's runner."""
@@ -255,7 +291,10 @@ class MetricsStage:
         try:
             out, counts = build(ctx.build_db, ctx.paths, archive_snapshot=not ctx.options.dry_run)
         except Exception as exc:  # the runner records failures; never half-report success
-            return StageResult(stage=self.name, status=StageStatus.FAILED, error=str(exc),
+            # Full traceback to the run log; a one-line "where it broke" into the result, which
+            # the pipeline report shows in a table cell (one line, so the table stays intact).
+            log.exception("metrics_failed")
+            return StageResult(stage=self.name, status=StageStatus.FAILED, error=where(exc),
                                duration_s=time.monotonic() - started)  # fmt: skip
         counts["flags_raised"] = out.flags.height
         log_event(log, "metrics_built", **counts, seconds=round(time.monotonic() - started, 1))
