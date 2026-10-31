@@ -57,10 +57,34 @@ describe("methodology copy", () => {
     expect(allText).toContain("default $1M");
   });
 
-  it("lists every manual sector override", () => {
+  it("sorts each universe rule into the list the DSL defaults actually put it in", () => {
+    // Universe honesty (principle 6): "left out by default" must match the Universe defaults.
+    const universe = METHODOLOGY.find((s) => s.id === "universe-rules")!;
+    const lists = universe.blocks.filter((b) => b.kind === "ul");
+    const listFor = (lead: string) => JSON.stringify(lists.find((b) => b.lead?.includes(lead))?.items ?? []);
+    const leftOut = listFor("Left out by default");
+    const included = listFor("Included but labelled");
+    const u = (
+      JSON.parse(read("contracts/screen.schema.json")) as {
+        $defs: { Universe: { properties: Record<string, { default?: unknown }> } };
+      }
+    ).$defs.Universe.properties;
+    const place = (on: boolean) => (on ? included : leftOut);
+    expect(place(u.include_stale?.default === true)).toContain("15 months old");
+    expect(place(u.include_foreign_filers?.default === true)).toContain("Foreign private issuers");
+    expect(place(u.include_no_facts?.default === true)).toContain("no XBRL financial facts");
+    expect(leftOut).toContain("average daily dollar volume floor");
+    // Python's default_factory isn't in the JSON Schema: these mirror Universe.exclude_kinds.
+    for (const kind of ["SPACs", "Funds", "Shell companies"]) expect(leftOut).toContain(kind);
+  });
+
+  it("lists every manual sector override, here and in docs/methodology.md", () => {
     const yaml = read("config/sector_overrides.yaml");
     const tickers = [...yaml.matchAll(/^\s*-\s*ticker:\s*(\S+)/gm)].map((m) => m[1]);
     expect(SECTOR_OVERRIDES.map((o) => o.ticker).sort()).toEqual(tickers.sort());
+    const md = read("docs/methodology.md");
+    if (tickers.length === 0) expect(md).toContain("There are none at the moment.");
+    else for (const t of tickers) expect(md).toContain(`\`${t}\``);
   });
 
   it("never claims returns", () => {

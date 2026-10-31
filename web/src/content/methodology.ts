@@ -34,7 +34,7 @@ export const METHODOLOGY: MethodologySection[] = [
         items: [
           "**Tier 1: SEC EDGAR filings.** Every fundamental number comes from the XBRL facts companies file with the SEC (10-K, 10-Q, 20-F, 40-F). Glint reads the SEC's nightly bulk files and the SEC's ticker-to-exchange list.",
           "**Tier 2: market prices.** Daily end-of-day closes from a price provider, never intraday. Every number that uses a price (market cap, P/E, yields, EV multiples) is labelled with its price date.",
-          "A price number never overwrites a filing number. If prices are missing, price-based metrics are missing (—), and the fundamentals still screen.",
+          "A price number never overwrites a filing number. If prices are missing, price-based metrics are missing (—). A company with no price history also has no trading volume, so the default liquidity floor leaves it out of the universe. Turn the floor off to screen it on fundamentals alone.",
           "Glint computes every ratio itself from those inputs. It never imports a ratio someone else computed, and AI never supplies a number.",
           "Every page shows the date of the SEC bulk file, the price date and the build id.",
         ],
@@ -59,6 +59,7 @@ export const METHODOLOGY: MethodologySection[] = [
           "OTC listings",
           "Companies with no XBRL financial facts",
           "Companies below the average daily dollar volume floor (default $1M over the last 3 months)",
+          "Companies whose latest annual report is more than 15 months old. Turn the toggle on to include them, marked **STALE**.",
         ],
       },
       {
@@ -68,7 +69,6 @@ export const METHODOLOGY: MethodologySection[] = [
           "Banks, insurers and capital-markets firms, with sector rules for metrics that don't apply to them (see the applicability matrix)",
           "REITs",
           "Foreign private issuers (20-F and 40-F filers), with the limits below",
-          "Companies whose latest annual report is more than 15 months old, marked **STALE**. A toggle can drop them.",
         ],
       },
       {
