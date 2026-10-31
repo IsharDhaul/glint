@@ -53,6 +53,7 @@ Educational tool. Not investment advice.
 - Generated files (contracts/*.json, web/src/lib/api/types.ts, docs/metrics.md) are never hand-edited.
 - Each worktree edits only the paths it owns (docs/worktrees/README.md §8.4).
 - Decisions: one dated line in docs/decisions/WT-NN.md for every non-obvious choice.
+- Never merge a PR unless `gh pr checks <n>` shows every check passing and `mergeStateStatus` is CLEAN. GitHub branch protection isn't available on this repo, so this rule is the protection.
 
 ## Gotchas
 - companyfacts fy/fp describe the filing, not the period — use start/end.
