@@ -40,7 +40,8 @@ Educational tool. Not investment advice.
 | glint screen PRESET-OR-FILE [--synthetic] [--explain] [--show N] | run a screen in the terminal (funnel, results, near misses; --explain prints SQL + params) | live |
 | glint metrics TICKER [--category c] [--explain id] [--db PATH] | metrics from a build, by category; --explain: formula, inputs (value, period, tag, accession), result | live |
 | glint audit [--db PATH] [--top N] [--extremes N] | §4.6 rules, per-metric distributions, P0 null rates (default universe) | live |
-| glint refresh [--no-download] [--only/--from] | full pipeline, build-then-swap | (planned WT-07) |
+| glint refresh [--no-download] [--skip-prices] [--only/--from STAGE] [--dry-run] | full pipeline, build-then-swap; report in data/reports/<build_id>.md | live |
+| make schedule-install / schedule-remove | optional launchd job: glint refresh at 09:15 London | live |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
 | glint smoke | presets + company lookups on a real build | (planned WT-09) |
 
