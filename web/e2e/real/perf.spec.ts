@@ -17,10 +17,10 @@ const CHANGE_TIMEOUT_MS = 5_000;
 
 test.skip(!process.env.GLINT_E2E_PERF, "UI timings: GLINT_E2E_PERF=1, against a production build");
 
-// Measured, not pass/fail on the 500 ms budget: on the real build it straddles it (425–612 ms
-// across runs, 350 ms of it the screener's debounce; decisions/WT-09.md). The assertion only
-// catches a clear regression. Tighten it to the budget once the follow-up lands.
-test("apply a filter → table updated (budget 500 ms, reported)", async ({ page }) => {
+// Two numbers per edit: input → "Updating…" shown (perceived), and input → the new total on screen
+// (debounce 250 ms + request + render). On the real build: 2–5 ms and 321–433 ms
+// (decisions/WT-09.md); before the 350 → 250 ms debounce cut the table took up to 612 ms.
+test("apply a filter → pending at once, table updated under 500 ms", async ({ page }) => {
   await page.goto("/");
   const count = page.getByText(/^(Showing the first [\d,]+ of [\d,]+|[\d,]+ companies)$/);
   await expect(count).toBeVisible();
@@ -35,40 +35,50 @@ test("apply a filter → table updated (budget 500 ms, reported)", async ({ page
   await expect(count).not.toHaveText(before ?? "");
   const settled = await count.textContent();
 
-  // Timed in the page: the input event to the count's text changing (a MutationObserver), so
-  // Playwright's polling interval isn't part of the number.
-  const timings: number[] = [];
+  // Timed in the page with a MutationObserver from the input event, so Playwright's polling
+  // interval isn't part of either number.
+  const updated: number[] = [];
+  const pending: number[] = [];
   for (const v of ["20", "25", "30", "35", "40"]) {
-    const prev = await count.textContent();
+    const prev = (await count.textContent()) ?? "";
     const handles = [await count.elementHandle(), await box.elementHandle()] as const;
     const changed = page.evaluate(
-      ([[el, input], wait]) =>
-        new Promise<number>((done, fail) => {
+      ([[el, input], before, wait]) =>
+        new Promise<{ pending: number; updated: number }>((done, fail) => {
           if (!el || !input) return fail(new Error("count or threshold box not found"));
           let start: number | null = null;
+          let shown: number | null = null;
           input.addEventListener("input", () => (start = performance.now()), { once: true });
           const obs = new MutationObserver(() => {
             if (start === null) return; // a change from before this edit
+            const now = performance.now();
+            if (shown === null && document.querySelector('[data-testid="results-pending"]')) shown = now;
+            if (el.textContent === before) return;
             obs.disconnect();
-            done(performance.now() - start);
+            done({ pending: (shown ?? now) - start, updated: now - start });
           });
-          obs.observe(el, { characterData: true, childList: true, subtree: true });
+          obs.observe(document.body, { characterData: true, childList: true, subtree: true });
           // Two thresholds can give the same count; fail with a reason instead of hanging.
           setTimeout(() => {
             obs.disconnect();
             fail(new Error(`count didn't change within ${wait} ms`));
           }, wait);
         }),
-      [handles, CHANGE_TIMEOUT_MS] as const,
+      [handles, prev, CHANGE_TIMEOUT_MS] as const,
     );
     await box.fill(v);
-    timings.push(Math.round(await changed));
-    await expect(count).not.toHaveText(prev ?? "");
+    const t = await changed;
+    pending.push(Math.round(t.pending));
+    updated.push(Math.round(t.updated));
+    await expect(count).not.toHaveText(prev);
   }
-  timings.sort((a, b) => a - b);
-  test.info().annotations.push({ type: "apply_filter_ms", description: `${timings.join(", ")} (after "${settled}")` });
-  console.log(`apply filter → table updated: ${timings.join(", ")} ms`);
-  expect(timings[timings.length - 1]).toBeLessThan(APPLY_BUDGET_MS * 2);
+  updated.sort((a, b) => a - b);
+  pending.sort((a, b) => a - b);
+  const summary = `pending shown ${pending.join(", ")} ms · table updated ${updated.join(", ")} ms`;
+  test.info().annotations.push({ type: "apply_filter_ms", description: `${summary} (after "${settled}")` });
+  console.log(`apply filter: ${summary}`);
+  expect(pending[pending.length - 1]).toBeLessThan(100);
+  expect(updated[updated.length - 1]).toBeLessThan(APPLY_BUDGET_MS);
 });
 
 test("scroll 1,000 rows at 60 fps", async ({ page, context }) => {

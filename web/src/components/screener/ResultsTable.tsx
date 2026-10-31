@@ -37,6 +37,7 @@ export function ResultsTable({
   onSort,
   actions,
   badges,
+  pending = false,
 }: {
   rows: ResultRow[];
   total: number;
@@ -52,6 +53,8 @@ export function ResultsTable({
   actions?: ReactNode;
   /** Badge columns the response carries (only live metrics are requested). */
   badges: string[];
+  /** An edit hasn't settled or its request is in flight: the rows are the previous result. */
+  pending?: boolean;
 }) {
   const sort = effectiveSort(screen);
 
@@ -116,9 +119,18 @@ export function ResultsTable({
         <p className="num text-xs text-muted" aria-live="polite">
           {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} companies`}
         </p>
+        {pending && (
+          <span role="status" data-testid="results-pending" className="text-xs text-accent-2">
+            Updating…
+          </span>
+        )}
         <div className="ml-auto">{actions}</div>
       </div>
-      <div ref={scrollRef} className="max-h-[70vh] overflow-auto rounded border border-line" data-testid="results-scroll">
+      <div
+        ref={scrollRef}
+        className={`max-h-[70vh] overflow-auto rounded border border-line transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        data-testid="results-scroll"
+      >
         <table className="w-full border-collapse text-sm" aria-rowcount={tableRows.length + 1}>
           <thead className="sticky top-0 z-20 bg-surface-2 text-left text-xs text-muted">
             {table.getHeaderGroups().map((group) => (
