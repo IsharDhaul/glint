@@ -11,7 +11,7 @@
 | 06 | metrics | 2 | ✅ | #22 | 2026-10-30 | 2026-10-30 | 1 | All 71 metrics live; concepts follow-up #23 (NVDA marketable securities, KO notes payable); hand-offs: preferred_dividends CONTRACT (eps), WT-03 share-count scale + revenue-tag mismatches, WT-00 §4.5 vs §4.3 split; BRK share classes to update from the Q3 10-Q |
 | 07 | pipeline | 2 | ✅ | #20 | 2026-10-30 | 2026-10-31 | 2 | cold 13.3 min, warm 8.0 min; --no-download 8.2 min (over §4.8 5-min target: financials 7–8 min, hand-off WT-03); kill test live mid-metrics; flags_quality + archive_snapshot folded into WT-06 MetricsStage; pre-merge review: 8 of 10 findings fixed (incl. raw.lock prune race); hand-offs: WT-03 financials speed, WT-06 archive() raw.lock no-wait + swallowed tracebacks |
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
-| 09 | integration | 3 | ⬜ | |  | | | |
+| 09 | integration | 3 | ✅ | #31 | 2026-10-31 | 2026-10-31 | 1 | smoke 36/36 (--perf) on a real build; §5.10 all met on real data (apply-filter after 350 → 250 ms debounce + "Updating…" state; scroll at MAX_LIMIT 1,000 rows, agreed); warm refresh 9.6 min (financials 9.3, WT-03 hand-off); fresh-clone README run passed; review: 7 findings fixed; hand-offs: core settings path resolution (WT-00/§8.6), SEV null-reason precedence (WT-06), WAT share scale + EV/net-debt null rates (WT-03), mock CSV omits rank (web) |
 | 10 | presets-methodology | 3 | ⬜ | |  | | | |
 | 11 | verify-release | 3 | ⬜ | |  | | | |
 | 12 | saved-screens | 4 | ⬜ | |  | | | |

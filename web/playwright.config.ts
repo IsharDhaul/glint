@@ -5,6 +5,7 @@ const port = Number(process.env.PORT ?? 3000);
 // E2E runs against mock mode (synthetic JSON in web/mocks), so it needs no API or real build.
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "real/**", // real-build specs: local only, `npx playwright test -c e2e/real`
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

@@ -48,9 +48,10 @@ export function Screener() {
   const sectorsQ = useSectors();
   const metrics = useMemo(() => metricMap(metricsQ.data?.metrics ?? []), [metricsQ.data]);
 
-  // Only complete filters run; edits settle for 350 ms before a request goes out.
+  // Only complete filters run; edits settle for 250 ms before a request goes out. The results
+  // say "Updating…" from the keystroke (§5.10: < 500 ms perceived; decisions/WT-09.md).
   const run = useMemo(() => runnable(screen, metrics), [screen, metrics]);
-  const settled = useDebounced(run, 350);
+  const settled = useDebounced(run, 250);
   const result = useScreen(metricsQ.data ? withBadgeColumns(settled.screen, metrics) : null);
 
   const fresh = result.data;
@@ -237,11 +238,14 @@ export function Screener() {
           )}
 
           {data ? (
-            <div className={stale ? "opacity-50 transition-opacity duration-200" : "transition-opacity duration-200"}>
+            <div>
               {data.total === 0 ? (
-                <EmptyResult funnel={data.funnel} labelFor={labelFor} />
+                <div className={stale ? "opacity-50 transition-opacity duration-200" : "transition-opacity duration-200"}>
+                  <EmptyResult funnel={data.funnel} labelFor={labelFor} />
+                </div>
               ) : (
                 <ResultsTable
+                  pending={stale || result.isFetching}
                   rows={data.results}
                   badges={badges}
                   total={data.total}

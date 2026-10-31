@@ -1,4 +1,3 @@
-import pytest
 from typer.testing import CliRunner
 
 from glint.cli import app
@@ -10,20 +9,9 @@ SUB_APPS = [
     "screen", "refresh", "serve", "audit", "smoke",
 ]  # fmt: skip
 
-STUBS = [
-    (["smoke"], "WT-09"),
-]
-
 
 def test_help_lists_all_sub_apps() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     for name in SUB_APPS:
         assert name in result.output, name
-
-
-@pytest.mark.parametrize(("args", "worktree"), STUBS)
-def test_stubs_exit_2_and_name_their_worktree(args: list[str], worktree: str) -> None:
-    result = runner.invoke(app, args)
-    assert result.exit_code == 2, result.output
-    assert f"not implemented yet ({worktree})" in result.output
