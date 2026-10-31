@@ -235,6 +235,38 @@ def test_stages_wait_for_another_holder_of_raw_lock(settings: Settings) -> None:
     assert report.published, report.error
 
 
+def test_financials_holds_raw_lock_while_it_reads_the_sec_folder(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another worktree's publish prunes old SEC folders under raw.lock; it must wait until
+    financials (which may be reading an older, pinned folder) is done with it."""
+    import glint.pipeline.stages as stages_mod  # noqa: PLC0415
+    from glint.core.filelock import LockTimeoutError  # noqa: PLC0415
+
+    paths = Paths.from_settings(settings)
+    real = stages_mod.build_financials
+    seen: list[str] = []
+
+    def other_worktree_prunes() -> None:
+        try:
+            with raw_lock(paths.raw_dir):  # no wait, like a prune that finds it busy
+                seen.append("pruner got the lock")
+        except LockTimeoutError:
+            seen.append("pruner blocked")
+
+    def spy(*args: object, **kwargs: object) -> object:
+        t = threading.Thread(target=other_worktree_prunes)
+        t.start()
+        t.join()
+        return real(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(stages_mod, "build_financials", spy)
+    transport, _ = fake_sec()
+    report = Runner(settings, stages(transport, FakeProvider()), clock=ticking_clock()).run()
+    assert report.published, report.error
+    assert seen == ["pruner blocked"]
+
+
 class BrokenProvider(FakeProvider):
     def bars_for_date(self, day: date) -> list[Bar]:
         raise ValueError("maintenance page, not JSON")

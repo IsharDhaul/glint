@@ -367,11 +367,16 @@ class Financials(BaseStage):
     writes_build = True
 
     def execute(self, ctx: BuildContext) -> Outcome:
-        folder = sec_folder(ctx)
-        check_companies_unchanged(folder)
-        companies = pl.read_parquet(folder / COMPANIES_FILE)
         concepts = load_concepts()
-        with connect_build(ctx) as con:
+        # Held while reading the folder: another worktree's publish prunes old SEC folders
+        # under raw.lock, and a partial run may be reading one of them.
+        with (
+            raw_lock(ctx.paths.raw_dir, timeout_s=RAW_LOCK_WAIT_S),
+            connect_build(ctx) as con,
+        ):
+            folder = sec_folder(ctx)
+            check_companies_unchanged(folder)
+            companies = pl.read_parquet(folder / COMPANIES_FILE)
             con.execute("DELETE FROM financials")
             report = build_financials(
                 folder / FACTS_DIR, companies, load_predecessors(), concepts, con=con
