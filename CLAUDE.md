@@ -29,7 +29,7 @@ Educational tool. Not investment advice.
 | make dev-web | UI on `${PORT:-3000}` (`NEXT_PUBLIC_GLINT_MOCK=1` for mock mode) | live |
 | make fixtures | = glint fixtures sec (network; needs GLINT_SEC_USER_AGENT in .env) | live |
 | make synthetic | = glint fixtures synthetic | live |
-| make dev | API + web together | (planned WT-09) |
+| make dev | API + web together (ports from env, then .env; one Ctrl-C stops both) | live |
 | glint fixtures sec | real trimmed SEC fixtures for Appendix D → engine/tests/fixtures/sec | live |
 | glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
 | glint ingest sec [--no-download] [--force-extract] | download + extract SEC bulk files, build companies.parquet | live |
@@ -43,7 +43,7 @@ Educational tool. Not investment advice.
 | glint refresh [--no-download] [--skip-prices] [--only/--from STAGE] [--dry-run] | full pipeline, build-then-swap; report in data/reports/<build_id>.md | live |
 | make schedule-install / schedule-remove | optional launchd job: glint refresh at 09:15 London | live |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
-| glint smoke | presets + company lookups on a real build | (planned WT-09) |
+| glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases on the current build; exit 1 on failure | live |
 
 ## Conventions
 - Percentages are fractions everywhere (0.15). pp stored as fractions. Multiples are x.
