@@ -3,8 +3,11 @@ sees, and parse every body with the contract models, so a shape drift fails too.
 
 Three groups: every preset runs (no error, total in range, sieve counts never go up); every
 Appendix D company answers with its expected kind and null reasons; the search cases resolve.
+`--perf` adds the §5.10 API budgets, timed on this build.
 """
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
@@ -25,6 +28,7 @@ from glint.contracts.api import (
 )
 from glint.contracts.enums import ApplicabilityScope, Kind, NoteCode, Sector
 from glint.contracts.metrics import MetricRegistry
+from glint.contracts.screen import Screen
 
 EXPECTATIONS_FILE = Path(__file__).with_name("expectations.yaml")
 SEC_URL_PREFIX = "https://www.sec.gov/"
@@ -55,10 +59,18 @@ class SearchExpect(_Strict):
     top: str
 
 
+class PerfExpect(_Strict):
+    runs: int
+    screen_p95_ms: float
+    company_p95_ms: float
+    screen: Screen
+
+
 class Expectations(_Strict):
     preset_total: tuple[int, int]
     companies: dict[str, CompanyExpect]
     search: list[SearchExpect]
+    perf: PerfExpect | None = None
 
 
 def load_expectations(path: Path = EXPECTATIONS_FILE) -> Expectations:
@@ -251,3 +263,47 @@ def run_smoke(client: Client, want: Expectations, registry: MetricRegistry) -> l
     checks += [check_company(client, t, e, registry) for t, e in want.companies.items()]
     checks += [check_search(client, case) for case in want.search]
     return checks
+
+
+def _p50_p95(call: Callable[[int], None], runs: int) -> tuple[float, float]:
+    """Timings in ms after one warm-up call (caches, DuckDB's first-run work)."""
+    call(0)
+    timings: list[float] = []
+    for i in range(runs):
+        start = time.perf_counter()
+        call(i)
+        timings.append((time.perf_counter() - start) * 1000)
+    timings.sort()
+    return timings[runs // 2], timings[max(int(runs * 0.95) - 1, 0)]
+
+
+def check_perf(client: Client, want: PerfExpect | None, tickers: list[str]) -> list[Check]:
+    if want is None or not tickers:
+        return [Check("perf", "budgets", ["--perf needs a perf section and at least one company"])]
+    body = want.screen.model_dump(mode="json")
+
+    def screen(_: int) -> None:
+        _fetch(client.post("/api/screen", json=body), ScreenResponse, "POST /api/screen")
+
+    def company(i: int) -> None:
+        t = tickers[i % len(tickers)]
+        _fetch(client.get(f"/api/companies/{t}"), CompanyResponse, f"GET /api/companies/{t}")
+
+    out: list[Check] = []
+    for name, call, budget in [
+        ("POST /api/screen (10 filters, near misses)", screen, want.screen_p95_ms),
+        ("GET /api/companies/{t}", company, want.company_p95_ms),
+    ]:
+        c = Check("perf", name)
+        try:
+            p50, p95 = _p50_p95(call, want.runs)
+        except _FailedError as e:
+            c.problems.append(str(e))
+        else:
+            c.detail = (
+                f"p50 {p50:.1f} ms · p95 {p95:.1f} ms (budget {budget:.0f}) · {want.runs} runs"
+            )
+            if p95 >= budget:
+                c.problems.append(c.detail)
+        out.append(c)
+    return out

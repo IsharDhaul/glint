@@ -18,7 +18,12 @@ test("real build: preset → drawer → sec.gov source → CSV → share URL", a
 
   // Run a preset
   await page.getByRole("button", { name: "Presets" }).click();
-  const screened = page.waitForResponse((r) => r.url().endsWith("/api/screen") && r.request().method() === "POST");
+  const screened = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/screen") &&
+      r.request().method() === "POST" &&
+      (r.request().postDataJSON() as { name?: string } | null)?.name === "Quality compounders",
+  );
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   const { total } = (await (await screened).json()) as { total: number };
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();

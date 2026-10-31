@@ -18,6 +18,7 @@ from glint.smoke.checks import (
     SearchExpect,
     check_build,
     check_company,
+    check_perf,
     check_presets,
     check_search,
     load_expectations,
@@ -102,3 +103,16 @@ def test_cli_exits_1_on_failure(
     result = CliRunner().invoke(app, ["smoke", "--expectations", str(want)])
     assert result.exit_code == 1, result.output
     assert "synthetic" in result.output
+
+
+def test_perf_times_both_endpoints(client: TestClient, synthetic: dict[str, object]) -> None:
+    want = load_expectations().perf
+    assert want is not None
+    fast = want.model_copy(update={"runs": 3, "screen_p95_ms": 1e9, "company_p95_ms": 1e9})
+    tickers = [str(synthetic["primary_ticker"])]
+    checks = check_perf(client, fast, tickers)
+    assert [c.ok for c in checks] == [True, True], [c.problems for c in checks]
+    assert all("p95" in c.detail for c in checks)
+    slow = fast.model_copy(update={"screen_p95_ms": 0.0})
+    assert not check_perf(client, slow, tickers)[0].ok
+    assert check_perf(client, None, tickers)[0].problems

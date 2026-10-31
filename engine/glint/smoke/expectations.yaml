@@ -48,3 +48,31 @@ search:
   - {q: goog, top: GOOG}
   - {q: microsoft, top: MSFT}
   - {q: coca cola, top: KO}
+
+# `glint smoke --perf`: the §5.10 API budgets on this build, through the app in-process (the
+# HTTP layer, validation and JSON, but no socket). The screen is tests/api/test_perf.py's.
+perf:
+  runs: 40
+  screen_p95_ms: 300
+  company_p95_ms: 150
+  screen:
+    filters:
+      op: and
+      children:
+        - {metric: roic, cmp: gte, value: 0.05}
+        - {metric: gross_margin, cmp: pct_rank_gte, value: 0.3, within: sector}
+        - {metric: operating_margin, cmp: vs_sector_median_gte, value: -0.05}
+        - {metric: pe_ttm, cmp: between, value: [3, 60]}
+        - {metric: net_debt_to_ebitda, cmp: lte, value: 4, missing: pass}
+        - {metric: fcf_margin, cmp: gt, value: 0}
+        - {metric: revenue_growth_yoy, cmp: gte, value: -0.1}
+        - {metric: sector, cmp: neq, value: Utilities}
+        - op: or
+          children:
+            - {metric: dividend_yield, cmp: gte, value: 0.01}
+            - {metric: buyback_yield, cmp: gte, value: 0.0}
+        - {metric: current_ratio, cmp: gte, value: 0.8}
+    rank:
+      factors: [{metric: roic, weight: 0.5}, {metric: fcf_yield, weight: 0.5}]
+    columns: [ticker, name, sector, market_cap, roic, fcf_yield, rank_score]
+    near_misses: true

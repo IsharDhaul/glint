@@ -18,6 +18,7 @@ const port = Number(process.env.PORT ?? dotenv("PORT") ?? 3000);
 
 export default defineConfig({
   testDir: ".",
+  workers: 1, // perf.spec times the UI; parallel specs would compete for the same servers
   outputDir: "../../test-results/real",
   timeout: 60_000, // first hits compile pages in `next dev`
   expect: { timeout: 15_000 },
