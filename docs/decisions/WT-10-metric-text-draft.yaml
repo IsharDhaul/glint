@@ -1,0 +1,216 @@
+# WT-10 draft: per-metric plain-English text, waiting on the CONTRACT worktree (§8.6) that adds
+# optional `tells_you` and `misleads` to MetricDefinition. Once that merges, these move into
+# config/metrics.yaml and this file is deleted. One sentence each. No numbers: examples are generated.
+price:
+  tells_you: "What one share of the primary listed class last closed at."
+  misleads: "On its own it says nothing about value: a $5 share can be dearer than a $500 one once share count and earnings are counted."
+market_cap:
+  tells_you: "What the market values the whole company's equity at today."
+  misleads: "It ignores debt and cash, so two companies with the same market cap can cost very different amounts to own outright."
+enterprise_value:
+  tells_you: "The price of the whole business: equity plus debt and other claims, minus cash."
+  misleads: "Operating leases, pensions and other debt-like items are left out, so EV understates the claims on lease-heavy or pension-heavy companies."
+revenue_ttm:
+  tells_you: "How much the company sold over the last twelve months."
+  misleads: "Revenue isn't profit, and it can include pass-through amounts or one-off sales that won't repeat."
+avg_dollar_volume_3m:
+  tells_you: "How much money changes hands in the stock on a typical day, a rough guide to how easily it can be bought or sold."
+  misleads: "A single heavy day (an index change, news) can lift the average well above what normally trades."
+pe_ttm:
+  tells_you: "How many years of the last twelve months' profit the share price pays for."
+  misleads: "Earnings include one-off gains and charges, and a cyclical company looks cheapest on P/E exactly when its profits are at a peak."
+earnings_yield:
+  tells_you: "Last twelve months' profit as a share of market cap, the inverse of P/E, so losses can still be ranked."
+  misleads: "It uses net income, which carries the same one-off items as P/E, and it ignores debt."
+ev_ebit:
+  tells_you: "How many years of operating profit the whole business (equity and debt) costs."
+  misleads: "Operating profit can include restructuring charges or gains, and it ignores how much the business must reinvest to keep earning it."
+ebit_ev:
+  tells_you: "Operating profit as a share of what the whole business costs, Greenblatt's earnings yield."
+  misleads: "A single good year, or a company whose debt isn't fully tagged, can make it look much cheaper than it is."
+ev_ebitda:
+  tells_you: "How many years of operating profit before depreciation the whole business costs."
+  misleads: "EBITDA leaves out depreciation, which is a real cost for capital-heavy businesses, so they can look cheaper than they are."
+ev_sales:
+  tells_you: "How much the whole business costs per dollar of yearly revenue."
+  misleads: "It ignores margins: a low EV/Sales is only cheap if sales turn into profit."
+p_fcf:
+  tells_you: "How many years of free cash flow the share price pays for."
+  misleads: "Free cash flow swings with working capital and the timing of capital spending, so one year can flatter or punish it."
+fcf_yield:
+  tells_you: "Free cash flow as a share of market cap: the cash the business produced for each dollar of equity value."
+  misleads: "It treats stock-based pay as free, and a low-capex year (or a working-capital release) can inflate it."
+pb:
+  tells_you: "How the share price compares with the accounting value of equity on the balance sheet."
+  misleads: "Book value misses brands, software and staff skills, and buybacks shrink it, so asset-light companies always look dear."
+dividend_yield:
+  tells_you: "Dividends paid over the last twelve months as a share of market cap."
+  misleads: "A falling share price raises the yield, so a high yield can be a sign that the market expects a cut."
+buyback_yield:
+  tells_you: "Net money spent buying back shares (after shares issued) over the last twelve months, as a share of market cap."
+  misleads: "It measures cash spent, not shares retired, so buybacks that only offset stock-based pay can still look generous."
+shareholder_yield:
+  tells_you: "Dividends plus net buybacks as a share of market cap: everything handed back to shareholders in a year."
+  misleads: "It leaves out debt paydown, and payouts funded by new borrowing count the same as payouts funded by cash flow."
+ncav_to_mcap:
+  tells_you: "Current assets minus all liabilities, compared with the market cap: Graham's net-net test."
+  misleads: "Inventory and receivables are taken at book value, which may be far more than they would fetch in a sale."
+gross_margin:
+  tells_you: "The share of revenue left after the direct cost of the goods or services sold."
+  misleads: "Companies draw the line between cost of sales and operating expenses differently, so margins across industries rarely compare."
+operating_margin:
+  tells_you: "The share of revenue left as operating profit, after running costs but before interest and tax."
+  misleads: "One-off charges and gains go through operating profit, so a single year can be unusually high or low."
+ebitda_margin:
+  tells_you: "Operating profit before depreciation and amortisation, as a share of revenue."
+  misleads: "Depreciation is a real cost for asset-heavy businesses, so a high EBITDA margin can hide a low real margin."
+net_margin:
+  tells_you: "The share of revenue left as profit for shareholders, after every cost, interest and tax."
+  misleads: "It includes one-off items, tax credits and gains on investments, so it moves for reasons unrelated to the business."
+fcf_margin:
+  tells_you: "The share of revenue that turned into free cash flow (operating cash flow minus capital spending)."
+  misleads: "It counts stock-based pay as free and moves with working capital, so one year can look much better than the next."
+roe:
+  tells_you: "Profit as a share of shareholders' equity: how hard the equity on the books is working."
+  misleads: "Debt and buybacks shrink equity and raise ROE without the business improving."
+roa:
+  tells_you: "Profit as a share of total assets: how much profit the whole balance sheet produces."
+  misleads: "Comparing across industries is unfair: banks and asset-heavy businesses always score low, software companies high."
+roic:
+  tells_you: "After-tax operating profit as a share of the capital invested in the business (debt plus equity, less cash)."
+  misleads: "Write-downs and buybacks can shrink invested capital and inflate ROIC, and the tax rate is assumed when pretax income is negative."
+greenblatt_roc:
+  tells_you: "Operating profit as a share of the working capital and fixed assets the business needs, Greenblatt's return on capital."
+  misleads: "It leaves out goodwill and leased assets, so acquirers and lease-heavy businesses look more capital-light than they are."
+cash_conversion:
+  tells_you: "How much operating cash flow each dollar of reported profit brought in."
+  misleads: "Working-capital swings move it a lot in a single year, and it's undefined when profit is zero or negative."
+sbc_to_revenue:
+  tells_you: "Stock-based pay as a share of revenue: a cost that doesn't show up in free cash flow."
+  misleads: "It doesn't show how much the share count actually grew, since buybacks can offset the new shares."
+fcf_after_sbc_margin:
+  tells_you: "Free cash flow after treating stock-based pay as a cash cost, as a share of revenue."
+  misleads: "It counts all stock pay at its accounting value, which may differ from what the shares are worth when they vest."
+revenue_growth_yoy:
+  tells_you: "How much revenue grew over the last twelve months compared with the twelve months before."
+  misleads: "Acquisitions, currency moves and a weak year-ago period all lift it without the business itself growing faster."
+revenue_cagr_3y:
+  tells_you: "Average yearly revenue growth over the last three fiscal years."
+  misleads: "It only looks at the start and end years, so a big acquisition or a bad starting year can dominate."
+revenue_cagr_5y:
+  tells_you: "Average yearly revenue growth over the last five fiscal years."
+  misleads: "It only looks at the start and end years, and five years back the company may have been a different business."
+eps_growth_yoy:
+  tells_you: "How much profit per share grew over the last twelve months, computed from net income and diluted shares."
+  misleads: "Buybacks raise it even when profit is flat, and one-off items in either year can swing it wildly."
+ebit_growth_yoy:
+  tells_you: "How much operating profit grew over the last twelve months compared with the twelve months before."
+  misleads: "Growth from a small or depressed base looks huge, and one-off items in either year distort it."
+fcf_growth_yoy:
+  tells_you: "How much free cash flow grew over the last twelve months compared with the twelve months before."
+  misleads: "Free cash flow is lumpy, so large swings are common and often reverse the next year."
+gross_margin_change_yoy:
+  tells_you: "How many percentage points the gross margin moved over the last year."
+  misleads: "A change in product mix or a one-off cost can move it without anything changing in the core business."
+operating_margin_change_yoy:
+  tells_you: "How many percentage points the operating margin moved over the last year."
+  misleads: "One-off charges in either year can make a normal year look like a big improvement."
+share_count_change_yoy:
+  tells_you: "How much the diluted share count changed in a year: positive means dilution, negative means buybacks."
+  misleads: "Diluted counts move with the share price (options in or out of the money), and an acquisition paid in shares raises it for a reason."
+rule_of_40:
+  tells_you: "Revenue growth plus FCF margin, a quick balance test of growth against profitability."
+  misleads: "It was made for subscription software, and FCF margin ignores stock-based pay."
+net_debt:
+  tells_you: "Debt minus cash and short-term investments; negative means the company holds more cash than debt."
+  misleads: "Operating leases and pensions aren't counted, and cash may be trapped abroad or owed to customers."
+net_debt_to_ebitda:
+  tells_you: "How many years of operating profit before depreciation it would take to pay off net debt."
+  misleads: "EBITDA flatters asset-heavy businesses, and leases and pensions aren't counted as debt."
+debt_to_equity:
+  tells_you: "Total debt compared with shareholders' equity on the balance sheet."
+  misleads: "Buybacks and write-downs shrink equity and make the ratio jump without any new borrowing."
+current_ratio:
+  tells_you: "Current assets compared with bills due within a year: a rough test of short-term liquidity."
+  misleads: "Slow-moving inventory counts as fully liquid, and some healthy businesses run below 1 on purpose."
+quick_ratio:
+  tells_you: "Cash, short-term investments and receivables compared with bills due within a year."
+  misleads: "Receivables may not all be collected, and it says nothing about cash coming in from operations."
+interest_coverage:
+  tells_you: "How many times operating profit covers the year's interest cost."
+  misleads: "A good year flatters it, and floating-rate debt can make next year's interest bill much higher."
+altman_z:
+  tells_you: "A five-part score from balance-sheet and profit ratios, built to separate distressed manufacturers from healthy ones."
+  misleads: "It was built on 1960s US manufacturers and its weights don't suit service, software or financial companies."
+cash_to_mcap:
+  tells_you: "Cash and short-term investments as a share of market cap."
+  misleads: "It ignores debt, and cash held abroad, restricted or owed to customers counts the same as free cash."
+goodwill_to_assets:
+  tells_you: "Goodwill and intangibles as a share of total assets, a measure of how much of the balance sheet came from acquisitions."
+  misleads: "Companies that built their brands in-house carry none, so it reflects acquisition history more than real intangible value."
+asset_turnover:
+  tells_you: "Revenue per dollar of assets: how much selling the balance sheet supports."
+  misleads: "It differs hugely by industry and rises when assets are written down, not only when the business improves."
+dso:
+  tells_you: "Roughly how many days customers take to pay."
+  misleads: "Seasonal businesses and companies that sell receivables can look unusually good or bad at one quarter end."
+dio:
+  tells_you: "Roughly how many days of sales sit in inventory."
+  misleads: "Seasonal stock-builds before a busy period look like a warning sign when they're normal."
+dpo:
+  tells_you: "Roughly how many days the company takes to pay its suppliers."
+  misleads: "A rising number can mean bargaining power or cash trouble, and the ratio can't tell which."
+cash_conversion_cycle:
+  tells_you: "Days of inventory plus days to collect from customers, minus days to pay suppliers: how long cash is tied up."
+  misleads: "Each part is a single quarter-end snapshot, so seasonal businesses swing a lot."
+capex_to_revenue:
+  tells_you: "Capital spending as a share of revenue: how much reinvestment the business needs."
+  misleads: "It doesn't separate spending to stand still from spending to grow."
+capex_to_dna:
+  tells_you: "Capital spending compared with depreciation: above 1 suggests the asset base is growing, below 1 that it's shrinking."
+  misleads: "Acquisitions add depreciation without capex, and inflation makes replacement cost more than old depreciation."
+piotroski_f:
+  tells_you: "A 0–9 count of nine pass/fail tests that ask whether profitability, funding and efficiency improved over the last year."
+  misleads: "Every test weighs the same and only compares two years, so small changes count as much as big ones."
+accruals_ratio:
+  tells_you: "How far reported profit ran ahead of operating cash flow, compared with the size of the balance sheet."
+  misleads: "Growing companies build working capital naturally, so a high value isn't always a warning."
+payout_ratio:
+  tells_you: "Dividends paid as a share of the last twelve months' profit."
+  misleads: "Profit includes non-cash items, so a payout that looks covered may not be covered by cash."
+fcf_payout_ratio:
+  tells_you: "Dividends paid as a share of the last twelve months' free cash flow."
+  misleads: "Free cash flow is lumpy, so one weak year can make a safe dividend look stretched."
+dps_no_cut_5y:
+  tells_you: "Whether dividends per share avoided a cut in each of the last five fiscal years."
+  misleads: "It looks backwards only, and it can't see special dividends or a cut announced after the last filing."
+return_1m:
+  tells_you: "How much the share price moved over the last month, before dividends."
+  misleads: "One month of price movement is mostly noise."
+return_3m:
+  tells_you: "How much the share price moved over the last three months, before dividends."
+  misleads: "Short-term moves often reverse and reflect market swings more than the company."
+return_6m:
+  tells_you: "How much the share price moved over the last six months, before dividends."
+  misleads: "It leaves out dividends, so high-yield stocks look worse than they did for holders."
+return_12m:
+  tells_you: "How much the share price moved over the last year, before dividends."
+  misleads: "It leaves out dividends and says nothing about the year ahead."
+momentum_12_1:
+  tells_you: "Price change over the last year, leaving out the most recent month."
+  misleads: "Momentum can reverse sharply, especially around market turns."
+pct_from_52w_high:
+  tells_you: "How far the price sits below its highest close of the last year."
+  misleads: "A big drop can be a change in the business, not a discount."
+volatility_1y:
+  tells_you: "How much the share price typically swings, annualised from the last year of daily moves."
+  misleads: "Past swings don't capture rare big events, and thinly traded stocks can look calmer than they are."
+data_coverage:
+  tells_you: "The share of the core financial line items Glint found in the company's latest filings."
+  misleads: "Full coverage means the items were tagged, not that they were tagged consistently with other companies."
+days_since_filing:
+  tells_you: "How many days since the company's latest quarterly or annual report."
+  misleads: "Companies on different fiscal calendars file at different times, so a higher count isn't always a warning."
+flag_count:
+  tells_you: "How many of Glint's question flags this company raises."
+  misleads: "Flags are questions, not verdicts, and some are routine for certain industries (for example goodwill after a big acquisition)."
