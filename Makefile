@@ -2,7 +2,13 @@ SHELL := /bin/bash
 ENGINE := cd engine &&
 WEB := cd web &&
 
-.PHONY: setup check test perf e2e contracts docs dev-api dev-web fixtures synthetic \
+# One value from the root .env (not sourced: it isn't shell syntax). The shell env wins, as in
+# the engine's settings.
+dotenv = $(shell sed -n 's/^$(1)=\([^ \#]*\).*/\1/p' .env 2>/dev/null)
+DEV_API_PORT := $(or $(GLINT_API_PORT),$(call dotenv,GLINT_API_PORT),8000)
+DEV_WEB_PORT := $(or $(PORT),$(call dotenv,PORT),3000)
+
+.PHONY: setup check test perf e2e contracts docs dev dev-api dev-web fixtures synthetic \
 	schedule-install schedule-remove
 
 setup:  ## uv sync + npm ci
@@ -34,6 +40,15 @@ contracts:  ## export OpenAPI + Screen JSON Schema, then regenerate TS types
 
 docs:  ## generate docs/metrics.md from config/metrics.yaml
 	$(ENGINE) uv run python scripts/gen_metrics_doc.py
+
+dev:  ## API + web (real mode) on GLINT_API_PORT / PORT; one Ctrl-C stops both, as does either exiting
+	@trap 'exit' INT TERM; trap 'kill $$api $$web 2>/dev/null; wait' EXIT; \
+	(cd engine && exec uv run glint serve --port $(DEV_API_PORT)) & api=$$!; \
+	(cd web && PORT=$(DEV_WEB_PORT) NEXT_PUBLIC_GLINT_MOCK=0 \
+		NEXT_PUBLIC_GLINT_API_URL=http://localhost:$(DEV_API_PORT) exec npm run dev) & web=$$!; \
+	echo "glint dev: API http://localhost:$(DEV_API_PORT) · web http://localhost:$(DEV_WEB_PORT)"; \
+	while kill -0 $$api 2>/dev/null && kill -0 $$web 2>/dev/null; do sleep 1; done; \
+	echo "glint dev: a server exited; stopping the other" >&2; exit 1
 
 dev-api:  ## API on $${GLINT_API_PORT:-8000}
 	$(ENGINE) uv run uvicorn glint.api.app:create_app --factory --reload --port $${GLINT_API_PORT:-8000}
