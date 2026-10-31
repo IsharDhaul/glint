@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans";
 import { InlineScript } from "@/components/InlineScript";
 import { AppFooter, AppHeader } from "@/components/layout/AppHeader";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
+import { SyntheticBuildBanner } from "@/components/SyntheticBuildBanner";
 import { isMockMode } from "@/lib/api/config";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-screen flex-col font-sans antialiased">
         {isMockMode() && <SyntheticBanner />}
         <Providers>
+          {!isMockMode() && <SyntheticBuildBanner />}
           <AppHeader />
           <div className="flex-1">{children}</div>
           <AppFooter />
