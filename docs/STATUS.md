@@ -12,7 +12,7 @@
 | 07 | pipeline | 2 | ✅ | #20 | 2026-10-30 | 2026-10-31 | 2 | cold 13.3 min, warm 8.0 min; --no-download 8.2 min (over §4.8 5-min target: financials 7–8 min, hand-off WT-03); kill test live mid-metrics; flags_quality + archive_snapshot folded into WT-06 MetricsStage; pre-merge review: 8 of 10 findings fixed (incl. raw.lock prune race); hand-offs: WT-03 financials speed, WT-06 archive() raw.lock no-wait + swallowed tracebacks |
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
 | 09 | integration | 3 | ⬜ | |  | | | |
-| 10 | presets-methodology | 3 | ⬜ | |  | | | |
+| 10 | presets-methodology | 3 | ⬜ | |  | | | CONTRACT #28 merged 2026-10-31: optional `tells_you`/`misleads` on MetricDefinition, ready for WT-10 to fill in config/metrics.yaml |
 | 11 | verify-release | 3 | ⬜ | |  | | | |
 | 12 | saved-screens | 4 | ⬜ | |  | | | |
 | 13 | nl-screens | 4 | ⬜ | |  | | | |
