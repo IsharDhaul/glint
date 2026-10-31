@@ -9,7 +9,7 @@
 | 04 | screen-engine | 1 | ✅ | #10 | 2026-10-29 | 2026-10-29 | 1 | NearMiss.note contract change proposed (decisions/WT-04.md); web/mocks stale since #6 (WT-00/WT-05) |
 | 05 | web-ui | 1 | ✅ | #19 | 2026-10-29 | 2026-10-30 | 2 | Mock mode only; contract gaps 1–4 in decisions/WT-05.md for §8.6; web/mocks regenerated; real-API switch is WT-09 |
 | 06 | metrics | 2 | ✅ | #22 | 2026-10-30 | 2026-10-30 | 1 | All 71 metrics live; concepts follow-up #23 (NVDA marketable securities, KO notes payable); hand-offs: preferred_dividends CONTRACT (eps), WT-03 share-count scale + revenue-tag mismatches, WT-00 §4.5 vs §4.3 split; BRK share classes to update from the Q3 10-Q |
-| 07 | pipeline | 2 | 🟦 | #20 | 2026-10-30 | | 2 | cold 13.3 min, warm 8.0 min; --no-download 8.2 min (over §4.8 5-min target: financials 7–8 min, hand-off WT-03); kill test live mid-metrics; flags_quality + archive_snapshot folded into WT-06 MetricsStage |
+| 07 | pipeline | 2 | ✅ | #20 | 2026-10-30 | 2026-10-31 | 2 | cold 13.3 min, warm 8.0 min; --no-download 8.2 min (over §4.8 5-min target: financials 7–8 min, hand-off WT-03); kill test live mid-metrics; flags_quality + archive_snapshot folded into WT-06 MetricsStage; pre-merge review: 8 of 10 findings fixed (incl. raw.lock prune race); hand-offs: WT-03 financials speed, WT-06 archive() raw.lock no-wait + swallowed tracebacks |
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
 | 09 | integration | 3 | ⬜ | |  | | | |
 | 10 | presets-methodology | 3 | ⬜ | |  | | | |
