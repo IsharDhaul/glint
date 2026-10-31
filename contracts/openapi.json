@@ -2999,6 +2999,30 @@
           "status": {
             "$ref": "#/components/schemas/MetricStatus",
             "default": "planned"
+          },
+          "tells_you": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tells You",
+            "description": "What the metric tells you, in plain words (optional)"
+          },
+          "misleads": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Misleads",
+            "description": "When the metric can mislead (optional)"
           }
         },
         "additionalProperties": false,
