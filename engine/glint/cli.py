@@ -4,6 +4,7 @@ module and never edit this file."""
 import typer
 
 from glint.api import cli as api_cli
+from glint.core.settings import ForeignCheckoutError, check_checkout
 from glint.financials import cli as financials_cli
 from glint.fixtures import cli as fixtures_cli
 from glint.ingest import cli as ingest_cli
@@ -21,6 +22,16 @@ app = typer.Typer(
     no_args_is_help=True,
     pretty_exceptions_show_locals=False,
 )
+
+
+@app.callback()
+def _main() -> None:
+    try:
+        check_checkout()
+    except ForeignCheckoutError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+
 
 app.add_typer(fixtures_cli.app, name="fixtures")
 app.add_typer(ingest_cli.app, name="ingest")
