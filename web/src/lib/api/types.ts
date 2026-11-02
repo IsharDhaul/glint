@@ -580,7 +580,7 @@ export interface components {
          * @description Flags (§2.10). Questions, not verdicts.
          * @enum {string}
          */
-        FlagId: "dilution" | "earnings_without_cash" | "receivables_outpacing" | "inventory_build" | "goodwill_heavy" | "thin_coverage" | "stale_filing" | "late_filer" | "negative_equity" | "heavy_sbc" | "restated" | "fy_change";
+        FlagId: "dilution" | "earnings_without_cash" | "receivables_outpacing" | "inventory_build" | "goodwill_heavy" | "thin_coverage" | "stale_filing" | "late_filer" | "negative_equity" | "heavy_sbc" | "restated" | "fy_change" | "market_cap_implausible";
         /** FlagOut */
         FlagOut: {
             flag_id: components["schemas"]["FlagId"];

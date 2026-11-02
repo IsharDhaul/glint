@@ -46,6 +46,8 @@ flags:
   fy_change:  # computed by WT-01 (universe/submissions.py, fy_end_changed); keys document it
     lookback_years: 2
     question: "Fiscal year end changed. Are periods comparable?"
+  market_cap_implausible:  # contract stub; the rule and its window/threshold keys land with the flag engine change
+    question: "Market cap is below a typical day's trading value. Is the share count out of date (reverse split or new shares)?"
 
 # Freshness (SPEC §2.3, §2.11, R10).
 freshness:
