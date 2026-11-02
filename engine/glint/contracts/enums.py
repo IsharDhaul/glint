@@ -221,6 +221,7 @@ class FlagId(StrEnum):
     HEAVY_SBC = "heavy_sbc"
     RESTATED = "restated"  # P1
     FY_CHANGE = "fy_change"
+    MARKET_CAP_IMPLAUSIBLE = "market_cap_implausible"
 
 
 class ApplicabilityScope(StrEnum):

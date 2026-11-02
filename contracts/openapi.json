@@ -2524,7 +2524,8 @@
           "negative_equity",
           "heavy_sbc",
           "restated",
-          "fy_change"
+          "fy_change",
+          "market_cap_implausible"
         ],
         "title": "FlagId",
         "description": "Flags (§2.10). Questions, not verdicts."
