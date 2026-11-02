@@ -16,8 +16,9 @@ from glint.core.filelock import raw_lock
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
 from glint.core.settings import Settings
+from glint.ingest.prices import backfill
 from glint.ingest.prices.models import Bar
-from glint.ingest.prices.provider import PriceProvider
+from glint.ingest.prices.provider import PriceProvider, latest_requestable
 from glint.ingest.prices.store import PriceStore
 from glint.pipeline.runner import Runner
 from glint.pipeline.stages import BaseStage, connect_build, default_stages
@@ -25,6 +26,20 @@ from glint.pipeline.swap import read_pointer
 from tests.ingest_sec.test_run import bodies
 from tests.pipeline.helpers import ticking_clock
 from tests.prices.helpers import FakeProvider
+
+# The runner's clock (ticking_clock) starts here; the price stage reads the wall clock instead.
+PINNED_NOW = datetime(2026, 10, 30, 8, 15, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def pinned_price_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin "yesterday in New York" to the runner's clock, so the price stage fetches the same
+    days whatever the date. Unpinned, a cold store fetches nothing on a Sunday or Monday."""
+
+    def pinned(_now: datetime | None = None) -> date:
+        return latest_requestable(PINNED_NOW)
+
+    monkeypatch.setattr(backfill, "latest_requestable", pinned)
 
 
 def fake_sec() -> tuple[httpx.MockTransport, list[str]]:

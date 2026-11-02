@@ -1,66 +1,157 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { type Block, CLOSING, INTRO, METHODOLOGY, SECTOR_OVERRIDES } from "@/content/methodology";
 
 export const metadata = { title: "About · Glint" };
 
-// Placeholder content (WT-05). WT-10 owns the methodology text: it writes web/src/content/ and
-// replaces the section bodies below. The section list follows SPEC §3.1 so the structure is fixed.
+// Renders web/src/content/methodology.ts (WT-10). All copy lives there; this file holds none.
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold">About Glint</h1>
         <p className="text-sm text-muted">
-          A fundamentals-first screener for US-listed companies. Educational tool. <strong className="text-text">Not investment advice.</strong>
+          <Inline text={INTRO} />
         </p>
-        <p className="rounded border border-dashed border-line-strong p-panel text-xs text-muted">
-          Draft: the full methodology arrives with WT-10. The principles below already hold throughout the app.
-        </p>
+        <nav aria-label="Sections" className="text-xs text-muted">
+          {METHODOLOGY.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && " · "}
+              <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-text">
+                {s.title}
+              </a>
+            </span>
+          ))}
+        </nav>
       </header>
 
-      <Section title="Methodology">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>Every number that matters comes from the source filing. SEC XBRL filings are tier 1; market prices are a labelled tier 2.</li>
-          <li>
-            Glint computes every ratio itself and states its definition: formula, inputs, period basis and unit. See the{" "}
-            <Link href="/metrics" className="text-accent-2 underline underline-offset-2">
-              metric dictionary
-            </Link>
-            .
-          </li>
-          <li>A missing value is shown as “—” and a not-meaningful one as “n/m”, each with its reason. Nothing is estimated or filled.</li>
-          <li>Flags are questions with evidence, not verdicts.</li>
-        </ul>
-      </Section>
+      {METHODOLOGY.map((s) => (
+        <section key={s.id} className="space-y-2 text-sm" aria-labelledby={s.id}>
+          <h2 id={s.id} className="scroll-mt-16 text-xs font-semibold tracking-widest text-muted uppercase">
+            {s.title}
+          </h2>
+          {s.blocks.map((b, i) => (
+            <BlockView key={i} block={b} />
+          ))}
+          {s.id === "sectors" && <Overrides />}
+        </section>
+      ))}
 
-      <Section title="Data sources and tiers">
-        <p>Fundamentals: SEC EDGAR bulk XBRL files. Prices: daily end-of-day closes from a price provider, never intraday.</p>
-      </Section>
-
-      <Section title="Limits">
-        <p>
-          Glint shows what each screen excludes and why, and it won’t rank companies side by side when their numbers aren’t comparable
-          (sector, currency, accounting standard).
-        </p>
-      </Section>
-
-      <Section title="Survivorship and backtests">
-        <p>
-          There are no backtests. An honest one needs point-in-time fundamentals, delisted companies and their prices. Without those,
-          every screen would look better than it was.
-        </p>
-      </Section>
+      <p className="border-t border-line pt-4 text-sm">
+        <Inline text={CLOSING} />
+      </p>
     </main>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Overrides() {
+  if (SECTOR_OVERRIDES.length === 0) return <p className="text-muted">There are no manual sector overrides at the moment.</p>;
   return (
-    <section className="space-y-2 text-sm" aria-labelledby={title.replace(/\W+/g, "-").toLowerCase()}>
-      <h2 id={title.replace(/\W+/g, "-").toLowerCase()} className="text-xs font-semibold tracking-widest text-muted uppercase">
-        {title}
-      </h2>
-      {children}
-    </section>
+    <ul className="list-disc space-y-1 pl-5">
+      {SECTOR_OVERRIDES.map((o) => (
+        <li key={o.ticker}>
+          <span className="font-mono">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
+        </li>
+      ))}
+    </ul>
   );
+}
+
+function BlockView({ block }: { block: Block }) {
+  if (block.kind === "p") {
+    return (
+      <p>
+        <Inline text={block.text} />
+      </p>
+    );
+  }
+  if (block.kind === "ul") {
+    return (
+      <div className="space-y-1">
+        {block.lead && (
+          <p>
+            <Inline text={block.lead} />
+          </p>
+        )}
+        <ul className="list-disc space-y-1 pl-5">
+          {block.items.map((item, i) => (
+            <li key={i}>
+              <Inline text={item} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs">
+          <thead>
+            <tr className="border-b border-line-strong text-left text-muted">
+              {block.head.map((h) => (
+                <th key={h} scope="col" className="px-2 py-1 font-semibold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, r) => (
+              <tr key={r} className="border-b border-line">
+                {row.map((cell, c) =>
+                  c === 0 ? (
+                    <th key={c} scope="row" className="px-2 py-1 text-left font-normal">
+                      <Inline text={cell} />
+                    </th>
+                  ) : (
+                    <td key={c} className="px-2 py-1">
+                      <Inline text={cell} />
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {block.foot && (
+        <p className="text-xs text-muted">
+          <Inline text={block.foot} />
+        </p>
+      )}
+    </div>
+  );
+}
+
+const TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+
+/** Renders the copy's inline markup: **bold**, `code`, [text](/path). */
+function Inline({ text }: { text: string }) {
+  const parts: ReactNode[] = text.split(TOKEN).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={i} className="text-text">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code key={i} className="font-mono text-xs">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (link?.[1] && link[2]) {
+      return (
+        <Link key={i} href={link[2]} className="text-accent-2 underline underline-offset-2">
+          {link[1]}
+        </Link>
+      );
+    }
+    return part;
+  });
+  return <>{parts}</>;
 }

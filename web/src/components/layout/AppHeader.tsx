@@ -52,7 +52,7 @@ export function AppHeader() {
 export function AppFooter() {
   return (
     <footer className="border-t border-line px-4 py-3 text-center text-xs text-muted">
-      Educational tool. Not investment advice. Fundamentals from SEC XBRL filings; prices are a labelled second tier.
+      Educational tool. Not investment advice. Fundamentals from SEC XBRL filings; prices are a labelled second tier. <Link href="/about" className="underline underline-offset-2 hover:text-text">Methodology</Link>
     </footer>
   );
 }
