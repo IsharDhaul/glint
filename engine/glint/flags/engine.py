@@ -33,6 +33,35 @@ def _pct(v: float) -> str:
     return f"{v:.1%}"
 
 
+RECENT_ADV = "avg_dollar_volume_recent"
+"""Frame column for `market_cap_implausible`: mean daily dollar volume over the last
+`flags.market_cap_implausible.adv_sessions` market sessions (see `recent_dollar_volume`)."""
+
+
+def recent_dollar_volume(bars: pl.DataFrame, sessions: list[date]) -> pl.DataFrame:
+    """ticker, avg_dollar_volume_recent: mean(unadjusted close × volume) over `sessions` (the last
+    N market sessions on disk). Null unless the ticker has a bar with a volume on every one of
+    them, so a halted or thinly traded name never gets an average over fewer days. Unadjusted is
+    right here: close × volume is the dollars that actually traded, unchanged by a split."""
+    n = len(sessions)
+    schema = {"ticker": pl.String, RECENT_ADV: pl.Float64}
+    if n == 0 or bars.is_empty():
+        return pl.DataFrame(schema=schema)
+    dv = (
+        bars.filter(pl.col("date").is_in(sessions) & pl.col("volume").is_not_null())
+        .group_by("ticker")
+        .agg(
+            pl.col("date").n_unique().alias("_n"),
+            (pl.col("close") * pl.col("volume")).mean().alias(RECENT_ADV),
+        )
+    )
+    return (
+        dv.with_columns(pl.when(pl.col("_n") == n).then(pl.col(RECENT_ADV)).alias(RECENT_ADV))
+        .select("ticker", pl.col(RECENT_ADV).cast(pl.Float64))
+        .sort("ticker")
+    )
+
+
 @cache
 def load_rules() -> dict[str, Any]:
     return load_thresholds()["flags"]
@@ -59,6 +88,8 @@ def rules(cfg: dict[str, Any]) -> list[Rule]:
     stale = pl.col("last_annual_date") < pl.col("as_of_fundamentals").dt.offset_by(
         f"-{stale_months}mo"
     )
+    mci = cfg["market_cap_implausible"]
+    cap_to_adv = pl.col("market_cap") / pos(pl.col(RECENT_ADV))
     return [
         Rule(
             F.DILUTION,
@@ -113,6 +144,19 @@ def rules(cfg: dict[str, Any]) -> list[Rule]:
             {"sbc_to_revenue": pl.col("sbc_to_revenue")},
         ),
         Rule(F.FY_CHANGE, pl.col("fy_end_changed"), {"fy_end_changed": pl.col("fy_end_changed")}),
+        Rule(
+            F.MARKET_CAP_IMPLAUSIBLE,
+            cap_to_adv < mci["market_cap_to_adv_lt"],
+            {
+                "market_cap": pl.col("market_cap"),
+                RECENT_ADV: pl.col(RECENT_ADV),
+                "adv_sessions": pl.lit(int(mci["adv_sessions"])),
+                "market_cap_to_adv": cap_to_adv,
+                "shares_as_of": pl.col("shares_as_of").cast(pl.String),
+                "price_as_of": pl.col("price_as_of").cast(pl.String),
+            },
+            lambda ev: _pct(ev["market_cap_to_adv"]),
+        ),
     ]
 
 
@@ -160,6 +204,8 @@ def _json_value(v: Any) -> Any:
 
 def evaluate_flags(frame: pl.DataFrame, fin: pl.DataFrame, cfg: dict[str, Any]) -> pl.DataFrame:
     """One row per raised flag: cik, flag_id, question, evidence (JSON object)."""
+    if RECENT_ADV not in frame.columns:  # no recent bars given: the rule can't fire (never guesses)
+        frame = frame.with_columns(pl.lit(None, pl.Float64).alias(RECENT_ADV))
     out: list[dict[str, Any]] = []
     for rule in rules(cfg):
         names = list(rule.evidence)

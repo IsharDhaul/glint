@@ -339,6 +339,11 @@ const MOCK_FLAGS: S["FlagOut"][] = [
     question: "Synthetic: the latest annual report is old. Is the company late or delisting?",
     evidence: { days_since_filing: 482, note: "Synthetic evidence, not from a filing." },
   },
+  {
+    flag_id: "market_cap_implausible",
+    question: "Synthetic: market cap is below the average day's trading. Is the share count out of date?",
+    evidence: { avg_dollar_volume_recent: 4_200_000, adv_sessions: 20, market_cap_to_adv: 0.31, note: "Synthetic evidence, not from a filing." },
+  },
 ];
 
 // Registry ids closest to SPEC §2.9's revenue / operating margin / FCF / share count sparklines.
