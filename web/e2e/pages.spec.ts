@@ -1,9 +1,14 @@
+import { readdirSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
+
+// Mock mode serves config/presets/*.json, so the gallery shows one card per file.
+const PRESET_COUNT = readdirSync(new URL("../../config/presets/", import.meta.url)).filter((f) => f.endsWith(".json")).length;
 
 test("presets gallery: a card per preset, and Open loads it in the screener", async ({ page }) => {
   await page.goto("/presets?mock=ok");
   const cards = page.getByRole("article");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(PRESET_COUNT);
   const qc = cards.filter({ has: page.getByRole("heading", { name: "Quality compounders" }) });
   await expect(qc).toContainText("ROIC ≥ 15.0%");
   await expect(qc).toContainText("Source:");
@@ -36,7 +41,7 @@ test("about page states the principles and the disclaimer", async ({ page }) => 
   await page.goto("/about?mock=ok");
   await expect(page.getByRole("heading", { name: "About Glint" })).toBeVisible();
   await expect(page.getByText("Not investment advice.").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Survivorship and backtests" })).toContainText("no backtests");
+  await expect(page.getByRole("region", { name: "Survivorship and look-ahead" })).toContainText("no backtests");
 });
 
 test("no horizontal page scroll at 390 px on any page", async ({ page }) => {
