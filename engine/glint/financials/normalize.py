@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from glint.contracts.enums import Basis, LineItem, PeriodKind, Taxonomy
-from glint.financials.concepts import ConceptMap, DurationClass
+from glint.financials.concepts import ConceptMap, DurationClass, NormalizeParams
 from glint.financials.derive import derive_items
 from glint.financials.facts import Fact
 from glint.financials.fychange import FiscalYearChange, detect_changes
@@ -23,6 +23,11 @@ from glint.financials.select import (
     select_group,
     select_tags,
     usable_facts,
+)
+from glint.financials.share_checks import (
+    ScaleResult,
+    check_diluted_scale,
+    drop_placeholder_counts,
 )
 from glint.financials.shares import share_count
 from glint.financials.ttm import ttm_series
@@ -170,6 +175,16 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
     selected = derive_items(selected, concepts, short_term)
 
     params = concepts.params
+    scale = check_diluted_scale(
+        selected.get(LineItem.DILUTED_SHARES, {}),
+        selected.get(LineItem.NET_INCOME, {}),
+        selected.get(LineItem.EPS_DILUTED, {}),
+        params.share_checks,
+        params.shares_stale_days,
+    )
+    if LineItem.DILUTED_SHARES in selected:
+        selected[LineItem.DILUTED_SHARES] = scale.values
+    out.warnings += scale.warnings
     durations = {i: v for i, v in selected.items() if concepts[i].kind is PeriodKind.DURATION}
     fy_periods = {
         p
@@ -223,7 +238,23 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
                 if t.inputs[:1] and t.inputs[0].startswith("FY ") and t.value < 0
             ]
 
-    shares = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
+    _set_share_count(out, scale, params)
+    return out
+
+
+def _set_share_count(out: CompanyFinancials, scale: ScaleResult, params: NormalizeParams) -> None:
+    """The count used for market cap (§4.3 rule 11), after dropping placeholder counts."""
+    shares, dropped = drop_placeholder_counts(
+        out.instants.get(LineItem.SHARES_OUTSTANDING, {}),
+        scale.values,
+        scale.checked,
+        params.share_checks,
+    )
+    out.warnings += dropped
+    if shares:
+        out.instants[LineItem.SHARES_OUTSTANDING] = shares
+    else:
+        out.instants.pop(LineItem.SHARES_OUTSTANDING, None)
     diluted = {
         **out.fy.get(LineItem.DILUTED_SHARES, {}),
         **out.q.get(LineItem.DILUTED_SHARES, {}),
@@ -240,4 +271,3 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
                 f"shares_outstanding: latest count is from {count.period.end}, "
                 f"{age} days before the latest balance sheet ({last_balance})"
             )
-    return out

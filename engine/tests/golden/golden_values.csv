@@ -35,3 +35,5 @@ XOM,roic,2025-12-31,,frac,0000034088-26-000045,"10-K FY2025: not reported, no op
 XOM,fcf_margin,2025-12-31,0.071070,frac,0000034088-26-000045,"10-K FY2025, metric recomputed from the statements: (CFO − capex) / revenue",Ishar Dhaul,2026-10-30
 XOM,net_debt_to_ebitda,2025-12-31,,x,0000034088-26-000045,"10-K FY2025: not reported, no operating income line (EBITDA); expected null",Ishar Dhaul,2026-10-30
 XOM,revenue_growth_yoy,2025-12-31,-0.049622,frac,0000034088-26-000045,"10-K FY2025, metric recomputed from the statements: revenue / prior-year revenue − 1",Ishar Dhaul,2026-10-30
+WAT,diluted_shares,2026-07-04,98204000,shares,0001193125-26-344691,"10-Q Q2 2026, Condensed Consolidated Statements of Operations: diluted weighted-average shares (in thousands) 98,204; XBRL tags 98,204,000,000, rescaled ÷1,000 after net loss −136M / diluted EPS −1.39 = 97.8M",,
+AVEX,shares_outstanding,2026-06-30,52805593,shares,0002096300-26-000022,"10-Q Q2 2026, Statements of Operations: diluted weighted-average shares 52,805,593 for the quarter (used because the balance-sheet count of 1,000 shares at 2026-03-31 is pre-IPO; no cover-page count is tagged)",,

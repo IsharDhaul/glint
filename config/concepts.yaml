@@ -36,6 +36,15 @@ normalize:
   year_ago_window_days: 45     # §4.3 rule 7: instant nearest one year earlier, ± days
   fy_change_shift_days: 10     # §4.3 rule 14: FY ends further apart on the calendar → a FY change (52/53-week drift ≤ 7)
   shares_stale_days: 365       # cover/balance-sheet share count older than the latest diluted count by more → fallback
+  # Share-count plausibility (glint/financials/share_checks.py). Counts ≤ 0 are always rejected;
+  # shares_min_count applies to diluted counts too.
+  shares_min_count: 10000      # a cover/balance-sheet count below this is a pre-IPO or subsidiary placeholder (1, 100, 1,000)
+  shares_placeholder_ratio: 0.01  # latest count below this × a checked diluted count (same or later period) → dropped
+  shares_scale_band: 0.25      # diluted_shares / (net income ÷ diluted EPS) within ±25% of 1000^k (k ≠ 0) → filed value ÷ 1000^k
+  shares_scale_reject_ratio: 100  # ratio beyond this (either way) and not in a band → rejected, not rescaled
+  shares_check_min_eps: 0.05   # |diluted EPS| below this (cent rounding) → no check for that period
+  shares_check_min_net_income: 100000  # |net income| below this → no check for that period
+  shares_same_filing_max_ratio: 2  # an unchecked period takes its filing's correction if within this factor of a corrected one
   keep: {fy: 10, q: 12, ttm: 12, instant: 12}  # periods kept per series in the financials table
 
 # §4.6 core line items: the coverage report's headline (flows at latest TTM, instants at MRQ).

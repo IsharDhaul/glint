@@ -122,6 +122,10 @@ def usable_facts(
         if f.unit != expected_unit(concept, currency):
             rejections.add("unit")
             continue
+        if concept.unit is UnitKind.SHARES and f.val <= 0:
+            # Multi-class and preferred-only filers tag 0 undimensioned; never a count.
+            rejections.add("nonpositive_shares")
+            continue
         if (concept.kind is PeriodKind.INSTANT) != (f.start is None):
             rejections.add("period_kind")
             continue
