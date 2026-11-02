@@ -166,7 +166,11 @@ export const METHODOLOGY: MethodologySection[] = [
             "`FOREIGN_PRICE_BASIS`",
             "A foreign filer whose shares or currency don't match the US price, so a price ratio would mix bases.",
           ],
-          ["n/m", "`NO_INTEREST_EXPENSE`", "No interest cost is reported, so interest coverage has nothing to cover."],
+          [
+            "n/m",
+            "`NO_INTEREST_EXPENSE`",
+            "Interest expense is reported as zero, or the company reports no debt, so interest coverage has nothing to cover. If interest expense simply isn't tagged, the value is missing (—) instead.",
+          ],
           [
             "value ⓘ",
             "`DERIVED_INPUT`",

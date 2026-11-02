@@ -6,9 +6,9 @@ per company, at most one note (`metric_notes` is keyed by cik + metric id). Null
 1. a missing input, with that input's own reason. When several inputs are missing, the reason that
    would still hold once the others were filled wins (`INPUT_PRECEDENCE`): INSUFFICIENT_HISTORY
    first (only time fills it), then not meaningful (n/m), then STALE_DATA, then MISSING_INPUT and
-   anything else. Within a tier, the first input in the order the function lists them. n/m comes
-   after history because an input's n/m can come from a tag's absence (interest_coverage's
-   NO_INTEREST_EXPENSE), not only from positive evidence;
+   anything else. Within a tier, the first input in the order the function lists them. An input
+   is n/m only on positive evidence (a tagged value or the company's classification), never
+   because a tag is absent; that is MISSING_INPUT;
 2. the metric's guards (e.g. `NEGATIVE_DENOMINATOR`), in order;
 3. otherwise a value; it carries `ASSUMED_TAX_RATE` or `DERIVED_INPUT` if one applies.
 

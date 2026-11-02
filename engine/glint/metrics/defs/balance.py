@@ -31,18 +31,26 @@ def current_ratio(p: Params) -> MetricExprs:
 
 @metric("interest_coverage")
 def interest_coverage(p: Params) -> MetricExprs:
-    """EBIT / interest expense. Interest expense that isn't reported at the TTM end, or is zero,
-    is NO_INTEREST_EXPENSE (n/m), not MISSING_INPUT."""
+    """EBIT / interest expense. NO_INTEREST_EXPENSE (n/m) only on positive evidence: interest
+    expense tagged as zero at the TTM end, or not tagged while total debt at MRQ is tagged as zero.
+    An untagged interest expense with debt (or unknown debt) is MISSING_INPUT: most such filers
+    report interest under tags Glint doesn't map (InterestPaidNet, InterestExpenseOperating)."""
     ebit, ie = item(L.OPERATING_INCOME, TTM), item(L.INTEREST_EXPENSE, TTM)
+    debt = item(L.TOTAL_DEBT, MRQ)
     no_ie = pl.format(
-        "interest_coverage: no interest expense reported for the TTM to {}",
+        "interest_coverage: interest expense is zero for the TTM to {}",
         pl.col(TTM.end_col).cast(pl.String),
     )
-    missing = ie.code == C.MISSING_INPUT.value
+    no_debt = pl.format(
+        "interest_coverage: no debt at {} and no interest expense reported for the TTM to {}",
+        pl.col(MRQ.end_col).cast(pl.String),
+        pl.col(TTM.end_col).cast(pl.String),
+    )
+    debt_free = (ie.code == C.MISSING_INPUT.value) & (debt.value == 0)
     ie = replace(
         ie,
-        code=pl.when(missing).then(pl.lit(C.NO_INTEREST_EXPENSE.value)).otherwise(ie.code),
-        message=pl.when(missing).then(no_ie).otherwise(ie.message),
+        code=pl.when(debt_free).then(pl.lit(C.NO_INTEREST_EXPENSE.value)).otherwise(ie.code),
+        message=pl.when(debt_free).then(no_debt).otherwise(ie.message),
     )
     return result(
         ebit.value / ie.value, [ebit, ie], [Guard(ie.value <= 0, C.NO_INTEREST_EXPENSE, no_ie)]
