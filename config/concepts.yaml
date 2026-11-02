@@ -307,11 +307,12 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt]
+      us-gaap: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities]
       ifrs-full: [LongtermBorrowings]
-    includes_current: [LongTermDebt]
+    includes_current: [LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities]
     tag_notes:
       LongTermDebt: includes the current portion; don't add debt_current on top
+      LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities: long-term debt and finance leases, current portion included (last resort; within ±10% of the component sum on 94% of 1,994 non-financial dates since 2023)
   preferred:
     kind: instant
     unit: currency
@@ -361,8 +362,14 @@ line_items:
   total_debt:
     kind: instant
     unit: currency
-    tags: {}
+    tags:
+      us-gaap: [DebtLongtermAndShorttermCombinedAmount, DebtAndCapitalLeaseObligations]
+      ifrs-full: []
     derive: debt_current + debt_noncurrent  # no double count when only LongTermDebt exists; leases excluded
+    prefer_derived: true  # the filer's combined total only where the components give no total
+    tag_notes:
+      DebtLongtermAndShorttermCombinedAmount: the filer's total of all debt, current and non-current (fallback; within ±10% of the component sum on 84% of 1,974 non-financial dates since 2023)
+      DebtAndCapitalLeaseObligations: all debt plus finance leases (fallback; within ±10% of the component sum on 81% of 1,635 non-financial dates since 2023)
     note: debt reported only as components (notes, convertibles, loans, credit lines) without a debt total isn't summed, because components often overlap
   ebitda:
     kind: duration

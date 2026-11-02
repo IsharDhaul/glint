@@ -81,7 +81,9 @@ def derive_items(
     concepts: ConceptMap,
     short_term: Mapping[Period, Value] | None = None,
 ) -> SelectedItems:
-    """`selected` plus derived values for every item with a `derive` rule (tagged values win)."""
+    """`selected` plus derived values for every item with a `derive` rule. Tagged values win,
+    unless the item is `prefer_derived` (total_debt: a filer's own combined-debt total fills only
+    periods where debt_current + debt_noncurrent can't be built)."""
     out: SelectedItems = dict(selected)
     rules = {i: c.derive for i, c in concepts.concepts.items() if c.derive is not None}
     order = TopologicalSorter({i: set(r.inputs) for i, r in rules.items()}).static_order()
@@ -94,7 +96,8 @@ def derive_items(
             derived = total_debt(out, short_term or {}, includes)
         else:
             derived = _generic(item, rule, out)
-        merged = {**derived, **out.get(item, {})}
+        tagged = out.get(item, {})
+        merged = {**tagged, **derived} if concepts[item].prefer_derived else {**derived, **tagged}
         if merged:
             out[item] = dict(sorted(merged.items()))
     return out
