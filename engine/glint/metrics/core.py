@@ -3,7 +3,12 @@
 A metric function takes the inputs frame and returns a `MetricResult`: one value per company and,
 per company, at most one note (`metric_notes` is keyed by cik + metric id). Null precedence:
 
-1. the first missing input, in the order the function lists them, with that input's own reason;
+1. a missing input, with that input's own reason. When several inputs are missing, the reason that
+   would still hold once the others were filled wins (`INPUT_PRECEDENCE`): INSUFFICIENT_HISTORY
+   first (only time fills it), then not meaningful (n/m), then STALE_DATA, then MISSING_INPUT and
+   anything else. Within a tier, the first input in the order the function lists them. n/m comes
+   after history because an input's n/m can come from a tag's absence (interest_coverage's
+   NO_INTEREST_EXPENSE), not only from positive evidence;
 2. the metric's guards (e.g. `NEGATIVE_DENOMINATOR`), in order;
 3. otherwise a value; it carries `ASSUMED_TAX_RATE` or `DERIVED_INPUT` if one applies.
 
@@ -16,7 +21,7 @@ from functools import cache
 
 import polars as pl
 
-from glint.contracts.enums import LineItem, NoteCode
+from glint.contracts.enums import NOTE_DISPLAY, LineItem, NoteCode, NoteDisplay
 from glint.financials.concepts import ConceptMap, load_concepts
 from glint.metrics.inputs import MRQ, MRQ_1Y, MRQ_2Y, TTM, TTM_1Y, Slot, col_name
 from glint.metrics.params import Params
@@ -204,6 +209,13 @@ def column_in(column: str, code: NoteCode, message: str | pl.Expr, label: str | 
     return In(label or column, pl.col(column), pl.lit(code.value), msg, pl.lit(False))
 
 
+INPUT_PRECEDENCE: tuple[frozenset[NoteCode], ...] = (
+    frozenset({C.INSUFFICIENT_HISTORY}),
+    frozenset(c for c, d in NOTE_DISPLAY.items() if d is NoteDisplay.NOT_MEANINGFUL),
+    frozenset({C.STALE_DATA}),
+)  # then every other code (MISSING_INPUT, ...) in input order; see the module docstring
+
+
 @dataclass(frozen=True)
 class Guard:
     """Null the value with `code` when `when` is true (checked after inputs are present)."""
@@ -255,6 +267,9 @@ def result(
     """Value with null reasons; see the module docstring for precedence."""
     cases: list[tuple[pl.Expr, pl.Expr, pl.Expr]] = []  # condition, code, message
     nulls: list[pl.Expr] = []
+    for tier in INPUT_PRECEDENCE:
+        codes = sorted(c.value for c in tier)
+        cases += [(i.value.is_null() & i.code.is_in(codes), i.code, i.message) for i in inputs]
     for i in inputs:
         cases.append((i.value.is_null(), i.code, i.message))
         nulls.append(i.value.is_null())
