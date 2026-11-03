@@ -29,6 +29,7 @@ from glint.financials.coverage import CoverageReport, Gap, Group, add_company, g
 from glint.financials.facts import Fact
 from glint.financials.normalize import FinancialRow, keep_from, normalize_company
 from glint.financials.predecessors import merge_predecessor
+from glint.financials.shares import EconomicCount, apply_economic_count
 from glint.financials.store import write_financials
 from glint.ingest.sec.extract import bucket_of
 from glint.universe.predecessors import PredecessorLink
@@ -72,6 +73,26 @@ def company_meta(companies: pl.DataFrame) -> dict[str, CompanyMeta]:
             ),
         )
     return out
+
+
+def economic_counts(companies: pl.DataFrame) -> dict[str, EconomicCount]:
+    """CIK → Up-C economic share count (companies.parquet, WT-01's cover-page facts). Folders
+    built before the columns existed give none."""
+    needed = {"is_up_c", "economic_shares", "economic_shares_as_of", "economic_shares_accn",
+              "economic_shares_filed", "up_c_evidence"}  # fmt: skip
+    if not needed <= set(companies.columns):
+        return {}
+    rows = companies.filter(pl.col("is_up_c") & pl.col("economic_shares").is_not_null())
+    return {
+        r["cik"]: EconomicCount(
+            shares=r["economic_shares"],
+            as_of=r["economic_shares_as_of"],
+            accn=r["economic_shares_accn"],
+            filed=r["economic_shares_filed"],
+            evidence=r["up_c_evidence"],
+        )
+        for r in rows.iter_rows(named=True)
+    }
 
 
 def _bucket_files(facts_dir: Path) -> list[Path]:
@@ -162,6 +183,7 @@ def build_financials(
     """Normalize every company with facts; write rows to `con` (if given) and report coverage."""
     started = time.monotonic()
     meta = company_meta(companies)
+    economic = economic_counts(companies)
     report = BuildReport()
     keep = keep_from(concepts)
     linked = {cik: link for cik, link in links.items() if cik in meta}
@@ -175,6 +197,7 @@ def build_financials(
         m = meta[cik]
         merged = company_facts(facts, cik, linked, predecessor_facts, concepts)
         cf = normalize_company(cik, merged, concepts)
+        apply_economic_count(cf, economic.get(cik), concepts.params.shares_stale_days)
         report.companies += 1
         report.warnings += len(cf.warnings)
         pending += cf.rows(keep)

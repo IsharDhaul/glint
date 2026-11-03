@@ -13,11 +13,18 @@ from rich.table import Table
 
 from glint.contracts.enums import Basis, LineItem, PeriodKind, Sector
 from glint.core.paths import Paths
-from glint.financials.build import BuildReport, build_financials, company_facts, read_facts
+from glint.financials.build import (
+    BuildReport,
+    build_financials,
+    company_facts,
+    economic_counts,
+    read_facts,
+)
 from glint.financials.concepts import ConceptMap, UnitKind, load_concepts
 from glint.financials.coverage import Group, gaps
 from glint.financials.normalize import CompanyFinancials, normalize_company
 from glint.financials.select import Value
+from glint.financials.shares import apply_economic_count
 from glint.universe.cli import load_companies
 from glint.universe.predecessors import load_predecessors
 from glint.universe.tickers import canonical_symbol
@@ -121,6 +128,7 @@ def show_company(
     facts = read_facts(fdir, [cik, *([pred] if pred else [])])
     merged = company_facts(facts.get(cik, []), cik, links, facts, concepts)
     cf = normalize_company(cik, merged, concepts)
+    apply_economic_count(cf, economic_counts(hit).get(cik), concepts.params.shares_stale_days)
     title = (
         f"{row['name']} ({row['primary_ticker']}, CIK {cik}) · {basis.value.upper()} · "
         f"{cf.taxonomy.value} · {cf.currency or 'no currency'}"
