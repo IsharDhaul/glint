@@ -4,6 +4,8 @@
 - One row per CIK with every ticker, in SEC-file order.
 - Provisional `primary_ticker`: the first common-stock ticker (not a preferred, warrant, unit or
   right) on the CIK's best exchange, in SEC-file order. WT-06 finalizes it by liquidity.
+  With no common-stock ticker at all it falls back to the first ticker, and `has_common` is
+  false: classify makes such a CIK `no_common_equity`.
 - `exchange` is the primary ticker's exchange, normalized to the `Exchange` enum. Labels outside
   the enum give `exchange=None` and are kept in `sec_exchange`.
 - OTC listings are kept (with their exchange); the default universe excludes them.
@@ -54,6 +56,7 @@ class TickerInfo:
     sec_name: str
     listings: list[Listing]
     primary: Listing
+    has_common: bool = True  # false: every ticker is a preferred, warrant, unit or right
 
     @property
     def tickers(self) -> list[str]:
@@ -71,11 +74,15 @@ def is_derived(sec_symbol: str, siblings: set[str]) -> bool:
     return len(s) >= 2 and s[-1] in NASDAQ_DERIVED_SUFFIX and s[:-1] in siblings
 
 
-def _pick_primary(listings: list[Listing]) -> Listing:
+def common_listings(listings: list[Listing]) -> list[Listing]:
     symbols = {x.sec_symbol.upper() for x in listings}
-    common = [
+    return [
         x for x in listings if is_common(x.sec_symbol) and not is_derived(x.sec_symbol, symbols)
-    ] or listings
+    ]
+
+
+def _pick_primary(listings: list[Listing]) -> Listing:
+    common = common_listings(listings) or listings
     best = min(_RANK[x.exchange] for x in common)
     return next(x for x in common if _RANK[x.exchange] == best)
 
@@ -99,7 +106,13 @@ def build_ticker_map(doc: dict[str, Any]) -> dict[str, TickerInfo]:
         if listing.ticker not in {x.ticker for x in listings}:
             listings.append(listing)
     return {
-        cik: TickerInfo(cik=cik, sec_name=name, listings=listings, primary=_pick_primary(listings))
+        cik: TickerInfo(
+            cik=cik,
+            sec_name=name,
+            listings=listings,
+            primary=_pick_primary(listings),
+            has_common=bool(common_listings(listings)),
+        )
         for cik, (name, listings) in grouped.items()
     }
 

@@ -22,7 +22,14 @@ export const SECTOR_OVERRIDES: {
   sector?: string;
   kind?: string;
   reason: string;
-}[] = [];
+}[] = [
+  {
+    ticker: "QVCG",
+    kind: "operating",
+    reason:
+      "Temporary, review by 2026-11-30: QVC, Inc. (wholly owned) became the listed QVC Group, Inc. on 2026-08-04, and its latest 10-Q still reports 1 share and no EPS, which would otherwise mark it as having no listed common stock.",
+  },
+];
 
 export const METHODOLOGY: MethodologySection[] = [
   {

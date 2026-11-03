@@ -86,7 +86,8 @@ In a screen, a missing or n/m value fails its filter unless the filter says "mis
 
 - Sectors come from the SIC code a company registered with the SEC, mapped to Glint's 14 sectors in `config/sectors.yaml`. They are **not GICS** (licensed by MSCI and S&P), and the app labels them "Sector (SIC-based)".
 - SIC codes are chosen at registration and can be years out of date. A company that has changed business may sit in its old sector. Glint's Technology sector, for example, includes hardware and semiconductor makers as well as software.
-- Manual corrections live in `config/sector_overrides.yaml`, each with a reason, and every one is listed on the `/about` page. **There are none at the moment.**
+- Manual corrections live in `config/sector_overrides.yaml`, each with a reason, and every one is listed on the `/about` page:
+  - `QVCG`: kind operating (temporary, review by 2026-11-30). QVC, Inc. (wholly owned) became the listed QVC Group, Inc. on 2026-08-04, and its latest 10-Q still reports 1 share and no EPS, which would otherwise mark it as having no listed common stock.
 
 ## Foreign filer limits
 

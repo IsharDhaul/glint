@@ -76,6 +76,20 @@ def test_companies_table(folder: Path) -> None:
     assert toc["classification_notes"] == ["no submissions member"]
 
 
+def test_preferred_only_issuer_is_no_common_equity(folder: Path, tmp_path: Path) -> None:
+    d = shutil.copytree(folder, tmp_path / "2026-10-29")
+    tick = orjson.loads((d / "company_tickers_exchange.json").read_bytes())
+    tick["data"].append([1999999998, "Preferred Only Co", "PFX-PA", "NYSE"])  # no submissions
+    (d / "company_tickers_exchange.json").write_bytes(orjson.dumps(tick))
+    rows = {r["cik"]: r for r in build_companies(d, date(2026, 10, 29)).iter_rows(named=True)}
+    pfx = rows["1999999998"]
+    assert pfx["kind"] == "no_common_equity" and pfx["primary_ticker"] == "PFX.PA"
+    assert pfx["classification_notes"][0] == "no submissions member"
+    assert "no ticker is common stock" in pfx["classification_notes"][1]
+    kept = {"AAPL", "TSM", "JPM", "XOM"}
+    assert {r["kind"] for r in rows.values() if r["primary_ticker"] in kept} == {"operating"}
+
+
 def test_contract_columns_load_into_the_ddl(folder: Path) -> None:
     import duckdb  # noqa: PLC0415
 
