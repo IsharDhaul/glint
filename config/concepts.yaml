@@ -141,6 +141,29 @@ evidence_tags:
     # Interest tags no line item maps; interest_expense's own tags are checked too.
     interest: [InterestPaidNet, InterestExpenseOperating]
 
+# Footnote breakdowns of one balance-sheet line (zero_debt.py), applied in this order. When the
+# parent is tagged, every child tagged in the same filing is dropped if together they are at most
+# the parent: a footnote contained in the line, not a line of its own. All present children are
+# dropped, never a chosen few (dropping only lowers the sum, so it can't hide debt; if a child was
+# really a face line the sum falls short: no proof). Children above the parent stay (the sum then
+# overshoots: no proof). Parents and children must be liability_lines. Lines often on the face of
+# the balance sheet (income taxes, leases, warranties) aren't children.
+liability_breakdowns:
+  AccruedLiabilitiesCurrent: &accrued_parts [
+    EmployeeRelatedLiabilitiesCurrent, AccruedSalariesCurrent, AccruedBonusesCurrent,
+    AccruedEmployeeBenefitsCurrent, AccruedPayrollTaxesCurrent, AccruedProfessionalFeesCurrent,
+    AccruedAdvertisingCurrent, AccruedInsuranceCurrent, AccruedSalesCommissionCurrent,
+    OtherAccruedLiabilitiesCurrent, AccrualForTaxesOtherThanIncomeTaxesCurrent,
+  ]
+  AccruedLiabilitiesAndOtherLiabilities: *accrued_parts
+  AccountsPayableAndAccruedLiabilitiesCurrent: [
+    AccountsPayableCurrent, AccountsPayableTradeCurrent, AccruedLiabilitiesCurrent,
+    EmployeeRelatedLiabilitiesCurrent, AccruedSalariesCurrent, AccruedBonusesCurrent,
+    AccruedEmployeeBenefitsCurrent, AccruedPayrollTaxesCurrent, AccruedProfessionalFeesCurrent,
+    AccruedAdvertisingCurrent, AccruedInsuranceCurrent, AccruedSalesCommissionCurrent,
+    OtherAccruedLiabilitiesCurrent, AccrualForTaxesOtherThanIncomeTaxesCurrent,
+  ]
+
 line_items:
   revenue:
     kind: duration

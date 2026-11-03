@@ -155,6 +155,7 @@ class _File(BaseModel):
     evidence_tags: dict[Taxonomy, _EvidenceGroups] = Field(
         default_factory=dict[Taxonomy, _EvidenceGroups]
     )
+    liability_breakdowns: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     line_items: dict[LineItem, _ConceptFile]
 
     @model_validator(mode="after")
@@ -248,6 +249,7 @@ class ZeroDebtRule:
     interest_lookback_days: int
     max_lines: int
     forms: frozenset[str]
+    breakdowns: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
 
 
 @dataclass(frozen=True)
@@ -436,8 +438,15 @@ def _zero_debt_rule(parsed: _File, concepts: Mapping[LineItem, Concept]) -> Zero
     clash = set(ev.liability_lines) & debt
     if clash:
         raise ContractError(f"evidence_tags: debt tags listed as liability lines: {sorted(clash)}")
+    for parent, children in parsed.liability_breakdowns.items():
+        stray = {parent, *children} - set(ev.liability_lines)
+        if stray:
+            raise ContractError(f"liability_breakdowns: not liability_lines: {sorted(stray)}")
+        if parent in children or len(set(children)) != len(children):
+            raise ContractError(f"liability_breakdowns: {parent}: repeated or self child")
     n = parsed.normalize
     return ZeroDebtRule(
+        breakdowns={p: tuple(c) for p, c in parsed.liability_breakdowns.items()},
         liability_lines=frozenset(ev.liability_lines),
         debt_lines=frozenset(debt),
         interest=frozenset(set(ev.interest) | mapped((LineItem.INTEREST_EXPENSE,))),

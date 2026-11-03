@@ -12,7 +12,15 @@ from glint.core.errors import ContractError
 from glint.financials.concepts import DEFAULT_CONCEPTS_PATH, ZeroDebtRule, parse_concepts
 from glint.financials.facts import Fact
 from glint.financials.normalize import normalize_company
-from glint.financials.zero_debt import drop_rollups, itemize, subsets_summing_to, zero_debt
+from glint.financials.zero_debt import (
+    is_current,
+    is_unsuffixed,
+    itemize,
+    merge_breakdowns,
+    merge_rollups,
+    subset_sums_to,
+    zero_debt,
+)
 from tests.financials.conftest import concepts
 
 AT = date(2026, 6, 30)
@@ -22,12 +30,18 @@ RULE = ZeroDebtRule(
         "AccountsPayableCurrent", "AccruedLiabilitiesCurrent", "OperatingLeaseLiability",
         "OperatingLeaseLiabilityCurrent", "OperatingLeaseLiabilityNoncurrent",
         "OtherLiabilitiesNoncurrent", "DeferredIncomeTaxLiabilitiesNet",
+        "EmployeeRelatedLiabilitiesCurrent", "AccruedSalariesCurrent", "AccruedBonusesCurrent",
+        "DeferredRevenueCurrent", "AccruedLiabilitiesNoncurrent",
+        "AccruedLiabilitiesCurrentAndNoncurrent",
     }),
     debt_lines=frozenset({"NotesPayable", "LongTermDebt", "LineOfCredit"}),
-    interest=frozenset({"InterestExpense"}),
+    interest=frozenset({"InterestExpense", "InterestPaidNet"}),
     interest_lookback_days=366,
     max_lines=22,
     forms=frozenset({"10-Q", "10-K"}),
+    breakdowns={"AccruedLiabilitiesCurrent": (
+        "EmployeeRelatedLiabilitiesCurrent", "AccruedSalariesCurrent", "AccruedBonusesCurrent",
+    )},
 )  # fmt: skip
 
 
@@ -130,19 +144,110 @@ def test_other_currency_and_date_ignored() -> None:
 
 
 def test_too_many_lines() -> None:
-    lines = [(f"L{i}", 2**i) for i in range(5)]  # 1, 2, 4, 8, 16: no line is a sum of others
+    lines = [(f"L{i}", 2**i) for i in range(5)]
     assert itemize(lines, 31, None, max_lines=4) is None
     assert itemize(lines, 31, None, max_lines=5) == ("L0", "L1", "L2", "L3", "L4")
 
 
-def test_search_helpers() -> None:
-    assert sorted(subsets_summing_to([("a", 1), ("b", 2), ("c", 3)], 3)) == [("a", "b"), ("c",)]
-    assert subsets_summing_to([("a", 1)], 5) == []
-    assert drop_rollups([("t", 30), ("a", 10), ("b", 20), ("c", 7)]) == [
-        ("a", 10),
-        ("b", 20),
-        ("c", 7),
+def test_every_line_counts() -> None:
+    """No line is left out to make the sum work (the review's finding): here the lines exceed
+    Liabilities, and leaving out AP would 'prove' it."""
+    lines = [("A", 300), ("B", 500), ("C", 200)]
+    assert itemize(lines, 1_000, None, max_lines=22) == ("A", "B", "C")
+    assert itemize(lines, 700, None, max_lines=22) is None  # B + C = 700, but A is a line too
+
+
+def test_footnote_cannot_stand_in_for_custom_debt() -> None:
+    """The reviewer's case: AP 4,100, accrued 3,700, deferred revenue 1,450, leases 530 / 1,070
+    and 2,100 of custom-tagged current debt; the accrued note tags salaries 1,300 and bonuses 800
+    (its third part is custom). Salaries + bonuses = 2,100 = the debt, but they are inside
+    accrued (≤ 3,700), so they are dropped as a footnote and the sum falls short."""
+    facts = [
+        fact("Liabilities", 12_950),
+        fact("LiabilitiesCurrent", 11_880),
+        fact("AccountsPayableCurrent", 4_100),
+        fact("AccruedLiabilitiesCurrent", 3_700),
+        fact("DeferredRevenueCurrent", 1_450),
+        fact("OperatingLeaseLiabilityCurrent", 530),
+        fact("OperatingLeaseLiabilityNoncurrent", 1_070),
+        fact("AccruedSalariesCurrent", 1_300),
+        fact("AccruedBonusesCurrent", 800),
     ]
+    assert zero_debt(facts, AT, "USD", RULE) is None
+    no_debt = [fact("Liabilities", 10_850), fact("LiabilitiesCurrent", 9_780), *facts[2:]]
+    v = zero_debt(no_debt, AT, "USD", RULE)  # same lines, no debt: the footnote is not counted
+    assert v is not None and "AccruedSalariesCurrent" not in v.inputs[0]
+
+
+def test_footnote_rules() -> None:
+    bd = RULE.breakdowns
+    parent = ("AccruedLiabilitiesCurrent", 1_000)
+    sal, bon = ("AccruedSalariesCurrent", 400), ("AccruedBonusesCurrent", 700)
+    assert merge_breakdowns([parent, sal], bd) == [parent]  # contained: footnote
+    assert merge_breakdowns([parent, sal, bon], bd) == [parent, sal, bon]  # 1,100 > 1,000: kept
+    assert merge_breakdowns([sal, bon], bd) == [sal, bon]  # no parent: face lines
+
+
+def test_rollups_by_name() -> None:
+    lease = [("OperatingLeaseLiability", 30), ("OperatingLeaseLiabilityCurrent", 10),
+             ("OperatingLeaseLiabilityNoncurrent", 20)]  # fmt: skip
+    assert merge_rollups(lease) == lease[1:]
+    assert merge_rollups([("OperatingLeaseLiability", 31), *lease[1:]]) is None  # disagrees
+    mixed = [("AccruedLiabilitiesCurrentAndNoncurrent", 9), ("AccruedLiabilitiesNoncurrent", 9)]
+    assert merge_rollups(mixed) == mixed[1:]
+    unrelated = [("OtherLiabilities", 30), ("A", 10), ("B", 20)]  # equal by value only: kept
+    assert merge_rollups(unrelated) == unrelated
+
+
+def test_suffix_rules() -> None:
+    assert is_current("AccruedLiabilitiesCurrent")
+    assert not is_current("OtherLiabilitiesNoncurrent")
+    assert not is_current("AccruedLiabilitiesCurrentAndNoncurrent")
+    assert not is_current("DeferredIncomeTaxLiabilitiesNet")
+    assert is_unsuffixed("DeferredIncomeTaxLiabilitiesNet")
+    assert is_unsuffixed("AccruedLiabilitiesCurrentAndNoncurrent")
+    assert not is_unsuffixed("OtherLiabilitiesNoncurrent")
+
+
+def test_current_block_must_match() -> None:
+    """All lines add up, but the …Current lines plus unsuffixed ones can't make LiabilitiesCurrent."""
+    lines = [("AccountsPayableCurrent", 600), ("OtherLiabilitiesNoncurrent", 400)]
+    assert itemize(lines, 1_000, 600, max_lines=22) is not None
+    assert itemize(lines, 1_000, 700, max_lines=22) is None
+    free = [("AccountsPayableCurrent", 600), ("DeferredIncomeTaxLiabilitiesNet", 100),
+            ("OtherLiabilitiesNoncurrent", 300)]  # fmt: skip
+    assert itemize(free, 1_000, 700, max_lines=22) is not None  # deferred tax on the current side
+    assert itemize(free, 1_000, 650, max_lines=22) is None
+
+
+def test_subset_sums_to() -> None:
+    assert subset_sums_to([("a", 1), ("b", 2)], 3)
+    assert subset_sums_to([], 0)
+    assert not subset_sums_to([("a", 1)], 5)
+
+
+def test_unsuffixed_line_cap() -> None:
+    many = [(f"Line{i}", 3**i) for i in range(13)]  # 13 unsuffixed lines > MAX_FREE
+    total = sum(v for _, v in many)
+    assert itemize(many, total, 1, max_lines=22) is None
+
+
+def test_restated_liabilities_block() -> None:
+    restated = fact("Liabilities", 10_300, accn="0000000001-26-000030", form="10-K/A")
+    assert zero_debt([*balance_sheet(), restated], AT, "USD", RULE) is None
+    same = fact("Liabilities", 10_270, accn="0000000001-26-000030", form="10-K")
+    assert zero_debt([*balance_sheet(), same], AT, "USD", RULE) is not None
+
+
+def test_debt_tag_in_another_unit_blocks() -> None:
+    eur = fact("NotesPayable", 5, unit="EUR")
+    assert zero_debt([*balance_sheet(), eur], AT, "USD", RULE) is None
+
+
+@pytest.mark.parametrize(("tag", "val"), [("InterestPaidNet", 50), ("InterestExpense", -50)])
+def test_unmapped_or_negative_interest_blocks(tag: str, val: float) -> None:
+    paid = fact(tag, val, start=date(2026, 1, 1), end=AT)
+    assert zero_debt([*balance_sheet(), paid], AT, "USD", RULE) is None
 
 
 def test_normalize_fills_only_the_latest_balance_sheet() -> None:
@@ -153,6 +258,14 @@ def test_normalize_fills_only_the_latest_balance_sheet() -> None:
     series = cf.series(LineItem.TOTAL_DEBT, Basis.MRQ)
     assert list(series) == [AT]
     assert series[AT].value == 0.0 and series[AT].derived
+
+
+def test_normalize_skips_ifrs_filers() -> None:
+    ifrs = [fact("Revenue", 1, start=date(2026, 1, 1)), fact("Equity", 5)]
+    ifrs = [replace(f, taxonomy=Taxonomy.IFRS_FULL) for f in ifrs]
+    cf = normalize_company("1", [*ifrs * 3, *balance_sheet()], concepts())
+    assert cf.taxonomy is Taxonomy.IFRS_FULL
+    assert cf.series(LineItem.TOTAL_DEBT, Basis.MRQ) == {}
 
 
 def test_normalize_keeps_a_tagged_total() -> None:
@@ -185,6 +298,16 @@ def test_config_rejects_a_tag_in_two_groups() -> None:
     raw = _raw()
     raw["evidence_tags"]["us-gaap"]["interest"].append("NotesPayable")
     with pytest.raises(ContractError, match="listed twice"):
+        parse_concepts(raw)
+
+
+def test_config_breakdowns() -> None:
+    rule = concepts().zero_debt
+    assert rule is not None
+    assert "OtherAccruedLiabilitiesCurrent" in rule.breakdowns["AccruedLiabilitiesCurrent"]
+    raw = _raw()
+    raw["liability_breakdowns"]["AccruedLiabilitiesCurrent"].append("NotATag")
+    with pytest.raises(ContractError, match="not liability_lines"):
         parse_concepts(raw)
 
 
