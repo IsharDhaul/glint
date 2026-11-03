@@ -27,7 +27,7 @@ from glint.core.filelock import LockTimeoutError, raw_lock
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.financials.concepts import ConceptMap, load_concepts
-from glint.flags.engine import evaluate_flags, load_rules
+from glint.flags.engine import RECENT_ADV, evaluate_flags, load_rules, recent_dollar_volume
 from glint.ingest.prices.store import PriceStore
 from glint.ingest.prices.ticker_changes import load_ticker_changes
 from glint.metrics.compute import AFTER_FLAGS, compute_metrics, prepare
@@ -68,6 +68,7 @@ def run_metrics(
     params: Params,
     concepts: ConceptMap,
     flag_cfg: dict[str, Any],
+    recent_adv: pl.DataFrame | None = None,
 ) -> MetricsOutput:
     frame = prepare(
         companies, fin, stats, splits, concepts,
@@ -75,6 +76,12 @@ def run_metrics(
         share_classes=share_classes,
     )  # fmt: skip
     frame = compute_metrics(frame, registry, params)
+    if recent_adv is not None:  # `market_cap_implausible`'s volume, on the final primary ticker
+        frame = frame.join(
+            recent_adv.select(pl.col("ticker").alias("primary_ticker"), RECENT_ADV),
+            on="primary_ticker",
+            how="left",
+        )
     flags = evaluate_flags(frame, fin, flag_cfg)
     counts = flags.group_by("cik").agg(pl.len().cast(pl.Int64).alias("n_flags"))
     frame = frame.join(counts, on="cik", how="left").with_columns(pl.col("n_flags").fill_null(0))
@@ -217,19 +224,35 @@ def load_side_inputs(
     con: duckdb.DuckDBPyConnection, paths: Paths, companies: pl.DataFrame
 ) -> dict[str, Any]:
     """What the build tables don't hold: WT-01's `last_annual_form` (companies.parquet), splits
-    from the price store, and the build's as-of dates (build_meta)."""
+    and the recent dollar volume (`market_cap_implausible`) from the price store, and the
+    build's as-of dates (build_meta)."""
     raw_companies, _ = load_companies(paths.sec_raw)
     companies = companies.join(
         raw_companies.select("cik", "last_annual_form"), on="cik", how="left"
     )
     meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
     as_of_prices = meta.get("as_of_prices")
+    prices_date = date.fromisoformat(as_of_prices[:10]) if as_of_prices else None
+    store = PriceStore(paths, load_ticker_changes())
     return {
         "companies": companies,
-        "splits": PriceStore(paths, load_ticker_changes()).load_splits(),
+        "splits": store.load_splits(),
         "as_of_fundamentals": date.fromisoformat(meta["as_of_fundamentals"][:10]),
-        "as_of_prices": date.fromisoformat(as_of_prices[:10]) if as_of_prices else None,
+        "as_of_prices": prices_date,
+        "recent_adv": load_recent_adv(store, prices_date),
     }
+
+
+def load_recent_adv(store: PriceStore, as_of_prices: date | None) -> pl.DataFrame:
+    """`recent_dollar_volume` over the last `adv_sessions` market sessions on disk up to the
+    build's price date. With fewer sessions on disk than that, an empty frame: the flag can't
+    fire."""
+    n = int(load_rules()["market_cap_implausible"]["adv_sessions"])
+    days = [d for d in store.dates_on_disk() if as_of_prices is not None and d <= as_of_prices]
+    if len(days) < n:
+        return recent_dollar_volume(pl.DataFrame(), [])
+    sessions = days[-n:]
+    return recent_dollar_volume(store.read_bars(start=sessions[0], end=sessions[-1]), sessions)
 
 
 def load_inputs(con: duckdb.DuckDBPyConnection, paths: Paths) -> dict[str, Any]:

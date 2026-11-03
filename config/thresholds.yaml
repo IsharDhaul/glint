@@ -46,8 +46,15 @@ flags:
   fy_change:  # computed by WT-01 (universe/submissions.py, fy_end_changed); keys document it
     lookback_years: 2
     question: "Fiscal year end changed. Are periods comparable?"
-  market_cap_implausible:  # contract stub; the rule and its window/threshold keys land with the flag engine change
-    question: "Market cap is below a typical day's trading value. Is the share count out of date (reverse split or new shares)?"
+  # Market cap below the average day's dollar volume: almost always a share count that lags the
+  # price (a reverse split or new shares after the filing's count date), not a real valuation.
+  # Window: the last `adv_sessions` market sessions; a ticker missing a bar or volume on any of
+  # them isn't tested. Market cap here is the metric's value (already split-adjusted for splits
+  # the price data knows about).
+  market_cap_implausible:
+    adv_sessions: 20
+    market_cap_to_adv_lt: 1.0
+    question: "Market cap is only {x} of the average day's trading over the last 20 sessions. Is the share count out of date? Check recent 8-Ks and the latest 10-Q cover for a reverse split or new shares."
 
 # Freshness (SPEC §2.3, §2.11, R10).
 freshness:

@@ -1,14 +1,22 @@
-import { formatBool, formatCount, formatMetric, formatValue } from "./format";
+import { formatBool, formatCount, formatMetric, formatValue, type Unit } from "./format";
 import type { components } from "./api/types";
 import type { MetricDefinition } from "./screen/types";
 
 type HistoryPoint = components["schemas"]["HistoryPoint"];
+
+/** Units for flag-evidence keys that aren't registry metric ids (market_cap_implausible). */
+const EVIDENCE_UNITS: Record<string, Unit> = {
+  avg_dollar_volume_recent: "usd",
+  market_cap_to_adv: "frac",
+};
 
 /**
  * One flag-evidence value as text. Keys that are registry metric ids format with the metric's
  * unit; other numbers as counts (integers) or 2 dp; strings and booleans as themselves.
  */
 export function formatEvidence(key: string, value: unknown, metrics: Map<string, MetricDefinition>): string {
+  const unit = EVIDENCE_UNITS[key];
+  if (unit && typeof value === "number") return formatValue(unit, value);
   const def = metrics.get(key);
   if (def && (typeof value === "number" || typeof value === "boolean" || typeof value === "string")) return formatMetric(def, value);
   if (typeof value === "number") return Number.isInteger(value) ? formatCount(value) : formatValue("score", value);
