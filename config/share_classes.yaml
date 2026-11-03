@@ -60,3 +60,28 @@ companies:
         accn: "0001193125-25-266623"
         conversion_ratio: 1
         reason: "Class B (unlisted, ~84 votes, same economics): priced at the Class A close"
+  - cik: "0001562088"
+    name: "Duolingo, Inc."
+    source: "10-Q for the period ended 2026-06-30, cover page; accn 0001628280-26-053603"
+    keyed_by: >-
+      Claude (fix-universe-classes worktree), 2026-11-03, from the filing's own XBRL cover facts
+      (dei:EntityCommonStockSharesOutstanding by us-gaap:StatementClassOfStockAxis); check against
+      the filing. Without it, market cap used weighted diluted shares (50,031,000, Q2 2026), which
+      include options and RSUs. Replace from the next 10-Q.
+    classes:
+      - ticker: DUOL
+        shares_outstanding: 40387012
+        as_of: 2026-08-04
+        accn: "0001628280-26-053603"
+        conversion_ratio: 1
+        reason: "Class A (Nasdaq: DUOL)"
+      # Class B has no ticker of its own and is priced at the Class A close. 2025 10-K (accn
+      # 0001628280-26-012494): "The rights, including the liquidation and dividend rights, of the
+      # holders of Class A and Class B common stock are identical, except with respect to voting
+      # and conversion"; Class B has 20 votes per share.
+      - ticker: DUOL
+        shares_outstanding: 6399257
+        as_of: 2026-08-04
+        accn: "0001628280-26-053603"
+        conversion_ratio: 1
+        reason: "Class B (unlisted, 20 votes, same economics): priced at the Class A close"
