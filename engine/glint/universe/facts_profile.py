@@ -6,9 +6,15 @@
 Revenue tags come from concepts.yaml's `revenue` line item. A company with financial facts but no
 revenue facts (pre-revenue, or revenue under an untracked tag) falls back to all its monetary
 facts; `basis` says which was used.
+
+Equity evidence (for kind `no_common_equity`, see classify.py): the largest undimensioned
+cover-page `dei:EntityCommonStockSharesOutstanding` in each filing, and the latest period end of a
+per-share fact (concepts.yaml `eps_diluted` / `diluted_shares` tags). Companies with listed common
+stock must report EPS; issuers whose only listed securities are debt or preferreds needn't.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -29,10 +35,65 @@ class FactsProfile:
     basis: Basis | None = None
 
 
-def revenue_tags(concepts_path: Path = CONCEPTS_PATH) -> list[tuple[str, str]]:
+def line_item_tags(*items: str, concepts_path: Path = CONCEPTS_PATH) -> list[tuple[str, str]]:
     doc: dict[str, Any] = yaml.safe_load(concepts_path.read_text())
-    tags: dict[str, list[str]] = doc["line_items"]["revenue"]["tags"]
-    return [(tax, tag) for tax, names in tags.items() for tag in names]
+    out: list[tuple[str, str]] = []
+    for item in items:
+        tags: dict[str, list[str]] = doc["line_items"][item]["tags"]
+        out += [(tax, tag) for tax, names in tags.items() for tag in names]
+    return out
+
+
+def revenue_tags(concepts_path: Path = CONCEPTS_PATH) -> list[tuple[str, str]]:
+    return line_item_tags("revenue", concepts_path=concepts_path)
+
+
+PER_SHARE_ITEMS = ("eps_diluted", "diluted_shares")
+
+
+@dataclass(frozen=True)
+class EquityEvidence:
+    # accession → largest undimensioned cover-page share count in that filing
+    cover_by_accn: dict[str, float] = field(default_factory=dict[str, float])
+    last_per_share_end: date | None = None  # latest period end of a diluted EPS / share fact
+
+    def merged(self, other: "EquityEvidence | None") -> "EquityEvidence":
+        """This company's evidence plus a predecessor CIK's (whose filings it may inherit)."""
+        if other is None:
+            return self
+        ends = [d for d in (self.last_per_share_end, other.last_per_share_end) if d is not None]
+        return EquityEvidence(
+            {**other.cover_by_accn, **self.cover_by_accn}, max(ends) if ends else None
+        )
+
+
+def equity_evidence(facts_dir: Path, per_share: list[tuple[str, str]]) -> dict[str, EquityEvidence]:
+    if not any(facts_dir.glob("*/*.parquet")):
+        return {}
+    con = duckdb.connect()
+    glob = str(facts_dir / "*" / "*.parquet").replace("'", "''")
+    con.execute(
+        'CREATE VIEW f AS SELECT cik, taxonomy, tag, "end", val, accn '
+        f"FROM read_parquet('{glob}', hive_partitioning=true)"
+    )
+    con.execute("CREATE TABLE ps_tags(taxonomy VARCHAR, tag VARCHAR)")
+    con.executemany("INSERT INTO ps_tags VALUES (?, ?)", per_share)
+    covers: dict[str, dict[str, float]] = {}
+    for cik, accn, val in con.execute(
+        "SELECT cik, accn, max(val) FROM f WHERE taxonomy = 'dei'"
+        " AND tag = 'EntityCommonStockSharesOutstanding' GROUP BY cik, accn"
+    ).fetchall():
+        covers.setdefault(cik, {})[accn] = float(val)
+    last_ps: dict[str, date] = dict(
+        con.execute(
+            'SELECT f.cik, max(f."end") FROM f JOIN ps_tags p'
+            " ON f.taxonomy = p.taxonomy AND f.tag = p.tag GROUP BY f.cik"
+        ).fetchall()
+    )
+    return {
+        cik: EquityEvidence(covers.get(cik, {}), last_ps.get(cik))
+        for cik in covers.keys() | last_ps.keys()
+    }
 
 
 # Most-used taxonomy (ties → us-gaap), then its most-used ISO currency unit (ties → alphabetical).

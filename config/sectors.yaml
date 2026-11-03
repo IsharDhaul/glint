@@ -176,3 +176,14 @@ kinds:
 # its recent filings include any of these investment-company forms (WT-01 decision).
 fund_entity_types: [investment]
 fund_forms: [N-CSR, N-CSRS, NPORT-P, NPORT-EX, N-CEN, N-2, N-2/A, 485BPOS, N-PX, 24F-2NT]
+# Issuers with no listed common stock (kind no_common_equity; universe/classify.py,
+# `no_common_equity_reason`). Rule A: no ticker is common stock by symbol. Rule B: the latest
+# 10-K/10-Q/20-F/40-F reports at most `max_cover_shares` common shares on its cover page
+# (undimensioned dei:EntityCommonStockSharesOutstanding) and no diluted EPS or diluted share
+# count has a period end in the last `per_share_lookback_months`. On 2026-10-30's data: TVA,
+# NRUC, CHS (0), Qwest (1), Brookfield Property Partners (0), American National (10,000).
+# Athene (203,805, all held by Apollo) is above it on purpose: 250,000 would also catch crypto
+# ETFs (VBNB, CTWO, SOLC), which are misclassified funds, not issuers without common stock.
+no_common_equity:
+  max_cover_shares: 10000
+  per_share_lookback_months: 24

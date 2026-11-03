@@ -8,4 +8,14 @@
 #     kind: shell
 #     reason: "10-K cover page checks 'shell company' (accn ...)"
 # Bulk SEC data has no shell-company signal, so `kind: shell` is set only here, by hand.
-overrides: []
+# `review_by` (optional) marks a temporary override: after that date every build notes it in the
+# company's classification_notes, so it gets checked and removed once it's no longer needed.
+overrides:
+  - ticker: QVCG
+    kind: operating
+    reason: >-
+      Listed common stock since August 2026: CIK 1254699 was QVC, Inc. (wholly owned, cover count
+      1) until it became QVC Group, Inc. on 2026-08-04. Its 10-Q of that date (accn
+      0001254699-26-000018) still reports 1 share and no EPS, so the no_common_equity rule matches
+      it. Remove once a 10-Q reports QVC Group's real share count.
+    review_by: 2026-11-30

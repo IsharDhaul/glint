@@ -14,9 +14,18 @@ from typing import Any
 import orjson
 import polars as pl
 
+from glint.contracts.enums import Kind
 from glint.core.log import get_logger, log_event
-from glint.universe.classify import Rules, classify, load_rules
-from glint.universe.facts_profile import FactsProfile, facts_profiles, revenue_tags
+from glint.universe.classify import Rules, classify, load_rules, no_common_equity_reason
+from glint.universe.facts_profile import (
+    PER_SHARE_ITEMS,
+    EquityEvidence,
+    FactsProfile,
+    equity_evidence,
+    facts_profiles,
+    line_item_tags,
+    revenue_tags,
+)
 from glint.universe.predecessors import load_predecessors
 from glint.universe.submissions import read_submissions
 from glint.universe.tickers import build_ticker_map
@@ -86,6 +95,7 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
     wanted = set(tmap) | {link.predecessor_cik for link in predecessors.values()}
     subs, _ = read_submissions(folder / "submissions.zip", wanted, as_of)
     profiles = facts_profiles(folder / "facts_raw", revenue_tags())
+    evidence = equity_evidence(folder / "facts_raw", line_item_tags(*PER_SHARE_ITEMS))
     none = FactsProfile(False, None, None)
 
     rows: list[dict[str, Any]] = []
@@ -116,12 +126,25 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
             "currency_basis": prof.basis,
             "predecessor_cik": link.predecessor_cik if link else None,
         }
+        ev = evidence.get(cik)
+        if link is not None and link.predecessor_cik in evidence:
+            # rec.last_annual may be the predecessor's 10-K (above): use its facts too.
+            ev = (ev or EquityEvidence()).merged(evidence[link.predecessor_cik])
+        no_common = no_common_equity_reason(
+            has_common_ticker=info.has_common,
+            rec=rec,
+            evidence=ev,
+            as_of=as_of,
+            rules=rules,
+        )
         if rec is None:
-            row.update(sector=rules.default_sector.value, kind="operating", is_foreign_filer=False,
+            kind = Kind.NO_COMMON_EQUITY if no_common else Kind.OPERATING
+            sub_notes = [NO_SUBMISSIONS, *([no_common] if no_common else [])]
+            row.update(sector=rules.default_sector.value, kind=kind.value, is_foreign_filer=False,
                        is_reit=False, nt_filing_12m=False, fy_end_changed=False,
-                       classification_notes=[NO_SUBMISSIONS])  # fmt: skip
+                       classification_notes=sub_notes)  # fmt: skip
         else:
-            c = classify(rec, info.tickers, rules)
+            c = classify(rec, info.tickers, rules, no_common=no_common, as_of=as_of)
             row.update(
                 sic=rec.sic,
                 sic_description=rec.sic_description,
