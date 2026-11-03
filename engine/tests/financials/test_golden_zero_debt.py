@@ -1,5 +1,6 @@
 """Zero total debt on real trimmed facts (debt_facts/, the extraction whitelist, facts since
-2025-06): DUOL's itemized balance sheet (golden row), and two companies that must stay null —
+2025-06): DUOL's and POWI's itemized balance sheets (golden rows, hand-checked against their
+10-Qs), and two companies that must stay null —
 SAIL (interest expense in the year before its debt-free balance sheet) and GM (debt tagged only
 dimensionally at the 10-Q date, so its standard lines don't add up to total liabilities)."""
 
@@ -35,7 +36,9 @@ def _rows() -> list[dict[str, str]]:
 
 
 def test_rows_exist() -> None:
-    assert {r["ticker"] for r in _rows()} >= {"DUOL"}
+    rows = {r["ticker"]: r for r in _rows()}
+    assert set(rows) >= {"DUOL", "POWI"}
+    assert all(r["verified_by"] and r["verified_on"] for r in rows.values())
 
 
 @pytest.mark.parametrize("row", _rows(), ids=lambda r: f"{r['ticker']}-{r['item']}")
@@ -48,7 +51,8 @@ def test_golden_zero_debt(row: dict[str, str]) -> None:
     assert v.unit == row["unit"]
     assert v.source_accn == row["accn"]
     assert v.derived and v.source_tag is None
-    assert v.inputs[0].startswith("no debt: Liabilities 664,211,000")
+    assert v.inputs[0].startswith("no debt: Liabilities ")
+    assert row["accn"] in v.inputs[0]
 
 
 @pytest.mark.parametrize("ticker", ["SAIL", "GM"])
