@@ -109,6 +109,41 @@ def test_current_debt_alone_is_not_total_debt() -> None:
     assert total_debt(sel, st, frozenset({"LongTermDebt"})) == {}
 
 
+def test_combined_total_fills_only_periods_the_components_cannot() -> None:
+    """total_debt is prefer_derived: a tagged combined total never overrides the component sum
+    (AMD 2023: 2,467M tagged vs 3,217M summed), and fills a period with no non-current side."""
+    other = Period(end=D("2024-03-31"))
+    sel = {
+        LineItem.DEBT_CURRENT: {INST: _v(LineItem.DEBT_CURRENT, 30, INST, "DebtCurrent"),
+                                other: _v(LineItem.DEBT_CURRENT, 25, other, "DebtCurrent")},
+        LineItem.DEBT_NONCURRENT: {INST: _v(LineItem.DEBT_NONCURRENT, 70, INST,
+                                            "LongTermDebtNoncurrent")},
+        LineItem.TOTAL_DEBT: {
+            INST: _v(LineItem.TOTAL_DEBT, 80, INST, "DebtLongtermAndShorttermCombinedAmount"),
+            other: _v(LineItem.TOTAL_DEBT, 90, other, "DebtLongtermAndShorttermCombinedAmount"),
+        },
+    }  # fmt: skip
+    td = derive_items(sel, concepts())[LineItem.TOTAL_DEBT]
+    assert td[INST].value == 100 and td[INST].derived  # components win
+    assert (
+        td[other].value == 90 and td[other].source_tag == "DebtLongtermAndShorttermCombinedAmount"
+    )
+    assert not td[other].derived
+
+
+def test_including_current_maturities_adds_only_short_term_borrowings() -> None:
+    """CVX 10-Q 2026-06-30 style: LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+    already holds the current portion, so only short-term borrowings are added."""
+    including = "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"
+    sel = {
+        LineItem.DEBT_CURRENT: {INST: _v(LineItem.DEBT_CURRENT, 30, INST, None)},
+        LineItem.DEBT_NONCURRENT: {INST: _v(LineItem.DEBT_NONCURRENT, 36_674, INST, including)},
+    }
+    st = {INST: _v(LineItem.DEBT_CURRENT, 401, INST, "ShortTermBorrowings")}
+    includes = concepts()[LineItem.DEBT_NONCURRENT].includes_current
+    assert total_debt(sel, st, includes)[INST].value == 36_674 + 401
+
+
 def test_real_jpm_has_no_total_debt_from_short_term_borrowings_alone() -> None:
     """JPM tags ShortTermBorrowings but no mapped long-term debt tag: null, not ~65B."""
     cf = normalize_company("0000019617", fixture_facts("JPM"), concepts())

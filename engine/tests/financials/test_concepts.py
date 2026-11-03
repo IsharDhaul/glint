@@ -55,9 +55,16 @@ def test_derivations_parse() -> None:
     assert gp is not None
     assert gp.terms == ((1, LineItem.REVENUE), (-1, LineItem.COST_OF_REVENUE))
     assert str(gp) == "revenue − cost_of_revenue"
-    for item in (LineItem.TOTAL_DEBT, LineItem.EBITDA, LineItem.FCF):
+    for item in (LineItem.EBITDA, LineItem.FCF):
         assert cm[item].derive is not None
-        assert not cm[item].tags
+        assert not cm[item].tags and not cm[item].prefer_derived
+    # total_debt: derived first; the filer's combined totals only fill periods it can't build.
+    td = cm[LineItem.TOTAL_DEBT]
+    assert td.derive is not None and td.prefer_derived
+    assert td.tags_for(Taxonomy.US_GAAP) == (
+        (Taxonomy.US_GAAP, "DebtLongtermAndShorttermCombinedAmount"),
+        (Taxonomy.US_GAAP, "DebtAndCapitalLeaseObligations"),
+    )
 
 
 def test_debt_rules() -> None:
@@ -65,7 +72,10 @@ def test_debt_rules() -> None:
     dc = cm[LineItem.DEBT_CURRENT]
     assert dc.total_tags == {"DebtCurrent"}
     assert set(dc.sum_groups) == {"current_ltd", "short_term"}
-    assert cm[LineItem.DEBT_NONCURRENT].includes_current == {"LongTermDebt"}
+    nc = cm[LineItem.DEBT_NONCURRENT]
+    including = "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"
+    assert nc.includes_current == {"LongTermDebt", including}
+    assert nc.tags_for(Taxonomy.US_GAAP)[-1] == (Taxonomy.US_GAAP, including)  # last resort
     note = cm[LineItem.TOTAL_DEBT].note
     assert note is not None and "isn't summed" in note
     assert cm[LineItem.REVENUE].note is None
@@ -133,6 +143,7 @@ INVALID: list[tuple[Mutation, str]] = [
     (lambda r: r["line_items"]["fcf"].pop("derive"), "tags or a derive"),
     (lambda r: r["line_items"]["debt_current"]["sum_groups"].update(x=["Nope"]), "unlisted"),
     (lambda r: r["line_items"]["debt_noncurrent"].update(includes_current=["Nope"]), "unlisted"),
+    (lambda r: r["line_items"]["ebitda"].update(prefer_derived=True), "prefer_derived"),
     (lambda r: r["line_items"]["cash"].update(additive=False), "durations only"),
     (lambda r: r["line_items"]["shares_outstanding"].update(fallback="revenue"), "unit"),
     (lambda r: r["durations"].pop("quarter"), "durations"),

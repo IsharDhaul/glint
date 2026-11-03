@@ -77,6 +77,7 @@ class _ConceptFile(BaseModel):
     unit: UnitKind
     tags: dict[Taxonomy, list[str]] = Field(default_factory=dict[Taxonomy, list[str]])
     derive: str | None = None
+    prefer_derived: bool = False  # the derivation wins; tags fill only periods it can't
     sign: Literal["positive_outflow"] | None = None
     additive: bool = True
     nonnegative: bool = False
@@ -177,6 +178,7 @@ class Concept:
     tag_notes: Mapping[str, str]
     note: str | None = None
     nonnegative: bool = False
+    prefer_derived: bool = False  # `derive` wins over tags; tags fill only the rest
     guarded: frozenset[str] = frozenset()  # extracted, used only through guards.py rules
     component_only: frozenset[str] = frozenset()  # extracted, never a value on its own
     cik_sums: Mapping[str, CikSum] = field(default_factory=dict[str, CikSum])
@@ -269,6 +271,8 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         raise ContractError(f"{item}: needs tags or a derive rule")
     if derive and item in derive.inputs:
         raise ContractError(f"{item}: derivation refers to itself")
+    if raw.prefer_derived and (derive is None or not all_tags):
+        raise ContractError(f"{item}: prefer_derived needs both tags and a derive rule")
     groups = {name: tuple(ts) for name, ts in raw.sum_groups.items()}
     for name, ts in groups.items():
         stray = set(ts) - all_tags
@@ -312,6 +316,7 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
             for k, r in raw.cik_sums.items()
         },
         nonnegative=raw.nonnegative,
+        prefer_derived=raw.prefer_derived,
     )
 
 
