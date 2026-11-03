@@ -50,6 +50,7 @@ def run(
         as_of_fundamentals=AS_OF_FUNDAMENTALS,
         as_of_prices=AS_OF_PRICES,
         share_classes=share_classes or {},
+        split_confirm_tolerance=params.split_confirm_tolerance,
     )
     return compute_metrics(frame, load_registry(), params)
 

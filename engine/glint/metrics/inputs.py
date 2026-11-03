@@ -234,6 +234,7 @@ def build_inputs(
         how="left",
     )
     out = out.join(_eps_shares(fin, ends), on="cik", how="left")
+    out = out.join(_shares_basis(fin, ends), on="cik", how="left")
     out = out.join(_last_seen(fin), on="cik", how="left")
     return out.sort("cik")
 
@@ -260,6 +261,63 @@ def _eps_shares(fin: pl.DataFrame, ends: pl.DataFrame) -> pl.DataFrame:
             on="cik",
             how="left",
         )
+    return out
+
+
+SHARE_BASIS_SLOTS = (Q, Q_1Y, FY[0], FY[1])
+FILING_FIELDS = ("first", "filed", "factor")  # see `filing_exprs`
+
+
+def basis_col(slot_name: str, field: str = "basis") -> str:
+    """`diluted_shares__<slot>__<field>` for the diluted count at that slot: its share-basis date
+    (`basis`, set by `prices.add_split_ratios`) or a `FILING_FIELDS` input to it."""
+    return f"{LineItem.DILUTED_SHARES.value}__{slot_name}__{field}"
+
+
+def filing_exprs() -> dict[str, pl.Expr]:
+    """What a `financials` count's share basis is read from (`prices.share_basis`): its first and
+    latest filing dates and the restatement factor (value ÷ first-filed value; exactly 1.0 when
+    unchanged, since counts are whole numbers)."""
+    return {
+        "first": pl.col("first_filed_date"),
+        "filed": pl.col("filed"),
+        "factor": pl.col("value") / pl.when(pl.col("first_filed_value") > 0)
+        .then(pl.col("first_filed_value")),
+    }  # fmt: skip
+
+
+def _shares_basis(fin: pl.DataFrame, ends: pl.DataFrame) -> pl.DataFrame:
+    """`FILING_FIELDS` of each diluted count a share comparison reads (Q, Q_1Y, FY0, FY1 and the
+    TTM-end counts of `_eps_shares`)."""
+    item = LineItem.DILUTED_SHARES.value
+    rows = fin.filter(pl.col("line_item") == item).select(
+        "cik", "basis", "period_end", **filing_exprs()
+    )
+
+    def at(basis: Basis, end_col: str, name: str) -> pl.DataFrame:
+        r = rows.filter(pl.col("basis") == basis.value).drop("basis")
+        return (
+            ends.select("cik", end_col)
+            .join(r, left_on=["cik", end_col], right_on=["cik", "period_end"], how="left")
+            .select("cik", *(pl.col(f).alias(basis_col(name, f)) for f in FILING_FIELDS))
+        )
+
+    out = ends.select("cik")
+    for slot in SHARE_BASIS_SLOTS:
+        out = out.join(at(slot.basis, slot.end_col, slot.name), on="cik", how="left")
+    for suffix, end_col in (("ttmend", "ttm_end"), ("ttmend_1y", "ttm_1y_end")):
+        q, fy = at(Basis.Q, end_col, "_q"), at(Basis.FY, end_col, "_fy")
+        # same choice as `_eps_shares`: the quarter's count if filed, else the FY count
+        both = q.join(fy, on="cik").join(
+            _slot_values(fin, ends, [item], Slot("_q", Basis.Q, end_col)), on="cik"
+        )
+        has_q = pl.col(f"{item}___q").is_not_null()
+        chosen = [
+            pl.when(has_q).then(pl.col(basis_col("_q", f))).otherwise(pl.col(basis_col("_fy", f)))
+            .alias(basis_col(suffix, f))
+            for f in FILING_FIELDS
+        ]  # fmt: skip
+        out = out.join(both.select("cik", *chosen), on="cik", how="left")
     return out
 
 

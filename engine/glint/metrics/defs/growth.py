@@ -8,6 +8,7 @@ from glint.contracts.enums import LineItem as L
 from glint.metrics.core import Guard, In, MetricExprs, den_le_zero, item, metric, metric_in, result
 from glint.metrics.inputs import FY, Q_1Y, TTM, TTM_1Y, Q, Slot
 from glint.metrics.params import Params
+from glint.metrics.prices import split_adjusted
 
 
 def _yoy(i: L) -> MetricExprs:
@@ -70,8 +71,11 @@ def operating_margin_change_yoy(p: Params) -> MetricExprs:
 
 @metric("share_count_change_yoy")
 def share_count_change_yoy(p: Params) -> MetricExprs:
-    now, ago = item(L.DILUTED_SHARES, Q), item(L.DILUTED_SHARES, Q_1Y)
-    return result(now.value / ago.value - 1, [now, ago], [den_le_zero(ago)])
+    """Split-adjusted: the year-ago count × splits between the two counts' filings, so a split
+    or reverse split isn't read as issuance or a buyback (`prices.split_adjusted`)."""
+    now = item(L.DILUTED_SHARES, Q)
+    ago, split = split_adjusted(item(L.DILUTED_SHARES, Q_1Y), now, "share_split__q")
+    return result(now.value / ago.value - 1, [now, ago], [den_le_zero(ago)], [split])
 
 
 @metric("rule_of_40")
@@ -84,10 +88,11 @@ def rule_of_40(p: Params) -> MetricExprs:
 def eps_growth_yoy(p: Params) -> MetricExprs:
     """Computed from TTM net income (user decision): EPS = net_income_ttm / diluted shares for the
     period ending at the TTM end (the quarter's count, or the FY count at a fiscal year end), vs the
-    same a year earlier. Preferred dividends are not subtracted (no line item yet)."""
+    same a year earlier. Preferred dividends are not subtracted (no line item yet). The year-ago
+    count is split-adjusted to the latest count's basis (`prices.split_adjusted`)."""
     ni, ni1 = item(L.NET_INCOME, TTM), item(L.NET_INCOME, TTM_1Y)
     sh = _diluted("ttmend", TTM)
-    sh1 = _diluted("ttmend_1y", TTM_1Y)
+    sh1, split = split_adjusted(_diluted("ttmend_1y", TTM_1Y), sh, "share_split__ttmend")
     eps1 = ni1.value / sh1.value
     return result(
         (ni.value / sh.value) / eps1 - 1,
@@ -97,6 +102,7 @@ def eps_growth_yoy(p: Params) -> MetricExprs:
             den_le_zero(sh1),
             Guard(eps1 <= 0, NoteCode.NEGATIVE_DENOMINATOR, "EPS a year earlier ≤ 0"),
         ],
+        [split],
     )
 
 

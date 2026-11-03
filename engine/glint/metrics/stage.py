@@ -73,7 +73,7 @@ def run_metrics(
     frame = prepare(
         companies, fin, stats, splits, concepts,
         as_of_fundamentals=as_of_fundamentals, as_of_prices=as_of_prices,
-        share_classes=share_classes,
+        share_classes=share_classes, split_confirm_tolerance=params.split_confirm_tolerance,
     )  # fmt: skip
     frame = compute_metrics(frame, registry, params)
     if recent_adv is not None:  # `market_cap_implausible`'s volume, on the final primary ticker
@@ -87,9 +87,13 @@ def run_metrics(
     frame = frame.join(counts, on="cik", how="left").with_columns(pl.col("n_flags").fill_null(0))
     frame = compute_metrics(frame, registry, params, only=AFTER_FLAGS)
     live = registry.live()
+    final = companies.drop("primary_ticker").join(
+        frame.select("cik", "primary_ticker"), on="cik", how="left"
+    )  # the primary ticker `prepare` settled on, for its splits
     history = build_history(
-        companies, fin, params, window=concepts.params.year_ago_window_days, registry=registry
-    )
+        final, fin, params, window=concepts.params.year_ago_window_days, registry=registry,
+        splits=splits,
+    )  # fmt: skip
     return MetricsOutput(
         frame=frame,
         snapshot=snapshot_frame(frame, live, params),

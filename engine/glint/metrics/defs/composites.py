@@ -3,17 +3,19 @@ greenblatt_roc in `profitability`.
 
 Scaling follows the paper: ROA, CFO and asset turnover use total assets at the *start* of the year
 (the prior FY end); leverage is long-term debt over average total assets. "No new shares" compares
-diluted weighted shares (FY0 ≤ FY1). Each test is 1 or 0; the score is null if any input of any
-test is missing (debt untagged is MISSING_INPUT, user decision 2026-10-30). The nine parts are
-written to `metric_history` as `piotroski_f.<test>` for drill-down.
+diluted weighted shares (FY0 ≤ FY1), FY1 split-adjusted to FY0's basis (`prices.split_adjusted`).
+Each test is 1 or 0; the score is null if any input of any test is missing (debt untagged is
+MISSING_INPUT, user decision 2026-10-30). The nine parts are written to `metric_history` as
+`piotroski_f.<test>` for drill-down.
 """
 
 import polars as pl
 
 from glint.contracts.enums import LineItem as L
-from glint.metrics.core import In, MetricExprs, den_le_zero, item, metric, result
+from glint.metrics.core import In, Info, MetricExprs, den_le_zero, item, metric, result
 from glint.metrics.inputs import FY
 from glint.metrics.params import Params
+from glint.metrics.prices import split_adjusted
 
 PIOTROSKI_TESTS = (
     "roa_positive",
@@ -29,7 +31,13 @@ PIOTROSKI_TESTS = (
 
 
 def _inputs() -> dict[str, In]:
+    return _inputs_and_split()[0]
+
+
+def _inputs_and_split() -> tuple[dict[str, In], Info]:
     f0, f1, f2 = FY[0], FY[1], FY[2]
+    sh0 = item(L.DILUTED_SHARES, f0)
+    sh1, split = split_adjusted(item(L.DILUTED_SHARES, f1), sh0, "share_split__fy")
     return {
         "ni0": item(L.NET_INCOME, f0),
         "ni1": item(L.NET_INCOME, f1),
@@ -43,13 +51,13 @@ def _inputs() -> dict[str, In]:
         "ca1": item(L.CURRENT_ASSETS, f1),
         "cl0": item(L.CURRENT_LIABILITIES, f0),
         "cl1": item(L.CURRENT_LIABILITIES, f1),
-        "sh0": item(L.DILUTED_SHARES, f0),
-        "sh1": item(L.DILUTED_SHARES, f1),
+        "sh0": sh0,
+        "sh1": sh1,
         "gp0": item(L.GROSS_PROFIT, f0),
         "gp1": item(L.GROSS_PROFIT, f1),
         "rev0": item(L.REVENUE, f0),
         "rev1": item(L.REVENUE, f1),
-    }
+    }, split
 
 
 def _tests() -> dict[str, pl.Expr]:
@@ -78,6 +86,6 @@ def piotroski_parts(p: Params) -> dict[str, pl.Expr]:
 @metric("piotroski_f")
 def piotroski_f(p: Params) -> MetricExprs:
     score = pl.sum_horizontal(*piotroski_parts(p).values())
-    i = _inputs()
+    i, split = _inputs_and_split()
     dens = [den_le_zero(i[k]) for k in ("ta1", "ta2", "cl0", "cl1", "rev0", "rev1")]
-    return result(score, list(i.values()), dens)
+    return result(score, list(i.values()), dens, [split])

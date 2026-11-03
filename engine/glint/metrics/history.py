@@ -8,16 +8,21 @@ inputs are missing, or whose metric is n/m for the company (§4.5), is left out:
 never a filled value. Series ids are the metric ids the UI reads (as in the synthetic build).
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
+from typing import Any
 
 import polars as pl
 
 from glint.contracts.enums import Basis
 from glint.contracts.metrics import MetricRegistry, load_registry
 from glint.financials.concepts import load_concepts
+from glint.ingest.prices.splits import SplitIndex
 from glint.metrics.applicability import currency_sensitive, scope_expr
+from glint.metrics.compute import SPLITS_SCHEMA
 from glint.metrics.foreign import with_foreign_price_ok
+from glint.metrics.inputs import FILING_FIELDS, filing_exprs
 from glint.metrics.params import Params
+from glint.metrics.prices import confirmed_splits, share_basis, share_split_ratios
 
 HISTORY_METRICS = (
     "revenue_ttm",
@@ -35,6 +40,8 @@ FLOWS = [
 INSTANTS = ["total_debt", "equity", "minority_interest", "cash", "st_investments"]
 OPTIONAL = ["minority_interest", "st_investments"]  # untagged = none, unless tagged a year earlier
 SHARES = "diluted_shares"
+FILING = [f"{SHARES}_{f}" for f in FILING_FIELDS]  # inputs to `prices.share_basis`
+SPLIT = "share_split"  # splits between the year-ago count's basis date and this count's
 
 
 def _wide(rows: pl.DataFrame, items: list[str], prefix: str = "") -> pl.DataFrame:
@@ -74,12 +81,17 @@ def _basis_points(fin: pl.DataFrame, basis: Basis, window: int) -> pl.DataFrame:
     inst_basis = Basis.FY if basis is Basis.FY else Basis.MRQ
     inst = _wide(fin.filter(pl.col("basis") == inst_basis.value), INSTANTS)
     share_basis = Basis.FY if basis is Basis.FY else Basis.Q
-    shares = _wide(fin.filter(pl.col("basis") == share_basis.value), [SHARES])
+    shares = fin.filter(
+        (pl.col("basis") == share_basis.value) & (pl.col("line_item") == SHARES)
+    ).select(
+        "cik", "period_end", pl.col("value").alias(SHARES),
+        **{f"{SHARES}_{k}": e for k, e in filing_exprs().items()},
+    )  # fmt: skip
     pts = flows.join(inst, on=["cik", "period_end"], how="left")
     pts = pts.join(shares, on=["cik", "period_end"], how="left")
     pts = _with_year_ago(pts, inst, INSTANTS, window)
     pts = _with_year_ago(pts, inst.select("cik", "period_end", *OPTIONAL), OPTIONAL, window, 2)
-    pts = _with_year_ago(pts, shares.drop_nulls(SHARES), [SHARES], window)
+    pts = _with_year_ago(pts, shares, [SHARES, *FILING], window)
     pts = _with_year_ago(pts, flows.select("cik", "period_end", "revenue"), ["revenue"], window)
     return pts.with_columns(pl.lit(basis.value).alias("basis"))
 
@@ -106,7 +118,7 @@ def _formulas(p: Params) -> dict[str, pl.Expr]:
         .otherwise((pl.col("income_tax") / pl.col("pretax_income")).clip(lo, hi))
     )
     avg_ic = (ic("") + ic("_1y")) / 2
-    prior = pl.col(f"{SHARES}_1y")
+    prior = pl.col(f"{SHARES}_1y") * pl.col(SPLIT).fill_null(1.0)  # as `prices.split_adjusted`
     return {
         "revenue_ttm": pl.col("revenue"),
         "gross_margin": pl.col("gross_profit") / rev,
@@ -129,8 +141,10 @@ def build_history(
     *,
     window: int,
     registry: MetricRegistry | None = None,
+    splits: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
-    """Rows for `metric_history`: cik, metric_id, basis, period_end, value (never null)."""
+    """Rows for `metric_history`: cik, metric_id, basis, period_end, value (never null).
+    `splits` (WT-02's table) adjusts year-ago share counts for the `primary_ticker`'s splits."""
     registry = registry or load_registry()
     pts = pl.concat(
         [_basis_points(fin, Basis.FY, window), _basis_points(fin, Basis.TTM, window)],
@@ -139,10 +153,26 @@ def build_history(
     extra = ["last_annual_form"] if "last_annual_form" in companies.columns else []
     meta = with_foreign_price_ok(
         companies.select(
-            "cik", "sector", "is_reit", "is_foreign_filer", "reporting_currency", *extra
-        )
+            "cik",
+            "primary_ticker",
+            "sector",
+            "is_reit",
+            "is_foreign_filer",
+            "reporting_currency",
+            *extra,
+        ),
     )
     pts = pts.join(meta, on="cik", how="inner")
+    table = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
+    tickers = companies.select("cik", "primary_ticker")
+    tol = p.split_confirm_tolerance
+    index = SplitIndex(confirmed_splits(table, fin, tickers, tol))
+    n = len(FILING)
+    bases: list[tuple[Any, date | None, date | None]] = []  # (ticker, year-ago basis, this one)
+    for t, *r in pts.select("primary_ticker", *FILING, *(f"{c}_1y" for c in FILING)).iter_rows():
+        now, ago = r[:n], r[n:]
+        bases.append((t, share_basis(index, (t, *ago), tol), share_basis(index, (t, *now), tol)))
+    pts = pts.with_columns(share_split_ratios(index, bases).alias(SPLIT))
     sensitive = currency_sensitive(registry, load_concepts())
     non_usd = pl.col("reporting_currency").is_not_null() & (pl.col("reporting_currency") != "USD")
     parts: list[pl.DataFrame] = []
