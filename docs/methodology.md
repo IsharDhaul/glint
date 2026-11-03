@@ -21,6 +21,7 @@ The default universe is every company (one row per SEC CIK, not per ticker) with
 - SPACs and blank checks (SIC 6770)
 - Funds and trusts (SIC 6722, 6726)
 - Shell companies (set by hand: the bulk data has no shell flag)
+- Issuers with no listed common stock: every ticker is a debt or preferred security (bonds, notes, preferreds)
 - OTC listings
 - Companies with no XBRL financial facts
 - Companies below the average daily dollar volume floor (default $1M over the last 3 months)

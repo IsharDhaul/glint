@@ -13,7 +13,7 @@ export const DEFAULT_UNIVERSE: Required<Universe> = {
   exchanges: DEFAULT_EXCHANGES,
   sectors_include: [],
   sectors_exclude: [],
-  exclude_kinds: ["spac", "fund", "shell"],
+  exclude_kinds: ["spac", "fund", "shell", "no_common_equity"],
   include_foreign_filers: true,
   include_stale: false,
   include_no_facts: false,

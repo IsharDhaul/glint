@@ -682,7 +682,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "operating" | "spac" | "fund" | "shell" | "synthetic";
+        Kind: "operating" | "spac" | "fund" | "shell" | "no_common_equity" | "synthetic";
         /** LastRun */
         LastRun: {
             /** Run Id */

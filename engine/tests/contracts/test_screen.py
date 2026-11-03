@@ -7,6 +7,7 @@ from glint.contracts.enums import (
     Basis,
     Better,
     Category,
+    Kind,
     MetricStatus,
     Priority,
     Tier,
@@ -119,6 +120,25 @@ def test_defaults() -> None:
     assert s.universe.avg_dollar_volume_min == 1_000_000
     assert s.limit == 100
     assert s.sort is None
+    assert [k.value for k in s.universe.exclude_kinds] == [
+        "spac",
+        "fund",
+        "shell",
+        "no_common_equity",
+    ]
+
+
+def test_screens_from_before_no_common_equity_still_validate() -> None:
+    """A screen saved with the old three-kind list parses unchanged (no default is merged in);
+    one that omits exclude_kinds gets the new default, and the new kind is a valid value."""
+    old = Screen.model_validate(PLAN_EXAMPLE)
+    assert [k.value for k in old.universe.exclude_kinds] == ["spac", "fund", "shell"]
+    assert validate_against_registry(old, REGISTRY) == []
+    universe = {k: v for k, v in PLAN_EXAMPLE["universe"].items() if k != "exclude_kinds"}
+    omitted = Screen.model_validate({**PLAN_EXAMPLE, "universe": universe})
+    assert Kind.NO_COMMON_EQUITY in omitted.universe.exclude_kinds
+    kind_filter = screen_with({"metric": "kind", "cmp": "neq", "value": "no_common_equity"})
+    assert validate_against_registry(Screen.model_validate(kind_filter), REGISTRY) == []
 
 
 @pytest.mark.parametrize(

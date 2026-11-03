@@ -52,7 +52,7 @@ def test_default_universe_matches_a_hand_filter(
         r["ticker"]
         for r in snap
         if r["exchange"] in {"NYSE", "Nasdaq", "NYSE American", "TXSE"}
-        and r["kind"] not in {"spac", "fund", "shell"}
+        and r["kind"] not in {"spac", "fund", "shell", "no_common_equity"}
         and not r["is_stale"]
         and r["has_facts"]
         and r["avg_dollar_volume_3m"] is not None

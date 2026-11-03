@@ -75,7 +75,7 @@ describe("methodology copy", () => {
     expect(place(u.include_no_facts?.default === true)).toContain("no XBRL financial facts");
     expect(leftOut).toContain("average daily dollar volume floor");
     // Python's default_factory isn't in the JSON Schema: these mirror Universe.exclude_kinds.
-    for (const kind of ["SPACs", "Funds", "Shell companies"]) expect(leftOut).toContain(kind);
+    for (const kind of ["SPACs", "Funds", "Shell companies", "no listed common stock"]) expect(leftOut).toContain(kind);
   });
 
   it("lists every manual sector override, here and in docs/methodology.md", () => {
