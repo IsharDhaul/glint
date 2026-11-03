@@ -12,6 +12,10 @@
 #   Alphabet needs no entry (a us-gaap total is available and classes trade at ~the same price).
 # Market cap = Σ class shares_outstanding × that class's own close (WT-06). conversion_ratio is
 # B shares per share of the class, kept for reference; it isn't used to price a class.
+# `ticker` is the listing a class is priced at. An unlisted class with the same economic rights
+# (votes aside) is priced at its listed class, and its reason says so with the filing's words.
+# Also needed for companies that tag cover counts only by class and have no undimensioned total
+# (Hub Group: companyfacts has none since 2010, so market cap fell back to diluted shares).
 companies:
   - cik: "0001067983"
     name: "Berkshire Hathaway Inc."
@@ -30,3 +34,29 @@ companies:
         accn: "0001193125-26-341032"
         conversion_ratio: 1
         reason: "Class B (base class)"
+  - cik: "0000940942"
+    name: "Hub Group, Inc."
+    source: "10-Q for the period ended 2025-09-30, cover page; accn 0001193125-25-266623"
+    keyed_by: >-
+      Claude (fix-universe-classes worktree), 2026-11-03, from the filing's own XBRL cover facts
+      (dei:EntityCommonStockSharesOutstanding by us-gaap:StatementClassOfStockAxis); check against
+      the filing. Hub Group is a late filer (NT filing, no FY2025 10-K as of 2026-10-30): replace
+      from its next 10-K/10-Q.
+    classes:
+      - ticker: HUBG
+        shares_outstanding: 60578607
+        as_of: 2025-10-29
+        accn: "0001193125-25-266623"
+        conversion_ratio: 1
+        reason: "Class A (Nasdaq: HUBG)"
+      # Class B has no ticker of its own and is priced at the Class A close. 2024 10-K (accn
+      # 0000950170-25-026866): "The rights of holders of Class A Common Stock and Class B Common
+      # Stock are identical, except each share of Class B Common Stock entitles its holder to
+      # approximately 84 votes"; cash dividends "must be paid equally on each outstanding share";
+      # "There is no established trading market for shares of our Class B Common Stock".
+      - ticker: HUBG
+        shares_outstanding: 574903
+        as_of: 2025-10-29
+        accn: "0001193125-25-266623"
+        conversion_ratio: 1
+        reason: "Class B (unlisted, ~84 votes, same economics): priced at the Class A close"
