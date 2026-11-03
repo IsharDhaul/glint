@@ -96,6 +96,33 @@ def bars_frame(bars: Iterable[Bar]) -> pl.DataFrame:
     return pl.DataFrame(rows, schema=BARS_SCHEMA, orient="row")
 
 
+def _ratio_key() -> pl.Expr:
+    return (pl.col("split_to") / pl.col("split_from")).log10().round(4)
+
+
+def net_same_day(splits: pl.DataFrame) -> pl.DataFrame:
+    """One row per ticker and execution date: the legs' `split_from`s and `split_to`s multiplied
+    (so the ratio is the product of the legs' ratios) and their distinct `adjustment_type`s
+    joined with "+". An odd-lot pair nets to a ratio of 1 (TTSH 2025-12-16: from 3,000, to 3,000,
+    "forward_split+reverse_split"), so nothing is adjusted."""
+    if splits.is_empty():
+        return splits
+    return (
+        splits.group_by("ticker", "execution_date", maintain_order=True)
+        .agg(
+            pl.col("split_from").product(),
+            pl.col("split_to").product(),
+            pl.col("adjustment_type").drop_nulls().unique().sort().str.join("+"),
+        )
+        .with_columns(
+            pl.when(pl.col("adjustment_type") == "").then(None).otherwise(pl.col("adjustment_type"))
+            .alias("adjustment_type")
+        )
+        .select(list(SPLITS_SCHEMA))
+        .sort(["execution_date", "ticker"])
+    )  # fmt: skip
+
+
 def splits_frame(splits: Iterable[Split]) -> pl.DataFrame:
     rows = [
         {
@@ -188,14 +215,22 @@ class PriceStore:
         )
 
     def merge_splits(self, splits: Iterable[Split]) -> int:
-        """Add splits not seen before (key: ticker + execution date). Returns how many were new."""
+        """Add splits not seen before. Returns how many were new.
+
+        Key: ticker, execution date and ratio (log10, 4 decimals, so the same event from two
+        providers with rounding differences is one row). Ticker + date alone isn't a key: an
+        odd-lot transaction is a reverse and a forward split on the same day (TTSH 2025-12-16:
+        3,000 → 1 then 1 → 3,000), and keeping one leg left a phantom 3,000-for-1 split.
+        `load_splits` nets same-day legs."""
         self._require_lock()
         old = self._raw_splits()
         new = splits_frame(splits)
         merged = (
             pl.concat([old, new])
-            .unique(subset=["ticker", "execution_date"], keep="first")
-            .sort(["execution_date", "ticker"])
+            .with_columns(_ratio_key().alias("_key"))
+            .unique(subset=["ticker", "execution_date", "_key"], keep="first", maintain_order=True)
+            .drop("_key")
+            .sort(["execution_date", "ticker", "split_from", "split_to"])
         )
         _atomic_write_parquet(self.splits_path, merged)
         return merged.height - old.height
@@ -244,8 +279,11 @@ class PriceStore:
         return effective_changes(self.ticker_changes, self.latest_date())
 
     def load_splits(self) -> pl.DataFrame:
-        """Every split, under the symbol the company trades as now."""
-        return follow_changes(self._raw_splits(), self.active_changes(), "execution_date")
+        """Every split, under the symbol the company trades as now, one row per ticker and day:
+        same-day legs are netted (`net_same_day`)."""
+        return net_same_day(
+            follow_changes(self._raw_splits(), self.active_changes(), "execution_date")
+        )
 
     def scan_bars(self) -> pl.LazyFrame:
         files = [self.partition_path(d) for d in self.dates_on_disk()]
