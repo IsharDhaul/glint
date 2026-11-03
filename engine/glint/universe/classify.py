@@ -24,6 +24,7 @@ from glint.core.errors import ContractError
 from glint.core.settings import REPO_ROOT
 from glint.universe.facts_profile import EquityEvidence
 from glint.universe.submissions import FOREIGN_ANNUAL_FORMS, SubmissionRecord
+from glint.universe.upc import UpCRule
 
 SECTORS_PATH = REPO_ROOT / "config" / "sectors.yaml"
 OVERRIDES_PATH = REPO_ROOT / "config" / "sector_overrides.yaml"
@@ -76,12 +77,19 @@ class Rules:
     fund_forms: frozenset[str]
     overrides: dict[str, Override]
     no_common_equity: NoCommonEquityRule
+    up_c: UpCRule
 
 
 def _no_common_rule(doc: dict[str, Any], path: Path) -> NoCommonEquityRule:
     if "no_common_equity" not in doc:
         raise ContractError(f"{path.name}: no `no_common_equity` thresholds")
     return NoCommonEquityRule.model_validate(doc["no_common_equity"])
+
+
+def _up_c_rule(doc: dict[str, Any], path: Path) -> UpCRule:
+    if "up_c" not in doc:
+        raise ContractError(f"{path.name}: no `up_c` thresholds")
+    return UpCRule.model_validate(doc["up_c"])
 
 
 def load_rules(sectors_path: Path = SECTORS_PATH, overrides_path: Path = OVERRIDES_PATH) -> Rules:
@@ -108,6 +116,7 @@ def load_rules(sectors_path: Path = SECTORS_PATH, overrides_path: Path = OVERRID
         fund_forms=frozenset(doc.get("fund_forms", [])),
         overrides=overrides,
         no_common_equity=_no_common_rule(doc, sectors_path),
+        up_c=_up_c_rule(doc, sectors_path),
     )
 
 

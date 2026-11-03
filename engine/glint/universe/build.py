@@ -16,6 +16,7 @@ import polars as pl
 
 from glint.contracts.enums import Kind
 from glint.core.log import get_logger, log_event
+from glint.ingest.sec.covers import DOMESTIC_FORMS, load_cover
 from glint.universe.classify import Rules, classify, load_rules, no_common_equity_reason
 from glint.universe.facts_profile import (
     PER_SHARE_ITEMS,
@@ -27,8 +28,9 @@ from glint.universe.facts_profile import (
     revenue_tags,
 )
 from glint.universe.predecessors import load_predecessors
-from glint.universe.submissions import read_submissions
+from glint.universe.submissions import SubmissionRecord, read_submissions
 from glint.universe.tickers import build_ticker_map
+from glint.universe.upc import UpC, detect_up_c
 
 log = get_logger(__name__)
 
@@ -37,7 +39,7 @@ CONTRACT_COLUMNS = (
     "cik", "name", "tickers", "primary_ticker", "exchange", "sic", "sic_description", "sector",
     "state_of_inc", "fiscal_year_end", "filer_category", "kind", "is_foreign_filer", "is_reit",
     "has_facts", "taxonomy", "reporting_currency", "last_annual_date", "last_quarterly_date",
-    "nt_filing_12m", "fy_end_changed",
+    "nt_filing_12m", "fy_end_changed", "is_up_c", "up_c_evidence",
 )  # fmt: skip
 SCHEMA: dict[str, Any] = {
     "cik": pl.String,
@@ -61,6 +63,8 @@ SCHEMA: dict[str, Any] = {
     "last_quarterly_date": pl.Date,
     "nt_filing_12m": pl.Boolean,
     "fy_end_changed": pl.Boolean,
+    "is_up_c": pl.Boolean,
+    "up_c_evidence": pl.String,
     # provenance (not in the contract)
     "sec_symbols": pl.List(pl.String),
     "sec_exchange": pl.String,
@@ -73,6 +77,11 @@ SCHEMA: dict[str, Any] = {
     "classification_notes": pl.List(pl.String),
     "predecessor_cik": pl.String,
     "currency_basis": pl.String,
+    # Up-C economic share count for financials/shares.py (null unless is_up_c)
+    "economic_shares": pl.Float64,
+    "economic_shares_as_of": pl.Date,
+    "economic_shares_accn": pl.String,
+    "economic_shares_filed": pl.Date,
 }
 
 
@@ -167,8 +176,33 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
                 fy_change_evidence=rec.fy_change_evidence,
                 classification_notes=c.reasons + notes,
             )
+            upc = _up_c(folder.parent, rec, c.is_foreign_filer, rules)
+            if upc is not None:
+                row.update(
+                    is_up_c=True,
+                    up_c_evidence=upc.evidence,
+                    economic_shares=upc.economic_shares,
+                    economic_shares_as_of=upc.as_of,
+                    economic_shares_accn=upc.accn,
+                    economic_shares_filed=upc.filed,
+                    classification_notes=[*row["classification_notes"], f"Up-C: {upc.evidence}"],
+                )
+        row.setdefault("is_up_c", False)
         rows.append(row)
     return pl.DataFrame(rows, schema=SCHEMA)
+
+
+def _up_c(sec_raw: Path, rec: SubmissionRecord, foreign: bool, rules: Rules) -> UpC | None:
+    """Up-C evidence from the latest 10-K/10-Q's cover facts (fetched by ingest/sec/covers.py;
+    none cached → not detected). Domestic filers only."""
+    filings = [f for f in (rec.last_annual, rec.last_quarterly) if f is not None]
+    if foreign or not filings:
+        return None
+    latest = max(filings, key=lambda f: (f.filed, f.accn))
+    if latest.form not in DOMESTIC_FORMS:
+        return None
+    cover = load_cover(sec_raw, rec.cik, latest.accn)
+    return detect_up_c(cover, rules.up_c) if cover is not None else None
 
 
 def write_companies(folder: Path, as_of: date) -> BuildReport:

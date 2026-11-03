@@ -13,6 +13,7 @@ import orjson
 from glint.core.errors import SourceError
 from glint.core.filelock import raw_lock
 from glint.core.http import SecGateway
+from glint.ingest.sec.covers import CoverReport, cover_targets, fetch_covers
 from glint.ingest.sec.download import (
     COMPANYFACTS,
     MANIFEST,
@@ -67,3 +68,16 @@ async def run_ingest(
         companies = write_companies(folder, as_of=date.fromisoformat(folder.name))
         removed = prune(sec_raw, marker=COMPANIES_FILE)
     return IngestReport(folder, report, facts, companies, removed)
+
+
+async def run_covers(gateway: SecGateway, raw_dir: Path) -> tuple[Path, CoverReport, BuildReport]:
+    """Cover-page facts for the newest finished folder (no bulk download), then rebuild its
+    companies.parquet so the Up-C columns use them."""
+    sec_raw = raw_dir / "sec"
+    with raw_lock(raw_dir):
+        folder = latest_folder(sec_raw)
+        if folder is None:
+            raise SourceError("sec", f"no completed download under {sec_raw}")
+        covers = await fetch_covers(gateway, sec_raw, cover_targets(folder))
+        companies = write_companies(folder, as_of=date.fromisoformat(folder.name))
+    return folder, covers, companies
