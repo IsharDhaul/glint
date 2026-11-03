@@ -42,8 +42,10 @@ def prepare(
     as_of_fundamentals: date,
     as_of_prices: date | None,
     share_classes: Mapping[str, ShareClassEntry],
+    split_confirm_tolerance: float,
 ) -> pl.DataFrame:
-    """The inputs frame with prices for the final primary ticker, split ratios and eligibility."""
+    """The inputs frame with prices for the final primary ticker, split ratios and eligibility.
+    `split_confirm_tolerance` (`Params`): see `prices.confirmed_splits`."""
     companies = finalize_primary(companies, stats)
     frame = join_prices(build_inputs(companies, fin, concepts), stats)
     frame = frame.with_columns(
@@ -51,7 +53,7 @@ def prepare(
         pl.lit(as_of_prices, pl.Date).alias("as_of_prices"),
     )
     splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
-    frame = add_split_ratios(frame, splits)
+    frame = add_split_ratios(frame, splits, fin, split_confirm_tolerance)
     frame = with_foreign_price_ok(frame)
     frame = with_listing_kind(frame)
     return with_share_classes(frame, share_classes, stats, splits)

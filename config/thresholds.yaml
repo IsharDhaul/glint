@@ -84,6 +84,10 @@ metrics:
   small_peer_group_min: 5
   adv_sessions: 63
   return_sessions: {return_1m: 21, return_3m: 63, return_6m: 126, return_12m: 252}
+  # Diluted-share comparisons apply a split from the price provider only when the company's own
+  # later filings restated a share count by about that ratio: |restated ÷ first-filed ÷ ratio − 1|
+  # at most this (a fraction). Restatements are exact up to rounding (NFLX ×9.99997, ELVG ×0.002).
+  split_confirm_tolerance: 0.02
 
 # Audit rules (`glint audit`, SPEC §4.6): print outliers for review, never auto-fix.
 audit:
