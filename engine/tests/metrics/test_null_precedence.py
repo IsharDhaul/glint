@@ -23,8 +23,12 @@ def out() -> pl.DataFrame:
         # I: TTM filed, but neither operating income nor interest expense is tagged
         ("I", "revenue", "ttm", TTM_END, 100),
         ("I", "net_income", "ttm", TTM_END, 5),
+        # K: the same, with total debt tagged as zero (positive evidence of no interest)
+        ("K", "revenue", "ttm", TTM_END, 100),
+        ("K", "net_income", "ttm", TTM_END, 5),
+        ("K", "total_debt", "mrq", TTM_END, 0),
     ]
-    return run(rows, [{"cik": c} for c in "SI"])
+    return run(rows, [{"cik": c} for c in "SIK"])
 
 
 def test_sev_insufficient_history_beats_missing_input(out: pl.DataFrame) -> None:
@@ -37,11 +41,16 @@ def test_sev_insufficient_history_beats_missing_input(out: pl.DataFrame) -> None
     )  # fmt: skip
 
 
-def test_interest_coverage_no_interest_beats_missing_ebit(out: pl.DataFrame) -> None:
-    # operating_income_ttm (listed first) is MISSING_INPUT; the absent interest expense is n/m
+def test_interest_coverage_missing_ebit_vs_no_interest(out: pl.DataFrame) -> None:
+    # an untagged interest expense is only missing, so the first missing input (EBIT) is reported
     assert cell(out, "I", "interest_coverage") == (
+        None, "MISSING_INPUT", "operating_income_ttm: operating_income is not reported",
+    )  # fmt: skip
+    # with debt tagged as zero it is n/m, which beats the missing EBIT
+    assert cell(out, "K", "interest_coverage") == (
         None, "NO_INTEREST_EXPENSE",
-        "interest_coverage: no interest expense reported for the TTM to 2026-06-30",
+        "interest_coverage: no debt at 2026-06-30 and no interest expense reported for the TTM to "
+        "2026-06-30",
     )  # fmt: skip
 
 

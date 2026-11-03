@@ -680,7 +680,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "ebit_ttm / interest_expense_ttm. Null (NO_INTEREST_EXPENSE) if no interest expense is reported for the TTM, or it is zero."
+    definition: "ebit_ttm / interest_expense_ttm. Null (NO_INTEREST_EXPENSE) if interest expense is zero for the TTM, or isn't tagged while total debt is zero; untagged with debt (or unknown debt) is MISSING_INPUT."
     tells_you: "How many times operating profit covers the year's interest cost."
     misleads: "A good year flatters it, and floating-rate debt can make next year's interest bill much higher."
     inputs: [operating_income, interest_expense]

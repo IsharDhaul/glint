@@ -75,7 +75,7 @@ Glint never fills a gap with an estimate or a zero. Every empty cell carries a r
 | n/m | `NEGATIVE_DENOMINATOR` | The ratio would divide by zero or a negative number: P/E with a loss, P/B with negative equity. |
 | n/m | `NOT_APPLICABLE_SECTOR` | The metric doesn't apply to this kind of business (see the matrix above). |
 | n/m | `FOREIGN_PRICE_BASIS` | A foreign filer whose shares or currency don't match the US price, so a price ratio would mix bases. |
-| n/m | `NO_INTEREST_EXPENSE` | No interest cost is reported, so interest coverage has nothing to cover. |
+| n/m | `NO_INTEREST_EXPENSE` | Interest expense is reported as zero, or the company reports no debt, so interest coverage has nothing to cover. If interest expense simply isn't tagged, the value is missing (—) instead. |
 | value ⓘ | `DERIVED_INPUT` | The value is real, but one input was derived (for example gross profit = revenue − cost of revenue). |
 | value ⓘ | `ASSUMED_TAX_RATE` | The value is real, but ROIC used the 21% statutory tax rate because pretax income was zero or negative, so the company's own rate couldn't be worked out. |
 
