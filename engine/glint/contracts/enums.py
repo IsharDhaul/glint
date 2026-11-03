@@ -83,6 +83,8 @@ class Kind(StrEnum):
     SPAC = "spac"
     FUND = "fund"
     SHELL = "shell"
+    # Every listed ticker is a debt or preferred security: no listed common stock to screen.
+    NO_COMMON_EQUITY = "no_common_equity"
     SYNTHETIC = "synthetic"  # synthetic builds only; never mistaken for real data
 
 

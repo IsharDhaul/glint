@@ -686,7 +686,7 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 
 | Table | Key | Columns (main) |
 |---|---|---|
-| `companies` | cik | name, tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed |
+| `companies` | cik | name, tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell/no_common_equity), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed |
 | `facts_raw` (parquet) | — | cik, taxonomy, tag, unit, start, end, val, accn, fy, fp, form, filed, frame |
 | `financials` | cik, line_item, basis, period_end | period_start, value, unit, source_tag, source_accn, filed, first_filed_value, first_filed_date, derived |
 | `prices_daily` (parquet) | ticker, date | open, high, low, close, volume, vwap |
@@ -839,7 +839,7 @@ glint/
     "exchanges": ["NYSE", "Nasdaq", "NYSE American"],
     "sectors_include": [],
     "sectors_exclude": ["Banks", "Insurance"],
-    "exclude_kinds": ["spac", "fund", "shell"],
+    "exclude_kinds": ["spac", "fund", "shell", "no_common_equity"],
     "include_foreign_filers": true,
     "include_stale": false,
     "market_cap_min": 300000000,

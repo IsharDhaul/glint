@@ -16,6 +16,7 @@ import { isGroup, type MetricDefinition, type Screen } from "@/lib/screen/types"
 
 type Company = components["schemas"]["CompanyResponse"];
 type Category = components["schemas"]["Category"];
+type Kind = components["schemas"]["Kind"];
 
 // Recharts only loads with the drawer or company page, never with the table.
 const Sparklines = dynamic(() => import("./Sparklines"), {
@@ -24,7 +25,7 @@ const Sparklines = dynamic(() => import("./Sparklines"), {
 });
 
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
-const KIND_LABEL: Record<string, string> = { spac: "SPAC", fund: "Fund", shell: "Shell company", synthetic: "Synthetic", operating: "Operating" };
+const KIND_LABEL: Record<Kind, string> = { spac: "SPAC", fund: "Fund", shell: "Shell company", no_common_equity: "No listed common stock", synthetic: "Synthetic", operating: "Operating" };
 
 /** SPEC §2.9 company view: the drawer body and the /company/[ticker] page. Display only. */
 export function CompanyView({

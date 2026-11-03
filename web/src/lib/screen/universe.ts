@@ -3,6 +3,7 @@ import { formatValue } from "@/lib/format";
 import { DEFAULT_EXCHANGES, DEFAULT_UNIVERSE, effectiveUniverse } from "./defaults";
 
 type Universe = components["schemas"]["Universe"];
+type Kind = components["schemas"]["Kind"];
 
 export type UniverseChip = {
   key: keyof Universe | "scope";
@@ -11,7 +12,7 @@ export type UniverseChip = {
   clear: Partial<Universe> | null;
 };
 
-const KIND_LABEL: Record<string, string> = { spac: "SPACs", fund: "funds", shell: "shells", operating: "operating", synthetic: "synthetic" };
+const KIND_LABEL: Record<Kind, string> = { spac: "SPACs", fund: "funds", shell: "shells", no_common_equity: "no-common", operating: "operating", synthetic: "synthetic" };
 
 function sameSet<T>(a: readonly T[], b: readonly T[]): boolean {
   return a.length === b.length && a.every((x) => b.includes(x));

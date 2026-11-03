@@ -21,7 +21,7 @@ describe("defaults mirror the contract", () => {
   it("effectiveUniverse overlays given fields only", () => {
     const e = effectiveUniverse({ include_foreign_filers: false, include_stale: false, include_no_facts: false, avg_dollar_volume_min: null });
     expect(e.avg_dollar_volume_min).toBeNull();
-    expect(e.exclude_kinds).toEqual(["spac", "fund", "shell"]);
+    expect(e.exclude_kinds).toEqual(["spac", "fund", "shell", "no_common_equity"]);
   });
 });
 
@@ -30,7 +30,7 @@ describe("universeChips", () => {
     expect(universeChips(undefined).map((c) => c.label)).toEqual([
       "US",
       "US exchanges",
-      "ex-SPACs/funds/shells",
+      "ex-SPACs/funds/shells/no-common",
       "≥ $1.00M/day",
       "ex-stale",
       "ex-no XBRL",
@@ -52,7 +52,7 @@ describe("universeChips", () => {
     expect(chips.map((c) => c.label)).toEqual([
       "US",
       "NYSE + Nasdaq",
-      "ex-SPACs/funds/shells",
+      "ex-SPACs/funds/shells/no-common",
       "ex-Banks, Utilities",
       "$300M–$2.00B",
       "≥ $1.00M/day",

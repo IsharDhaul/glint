@@ -2781,6 +2781,7 @@
           "spac",
           "fund",
           "shell",
+          "no_common_equity",
           "synthetic"
         ],
         "title": "Kind"

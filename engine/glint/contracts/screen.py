@@ -110,7 +110,9 @@ class Universe(_Strict):
     exchanges: list[Exchange] = Field(default_factory=lambda: list(DEFAULT_EXCHANGES))
     sectors_include: list[Sector] = Field(default_factory=list[Sector])
     sectors_exclude: list[Sector] = Field(default_factory=list[Sector])
-    exclude_kinds: list[Kind] = Field(default_factory=lambda: [Kind.SPAC, Kind.FUND, Kind.SHELL])
+    exclude_kinds: list[Kind] = Field(
+        default_factory=lambda: [Kind.SPAC, Kind.FUND, Kind.SHELL, Kind.NO_COMMON_EQUITY]
+    )
     include_foreign_filers: bool = True
     include_stale: bool = False
     include_no_facts: bool = False  # CIKs with tickers but no XBRL facts (§2.3)

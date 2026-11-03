@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS companies (
     state_of_inc VARCHAR,
     fiscal_year_end VARCHAR,               -- MMDD, as SEC gives it
     filer_category VARCHAR,
-    kind VARCHAR NOT NULL,                 -- operating | spac | fund | shell | synthetic
+    kind VARCHAR NOT NULL,                 -- operating|spac|fund|shell|no_common_equity|synthetic
     is_foreign_filer BOOLEAN NOT NULL,
     is_reit BOOLEAN NOT NULL,
     has_facts BOOLEAN NOT NULL,           -- false: tickers but no XBRL financial facts
