@@ -112,6 +112,13 @@ class _Normalize(BaseModel):
     year_ago_window_days: int = Field(gt=0)
     fy_change_shift_days: int = Field(gt=0)
     shares_stale_days: int = Field(gt=0)
+    shares_min_count: float = Field(gt=0)
+    shares_placeholder_ratio: float = Field(gt=0, lt=1)
+    shares_scale_band: float = Field(gt=0, lt=0.5)
+    shares_scale_reject_ratio: float = Field(gt=1)
+    shares_check_min_eps: float = Field(gt=0)
+    shares_check_min_net_income: float = Field(gt=0)
+    shares_same_filing_max_ratio: float = Field(gt=1)
     keep: dict[Literal["fy", "q", "ttm", "instant"], int]
 
 
@@ -200,6 +207,19 @@ class DurationBounds:
         return DurationClass.OTHER
 
 
+@dataclass(frozen=True, slots=True)
+class ShareCheckParams:
+    """Share-count plausibility thresholds (glint/financials/share_checks.py)."""
+
+    min_count: float
+    placeholder_ratio: float
+    scale_band: float
+    scale_reject_ratio: float
+    check_min_eps: float
+    check_min_net_income: float
+    same_filing_max_ratio: float
+
+
 @dataclass(frozen=True)
 class NormalizeParams:
     ttm_fy_tolerance: float
@@ -208,6 +228,7 @@ class NormalizeParams:
     year_ago_window_days: int
     fy_change_shift_days: int
     shares_stale_days: int
+    share_checks: ShareCheckParams
     keep_fy: int
     keep_q: int
     keep_ttm: int
@@ -333,6 +354,15 @@ def parse_concepts(raw: object) -> ConceptMap:
         year_ago_window_days=n.year_ago_window_days,
         fy_change_shift_days=n.fy_change_shift_days,
         shares_stale_days=n.shares_stale_days,
+        share_checks=ShareCheckParams(
+            min_count=n.shares_min_count,
+            placeholder_ratio=n.shares_placeholder_ratio,
+            scale_band=n.shares_scale_band,
+            scale_reject_ratio=n.shares_scale_reject_ratio,
+            check_min_eps=n.shares_check_min_eps,
+            check_min_net_income=n.shares_check_min_net_income,
+            same_filing_max_ratio=n.shares_same_filing_max_ratio,
+        ),
         keep_fy=n.keep["fy"],
         keep_q=n.keep["q"],
         keep_ttm=n.keep["ttm"],
