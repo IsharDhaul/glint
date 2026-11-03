@@ -81,12 +81,17 @@ def fixture_name(ticker: str) -> str:
 
 
 def kept_tags(concepts: dict[str, Any]) -> dict[str, set[str]]:
-    """taxonomy -> tags to keep, from concepts.yaml plus the dei cover tags."""
+    """taxonomy -> tags to keep, from concepts.yaml: line-item tags, the dei cover tags, and the
+    `evidence_tags` groups (taxonomy -> group name -> tags, read by rules that cite them)."""
     keep: dict[str, set[str]] = {"dei": set(concepts.get("dei_cover_tags", []))}
     line_items: dict[str, dict[str, Any]] = concepts["line_items"]
     for spec in line_items.values():
         tags_by_taxonomy: dict[str, list[str]] = spec.get("tags") or {}
         for taxonomy, tags in tags_by_taxonomy.items():
+            keep.setdefault(taxonomy, set()).update(tags)
+    evidence: dict[str, dict[str, list[str]]] = concepts.get("evidence_tags") or {}
+    for taxonomy, groups in evidence.items():
+        for tags in groups.values():
             keep.setdefault(taxonomy, set()).update(tags)
     return keep
 

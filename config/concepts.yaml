@@ -46,6 +46,10 @@ normalize:
   shares_check_min_net_income: 100000  # |net income| below this → no check for that period
   shares_same_filing_max_ratio: 2  # an unchecked period takes its filing's correction if within this factor of a corrected one
   keep: {fy: 10, q: 12, ttm: 12, instant: 12}  # periods kept per series in the financials table
+  # Zero total debt from the balance sheet (glint/financials/zero_debt.py, evidence_tags below).
+  zero_debt_interest_lookback_days: 366  # interest expense reported for a period ending this close before the balance sheet → no proof
+  zero_debt_max_lines: 22      # more candidate liability lines than this in one block → no proof (search size)
+  zero_debt_forms: [10-K, 10-K/A, 10-KT, 10-KT/A, 10-Q, 10-Q/A, 10-QT, 10-QT/A]  # the balance sheet must come from one of these
 
 # §4.6 core line items: the coverage report's headline (flows at latest TTM, instants at MRQ).
 core:
@@ -54,6 +58,88 @@ core:
 
 # dei cover-page tags kept by extraction and fixture trimming.
 dei_cover_tags: [EntityCommonStockSharesOutstanding, EntityPublicFloat]
+
+# Tags kept by extraction and fixture trimming as evidence only: never a line item's value.
+# Read by glint/financials/zero_debt.py: total_debt = 0 (derived) at the latest balance sheet only
+# when the filing's liability lines below add up exactly to `Liabilities` (and `LiabilitiesCurrent`
+# for the current block) with no debt line among them, no debt tag (these or any debt item's) is
+# nonzero at that date, and no interest expense was reported in the year before. Custom-extension
+# and dimensional lines aren't in companyfacts, so a debt line tagged that way leaves the sum short
+# and there's no proof. A missing tag is never evidence. Lists from the 2026-11-03 diagnosis
+# (docs/decisions/data/ev-zero-debt-20261103.csv).
+evidence_tags:
+  us-gaap:
+    # Non-debt liability lines that may itemize a balance sheet. Excluded on purpose: interest
+    # payable (implies debt), supplier-finance obligations (debt-like), fair-value disclosures.
+    liability_lines: [
+      AccountsPayableCurrent, AccountsPayableTradeCurrent, AccountsPayableOtherCurrent,
+      AccountsPayableCurrentAndNoncurrent, AccountsPayableAndAccruedLiabilitiesCurrent,
+      AccountsPayableAndAccruedLiabilitiesNoncurrent, AccountsPayableAndAccruedLiabilitiesCurrentAndNoncurrent,
+      AccountsPayableAndOtherAccruedLiabilitiesCurrent, AccountsPayableAndOtherAccruedLiabilities,
+      OtherAccountsPayableAndAccruedLiabilities,
+      AccruedLiabilitiesCurrent, AccruedLiabilitiesNoncurrent, AccruedLiabilitiesCurrentAndNoncurrent,
+      AccruedLiabilitiesAndOtherLiabilities, OtherAccruedLiabilitiesCurrent, OtherAccruedLiabilitiesNoncurrent,
+      EmployeeRelatedLiabilitiesCurrent, AccruedSalariesCurrent, AccruedBonusesCurrent,
+      AccruedEmployeeBenefitsCurrent, AccruedPayrollTaxesCurrent, AccruedSalesCommissionCurrent,
+      AccruedProfessionalFeesCurrent, AccruedAdvertisingCurrent, AccruedInsuranceCurrent,
+      AccruedRoyaltiesCurrentAndNoncurrent,
+      AccruedIncomeTaxesCurrent, AccruedIncomeTaxesNoncurrent, TaxesPayableCurrent,
+      SalesAndExciseTaxPayableCurrent, AccrualForTaxesOtherThanIncomeTaxesCurrent,
+      LiabilityForUncertainTaxPositionsNoncurrent, DeferredIncomeTaxLiabilitiesNet,
+      DeferredIncomeTaxesAndOtherLiabilitiesNoncurrent, DeferredIncomeTaxesAndOtherTaxLiabilitiesNoncurrent,
+      ContractWithCustomerLiability, ContractWithCustomerLiabilityCurrent, ContractWithCustomerLiabilityNoncurrent,
+      DeferredRevenueCurrent, DeferredRevenueNoncurrent, DeferredIncomeCurrent, DeferredIncomeNoncurrent,
+      CustomerRefundLiabilityCurrent, DepositLiabilityCurrent, SecurityDepositLiability,
+      OperatingLeaseLiability, OperatingLeaseLiabilityCurrent, OperatingLeaseLiabilityNoncurrent,
+      OtherLiabilities, OtherLiabilitiesCurrent, OtherLiabilitiesNoncurrent, OtherSundryLiabilitiesNoncurrent,
+      DerivativeLiabilities, DerivativeLiabilitiesCurrent, DerivativeLiabilitiesNoncurrent,
+      WarrantsAndRightsOutstanding,
+      BusinessCombinationContingentConsiderationLiability, BusinessCombinationContingentConsiderationLiabilityCurrent,
+      BusinessCombinationContingentConsiderationLiabilityNoncurrent,
+      DeferredCompensationLiabilityCurrent, DeferredCompensationLiabilityClassifiedNoncurrent,
+      DeferredCompensationSharebasedArrangementsLiabilityClassifiedNoncurrent,
+      PensionAndOtherPostretirementDefinedBenefitPlansLiabilitiesNoncurrent, DefinedBenefitPensionPlanLiabilitiesNoncurrent,
+      ProductWarrantyAccrualClassifiedCurrent, StandardProductWarrantyAccrualCurrent,
+      DividendsPayableCurrent, GovernmentAssistanceLiabilityCurrent, GovernmentAssistanceLiabilityNoncurrent,
+      SettlementLiabilitiesCurrent, LitigationReserveCurrent, ConstructionPayableCurrent,
+      ProgramRightsObligationsNoncurrent,
+    ]
+    # Debt-like tags no line item maps: any nonzero value at the balance-sheet date (any filing)
+    # blocks the proof, even as a disclosure (maturity schedules, face amounts, facility usage).
+    debt_lines: [
+      NotesPayable, NotesPayableCurrent, LongTermNotesPayable, OtherNotesPayable, OtherNotesPayableCurrent,
+      OtherLongTermNotesPayable, NotesPayableToBank, NotesPayableToBankCurrent, NotesPayableToBankNoncurrent,
+      NotesAndLoansPayableCurrent, LongTermNotesAndLoans, ShortTermBankLoansAndNotesPayable,
+      ShortTermNonBankLoansAndNotesPayable, OtherShortTermBorrowings, OtherBorrowings, BridgeLoan,
+      LoansPayable, LoansPayableCurrent, LongTermLoansPayable, OtherLoansPayable, OtherLoansPayableCurrent,
+      LoansPayableToBank, LoansPayableToBankCurrent, LongTermLoansFromBank, WarehouseAgreementBorrowings,
+      LineOfCredit, LinesOfCreditCurrent, LongTermLineOfCredit,
+      ConvertibleDebt, ConvertibleDebtCurrent, ConvertibleDebtNoncurrent, ConvertibleNotesPayable,
+      ConvertibleNotesPayableCurrent, ConvertibleLongTermNotesPayable, ConvertibleSubordinatedDebtCurrent,
+      SecuredDebt, SecuredDebtCurrent, SecuredDebtOther, SecuredLongTermDebt, UnsecuredDebt, UnsecuredDebtCurrent,
+      SeniorNotes, SeniorNotesCurrent, SubordinatedDebtCurrent, SubordinatedLongTermDebt,
+      JuniorSubordinatedDebentureOwedToUnconsolidatedSubsidiaryTrust,
+      JuniorSubordinatedDebentureOwedToUnconsolidatedSubsidiaryTrustNoncurrent,
+      OtherLongTermDebt, OtherLongTermDebtCurrent, OtherLongTermDebtNoncurrent, CommercialPaperAtCarryingValue,
+      DebtInstrumentCarryingAmount, DebtInstrumentFaceAmount, DebtDefaultLongtermDebtAmount,
+      DebtInstrumentAnnualPrincipalPayment, DebtInstrumentCollateralAmount,
+      TransfersAccountedForAsSecuredBorrowingsAssociatedLiabilitiesCarryingAmount,
+      LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths, LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo,
+      LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree, LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour,
+      LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFive, LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive,
+      LongTermDebtMaturitiesRepaymentsOfPrincipalRemainderOfFiscalYear,
+      LongTermDebtMaturitiesRepaymentsOfPrincipalInNextRollingTwelveMonths,
+      FinanceLeaseLiability, FinanceLeaseLiabilityCurrent, FinanceLeaseLiabilityNoncurrent,
+      FinanceLeaseLiabilityPaymentsDue, FinanceLeaseLiabilityPaymentsDueNextTwelveMonths,
+      FinanceLeaseLiabilityPaymentsRemainderOfFiscalYear, FinanceLeaseLiabilityPaymentsDueYearTwo,
+      FinanceLeaseLiabilityPaymentsDueYearThree, FinanceLeaseLiabilityPaymentsDueYearFour,
+      FinanceLeaseLiabilityPaymentsDueYearFive, FinanceLeaseLiabilityPaymentsDueAfterYearFive,
+      FinanceLeaseLiabilityUndiscountedExcessAmount, CapitalLeaseObligations, CapitalLeaseObligationsCurrent,
+      CapitalLeaseObligationsNoncurrent, SupplierFinanceProgramObligationCurrent,
+      SupplierFinanceProgramObligationNoncurrent, InterestPayableCurrent, InterestAndDividendsPayableCurrent,
+    ]
+    # Interest tags no line item maps; interest_expense's own tags are checked too.
+    interest: [InterestPaidNet, InterestExpenseOperating]
 
 line_items:
   revenue:

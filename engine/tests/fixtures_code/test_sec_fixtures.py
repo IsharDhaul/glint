@@ -61,6 +61,17 @@ def test_kept_tags_include_concepts_and_dei() -> None:
     assert "Revenue" in k["ifrs-full"]
 
 
+def test_kept_tags_include_evidence_tags() -> None:
+    k = kept_tags({
+        "line_items": {"revenue": {"tags": {"us-gaap": ["Revenues"]}}},
+        "evidence_tags": {"us-gaap": {"lines": ["AccruedLiabilitiesCurrent"], "debt": ["NotesPayable"]}},
+    })  # fmt: skip
+    assert k["us-gaap"] == {"Revenues", "AccruedLiabilitiesCurrent", "NotesPayable"}
+    assert {"OperatingLeaseLiabilityCurrent", "NotesPayable", "InterestPaidNet"} <= keep()[
+        "us-gaap"
+    ]
+
+
 def test_trim_companyfacts_keeps_whitelist_drops_labels() -> None:
     out = trim_companyfacts(FACTS, keep())
     assert set(out["facts"]["us-gaap"]) == {"Revenues"}
