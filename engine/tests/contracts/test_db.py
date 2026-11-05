@@ -12,3 +12,15 @@ def test_all_ddl_executes() -> None:
     assert cols["roic"] == "DOUBLE"
     assert cols["dps_no_cut_5y"] == "BOOLEAN"
     assert cols["cik"] == "VARCHAR"
+
+
+def test_up_c_columns_default_for_producers_that_omit_them() -> None:
+    """Synthetic builds and older producers insert companies without the Up-C columns."""
+    con = duckdb.connect()
+    con.execute(BUILD_TABLES["companies"])
+    con.execute(
+        "INSERT INTO companies (cik, name, tickers, sector, kind, is_foreign_filer, is_reit,"
+        " has_facts, nt_filing_12m, fy_end_changed)"
+        " VALUES ('1', 'X', ['X'], 'Technology', 'operating', false, false, true, false, false)"
+    )
+    assert con.execute("SELECT is_up_c, up_c_evidence FROM companies").fetchone() == (False, None)

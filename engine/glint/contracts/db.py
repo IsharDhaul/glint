@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition
 
-DB_SCHEMA_VERSION = 2
+DB_SCHEMA_VERSION = 3
 
 # --- Build database (data/builds/<build_id>.duckdb) -------------------------------------------
 
@@ -45,7 +45,11 @@ CREATE TABLE IF NOT EXISTS companies (
     last_annual_date DATE,
     last_quarterly_date DATE,
     nt_filing_12m BOOLEAN NOT NULL,
-    fy_end_changed BOOLEAN NOT NULL
+    fy_end_changed BOOLEAN NOT NULL,
+    -- Up-C: an unlisted class paired with exchangeable units of the operating subsidiary, so
+    -- market cap counts every cover-page common class (WT-01 detection, WT-03 share count).
+    is_up_c BOOLEAN NOT NULL DEFAULT false,
+    up_c_evidence VARCHAR                  -- filing, classes and NCI % behind is_up_c
 )"""
 
 FINANCIALS = """
