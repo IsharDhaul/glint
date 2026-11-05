@@ -31,6 +31,7 @@ from glint.financials.share_checks import (
 )
 from glint.financials.shares import share_count
 from glint.financials.ttm import ttm_series
+from glint.financials.zero_debt import zero_debt
 
 Series = dict[date, Value]
 
@@ -173,6 +174,8 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
         parts = {t: select_tags(concept, taxonomy, item_facts, [t]) for t in rule.tags}
         selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
     selected = derive_items(selected, concepts, short_term)
+    if taxonomy is Taxonomy.US_GAAP:  # the evidence tags are us-gaap
+        _add_zero_debt(selected, facts, concepts, currency)
 
     params = concepts.params
     scale = check_diluted_scale(
@@ -240,6 +243,33 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
 
     _set_share_count(out, scale, params)
     return out
+
+
+def _add_zero_debt(
+    selected: dict[LineItem, dict[Period, Value]],
+    facts: list[Fact],
+    concepts: ConceptMap,
+    currency: str | None,
+) -> None:
+    """total_debt = 0 at the latest balance sheet when its filing proves it (zero_debt.py)."""
+    rule = concepts.zero_debt
+    if rule is None or currency is None:
+        return
+    ends = [
+        p.end
+        for i, values in selected.items()
+        if concepts[i].kind is PeriodKind.INSTANT and i is not LineItem.SHARES_OUTSTANDING
+        for p in values
+    ]
+    if not ends:
+        return
+    at = Period(end=max(ends))
+    debt = selected.get(LineItem.TOTAL_DEBT, {})
+    if at in debt:
+        return
+    v = zero_debt(facts, at.end, currency, rule)
+    if v is not None:
+        selected[LineItem.TOTAL_DEBT] = dict(sorted({**debt, at: v}.items()))
 
 
 def _set_share_count(out: CompanyFinancials, scale: ScaleResult, params: NormalizeParams) -> None:

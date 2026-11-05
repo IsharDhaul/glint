@@ -120,6 +120,9 @@ class _Normalize(BaseModel):
     shares_check_min_eps: float = Field(gt=0)
     shares_check_min_net_income: float = Field(gt=0)
     shares_same_filing_max_ratio: float = Field(gt=1)
+    zero_debt_interest_lookback_days: int = Field(gt=0)
+    zero_debt_max_lines: int = Field(gt=0, le=30)
+    zero_debt_forms: list[str] = Field(min_length=1)
     keep: dict[Literal["fy", "q", "ttm", "instant"], int]
 
 
@@ -128,6 +131,16 @@ class _Core(BaseModel):
 
     flows: list[LineItem]
     instants: list[LineItem]
+
+
+class _EvidenceGroups(BaseModel):
+    """Tags kept as evidence only (`evidence_tags`), never a line item's value."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    liability_lines: list[str] = Field(default_factory=list[str])
+    debt_lines: list[str] = Field(default_factory=list[str])
+    interest: list[str] = Field(default_factory=list[str])
 
 
 class _File(BaseModel):
@@ -139,6 +152,10 @@ class _File(BaseModel):
     forms: list[str]
     normalize: _Normalize
     dei_cover_tags: list[str]
+    evidence_tags: dict[Taxonomy, _EvidenceGroups] = Field(
+        default_factory=dict[Taxonomy, _EvidenceGroups]
+    )
+    liability_breakdowns: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     line_items: dict[LineItem, _ConceptFile]
 
     @model_validator(mode="after")
@@ -222,6 +239,19 @@ class ShareCheckParams:
     same_filing_max_ratio: float
 
 
+@dataclass(frozen=True, slots=True)
+class ZeroDebtRule:
+    """Positive evidence of zero total debt (glint/financials/zero_debt.py). us-gaap tags only."""
+
+    liability_lines: frozenset[str]
+    debt_lines: frozenset[str]  # evidence debt tags + every tag of the debt line items
+    interest: frozenset[str]  # evidence interest tags + interest_expense's tags
+    interest_lookback_days: int
+    max_lines: int
+    forms: frozenset[str]
+    breakdowns: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
+
+
 @dataclass(frozen=True)
 class NormalizeParams:
     ttm_fy_tolerance: float
@@ -245,6 +275,7 @@ class ConceptMap:
     params: NormalizeParams
     dei_cover_tags: tuple[str, ...]
     core: tuple[LineItem, ...] = ()
+    zero_debt: ZeroDebtRule | None = None
 
     def __getitem__(self, item: LineItem) -> Concept:
         return self.concepts[item]
@@ -374,12 +405,54 @@ def parse_concepts(raw: object) -> ConceptMap:
         keep_instant=n.keep["instant"],
     )
     return ConceptMap(
+        zero_debt=_zero_debt_rule(parsed, concepts),
         concepts=concepts,
         durations=DurationBounds(dict(parsed.durations)),
         forms=frozenset(parsed.forms),
         params=params,
         dei_cover_tags=tuple(parsed.dei_cover_tags),
         core=(*parsed.core.flows, *parsed.core.instants),
+    )
+
+
+DEBT_ITEMS = (LineItem.DEBT_CURRENT, LineItem.DEBT_NONCURRENT, LineItem.TOTAL_DEBT)
+
+
+def _zero_debt_rule(parsed: _File, concepts: Mapping[LineItem, Concept]) -> ZeroDebtRule | None:
+    ev = parsed.evidence_tags.get(Taxonomy.US_GAAP)
+    if ev is None or not ev.liability_lines:
+        return None
+    groups = {"liability_lines": ev.liability_lines, "debt_lines": ev.debt_lines,
+              "interest": ev.interest}  # fmt: skip
+    seen: dict[str, str] = {}
+    for name, tags in groups.items():
+        for tag in tags:
+            other = seen.setdefault(tag, name)
+            if other != name or tags.count(tag) > 1:
+                raise ContractError(f"evidence_tags: {tag} listed twice ({other}, {name})")
+
+    def mapped(items: tuple[LineItem, ...]) -> set[str]:
+        return {t for i in items for t in concepts[i].tags.get(Taxonomy.US_GAAP, ())}
+
+    debt = set(ev.debt_lines) | mapped(DEBT_ITEMS)
+    clash = set(ev.liability_lines) & debt
+    if clash:
+        raise ContractError(f"evidence_tags: debt tags listed as liability lines: {sorted(clash)}")
+    for parent, children in parsed.liability_breakdowns.items():
+        stray = {parent, *children} - set(ev.liability_lines)
+        if stray:
+            raise ContractError(f"liability_breakdowns: not liability_lines: {sorted(stray)}")
+        if parent in children or len(set(children)) != len(children):
+            raise ContractError(f"liability_breakdowns: {parent}: repeated or self child")
+    n = parsed.normalize
+    return ZeroDebtRule(
+        breakdowns={p: tuple(c) for p, c in parsed.liability_breakdowns.items()},
+        liability_lines=frozenset(ev.liability_lines),
+        debt_lines=frozenset(debt),
+        interest=frozenset(set(ev.interest) | mapped((LineItem.INTEREST_EXPENSE,))),
+        interest_lookback_days=n.zero_debt_interest_lookback_days,
+        max_lines=n.zero_debt_max_lines,
+        forms=frozenset(n.zero_debt_forms),
     )
 
 
