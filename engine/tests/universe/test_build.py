@@ -12,6 +12,7 @@ import pytest
 
 from glint.contracts.db import COMPANIES
 from glint.fixtures.sec import FIXTURE_DIR
+from glint.ingest.sec.covers import ClassCount, Cover, NciPercent, cover_path
 from glint.ingest.sec.extract import extract_facts, load_whitelist
 from glint.universe.build import CONTRACT_COLUMNS, build_companies, write_companies
 from glint.universe.facts_profile import facts_profiles, revenue_tags
@@ -137,3 +138,41 @@ def test_successor_without_annual_report_uses_predecessors(folder: Path, tmp_pat
 def test_empty_facts_dir_means_no_facts(tmp_path: Path) -> None:
     (tmp_path / "facts_raw").mkdir()
     assert facts_profiles(tmp_path / "facts_raw", revenue_tags()) == {}
+
+
+def by_ticker(d: Path) -> dict[str, dict[str, Any]]:
+    return {
+        r["primary_ticker"]: r for r in build_companies(d, date(2026, 10, 29)).iter_rows(named=True)
+    }
+
+
+def test_up_c_columns_come_from_the_cached_cover(folder: Path, tmp_path: Path) -> None:
+    """A cover cached for AAPL's latest filing, shaped like an Up-C, flows into the row; without
+    one (every other fixture company), is_up_c is false and the economic columns are null."""
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    aapl = by_ticker(d)["AAPL"]
+    filed, accn, form = max(
+        [(aapl["last_annual_date"], aapl["last_annual_accn"], "10-K"),
+         (aapl["last_quarterly_date"], aapl["last_quarterly_accn"], "10-Q")],
+    )  # fmt: skip
+    as_of = date(2026, 7, 18)
+    cover = Cover(
+        aapl["cik"], accn, form, filed, "x_htm.xml",
+        [ClassCount("us-gaap:CommonClassAMember", 6e9, as_of),
+         ClassCount("us-gaap:CommonClassBMember", 4e9, as_of)], {},
+        [NciPercent(date(2026, 6, 27), 0.40)],
+    )  # fmt: skip
+    path = cover_path(d.parent, aapl["cik"], accn)
+    path.parent.mkdir(parents=True)
+    path.write_bytes(cover.to_json())
+
+    rows = by_ticker(d)
+    up = rows["AAPL"]
+    assert up["is_up_c"] and up["economic_shares"] == 1e10
+    assert (up["economic_shares_as_of"], up["economic_shares_accn"]) == (as_of, accn)
+    assert up["up_c_evidence"].startswith(f"{form} {accn}: cover page")
+    assert any(n.startswith("Up-C: ") for n in up["classification_notes"])
+    others = [r for t, r in rows.items() if t != "AAPL"]
+    assert not any(r["is_up_c"] for r in others)
+    assert all(r["economic_shares"] is None for r in others)
+    assert {"is_up_c", "up_c_evidence"} <= set(CONTRACT_COLUMNS)

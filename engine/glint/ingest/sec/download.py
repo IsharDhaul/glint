@@ -27,6 +27,7 @@ from glint.core.errors import SourceError
 from glint.core.filelock import raw_lock
 from glint.core.http import SecGateway
 from glint.core.log import get_logger, log_event
+from glint.ingest.sec.covers import CoverReport, cover_targets, fetch_covers
 
 log = get_logger(__name__)
 
@@ -68,6 +69,7 @@ class FileResult:
 class DownloadReport:
     folder: Path
     files: list[FileResult]
+    covers: CoverReport | None = None  # cover-page facts by class (covers.py)
 
     @property
     def unchanged(self) -> bool:
@@ -154,8 +156,11 @@ async def download_bulk(
     today: date | None = None,
     files: Sequence[BulkFile] = BULK_FILES,
     now: Callable[[], datetime] = _utcnow,
+    covers: bool = True,
 ) -> DownloadReport:
-    """Fetch the bulk files into sec_raw/<today>/. Caller holds raw.lock and prunes afterwards."""
+    """Fetch the bulk files into sec_raw/<today>/, then (with `covers`) the cover-page facts by
+    class of each listed company's latest 10-K/10-Q not already cached (covers.py). Caller holds
+    raw.lock and prunes afterwards."""
     today = today or now().date()
     folder = sec_raw / today.isoformat()
     previous = latest_folder(sec_raw)
@@ -204,7 +209,8 @@ async def download_bulk(
     tmp = folder / (MANIFEST + ".tmp")
     tmp.write_bytes(orjson.dumps(manifest, option=orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS))
     tmp.replace(folder / MANIFEST)
-    report = DownloadReport(folder, results)
+    cover_report = await fetch_covers(gateway, sec_raw, cover_targets(folder)) if covers else None
+    report = DownloadReport(folder, results, cover_report)
     log_event(
         log,
         "sec_download_done",

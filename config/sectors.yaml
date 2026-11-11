@@ -187,3 +187,13 @@ fund_forms: [N-CSR, N-CSRS, NPORT-P, NPORT-EX, N-CEN, N-2, N-2/A, 485BPOS, N-PX,
 no_common_equity:
   max_cover_shares: 10000
   per_share_lookback_months: 24
+# Up-C detection (universe/upc.py) from the latest 10-K/10-Q's own XBRL (ingest/sec/covers.py):
+# 2+ common classes on the cover page, and a class of at least `min_class_share` of the total
+# whose share is within `nci_tolerance` of the NCI ownership % the filing tags. Then market cap
+# counts every cover-page common class (financials/shares.py). On 2026-11-03's scan: 35 domestic
+# Up-Cs. min_class_share 0.04 drops ALIT, AMH, CHCI and ACN (classes of 0.03–2.2%) and keeps
+# PTLO (Class B 4.5%, NCI tagged on that class); UONEK still matches by coincidence (Reach Media
+# NCI 5.4% vs Class B 6.2%), harmlessly: its classes are all economic, so the sum is its total.
+up_c:
+  nci_tolerance: 0.01
+  min_class_share: 0.04

@@ -48,6 +48,9 @@ def fake_sec() -> tuple[httpx.MockTransport, list[str]]:
 
     def handler(req: httpx.Request) -> httpx.Response:
         name = req.url.path.rsplit("/", 1)[-1]
+        if name == "index.json":  # a filing index (cover facts, ingest/sec/covers.py): no instance
+            seen.append(f"200 {name}")
+            return httpx.Response(200, json={"directory": {"item": []}})
         if req.headers.get("If-None-Match") == f'"{name}"':
             seen.append(f"304 {name}")
             return httpx.Response(304)
