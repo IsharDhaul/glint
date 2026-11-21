@@ -12,11 +12,31 @@
 | 07 | pipeline | 2 | ✅ | #20 | 2026-10-30 | 2026-10-31 | 2 | cold 13.3 min, warm 8.0 min; --no-download 8.2 min (over §4.8 5-min target: financials 7–8 min, hand-off WT-03); kill test live mid-metrics; flags_quality + archive_snapshot folded into WT-06 MetricsStage; pre-merge review: 8 of 10 findings fixed (incl. raw.lock prune race); hand-offs: WT-03 financials speed, WT-06 archive() raw.lock no-wait + swallowed tracebacks |
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
 | 09 | integration | 3 | ✅ | #31 | 2026-10-31 | 2026-10-31 | 1 | smoke 36/36 (--perf) on a real build; §5.10 all met on real data (apply-filter after 350 → 250 ms debounce + "Updating…" state; scroll at MAX_LIMIT 1,000 rows, agreed); warm refresh 9.6 min (financials 9.3, WT-03 hand-off); fresh-clone README run passed; review: 7 findings fixed; hand-offs: core settings path resolution (WT-00/§8.6), SEV null-reason precedence (WT-06), WAT share scale + EV/net-debt null rates (WT-03), mock CSV omits rank (web) |
-| 10 | presets-methodology | 3 | ⬜ | |  | | | |
+| 10 | presets-methodology | 3 | ✅ | #30 | 2026-10-31 | 2026-11-02 | | 12 presets tuned on real build 20261031T142930Z (before/after in decisions/WT-10.md); methodology page (/about), `tells_you`/`misleads` for all 71 metrics, docs/metric-examples.md; used CONTRACT #28; hand-off: 21 net-nets with impossible market caps (→ #34/#37 market_cap_implausible) |
 | 11 | verify-release | 3 | ⬜ | |  | | | |
 | 12 | saved-screens | 4 | ⬜ | |  | | | |
 | 13 | nl-screens | 4 | ⬜ | |  | | | |
 | 14 | history-pit | 4 | ⬜ | |  | | | |
 | 15 | deploy-schedule | 4 | ⬜ | |  | | | |
+
+## Follow-ups after WT-09
+
+Fix PRs on real-build findings, by owning worktree. ✅ merged.
+
+| PR | Owner | Status | Merged | What |
+|----|-------|--------|--------|------|
+| #32 | CONTRACT | ✅ | 2026-11-02 | REPO_ROOT guard: refuse to run against another checkout's package |
+| #33 | WT-06 | ✅ | 2026-11-02 | null-reason precedence across inputs |
+| #34, #37 | CONTRACT, WT-06 | ✅ | 2026-11-03 | `market_cap_implausible` flag |
+| #35 | WT-06 | ✅ | 2026-11-03 | NO_INTEREST_EXPENSE only on positive evidence |
+| #36 | WT-03 | ✅ | 2026-11-03 | share-count plausibility (zero, placeholder, mis-scaled) |
+| #38, #49 | WT-03 | ✅ | 2026-11-03, 2026-11-05 | total_debt from filers' own totals; zero debt only on balance-sheet evidence (EV coverage) |
+| #39, #40, #41 | WT-06, WT-03 | ✅ | 2026-11-03 | docs: bug lists, EV-null breakdown |
+| #42, #45 | CONTRACT, WT-01 | ✅ | 2026-11-03 | Kind `no_common_equity` for issuers with no listed common stock |
+| #43 | WT-06 | ✅ | 2026-11-03 | split-adjust diluted-share comparisons (filing-confirmed splits only) |
+| #44, #47 | WT-02 | ✅ | 2026-11-03 | keep every same-day split leg, net on read |
+| #46 | WT-01 | ✅ | 2026-11-05 | HUBG and DUOL share-classes entries |
+| #48, #50 | CONTRACT, WT-01 | ✅ | 2026-11-05, 2026-11-11 | Up-C detection from cover-page share classes (`is_up_c`, `up_c_evidence`) |
+| #51 | WT-03 | ✅ | 2026-11-21 | Up-C market cap counts every cover-page class; open: ~14 Up-Cs the ±1pp NCI rule misses (user decision, decisions/WT-01.md) |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
