@@ -21,7 +21,7 @@
 
 ## Follow-ups after WT-09
 
-Fix PRs on real-build findings, by owning worktree. ✅ merged · 🟦 in review.
+Fix PRs on real-build findings, by owning worktree. ✅ merged.
 
 | PR | Owner | Status | Merged | What |
 |----|-------|--------|--------|------|
@@ -37,6 +37,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged · 🟦 in review
 | #44, #47 | WT-02 | ✅ | 2026-11-03 | keep every same-day split leg, net on read |
 | #46 | WT-01 | ✅ | 2026-11-05 | HUBG and DUOL share-classes entries |
 | #48, #50 | CONTRACT, WT-01 | ✅ | 2026-11-05, 2026-11-11 | Up-C detection from cover-page share classes (`is_up_c`, `up_c_evidence`) |
-| #51 | WT-03 | 🟦 | | Up-C market cap counts every cover-page class; open: ~14 Up-Cs the ±1pp NCI rule misses (user decision, decisions/WT-01.md) |
+| #51 | WT-03 | ✅ | 2026-11-21 | Up-C market cap counts every cover-page class; open: ~14 Up-Cs the ±1pp NCI rule misses (user decision, decisions/WT-01.md) |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
