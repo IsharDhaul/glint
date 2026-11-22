@@ -21,3 +21,15 @@ One dated line per non-obvious choice made while working through `docs/glint-ui-
 - 2026-11-22 · Engine invariants (`engine/tests/api/test_invariants.py`) run on a synthetic build. A real build is checked only when `GLINT_INVARIANTS_DATA_DIR` is set, so tests still never read real data dirs by default.
 - 2026-11-22 · `devIndicators: false` hides the Next.js dev badge. The dev overlay's "Insight" pill (a framework security notice) still shows in `next dev` only, never in production builds.
 - 2026-11-22 · A worktree needs its own `npm ci`: Turbopack refuses a `node_modules` symlinked from outside the project root.
+
+## Visual standard and Phase 1
+
+- 2026-11-22 · Palette chosen by the user: Forest Green `#1F3D2B` (brand, "kept"), Sand Beige `#E8DCC4` (page ground), Electric Purple `#8B5CF6` (hints). Recorded as the binding "Visual standard" in `docs/glint-ui-upgrade.md`.
+- 2026-11-22 · Light theme only (user's call): the dark theme and its toggle are removed in Phase 4.1; screenshots are 1440px and 390px.
+- 2026-11-22 · Blue up (`#17508E`), vermilion down (`#9C3118`): green is the brand, so it never means "up". Both always carry a sign and ▲/▼.
+- 2026-11-22 · Purple marks only the user's hand (focus, selection, threshold handle, a count their edit changed); never data. `#8B5CF6` is 2.8:1 on `dune`, so no purple fills there; `purple-ink #5B2ED1` when purple must be text.
+- 2026-11-22 · Data surfaces are `paper #F6F1E7` on a `sand` page, so tables read crisply instead of "vintage"; `dune #DDCFB2` for headers and hover.
+- 2026-11-22 · `line-strong` is `#7A6D50` (not the first draft's `#8F8263`), so control borders clear 3:1 on every surface.
+- 2026-11-22 · Caution is ochre `#734600`, kept apart from brand and purple; the synthetic banner is hatched ochre `#D9A441` with ink text, the only ochre fill in the app.
+- 2026-11-22 · Type: IBM Plex Sans (UI and numbers, tabular figures) and Plex Mono (formulas, XBRL tags, accessions, build ids only), self-hosted via `@fontsource`. Tickers move from mono to Plex Sans 600.
+- 2026-11-22 · Phase 1 delivers one direction ("the assay", `docs/design-direction.md`) on the fixed palette instead of the brief's two.

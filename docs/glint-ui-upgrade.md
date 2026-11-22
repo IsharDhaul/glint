@@ -19,8 +19,71 @@ This brief upgrades the UI substantially and makes it much more interactive. Wor
 - **Keep synthetic mode working.** Its banner must stay unmissable.
 - **Keep everything URL-addressable.** A screen, its sort, the open drawer and the selected row must all survive a reload and the Share button.
 - **Commit at the end of each phase** with a descriptive message. Smaller commits within a phase are fine.
-- **Screenshot your work.** If a Playwright or browser tool is available, screenshot each changed screen in light, dark and at 390px width, and critique it before calling a phase done. If no such tool is available, tell me which screens to check.
+- **Screenshot your work.** If a Playwright or browser tool is available, screenshot each changed screen at 1440px and at 390px width (light theme; there is no dark theme), and critique it against the visual standard below before calling a phase done. If no such tool is available, tell me which screens to check.
 - **Know which decisions are mine.** Ask me about visual direction and about removing features. Otherwise decide, log the decision in `docs/ui-decisions.md`, and keep going.
+
+## Visual standard (binding for every phase)
+
+Decided 2026-11-22. Every design doc, spec and line of UI code from Phase 1 on follows this section. If something here conflicts with a later phase, this section wins; if it needs to change, change it here first and log why in `docs/ui-decisions.md`.
+
+### Palette: Forest Green, Sand Beige, hints of Electric Purple
+
+Light theme only. The dark theme and its toggle are removed (approved 2026-11-22). Contrast ratios are WCAG 2.x, measured against sand / paper / dune.
+
+| Token | Hex | Role | Contrast |
+|---|---|---|---|
+| `sand` (page bg) | `#E8DCC4` | Page background | — |
+| `paper` (surface) | `#F6F1E7` | Tables, drawer, panels: where data is read | — |
+| `dune` (surface-2) | `#DDCFB2` | Table header, hover, pressed | — |
+| `ink` (text) | `#16261C` | Body text | 11.6 / 14.0 / 10.3 |
+| `forest` (brand) | `#1F3D2B` | Header bar, primary actions, tickers, the sieve's "kept" fill | 8.8 / 10.6 / 7.7 |
+| `muted` | `#4F5345` | Meta text, including 11–12px | 5.8 / 7.0 / 5.1 |
+| `purple` (hint) | `#8B5CF6` | Fills only: focus ring, threshold handle, selected-row bar, a count that just changed | 3.1 / 3.8 (non-text) |
+| `purple-ink` | `#5B2ED1` | Purple when it must be text (rare) | 5.6 / 6.8 / 4.9 |
+| `pos` (blue) | `#17508E` | Positive values | 6.0 / 7.2 / 5.3 |
+| `neg` (vermilion) | `#9C3118` | Negative values | 5.4 / 6.5 / 4.8 |
+| `caution` (ochre) | `#734600` | Stale data, flags, warnings | 5.9 / 7.2 / 5.2 |
+| `nodata` | `#7D735C` | "No data" bars and bins, always hatched | 3.5 / 4.2 (non-text) |
+| `line` | `#D2C4A6` | Dividers (decorative) | — |
+| `line-strong` | `#7A6D50` | Control borders | 3.7 / 4.5 / 3.3 |
+| `banner` | `#D9A441`, diagonal hatch, `ink` text | Synthetic-data banner | ink on banner 7.0 |
+
+Colour rules:
+- **Forest is the brand and means "kept".** It never means "up" or "good".
+- **Purple is a hint, about 5% of the screen.** It marks where the user is acting (focus, selection, the threshold handle, a count that changed because of their edit) and nothing else. It never encodes data. No purple fills on `dune` (2.8:1). Where purple sits next to forest (the handle on kept bins, 2.8:1) it gets a 2px `paper` ring.
+- **Blue up, vermilion down.** Always with a sign and ▲/▼, so colour is never the only signal.
+- **Ochre means "look at this"** (stale, flags, warnings, the banner). It is never the brand or a primary action.
+- **Missing data is `nodata` plus a hatch;** not meaningful (n/m) is text, never a colour.
+- Tints are tokens with alpha. No new hexes in components, no gradients on data, no drop shadows except the one overlay elevation.
+
+### Type: IBM Plex Sans + IBM Plex Mono
+
+Self-hosted through `@fontsource` (builds make no network request). Plex was chosen for its numerals: tabular figures (`font-variant-numeric: tabular-nums` on every number), compact widths for dense tables, and a tailed `l` that doesn't read as `I` or `1`. Check `0`/`O` and `1`/`l`/`I` in the built UI before shipping. Mono is only for formulas, XBRL tags, accession numbers and build ids: never for small labels, prose or tickers.
+
+| Use | Size / line height | Weight |
+|---|---|---|
+| Page title | 24 / 32 | 600 |
+| Section title | 16 / 24, sentence case | 600 |
+| Table body | 13 / 20 | 400 |
+| Table header | 12 / 16, sentence case, no letter-spacing | 500 |
+| Meta text | 12 / 16, `muted` | 400 |
+| Numeric emphasis (sieve counts, headline values) | 20 / 28 | 600 |
+
+### Shape, elevation, motion
+- **Radius follows hierarchy:** 2px controls, 4px panels and tables, 8px drawer and sheets. Fully rounded only for removable chips.
+- **One elevation,** for the drawer, sheets and popovers. Panels are separated by surface colour, not shadow.
+- **Motion** is ≤200ms with the `ease-out` token and answers a user action (drawer, count tick, handle). At most one orchestrated moment on first load: the sieve filling. Everything respects `prefers-reduced-motion`.
+
+### Design principles (from the frontend-design guidance)
+1. **Ground it in the subject.** Glint's vocabulary is filings, assays and the sieve, not SaaS dashboards.
+2. **Spend boldness in one place: the sieve.** Everything around it stays quiet and disciplined.
+3. **Type carries the personality.** One family, a deliberate scale, hierarchy through size and weight rather than boxes and colour.
+4. **Structure is information.** A border, pill, number or divider must encode something. Non-interactive values are plain text, not pills.
+5. **Words are design.** User vocabulary, active verbs, sentence case. Errors say what happened and what to do next; empty states invite the next action.
+6. **Remove one accessory.** Before calling a screen done, delete one element it doesn't need.
+
+### Banned defaults
+Tracked all-caps eyebrows; a grey explanatory subtitle under every section; middle-dot meta strings (`A · B · C`); "X, not Y" sentences; `→` appended to buttons; identical rounded cards with the same shadow; one radius on everything; monospace for small data labels; fade-and-slide-up entrances; accenting one word of a heading. Keep one disclaimer, in the footer and on the About page.
 
 ## What's wrong today (from a design review)
 
@@ -157,14 +220,14 @@ Goal: every number on screen is consistent and every heading is honest.
 
 Approach this as the design lead at a studio known for giving every client a distinct identity. Glint's one original idea is the sieve: a universe falling through successive filters, with honest accounting of what was removed and why. Ground the identity in that, and in the vernacular of filings, assays and trading terminals rather than SaaS dashboards.
 
-Write `docs/design-direction.md` with two genuinely different directions. For each direction, include:
+The palette, typeface and theme are fixed by the visual standard above. Write `docs/design-direction.md` with one direction built on them (the original brief asked for two; superseded 2026-11-22). Include:
 
-- **Palette:** 5–6 named hex values for both light and dark. Include:
+- **Palette:** the standard's tokens, mapped to every role below (light only). It must cover:
   - one brand accent
   - a caution hue separate from the accent
   - positive and negative data colours that pass colour-blind checks
   - a neutral for "no data"
-- **Type:** one or two families chosen for their numerals.
+- **Type:** IBM Plex Sans and Plex Mono, per the standard.
   - Requirements: tabular figures, unambiguous 1/l/I and 0/O, compact widths for dense tables.
   - Don't use Inter or another default grotesk.
   - Give the type scale (size, weight, line height) for the page title, section title, table body, table header, small meta text, and numeric emphasis.
@@ -182,13 +245,13 @@ Write `docs/design-direction.md` with two genuinely different directions. For ea
   - one border radius on everything
   - fade-and-slide-up entrances
 
-**Checkpoint:** stop and let me pick a direction, or a mix of the two.
+**Checkpoint:** stop and let me review the direction.
 
 ## Phase 2: handoff spec
 
-Once I've picked a direction, write `docs/ui-spec.md` as a developer handoff. Include:
+Once I've approved the direction, write `docs/ui-spec.md` as a developer handoff. Include:
 
-- **Design tokens,** as CSS custom properties or the project's existing token system:
+- **Design tokens,** as CSS custom properties in the existing token system (`web/src/app/globals.css`), with values taken from the visual standard:
   - colour, type, spacing, elevation, and motion durations and easings
   - border radius that varies with hierarchy
   - components reference tokens only, never raw hex or px values
@@ -237,18 +300,19 @@ Before building, write a short `docs/interaction-architecture.md` with an ASCII 
 
 ## Phase 4: build the interactive UI
 
-Build in this order and commit after each item. An item is done when it works by keyboard, at 390px, in both themes, and with reduced motion.
+Build in this order and commit after each item. An item is done when it works by keyboard, at 390px, with reduced motion, and passes the visual standard (palette roles, type scale, banned defaults).
 
 1. **Tokens, type and theme.**
-   - Apply the chosen direction.
+   - Apply the visual standard: tokens, Plex via `@fontsource`, radius and elevation scale.
+   - Remove the dark theme: the `data-theme` attribute, its CSS block, the theme toggle and its localStorage key. Rewrite `docs/DESIGN.md` to match.
    - Remove the generic kit: pills on non-interactive things, identical boxes, all-caps eyebrows, and the explanatory subtitle under every section.
    - Use sentence case for section labels, and move explanations behind an info button.
 
 2. **Ticker search and command palette.**
    - `/` or ⌘K (Ctrl+K) opens it, with fuzzy matching on ticker and name.
    - Enter opens the drawer, and ⌘Enter opens the full company page.
-   - It also runs commands: "Apply preset Quality compounders", "Add filter ROIC", "Toggle theme".
-   - It sits on the right of the header; theme and density move into a settings menu.
+   - It also runs commands: "Apply preset Quality compounders", "Add filter ROIC", "Toggle density".
+   - It sits on the right of the header; density moves into a settings menu (there is no theme toggle).
 
 3. **Filter rail.**
    - Each filter collapses to one line: metric, an operator toggle (click to flip ≥/≤), an inline-editable threshold, the kept count, and remove.
@@ -348,6 +412,6 @@ Build in this order and commit after each item. An item is done when it works by
 - Run the invariant tests, type-check, lint and build.
 - Run Lighthouse or axe accessibility checks on the screener, company page, presets and dictionary, and fix any contrast failures.
 - Measure slider-drag latency with 5,000 rows and report the number.
-- Screenshot every screen in light, dark and at 390px. Critique each against this brief and the list of defaults, and fix one more round. Before finishing, remove one unnecessary element from each screen.
+- Screenshot every screen at 1440px and 390px. Critique each against this brief and the list of defaults, and fix one more round. Before finishing, remove one unnecessary element from each screen.
 - Add the keyboard map to the README.
 - Write a final report covering what changed in each phase, anything deferred, and a pointer to the decisions in `docs/ui-decisions.md`.
