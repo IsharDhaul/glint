@@ -46,5 +46,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #55 | WT-01 | 🟦 | | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
 | #PR-U | WT-01 | 🟦 | | finance-lease presentation from each filing's ASC 842 declaration (`finance_lease_*` columns): 413 stated, 313 not stated |
 | #PR-F | WT-03 | 🟦 | | finance leases in total_debt where the filing presents them outside debt: 166 companies, EV median +0.25% (KSS +64%) |
+| #PR-M | WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
