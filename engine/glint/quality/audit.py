@@ -12,14 +12,12 @@ from typing import Any
 
 import polars as pl
 
-from glint.contracts.enums import NoteCode
+from glint.contracts.enums import NON_NULL_NOTE_CODES, NoteCode
 from glint.ingest.prices.splits import SplitIndex
 from glint.metrics.compute import SPLITS_SCHEMA
 
 QUANTILES = (0.01, 0.05, 0.5, 0.95, 0.99)
-NULL_CODES = [
-    c.value for c in NoteCode if c not in (NoteCode.DERIVED_INPUT, NoteCode.ASSUMED_TAX_RATE)
-]
+NULL_CODES = [c.value for c in NoteCode if c not in NON_NULL_NOTE_CODES]
 ID_COLS = ["cik", "primary_ticker", "name", "sector"]
 
 

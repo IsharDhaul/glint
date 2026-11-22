@@ -113,6 +113,7 @@ class NoteCode(StrEnum):
     SMALL_PEER_GROUP = "SMALL_PEER_GROUP"
     DERIVED_INPUT = "DERIVED_INPUT"
     ASSUMED_TAX_RATE = "ASSUMED_TAX_RATE"
+    INPUT_EXCLUDES = "INPUT_EXCLUDES"  # a real value whose input leaves out a known item
 
 
 class NoteDisplay(StrEnum):
@@ -132,10 +133,13 @@ NOTE_DISPLAY: dict[NoteCode, NoteDisplay] = {
     NoteCode.SMALL_PEER_GROUP: NoteDisplay.MISSING,
     NoteCode.DERIVED_INPUT: NoteDisplay.VALUE_WITH_INFO,
     NoteCode.ASSUMED_TAX_RATE: NoteDisplay.VALUE_WITH_INFO,
+    NoteCode.INPUT_EXCLUDES: NoteDisplay.VALUE_WITH_INFO,
 }
 
 # Codes that annotate a present value rather than explain a null.
-NON_NULL_NOTE_CODES = frozenset({NoteCode.DERIVED_INPUT, NoteCode.ASSUMED_TAX_RATE})
+NON_NULL_NOTE_CODES = frozenset(
+    {NoteCode.DERIVED_INPUT, NoteCode.ASSUMED_TAX_RATE, NoteCode.INPUT_EXCLUDES}
+)
 
 
 class Unit(StrEnum):
