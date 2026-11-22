@@ -28,7 +28,9 @@ from glint.financials.select import (
 from glint.financials.share_checks import (
     ScaleResult,
     check_diluted_scale,
+    class_only_reason,
     drop_placeholder_counts,
+    same_filing_diluted,
 )
 from glint.financials.shares import share_count
 from glint.financials.ttm import ttm_series
@@ -248,7 +250,9 @@ def normalize_company(
                 if t.inputs[:1] and t.inputs[0].startswith("FY ") and t.value < 0
             ]
 
-    _set_share_count(out, scale, params)
+    _set_share_count(
+        out, scale, params, same_filing_diluted(usable.get(LineItem.DILUTED_SHARES, []))
+    )
     return out
 
 
@@ -288,24 +292,48 @@ def _add_zero_debt(
         selected[LineItem.TOTAL_DEBT] = dict(sorted({**debt, at: v}.items()))
 
 
-def _set_share_count(out: CompanyFinancials, scale: ScaleResult, params: NormalizeParams) -> None:
-    """The count used for market cap (§4.3 rule 11), after dropping placeholder counts."""
-    shares, dropped = drop_placeholder_counts(
-        out.instants.get(LineItem.SHARES_OUTSTANDING, {}),
-        scale.values,
-        scale.checked,
-        params.share_checks,
-    )
+def _set_share_count(
+    out: CompanyFinancials,
+    scale: ScaleResult,
+    params: NormalizeParams,
+    filed_diluted: Mapping[tuple[str, date], tuple[Period, float]],
+) -> None:
+    """The count used for market cap (§4.3 rule 11), after dropping placeholder and class-only
+    counts."""
+    filed = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
+    p = params.share_checks
+    shares, dropped = drop_placeholder_counts(filed, scale.values, scale.checked, p, filed_diluted)
     out.warnings += dropped
-    if shares:
-        out.instants[LineItem.SHARES_OUTSTANDING] = shares
-    else:
-        out.instants.pop(LineItem.SHARES_OUTSTANDING, None)
     diluted = {
         **out.fy.get(LineItem.DILUTED_SHARES, {}),
         **out.q.get(LineItem.DILUTED_SHARES, {}),
     }
-    count = share_count(shares, diluted, params.shares_stale_days)
+    # A class-only count after every kept one: older counts may predate a split its filing
+    # restated, so only the diluted count of that date or later can stand in (or nothing).
+    cut = max(
+        (
+            d
+            for d, v in filed.items()
+            if d not in shares
+            and class_only_reason(v, filed_diluted, scale.values, scale.checked, p)
+        ),
+        default=None,
+    )
+    if cut is not None and (not shares or max(shares) < cut):
+        diluted = {e: v for e, v in diluted.items() if e >= cut}
+        if not diluted:
+            out.warnings.append(
+                f"shares_outstanding: the count at {cut} is one class and no diluted count "
+                f"is dated on or after it; {len(shares)} older count(s) not used"
+            )
+            shares = {}
+        count = share_count({}, diluted, params.shares_stale_days)
+    else:
+        count = share_count(shares, diluted, params.shares_stale_days)
+    if shares:
+        out.instants[LineItem.SHARES_OUTSTANDING] = shares
+    else:
+        out.instants.pop(LineItem.SHARES_OUTSTANDING, None)
     if count is not None and count.derived:
         out.instants[LineItem.SHARES_OUTSTANDING] = {**shares, count.period.end: count}
     last_balance = out.balance_sheet_date
