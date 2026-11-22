@@ -42,9 +42,9 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "market_cap + total_debt + preferred + minority_interest − cash − st_investments (MRQ balances). Preferred, minority interest and short-term investments not tagged on the balance sheet count as none (noted); total_debt must be tagged. Operating leases excluded from debt."
+    definition: "market_cap + total_debt + preferred + minority_interest − cash − st_investments (MRQ balances). Preferred, minority interest and short-term investments not tagged on the balance sheet count as none (noted); total_debt must be tagged. total_debt includes finance leases where the filing presents them outside debt (when no filing says where, they're left out and the ⓘ says so: INPUT_EXCLUDES); operating leases are excluded."
     tells_you: "The price of the whole business: equity plus debt and other claims, minus cash."
-    misleads: "Operating leases, pensions and other debt-like items are left out, so EV understates the claims on lease-heavy or pension-heavy companies."
+    misleads: "Operating leases, pensions, finance leases the filing doesn't place, and other debt-like items are left out, so EV understates the claims on lease-heavy or pension-heavy companies."
     inputs: [market_cap, total_debt, preferred, minority_interest, cash, st_investments]
     applicability:
       not_meaningful: [banks, insurance, capital_markets, foreign_filers]
@@ -606,7 +606,7 @@ metrics:
     tier: sec
     priority: P0
     basis: mrq
-    definition: "total_debt − cash − st_investments (negative = net cash; untagged short-term investments count as none). Operating leases excluded from debt."
+    definition: "total_debt − cash − st_investments (negative = net cash; untagged short-term investments count as none). total_debt includes finance leases where the filing presents them outside debt (when no filing says where, they're left out and the ⓘ says so: INPUT_EXCLUDES); operating leases are excluded."
     tells_you: "Debt minus cash and short-term investments; negative means the company holds more cash than debt."
     misleads: "Operating leases and pensions aren't counted, and cash may be trapped abroad or owed to customers."
     inputs: [total_debt, cash, st_investments]
@@ -619,7 +619,7 @@ metrics:
     tier: sec
     priority: P0
     basis: mixed
-    definition: "net_debt / ebitda_ttm. Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0."
+    definition: "net_debt / ebitda_ttm. Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0. Finance leases count in debt as for net_debt."
     tells_you: "How many years of operating profit before depreciation it would take to pay off net debt."
     misleads: "EBITDA flatters asset-heavy businesses, and leases and pensions aren't counted as debt."
     inputs: [net_debt, ebitda]
@@ -637,7 +637,7 @@ metrics:
     tier: sec
     priority: P0
     basis: mrq
-    definition: "total_debt / equity. Null (NEGATIVE_DENOMINATOR) if equity ≤ 0."
+    definition: "total_debt / equity. Null (NEGATIVE_DENOMINATOR) if equity ≤ 0. Finance leases count in total_debt as for net_debt."
     tells_you: "Total debt compared with shareholders' equity on the balance sheet."
     misleads: "Buybacks and write-downs shrink equity and make the ratio jump without any new borrowing."
     inputs: [total_debt, equity]
