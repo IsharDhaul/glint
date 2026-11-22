@@ -1,36 +1,147 @@
-"""Market cap for a multi-class company from config/share_classes.yaml (Berkshire).
+"""Market cap for a multi-class company: config/share_classes.yaml entries and cover-listed
+classes (companies.parquet `listed_classes`), merged with the yaml winning.
 
-Share counts are the committed entry (Q2 2026 10-Q cover); prices here are made up for the test.
+Share counts are real cover facts (Berkshire's Q3 2026 10-Q, Duolingo's yaml entry); prices here
+are made up for the test.
 """
 
 from datetime import date
+from typing import Any
 
-from glint.metrics.share_classes import load_share_classes
-from tests.metrics.frames import cell, run
+import polars as pl
+import pytest
+
+from glint.contracts.metrics import load_registry
+from glint.financials.concepts import load_concepts
+from glint.flags.engine import load_rules
+from glint.metrics.params import load_params
+from glint.metrics.share_classes import (
+    ShareClass,
+    ShareClassEntry,
+    cover_entries,
+    load_share_classes,
+    merged_share_classes,
+)
+from glint.metrics.stage import run_metrics
+from glint.universe.build import LISTED_CLASS_FIELDS
+from tests.metrics.frames import AS_OF_FUNDAMENTALS, AS_OF_PRICES, cell, run, stats
+from tests.metrics.helpers import companies, fin
 
 BRK = "0001067983"
+DUOL = "0001562088"
 ROWS = [(BRK, "equity", "mrq", date(2026, 6, 30), 1)]
 COMPANY = {"cik": BRK, "tickers": ["BRK.B", "BRK.A"], "primary_ticker": "BRK.B"}
+ACCN = "0001193125-26-452412"
+BRK_LISTED: list[dict[str, Any]] = [
+    {"ticker": "BRK.A", "symbol": "BRK.A", "member": "us-gaap:CommonClassAMember",
+     "shares": 480_476.0, "as_of": date(2026, 10, 28), "accn": ACCN, "form": "10-Q"},
+    {"ticker": "BRK.B", "symbol": "BRK.B", "member": "us-gaap:CommonClassBMember",
+     "shares": 1_403_805_594.0, "as_of": date(2026, 10, 28), "accn": ACCN, "form": "10-Q"},
+]  # fmt: skip
+PRICES = [{"ticker": "BRK.A", "close": 700_000.0}, {"ticker": "BRK.B", "close": 466.0}]
 
 
-def test_entry_loads() -> None:
-    e = load_share_classes()[BRK]
-    assert [(c.ticker, c.shares_outstanding) for c in e.classes] == [
-        ("BRK.A", 488_450),
-        ("BRK.B", 1_408_035_161),
-    ]
+def with_listed(rows: list[dict[str, Any]]) -> pl.DataFrame:
+    """companies rows with a `listed_classes` column typed like companies.parquet."""
+    listed = [r.pop("listed_classes", None) for r in rows]
+    return companies(rows).with_columns(
+        pl.Series("listed_classes", listed, dtype=pl.List(pl.Struct(LISTED_CLASS_FIELDS)))
+    )
 
 
-def test_sum_of_classes() -> None:
-    prices = [{"ticker": "BRK.A", "close": 700_000.0}, {"ticker": "BRK.B", "close": 466.0}]
-    out = run(ROWS, [COMPANY], prices, share_classes=load_share_classes())
+def test_yaml_loads_hand_entries_only() -> None:
+    entries = load_share_classes()
+    assert sorted(entries) == ["0000940942", DUOL]  # HUBG, DUOL; BRK comes from its cover
+    assert all(e.origin == "config" for e in entries.values())
+
+
+def test_conversion_ratio_is_optional() -> None:
+    c = ShareClass(ticker="X", shares_outstanding=1, as_of=date(2026, 1, 1), accn="a", reason="r")
+    assert c.conversion_ratio is None
+
+
+def test_yaml_cannot_claim_cover_origin(tmp_path: Any) -> None:
+    path = tmp_path / "sc.yaml"
+    path.write_text(
+        'companies:\n  - {cik: "1", name: n, source: s, keyed_by: k, origin: cover, classes: ['
+        "{ticker: A, shares_outstanding: 1, as_of: 2026-01-01, accn: a, reason: r},"
+        "{ticker: B, shares_outstanding: 1, as_of: 2026-01-01, accn: a, reason: r}]}\n"
+    )
+    with pytest.raises(ValueError, match="origin"):
+        load_share_classes(path)
+
+
+def test_cover_entry_sums_each_class_at_its_own_close() -> None:
+    entries = cover_entries(with_listed([{**COMPANY, "listed_classes": BRK_LISTED}]),
+                            {"BRK.A", "BRK.B"})  # fmt: skip
+    out = run(ROWS, [COMPANY], PRICES, share_classes=entries)
     v, c, m = cell(out, BRK, "market_cap")
-    assert v == 488_450 * 700_000.0 + 1_408_035_161 * 466.0
+    assert v == 480_476 * 700_000.0 + 1_403_805_594 * 466.0
     assert c == "DERIVED_INPUT"
-    assert m is not None and "0001193125-26-341032" in m and "BRK.A 488,450 × 700,000.00" in m
+    assert m == (
+        f"share classes from the cover page (10-Q accn {ACCN}): "
+        "BRK.A 480,476 × 700,000.00 + BRK.B 1,403,805,594 × 466.00"
+    )
+    assert all(x.conversion_ratio is None for x in entries[BRK].classes)
 
 
-def test_class_without_price() -> None:
-    prices = [{"ticker": "BRK.B", "close": 466.0}]
-    out = run(ROWS, [COMPANY], prices, share_classes=load_share_classes())
+def test_class_without_close_gives_no_cover_entry() -> None:
+    """WSOB-style: a listed class with no bars keeps the single-count market cap, not a
+    MISSING_INPUT."""
+    frame = with_listed([{**COMPANY, "listed_classes": BRK_LISTED}])
+    assert cover_entries(frame, {"BRK.B"}) == {}
+    merged = merged_share_classes({}, frame, stats([{"ticker": "BRK.B", "close": 466.0}]),
+                                  as_of_prices=AS_OF_PRICES, stale_days=7)  # fmt: skip
+    assert merged == {}
+
+
+def test_stale_class_close_gives_no_cover_entry() -> None:
+    """BIO-style: one class last traded 11 days before the price date. The cover entry would make
+    the cell STALE_DATA, so the single-count market cap is kept instead."""
+    frame = with_listed([{**COMPANY, "listed_classes": BRK_LISTED}])
+    old = date(2026, 10, 17)
+    prices = stats([PRICES[0] | {"as_of": old}, PRICES[1]])
+    assert merged_share_classes({}, frame, prices, as_of_prices=AS_OF_PRICES, stale_days=7) == {}
+    fresh = merged_share_classes({}, frame, stats(PRICES), as_of_prices=AS_OF_PRICES, stale_days=7)
+    assert list(fresh) == [BRK]
+
+
+def test_no_column_or_one_class_gives_nothing() -> None:
+    assert cover_entries(companies([COMPANY]), {"BRK.A", "BRK.B"}) == {}
+    one = with_listed([{**COMPANY, "listed_classes": BRK_LISTED[:1]}])
+    assert cover_entries(one, {"BRK.A", "BRK.B"}) == {}
+
+
+def test_yaml_entry_wins_for_its_cik() -> None:
+    hand = load_share_classes()[DUOL]
+    listed = [{**c, "ticker": t} for c, t in zip(BRK_LISTED, ["DUOL", "DUOLB"], strict=True)]
+    frame = with_listed([
+        {"cik": DUOL, "tickers": ["DUOL"], "primary_ticker": "DUOL", "listed_classes": listed},
+        {**COMPANY, "listed_classes": BRK_LISTED},
+    ])  # fmt: skip
+    prices = stats([*PRICES, {"ticker": "DUOL", "close": 200.0},
+                    {"ticker": "DUOLB", "close": 200.0}])  # fmt: skip
+    merged = merged_share_classes({DUOL: hand}, frame, prices, as_of_prices=None, stale_days=7)
+    assert merged[DUOL] is hand
+    assert merged[BRK].origin == "cover"
+
+
+def test_yaml_class_without_price_is_still_missing_input() -> None:
+    entry = ShareClassEntry(
+        cik=BRK, name="Berkshire", source="test", keyed_by="test",
+        classes=[ShareClass(ticker=c["ticker"], shares_outstanding=c["shares"],
+                            as_of=c["as_of"], accn=ACCN, reason="r") for c in BRK_LISTED],
+    )  # fmt: skip
+    out = run(ROWS, [COMPANY], [{"ticker": "BRK.B", "close": 466.0}], share_classes={BRK: entry})
     assert cell(out, BRK, "market_cap") == (None, "MISSING_INPUT", "close: no price bars for BRK.A")
+
+
+def test_run_metrics_merges_the_column_and_drops_it() -> None:
+    out = run_metrics(
+        with_listed([{**COMPANY, "listed_classes": BRK_LISTED}]), fin(ROWS), stats(PRICES), None,
+        as_of_fundamentals=AS_OF_FUNDAMENTALS, as_of_prices=AS_OF_PRICES,
+        share_classes={}, registry=load_registry(), params=load_params(),
+        concepts=load_concepts(), flag_cfg=load_rules(),
+    )  # fmt: skip
+    assert "listed_classes" not in out.frame.columns
+    assert out.snapshot["market_cap"][0] == 480_476 * 700_000.0 + 1_403_805_594 * 466.0
