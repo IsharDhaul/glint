@@ -10,7 +10,7 @@ checks.
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import date, timedelta
 
 from glint.financials.concepts import DurationBounds, DurationClass
 from glint.financials.periods import Period, classify, is_contiguous, next_day
@@ -26,18 +26,18 @@ class TtmResult:
 def four_quarters(
     end: date, quarters: Mapping[date, Value], gap_days: int = 1
 ) -> tuple[Value, ...] | None:
-    """The 4 contiguous discrete quarters ending at `end`, oldest first, or None."""
-    by_end = dict(quarters)
-    q = by_end.get(end)
+    """The 4 contiguous discrete quarters ending at `end`, oldest first, or None. `quarters` is
+    keyed by period end (discrete_quarters), so the previous quarter is a lookup, not a scan."""
+    q = quarters.get(end)
     if q is None:
         return None
     chain = [q]
     while len(chain) < 4:
-        prev = next(
-            (p for p in by_end.values() if is_contiguous(p.period, chain[0].period, gap_days)),
-            None,
-        )
-        if prev is None:
+        start = chain[0].period.start
+        if start is None:
+            return None
+        prev = quarters.get(start - timedelta(days=gap_days))
+        if prev is None or not is_contiguous(prev.period, chain[0].period, gap_days):
             return None
         chain.insert(0, prev)
     return tuple(chain)

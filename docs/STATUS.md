@@ -43,9 +43,12 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #56 | WT-09 | ✅ | 2026-11-22 | smoke: SEV `fcf_growth_yoy` NEGATIVE_DENOMINATOR (Q3 2026 10-Q added the year-back TTM; prior FCF −17.5M) |
 | #58 | WT-01 | ✅ | 2026-11-22 | Up-C review list filtered on Glint's share count (`up_c.candidate_min_ratio`); ZETA's combined cover member; +31 confirmed, +3 excluded Up-C entries |
 | #59 | WT-01, WT-06 | ✅ | 2026-11-22 | market cap from separately listed cover-page classes (`listed_classes`, 24 companies: HEI, LEN, FOXA, BRK …); `cover_excluded` (USCI, YSAG, ESBA, SF); BRK hand entry retired, DUOL re-keyed; unlisted-class triage CSV |
-| #55 | WT-01 | 🟦 | | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
-| #63 | WT-01 | 🟦 | | finance-lease presentation from each filing's ASC 842 declaration (`finance_lease_*` columns): 413 stated, 313 not stated |
+| #61 | WT-01 | ✅ | 2026-11-22 | `common_classes` drops a cover member equal to the sum of the others (`up_c.total_member_tolerance`: GCT, KNSA, BLK, USCI); the seven ambiguous Up-Cs: FPH, OPAL confirmed; ANDG, AVAT, MC, SUN excluded; BXBL ordinary dual-class |
+| #62 | WT-01, WT-06 | ✅ | 2026-11-22 | filing-confirmed unlisted classes (`unlisted_economic`, 47: GOOGL, UAA, Z, FWONK, CENT, HUBG, DUOL + 40 from the triage CSV) priced at the class they convert into; counts from the cover; hand-keyed counts retired; market_cap definition states the share basis |
+| #66 | WT-03 | ✅ | 2026-11-22 | class-only share counts dropped (IHRT: special warrants tagged undimensioned; `shares_class_ratio`); `four_quarters` O(1) (~20% faster stage); financials slowdown was machine load, not #53 |
+| #55 | WT-01 | ✅ | 2026-11-22 | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
+| #57, #63 | CONTRACT, WT-01 | 🟦 | | finance-lease presentation from each filing's ASC 842 declaration (`finance_lease_*` columns): 413 stated, 313 not stated |
 | #64 | WT-03 | 🟦 | | finance leases in total_debt where the filing presents them outside debt: 166 companies, EV median +0.25% (KSS +64%) |
-| #65 | WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
+| #60, #65 | CONTRACT, WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
