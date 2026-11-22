@@ -6,16 +6,16 @@ export function StatusBanner({ error, keptStale = false }: { error: unknown; /**
   const kind = error instanceof ApiError ? error.kind : "http";
   if (kind === "no_build") {
     return (
-      <div role="alert" className="rounded border border-warn/60 bg-warn/10 p-panel text-sm">
+      <div role="alert" className="rounded border border-caution/60 bg-caution/10 p-panel text-label">
         <p className="font-medium">No build yet.</p>
         <p className="text-muted">
-          Run <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-accent">glint refresh</code> first, then reload.
+          Run <code className="rounded bg-dune px-1.5 py-0.5 font-code text-forest">glint refresh</code> first, then reload.
         </p>
       </div>
     );
   }
   return (
-    <div role="alert" className="rounded border border-neg/60 bg-neg/10 p-panel text-sm">
+    <div role="alert" className="rounded border border-neg/60 bg-neg/10 p-panel text-label">
       <p className="font-medium text-neg">{kind === "network" ? "API unreachable" : "The screen failed"}</p>
       <p className="text-muted">
         {kind === "network" && keptStale ? "Showing the last results, greyed out until it is back. " : ""}

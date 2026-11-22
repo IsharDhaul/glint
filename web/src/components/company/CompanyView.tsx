@@ -3,10 +3,9 @@
 import dynamic from "next/dynamic";
 import { useMemo, type ReactNode } from "react";
 import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
-import { Badge, Chip } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { InfoTip, Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
 import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
 import { formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
@@ -22,7 +21,7 @@ type Kind = components["schemas"]["Kind"];
 // Recharts only loads with the drawer or company page, never with the table.
 const Sparklines = dynamic(() => import("./Sparklines"), {
   ssr: false,
-  loading: () => <div className="h-24 animate-pulse rounded bg-surface-2" role="status" aria-label="Loading charts" />,
+  loading: () => <div className="h-24 animate-pulse rounded bg-dune" role="status" aria-label="Loading charts" />,
 });
 
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
@@ -45,7 +44,7 @@ export function CompanyView({
   const c = data.company;
 
   return (
-    <div className="space-y-6 text-sm">
+    <div className="space-y-6 text-label">
       {variant === "page" && <Header data={data} />}
       <Facts data={data} />
 
@@ -59,10 +58,10 @@ export function CompanyView({
         ) : (
           <ul className="space-y-2">
             {data.flags.map((f) => (
-              <li key={f.flag_id} className="rounded border border-warn/50 bg-warn/10 p-panel">
+              <li key={f.flag_id} className="rounded border border-caution/50 bg-caution/10 p-panel">
                 <p className="font-medium">{f.question}</p>
                 {Object.keys(f.evidence).length > 0 && (
-                  <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
+                  <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
                     {Object.entries(f.evidence).map(([k, v]) => (
                       <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs)} />
                     ))}
@@ -93,23 +92,23 @@ export function CompanyView({
                 <li key={s.accn} className="flex flex-wrap items-baseline gap-x-3">
                   <span className="w-14 text-muted">{s.form ?? <Tooltip tip="The build doesn't record this filing's form type.">—</Tooltip>}</span>
                   {href ? (
-                    <a href={href} target="_blank" rel="noreferrer noopener" className="font-mono text-xs text-accent-2 underline underline-offset-2">
+                    <a href={href} target="_blank" rel="noreferrer noopener" className="font-code text-meta text-forest underline underline-offset-2">
                       {s.accn}
                       <span className="sr-only"> (opens SEC EDGAR in a new tab)</span>
                     </a>
                   ) : (
-                    <span className="font-mono text-xs text-muted" title="Not an SEC EDGAR link (synthetic data)">
+                    <span className="font-code text-meta text-muted" title="Not an SEC EDGAR link (synthetic data)">
                       {s.accn}
                     </span>
                   )}
-                  <span className="text-xs text-muted">filed {formatDate(s.filed)}</span>
+                  <span className="text-meta text-muted">filed {formatDate(s.filed)}</span>
                 </li>
               );
             })}
           </ul>
         )}
-        <p className="text-xs text-muted">
-          CIK <span className="font-mono">{c.cik}</span>
+        <p className="text-meta text-muted">
+          CIK <span className="font-code">{c.cik}</span>
         </p>
       </Section>
     </div>
@@ -120,8 +119,8 @@ function Header({ data }: { data: Company }) {
   const c = data.company;
   return (
     <header className="space-y-1">
-      <h1 className="text-2xl font-semibold">
-        <span className="font-mono text-accent">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {c.name}
+      <h1 className="text-title font-semibold">
+        <span className="num font-semibold text-forest">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {c.name}
       </h1>
       <p className="text-muted">{[c.sic_description ?? c.sector, c.exchange].filter(Boolean).join(" · ")}</p>
     </header>
@@ -130,24 +129,30 @@ function Header({ data }: { data: Company }) {
 
 function Facts({ data }: { data: Company }) {
   const c = data.company;
-  const badges: ReactNode[] = [];
-  if (c.kind !== "operating") badges.push(<Chip key="kind" tone="warn">{KIND_LABEL[c.kind] ?? c.kind}</Chip>);
-  if (c.is_foreign_filer) badges.push(<Chip key="ff" tone="warn">Foreign filer</Chip>);
-  if (c.is_reit) badges.push(<Chip key="reit">REIT</Chip>);
-  if (c.reporting_currency && c.reporting_currency !== "USD") badges.push(<Chip key="ccy" tone="warn">Reports in {c.reporting_currency}</Chip>);
-  if (!c.has_facts) badges.push(<Chip key="nf" tone="warn">No XBRL facts</Chip>);
+  // Facts that change how to read the numbers, as plain text: caution where comparability suffers.
+  const notes: { text: string; caution: boolean }[] = [];
+  if (c.kind !== "operating") notes.push({ text: KIND_LABEL[c.kind] ?? c.kind, caution: true });
+  if (c.is_foreign_filer) notes.push({ text: "Foreign filer", caution: true });
+  if (c.is_reit) notes.push({ text: "REIT", caution: false });
+  if (c.reporting_currency && c.reporting_currency !== "USD") notes.push({ text: `Reports in ${c.reporting_currency}`, caution: true });
+  if (!c.has_facts) notes.push({ text: "No XBRL facts", caution: true });
   return (
     <div className="space-y-2">
-      {(c.tickers.length > 1 || badges.length > 0) && (
-        <div className="flex flex-wrap gap-1">
-          {c.tickers.length > 1 && c.tickers.map((t) => <Chip key={t}>{t}</Chip>)}
-          {badges}
-        </div>
+      {(c.tickers.length > 1 || notes.length > 0) && (
+        <p className="text-label text-ink-soft">
+          {c.tickers.length > 1 && <span>Listed as {c.tickers.join(", ")}. </span>}
+          {notes.map((n, i) => (
+            <span key={n.text} className={n.caution ? "text-caution" : undefined}>
+              {n.text}
+              {i < notes.length - 1 ? ", " : "."}
+            </span>
+          ))}
+        </p>
       )}
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-xs">
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-0.5 text-meta">
         <Fact label="Sector">
           {c.sector}
-          {c.sic !== null && <span className="text-muted"> · SIC {c.sic}</span>}
+          {c.sic !== null && <span className="text-muted">, SIC {c.sic}</span>}
         </Fact>
         <Fact label="Filer type">{c.filer_category ?? <NotRecorded />}</Fact>
         <Fact label="Fiscal year ends">{c.fiscal_year_end ? formatFiscalYearEnd(c.fiscal_year_end) : <NotRecorded />}</Fact>
@@ -187,9 +192,9 @@ function EvidenceRow({ label, value }: { label: string; value: string }) {
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section className="space-y-2" aria-label={title}>
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h3 className="text-xs font-semibold tracking-widest text-muted uppercase">{title}</h3>
-        {note && <p className="text-[11px] text-muted">{note}</p>}
+      <div className="flex items-center gap-1">
+        <h3 className="text-section font-semibold text-ink-soft">{title}</h3>
+        {note && <InfoTip label={`About ${title.toLowerCase()}`}>{note}</InfoTip>}
       </div>
       {children}
     </section>
@@ -224,11 +229,11 @@ function ScreenCheckSection({
   return (
     <section className="space-y-2" aria-label="Screen check">
       <div className="space-y-0.5">
-        <h3 className={`text-sm font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-pos" : "text-neg") : ""}`}>{title}</h3>
+        <h3 className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-forest" : "text-neg") : ""}`}>{title}</h3>
         {!check.inUniverse ? (
-          <p className="text-xs text-muted">Outside this screen&apos;s universe, so its filters weren&apos;t checked.</p>
+          <p className="text-meta text-muted">Outside this screen&apos;s universe, so its filters weren&apos;t checked.</p>
         ) : failedNames.length > 0 ? (
-          <p className="text-xs text-neg">Fails {failedNames.join(", ")}</p>
+          <p className="text-meta text-neg">Fails {failedNames.join(", ")}</p>
         ) : null}
       </div>
       <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} />
@@ -249,7 +254,7 @@ function WhyPassed({
   cells: Company["metrics"];
 }) {
   return (
-    <ul className="divide-y divide-line rounded border border-line">
+    <ul className="divide-y divide-line rounded-panel bg-paper">
       {outcomes.map((o) => {
         const node = screen ? nodeAtPath(screen, o.filter_path) : null;
         const label = o.filter_path[0] === "universe" ? "In the screen's universe" : node ? describeNode(node, defs) : o.label;
@@ -257,7 +262,7 @@ function WhyPassed({
         const def = metric ? (defs.get(metric) ?? { id: metric, unit: "text" as const }) : null;
         return (
           <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
-            <span className={`w-16 shrink-0 text-xs font-semibold ${o.passed ? "text-pos" : "text-neg"}`}>
+            <span className={`w-16 shrink-0 text-meta font-semibold ${o.passed ? "text-forest" : "text-neg"}`}>
               <span aria-hidden>{o.passed ? "✓ " : "✗ "}</span>
               {o.passed ? "Passed" : "Failed"}
             </span>
@@ -268,7 +273,7 @@ function WhyPassed({
               </span>
             )}
             {o.sector_percentile !== null && (
-              <span className="num text-xs text-muted">
+              <span className="num text-meta text-muted">
                 {formatValue("frac", o.sector_percentile)} sector pct.
               </span>
             )}
@@ -290,8 +295,8 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
   return (
     <div className={variant === "page" ? "grid gap-3 md:grid-cols-2 xl:grid-cols-3" : "space-y-2"}>
       {[...groups].map(([cat, defs]) => (
-        <details key={cat} open={variant === "page" || DRAWER_OPEN.includes(cat)} className="rounded border border-line">
-          <summary className="cursor-pointer px-cell py-1.5 text-xs font-medium">
+        <details key={cat} open={variant === "page" || DRAWER_OPEN.includes(cat)} className="rounded-panel bg-paper">
+          <summary className="cursor-pointer px-cell py-1.5 text-meta font-medium">
             {CATEGORY_LABEL[cat]} <span className="text-muted">· {formatCount(defs.length)}</span>
           </summary>
           <dl className="divide-y divide-line border-t border-line">
@@ -308,7 +313,7 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
                             {m.basis.toUpperCase()} · {UNIT_LABEL[m.unit]}
                             {m.tier === "price" ? ` · price as of ${formatDate(data.as_of.prices)}` : " · SEC filings"}
                           </span>
-                          {m.inputs.length > 0 && <span className="mt-1 block font-mono text-[10px] text-muted">{m.inputs.join(", ")}</span>}
+                          {m.inputs.length > 0 && <span className="mt-1 block font-code text-meta text-muted">{m.inputs.join(", ")}</span>}
                         </>
                       }
                       side="bottom"
@@ -316,11 +321,9 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
                       {m.name}
                     </Tooltip>
                     {m.tier === "price" && (
-                      <span className="ml-1 inline-block align-middle">
-                      <Badge title="Needs a market price (tier 2)">
+                      <span className="ml-1 text-meta text-muted" title="Uses the latest market price">
                         <span aria-hidden>$</span>
-                        <span className="sr-only">price tier</span>
-                      </Badge>
+                        <span className="sr-only">(uses the market price)</span>
                       </span>
                     )}
                   </dt>

@@ -54,12 +54,12 @@ export function ShortcutsHelp() {
           opener.current = e.currentTarget;
           setOpen(true);
         }}
-        className="inline-flex h-7 items-center rounded border border-line-strong px-2 text-xs text-muted hover:text-text"
+        className="inline-flex h-7 items-center rounded-control px-2 text-label text-sand-soft hover:text-on-forest"
       >
-        <span aria-hidden>⌨ </span>Shortcuts
+        Shortcuts
       </button>
       {open && (
-        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-bg/60 p-4 pt-[15vh]" onMouseDown={() => setOpen(false)}>
+        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15vh]" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -72,22 +72,22 @@ export function ShortcutsHelp() {
                 closeRef.current?.focus();
               }
             }}
-            className="w-full max-w-md rounded-lg border border-line-strong bg-surface p-panel shadow-2xl"
+            className="w-full max-w-md rounded-sheet bg-paper p-panel shadow-overlay"
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 id={titleId} className="text-sm font-semibold">
+              <h2 id={titleId} className="text-label font-semibold">
                 Keyboard shortcuts
               </h2>
-              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded px-2 py-0.5 text-sm text-muted hover:text-text">
-                Close <span className="text-xs">(Esc)</span>
+              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded px-2 py-0.5 text-label text-muted hover:text-ink-soft">
+                Close <span className="text-meta">(Esc)</span>
               </button>
             </div>
-            <dl className="space-y-1.5 text-sm">
+            <dl className="space-y-1.5 text-label">
               {SHORTCUTS.map(([keys, what]) => (
                 <div key={what} className="flex items-center justify-between gap-4">
                   <dt className="flex gap-1">
                     {keys.map((k) => (
-                      <kbd key={k} className="min-w-6 rounded border border-line-strong bg-surface-2 px-1.5 text-center font-mono text-xs">
+                      <kbd key={k} className="min-w-6 rounded-control border border-line-strong bg-paper px-1.5 text-center font-code text-meta">
                         {k}
                       </kbd>
                     ))}
@@ -96,7 +96,7 @@ export function ShortcutsHelp() {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs text-muted">Shortcuts are off while you type in a field.</p>
+            <p className="mt-3 text-meta text-muted">Shortcuts are off while you type in a field.</p>
           </div>
         </div>
       )}

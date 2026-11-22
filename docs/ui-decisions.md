@@ -56,3 +56,12 @@ One dated line per non-obvious choice made while working through `docs/glint-ui-
 - 2026-11-22 · No Web Worker yet: compute uses under 10% of the budget. Revisit if the Phase 4 perf test's p95 exceeds 35 ms.
 - 2026-11-22 · URL state stays hand-rolled (extend `useScreenUrlState` with `t`, `d`, `c`); selection changes replace history, screen edits push.
 - 2026-11-22 · Histograms are binned client-side per universe (p1–p99, explicit underflow/overflow, missing vs n/m), so `/api/distribution` needs no contract change.
+
+## Phase 4
+
+- 2026-11-22 · 4.1 · The user approved a client-side live preview (server authoritative on settle) and the two contract changes (`/api/snapshot`, `FlagOut.severity`). Contract work goes on its own branch with `CONTRACT:` commits; nothing is pushed or opened as a PR without asking.
+- 2026-11-22 · 4.1 · All three `@fontsource` packages exist (`atkinson-hyperlegible-next`, `ibm-plex-sans`, `ibm-plex-mono` 5.3.0), so no fallback was needed. `geist` is removed.
+- 2026-11-22 · 4.1 · Old tokens were renamed mechanically (`surface-2`→`dune`, `surface`→`paper`, `bg`→`sand`, `text`→`ink-soft`, `accent`/`accent-2`→`forest`, `warn`→`caution`), then by hand where the role differs: focus is purple; pass/fail checks are forest/neg, not pos/neg (blue means "up").
+- 2026-11-22 · 4.1 · `Badge` is removed. Flag counts and coverage are plain numbers, the company facts are a plain sentence, and `Chip` remains only for removable, toggleable or locked things (universe rules always applied by Glint show a lock).
+- 2026-11-22 · 4.1 · The ◆ wordmark and the "◆ final" sieve marker are dropped; the wordmark is "Glint" in Atkinson 600 on the forest band.
+- 2026-11-22 · 4.1 · Middle-dot strings left inside filter captions, sieve trays and near-miss rows are cleared when those components are rebuilt (items 3, 4, 7), not patched now.

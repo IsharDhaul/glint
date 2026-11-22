@@ -197,7 +197,7 @@ export function Screener() {
         <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
           <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} />
           {brokenLink && (
-            <div role="alert" className="rounded border border-warn/60 bg-warn/10 p-panel text-sm">
+            <div role="alert" className="rounded border border-caution/60 bg-caution/10 p-panel text-label">
               <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
               <p className="text-muted">The screener opened with an empty screen. The link is unchanged in the address bar; it may be cut off or from another app.</p>
             </div>
@@ -205,19 +205,19 @@ export function Screener() {
 
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
-              <h2 id="sieve-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+              <h2 id="sieve-h" className="text-section font-semibold text-ink-soft">
                 Sieve
               </h2>
               <Tooltip
                 tip={
                   <>
-                    Each tray is what is left after that filter, in your order. <span className="text-warn">−k missing</span> counts companies
+                    Each tray is what is left after that filter, in your order. <span className="text-caution">−k missing</span> counts companies
                     removed because the value is missing rather than failing the test. The binding filter removes the most. Click a tray to jump
                     to its filter.
                   </>
                 }
               >
-                <span className="text-xs text-muted" aria-label="How to read the sieve">
+                <span className="text-meta text-muted" aria-label="How to read the sieve">
                   ⓘ
                 </span>
               </Tooltip>
@@ -225,12 +225,12 @@ export function Screener() {
             {data ? (
               <SieveBar steps={data.funnel} dimmed={stale || result.isFetching} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
             ) : (
-              <div className="h-16 animate-pulse rounded bg-surface-2" aria-hidden />
+              <div className="h-16 animate-pulse rounded bg-dune" aria-hidden />
             )}
           </section>
 
           {data && data.warnings.length > 0 && (
-            <ul className="space-y-1 text-xs text-warn">
+            <ul className="space-y-1 text-meta text-caution">
               {data.warnings.map((w) => (
                 <li key={w}>⚠ {w}</li>
               ))}
@@ -270,7 +270,7 @@ export function Screener() {
           ) : result.isPending && !result.isError ? (
             <div className="space-y-1" role="status" aria-label="Loading results">
               {Array.from({ length: 8 }, (_, k) => (
-                <div key={k} className="h-row animate-pulse rounded bg-surface-2" />
+                <div key={k} className="h-row animate-pulse rounded bg-dune" />
               ))}
             </div>
           ) : null}
@@ -294,11 +294,11 @@ export function Screener() {
 function EmptyResult({ funnel, labelFor }: { funnel: components["schemas"]["FunnelStep"][]; labelFor: (s: components["schemas"]["FunnelStep"]) => string }) {
   const binding = funnel.find((s) => s.binding);
   return (
-    <div className="rounded border border-line bg-surface p-panel text-sm">
+    <div className="rounded-panel bg-paper p-panel text-label">
       <p className="font-medium">No companies pass.</p>
       {binding ? (
         <p className="text-muted">
-          Loosen the binding filter: <span className="text-accent">{labelFor(binding)}</span> (removed {formatCount(binding.removed)}).
+          Loosen the binding filter: <span className="text-forest">{labelFor(binding)}</span> (removed {formatCount(binding.removed)}).
         </p>
       ) : (
         <p className="text-muted">The universe itself is empty. Widen it in the top bar.</p>

@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("screener layout: banner, as-of line, universe, sieve, results, drawer", async ({ page }) => {
   await page.goto("/?mock=ok");
-  await expect(page.getByTestId("synthetic-banner")).toHaveText("SYNTHETIC DATA: NOT REAL COMPANIES");
-  await expect(page.getByText(/Fundamentals: SEC bulk file of .* ET · Prices: close of/)).toBeVisible();
+  await expect(page.getByTestId("synthetic-banner")).toHaveText("Synthetic data: these are not real companies");
+  await expect(page.getByText(/Filings as of .* ET\. Prices at the close of/)).toBeVisible();
   await expect(page.getByRole("list", { name: "Universe" })).toContainText("ex-SPACs/funds/shells/no-common");
   await expect(page.getByText(/excluded$/)).toBeVisible();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Universe");

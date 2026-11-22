@@ -17,7 +17,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
 
   return (
     <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-      <Link href={screen ? `/?s=${params.get("s")}` : "/"} className="text-sm text-accent-2 underline underline-offset-2">
+      <Link href={screen ? `/?s=${params.get("s")}` : "/"} className="text-label text-forest underline underline-offset-2">
         ← Back to {screen ? screen.name : "the screener"}
       </Link>
       {err ? (
@@ -25,7 +25,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
       ) : !company.data || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 8 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded bg-surface-2" />
+            <div key={k} className="h-6 animate-pulse rounded bg-dune" />
           ))}
         </div>
       ) : (

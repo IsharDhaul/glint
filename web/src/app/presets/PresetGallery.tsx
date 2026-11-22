@@ -4,7 +4,6 @@ import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
-import { Chip } from "@/components/ui/Chip";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
@@ -32,8 +31,8 @@ export function PresetGallery() {
   return (
     <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Presets</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <h1 className="text-title font-semibold">Presets</h1>
+        <p className="max-w-3xl text-label text-muted">
           Starting points from published screens and common heuristics. Thresholds are starting points, not recommendations, and no preset
           claims a return. Each card says what the screen looks for and what it misses.
         </p>
@@ -44,18 +43,18 @@ export function PresetGallery() {
       {list.isPending ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading presets">
           {Array.from({ length: 3 }, (_, k) => (
-            <div key={k} className="h-64 animate-pulse rounded bg-surface-2" />
+            <div key={k} className="h-64 animate-pulse rounded bg-dune" />
           ))}
         </div>
       ) : (
         <>
-          <p className="num text-xs text-muted">{formatCount(list.data?.presets.length ?? 0)} presets</p>
+          <p className="num text-meta text-muted">{formatCount(list.data?.presets.length ?? 0)} presets</p>
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {(list.data?.presets ?? []).map((p, i) => {
               const preset = details[i]?.data?.preset;
               return (
                 <li key={p.id}>
-                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded bg-surface-2" role="status" aria-label={`Loading ${p.name}`} />}
+                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded bg-dune" role="status" aria-label={`Loading ${p.name}`} />}
                 </li>
               );
             })}
@@ -71,16 +70,16 @@ function PresetCard({ preset, defs }: { preset: Preset; defs: Map<string, Metric
   const filters = s.filters?.children ?? [];
   const narrowing = universeChips(s.universe).filter((c) => c.key !== "scope" && c.key !== "exchanges");
   return (
-    <article aria-labelledby={`p-${preset.id}`} className="flex h-full flex-col gap-3 rounded border border-line bg-surface p-panel">
+    <article aria-labelledby={`p-${preset.id}`} className="flex h-full flex-col gap-3 rounded-panel bg-paper p-panel">
       <div className="space-y-1">
-        <h2 id={`p-${preset.id}`} className="text-base font-semibold">
+        <h2 id={`p-${preset.id}`} className="text-prose font-semibold">
           {preset.name}
         </h2>
-        <p className="text-sm">{preset.summary}</p>
+        <p className="text-label">{preset.summary}</p>
       </div>
 
-      <div className="space-y-1 text-xs">
-        <p className="font-semibold tracking-widest text-muted uppercase">Screen</p>
+      <div className="space-y-1 text-meta">
+        <p className="text-meta font-medium text-muted">Screen</p>
         {filters.length === 0 ? (
           <p className="text-muted">No filters: ranking only.</p>
         ) : (
@@ -97,27 +96,23 @@ function PresetCard({ preset, defs }: { preset: Preset; defs: Map<string, Metric
           </p>
         )}
         {narrowing.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1">
-            {narrowing.map((c) => (
-              <Chip key={c.label}>{c.label}</Chip>
-            ))}
-          </div>
+          <p className="pt-1 text-label text-ink-soft">Universe: {narrowing.map((c) => c.label).join(", ")}</p>
         )}
       </div>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer text-xs font-semibold tracking-widest text-muted uppercase">How to read it</summary>
+      <details className="text-label">
+        <summary className="cursor-pointer text-section font-semibold text-ink-soft">How to read it</summary>
         <p className="mt-1 text-muted">{preset.how_to_read}</p>
       </details>
 
-      <p className="text-xs text-muted">
-        <span className="font-medium text-text">Source: </span>
+      <p className="text-meta text-muted">
+        <span className="font-medium text-ink-soft">Source: </span>
         {preset.source}
       </p>
 
       <Link
         href={`/?s=${encodeScreen(s)}`}
-        className="mt-auto inline-flex h-ctl items-center justify-center rounded bg-accent px-3 text-sm font-medium text-on-accent hover:brightness-110"
+        className="mt-auto inline-flex h-ctl items-center justify-center rounded bg-forest px-3 text-label font-medium text-on-forest hover:brightness-110"
         aria-label={`Open ${preset.name} in the screener`}
       >
         Open in screener

@@ -21,24 +21,24 @@ export function CompanyDrawer({ ticker, screen, onClose }: { ticker: string | nu
       onClose={onClose}
       title={
         <>
-          <span className="font-mono text-accent">{ticker}</span> {same ? c?.name : null}
+          <span className="num font-semibold text-forest">{ticker}</span> {same ? c?.name : null}
         </>
       }
       subtitle={same && c ? [c.sic_description ?? c.sector, c.exchange].filter(Boolean).join(" · ") : null}
     >
       {company.error ? (
-        <p role="alert" className="text-sm text-neg">
+        <p role="alert" className="text-label text-neg">
           {company.error.message}
         </p>
       ) : !company.data || !same || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded bg-surface-2" />
+            <div key={k} className="h-6 animate-pulse rounded bg-dune" />
           ))}
         </div>
       ) : (
         <div className="space-y-4">
-          <Link href={pageHref} className="inline-block text-sm text-accent-2 underline underline-offset-2">
+          <Link href={pageHref} className="inline-block text-label text-forest underline underline-offset-2">
             Open the full company page
           </Link>
           <CompanyView data={company.data} metrics={metrics.data.metrics} screen={screen} variant="drawer" />

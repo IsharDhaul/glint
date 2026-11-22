@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/Tooltip";
 import { Button, IconButton } from "@/components/ui/Button";
 import type { components } from "@/lib/api/types";
 import { formatCount, formatValue } from "@/lib/format";
@@ -41,9 +42,14 @@ export function FilterPanel({
     <div className="space-y-4">
       <section aria-labelledby="filters-h" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="filters-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
-            Filters <span className="font-normal normal-case">{screen.filters?.op === "or" ? "(any one may pass)" : "(all must pass)"}</span>
-          </h2>
+          <div className="flex items-center gap-1">
+            <h2 id="filters-h" className="text-section font-semibold text-ink-soft">
+              Filters
+            </h2>
+            <InfoTip label="About filters">
+              {screen.filters?.op === "or" ? "A company is kept if it passes any one filter." : "A company is kept only if it passes every filter, in this order."}
+            </InfoTip>
+          </div>
           <div className="flex gap-1">
             <Button onClick={() => onPick({ mode: "new_or" })} title="Add a group where any one condition passes">
               + OR
@@ -54,8 +60,8 @@ export function FilterPanel({
           </div>
         </div>
         {top.length === 0 ? (
-          <p className="rounded border border-dashed border-line-strong p-panel text-sm text-muted">
-            No filters yet: every company in the universe is listed. Pick a preset or add a filter (press <kbd className="font-mono">f</kbd>).
+          <p className="rounded border border-dashed border-line-strong p-panel text-label text-muted">
+            No filters yet: every company in the universe is listed. Pick a preset or add a filter (press <kbd className="font-code">f</kbd>).
           </p>
         ) : (
           <ol className="space-y-2">
@@ -68,16 +74,16 @@ export function FilterPanel({
                   id={`filter-${i}`}
                   tabIndex={-1}
                   className={`scroll-mt-32 rounded border p-panel transition-colors duration-200 ease-out ${
-                    lit ? "border-accent bg-accent/10" : step?.binding ? "border-accent/60 bg-surface" : isGroup(node) ? "border-dashed border-accent-2/70 bg-surface" : "border-line bg-surface"
+                    lit ? "border-forest bg-forest/10" : step?.binding ? "border-forest/60 bg-paper" : isGroup(node) ? "border-dashed border-forest/70 bg-paper" : "border-line bg-paper"
                   }`}
                 >
                   {step?.binding && (
-                    <span className="mb-1 inline-block rounded-sm bg-accent px-1 text-[10px] font-semibold tracking-wide text-on-accent uppercase">binding</span>
+                    <span className="mb-1 inline-block text-meta text-ink">removes the most</span>
                   )}
                   {isGroup(node) ? (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="rounded-sm bg-accent-2/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-widest text-accent-2 uppercase">Any of (OR)</span>
+                        <span className="text-meta text-muted">Any of</span>
                         <IconButton label="Remove OR group" onClick={() => onRemove({ top: i })}>
                           <span aria-hidden>✕</span>
                         </IconButton>
@@ -85,11 +91,11 @@ export function FilterPanel({
                       <ul className="space-y-2">
                         {(node.children ?? []).map((ch, j) =>
                           isGroup(ch) ? (
-                            <li key={j} className="text-xs text-muted">
+                            <li key={j} className="text-meta text-muted">
                               Nested group (edit in JSON; the UI supports one level).
                             </li>
                           ) : (
-                            <li key={j} className="rounded bg-surface-2 p-2">
+                            <li key={j} className="rounded bg-dune p-2">
                               <ConditionEditor
                                 compact
                                 cond={ch}
@@ -128,10 +134,10 @@ export function FilterPanel({
 
       {screen.rank && (
         <section aria-labelledby="rank-h" className="space-y-2">
-          <h2 id="rank-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+          <h2 id="rank-h" className="text-section font-semibold text-ink-soft">
             Rank by
           </h2>
-          <div className="space-y-1 rounded border border-line bg-surface p-panel text-sm">
+          <div className="space-y-1 rounded-panel bg-paper p-panel text-label">
             {screen.rank.factors.map((f) => (
               <div key={f.metric} className="flex justify-between gap-2">
                 <span>{metrics.get(f.metric)?.name ?? f.metric}</span>
@@ -140,7 +146,7 @@ export function FilterPanel({
                 </span>
               </div>
             ))}
-            <p className="pt-1 text-xs text-muted">
+            <p className="pt-1 text-meta text-muted">
               {screen.rank.method === "rank_sum" ? "Sum of ranks" : "Percentile composite"} · within {screen.rank.within}
             </p>
           </div>
@@ -152,9 +158,9 @@ export function FilterPanel({
 
 function GroupCaption({ step }: { step: FunnelStep }) {
   return (
-    <p className="num text-[11px] text-muted">
+    <p className="num text-meta text-muted">
       Group: {formatCount(step.remaining)} kept · {formatCount(step.removed)} removed
-      {step.removed_missing > 0 && <span className="text-warn"> ({formatCount(step.removed_missing)} for missing data)</span>}
+      {step.removed_missing > 0 && <span className="text-caution"> ({formatCount(step.removed_missing)} for missing data)</span>}
     </p>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { applyPref, DENSITY_KEY, THEME_KEY, type Density, type Theme } from "@/lib/prefs";
+import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
 
-function useHtmlAttr<T extends string>(attr: "theme" | "density", fallback: T): T {
+function useHtmlAttr<T extends string>(attr: "density", fallback: T): T {
   return useSyncExternalStore(
     (notify) => {
       const obs = new MutationObserver(notify);
@@ -27,7 +27,7 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded border border-line-strong bg-surface p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-control border border-sand-soft/60 p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -35,29 +35,14 @@ function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-6 rounded-sm px-2 text-xs transition-colors duration-150 ease-out ${
-            value === o.value ? "bg-surface-2 text-text" : "text-muted hover:text-text"
+          className={`h-6 rounded-control px-2 text-label transition-colors duration-150 ease-out ${
+            value === o.value ? "bg-on-forest text-forest" : "text-sand-soft hover:text-on-forest"
           }`}
         >
           {o.label}
         </button>
       ))}
     </div>
-  );
-}
-
-export function ThemeToggle() {
-  const theme = useHtmlAttr<Theme>("theme", "dark");
-  return (
-    <Segmented
-      label="Theme"
-      value={theme}
-      options={[
-        { value: "dark", label: "Dark" },
-        { value: "light", label: "Light" },
-      ]}
-      onChange={(v) => applyPref("theme", v, THEME_KEY)}
-    />
   );
 }
 

@@ -46,21 +46,21 @@ export function Histogram({
               width={Math.max(x(b.hi) - x(b.lo) - 1, 0.5)}
               y={H - h}
               height={h}
-              className={passes(b) ? "fill-accent-2" : "fill-line-strong"}
+              className={passes(b) ? "fill-forest" : "fill-line-strong"}
             />
           );
         })}
         {markers.map((m, i) => (
-          <line key={i} x1={x(m)} x2={x(m)} y1={0} y2={H} vectorEffect="non-scaling-stroke" strokeWidth={2} className="stroke-accent" />
+          <line key={i} x1={x(m)} x2={x(m)} y1={0} y2={H} vectorEffect="non-scaling-stroke" strokeWidth={2} className="stroke-forest" />
         ))}
       </svg>
       {unit && bins.length > 0 && (
-        <div aria-hidden className="num flex justify-between text-[10px] text-muted">
+        <div aria-hidden className="num flex justify-between text-meta text-muted">
           <span>{formatValue(unit, lo)}</span>
           <span>{formatValue(unit, hi)}</span>
         </div>
       )}
-      <figcaption className="num text-[11px] text-muted">{caption}</figcaption>
+      <figcaption className="num text-meta text-muted">{caption}</figcaption>
     </figure>
   );
 }

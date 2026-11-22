@@ -1,52 +1,71 @@
 import type { ReactNode } from "react";
 
-type Tone = "neutral" | "accent" | "warn";
-
-const TONES: Record<Tone, string> = {
-  neutral: "border-line-strong bg-surface-2 text-text",
-  accent: "border-accent/60 bg-accent/10 text-accent",
-  warn: "border-warn/60 bg-warn/10 text-warn",
-};
-
-/** Compact label: universe rules, sectors, tiers. Pass `onRemove` for a removable chip. */
+/**
+ * A chip is only for something the user can remove or toggle (docs/ui-spec.md §4.9): a universe
+ * rule, a near-miss filter toggle, a pinned ticker. Anything non-interactive is plain text.
+ * - `onToggle` + `pressed`: a toggle button (forest when pressed).
+ * - `onRemove`: a ✕ button; `locked` shows a lock instead, with `lockReason` as its tooltip.
+ */
 export function Chip({
   children,
-  tone = "neutral",
+  pressed,
+  onToggle,
   onRemove,
   removeLabel,
+  locked = false,
+  lockReason,
 }: {
   children: ReactNode;
-  tone?: Tone;
+  pressed?: boolean;
+  onToggle?: () => void;
   onRemove?: () => void;
   removeLabel?: string;
+  locked?: boolean;
+  lockReason?: string;
 }) {
+  const base = "inline-flex h-6 max-w-72 items-center gap-1 rounded-full border px-2.5 text-label whitespace-nowrap";
+  if (onToggle) {
+    return (
+      <button
+        type="button"
+        aria-pressed={pressed ?? false}
+        onClick={onToggle}
+        className={`${base} truncate transition-colors duration-150 ease-out ${
+          pressed ? "border-forest bg-forest text-on-forest" : "border-line-strong bg-paper text-ink-soft hover:border-ink-soft active:bg-dune"
+        }`}
+      >
+        {children}
+      </button>
+    );
+  }
   return (
-    <span
-      className={`inline-flex h-6 items-center gap-1 rounded-full border px-2.5 text-xs whitespace-nowrap ${TONES[tone]}`}
-    >
+    <span className={`${base} ${locked ? "border-line bg-paper text-muted" : "border-line-strong bg-paper text-ink-soft"}`}>
       {children}
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={removeLabel ?? "Remove"}
-          className="-mr-1 inline-flex size-4 items-center justify-center rounded-full opacity-70 hover:opacity-100"
-        >
-          <span aria-hidden>✕</span>
-        </button>
+      {locked ? (
+        <span title={lockReason} aria-label={lockReason ? `Locked: ${lockReason}` : "Locked"} role="img" className="-mr-0.5 inline-flex size-4 items-center justify-center">
+          <LockIcon />
+        </span>
+      ) : (
+        onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={removeLabel ?? "Remove"}
+            className="-mr-1 inline-flex size-4 items-center justify-center rounded-full text-muted hover:text-ink"
+          >
+            <span aria-hidden>✕</span>
+          </button>
+        )
       )}
     </span>
   );
 }
 
-/** Small count/status badge used in tables (flag count, coverage). */
-export function Badge({ children, tone = "neutral", title }: { children: ReactNode; tone?: Tone; title?: string }) {
+function LockIcon() {
   return (
-    <span
-      title={title}
-      className={`num inline-flex h-5 min-w-5 items-center justify-center rounded border px-1.5 text-[11px] font-medium ${TONES[tone]}`}
-    >
-      {children}
-    </span>
+    <svg viewBox="0 0 12 12" aria-hidden className="size-3 fill-none stroke-current" strokeWidth={1.4}>
+      <rect x="2.5" y="5.5" width="7" height="5" rx="1" />
+      <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
+    </svg>
   );
 }

@@ -31,7 +31,7 @@ export function InfoMark({ note }: { note: CellNote }) {
         </>
       }
     >
-      <span aria-label="Note" className="ml-0.5 text-[10px] text-accent-2">
+      <span aria-label="Note" className="ml-0.5 text-meta text-forest">
         ⓘ
       </span>
     </Tooltip>

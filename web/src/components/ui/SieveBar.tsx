@@ -43,36 +43,36 @@ export function SieveBar({
               aria-label={`${label}: ${formatCount(step.remaining)} remain, ${removedText}${
                 step.removed_missing > 0 ? `, ${formatCount(step.removed_missing)} of them for missing data` : ""
               }${step.binding ? ", binding filter" : ""}${last && !universe ? ", final result" : ""}`}
-              className={`group flex w-full max-w-64 flex-col gap-1 rounded border px-2.5 py-1.5 text-left transition-colors duration-150 ease-out enabled:hover:bg-surface-2 ${
-                step.binding ? "border-accent bg-accent/10" : last ? "border-line-strong bg-surface-2" : "border-line bg-surface"
+              className={`group flex w-full max-w-64 flex-col gap-1 rounded border px-2.5 py-1.5 text-left transition-colors duration-150 ease-out enabled:hover:bg-dune ${
+                step.binding ? "border-forest bg-forest/10" : last ? "border-line-strong bg-dune" : "border-line bg-paper"
               }`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] text-muted">
+              <span className="flex items-center gap-1.5 text-meta text-muted">
                 <span className="truncate">{label}</span>
                 {step.binding && (
-                  <span className="shrink-0 rounded-sm bg-accent px-1 text-[10px] font-semibold tracking-wide text-on-accent uppercase">binding</span>
+                  <span className="shrink-0 text-meta text-ink">removes the most</span>
                 )}
               </span>
-              <span className={`num text-base leading-none font-semibold ${last ? "text-accent" : "text-text"}`}>
+              <span className={`num text-prose leading-none font-semibold ${last ? "text-forest" : "text-ink-soft"}`}>
                 {last && <span aria-hidden>◆ </span>}
                 {formatCount(step.remaining)}
               </span>
               <span aria-hidden className="flex h-1.5 justify-center rounded-full bg-line">
                 <span
-                  className={`h-full rounded-full transition-[width] duration-200 ease-out ${step.binding || last ? "bg-accent" : "bg-accent-2"}`}
+                  className={`h-full rounded-full transition-[width] duration-200 ease-out ${step.binding || last ? "bg-forest" : "bg-forest"}`}
                   style={{ width: `${Math.max(share * 100, 2)}%` }}
                 />
               </span>
               {(step.removed > 0 || !universe) && (
-                <span className="num text-[11px] text-muted">
+                <span className="num text-meta text-muted">
                   −{formatCount(step.removed)}
                   {universe && " excluded"}
-                  {step.removed_missing > 0 && <span className="text-warn"> · −{formatCount(step.removed_missing)} missing</span>}
+                  {step.removed_missing > 0 && <span className="text-caution"> · −{formatCount(step.removed_missing)} missing</span>}
                 </span>
               )}
             </button>
             {!last && (
-              <span aria-hidden className="self-center text-xs text-muted">
+              <span aria-hidden className="self-center text-meta text-muted">
                 ▸
               </span>
             )}

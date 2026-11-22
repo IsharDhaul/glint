@@ -50,8 +50,8 @@ export function Toolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-2">
-      <h1 className="mr-1 truncate text-sm font-semibold" title={screen.name}>
+    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
+      <h1 className="mr-1 truncate text-section font-semibold text-ink" title={screen.name}>
         {screen.name}
       </h1>
       <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
@@ -60,6 +60,8 @@ export function Toolbar({
             <Chip
               onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
               removeLabel={`Remove universe rule: ${c.label}`}
+              locked={!c.clear}
+              lockReason={c.clear ? undefined : "Glint always applies this rule."}
             >
               {c.label}
             </Chip>
@@ -71,13 +73,13 @@ export function Toolbar({
               side="bottom"
               tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
             >
-              <Chip tone="warn">{formatCount(excluded)} excluded</Chip>
+              <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
             </Tooltip>
           </li>
         )}
       </ul>
       <div className="ml-auto flex items-center gap-1">
-        <span aria-live="polite" className="mr-1 text-xs text-muted">
+        <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}
         </span>
         <Menu

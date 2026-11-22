@@ -10,7 +10,7 @@ function Row({ name, q, summary }: { name: string; q: { isPending: boolean; erro
   const err = q.error instanceof ApiError ? `${q.error.kind}: ${q.error.message}` : q.error ? String(q.error) : null;
   return (
     <tr className="h-row border-t border-line" data-testid={`hook-${name}`}>
-      <th scope="row" className="px-cell text-left font-mono font-normal text-accent">
+      <th scope="row" className="px-cell text-left num font-semibold text-forest">
         {name}
       </th>
       <td className="px-cell">
@@ -33,8 +33,8 @@ export default function DataPage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Data layer</h1>
-      <table className="w-full text-sm">
+      <h1 className="text-title font-semibold text-ink">Data layer</h1>
+      <table className="w-full text-label">
         <tbody>
           <Row name="meta" q={meta} summary={(d: NonNullable<typeof meta.data>) => `build ${d.build_id}, synthetic=${String(d.synthetic)}`} />
           <Row name="metrics" q={metrics} summary={(d: NonNullable<typeof metrics.data>) => `${d.metrics.length} metrics`} />

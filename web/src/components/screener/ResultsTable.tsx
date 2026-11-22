@@ -3,7 +3,6 @@
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Badge } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -113,14 +112,14 @@ export function ResultsTable({
   return (
     <section aria-labelledby="results-h" className="space-y-2">
       <div className="flex items-center gap-2">
-        <h2 id="results-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+        <h2 id="results-h" className="text-section font-semibold text-ink-soft">
           Results
         </h2>
-        <p className="num text-xs text-muted" aria-live="polite">
+        <p className="num text-meta text-muted" aria-live="polite">
           {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} companies`}
         </p>
         {pending && (
-          <span role="status" data-testid="results-pending" className="text-xs text-accent-2">
+          <span role="status" data-testid="results-pending" className="text-meta text-forest">
             Updating…
           </span>
         )}
@@ -128,11 +127,11 @@ export function ResultsTable({
       </div>
       <div
         ref={scrollRef}
-        className={`max-h-[70vh] overflow-auto rounded border border-line transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        className={`max-h-[70vh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
-        <table className="w-full border-collapse text-sm" aria-rowcount={tableRows.length + 1}>
-          <thead className="sticky top-0 z-20 bg-surface-2 text-left text-xs text-muted">
+        <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>
+          <thead className="sticky top-0 z-20 bg-dune text-left text-meta text-muted">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="h-row">
                 {group.headers.map((h) => {
@@ -146,14 +145,14 @@ export function ResultsTable({
                       scope="col"
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
                       className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
-                        kind === "ticker" ? "sticky left-0 z-10 bg-surface-2" : ""
+                        kind === "ticker" ? "sticky left-0 z-10 bg-dune" : ""
                       }`}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
-                          className={`inline-flex items-center gap-1 rounded-sm hover:text-text ${sorted ? "text-text" : ""}`}
+                          className={`inline-flex items-center gap-1 rounded-control hover:text-ink-soft ${sorted ? "text-ink-soft" : ""}`}
                         >
                           <HeaderLabel def={def} text={kind === "flags" ? "⚑" : kind === "coverage" ? "Cov." : def.label} srText={label} />
                           <span aria-hidden className="w-2">
@@ -201,8 +200,8 @@ export function ResultsTable({
                     else return;
                     e.preventDefault();
                   }}
-                  className={`group h-row cursor-pointer border-t border-line hover:bg-surface-2 focus-visible:bg-surface-2 aria-selected:bg-accent/10 ${
-                    freshTickers.has(r.ticker) ? "glint-new" : ""
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-dune focus-visible:bg-dune aria-selected:bg-forest/10 ${
+                    freshTickers.has(r.ticker) ? "entered" : ""
                   }`}
                 >
                   {row.getAllCells().map((cell) => {
@@ -218,7 +217,7 @@ export function ResultsTable({
                         );
                       case "ticker":
                         return (
-                          <th key={cell.id} scope="row" className="sticky left-0 z-10 bg-bg px-cell text-left font-mono font-medium text-accent group-hover:bg-surface-2 group-focus-visible:bg-surface-2">
+                          <th key={cell.id} scope="row" className="sticky left-0 z-10 bg-paper px-cell text-left num font-semibold text-forest group-hover:bg-dune group-focus-visible:bg-dune">
                             {r.ticker}
                           </th>
                         );
@@ -226,9 +225,9 @@ export function ResultsTable({
                         return (
                           <td key={cell.id} className="px-cell text-right">
                             {typeof v === "number" ? (
-                              <Badge tone={v > 0 ? "warn" : "neutral"} title={`${formatCount(v)} active flags: open the row to read them`}>
+                              <span className={`num ${v > 0 ? "text-caution" : "text-muted"}`} title={`${formatCount(v)} active flags: open the row to read them`}>
                                 {formatCount(v)}
-                              </Badge>
+                              </span>
                             ) : (
                               <NullValue note={note} />
                             )}
@@ -238,7 +237,7 @@ export function ResultsTable({
                         return (
                           <td key={cell.id} className="px-cell text-right">
                             {typeof v === "number" ? (
-                              <Badge title={`Coverage: ${def.definition ?? ""}`}>{formatValue("frac", v)}</Badge>
+                              <span className="num" title={`Coverage: ${def.definition ?? ""}`}>{formatValue("frac", v)}</span>
                             ) : (
                               <NullValue note={note} />
                             )}

@@ -86,22 +86,16 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await expect(input).toBeFocused();
   });
 
-  test("focus rings are the accent colour", async ({ page }) => {
+  test("focus rings are purple, with a paper gap", async ({ page }) => {
     await page.goto("/?mock=ok");
     await expect(rows(page).first()).toBeVisible();
     const button = page.getByRole("button", { name: "+ Filter" });
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    const ring = () =>
-      button.evaluate((el) => {
-        const s = getComputedStyle(el);
-        const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-        const accent = `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
-        return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor === accent ? "accent" : s.outlineColor}`;
-      });
-    // transition-colors also fades outline-color in, so wait for it to settle.
-    await expect.poll(ring).toBe("solid 2px accent");
+    const ring = () => button.evaluate((el) => getComputedStyle(el).boxShadow);
+    // --focus-ring: 2px paper, then 2px purple (#8B5CF6) outside it.
+    await expect.poll(ring).toContain("rgb(139, 92, 246)");
   });
 
   test("reduced motion turns off animation and transitions", async ({ page }) => {
@@ -128,7 +122,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     for (const path of ["/", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
       await page.goto(`${path}?mock=ok`);
       const banner = page.getByTestId("synthetic-banner");
-      await expect(banner, path).toHaveText("SYNTHETIC DATA: NOT REAL COMPANIES");
+      await expect(banner, path).toHaveText("Synthetic data: these are not real companies");
       await expect(banner.getByRole("button")).toHaveCount(0);
     }
   });

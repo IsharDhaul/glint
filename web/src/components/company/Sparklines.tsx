@@ -21,14 +21,14 @@ export default function Sparklines({
   metrics: Map<string, MetricDefinition>;
 }) {
   const ids = Object.keys(history).filter((id) => (history[id]?.length ?? 0) > 0);
-  if (ids.length === 0) return <p className="text-sm text-muted">This build keeps no history for this company.</p>;
+  if (ids.length === 0) return <p className="text-label text-muted">This build keeps no history for this company.</p>;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {ids.map((id) => {
         const def = metrics.get(id) ?? { id, name: id, unit: "score" as const };
         return (
-          <figure key={id} className="space-y-1 rounded border border-line bg-surface-2/50 p-2">
-            <figcaption className="text-xs font-medium">{def.name}</figcaption>
+          <figure key={id} className="space-y-1 rounded-panel bg-paper p-2">
+            <figcaption className="text-meta font-medium">{def.name}</figcaption>
             <div className="grid grid-cols-2 gap-2">
               <Spark label="FY" points={series(history[id], "fy")} def={def} />
               <Spark label="TTM" points={series(history[id], "ttm")} def={def} />
@@ -54,11 +54,11 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
       : `${def.name}, ${label}: no values`;
   return (
     <div className="min-w-0">
-      <div className="flex items-baseline justify-between text-[10px] text-muted">
+      <div className="flex items-baseline justify-between text-meta text-muted">
         <span>
           {label} · {formatCount(points.length)}
         </span>
-        <span className="num text-text">
+        <span className="num text-ink-soft">
           {newest && newest.value !== null ? (
             formatMetric(def, newest.value)
           ) : (
@@ -71,14 +71,14 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }} accessibilityLayer={false}>
               <YAxis hide domain={["dataMin", "dataMax"]} />
-              <Line type="monotone" dataKey="value" stroke="var(--accent-2)" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="value" stroke="var(--forest)" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
               <Tooltip
                 cursor={{ stroke: "var(--line-strong)" }}
                 content={({ active, payload }) => {
                   const p = active ? (payload?.[0]?.payload as HistoryPoint | undefined) : undefined;
                   if (!p) return null;
                   return (
-                    <div className="num rounded border border-line-strong bg-surface px-2 py-1 text-[11px] shadow">
+                    <div className="num rounded-panel bg-paper px-2 py-1 text-meta shadow-overlay">
                       {formatDate(p.period_end)}: {p.value === null ? "—" : formatMetric(def, p.value)}
                     </div>
                   );
@@ -88,7 +88,7 @@ function Spark({ label, points, def }: { label: string; points: HistoryPoint[]; 
           </ResponsiveContainer>
         </div>
       ) : (
-        <div role="img" aria-label={summary} className="flex h-10 items-center text-[10px] text-muted">
+        <div role="img" aria-label={summary} className="flex h-10 items-center text-meta text-muted">
           Not enough points
         </div>
       )}

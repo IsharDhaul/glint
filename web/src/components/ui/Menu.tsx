@@ -60,7 +60,7 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
             setOpen(true);
           }
         }}
-        className="inline-flex h-ctl items-center gap-1.5 rounded border border-line-strong bg-surface-2 px-3 text-sm transition-colors duration-150 ease-out hover:border-accent"
+        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label transition-colors duration-150 ease-out hover:border-forest"
       >
         {label} <span aria-hidden>▾</span>
       </button>
@@ -69,7 +69,7 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
           id={menuId}
           role="menu"
           onKeyDown={onMenuKey}
-          className={`absolute top-full z-40 mt-1 w-72 rounded border border-line-strong bg-surface-2 p-1 shadow-xl ${align === "end" ? "right-0" : "left-0"}`}
+          className={`absolute top-full z-40 mt-1 w-72 rounded-panel bg-paper p-1 shadow-overlay ${align === "end" ? "right-0" : "left-0"}`}
         >
           {items.map((item, i) => (
             <button
@@ -84,10 +84,10 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
                 item.onSelect();
                 close();
               }}
-              className="block w-full rounded-sm px-2.5 py-1.5 text-left text-sm hover:bg-surface focus:bg-surface"
+              className="block w-full rounded-control px-2.5 py-1.5 text-left text-label hover:bg-paper focus:bg-paper"
             >
               <span className="block">{item.label}</span>
-              {item.hint && <span className="block text-xs text-muted">{item.hint}</span>}
+              {item.hint && <span className="block text-meta text-muted">{item.hint}</span>}
             </button>
           ))}
         </div>

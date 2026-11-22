@@ -14,7 +14,7 @@ import { UnitInput } from "./UnitInput";
 
 type FunnelStep = components["schemas"]["FunnelStep"];
 
-const SELECT = "h-ctl rounded border border-line-strong bg-surface-2 px-1.5 text-sm";
+const SELECT = "h-ctl rounded-control border border-line-strong bg-paper px-1.5 text-label";
 
 /** One condition: metric, comparator, unit-aware value, missing policy, distribution. */
 export function ConditionEditor({
@@ -52,7 +52,7 @@ export function ConditionEditor({
           <button
             type="button"
             onClick={onChangeMetric}
-            className="text-left text-sm font-medium underline decoration-line-strong decoration-dotted underline-offset-4 hover:decoration-accent"
+            className="text-left text-label font-medium underline decoration-line-strong decoration-dotted underline-offset-4 hover:decoration-forest"
             aria-label={`Metric: ${name}. Change metric`}
           >
             {name}
@@ -80,12 +80,12 @@ export function ConditionEditor({
       </div>
 
       {kind !== "none" && (
-        <label className="flex items-center gap-2 text-xs text-muted">
+        <label className="flex items-center gap-2 text-meta text-muted">
           <input
             type="checkbox"
             checked={cond.missing === "pass"}
             onChange={(e) => set({ missing: e.target.checked ? "pass" : "fail" })}
-            className="accent-accent"
+            className="accent-forest"
           />
           Missing values pass
         </label>
@@ -126,7 +126,7 @@ function ValueFields({
       return (
         <>
           <UnitInput unit={unit} value={num(lo)} onCommit={(v) => both(v, num(hi))} label={`${name} lower bound`} />
-          <span className="text-xs text-muted">and</span>
+          <span className="text-meta text-muted">and</span>
           <UnitInput unit={unit} value={num(hi)} onCommit={(v) => both(num(lo), v)} label={`${name} upper bound`} />
         </>
       );
@@ -166,7 +166,7 @@ function ValueFields({
               {sectors.map((s) => {
                 const on = chosen.includes(s);
                 return (
-                  <label key={s} className={`cursor-pointer rounded-full border px-2 py-0.5 text-xs ${on ? "border-accent bg-accent/10 text-accent" : "border-line-strong text-muted"}`}>
+                  <label key={s} className={`cursor-pointer rounded-full border px-2 py-0.5 text-meta ${on ? "border-forest bg-forest/10 text-forest" : "border-line-strong text-muted"}`}>
                     <input
                       type="checkbox"
                       className="sr-only"
@@ -204,12 +204,12 @@ function incompleteHint(cond: Condition, kind: ReturnType<typeof valueKind>): st
 }
 
 function StepCaption({ step, complete, inGroup, hint }: { step?: FunnelStep; complete: boolean; inGroup: boolean; hint: string | null }) {
-  if (!complete) return <p className="text-[11px] text-warn">{hint ?? "Enter a value to apply this filter."}</p>;
-  if (!step) return <p className="text-[11px] text-muted">{inGroup ? "Counted with its group." : "Updating…"}</p>;
+  if (!complete) return <p className="text-meta text-caution">{hint ?? "Enter a value to apply this filter."}</p>;
+  if (!step) return <p className="text-meta text-muted">{inGroup ? "Counted with its group." : "Updating…"}</p>;
   return (
-    <p className="num text-[11px] text-muted">
+    <p className="num text-meta text-muted">
       {formatCount(step.remaining)} kept · {formatCount(step.removed)} removed
-      {step.removed_missing > 0 && <span className="text-warn"> ({formatCount(step.removed_missing)} for missing data)</span>}
+      {step.removed_missing > 0 && <span className="text-caution"> ({formatCount(step.removed_missing)} for missing data)</span>}
     </p>
   );
 }
@@ -226,8 +226,8 @@ function DistributionPanel({ metric, cond, caption }: { metric: MetricDefinition
     markers = [v[0], v[1]];
     pass = { min: v[0], max: v[1] };
   }
-  if (dist.error) return <div className="space-y-1">{caption}<p className="text-[11px] text-muted">Distribution unavailable.</p></div>;
-  if (!dist.data) return <div className="h-12 animate-pulse rounded bg-surface-2" role="status" aria-label="Loading distribution" />;
+  if (dist.error) return <div className="space-y-1">{caption}<p className="text-meta text-muted">Distribution unavailable.</p></div>;
+  if (!dist.data) return <div className="h-12 animate-pulse rounded bg-dune" role="status" aria-label="Loading distribution" />;
   const d = dist.data;
   const median = d.percentiles.p50;
   return (
@@ -240,7 +240,7 @@ function DistributionPanel({ metric, cond, caption }: { metric: MetricDefinition
         label={`${metric.name} distribution across the build${markers.length ? `, threshold at ${markers.map((m) => formatValue(metric.unit, m)).join(" and ")}` : ""}`}
         caption={caption}
       />
-      <p className="num text-[10px] text-muted">
+      <p className="num text-meta text-muted">
         {formatCount(d.count)} with a value · {formatCount(d.null_count)} missing
         {median !== undefined && ` · median ${formatValue(metric.unit, median)}`}
       </p>

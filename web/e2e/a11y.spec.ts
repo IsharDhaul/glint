@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Automated WCAG 2.1 A/AA checks (axe) on every page and the main overlays, both themes.
+// Automated WCAG 2.1 A/AA checks (axe) on every page and the main overlays (one theme: light).
 // Fails on serious and critical violations; minor/moderate are printed for review.
 
 async function scan(page: Page, label: string) {
@@ -11,12 +11,8 @@ async function scan(page: Page, label: string) {
   expect(summary, `${label}\n${summary.join("\n")}`).toEqual([]);
 }
 
-for (const theme of ["dark", "light"] as const) {
-  test.describe(`${theme} theme`, () => {
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript((t) => localStorage.setItem("glint.theme", t), theme);
-    });
-
+{
+  test.describe("light theme", () => {
     test("screener with a preset, drawer and picker", async ({ page }) => {
       await page.goto("/?mock=ok");
       await page.getByRole("button", { name: "Presets" }).click();
