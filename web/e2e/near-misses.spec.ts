@@ -10,33 +10,32 @@ async function reasonOf(glyph: Locator): Promise<string> {
 }
 
 test("null comparisons show — or n/m with the reason from NearMiss.note (CONTRACT #18)", async ({ page }) => {
-  // A ratio vs-median filter: the mock has no sector medians, so every near miss carries a note,
-  // NEGATIVE_DENOMINATOR ("n/m") or SMALL_PEER_GROUP ("—"), as the engine would for those cases.
-  const screen = {
-    dsl_version: 1,
-    name: "Note check",
-    filters: {
-      op: "and",
-      children: [
-        { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" },
-        { metric: "pe_ttm", cmp: "vs_sector_median_lte", value: 0.8, missing: "fail" },
-      ],
-    },
-    limit: 100,
-    near_misses: true,
+  // Each screen hits one null path for real (the mock evaluates screens like the engine):
+  // a sector whose median net debt is ≤ 0 (a ratio to it is n/m), and sectors too small to rank.
+  const open = async (filter: object, universe: object) => {
+    const screen = { dsl_version: 1, name: "Note check", filters: { op: "and", children: [filter] }, universe, limit: 100, near_misses: true };
+    await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
+    const panel = page.getByRole("region", { name: "Near misses" });
+    await expect(panel.getByRole("listitem").first()).toBeVisible();
+    return panel;
   };
-  await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
-  const panel = page.getByRole("region", { name: "Near misses" });
-  await expect(panel.getByRole("listitem").first()).toBeVisible();
 
+  let panel = await open({ metric: "net_debt", cmp: "vs_sector_median_lte", value: 0.8, missing: "fail" }, { sectors_include: ["Capital Markets", "Technology"] });
   const nm = panel.getByText("n/m", { exact: true }).first();
   await expect(nm).toBeVisible();
-  expect(await reasonOf(nm)).toContain("NEGATIVE_DENOMINATOR");
+  expect(await reasonOf(nm)).toContain("Not meaningful: the denominator is zero or negative");
 
+  panel = await open(
+    { metric: "operating_margin", cmp: "pct_rank_gte", value: 0.7, within: "sector", missing: "fail" },
+    { sectors_include: ["Capital Markets", "Consumer Staples"], market_cap_min: 1e9 },
+  );
   const dash = panel.getByText("—", { exact: true }).first();
   await expect(dash).toBeVisible();
-  expect(await reasonOf(dash)).toMatch(/SMALL_PEER_GROUP|MISSING_INPUT|NOT_APPLICABLE_SECTOR|INSUFFICIENT_HISTORY/);
-  expect(await reasonOf(dash)).not.toContain("no reason given");
+  const reason = await reasonOf(dash);
+  expect(reason).toContain("Too few companies in the sector");
+  expect(reason).not.toContain("no reason given");
+  // Reason codes are internal: the tooltip says it in words.
+  expect(reason).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b/);
 });
 
 test.beforeEach(async ({ page }) => {
@@ -51,7 +50,9 @@ test("rows show the failed filter, the value, the threshold and the gap", async 
   const first = panel.getByRole("listitem").first();
   await expect(first).toContainText("failed");
   await expect(first).toContainText("vs ");
-  await expect(panel).toContainText("away");
+  // The gap is in the metric's own unit ("4.8 pp short"), never a relative "% away".
+  await expect(panel).toContainText(/\d pp short/);
+  await expect(panel).not.toContainText("away");
 });
 
 test("filter chips narrow the list to one failed filter", async ({ page }) => {

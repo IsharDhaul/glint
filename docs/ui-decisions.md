@@ -1,0 +1,23 @@
+# UI upgrade decisions
+
+One dated line per non-obvious choice made while working through `docs/glint-ui-upgrade.md`.
+
+## Phase 0: recon and trust fixes
+
+- 2026-11-22 · The brief was untracked at the repo root; moved to `docs/glint-ui-upgrade.md` so it's versioned with the work.
+- 2026-11-22 · Phase 0 ran on branch `ui/phase-0-trust` in its own worktree, because `main` had uncommitted Up-C work (`config/sectors.yaml`, `engine/glint/universe/*`) that this phase shouldn't touch.
+- 2026-11-22 · The mock now filters for real. `web/src/mocks/evaluate.ts` re-implements the engine's rules over the mock companies: universe, percent_rank, sector medians, small-peer nulls, missing policy, sequential funnel, near-miss explanation and ranking. Results, near misses and why-passed all come from one evaluation, so they can't disagree. The old seeded sampler (`rng.ts`) is deleted.
+- 2026-11-22 · The mock's screen settings (`float_tolerance`, `small_peer_group_min`) ship in `web/mocks/profiles.json` from `config/thresholds.yaml` (principle 8). `MAX_NEAR_MISSES = 25` is repeated from the engine's own code constant.
+- 2026-11-22 · Mock mode's universe is the 300 exported companies. `web/mocks/meta.json` universe counts now describe those 300, not the 6,000-row build, so the header count matches the first sieve stage.
+- 2026-11-22 · `glint fixtures synthetic` now exports each company's header, flags and history (`profiles.json`, `history.json`), and the mock serves them as they are. The mock invents no flag, filing date or history point.
+- 2026-11-22 · Synthetic values are rounded to 6 dp once, at generation, so the build and the mocks hold identical numbers. A history series' newest point is that rounded headline value. Flag evidence carries the exact metric value, not a re-rounded copy.
+- 2026-11-22 · `?mock=empty` appends a filter nothing passes (labelled "Empty-results scenario" in the sieve), so the empty state still sits on an honest funnel.
+- 2026-11-22 · Mock sources are derived from the header's 10-K and 10-Q dates, with fake accession numbers that link nowhere, so "days since filing", the filing dates and the sources list agree.
+- 2026-11-22 · Screen check heading: "Passes all N" or "Passes N of M", plus "Fails <metric names>" when any fail; "Screen check" when the company is outside the screen's universe. With no screen there's nothing to check, so the section is left out. Verdicts roll leaf outcomes up to top-level filters (`lib/screen/check.ts`), because an OR group can pass while a child fails.
+- 2026-11-22 · Near-miss distance is displayed in the metric's own unit, computed from value and threshold ("7.5 pp short", "0.4x over", "$120M below the range", "3.0 pts short"). The engine's relative `distance` still orders the list, because pp can't be compared with $. The engine has no `abs()` bug, since distance is only computed for rows that fail. The bad near misses in the review came from the mock sampling passing rows.
+- 2026-11-22 · Removed the P0/P1 and "planned" badges from the dictionary and metric picker. `/api/metrics` returns live metrics only, so "planned" never described anything a real-build user could see.
+- 2026-11-22 · Registry prose is translated for display by `plainText()` (`lib/labels.ts`): reason codes become words, and § references and config paths are dropped. `config/metrics.yaml`, the API and `docs/metrics.md` keep the precise wording. Rewriting the source text belongs to Phase 4 item 11.
+- 2026-11-22 · Null-value tooltips no longer print the reason code (`DERIVED_INPUT` etc.); the plain label and the API's message remain.
+- 2026-11-22 · Engine invariants (`engine/tests/api/test_invariants.py`) run on a synthetic build. A real build is checked only when `GLINT_INVARIANTS_DATA_DIR` is set, so tests still never read real data dirs by default.
+- 2026-11-22 · `devIndicators: false` hides the Next.js dev badge. The dev overlay's "Insight" pill (a framework security notice) still shows in `next dev` only, never in production builds.
+- 2026-11-22 · A worktree needs its own `npm ci`: Turbopack refuses a `node_modules` symlinked from outside the project root.

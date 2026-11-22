@@ -27,7 +27,7 @@ test("load → filter → preset → drawer → CSV → share URL", async ({ pag
 
   // Open the drawer
   await page.locator("tbody tr[data-index]").first().click();
-  await expect(page.getByRole("dialog").getByRole("region", { name: "Why it passed" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("region", { name: "Screen check" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   // Export CSV

@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
-import { Badge } from "@/components/ui/Chip";
 import { useMetrics } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
-import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, SCOPE_LABEL, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
+import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, plainText, SCOPE_LABEL, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 type Category = components["schemas"]["Category"];
@@ -121,16 +120,8 @@ function MetricEntry({ m }: { m: MetricDefinition }) {
         </h2>
         <code className="font-mono text-xs text-muted">{m.id}</code>
         <span className="text-xs text-muted">{CATEGORY_LABEL[m.category]}</span>
-        <span className="ml-auto flex gap-1">
-          <Badge>{m.priority}</Badge>
-          {m.status !== "live" && (
-            <Badge tone="warn" title="Defined but not computed in real builds yet">
-              planned
-            </Badge>
-          )}
-        </span>
       </div>
-      <p className="font-mono text-sm">{m.definition}</p>
+      <p className="font-mono text-sm">{plainText(m.definition)}</p>
       <dl className="grid gap-x-6 gap-y-0.5 text-xs sm:grid-cols-[max-content_1fr_max-content_1fr]">
         <dt className="text-muted">Unit</dt>
         <dd>{UNIT_LABEL[m.unit]}</dd>
@@ -163,7 +154,7 @@ function MetricEntry({ m }: { m: MetricDefinition }) {
           {notes.map(([scope, text]) => (
             <p key={scope}>
               <span className="font-medium">{SCOPE_LABEL[scope as keyof typeof SCOPE_LABEL] ?? scope}: </span>
-              <span className="text-muted">{text}</span>
+              <span className="text-muted">{plainText(text)}</span>
             </p>
           ))}
         </div>

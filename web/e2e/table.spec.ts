@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import lz from "lz-string";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/?mock=ok");
@@ -48,9 +49,10 @@ test("keyboard: j/k move between rows, Enter opens the drawer", async ({ page })
 });
 
 test("virtualised rows: End reaches the last row", async ({ page }) => {
-  await page.getByRole("button", { name: "Presets" }).click();
-  await page.getByRole("menuitem", { name: /Dilution watch/ }).click();
-  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText(" OR ");
+  // A broad screen, so there are more rows than fit on screen.
+  const broad = { dsl_version: 1, name: "Broad", filters: { op: "and", children: [{ metric: "revenue_ttm", cmp: "not_null" }] }, limit: 100, near_misses: false };
+  await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(broad))}`);
+  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Revenue");
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
   const rows = page.locator("tbody tr[data-index]");
   await rows.first().focus();

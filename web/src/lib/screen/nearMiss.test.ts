@@ -43,7 +43,7 @@ describe("near-miss display", () => {
     const p = nm({ cmp: "pct_rank_gte", value: 0.67, threshold: 0.7, distance: 0.03 });
     expect(nearMissUnit(p, metrics)).toBe("frac");
     expect(describeThreshold(p, metrics)).toBe("percentile ≥ 70.0%");
-    expect(describeDistance(p)).toBe("3.0 pts away");
+    expect(describeDistance(p, metrics)).toBe("3.0 pts short");
   });
 
   it("vs-median shows the raw threshold the median implies", () => {
@@ -52,9 +52,20 @@ describe("near-miss display", () => {
     );
   });
 
-  it("relative distance, and none when the API has none", () => {
-    expect(describeDistance(nm({}))).toBe("2.7% away");
-    expect(describeDistance(nm({ distance: null }))).toBeNull();
+  it("distance is in the metric's own unit, with the direction in words", () => {
+    expect(describeDistance(nm({}), metrics)).toBe("0.4 pp short"); // 14.6% vs ≥ 15%
+    expect(describeDistance(nm({ metric: "pe_ttm", cmp: "lte", value: 22.4, threshold: 20 }), metrics)).toBe("2.4x over");
+    expect(describeDistance(nm({ metric: "pe_ttm", cmp: "between", threshold: [8, 20], value: 21 }), metrics)).toBe("1.0x above the range");
+    expect(describeDistance(nm({ metric: "market_cap", cmp: "gte", value: 8.8e8, threshold: 1e9 }), metrics)).toBe("$120M short");
+    expect(describeDistance(nm({ metric: "market_cap", cmp: "vs_sector_median_gte", value: 1e9, threshold: 1.2e9 }), metrics)).toBe("$200M short");
+    expect(describeDistance(nm({ cmp: "gt", value: 0.15, threshold: 0.15 }), metrics)).toBe("at the threshold");
+  });
+
+  it("no distance without both sides, or for a value that doesn't fail (never an abs() flip)", () => {
+    expect(describeDistance(nm({ value: null }), metrics)).toBeNull();
+    expect(describeDistance(nm({ threshold: null }), metrics)).toBeNull();
+    // −1.9x passes "≤ 2.0x": it must never read as a miss.
+    expect(describeDistance(nm({ metric: "pe_ttm", cmp: "lte", value: -1.9, threshold: 2 }), metrics)).toBeNull();
   });
 
   it("reads NearMiss.note (CONTRACT #18)", () => {

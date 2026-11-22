@@ -39,7 +39,7 @@ test("real build: preset → drawer → sec.gov source → CSV → share URL", a
   // Open the drawer: every source links to SEC EDGAR
   await first.click();
   const drawer = page.getByRole("dialog");
-  await expect(drawer.getByRole("region", { name: "Why it passed" })).toBeVisible();
+  await expect(drawer.getByRole("region", { name: "Screen check" })).toBeVisible();
   const links = drawer.getByRole("region", { name: "Sources" }).getByRole("link");
   await expect(links.first()).toBeVisible();
   for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {

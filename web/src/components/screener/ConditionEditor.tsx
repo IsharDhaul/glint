@@ -7,6 +7,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useDistribution } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
+import { plainText, UNIT_LABEL } from "@/lib/labels";
 import { allowedComparators, CMP_LABEL, FILTER_FIELDS, isComplete, unitOf, valueKind, vsMedianUnit, withComparator } from "@/lib/screen/filters";
 import type { Condition, MetricDefinition, Sector } from "@/lib/screen/types";
 import { UnitInput } from "./UnitInput";
@@ -47,7 +48,7 @@ export function ConditionEditor({
   return (
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-2">
-        <Tooltip tip={def ? `${def.definition} · ${def.basis.toUpperCase()} · ${def.unit}` : "Glint sector (from the SIC code)"} side="bottom">
+        <Tooltip tip={def ? `${plainText(def.definition)} · ${def.basis.toUpperCase()} · ${UNIT_LABEL[def.unit]}` : "Glint sector (from the SIC code)"} side="bottom">
           <button
             type="button"
             onClick={onChangeMetric}

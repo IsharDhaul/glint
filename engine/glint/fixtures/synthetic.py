@@ -25,7 +25,14 @@ import orjson
 import polars as pl
 import yaml
 
-from glint.contracts.api import CellNote, MetricsResponse, ResultRow
+from glint.contracts.api import (
+    CellNote,
+    CellValue,
+    CompanyHeader,
+    FlagOut,
+    MetricsResponse,
+    ResultRow,
+)
 from glint.contracts.db import (
     BUILD_TABLES,
     DB_SCHEMA_VERSION,
@@ -35,6 +42,7 @@ from glint.contracts.db import (
 from glint.contracts.enums import (
     ApplicabilityScope,
     Exchange,
+    FlagId,
     Kind,
     NoteCode,
     Sector,
@@ -44,6 +52,7 @@ from glint.contracts.metrics import MetricDefinition, MetricRegistry, load_regis
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
+from glint.screen.config import load_screen_config
 
 log = get_logger(__name__)
 
@@ -320,27 +329,25 @@ def _flags(v: dict[str, float | bool | None], c: Company) -> list[tuple[str, str
     sc = num("share_count_change_yoy")
     if sc is not None and sc >= t["dilution"]["share_count_change_yoy_gte"]:
         out.append(("dilution", t["dilution"]["question"].replace("{x}", f"{sc:.1%}"),
-                    {"share_count_change_yoy": round(sc, 4)}))  # fmt: skip
+                    {"share_count_change_yoy": sc}))  # fmt: skip
     gw = num("goodwill_to_assets")
     if gw is not None and gw >= t["goodwill_heavy"]["goodwill_to_assets_gte"]:
         out.append(
             (
                 "goodwill_heavy",
                 t["goodwill_heavy"]["question"],
-                {"goodwill_to_assets": round(gw, 4)},
+                {"goodwill_to_assets": gw},
             )
         )
     ic = num("interest_coverage")
     if ic is not None and ic < t["thin_coverage"]["interest_coverage_lt"]:
-        out.append(
-            ("thin_coverage", t["thin_coverage"]["question"], {"interest_coverage": round(ic, 2)})
-        )
+        out.append(("thin_coverage", t["thin_coverage"]["question"], {"interest_coverage": ic}))
     eq = num("_equity")
     if eq is not None and eq <= t["negative_equity"]["equity_lte"]:
         out.append(("negative_equity", t["negative_equity"]["question"], {"equity": round(eq)}))
     sbc = num("sbc_to_revenue")
     if sbc is not None and sbc >= t["heavy_sbc"]["sbc_to_revenue_gte"]:
-        out.append(("heavy_sbc", t["heavy_sbc"]["question"], {"sbc_to_revenue": round(sbc, 4)}))
+        out.append(("heavy_sbc", t["heavy_sbc"]["question"], {"sbc_to_revenue": sbc}))
     if c.is_stale:
         out.append(("stale_filing", t["stale_filing"]["question"],
                     {"last_annual_date": c.last_annual.isoformat()}))  # fmt: skip
@@ -373,7 +380,7 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
             elif rng.random() < RANDOM_NULL_RATE:
                 values[m.id], notes[m.id] = None, _null_code(m.id, rng)
             else:
-                values[m.id] = x
+                values[m.id] = _round(x) if isinstance(x, float) else x
         if values.get("roic") is not None and raw["_assumed_tax"]:
             notes["roic"] = (NoteCode.ASSUMED_TAX_RATE, "Pre-tax income ≤ 0: used the 21% rate.")
         if values.get("gross_margin") is not None and rng.random() < 0.15:
@@ -402,6 +409,34 @@ def _write_table(con: duckdb.DuckDBPyConnection, table: str, df: pl.DataFrame, w
     con.execute(f"INSERT INTO {table} BY NAME SELECT * FROM read_parquet(?)", [str(path)])
 
 
+def _company_record(c: Company) -> dict[str, Any]:
+    """One `companies` row. The API's company header and the web mocks both read from this."""
+    return {
+        "cik": c.cik,
+        "name": c.name,
+        "tickers": [c.ticker],
+        "primary_ticker": c.ticker,
+        "exchange": c.exchange.value,
+        "sic": c.sic,
+        "sic_description": f"Synthetic SIC {c.sic}",
+        "sector": c.sector.value,
+        "state_of_inc": "XX",
+        "fiscal_year_end": c.fye,
+        "filer_category": "synthetic",
+        "kind": Kind.SYNTHETIC.value,
+        "is_foreign_filer": c.is_foreign,
+        "is_reit": c.is_reit,
+        "has_facts": True,
+        "taxonomy": "us-gaap",
+        # Foreign filers report in non-USD, so FOREIGN_PRICE_BASIS applies (§4.3 rule 13).
+        "reporting_currency": ("EUR", "TWD", "JPY")[c.seq % 3] if c.is_foreign else "USD",
+        "last_annual_date": c.last_annual,
+        "last_quarterly_date": c.last_quarterly,
+        "nt_filing_12m": False,
+        "fy_end_changed": False,
+    }
+
+
 def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db_path.unlink(missing_ok=True)
@@ -422,32 +457,7 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
                 ["as_of_prices", (AS_OF - timedelta(days=1)).isoformat()],
             ],
         )
-        _write_table(con, "companies", pl.DataFrame({
-            "cik": [c.cik for c in cs],
-            "name": [c.name for c in cs],
-            "tickers": [[c.ticker] for c in cs],
-            "primary_ticker": [c.ticker for c in cs],
-            "exchange": [c.exchange.value for c in cs],
-            "sic": [c.sic for c in cs],
-            "sic_description": [f"Synthetic SIC {c.sic}" for c in cs],
-            "sector": [c.sector.value for c in cs],
-            "state_of_inc": ["XX"] * len(cs),
-            "fiscal_year_end": [c.fye for c in cs],
-            "filer_category": ["synthetic"] * len(cs),
-            "kind": [Kind.SYNTHETIC.value] * len(cs),
-            "is_foreign_filer": [c.is_foreign for c in cs],
-            "is_reit": [c.is_reit for c in cs],
-            "has_facts": [True] * len(cs),
-            "taxonomy": ["us-gaap"] * len(cs),
-            # Foreign filers report in non-USD, so FOREIGN_PRICE_BASIS applies (§4.3 rule 13).
-            "reporting_currency": [
-                ("EUR", "TWD", "JPY")[c.seq % 3] if c.is_foreign else "USD" for c in cs
-            ],
-            "last_annual_date": [c.last_annual for c in cs],
-            "last_quarterly_date": [c.last_quarterly for c in cs],
-            "nt_filing_12m": [False] * len(cs),
-            "fy_end_changed": [False] * len(cs),
-        }), work)  # fmt: skip
+        _write_table(con, "companies", pl.DataFrame([_company_record(c) for c in cs]), work)
 
         snapshot: dict[str, list[Any]] = {
             "cik": [c.cik for c in cs],
@@ -489,29 +499,64 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
         _write_table(con, "metric_history", _history(build), work)
 
 
+HISTORY_SHAPE = (("fy", 10, 365), ("ttm", 12, 91))  # basis, points, days between points
+
+
+def _history_periods() -> dict[str, list[date]]:
+    """Period ends per basis, oldest first; the newest is 30 days before AS_OF."""
+    return {
+        basis: [AS_OF - timedelta(days=30 + k * step) for k in reversed(range(points))]
+        for basis, points, step in HISTORY_SHAPE
+    }
+
+
+def _history_series(
+    c: Company, v: dict[str, float | bool | None]
+) -> dict[str, dict[str, list[float]]]:
+    """Per sparkline metric and basis, values oldest first, drifting back from today's value.
+
+    The newest point of every series *is* the headline value (rounded like the mocks), so a
+    sparkline's last point always equals the metric shown beside it."""
+    rng = random.Random(c.seq)
+    out: dict[str, dict[str, list[float]]] = {}
+    for mid in HISTORY_METRICS:
+        x = v.get(mid)
+        if not isinstance(x, float):
+            continue
+        out[mid] = {}
+        for basis, points, _ in HISTORY_SHAPE:
+            cur = x
+            newest_first: list[float] = []
+            for _ in range(points):
+                newest_first.append(_round(cur))
+                cur = (
+                    cur / (1.08 + rng.gauss(0, 0.05))
+                    if mid == "revenue_ttm"
+                    else cur + rng.gauss(0, 0.02)
+                )
+            out[mid][basis] = newest_first[::-1]
+    return out
+
+
 def _history(build: SyntheticBuild) -> pl.DataFrame:
-    """10 FY points and 12 TTM points per sparkline metric, drifting back from today's value."""
+    """10 FY points and 12 TTM points per sparkline metric (`_history_series`)."""
+    periods = _history_periods()
     rows: list[tuple[str, str, str, date, float | None]] = []
     for c, v in zip(build.companies, build.values, strict=True):
-        rng = random.Random(c.seq)
-        for mid in HISTORY_METRICS:
-            x = v.get(mid)
-            if not isinstance(x, float):
-                continue
-            for basis, points, step_days in (("fy", 10, 365), ("ttm", 12, 91)):
-                cur = x
-                for k in range(points):
-                    rows.append(
-                        (c.cik, mid, basis, AS_OF - timedelta(days=30 + k * step_days), cur)
-                    )
-                    cur = (
-                        cur / (1.08 + rng.gauss(0, 0.05))
-                        if mid == "revenue_ttm"
-                        else cur + rng.gauss(0, 0.02)
-                    )
+        for mid, by_basis in _history_series(c, v).items():
+            for basis, values in by_basis.items():
+                rows.extend(
+                    (c.cik, mid, basis, end, x)
+                    for end, x in zip(periods[basis], values, strict=True)
+                )
     return pl.DataFrame(
         rows, schema=["cik", "metric_id", "basis", "period_end", "value"], orient="row"
     )
+
+
+def _round(x: float) -> float:
+    """The precision the web mocks carry; the build stores the same rounded values."""
+    return round(x, 6)
 
 
 def write_pointer(paths: Paths, db_path: Path) -> CurrentPointer:
@@ -533,17 +578,43 @@ def _dump(path: Path, data: Any) -> None:
     path.write_bytes(orjson.dumps(data, option=orjson.OPT_INDENT_2) + b"\n")
 
 
+def _mock_universe_counts(companies: list[Company]) -> dict[str, Any]:
+    """`/api/meta` universe counts for the companies the mocks actually carry, so mock mode
+    never reports a universe its screens can't see (principle 6)."""
+    by_exchange: dict[str, int] = {}
+    for c in companies:
+        by_exchange[c.exchange.value] = by_exchange.get(c.exchange.value, 0) + 1
+    return {
+        "companies": len(companies),
+        "by_kind": {Kind.SYNTHETIC.value: len(companies)},
+        "by_exchange": by_exchange,
+        "foreign_filers": sum(c.is_foreign for c in companies),
+        "stale": sum(c.is_stale for c in companies),
+    }
+
+
 def export_mocks(
     build: SyntheticBuild, registry: MetricRegistry, meta: dict[str, Any], out: Path
 ) -> None:
-    """web/mocks for mock mode: meta, metrics, and the first MOCK_COMPANIES companies."""
-    _dump(out / "meta.json", meta)
+    """web/mocks for mock mode, from the first MOCK_COMPANIES companies of the build.
+
+    - meta.json, metrics.json: `/api/meta` (universe counts for these companies) and `/api/metrics`.
+    - companies.json: one screen-result row per company (every metric, with its null reasons).
+    - profiles.json: each company's header, stale flag and flags, exactly as the build has them,
+      plus the screen settings the mock's filter logic needs (from config/thresholds.yaml).
+    - history.json: sparkline series; period ends are shared, so they're stored once.
+    The mock serves these as they are: it never invents a value, a flag or a history point."""
+    picked = list(zip(build.companies, build.values, build.notes, build.flags, strict=True))[
+        :MOCK_COMPANIES
+    ]
+    counts = _mock_universe_counts([p[0] for p in picked])
+    _dump(out / "meta.json", {**meta, "universe_counts": counts})
     metrics = MetricsResponse(build_id=BUILD_ID, metrics=registry.live())
     _dump(out / "metrics.json", metrics.model_dump(mode="json"))
     rows: list[dict[str, Any]] = []
-    for c, values, notes in list(zip(build.companies, build.values, build.notes, strict=True))[
-        :MOCK_COMPANIES
-    ]:
+    profiles: dict[str, Any] = {}
+    series: dict[str, Any] = {}
+    for c, values, notes, flags in picked:
         row = ResultRow(
             cik=c.cik,
             ticker=c.ticker,
@@ -552,11 +623,37 @@ def export_mocks(
             rank=None,
             rank_score=None,
             factor_contributions={},
-            values={k: (round(v, 6) if isinstance(v, float) else v) for k, v in values.items()},
+            values=dict[str, CellValue](values),
             notes={k: CellNote(code=code, message=msg) for k, (code, msg) in sorted(notes.items())},
         )
         rows.append(row.model_dump(mode="json"))
+        record = _company_record(c)
+        header = CompanyHeader.model_validate({k: record[k] for k in CompanyHeader.model_fields})
+        profiles[c.cik] = {
+            "header": header.model_dump(mode="json"),
+            "is_stale": c.is_stale,
+            "flags": [
+                FlagOut(flag_id=FlagId(fid), question=q, evidence=ev).model_dump(mode="json")
+                for fid, q, ev in sorted(flags)
+            ],
+        }
+        series[c.cik] = _history_series(c, values)
     _dump(out / "companies.json", {"build_id": BUILD_ID, "synthetic": True, "rows": rows})
+    config = load_screen_config()
+    _dump(out / "profiles.json", {
+        "build_id": BUILD_ID,
+        "synthetic": True,
+        "screen_config": {
+            "float_tolerance": config.float_tolerance,
+            "small_peer_group_min": config.small_peer_group_min,
+        },
+        "companies": profiles,
+    })  # fmt: skip
+    periods = {basis: [d.isoformat() for d in ends] for basis, ends in _history_periods().items()}
+    # Compact: ~1,200 series, and the file ships in the mock-mode bundle.
+    (out / "history.json").write_bytes(
+        orjson.dumps({"build_id": BUILD_ID, "periods": periods, "series": series}) + b"\n"
+    )
 
 
 def run(

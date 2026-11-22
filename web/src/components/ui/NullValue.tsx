@@ -9,7 +9,6 @@ export function NullValue({ note, fallbackReason }: { note: CellNote | null | un
     <>
       <span className="block font-medium">{display.label}</span>
       {note?.message && <span className="block text-muted">{note.message}</span>}
-      <span className="mt-1 block font-mono text-[10px] text-muted">{note?.code}</span>
     </>
   ) : (
     (fallbackReason ?? "No value and no reason recorded")

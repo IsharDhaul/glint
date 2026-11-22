@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, type ReactNode } from "react";
-import { CATEGORY_LABEL } from "@/lib/labels";
+import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
 import { Badge, Chip } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
@@ -12,7 +12,8 @@ import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
 import { formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
 import { describeNode } from "@/lib/screen/describe";
 import { nodeAtPath } from "@/lib/screen/funnel";
-import { isGroup, type MetricDefinition, type Screen } from "@/lib/screen/types";
+import { screenCheck } from "@/lib/screen/check";
+import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
 
 type Company = components["schemas"]["CompanyResponse"];
 type Category = components["schemas"]["Category"];
@@ -48,10 +49,8 @@ export function CompanyView({
       {variant === "page" && <Header data={data} />}
       <Facts data={data} />
 
-      {data.why_passed && data.why_passed.length > 0 && (
-        <Section title="Why it passed" note="Each filter in the screen, the company's value, and its percentile within its sector.">
-          <WhyPassed outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} />
-        </Section>
+      {data.why_passed && data.why_passed.length > 0 && screen && (
+        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} />
       )}
 
       <Section title="Flags" note="Questions to look into, not verdicts.">
@@ -197,6 +196,46 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
+/** Short names for a top-level filter: the metric, or a group's metrics joined by its operator. */
+function filterName(node: Condition | Group, defs: Map<string, MetricDefinition>): string {
+  if (!isGroup(node)) return defs.get(node.metric)?.name ?? (node.metric === "sector" ? "Sector" : node.metric);
+  return [...new Set((node.children ?? []).map((c) => filterName(c, defs)))].join(node.op === "or" ? " or " : " and ");
+}
+
+/**
+ * The screen check: the heading says what actually happened ("Passes 3 of 5", "Fails ROIC, FCF
+ * margin"), never "Why it passed" above a list with failures in it.
+ */
+function ScreenCheckSection({
+  outcomes,
+  screen,
+  defs,
+  cells,
+}: {
+  outcomes: components["schemas"]["FilterOutcome"][];
+  screen: Screen;
+  defs: Map<string, MetricDefinition>;
+  cells: Company["metrics"];
+}) {
+  const check = screenCheck(screen, outcomes);
+  const total = check.filters.length;
+  const title = !check.inUniverse || total === 0 ? "Screen check" : check.failed.length === 0 ? `Passes all ${formatCount(total)}` : `Passes ${formatCount(check.passedCount)} of ${formatCount(total)}`;
+  const failedNames = check.failed.map((f) => filterName(f.node, defs));
+  return (
+    <section className="space-y-2" aria-label="Screen check">
+      <div className="space-y-0.5">
+        <h3 className={`text-sm font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-pos" : "text-neg") : ""}`}>{title}</h3>
+        {!check.inUniverse ? (
+          <p className="text-xs text-muted">Outside this screen&apos;s universe, so its filters weren&apos;t checked.</p>
+        ) : failedNames.length > 0 ? (
+          <p className="text-xs text-neg">Fails {failedNames.join(", ")}</p>
+        ) : null}
+      </div>
+      <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} />
+    </section>
+  );
+}
+
 function WhyPassed({
   outcomes,
   screen,
@@ -264,9 +303,9 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
                     <Tooltip
                       tip={
                         <>
-                          <span className="block">{m.definition}</span>
+                          <span className="block">{plainText(m.definition)}</span>
                           <span className="mt-1 block text-muted">
-                            {m.basis.toUpperCase()} · {m.unit}
+                            {m.basis.toUpperCase()} · {UNIT_LABEL[m.unit]}
                             {m.tier === "price" ? ` · price as of ${formatDate(data.as_of.prices)}` : " · SEC filings"}
                           </span>
                           {m.inputs.length > 0 && <span className="mt-1 block font-mono text-[10px] text-muted">{m.inputs.join(", ")}</span>}

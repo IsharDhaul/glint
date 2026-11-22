@@ -101,7 +101,7 @@ export const handlers: HttpHandler[] = [
     const metric = new URL(request.url).searchParams.get("metric") ?? "";
     const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
     if (!row) return error(404, "UNKNOWN_TICKER", `No company "${ticker}".`);
-    return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(row, metric) });
+    return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(data, row.cik, metric) });
   }),
 
   http.get("*/api/companies/:ticker", async ({ params, request }) => {

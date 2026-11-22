@@ -1,4 +1,5 @@
 import type { Unit } from "@/lib/format";
+import { plainText, UNIT_LABEL } from "@/lib/labels";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 // Result columns: registry metrics plus the contract's categorical fields and rank_score.
@@ -23,6 +24,6 @@ export function columnDef(id: string, metrics: Map<string, MetricDefinition>): C
     label: m.name,
     unit: m.unit,
     numeric: m.unit !== "text" && m.unit !== "bool",
-    definition: `${m.definition} · ${m.basis.toUpperCase()} · ${m.unit}${m.tier === "price" ? " · price tier" : ""}`,
+    definition: `${plainText(m.definition)} · ${m.basis.toUpperCase()} · ${UNIT_LABEL[m.unit]}${m.tier === "price" ? " · needs a market price" : ""}`,
   };
 }

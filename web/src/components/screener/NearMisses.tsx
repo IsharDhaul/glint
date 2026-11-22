@@ -91,7 +91,7 @@ export function NearMisses({
               <ul className="divide-y divide-line text-sm">
                 {shown.map((m) => {
                   const unit = nearMissUnit(m, metrics);
-                  const distance = describeDistance(m);
+                  const distance = describeDistance(m, metrics);
                   return (
                     <li key={`${m.cik}-${m.failed_filter_path.join(".")}`}>
                       <div

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Badge } from "@/components/ui/Chip";
 import type { components } from "@/lib/api/types";
 import { FILTER_FIELDS } from "@/lib/screen/filters";
-import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
+import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, plainText, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 type Category = components["schemas"]["Category"];
@@ -140,13 +139,8 @@ function Preview({ option }: { option: Option }) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <p className="font-medium">{d.name}</p>
-        {d.status !== "live" && (
-          <Badge tone="warn" title="Not computed in real builds yet; mock mode shows synthetic values">
-            planned
-          </Badge>
-        )}
       </div>
-      <p className="text-muted">{d.definition}</p>
+      <p className="text-muted">{plainText(d.definition)}</p>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
         <dt className="text-muted">Unit</dt>
         <dd>{UNIT_LABEL[d.unit]}</dd>

@@ -89,6 +89,21 @@ const SCORE_MAX: Record<string, number> = { piotroski_f: 9 };
 // Score metrics that are plain counts ("2", not "2.00"); same caveat as SCORE_MAX.
 const COUNT_METRICS: ReadonlySet<string> = new Set(["flag_count"]);
 
+/**
+ * A gap between a value and a threshold, in the metric's own unit and without a sign (the words
+ * around it say which way): percents as percentage points ("7.5 pp"), multiples "0.4x", "$120M", "12 d".
+ */
+export function formatGap(unit: Unit, gap: number): string {
+  const g = Math.abs(gap);
+  if (unit === "frac" || unit === "pp") return `${fixed1.format(g * 100)} pp`;
+  return formatValue(unit, g);
+}
+
+/** A gap between two percentiles (fractions of the ranking): 0.03 → "3.0 pts". */
+export function formatPercentilePoints(gap: number): string {
+  return `${fixed1.format(Math.abs(gap) * 100)} pts`;
+}
+
 /** Format a metric's non-null value using its definition (unit, score scale, counts). */
 export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {
   if (COUNT_METRICS.has(def.id) && typeof v === "number" && Number.isInteger(v)) return formatCount(v);
