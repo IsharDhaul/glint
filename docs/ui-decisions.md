@@ -47,3 +47,12 @@ One dated line per non-obvious choice made while working through `docs/glint-ui-
 - 2026-11-22 · The gold `.glint-new` shimmer is replaced by a 1.5s purple left bar on rows that entered because of the user's edit (static under reduced motion).
 - 2026-11-22 · Company opened without a screen: no screen check, and the screen-metrics block becomes a fixed "Key metrics" set.
 - 2026-11-22 · `no-raw-style.test.ts` will enforce tokens-only styling (no hex, rgb, arbitrary sizes, uppercase, tracking, or mono outside the allow-list), alongside `no-stray-formatting.test.ts`.
+
+## Phase 3: interaction architecture
+
+- 2026-11-22 · Measured, not guessed: server `run_screen` on the real build takes 37–233 ms median (p90 up to 566 ms) per preset before HTTP, so live dragging can't round-trip. A client columnar evaluation of the same 7,992 × 70 data takes 3.1 ms median / 4.9 ms p95 at 4× CPU throttle. Details in `docs/interaction-architecture.md`.
+- 2026-11-22 · Proposed (awaiting the user's OK): a client-side live preview with the server authoritative on settle, plus a CI parity test against the engine.
+- 2026-11-22 · Float64 columns (1.84 MB gzip), not Float32 (1.01 MB): Float32's 6×10⁻⁸ error can flip threshold comparisons relative to the engine.
+- 2026-11-22 · No Web Worker yet: compute uses under 10% of the budget. Revisit if the Phase 4 perf test's p95 exceeds 35 ms.
+- 2026-11-22 · URL state stays hand-rolled (extend `useScreenUrlState` with `t`, `d`, `c`); selection changes replace history, screen edits push.
+- 2026-11-22 · Histograms are binned client-side per universe (p1–p99, explicit underflow/overflow, missing vs n/m), so `/api/distribution` needs no contract change.
