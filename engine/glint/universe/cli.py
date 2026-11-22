@@ -1,5 +1,6 @@
 """`glint universe` (WT-01): universe counts (`--summary`) or one company's record."""
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -8,14 +9,16 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.contracts.enums import DEFAULT_EXCHANGES, Kind
+from glint.core.errors import ContractError
 from glint.core.paths import Paths
 from glint.ingest.sec.covers import load_cover
 from glint.ingest.sec.download import latest_folder
 from glint.universe.build import COMPANIES_FILE
 from glint.universe.classify import load_rules
 from glint.universe.tickers import canonical_symbol
-from glint.universe.upc import review_candidate
+from glint.universe.upc import common_classes, review_candidate
 
 app = typer.Typer(help="Universe counts (--summary) or one company's record.")
 console = Console()
@@ -74,11 +77,43 @@ def summary(df: pl.DataFrame, folder: Path) -> None:
         console.print(_counts(df, col, title))
 
 
-def up_c_candidates(df: pl.DataFrame, sec_raw: Path) -> list[tuple[str, str]]:
-    """(ticker, what the cover shows) for default-universe domestic filers whose latest 10-K/10-Q
-    cover is multi-class and that the Up-C logic leaves alone (upc.review_candidate)."""
+_LATEST_SHARES = """
+SELECT cik, value FROM financials WHERE line_item = 'shares_outstanding'
+QUALIFY row_number() OVER (PARTITION BY cik ORDER BY period_end DESC, filed DESC NULLS LAST) = 1
+"""
+
+
+def glint_share_counts(paths: Paths) -> dict[str, float] | None:
+    """CIK → Glint's latest `shares_outstanding` (latest period_end, then latest filed) from the
+    published build, opened read-only. None when there is no usable build."""
+    try:
+        pointer = read_pointer(paths)
+    except ContractError as exc:
+        console.print(f"[yellow]{exc}[/yellow]")
+        return None
+    if pointer is None:
+        return None
+    with connect_read_only(build_db_path(pointer, paths)) as con:
+        rows: list[tuple[str, float]] = con.execute(_LATEST_SHARES).fetchall()
+    return dict(rows)
+
+
+@dataclass(frozen=True)
+class Candidate:
+    ticker: str
+    note: str  # what the cover shows (upc.review_candidate)
+    cover_total: float
+    glint_shares: float | None
+
+
+def up_c_candidates(
+    df: pl.DataFrame, sec_raw: Path, glint_shares: dict[str, float] | None
+) -> list[Candidate]:
+    """Default-universe domestic filers whose latest 10-K/10-Q cover is multi-class and that the
+    Up-C logic leaves alone (upc.review_candidate), filtered on Glint's share counts
+    (`glint_shares`; None = no build, unfiltered)."""
     rule = load_rules().up_c
-    out: list[tuple[str, str]] = []
+    out: list[Candidate] = []
     uni = default_universe(df).filter(~pl.col("is_foreign_filer") & ~pl.col("is_up_c"))
     for row in uni.sort("primary_ticker").iter_rows(named=True):
         filings = [
@@ -90,10 +125,43 @@ def up_c_candidates(df: pl.DataFrame, sec_raw: Path) -> list[tuple[str, str]]:
         if not filings:
             continue
         cover = load_cover(sec_raw, row["cik"], max(filings)[1])
-        note = review_candidate(cover, rule) if cover is not None else None
+        if cover is None:
+            continue
+        glint = (glint_shares or {}).get(row["cik"])
+        note = review_candidate(cover, rule, glint)
         if note is not None:
-            out.append((row["primary_ticker"], note))
+            total = sum(common_classes(cover).values())
+            out.append(Candidate(row["primary_ticker"], note, total, glint))
     return out
+
+
+def _glint_counts_or_say_so(paths: Paths) -> dict[str, float] | None:
+    counts = glint_share_counts(paths)
+    if counts is None:
+        console.print(
+            "No published build (data/current.json): candidates are not filtered on Glint's "
+            "share counts."
+        )
+    return counts
+
+
+def show_candidates_table(found: list[Candidate], filtered: bool) -> None:
+    ratio = load_rules().up_c.candidate_min_ratio
+    scope = f"cover total ≥ {ratio:g}× Glint's shares or no count" if filtered else "unfiltered"
+    title = f"Up-C review candidates: {len(found)} (default universe, domestic; {scope})"
+    table = Table(title=title)
+    table.add_column("ticker")
+    table.add_column("latest cover")
+    table.add_column("Glint shares", justify="right")
+    table.add_column("cover / Glint", justify="right")
+    for c in found:
+        if c.glint_shares is None:
+            glint, ratio_s = "—", "—"
+        else:
+            glint = f"{c.glint_shares:,.0f}"
+            ratio_s = f"{c.cover_total / c.glint_shares:.2f}x" if c.glint_shares > 0 else "n/m"
+        table.add_row(c.ticker, c.note, glint, ratio_s)
+    console.print(table)
 
 
 def show_company(row: dict[str, Any]) -> None:
@@ -121,30 +189,27 @@ def universe(
     ),
 ) -> None:
     """Universe counts (--summary) or one company's record."""
+    paths = Paths.from_settings()
     try:
-        df, folder = load_companies(Paths.from_settings().sec_raw)
+        df, folder = load_companies(paths.sec_raw)
     except FileNotFoundError as exc:
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(1) from exc
     if ticker is None:
         if show_candidates:
-            found = up_c_candidates(df, folder.parent)
-            title = f"Up-C review candidates: {len(found)} (default universe, domestic)"
-            table = Table(title=title)
-            table.add_column("ticker")
-            table.add_column("latest cover")
-            for tk, note in found:
-                table.add_row(tk, note)
-            console.print(table)
+            counts = _glint_counts_or_say_so(paths)
+            show_candidates_table(up_c_candidates(df, folder.parent, counts), counts is not None)
             return
         if not show_summary:
             console.print("Pass a ticker, --summary or --up-c-candidates.")
             raise typer.Exit(2)
         summary(df, folder)
         n_up_c = default_universe(df).filter(pl.col("is_up_c")).height
+        counts = _glint_counts_or_say_so(paths)
         console.print(
             f"Up-Cs in the default universe: {n_up_c:,}; review candidates: "
-            f"{len(up_c_candidates(df, folder.parent)):,} (glint universe --up-c-candidates)"
+            f"{len(up_c_candidates(df, folder.parent, counts)):,} "
+            "(glint universe --up-c-candidates)"
         )
         return
     wanted = canonical_symbol(ticker)

@@ -41,6 +41,7 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #53 | WT-03, WT-06 | ✅ | 2026-11-22 | interest_expense maps InterestAndDebtExpense + InterestExpenseBorrowings; interest_coverage n/m for financials; absence-as-zero-debt declined |
 | #54 | WT-01 | ✅ | 2026-11-22 | the 14 missed Up-Cs: complement match at 1pp, filing-cited `up_c.confirmed` (13) and `excluded` (DKNG), `glint universe --up-c-candidates` |
 | #56 | WT-09 | ✅ | 2026-11-22 | smoke: SEV `fcf_growth_yoy` NEGATIVE_DENOMINATOR (Q3 2026 10-Q added the year-back TTM; prior FCF −17.5M) |
+| #58 | WT-01 | ✅ | 2026-11-22 | Up-C review list filtered on Glint's share count (`up_c.candidate_min_ratio`); ZETA's combined cover member; +31 confirmed, +3 excluded Up-C entries |
 | #55 | WT-01 | 🟦 | | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
