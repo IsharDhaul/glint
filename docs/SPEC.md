@@ -297,6 +297,7 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 | `SMALL_PEER_GROUP` | — | A sector percentile was requested, but the sector has fewer than 5 companies in the universe. |
 | `DERIVED_INPUT` | value plus ⓘ | Not a null: the value used a derived input (for example gross profit = revenue − COGS). |
 | `ASSUMED_TAX_RATE` | value plus ⓘ | Not a null: ROIC used the 21% statutory rate (see the `roic` row). |
+| `INPUT_EXCLUDES` | value plus ⓘ | Not a null: an input leaves out a known item the filing doesn't place (a finance lease whose balance-sheet line isn't stated). |
 
 ## 2.5 Filter comparators
 
