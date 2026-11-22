@@ -6,6 +6,7 @@ const port = Number(process.env.PORT ?? 3000);
 export default defineConfig({
   testDir: "e2e",
   testIgnore: "real/**", // real-build specs: local only, `npx playwright test -c e2e/real`
+  grepInvert: process.env.GLINT_PERF ? undefined : /@perf/, // timing tests: `make perf`
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

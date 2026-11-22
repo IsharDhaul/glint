@@ -22,7 +22,7 @@ test("a preset loads its filters, sieve steps and ranking", async ({ page }) => 
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
-  await expect(page.getByRole("region", { name: "Rank by" })).toContainText("ROIC");
+  await expect(page.getByRole("region", { name: "Ranked by" })).toContainText("ROIC");
   await expect(page.getByText(/Near misses/)).toBeVisible();
 });
 

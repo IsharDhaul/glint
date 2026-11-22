@@ -1,14 +1,19 @@
 // Synthetic responses for mock mode, computed from the synthetic build's own data
 // (web/mocks/*.json, written by `glint fixtures synthetic`).
 //
-// Screens are evaluated for real by ./evaluate.ts (the engine's rules over the mock companies),
+// Screens are evaluated for real by the shared screen engine (lib/screen/engine.ts, held to the
+// Python engine by a parity test) over the mock companies,
 // so the sieve, results, near misses and why-it-passed always agree. Company pages serve the
 // build's own header, flags and history. Nothing here samples rows or invents a number.
 
 import type { components } from "@/lib/api/types";
 import { metricMap } from "@/lib/screen/describe";
 import type { MetricDefinition, Screen } from "@/lib/screen/types";
-import { evaluate, funnelOf, nearMisses, passing, scores, whyPassed, type Profile, type ScreenConfig } from "./evaluate";
+import { ScreenEngine } from "@/lib/screen/engine";
+import { mockStore } from "./store";
+
+export type Profile = { header: S["CompanyHeader"]; is_stale: boolean; flags: S["FlagOut"][] };
+export type ScreenConfig = S["SnapshotScreenConfig"];
 
 type S = components["schemas"];
 export type MockRow = S["ResultRow"];
@@ -66,23 +71,13 @@ function project(row: MockRow, columns: string[], profile: Profile | undefined):
   return { ...row, values, notes, rank: null, rank_score: null, factor_contributions: {} };
 }
 
-function sortKey(row: MockRow, by: string): unknown {
-  if (by === "ticker" || by === "name" || by === "sector") return row[by];
-  return row.values[by] ?? null;
-}
+let engineCache: { data: MockData; engine: ScreenEngine } | null = null;
 
-function compareValues(a: unknown, b: unknown, dir: "asc" | "desc"): number {
-  // Nulls last in both directions, like the API.
-  const an = typeof a === "number" || typeof a === "string" ? a : null;
-  const bn = typeof b === "number" || typeof b === "string" ? b : null;
-  if (an === null && bn === null) return 0;
-  if (an === null) return 1;
-  if (bn === null) return -1;
-  const c = typeof an === "string" || typeof bn === "string" ? String(an).localeCompare(String(bn)) : an - bn;
-  return dir === "asc" ? c : -c;
+/** One engine per mock data object: its caches make repeated screens cheap. */
+export function mockEngine(data: MockData): ScreenEngine {
+  if (engineCache?.data !== data) engineCache = { data, engine: new ScreenEngine(mockStore(data), metricMap(data.metrics)) };
+  return engineCache.engine;
 }
-
-const byTicker = (a: MockRow, b: MockRow) => (a.ticker < b.ticker ? -1 : a.ticker > b.ticker ? 1 : 0);
 
 /**
  * POST /api/screen over the mock companies. `empty` (the ?mock=empty scenario) adds a last filter
@@ -92,65 +87,45 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
   const run: Screen = opts.empty
     ? { ...screen, filters: { op: screen.filters?.op ?? "and", children: [...(screen.filters?.children ?? []), { metric: "ticker", cmp: "in", value: ["NO-SUCH-TICKER"], missing: "fail" }] } }
     : screen;
-  const defs = metricMap(data.metrics);
-  const ev = evaluate(data, run);
-  const funnel = funnelOf(ev, run, defs);
-  if (opts.empty) funnel.at(-1)!.label = "Empty-results scenario (?mock=empty)";
-  const pass = passing(ev);
-
-  const ranked = Boolean(run.rank && run.rank.factors.length > 0);
-  const sc = scores(ev, run, pass, data);
-  let ordered: MockRow[];
-  const sort = run.sort ?? null;
-  if (sort === null || sort.by === RANK_SCORE) {
-    const tickerOrder = [...pass].sort(byTicker);
-    if (!ranked) ordered = tickerOrder;
-    else {
-      const sign = run.rank?.method === "rank_sum" ? 1 : -1;
-      const scored = tickerOrder.filter((r) => sc.get(r.cik)?.score !== null && sc.get(r.cik)?.score !== undefined);
-      scored.sort((a, b) => sign * ((sc.get(a.cik)!.score as number) - (sc.get(b.cik)!.score as number)) || byTicker(a, b));
-      if (sort?.dir === "asc") scored.reverse();
-      ordered = [...scored, ...tickerOrder.filter((r) => !scored.includes(r))];
-    }
-  } else {
-    ordered = [...pass].sort((a, b) => compareValues(sortKey(a, sort.by), sortKey(b, sort.by), sort.dir ?? "desc") || byTicker(a, b));
-  }
-
-  // Rank positions: 1 = best, among scored rows (engine _rank_positions).
-  const positions = new Map<string, number>();
-  if (ranked) {
-    const sign = run.rank?.method === "rank_sum" ? 1 : -1;
-    [...pass]
-      .filter((r) => sc.get(r.cik)?.score !== null && sc.get(r.cik)?.score !== undefined)
-      .sort((a, b) => sign * ((sc.get(a.cik)!.score as number) - (sc.get(b.cik)!.score as number)) || byTicker(a, b))
-      .forEach((r, i) => positions.set(r.cik, i + 1));
-  }
-
+  const engine = mockEngine(data);
+  const ev = engine.evaluate(run);
+  if (opts.empty) ev.funnel.at(-1)!.label = "Empty-results scenario (?mock=empty)";
+  const byCik = new Map(data.rows.map((r) => [r.cik, r]));
   const cols = responseColumns(run);
-  const results = ordered.slice(0, run.limit).map((row) => {
-    const out = project(row, cols, data.profiles[row.cik]);
-    const s = sc.get(row.cik);
-    if (!s) return out;
-    if (RANK_SCORE in out.values) out.values[RANK_SCORE] = s.score;
-    if (RANK_SCORE in out.values && s.note) out.notes[RANK_SCORE] = s.note;
-    return { ...out, rank: positions.get(row.cik) ?? null, rank_score: s.score, factor_contributions: s.contributions };
-  });
-
+  const results = engine
+    .order(run, ev)
+    .slice(0, run.limit)
+    .map((i) => {
+      const row = byCik.get(engine.store.rows.cik[i] as string) as MockRow;
+      const out = project(row, cols, data.profiles[row.cik]);
+      const sc = ev.scores.get(i);
+      if (!sc) return out;
+      if (RANK_SCORE in out.values) out.values[RANK_SCORE] = sc.score;
+      if (RANK_SCORE in out.values && sc.note) out.notes[RANK_SCORE] = sc.note;
+      return { ...out, rank: ev.positions.get(i) ?? null, rank_score: sc.score, factor_contributions: sc.contributions };
+    });
+  // The engine's notes carry codes only; the mock rows have the messages.
+  const nearMisses = run.near_misses
+    ? ev.nearMisses.map((m) => (m.note && m.note.message === "" ? { ...m, note: byCik.get(m.cik)?.notes[m.metric] ?? m.note } : m))
+    : [];
   return {
     build_id: data.meta.build_id,
     as_of: data.meta.as_of,
     universe_count: ev.universe.length,
-    funnel,
-    total: pass.length,
+    funnel: ev.funnel,
+    total: ev.passing.length,
     results,
-    near_misses: run.near_misses ? nearMisses(ev, data, defs) : [],
+    near_misses: nearMisses,
     warnings: [MOCK_WARNING],
   };
 }
 
 /** why_passed for the drawer: the same evaluation as the screen (api/why.py). */
 export function mockWhyPassed(data: MockData, screen: Screen, cik: string): S["FilterOutcome"][] {
-  return whyPassed(data, screen, cik);
+  const engine = mockEngine(data);
+  const i = engine.store.index.get(cik);
+  if (i === undefined) return [{ filter_path: ["universe"], label: "Universe", passed: false, value: null, sector_percentile: null }];
+  return engine.evaluate(screen).whyPassed(i);
 }
 
 /** Histogram of the synthetic sample: 24 bins between the 2nd and 98th percentile. */

@@ -3,6 +3,7 @@
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo } from "react";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -24,7 +25,7 @@ type Meta = { def: ColumnDef; kind: "index" | "ticker" | "value" | "flags" | "co
  * "—" / "n/m" with reasons, flag and coverage badges. Click or Enter opens the drawer; j/k and
  * ↑/↓ move between rows.
  */
-export function ResultsTable({
+export const ResultsTable = memo(function ResultsTable({
   rows,
   total,
   screen,
@@ -271,7 +272,7 @@ export function ResultsTable({
       </div>
     </section>
   );
-}
+});
 
 /** Header text; when it's an abbreviation or icon, screen readers get the full label instead. */
 function HeaderLabel({ def, text, srText }: { def: ColumnDef; text: string; srText: string }) {

@@ -25,7 +25,7 @@ test("clicking a filter tray focuses and highlights its card; the universe tray 
 });
 
 test("labels come from format.ts (3 significant figures)", async ({ page }) => {
-  await page.getByRole("button", { name: "+ Filter" }).click();
+  await page.getByRole("button", { name: "Add filter" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("market cap");
   await page.keyboard.press("Enter");
   await page.getByRole("combobox", { name: /Comparator for Market cap/ }).selectOption("gte");

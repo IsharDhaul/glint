@@ -1,5 +1,7 @@
 "use client";
 
+import { memo, useMemo } from "react";
+
 import Link from "next/link";
 import { CompanyView } from "@/components/company/CompanyView";
 import { Drawer } from "@/components/ui/Drawer";
@@ -8,12 +10,15 @@ import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 
 /** Right drawer quick view (SPEC §2.9), with why-it-passed for the screen it was opened from. */
-export function CompanyDrawer({ ticker, screen, onClose }: { ticker: string | null; screen: Screen | null; onClose: () => void }) {
+export const CompanyDrawer = memo(function CompanyDrawer({ ticker, screen, onClose }: { ticker: string | null; screen: Screen | null; onClose: () => void }) {
   const company = useCompany(ticker, screen);
   const metrics = useMetrics();
   const c = company.data?.company;
   const same = c && ticker && c.tickers.some((t) => t.toUpperCase() === ticker.toUpperCase());
-  const pageHref = ticker ? `/company/${encodeURIComponent(ticker)}${screen?.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}` : "#";
+  const pageHref = useMemo(
+    () => (ticker ? `/company/${encodeURIComponent(ticker)}${screen?.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}` : "#"),
+    [ticker, screen],
+  );
 
   return (
     <Drawer
@@ -46,4 +51,4 @@ export function CompanyDrawer({ ticker, screen, onClose }: { ticker: string | nu
       )}
     </Drawer>
   );
-}
+});

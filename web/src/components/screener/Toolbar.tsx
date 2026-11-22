@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, memo } from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Menu } from "@/components/ui/Menu";
@@ -13,8 +13,9 @@ import type { Screen } from "@/lib/screen/types";
 type Universe = components["schemas"]["Universe"];
 type PresetSummary = components["schemas"]["PresetSummary"];
 
-export function Toolbar({
-  screen,
+export const Toolbar = memo(function Toolbar({
+  name,
+  universe,
   onUniverse,
   presets,
   onPreset,
@@ -23,7 +24,8 @@ export function Toolbar({
   onExport,
   onShare,
 }: {
-  screen: Screen;
+  name: string;
+  universe: Screen["universe"];
   onUniverse: (patch: Partial<Universe>) => void;
   presets: PresetSummary[];
   onPreset: (id: string) => void;
@@ -51,11 +53,11 @@ export function Toolbar({
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
-      <h1 className="mr-1 truncate text-section font-semibold text-ink" title={screen.name}>
-        {screen.name}
+      <h1 className="mr-1 truncate text-section font-semibold text-ink" title={name}>
+        {name}
       </h1>
       <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
-        {universeChips(screen.universe).map((c) => (
+        {universeChips(universe).map((c) => (
           <li key={`${c.key}-${c.label}`}>
             <Chip
               onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
@@ -95,4 +97,4 @@ export function Toolbar({
       </div>
     </div>
   );
-}
+});

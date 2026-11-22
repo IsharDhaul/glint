@@ -31,6 +31,7 @@ test:  ## tests only
 
 perf:  ## timing budgets (CI runs these; locally, run on a quiet machine)
 	$(ENGINE) uv run pytest -m perf -q
+	cd web && GLINT_PERF=1 npx playwright test --grep @perf --workers 1
 
 e2e:  ## Playwright against mock mode (needs `npx playwright install chromium` once)
 	$(WEB) npx playwright test

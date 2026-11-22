@@ -6,6 +6,7 @@ import { MOCK_DATA } from "./data";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
+import { mockSnapshot } from "./store";
 
 type S = components["schemas"];
 
@@ -92,6 +93,16 @@ export const handlers: HttpHandler[] = [
     const blocked = await gate();
     if (blocked) return blocked;
     return HttpResponse.json(mockSearch(data, new URL(request.url).searchParams.get("q") ?? ""));
+  }),
+
+  http.get("*/api/snapshot/meta", async () => (await gate()) ?? HttpResponse.json(mockSnapshot(data).meta)),
+
+  http.get("*/api/snapshot/values", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    return new HttpResponse(mockSnapshot(data).body, {
+      headers: { "Content-Type": "application/octet-stream", "X-Glint-Build": buildId ?? "" },
+    });
   }),
 
   http.get("*/api/companies/:ticker/history", async ({ params, request }) => {

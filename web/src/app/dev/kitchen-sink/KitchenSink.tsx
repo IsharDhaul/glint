@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
-import { Histogram, type HistogramBin } from "@/components/ui/Histogram";
+import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -22,9 +22,22 @@ const STEPS: FunnelStep[] = [
   { index: 3, label: `Net debt / EBITDA ≤ ${formatValue("x", 2)}`, filter_path: ["filters", 2], remaining: 164, removed: 123, removed_missing: 0, binding: false },
 ];
 
-const BINS: HistogramBin[] = [3, 9, 21, 48, 96, 170, 260, 340, 390, 360, 300, 230, 170, 120, 84, 56, 38, 24, 14, 8].map(
-  (count, i) => ({ lo: -0.2 + i * 0.03, hi: -0.2 + (i + 1) * 0.03, count }),
-);
+// ROIC-like sample: 30 bins over p1–p99, plus tails and companies with no value.
+const COUNTS = [3, 6, 9, 15, 21, 34, 48, 70, 96, 130, 170, 215, 260, 300, 340, 372, 390, 380, 360, 330, 300, 265, 230, 200, 170, 140, 120, 100, 84, 70];
+const DIST: Distribution = {
+  metric: "roic",
+  lo: -0.2,
+  hi: 0.55,
+  bins: COUNTS.map((count, i) => ({ lo: -0.2 + i * 0.025, hi: -0.2 + (i + 1) * 0.025, count })),
+  underflow: 41,
+  overflow: 38,
+  min: -179.19,
+  max: 5.759,
+  count: 5268,
+  missing: 2777,
+  notMeaningful: 112,
+  median: 0.081,
+};
 
 type ColKey = "market_cap" | "roic" | "fcf_yield" | "pe_ttm" | "operating_margin_change_yoy";
 type Cell = { v: number | null; note?: CellNote };
@@ -77,6 +90,7 @@ export function KitchenSink() {
   const [drawerRow, setDrawerRow] = useState<Row | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [pressed, setPressed] = useState(true);
+  const [threshold, setThreshold] = useState(0.15);
   const [universe, setUniverse] = useState(["Operating companies only", `Trades at least ${formatValue("usd", 1e6)} a day`]);
 
   return (
@@ -154,7 +168,15 @@ export function KitchenSink() {
 
       <Section title="Histogram">
         <div className="max-w-sm rounded-panel bg-paper p-panel">
-          <Histogram bins={BINS} markers={[0.15]} pass={{ min: 0.15 }} unit="frac" caption={`${formatCount(1104)} kept`} label={`ROIC distribution with threshold at ${formatValue("frac", 0.15)}`} />
+          <Histogram
+            dist={DIST}
+            threshold={threshold}
+            cmp="gte"
+            unit="frac"
+            label="ROIC distribution in the universe"
+            onThreshold={setThreshold}
+            caption={<p className="text-meta text-muted">Drag the handle, or focus it and use the arrow keys (Shift for ten bins).</p>}
+          />
         </div>
       </Section>
 

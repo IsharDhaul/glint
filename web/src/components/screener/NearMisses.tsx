@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { memo } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { InfoTip } from "@/components/ui/Tooltip";
@@ -17,7 +18,7 @@ const NO_NOTE = "Missing value; no reason given.";
  * filter, closest first (the API's order). Each row: the failed filter, the company's value,
  * the threshold it missed, and how far off it was. Rows open the drawer.
  */
-export function NearMisses({
+export const NearMisses = memo(function NearMisses({
   items,
   enabled,
   onToggle,
@@ -139,7 +140,7 @@ export function NearMisses({
       )}
     </section>
   );
-}
+});
 
 function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (

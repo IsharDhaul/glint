@@ -1,10 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useStableCallback } from "@/lib/useStableCallback";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
-import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors } from "@/lib/api/hooks";
+import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors, useSnapshot } from "@/lib/api/hooks";
+import { ScreenEngine } from "@/lib/screen/engine";
+import { liveResponse, sameAnswer } from "@/lib/screen/live";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
@@ -77,15 +80,42 @@ export function Screener() {
     const entered = glint.seen ? new Set([...tickers].filter((t) => !glint.tickers.has(t))) : new Set<string>();
     setGlint({ seen: fresh, seenScreen: settled.screen, tickers, fresh: entered });
   }
+  // Live preview (docs/interaction-architecture.md): the screen evaluated in the browser on every
+  // input, from the build's columns. The server's response replaces it once it's current for the
+  // same screen; the two agree (engine.parity.test.ts), and a disagreement is logged.
+  const snapshot = useSnapshot();
+  const engine = useMemo(() => (snapshot.data && metricsQ.data ? new ScreenEngine(snapshot.data, metrics) : null), [snapshot.data, metricsQ.data, metrics]);
+  const liveScreen = useMemo(() => withBadgeColumns(run.screen, metrics), [run.screen, metrics]);
+  // Urgent: the funnel only (sieve and rail counts). Deferred: rows and near misses, built from
+  // the deferred screen, so a drag never waits on them.
+  const liveFunnel = useMemo(() => (engine ? engine.evaluate(liveScreen, { nearMisses: false }).funnel : undefined), [engine, liveScreen]);
+  const deferredLiveScreen = useDeferredValue(liveScreen);
+  const liveFull = useMemo(
+    () => (engine && meta.data ? liveResponse(engine, deferredLiveScreen, engine.evaluate(deferredLiveScreen), meta.data.as_of) : undefined),
+    [engine, deferredLiveScreen, meta.data],
+  );
+  const live = useMemo(
+    () => (liveFull && liveFunnel ? { ...liveFull, funnel: liveFunnel, total: liveFunnel.at(-1)?.remaining ?? liveFull.total } : undefined),
+    [liveFull, liveFunnel],
+  );
+  const serverCurrent = fresh !== undefined && !result.isPlaceholderData && settled === run;
+  useEffect(() => {
+    if (serverCurrent && live && fresh && deferredLiveScreen === liveScreen && !sameAnswer(live, fresh)) console.warn("Glint: the live preview and the server disagree; showing the server's result.", settled.screen);
+  }, [serverCurrent, live, fresh, settled.screen, deferredLiveScreen, liveScreen]);
+
   // API down: React Query drops placeholder rows once the request fails, but §3.3 keeps the last
   // results on screen, greyed out. glint.seen is the last successful response.
-  const data = fresh ?? (result.isError ? glint.seen : undefined);
-  // Label kept rows with the screen that produced them, not the newer one that failed.
-  const dataScreen = fresh && !result.isPlaceholderData ? settled.screen : glint.seenScreen;
-  const badges = useMemo(() => (data ? responseBadges(data) : []), [data]);
-  const stale = result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run;
-  // Cards show their own step only for a current response; while stale they say "Updating…".
-  const steps = settled.stepOf.map((s) => (s !== null && !result.isPlaceholderData && !result.isError ? (data?.funnel[s] ?? null) : null));
+  const data = serverCurrent ? fresh : (live ?? fresh ?? (result.isError ? glint.seen : undefined));
+  // Label rows with the screen that produced them.
+  const dataScreen = serverCurrent || live ? run.screen : glint.seenScreen;
+  // Stale only when neither a current server answer nor a live preview is on screen.
+  const stale = !serverCurrent && !live && (result.isPlaceholderData || (result.isError && data !== undefined) || settled !== run);
+  const stepOf = live ? run.stepOf : settled.stepOf;
+  const steps = stepOf.map((s) => (s !== null && !stale && !(result.isError && !live) ? (data?.funnel[s] ?? null) : null));
+  // Dim only when what is shown may be out of date: no live preview and the server is behind.
+  // An error means the server hasn't confirmed what's shown, so a live preview dims too.
+  const busy = stale || (!live && result.isFetching) || (result.isError && data !== undefined);
+  const dist = (metric: string) => (engine ? engine.distribution(run.screen.universe, metric) : null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -117,9 +147,11 @@ export function Screener() {
     setTicker(null);
   };
 
-  const patchUniverse = (patch: Partial<Universe>) =>
-    setScreen((s) => ({ ...s, universe: { ...effectiveUniverse(s.universe), ...patch } }));
+  const patchUniverse = useStableCallback((patch: Partial<Universe>) =>
+    setScreen((s) => ({ ...s, universe: { ...effectiveUniverse(s.universe), ...patch } })),
+  );
 
+  const onPick = useStableCallback((t: PickTarget) => setPick(t));
   const onPicked = (metric: string) => {
     const target = pick;
     setPick(null);
@@ -142,8 +174,8 @@ export function Screener() {
     });
   };
 
-  const onUpdate = (path: NodePath, c: Condition) => setScreen((s) => updateAt(s, path, c));
-  const onRemove = (path: NodePath) => setScreen((s) => removeAt(s, path));
+  const onUpdate = useStableCallback((path: NodePath, c: Condition) => setScreen((s) => updateAt(s, path, c)));
+  const onRemove = useStableCallback((path: NodePath) => setScreen((s) => removeAt(s, path)));
 
   /** Sieve click: the universe tray goes to the universe chips; a filter tray to its card. */
   const jumpToStep = (stepIndex: number) => {
@@ -154,7 +186,7 @@ export function Screener() {
       chips?.focus({ preventScroll: true });
       return;
     }
-    const i = settled.stepOf.indexOf(stepIndex);
+    const i = stepOf.indexOf(stepIndex);
     if (i < 0) return;
     setHighlight(i);
     const card = document.getElementById(`filter-${i}`);
@@ -175,6 +207,33 @@ export function Screener() {
     // Revoke later: some browsers (Safari, Firefox) cancel a download whose URL is revoked at once.
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
+
+  // The table and near misses render from deferred copies: a threshold drag updates the sieve and
+  // the rail's counts first, and the long lists catch up without blocking it. Their callbacks are
+  // stable, so they skip re-rendering when nothing they show changed.
+  const deferredData = useDeferredValue(data);
+  const deferredScreen = useDeferredValue(dataScreen);
+  const tableBadges = useMemo(() => (deferredData ? responseBadges(deferredData) : []), [deferredData]);
+  const tableColumns = useMemo(() => (deferredData ? responseColumns(deferredData, deferredScreen) : []), [deferredData, deferredScreen]);
+  const openTicker = useStableCallback((t: string) => setTicker(t));
+  const openPage = useStableCallback((t: string) => router.push(companyHref(t, settled.screen)));
+  const sortBy = useStableCallback((col: string, numeric: boolean) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) })));
+  const toggleNearMisses = useStableCallback((on: boolean) => setScreen((s) => ({ ...s, near_misses: on })));
+  const nearMissLabel = useStableCallback((m: components["schemas"]["NearMiss"]) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label }));
+  const setUserColumns = useStableCallback((cols: string[]) => setScreen((s) => setColumns(s, cols)));
+  const userCols = userColumns(screen).slice(1);
+  const colsKey = userCols.join(",");
+  const ranked = Boolean(screen.rank);
+  const columnPicker = useMemo(
+    () => <ColumnPicker columns={colsKey ? colsKey.split(",") : []} metrics={metrics} ranked={ranked} onChange={setUserColumns} />,
+    [colsKey, metrics, ranked, setUserColumns],
+  );
+
+  const presetList = useMemo(() => presets.data?.presets ?? [], [presets.data]);
+  const applyPreset = useStableCallback((id: string) => void loadPreset(id));
+  const exportCsv = useStableCallback(() => doExport());
+  const shareLink = useStableCallback(() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer })));
+  const sectorList = useMemo(() => (sectorsQ.data?.sectors ?? []).map((s) => s.sector), [sectorsQ.data]);
 
   // Palette commands (CommandPalette sends them while the screener is mounted).
   const commandRef = useRef<(c: GlintCommand) => void>(() => {});
@@ -204,32 +263,34 @@ export function Screener() {
   return (
     <div className="flex min-h-[calc(100vh-7rem)] flex-col">
       <Toolbar
-        screen={screen}
+        name={screen.name}
+        universe={screen.universe}
         onUniverse={patchUniverse}
-        presets={presets.data?.presets ?? []}
-        onPreset={(id) => void loadPreset(id)}
+        presets={presetList}
+        onPreset={applyPreset}
         buildCount={meta.data?.universe_counts?.companies ?? null}
         excluded={data?.funnel[0]?.removed ?? null}
-        onExport={doExport}
-        onShare={() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer }))}
+        onExport={exportCsv}
+        onShare={shareLink}
       />
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           <FilterPanel
             screen={screen}
             metrics={metrics}
-            sectors={(sectorsQ.data?.sectors ?? []).map((s) => s.sector)}
+            sectors={sectorList}
             steps={steps}
+            dist={dist}
             highlight={highlight}
             onUpdate={onUpdate}
             onRemove={onRemove}
-            onPick={setPick}
+            onPick={onPick}
           />
         </aside>
 
-        <main className="min-w-0 space-y-4" aria-busy={result.isFetching}>
-          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} />
+        <main className="min-w-0 space-y-4" aria-busy={busy}>
+          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
           {brokenLink && (
             <div role="alert" className="rounded border border-caution/60 bg-caution/10 p-panel text-label">
               <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
@@ -257,7 +318,7 @@ export function Screener() {
               </Tooltip>
             </div>
             {data ? (
-              <SieveBar steps={data.funnel} dimmed={stale || result.isFetching} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
+              <SieveBar steps={data.funnel} dimmed={busy} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
             ) : (
               <div className="h-16 animate-pulse rounded bg-dune" aria-hidden />
             )}
@@ -279,26 +340,19 @@ export function Screener() {
                 </div>
               ) : (
                 <ResultsTable
-                  pending={stale || result.isFetching}
-                  rows={data.results}
-                  badges={badges}
-                  total={data.total}
-                  screen={settled.screen}
-                  columns={responseColumns(data, settled.screen)}
+                  pending={busy}
+                  rows={deferredData?.results ?? data.results}
+                  badges={tableBadges}
+                  total={deferredData?.total ?? data.total}
+                  screen={deferredScreen}
+                  columns={tableColumns}
                   metrics={metrics}
                   selected={ticker}
                   freshTickers={glint.fresh}
-                  onOpen={setTicker}
-                  onOpenPage={(t) => router.push(companyHref(t, settled.screen))}
-                  onSort={(col, numeric) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) }))}
-                  actions={
-                    <ColumnPicker
-                      columns={userColumns(screen).slice(1)}
-                      metrics={metrics}
-                      ranked={Boolean(screen.rank)}
-                      onChange={(cols) => setScreen((s) => setColumns(s, cols))}
-                    />
-                  }
+                  onOpen={openTicker}
+                  onOpenPage={openPage}
+                  onSort={sortBy}
+                  actions={columnPicker}
                 />
               )}
             </div>
@@ -310,7 +364,16 @@ export function Screener() {
             </div>
           ) : null}
 
-          {data && <NearMisses items={data.near_misses} enabled={screen.near_misses} onToggle={(on) => setScreen((s) => ({ ...s, near_misses: on }))} metrics={metrics} onOpen={setTicker} labelFor={(m) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label })} />}
+          {data && (
+            <NearMisses
+              items={deferredData?.near_misses ?? data.near_misses}
+              enabled={screen.near_misses}
+              onToggle={toggleNearMisses}
+              metrics={metrics}
+              onOpen={openTicker}
+              labelFor={nearMissLabel}
+            />
+          )}
         </main>
       </div>
 

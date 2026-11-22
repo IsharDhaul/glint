@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 
@@ -9,7 +10,7 @@ export type FunnelStep = components["schemas"]["FunnelStep"];
  * The universe tray counts what the universe excludes; filter trays count what they remove, and
  * how much of that was for missing data rather than a failed test.
  */
-export function SieveBar({
+export const SieveBar = memo(function SieveBar({
   steps,
   onSelect,
   dimmed = false,
@@ -81,4 +82,4 @@ export function SieveBar({
       })}
     </ol>
   );
-}
+});

@@ -50,6 +50,7 @@ from glint.contracts.enums import (
     Unit,
 )
 from glint.contracts.metrics import MetricDefinition, MetricRegistry, load_registry
+from glint.contracts.screen import Screen
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
@@ -662,6 +663,114 @@ def export_mocks(
     )
 
 
+# Screens the browser's screen engine (web/src/lib/screen/engine.ts) must answer exactly as this
+# engine does: every preset, plus shapes the presets don't cover.
+PARITY_SCREENS: list[dict[str, Any]] = [
+    {
+        "name": "parity: OR group, between, missing pass, sector percentile",
+        "filters": {
+            "op": "and",
+            "children": [
+                {"metric": "roic", "cmp": "gte", "value": 0.1},
+                {"metric": "net_debt_to_ebitda", "cmp": "lte", "value": 2, "missing": "pass"},
+                {
+                    "op": "or",
+                    "children": [
+                        {"metric": "revenue_growth_yoy", "cmp": "gte", "value": 0.05},
+                        {"metric": "fcf_margin", "cmp": "between", "value": [0.05, 0.4]},
+                    ],
+                },
+                {
+                    "metric": "operating_margin",
+                    "cmp": "pct_rank_gte",
+                    "value": 0.5,
+                    "within": "sector",
+                },
+            ],
+        },
+        "rank": {
+            "factors": [{"metric": "roic", "weight": 1}, {"metric": "fcf_yield", "weight": 1}]
+        },
+    },
+    {
+        "name": "parity: vs sector median, universe rules, sort",
+        "universe": {"market_cap_min": 5e8, "sectors_exclude": ["Banks"], "include_stale": True},
+        "filters": {
+            "op": "and",
+            "children": [
+                {"metric": "net_debt", "cmp": "vs_sector_median_lte", "value": 0.8},
+                {"metric": "gross_margin", "cmp": "vs_sector_median_gte", "value": 0.02},
+                {
+                    "metric": "sector",
+                    "cmp": "in",
+                    "value": ["Technology", "Health Care", "Industrials"],
+                },
+            ],
+        },
+        "sort": {"by": "market_cap", "dir": "desc"},
+    },
+    {
+        "name": "parity: rank sum, not_null",
+        "filters": {
+            "op": "and",
+            "children": [
+                {"metric": "dividend_yield", "cmp": "not_null"},
+                {"metric": "pe_ttm", "cmp": "lt", "value": 25},
+            ],
+        },
+        "rank": {
+            "method": "rank_sum",
+            "factors": [{"metric": "earnings_yield", "weight": 1}, {"metric": "roic", "weight": 1}],
+        },
+    },
+]
+
+
+def export_parity(
+    build: SyntheticBuild, registry: MetricRegistry, out: Path, n: int = MOCK_COMPANIES
+) -> None:
+    """web/mocks/parity.json: this engine's answers for the mock's companies (the first `n`), so
+    the browser engine is tested against the real one, not against itself."""
+    from glint.screen.engine import run_screen  # noqa: PLC0415 (heavy import, export only)
+    from glint.screen.presets import load_presets  # noqa: PLC0415
+
+    sub = SyntheticBuild(build.companies[:n], build.values[:n], build.notes[:n], build.flags[:n])
+    screens: list[dict[str, Any]] = [
+        {**p.screen.model_dump(mode="json", exclude_none=True), "name": f"preset: {pid}"}
+        for pid, p in load_presets(registry).items()
+    ] + [{"dsl_version": 1, **s} for s in PARITY_SCREENS]
+    cases: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        db = Path(tmp) / "parity.duckdb"
+        write_build(sub, registry, db)
+        with duckdb.connect(str(db), read_only=True) as con:
+            for raw in screens:
+                screen = Screen.model_validate({**raw, "limit": 1000, "near_misses": True})
+                res = run_screen(con, screen, registry).response
+                cases.append({
+                    "screen": screen.model_dump(mode="json", exclude_none=True),
+                    "funnel": [s.model_dump(mode="json", exclude={"label"}) for s in res.funnel],
+                    "results": [
+                        {"ticker": r.ticker, "rank": r.rank, "rank_score": r.rank_score}
+                        for r in res.results
+                    ],
+                    "near_misses": [
+                        {
+                            "ticker": m.ticker,
+                            "failed_filter_path": m.failed_filter_path,
+                            "metric": m.metric,
+                            "cmp": m.cmp.value,
+                            "value": m.value,
+                            "threshold": m.threshold,
+                            "distance": m.distance,
+                            "note": m.note.code.value if m.note else None,
+                        }
+                        for m in res.near_misses
+                    ],
+                })  # fmt: skip
+    _dump(out / "parity.json", {"build_id": BUILD_ID, "n": n, "cases": cases})
+
+
 def run(
     n: int, seed: int, paths: Paths, mocks_dir: Path | None = MOCKS_DIR
 ) -> tuple[Path, SyntheticBuild]:
@@ -676,5 +785,6 @@ def run(
     if mocks_dir is not None:
         meta = meta_from_build(pointer, db_path).model_dump(mode="json")
         export_mocks(build, registry, meta, mocks_dir)
+        export_parity(build, registry, mocks_dir)
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

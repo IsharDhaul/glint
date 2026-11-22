@@ -18,12 +18,12 @@ test("add a filter from the keyboard and type a threshold in display units", asy
   await page.getByRole("textbox", { name: "ROIC threshold" }).fill("15");
   const sieve = page.getByRole("list", { name: /Sieve/ });
   await expect(sieve).toContainText("ROIC ≥ 15.0%");
-  await expect(page.getByText(/kept · .* removed/)).toBeVisible();
-  await expect(page.getByRole("img", { name: /ROIC distribution/ })).toBeVisible();
+  await expect(page.getByText(/\d+ kept, [\d,]+ failed, [\d,]+ had no data/)).toBeVisible();
+  await expect(page.getByRole("figure", { name: /ROIC distribution/ })).toBeVisible();
 });
 
 test("comparators are limited to the metric's unit and between takes two bounds", async ({ page }) => {
-  await page.getByRole("button", { name: "+ Filter" }).click();
+  await page.getByRole("button", { name: "Add filter" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("P/E");
   await page.getByRole("option", { name: /P\/E \(TTM\)/ }).click();
   const cmp = page.getByRole("combobox", { name: /Comparator for P\/E/ });
@@ -45,17 +45,18 @@ test("invalid input is flagged and not applied", async ({ page }) => {
 });
 
 test("OR group with two conditions runs as one sieve step", async ({ page }) => {
-  await page.getByRole("button", { name: "+ OR" }).click();
+  await page.getByRole("button", { name: "Any of…" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("revenue growth");
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: /Revenue growth.*threshold/ }).fill("5");
-  await page.getByRole("button", { name: "+ Add to group" }).click();
+  await page.getByRole("button", { name: "Add to this group" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("operating margin");
   await page.getByRole("option", { name: /^Operating margin$/ }).first().click();
   await page.getByRole("textbox", { name: /Operating margin threshold/ }).fill("10");
   const sieve = page.getByRole("list", { name: /Sieve/ });
   await expect(sieve).toContainText(" OR ");
   await expect(sieve.getByRole("listitem")).toHaveCount(2); // universe + one group step
+  await page.getByRole("button", { name: /Expand Revenue growth/ }).click();
   await page.getByRole("checkbox", { name: "Missing values pass" }).first().check();
 });
 
@@ -64,7 +65,7 @@ test("Esc closes the picker without adding anything", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeHidden();
-  await expect(page.getByText(/No filters yet/)).toBeVisible();
+  await expect(page.getByText(/Add a filter to start narrowing/)).toBeVisible();
 });
 
 test("a percentile above 100 says so instead of 'enter a value' (review fix)", async ({ page }) => {

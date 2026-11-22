@@ -14,11 +14,13 @@ async function scan(page: Page, label: string) {
 {
   test.describe("light theme", () => {
     test("screener with a preset, drawer and picker", async ({ page }) => {
+      test.setTimeout(60_000); // three full axe scans of a dense page
       await page.goto("/?mock=ok");
       await page.getByRole("button", { name: "Presets" }).click();
       await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
       await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
-      await expect(page.getByRole("img", { name: /ROIC distribution/ })).toBeVisible();
+      await page.getByRole("button", { name: "Expand ROIC" }).click();
+      await expect(page.getByRole("figure", { name: /ROIC distribution/ })).toBeVisible();
       await scan(page, "screener");
 
       await page.locator("tbody tr[data-index]").first().click();
@@ -26,7 +28,7 @@ async function scan(page: Page, label: string) {
       await scan(page, "drawer");
       await page.keyboard.press("Escape");
 
-      await page.getByRole("button", { name: "+ Filter" }).click();
+      await page.getByRole("button", { name: "Add filter" }).click();
       await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeVisible();
       await scan(page, "metric picker");
     });

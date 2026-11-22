@@ -16,16 +16,17 @@ test.describe("states (SPEC §3.3)", () => {
     await expect(page.getByRole("status", { name: "Loading results" })).toHaveCount(0);
   });
 
-  test("API down mid-session: banner, last results kept and greyed out", async ({ page }) => {
+  test("API down mid-session: banner, preview results greyed out", async ({ page }) => {
     // No ?mock= in the URL: the scenario then comes from sessionStorage, which the test flips.
     await page.goto("/");
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
     await openPreset(page);
-    const first = (await rows(page).first().getByRole("rowheader").textContent()) ?? "";
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "down"));
     await page.getByRole("button", { name: "Remove filter: FCF margin" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "API unreachable" })).toContainText("Showing the last results");
-    await expect(rows(page).first()).toContainText(first);
+    // The live preview keeps answering from this build's data, but nothing on screen is confirmed:
+    // it says so, and the results are greyed out.
+    await expect(page.getByRole("alert").filter({ hasText: "API unreachable" })).toContainText("a preview from this build's data");
+    await expect(rows(page).first()).toContainText(/SYN/);
     await expect(page.locator("div.opacity-50").filter({ has: page.getByRole("table") })).toBeVisible();
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
   });
@@ -75,7 +76,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await page.keyboard.press("j");
     await expect(rows(page).nth(1)).toBeFocused();
 
-    await page.getByRole("button", { name: "+ Filter" }).click();
+    await page.getByRole("button", { name: "Add filter" }).click();
     await page.getByRole("combobox", { name: "Search metrics" }).fill("roic");
     await page.keyboard.press("Enter");
     const input = page.getByRole("textbox", { name: "ROIC threshold" });
@@ -89,7 +90,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   test("focus rings are purple, with a paper gap", async ({ page }) => {
     await page.goto("/?mock=ok");
     await expect(rows(page).first()).toBeVisible();
-    const button = page.getByRole("button", { name: "+ Filter" });
+    const button = page.getByRole("button", { name: "Add filter" });
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");

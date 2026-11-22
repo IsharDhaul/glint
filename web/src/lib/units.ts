@@ -79,3 +79,28 @@ export function inputText(unit: Unit, storage: number | null | undefined): strin
   }
   return String(toDisplay(unit, storage));
 }
+
+/**
+ * A threshold picked by dragging, rounded to a step someone would type: 0.1% for percents and
+ * pp, 0.1x for multiples, whole days, two decimals for scores, three significant figures for
+ * dollars. Display-layer rounding of the user's own input, never of a metric value.
+ */
+export function roundForInput(unit: Unit, storage: number): number {
+  if (!Number.isFinite(storage)) return storage;
+  switch (unit) {
+    case "frac":
+    case "pp":
+      return clean(Math.round(storage * 1000) / 1000);
+    case "x":
+      return clean(Math.round(storage * 10) / 10);
+    case "days":
+      return Math.round(storage);
+    case "usd": {
+      if (storage === 0) return 0;
+      const mag = 10 ** (Math.floor(Math.log10(Math.abs(storage))) - 2);
+      return clean(Math.round(storage / mag) * mag);
+    }
+    default:
+      return clean(Math.round(storage * 100) / 100);
+  }
+}
