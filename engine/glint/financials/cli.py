@@ -18,6 +18,7 @@ from glint.financials.build import (
     build_financials,
     company_facts,
     economic_counts,
+    lease_declarations,
     read_facts,
 )
 from glint.financials.concepts import ConceptMap, UnitKind, load_concepts
@@ -127,7 +128,7 @@ def show_company(
     pred = links[cik].predecessor_cik if cik in links else None
     facts = read_facts(fdir, [cik, *([pred] if pred else [])])
     merged = company_facts(facts.get(cik, []), cik, links, facts, concepts)
-    cf = normalize_company(cik, merged, concepts)
+    cf = normalize_company(cik, merged, concepts, lease_declarations(hit).get(cik))
     apply_economic_count(cf, economic_counts(hit).get(cik), concepts.params.shares_stale_days)
     title = (
         f"{row['name']} ({row['primary_ticker']}, CIK {cik}) · {basis.value.upper()} · "
