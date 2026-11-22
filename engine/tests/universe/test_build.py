@@ -13,7 +13,14 @@ import pytest
 
 from glint.contracts.db import COMPANIES
 from glint.fixtures.sec import FIXTURE_DIR
-from glint.ingest.sec.covers import ClassCount, Cover, NciPercent, cover_path
+from glint.ingest.sec.covers import (
+    ClassCount,
+    Cover,
+    InstanceFact,
+    LeaseLine,
+    NciPercent,
+    cover_path,
+)
 from glint.ingest.sec.extract import extract_facts, load_whitelist
 from glint.universe.build import CONTRACT_COLUMNS, build_companies, write_companies
 from glint.universe.classify import Rules, load_rules
@@ -179,6 +186,38 @@ def test_up_c_columns_come_from_the_cached_cover(folder: Path, tmp_path: Path) -
     assert not any(r["is_up_c"] for r in others)
     assert all(r["economic_shares"] is None for r in others)
     assert {"is_up_c", "up_c_evidence"} <= set(CONTRACT_COLUMNS)
+
+
+def test_finance_lease_columns_come_from_the_cached_covers(folder: Path, tmp_path: Path) -> None:
+    """AAPL's latest filing tags a finance lease without naming its line; its latest 10-K (cached
+    separately) names it. Every other fixture company has no cover: the columns stay null."""
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    aapl = by_ticker(d)["AAPL"]
+    k_accn, q_accn = aapl["last_annual_accn"], aapl["last_quarterly_accn"]
+    assert aapl["last_annual_date"] < aapl["last_quarterly_date"]  # the fixture's 10-K is older
+    bs, fy = date(2026, 6, 27), date(2025, 9, 27)
+    lease = InstanceFact("us-gaap:FinanceLeaseLiabilityNoncurrent", 7.5e8, bs, "USD")
+    q = Cover(aapl["cik"], q_accn, "10-Q", aapl["last_quarterly_date"], "q_htm.xml", [], {}, [],
+              [lease])  # fmt: skip
+    k = Cover(aapl["cik"], k_accn, "10-K", aapl["last_annual_date"], "k_htm.xml", [], {}, [], [],
+              [LeaseLine("FinanceLeaseLiabilityNoncurrentStatementOfFinancialPositionExtensibleList",
+                         ["us-gaap:OtherLiabilitiesNoncurrent"], fy)])  # fmt: skip
+    for c in (q, k):
+        path = cover_path(d.parent, aapl["cik"], c.accn)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(c.to_json())
+
+    rows = by_ticker(d)
+    r = rows["AAPL"]
+    assert r["finance_lease_status"] == "stated"
+    assert r["finance_lease_lines_noncurrent"] == ["us-gaap:OtherLiabilitiesNoncurrent"]
+    assert r["finance_lease_lines_current"] is None
+    assert (r["finance_lease_accn"], r["finance_lease_as_of"]) == (k_accn, fy)
+    assert r["finance_lease_since"] == fy
+    assert r["finance_lease_evidence"].startswith(f"10-K {k_accn} (2025-09-27): finance lease")
+    others = [x for t, x in rows.items() if t != "AAPL"]
+    assert all(x["finance_lease_status"] is None for x in others)
+    assert {"finance_lease_status", "finance_lease_evidence"} <= set(CONTRACT_COLUMNS)
 
 
 def _aapl_cover(d: Path, nci: list[NciPercent]) -> tuple[str, str]:
