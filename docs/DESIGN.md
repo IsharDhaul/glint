@@ -26,10 +26,10 @@ Every text token meets **4.5:1** on `sand`, `paper` and `dune`. Ratios are liste
 | `on-forest` / `sand-soft` | `#F6F1E7` / `#B6B49E` | Text on the band: active / inactive navigation |
 | `purple` | `#8B5CF6` | The user's hand only: focus ring, selected row, threshold handle, a row an edit brought in. Never data. |
 | `purple-ink` | `#5B2ED1` | Purple as text (rare) |
-| `pos` / `neg` | `#17508E` / `#9C3118` | Up (blue) / down (vermilion), always with a sign and ▲/▼. `neg` also marks failed checks and errors. |
-| `caution` | `#734600` | Stale, flags, warnings |
+| `pos` / `neg` | `oklch(45% 0.118 253.9)` / `oklch(45% 0.147 34.3)` | Up (blue) / down (vermilion), always with a sign and ▲/▼. `neg` also marks failed checks and errors. |
+| `caution` | `oklch(45% 0.095 68.7)` | Stale, flags, warnings |
 | `nodata` | `#7D735C` | No-data bars, always hatched (`.hatch`) |
-| `line` / `line-strong` | `#D2C4A6` / `#7A6D50` | Dividers / control borders |
+| `line` / `line-strong` | ink at 12% / 62% (alpha) | Dividers / control borders |
 | `banner` | `#D9A441` | Synthetic-data banner (`.banner-hatch`), the only ochre fill |
 
 Colour rules:
@@ -67,6 +67,17 @@ All three are self-hosted via `@fontsource`. No weight goes below 400.
   - It's 200ms or less, uses the `ease-out` curve, and answers a user action (drawer, count tick, handle).
   - A row an edit brought in gets `.entered`: a purple left bar that fades over 1.5s, or stays static under `prefers-reduced-motion`.
   - The reduced-motion rule turns off every other animation and transition globally.
+
+## Craft rules
+
+These are binding; the full wording is in the Visual standard.
+- **Nested corners:** inner radius = outer − padding (`rounded-in-sheet`; `.in-sheet` does it for panels inside the drawer).
+- **Borders:** `line` and `line-strong` are ink with alpha (12% / 62%), never solid hexes.
+- **Colour:** tokens are OKLCH. Up, down and caution share L 45%. Gradients interpolate `in oklch`.
+- **Icons:** only `Icon` / `IconSwap`, 1em, stroke matched to the text weight (`weight={400|500|600}`). Swaps blur the outgoing icon.
+- **Horizontal scrollers:** `FadeScroller` or `useScrollEdges` + `.fade-x` (`.fade-x-end` for tables with a sticky first column).
+- **Viewport units:** `dvh` only.
+- **Not used yet:** dark mode, if added, gets depth from lighter surfaces; product shots on white get `mix-blend-mode: multiply`.
 
 ## Density
 

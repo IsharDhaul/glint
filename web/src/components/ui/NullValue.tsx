@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { MISSING_GLYPH, NOTE_DISPLAY, NOT_MEANINGFUL_GLYPH, type CellNote } from "@/lib/notes";
 import { Tooltip } from "./Tooltip";
 
@@ -20,7 +21,7 @@ export function NullValue({ note, fallbackReason }: { note: CellNote | null | un
   );
 }
 
-/** ⓘ marker for a real value that carries an info note (DERIVED_INPUT, ASSUMED_TAX_RATE). */
+/** Info marker for a real value that carries an info note (DERIVED_INPUT, ASSUMED_TAX_RATE). */
 export function InfoMark({ note }: { note: CellNote }) {
   return (
     <Tooltip
@@ -31,8 +32,8 @@ export function InfoMark({ note }: { note: CellNote }) {
         </>
       }
     >
-      <span aria-label="Note" className="ml-0.5 text-meta text-forest">
-        ⓘ
+      <span role="img" aria-label="Note" className="ml-0.5 text-meta text-forest">
+        <Icon name="info" />
       </span>
     </Tooltip>
   );

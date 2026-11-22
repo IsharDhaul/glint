@@ -104,6 +104,18 @@ Rules:
 - **One elevation,** for the drawer, sheets and popovers. Panels are separated by surface colour, not shadow.
 - **Motion** is ≤200ms with the `ease-out` token and answers a user action (drawer, count tick, handle). At most one orchestrated moment on first load: the sieve filling. Everything respects `prefers-reduced-motion`.
 
+### Craft rules (binding; added 2026-11-22)
+1. **Nested corners.** An inner radius is the outer radius minus the padding between them (`--radius-in-sheet`, `--radius-in-panel`, `.in-sheet`), so curves stay concentric. With Glint's small radii most inner corners come out square.
+2. **Borders are alpha.** `--line` is ink at 12% and `--line-strong` ink at 62% (≥ 3:1 on sand, paper and dune), so they blend into any surface. No solid-hex borders.
+3. **Palettes in OKLCH.** Tokens are declared in `oklch()`, and derived tokens step L or C from an anchor. Colours meant to weigh the same share one L: up, down and caution all sit at L 45%. `tokens.test.ts` checks contrast and equal L from the stylesheet itself.
+4. **Gradients interpolate in OKLCH.** For example `linear-gradient(90deg in oklch, …)`, so they don't go grey in the middle. Single-colour hatches are exempt. Guarded by `no-raw-style.test.ts`.
+5. **Icons match their text.** One set (`components/ui/Icon`), 1em, with the stroke set to the adjacent text's stem weight (400 / 500 / 600). No text glyphs or emoji as icons (guarded).
+6. **Scrollers fade their clipped edges.** `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`, applied only on the sides that hide content (`useScrollEdges`, `.fade-x`), with each fade capped at 4rem.
+7. **Icon swaps blur out.** The outgoing icon fades with `filter: blur(4px)` while the new one sharpens in (`IconSwap`, 160ms; instant with reduced motion).
+8. **Dark mode, if it ever returns,** shows depth with lighter surfaces, not shadows. Glint is light only for now.
+9. **Full-height uses `dvh`**, never `vh` (guarded): 100vh is wrong in mobile Safari.
+10. **Product shots on white** use `mix-blend-mode: multiply` so the white disappears on sand or paper. There are no images yet; this applies only to images with true-white grounds.
+
 ### Design principles (from the frontend-design guidance)
 1. **Ground it in the subject.** Glint's vocabulary is filings, assays and the sieve, not SaaS dashboards.
 2. **Spend boldness in one place: the sieve.** Everything around it stays quiet and disciplined.

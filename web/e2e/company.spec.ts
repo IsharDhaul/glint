@@ -15,7 +15,7 @@ test("drawer: screen check, flags, history, metrics by category, sources", async
   // A result row passes every filter, and the heading says so.
   await expect(why.getByRole("heading")).toHaveText(/^Passes all \d+$/);
   await expect(drawer.getByRole("region", { name: "Flags" })).toBeVisible();
-  await expect(drawer.getByRole("region", { name: "History" }).getByRole("img").first()).toHaveAttribute("aria-label", /FY/);
+  await expect(drawer.getByRole("region", { name: "History" }).getByRole("img", { name: /FY/ }).first()).toBeVisible();
   await expect(drawer.getByRole("region", { name: "Key metrics" })).toContainText("Profitability");
 
   const sources = drawer.getByRole("region", { name: "Sources" });
@@ -28,6 +28,9 @@ test("company page is shareable and keeps the screen for why-it-passed", async (
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
+  // The table renders from a deferred copy: wait until it shows the preset's result count.
+  const final = (await page.getByRole("list", { name: /Sieve/ }).getByRole("listitem").last().innerText()).match(/\n(\d+)\n/)?.[1];
+  await expect(page.getByText(new RegExp(`^${final} compan`))).toBeVisible();
   const ticker = (await page.locator("tbody tr[data-index]").first().getByRole("rowheader").textContent())?.trim() ?? "";
   await page.locator("tbody tr[data-index]").first().click();
   await page.getByRole("link", { name: "Open the full company page" }).click();

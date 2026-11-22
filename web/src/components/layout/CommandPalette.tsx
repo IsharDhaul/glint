@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -88,7 +89,7 @@ export function CommandPalette() {
         }}
         className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-sand-soft/60 px-3 text-label text-on-forest hover:border-on-forest sm:w-72"
       >
-        <SearchIcon />
+        <Icon name="search" />
         <span className="hidden truncate sm:inline">Search ticker or company</span>
         <span className="sr-only sm:hidden">Search</span>
         <kbd aria-hidden className="ml-auto hidden rounded-control border border-sand-soft/50 px-1.5 text-meta sm:inline">
@@ -212,19 +213,19 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const searchFailed = q.trim() !== "" && search.isError;
 
   return (
-    <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/20 sm:p-4 sm:pt-[15vh]" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/20 sm:p-4 sm:pt-[15dvh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col bg-paper shadow-overlay sm:h-auto sm:max-h-[70vh] sm:max-w-[35rem] sm:rounded-sheet"
+        className="flex h-full w-full flex-col bg-paper shadow-overlay sm:h-auto sm:max-h-[70dvh] sm:max-w-[35rem] sm:rounded-sheet"
       >
         <h2 id={titleId} className="sr-only">
           Search and commands
         </h2>
         <div className="flex items-center gap-2 border-b border-line px-4">
-          <SearchIcon />
+          <Icon name="search" />
           <input
             ref={input}
             role="combobox"
@@ -262,7 +263,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
                     aria-selected={isActive}
                     onMouseMove={() => setActive(flat.indexOf(it))}
                     onClick={(e) => choose(it, e.metaKey || e.ctrlKey)}
-                    className={`flex min-h-10 cursor-pointer items-baseline gap-3 rounded-control px-2 py-1.5 ${
+                    className={`flex min-h-10 cursor-pointer items-baseline gap-3 rounded-in-sheet px-2 py-1.5 ${
                       isActive ? "bg-purple/10 shadow-[inset_3px_0_0_var(--purple)]" : ""
                     }`}
                   >
@@ -309,13 +310,4 @@ function ItemView({ it, active }: { it: Item; active: boolean }) {
     case "action":
       return <span className={`text-label ${main}`}>{it.label}</span>;
   }
-}
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden className="size-4 shrink-0 fill-none stroke-current" strokeWidth={1.5}>
-      <circle cx="7" cy="7" r="4.5" />
-      <path d="M10.5 10.5 14 14" />
-    </svg>
-  );
 }

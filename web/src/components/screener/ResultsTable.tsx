@@ -1,5 +1,7 @@
 "use client";
 
+import { useScrollEdges } from "@/lib/useScrollEdges";
+import { IconSwap } from "@/components/ui/IconSwap";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -68,7 +70,7 @@ export const ResultsTable = memo(function ResultsTable({
       ...columns.map((id) =>
         helper.accessor((r) => r.values[id], { id, header: columnDef(id, metrics).label, meta: meta(columnDef(id, metrics), id === "ticker" ? "ticker" : "value") }),
       ),
-      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "⚑", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
+      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "Flags", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
       ...(badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
     ]);
   }, [columns, metrics, badges]);
@@ -77,6 +79,7 @@ export const ResultsTable = memo(function ResultsTable({
   const tableRows = table.getRowModel().rows;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollEdges(scrollRef); // fades the trailing edge while columns are hidden to the right
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual is designed for this; the compiler just skips memoizing here.
   const virtualizer = useVirtualizer({
     count: tableRows.length,
@@ -131,7 +134,7 @@ export const ResultsTable = memo(function ResultsTable({
       </div>
       <div
         ref={scrollRef}
-        className={`max-h-[70vh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
         <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>
@@ -158,10 +161,8 @@ export const ResultsTable = memo(function ResultsTable({
                           onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
                           className={`inline-flex items-center gap-1 rounded-control hover:text-ink-soft ${sorted ? "text-ink-soft" : ""}`}
                         >
-                          <HeaderLabel def={def} text={kind === "flags" ? "⚑" : kind === "coverage" ? "Cov." : def.label} srText={label} />
-                          <span aria-hidden className="w-2">
-                            {sorted === "asc" ? "↑" : sorted === "desc" ? "↓" : ""}
-                          </span>
+                          <HeaderLabel def={def} text={kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label} srText={label} />
+                          <IconSwap name={sorted === "asc" ? "arrow-up" : sorted === "desc" ? "arrow-down" : null} names={["arrow-up", "arrow-down"]} weight={500} />
                         </button>
                       ) : (
                         def.label

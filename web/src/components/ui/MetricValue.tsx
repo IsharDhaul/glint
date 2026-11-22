@@ -1,10 +1,11 @@
+import { Icon } from "@/components/ui/Icon";
 import { formatMetric, type Unit } from "@/lib/format";
 import { NOTE_DISPLAY, type CellNote } from "@/lib/notes";
 import { InfoMark, NullValue } from "./NullValue";
 
 /**
- * One metric value, display only. Nulls render "—" / "n/m" with their reason; info notes add ⓘ;
- * `pp` changes get ▲/▼ plus pos/neg colour (never colour alone, DESIGN.md).
+ * One metric value, display only. Nulls render "—" / "n/m" with their reason; info notes add an info mark;
+ * `pp` changes get an up/down caret plus pos/neg colour (never colour alone, DESIGN.md).
  */
 export function MetricValue({
   def,
@@ -22,7 +23,7 @@ export function MetricValue({
     const up = value > 0;
     return (
       <span className={up ? "text-pos" : "text-neg"}>
-        <span aria-hidden>{up ? "▲ " : "▼ "}</span>
+        <Icon name={up ? "caret-up" : "caret-down"} className="mr-0.5" />
         {text}
         {info}
       </span>

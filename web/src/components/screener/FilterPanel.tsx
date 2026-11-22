@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useCallback, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
 import type { Distribution } from "@/components/ui/Histogram";
@@ -108,7 +109,7 @@ export function FilterPanel({
                           {step ? <span className={step.binding ? "font-semibold text-ink" : "text-ink-soft"}>{formatCount(step.remaining)}</span> : <span className="text-muted">—</span>}
                         </span>
                         <IconButton label="Remove this group" onClick={() => onRemove({ top: i })}>
-                          <span aria-hidden>✕</span>
+                          <Icon name="close" />
                         </IconButton>
                       </div>
                       {step?.binding && <p className="pl-7 text-meta text-ink">removes the most</p>}

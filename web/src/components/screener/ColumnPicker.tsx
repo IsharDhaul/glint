@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { BADGE_COLUMNS } from "@/lib/screen/columns";
@@ -69,7 +70,7 @@ export function ColumnPicker({
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label hover:border-forest"
       >
-        Columns <span aria-hidden>▾</span>
+        Columns <Icon name="chevron-down" />
       </button>
       {open && (
         <div
@@ -82,23 +83,23 @@ export function ColumnPicker({
               button.current?.focus();
             }
           }}
-          className="absolute top-full right-0 z-30 mt-1 flex max-h-[60vh] w-80 flex-col rounded-panel bg-paper shadow-overlay"
+          className="absolute top-full right-0 z-30 mt-1 flex max-h-[60dvh] w-80 flex-col rounded-sheet bg-paper shadow-overlay"
         >
           <div className="border-b border-line p-2">
             <p className="mb-1 text-meta font-medium text-muted">Shown, in order</p>
             <ol className="space-y-0.5">
               <li className="flex h-7 items-center px-1 text-label text-muted">Ticker (pinned)</li>
               {columns.map((id, i) => (
-                <li key={id} className="flex h-7 items-center gap-1 rounded px-1 text-label hover:bg-paper">
+                <li key={id} className="flex h-7 items-center gap-1 rounded-in-sheet px-1 text-label hover:bg-dune/50">
                   <span className="flex-1 truncate">{columnDef(id, metrics).label}</span>
                   <IconButton label={`Move ${columnDef(id, metrics).label} left`} onClick={() => move(i, -1)} disabled={i === 0} className="size-6">
-                    <span aria-hidden>↑</span>
+                    <Icon name="arrow-up" />
                   </IconButton>
                   <IconButton label={`Move ${columnDef(id, metrics).label} right`} onClick={() => move(i, 1)} disabled={i === columns.length - 1} className="size-6">
-                    <span aria-hidden>↓</span>
+                    <Icon name="arrow-down" />
                   </IconButton>
                   <IconButton label={`Hide ${columnDef(id, metrics).label}`} onClick={() => onChange(columns.filter((c) => c !== id))} className="size-6">
-                    <span aria-hidden>✕</span>
+                    <Icon name="close" />
                   </IconButton>
                 </li>
               ))}
@@ -111,7 +112,7 @@ export function ColumnPicker({
               placeholder="Add a column…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="mb-1 h-ctl w-full rounded-control border border-line-strong bg-paper px-2 text-label focus:border-forest"
+              className="mb-1 h-ctl w-full rounded-in-sheet border border-line-strong bg-paper px-2 text-label focus:border-forest"
             />
             <ul aria-label="Available columns">
               {available.map((id, i) => {
@@ -122,7 +123,7 @@ export function ColumnPicker({
                     <button
                       type="button"
                       onClick={() => onChange([...columns, id])}
-                      className="flex h-7 w-full items-center justify-between rounded px-1 text-left text-label hover:bg-paper"
+                      className="flex h-7 w-full items-center justify-between rounded-control px-1 text-left text-label hover:bg-paper"
                     >
                       <span>{columnDef(id, metrics).label}</span>
                       <span aria-hidden className="text-muted">

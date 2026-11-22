@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export type MenuItem = { id: string; label: ReactNode; hint?: ReactNode; checked?: boolean; onSelect: () => void };
@@ -77,14 +78,14 @@ export function Menu({
             : "inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft transition-colors duration-150 ease-out hover:border-ink-soft"
         }
       >
-        {label} <span aria-hidden>▾</span>
+        {label} <Icon name="chevron-down" />
       </button>
       {open && (
         <div
           id={menuId}
           role="menu"
           onKeyDown={onMenuKey}
-          className={`absolute top-full z-40 mt-1 w-72 rounded-panel bg-paper p-1 shadow-overlay ${align === "end" ? "right-0" : "left-0"}`}
+          className={`absolute top-full z-40 mt-1 w-72 rounded-sheet bg-paper p-2 shadow-overlay ${align === "end" ? "right-0" : "left-0"}`}
         >
           {items.map((item, i) => (
             <button
@@ -100,11 +101,11 @@ export function Menu({
                 item.onSelect();
                 close();
               }}
-              className="flex w-full items-start gap-2 rounded-control px-2.5 py-1.5 text-left text-label text-ink-soft hover:bg-dune/50 focus:bg-dune/50"
+              className="flex w-full items-start gap-2 rounded-in-sheet px-2.5 py-1.5 text-left text-label text-ink-soft hover:bg-dune/50 focus:bg-dune/50"
             >
               {item.checked !== undefined && (
                 <span aria-hidden className="w-3 shrink-0 text-forest">
-                  {item.checked ? "✓" : ""}
+                  {item.checked ? <Icon name="check" /> : null}
                 </span>
               )}
               <span className="min-w-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import dynamic from "next/dynamic";
 import { useMemo, type ReactNode } from "react";
 import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
@@ -21,7 +22,7 @@ type Kind = components["schemas"]["Kind"];
 // Recharts only loads with the drawer or company page, never with the table.
 const Sparklines = dynamic(() => import("./Sparklines"), {
   ssr: false,
-  loading: () => <div className="h-24 animate-pulse rounded bg-dune" role="status" aria-label="Loading charts" />,
+  loading: () => <div className="h-24 animate-pulse rounded-panel bg-dune" role="status" aria-label="Loading charts" />,
 });
 
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
@@ -58,7 +59,7 @@ export function CompanyView({
         ) : (
           <ul className="space-y-2">
             {data.flags.map((f) => (
-              <li key={f.flag_id} className="rounded border border-caution/50 bg-caution/10 p-panel">
+              <li key={f.flag_id} className="rounded-panel border border-caution/50 bg-caution/10 p-panel">
                 <p className="font-medium">{f.question}</p>
                 {Object.keys(f.evidence).length > 0 && (
                   <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
@@ -263,7 +264,7 @@ function WhyPassed({
         return (
           <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
             <span className={`w-16 shrink-0 text-meta font-semibold ${o.passed ? "text-forest" : "text-neg"}`}>
-              <span aria-hidden>{o.passed ? "✓ " : "✗ "}</span>
+              <Icon name={o.passed ? "check" : "cross"} weight={600} className="mr-1" />
               {o.passed ? "Passed" : "Failed"}
             </span>
             <span className="min-w-0 flex-1">{label}</span>

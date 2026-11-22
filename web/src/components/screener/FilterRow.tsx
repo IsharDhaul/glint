@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { memo, useId, useMemo, type ReactNode } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
@@ -92,7 +93,7 @@ function FilterRowView({
           className="inline-flex size-6 items-center justify-center rounded-control text-muted hover:text-ink"
         >
           <span aria-hidden className={`text-meta transition-transform duration-150 ${expanded ? "rotate-90" : ""}`}>
-            ▸
+            <Icon name="chevron-right" />
           </span>
         </button>
         <Tooltip tip={tip} side="bottom">
@@ -135,7 +136,7 @@ function FilterRowView({
           </span>
         )}
         <IconButton label={`Remove filter: ${name}`} onClick={onRemove} className="opacity-100 sm:opacity-0 sm:group-hover/row:opacity-100 sm:group-focus-within/row:opacity-100">
-          <span aria-hidden>✕</span>
+          <Icon name="close" />
         </IconButton>
       </div>
       {!inGroup && step?.binding && (

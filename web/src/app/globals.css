@@ -7,34 +7,37 @@
 :root {
   color-scheme: light;
 
-  /* surfaces */
-  --sand: #e8dcc4;
-  --paper: #f6f1e7;
-  --dune: #ddcfb2;
-  /* text tiers: crisp, soft, quiet */
-  --ink: #16261c;
-  --ink-soft: #344238;
-  --muted: #4f5345;
+  /* Colours are OKLCH (perceptual: equal L looks equally light). The three anchors are the
+     user's: forest #1F3D2B, sand #E8DCC4, purple #8B5CF6. Contrast is checked by tokens.test.ts. */
+
+  /* surfaces: sand's hue (84.6), stepped in lightness */
+  --sand: oklch(89.8% 0.035 84.6);
+  --paper: oklch(95.9% 0.014 84.6);
+  --dune: oklch(85.8% 0.042 85.3);
+  /* text tiers: forest's hue (156), stepped in lightness; muted leans olive */
+  --ink: oklch(25.1% 0.029 156.2);
+  --ink-soft: oklch(36.3% 0.025 156.2);
+  --muted: oklch(43.4% 0.023 120.3);
   /* brand and interaction */
-  --forest: #1f3d2b;
-  --on-forest: #f6f1e7;
-  --sand-soft: #b6b49e;
-  --purple: #8b5cf6;
-  --purple-ink: #5b2ed1;
-  /* data */
-  --pos: #17508e;
-  --neg: #9c3118;
-  --caution: #734600;
-  --nodata: #7d735c;
-  /* lines */
-  --line: #d2c4a6;
-  --line-strong: #7a6d50;
+  --forest: oklch(33.1% 0.049 156.2);
+  --on-forest: var(--paper);
+  --sand-soft: oklch(76.6% 0.031 102.8);
+  --purple: oklch(60.6% 0.219 292.7);
+  --purple-ink: oklch(47.1% 0.228 286.4);
+  /* data: up, down and caution share one lightness (45%), so none reads heavier than another */
+  --pos: oklch(45% 0.118 253.9);
+  --neg: oklch(45% 0.147 34.3);
+  --caution: oklch(45% 0.095 68.7);
+  --nodata: oklch(55.8% 0.036 87.3);
+  /* lines: ink with alpha, so they blend into sand, paper and dune alike */
+  --line: oklch(25.1% 0.029 156.2 / 0.12);
+  --line-strong: oklch(25.1% 0.029 156.2 / 0.62); /* control borders: ≥ 3:1 on every surface */
   /* synthetic banner */
-  --banner: #d9a441;
-  --on-banner: #16261c;
+  --banner: oklch(75.1% 0.13 79.8);
+  --on-banner: var(--ink);
 
   /* the one elevation, and focus */
-  --shadow-overlay: 0 8px 24px rgb(22 38 28 / 0.18);
+  --shadow-overlay: 0 8px 24px oklch(25.1% 0.029 156.2 / 0.18);
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--purple);
 
   /* motion */
@@ -42,6 +45,9 @@
   --dur-sheet: 160ms;
   --dur-tick: 200ms;
   --dur-changed: 1500ms;
+
+  /* padding inside sheets (drawer, palette, menus, bottom sheets): see --radius-in-sheet */
+  --pad-sheet: 8px;
 
   --banner-h: 0px;
   --touch: 44px;
@@ -125,6 +131,10 @@
   --radius-control: 2px;
   --radius-panel: 4px;
   --radius-sheet: 8px;
+  /* Nested corners: an inner radius is the outer radius minus the padding between them, so the
+     two curves stay concentric. With Glint's small radii most inner corners come out square. */
+  --radius-in-sheet: max(0px, calc(var(--radius-sheet) - var(--pad-sheet)));
+  --radius-in-panel: max(0px, calc(var(--radius-panel) - var(--panel-pad)));
 
   --shadow-overlay: var(--shadow-overlay);
 
@@ -165,6 +175,25 @@
   }
 }
 
+/* Nested corners: panels inside a sheet (the drawer's content, bottom sheets) take the sheet's
+   inner radius, so their corners stay concentric with the sheet's. */
+.in-sheet .rounded-panel {
+  border-radius: var(--radius-in-sheet);
+}
+
+/* Horizontal scrollers fade only the edges that hide content (useScrollEdges sets the flags):
+   transparent → black over the first and last 15%, capped at 4rem so wide rows keep their ends. */
+.fade-x[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(90deg, transparent, #000 min(15%, 4rem), #000 max(85%, calc(100% - 4rem)), transparent);
+}
+.fade-x[data-fade-start]:not([data-fade-end]) {
+  mask-image: linear-gradient(90deg, transparent, #000 min(15%, 4rem));
+}
+.fade-x-end[data-fade-end],
+.fade-x[data-fade-end]:not([data-fade-start]) {
+  mask-image: linear-gradient(90deg, #000 max(85%, calc(100% - 4rem)), transparent);
+}
+
 /* No-data bars: the nodata tone, always hatched (never colour alone). */
 .hatch {
   background-image: repeating-linear-gradient(135deg, var(--nodata) 0 2px, transparent 2px 5px);
@@ -175,7 +204,7 @@
   background-color: var(--banner);
   background-image: repeating-linear-gradient(
     135deg,
-    color-mix(in oklab, var(--ink) 12%, transparent) 0 2px,
+    color-mix(in oklch, var(--ink) 12%, transparent) 0 2px,
     transparent 2px 9px
   );
 }

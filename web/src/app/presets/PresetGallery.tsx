@@ -43,7 +43,7 @@ export function PresetGallery() {
       {list.isPending ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading presets">
           {Array.from({ length: 3 }, (_, k) => (
-            <div key={k} className="h-64 animate-pulse rounded bg-dune" />
+            <div key={k} className="h-64 animate-pulse rounded-panel bg-dune" />
           ))}
         </div>
       ) : (
@@ -54,7 +54,7 @@ export function PresetGallery() {
               const preset = details[i]?.data?.preset;
               return (
                 <li key={p.id}>
-                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded bg-dune" role="status" aria-label={`Loading ${p.name}`} />}
+                  {preset ? <PresetCard preset={preset} defs={defs} /> : <div className="h-64 animate-pulse rounded-panel bg-dune" role="status" aria-label={`Loading ${p.name}`} />}
                 </li>
               );
             })}
@@ -112,7 +112,7 @@ function PresetCard({ preset, defs }: { preset: Preset; defs: Map<string, Metric
 
       <Link
         href={`/?s=${encodeScreen(s)}`}
-        className="mt-auto inline-flex h-ctl items-center justify-center rounded bg-forest px-3 text-label font-medium text-on-forest hover:brightness-110"
+        className="mt-auto inline-flex h-ctl items-center justify-center rounded-control bg-forest px-3 text-label font-medium text-on-forest hover:brightness-110"
         aria-label={`Open ${preset.name} in the screener`}
       >
         Open in screener

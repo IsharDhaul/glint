@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { useId, type ReactNode } from "react";
 
 /**
@@ -39,8 +40,8 @@ export function Tooltip({
 export function InfoTip({ label, children, side = "bottom" }: { label: string; children: ReactNode; side?: "top" | "bottom" }) {
   return (
     <Tooltip tip={children} side={side}>
-      <span aria-label={label} className="inline-flex size-5 items-center justify-center text-meta text-muted hover:text-ink-soft">
-        ⓘ
+      <span role="img" aria-label={label} className="inline-flex size-5 items-center justify-center text-meta text-muted hover:text-ink-soft">
+        <Icon name="info" />
       </span>
     </Tooltip>
   );

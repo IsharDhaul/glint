@@ -1,8 +1,10 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useId, useState } from "react";
 import { memo } from "react";
 import { Chip } from "@/components/ui/Chip";
+import { FadeScroller } from "@/components/ui/FadeScroller";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { InfoTip } from "@/components/ui/Tooltip";
 import { NullValue } from "@/components/ui/NullValue";
@@ -53,7 +55,7 @@ export const NearMisses = memo(function NearMisses({
           className="flex items-center gap-1.5 text-left"
         >
           <span aria-hidden className={`text-meta text-muted transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
-            ▸
+            <Icon name="chevron-right" />
           </span>
           <h2 id="nm-h" className="text-section font-semibold text-ink-soft">
             Near misses
@@ -76,7 +78,7 @@ export const NearMisses = memo(function NearMisses({
           ) : (
             <>
               {groups.length > 1 && (
-                <div role="group" aria-label="Show near misses for" className="flex flex-wrap gap-1 px-panel pt-2">
+                <FadeScroller role="group" aria-label="Show near misses for" className="flex gap-1 px-panel pt-2 pb-1 sm:flex-wrap">
                   <FilterChip active={activeOnly === null} onClick={() => setOnly(null)}>
                     All · {formatCount(items.length)}
                   </FilterChip>
@@ -88,7 +90,7 @@ export const NearMisses = memo(function NearMisses({
                       </FilterChip>
                     );
                   })}
-                </div>
+                </FadeScroller>
               )}
               <ul className="divide-y divide-line text-label">
                 {shown.map((m) => {

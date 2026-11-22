@@ -94,9 +94,18 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    const ring = () => button.evaluate((el) => getComputedStyle(el).boxShadow);
-    // --focus-ring: 2px paper, then 2px purple (#8B5CF6) outside it.
-    await expect.poll(ring).toContain("rgb(139, 92, 246)");
+    // --focus-ring: 2px paper, then 2px purple outside it. Compare with --purple as the browser
+    // resolves it (the CSS build may serve OKLCH as Lab).
+    const ring = () =>
+      button.evaluate((el) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--purple)";
+        document.body.append(probe);
+        const purple = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(el).boxShadow.includes(purple) ? "purple" : getComputedStyle(el).boxShadow;
+      });
+    await expect.poll(ring).toBe("purple");
   });
 
   test("reduced motion turns off animation and transitions", async ({ page }) => {

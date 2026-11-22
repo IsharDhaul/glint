@@ -1,3 +1,4 @@
+import { FadeScroller } from "@/components/ui/FadeScroller";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { type Block, CLOSING, INTRO, METHODOLOGY, SECTOR_OVERRIDES } from "@/content/methodology";
@@ -85,7 +86,7 @@ function BlockView({ block }: { block: Block }) {
   }
   return (
     <div className="space-y-1">
-      <div className="overflow-x-auto">
+      <FadeScroller>
         <table className="w-full border-collapse text-meta">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
@@ -114,7 +115,7 @@ function BlockView({ block }: { block: Block }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </FadeScroller>
       {block.foot && (
         <p className="text-meta text-muted">
           <Inline text={block.foot} />

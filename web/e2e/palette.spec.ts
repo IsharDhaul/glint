@@ -21,6 +21,7 @@ test("/ opens the palette; a ticker opens the drawer, which survives a reload", 
 
   await page.reload();
   await expect(page.getByRole("dialog")).toContainText("SYN0042");
+  await expect(page.getByRole("dialog")).toBeFocused(); // the drawer takes focus once it's open
   await page.keyboard.press("Escape");
   await expect(page).not.toHaveURL(/d=1/);
   await expect(page).toHaveURL(/t=SYN0042/); // still the selected row

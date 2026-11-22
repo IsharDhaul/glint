@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <InlineScript html={PREFS_SCRIPT} />
       </head>
-      <body className="flex min-h-screen flex-col antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
         {isMockMode() && <SyntheticBanner />}
         <Providers>
           {!isMockMode() && <SyntheticBuildBanner />}

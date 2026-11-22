@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { FadeScroller } from "@/components/ui/FadeScroller";
+import { type IconName } from "@/components/ui/Icon";
+import { IconSwap } from "@/components/ui/IconSwap";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
@@ -66,14 +70,24 @@ const COLUMNS: { key: ColKey; unit: Unit; label: string; screened: boolean }[] =
   { key: "operating_margin_change_yoy", unit: "pp", label: "Op. margin change", screened: false },
 ];
 
-const SWATCHES: [string, string, string][] = [
-  ["sand", "bg-sand", "#E8DCC4"], ["paper", "bg-paper", "#F6F1E7"], ["dune", "bg-dune", "#DDCFB2"],
-  ["ink", "bg-ink", "#16261C"], ["ink-soft", "bg-ink-soft", "#344238"], ["muted", "bg-muted", "#4F5345"],
-  ["forest", "bg-forest", "#1F3D2B"], ["sand-soft", "bg-sand-soft", "#B6B49E"], ["purple", "bg-purple", "#8B5CF6"],
-  ["purple-ink", "bg-purple-ink", "#5B2ED1"], ["pos", "bg-pos", "#17508E"], ["neg", "bg-neg", "#9C3118"],
-  ["caution", "bg-caution", "#734600"], ["nodata", "hatch", "#7D735C"], ["line", "bg-line", "#D2C4A6"],
-  ["line-strong", "bg-line-strong", "#7A6D50"],
+const SWATCHES: [string, string][] = [
+  ["sand", "bg-sand"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
+  ["muted", "bg-muted"], ["forest", "bg-forest"], ["sand-soft", "bg-sand-soft"], ["purple", "bg-purple"],
+  ["purple-ink", "bg-purple-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
+  ["line", "bg-line"], ["line-strong", "bg-line-strong"],
 ];
+
+/** The token's value as the stylesheet defines it (OKLCH), read live so it can't drift. */
+function TokenValue({ name }: { name: string }) {
+  const v = useSyncExternalStore(
+    () => () => {},
+    () => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim(),
+    () => "",
+  );
+  return <p className="font-code text-meta text-muted">{v}</p>;
+}
+
+const ICONS: IconName[] = ["close", "chevron-right", "chevron-down", "info", "check", "cross", "arrow-up", "arrow-down", "caret-up", "caret-down", "lock", "search", "download", "link", "warning"];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -91,6 +105,7 @@ export function KitchenSink() {
   const [selected, setSelected] = useState<string | null>(null);
   const [pressed, setPressed] = useState(true);
   const [threshold, setThreshold] = useState(0.15);
+  const [copied, setCopied] = useState(false);
   const [universe, setUniverse] = useState(["Operating companies only", `Trades at least ${formatValue("usd", 1e6)} a day`]);
 
   return (
@@ -101,12 +116,13 @@ export function KitchenSink() {
       </div>
 
       <Section title="Colour tokens">
+        <p className="text-meta text-muted">Values as the browser computed them. The stylesheet declares OKLCH; the CSS build may serve it as Lab, which renders the same.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {SWATCHES.map(([name, cls, hex]) => (
+          {SWATCHES.map(([name, cls]) => (
             <div key={name} className="space-y-1">
               <div className={`h-10 rounded-panel border border-line ${cls}`} />
               <p className="text-meta text-ink-soft">{name}</p>
-              <p className="font-code text-meta text-muted">{hex}</p>
+              <TokenValue name={name} />
             </div>
           ))}
         </div>
@@ -133,13 +149,47 @@ export function KitchenSink() {
         </div>
       </Section>
 
+      <Section title="Icons">
+        <div className="space-y-2">
+          {([400, 500, 600] as const).map((w) => (
+            <p key={w} className={`flex flex-wrap items-center gap-3 text-section text-ink-soft ${w === 400 ? "font-normal" : w === 500 ? "font-medium" : "font-semibold"}`}>
+              <span className="w-24">Weight {w}</span>
+              {ICONS.map((n) => (
+                <Icon key={n} name={n} weight={w} label={n} />
+              ))}
+            </p>
+          ))}
+          <p className="flex items-center gap-2 text-label">
+            <Button onClick={() => setCopied((c) => !c)}>
+              <IconSwap name={copied ? "check" : "link"} names={["link", "check"]} /> {copied ? "Copied" : "Share"}
+            </Button>
+            <span className="text-meta text-muted">The outgoing icon blurs as it fades.</span>
+          </p>
+        </div>
+      </Section>
+
+      <Section title="Edges and corners">
+        <FadeScroller className="flex gap-2 rounded-panel bg-paper p-panel">
+          {Array.from({ length: 16 }, (_, k) => (
+            <span key={k} className="num shrink-0 rounded-control border border-line-strong px-3 py-1 text-label">
+              Stage {k + 1}
+            </span>
+          ))}
+        </FadeScroller>
+        <div className="max-w-sm rounded-sheet bg-paper p-[var(--pad-sheet)] shadow-overlay">
+          <div className="rounded-in-sheet bg-dune p-panel text-label">Inner radius = 8px sheet − 8px padding = 0.</div>
+        </div>
+      </Section>
+
       <Section title="Buttons and chips">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary">Apply preset</Button>
           <Button>Add filter</Button>
           <Button variant="ghost">Reset</Button>
           <Button disabled>Disabled</Button>
-          <IconButton label="Remove filter">✕</IconButton>
+          <IconButton label="Remove filter">
+            <Icon name="close" />
+          </IconButton>
         </div>
         <div className="flex flex-wrap items-center gap-2" aria-label="Universe">
           {universe.map((u) => (
@@ -191,7 +241,7 @@ export function KitchenSink() {
                 {COLUMNS.map((c) => (
                   <th key={c.key} scope="col" aria-sort={c.key === "market_cap" ? "descending" : "none"} className="px-cell text-right font-medium">
                     {c.label}
-                    {c.key === "market_cap" && <span aria-hidden> ▼</span>}
+                    {c.key === "market_cap" && <Icon name="arrow-down" weight={500} className="ml-0.5" />}
                   </th>
                 ))}
                 <th scope="col" className="px-cell text-right font-medium">Flags</th>

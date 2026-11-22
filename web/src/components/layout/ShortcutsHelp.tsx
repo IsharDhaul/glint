@@ -60,7 +60,7 @@ export function ShortcutsHelp() {
     <>
       {open &&
         createPortal(
-        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15vh]" onMouseDown={() => setOpen(false)}>
+        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15dvh]" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -79,7 +79,7 @@ export function ShortcutsHelp() {
               <h2 id={titleId} className="text-label font-semibold">
                 Keyboard shortcuts
               </h2>
-              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded px-2 py-0.5 text-label text-muted hover:text-ink-soft">
+              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded-control px-2 py-0.5 text-label text-muted hover:text-ink-soft">
                 Close <span className="text-meta">(Esc)</span>
               </button>
             </div>

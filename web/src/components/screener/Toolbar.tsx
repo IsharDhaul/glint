@@ -1,5 +1,6 @@
 "use client";
 
+import { IconSwap } from "@/components/ui/IconSwap";
 import { useState, memo } from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -37,12 +38,15 @@ export const Toolbar = memo(function Toolbar({
 }) {
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [done, setDone] = useState<"export" | "share" | null>(null);
 
   const run = async (kind: "export" | "share", fn: () => Promise<void>, done: string) => {
     setBusy(kind);
     try {
       await fn();
       setNotice(done);
+      setDone(kind);
+      setTimeout(() => setDone((d) => (d === kind ? null : d)), 1500);
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -56,7 +60,7 @@ export const Toolbar = memo(function Toolbar({
       <h1 className="mr-1 truncate text-section font-semibold text-ink" title={name}>
         {name}
       </h1>
-      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
+      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded-panel">
         {universeChips(universe).map((c) => (
           <li key={`${c.key}-${c.label}`}>
             <Chip
@@ -89,10 +93,10 @@ export const Toolbar = memo(function Toolbar({
           items={presets.map((p) => ({ id: p.id, label: p.name, hint: p.summary, onSelect: () => onPreset(p.id) }))}
         />
         <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
-          <span aria-hidden>⤓</span> CSV
+          <IconSwap name={done === "export" ? "check" : "download"} names={["download", "check"]} /> CSV
         </Button>
         <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
-          <span aria-hidden>🔗</span> Share
+          <IconSwap name={done === "share" ? "check" : "link"} names={["link", "check"]} /> Share
         </Button>
       </div>
     </div>

@@ -66,13 +66,13 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
   };
 
   return (
-    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-ink/20 p-4 pt-[12vh]" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-ink/20 p-4 pt-[12dvh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex max-h-[70vh] w-full max-w-3xl flex-col overflow-hidden rounded-sheet border border-line-strong bg-paper shadow-overlay"
+        className="flex max-h-[70dvh] w-full max-w-3xl flex-col overflow-hidden rounded-sheet border border-line-strong bg-paper shadow-overlay"
       >
         <div className="border-b border-line p-panel">
           <h2 id={titleId} className="mb-2 text-section font-semibold text-ink-soft">

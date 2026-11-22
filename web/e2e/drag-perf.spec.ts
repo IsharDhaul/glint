@@ -2,9 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // @perf (make perf; excluded from the default run). docs/interaction-architecture.md target: the
 // sieve updates within 50 ms of a threshold move. Measured in the page, from the keydown that
-// moves the handle to the next frame after the sieve's count changes. Asserted: p95 < 50 ms on
-// this machine and median < 50 ms at 4× CPU throttle; the 4× p95 is printed (it sits near 50 ms;
-// see docs/ui-decisions.md).
+// moves the handle to the next frame after the sieve's count changes. Asserted: median and p95
+// < 50 ms both on this machine and at 4× CPU throttle (docs/ui-decisions.md has the history).
 
 async function measure(page: import("@playwright/test").Page, rate: number): Promise<{ n: number; median: number; p95: number; max: number }> {
   const cdp = await page.context().newCDPSession(page);
@@ -58,4 +57,5 @@ test("@perf dragging a threshold updates the sieve within 50 ms", async ({ page 
   expect(fast.n).toBeGreaterThan(20);
   expect(fast.p95).toBeLessThan(50);
   expect(slow.median).toBeLessThan(50);
+  expect(slow.p95).toBeLessThan(50);
 });

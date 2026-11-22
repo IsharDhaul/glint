@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { IconButton } from "./Button";
 
@@ -85,10 +86,10 @@ export function Drawer({
             {subtitle && <div className="mt-0.5 text-meta text-muted">{subtitle}</div>}
           </div>
           <IconButton label="Close (Esc)" onClick={onClose}>
-            <span aria-hidden>✕</span>
+            <Icon name="close" />
           </IconButton>
         </header>
-        <div className="flex-1 overflow-y-auto p-panel">{children}</div>
+        <div className="in-sheet flex-1 overflow-y-auto p-panel">{children}</div>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({ ticker, screen, onClo
       ) : !company.data || !same || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded bg-dune" />
+            <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
           ))}
         </div>
       ) : (

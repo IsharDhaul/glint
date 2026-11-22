@@ -1,4 +1,8 @@
-import { memo } from "react";
+"use client";
+
+import { Icon } from "@/components/ui/Icon";
+import { memo, useRef } from "react";
+import { useScrollEdges } from "@/lib/useScrollEdges";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 
@@ -22,11 +26,14 @@ export const SieveBar = memo(function SieveBar({
   /** Display label per step; defaults to the API's. */
   labelFor?: (step: FunnelStep) => string;
 }) {
+  const scroller = useRef<HTMLOListElement>(null);
+  useScrollEdges(scroller);
   const start = steps[0]?.remaining ?? 0;
   return (
     <ol
+      ref={scroller}
       aria-label="Sieve: companies remaining after each filter"
-      className={`flex items-stretch gap-1 overflow-x-auto pb-1 transition-opacity duration-200 ease-out ${dimmed ? "opacity-50" : ""}`}
+      className={`fade-x flex items-stretch gap-1 overflow-x-auto pb-1 transition-opacity duration-200 ease-out ${dimmed ? "opacity-50" : ""}`}
     >
       {steps.map((step, i) => {
         const last = i === steps.length - 1;
@@ -44,7 +51,7 @@ export const SieveBar = memo(function SieveBar({
               aria-label={`${label}: ${formatCount(step.remaining)} remain, ${removedText}${
                 step.removed_missing > 0 ? `, ${formatCount(step.removed_missing)} of them for missing data` : ""
               }${step.binding ? ", binding filter" : ""}${last && !universe ? ", final result" : ""}`}
-              className={`group flex w-full max-w-64 flex-col gap-1 rounded border px-2.5 py-1.5 text-left transition-colors duration-150 ease-out enabled:hover:bg-dune ${
+              className={`group flex w-full max-w-64 flex-col gap-1 rounded-panel border px-2.5 py-1.5 text-left transition-colors duration-150 ease-out enabled:hover:bg-dune ${
                 step.binding ? "border-forest bg-forest/10" : last ? "border-line-strong bg-dune" : "border-line bg-paper"
               }`}
             >
@@ -55,7 +62,6 @@ export const SieveBar = memo(function SieveBar({
                 )}
               </span>
               <span className={`num text-prose leading-none font-semibold ${last ? "text-forest" : "text-ink-soft"}`}>
-                {last && <span aria-hidden>◆ </span>}
                 {formatCount(step.remaining)}
               </span>
               <span aria-hidden className="flex h-1.5 justify-center rounded-full bg-line">
@@ -74,7 +80,7 @@ export const SieveBar = memo(function SieveBar({
             </button>
             {!last && (
               <span aria-hidden className="self-center text-meta text-muted">
-                ▸
+                <Icon name="chevron-right" />
               </span>
             )}
           </li>

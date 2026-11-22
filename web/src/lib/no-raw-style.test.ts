@@ -15,6 +15,10 @@ const RULES: [RegExp, string][] = [
   [/\bfont-mono\b/, "font-mono (use font-code for code only)"],
   [/\btext-(?:xs|sm|base|lg|xl|2xl|3xl)\b/, "raw text size (use the type scale)"],
   [/\b(?:bg|text|border)-(?:white|black|gray|slate|zinc|neutral|stone|red|green|blue|amber|yellow)-?/, "palette colour outside the tokens"],
+  [/[✕▸▾ⓘ🔗⤓▲▼◆⚠✓✗⚑]/u, "text glyph as an icon (use components/ui/Icon)"],
+  [/\b\d+vh\b|\b(?:min-|max-)?h-screen\b/, "vh units (use dvh: 100vh is wrong in Safari)"],
+  [/\brounded(?:-(?:sm|md|lg|xl|2xl))?\b(?!-)/, "untokened radius (use rounded-control / -panel / -sheet / -in-sheet / -full)"],
+  [/(?<!repeating-)(?:linear|radial|conic)-gradient\((?![^)]*\bin okl(?:ch|ab)\b)/, "gradient without `in oklch` (it greys out in the middle)"],
 ];
 // Data that legitimately carries a hex-like string or a swatch value.
 const EXEMPT = new Set([path.join(SRC, "app", "dev", "kitchen-sink", "KitchenSink.tsx")]);

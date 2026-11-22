@@ -82,7 +82,7 @@ export function MetricsDictionary() {
             aria-selected={cat === c}
             aria-controls="metric-list"
             onClick={() => setCat(c)}
-            className={`h-7 rounded px-2.5 text-label ${cat === c ? "bg-dune text-ink-soft" : "text-muted hover:text-ink-soft"}`}
+            className={`h-7 rounded-control px-2.5 text-label ${cat === c ? "bg-dune text-ink-soft" : "text-muted hover:text-ink-soft"}`}
           >
             {c === "all" ? "All" : CATEGORY_LABEL[c]}
           </button>
@@ -92,7 +92,7 @@ export function MetricsDictionary() {
       {metrics.isPending ? (
         <div className="space-y-2" role="status" aria-label="Loading metrics">
           {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="h-20 animate-pulse rounded bg-dune" />
+            <div key={k} className="h-20 animate-pulse rounded-panel bg-dune" />
           ))}
         </div>
       ) : (
@@ -144,7 +144,7 @@ function MetricEntry({ m }: { m: MetricDefinition }) {
         </p>
       )}
       {(nm.length > 0 || notes.length > 0) && (
-        <div className="space-y-1 rounded bg-dune p-2 text-meta">
+        <div className="space-y-1 rounded-panel bg-dune p-2 text-meta">
           {nm.length > 0 && (
             <p>
               <span className="font-medium">Not meaningful (n/m) for: </span>

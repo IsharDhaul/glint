@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useStableCallback } from "@/lib/useStableCallback";
@@ -261,7 +262,7 @@ export function Screener() {
   }, [presetParam]);
 
   return (
-    <div className="flex min-h-[calc(100vh-7rem)] flex-col">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
       <Toolbar
         name={screen.name}
         universe={screen.universe}
@@ -275,7 +276,7 @@ export function Screener() {
       />
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           <FilterPanel
             screen={screen}
             metrics={metrics}
@@ -292,7 +293,7 @@ export function Screener() {
         <main className="min-w-0 space-y-4" aria-busy={busy}>
           <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
           {brokenLink && (
-            <div role="alert" className="rounded border border-caution/60 bg-caution/10 p-panel text-label">
+            <div role="alert" className="rounded-panel border border-caution/60 bg-caution/10 p-panel text-label">
               <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
               <p className="text-muted">The screener opened with an empty screen. The link is unchanged in the address bar; it may be cut off or from another app.</p>
             </div>
@@ -312,22 +313,25 @@ export function Screener() {
                   </>
                 }
               >
-                <span className="text-meta text-muted" aria-label="How to read the sieve">
-                  ⓘ
+                <span className="text-meta text-muted" role="img" aria-label="How to read the sieve">
+                  <Icon name="info" />
                 </span>
               </Tooltip>
             </div>
             {data ? (
               <SieveBar steps={data.funnel} dimmed={busy} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
             ) : (
-              <div className="h-16 animate-pulse rounded bg-dune" aria-hidden />
+              <div className="h-16 animate-pulse rounded-panel bg-dune" aria-hidden />
             )}
           </section>
 
           {data && data.warnings.length > 0 && (
             <ul className="space-y-1 text-meta text-caution">
               {data.warnings.map((w) => (
-                <li key={w}>⚠ {w}</li>
+                <li key={w} className="flex items-baseline gap-1.5">
+                  <Icon name="warning" />
+                  {w}
+                </li>
               ))}
             </ul>
           )}
@@ -359,7 +363,7 @@ export function Screener() {
           ) : result.isPending && !result.isError ? (
             <div className="space-y-1" role="status" aria-label="Loading results">
               {Array.from({ length: 8 }, (_, k) => (
-                <div key={k} className="h-row animate-pulse rounded bg-dune" />
+                <div key={k} className="h-row animate-pulse rounded-panel bg-dune" />
               ))}
             </div>
           ) : null}

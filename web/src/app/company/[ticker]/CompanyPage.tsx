@@ -25,7 +25,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
       ) : !company.data || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 8 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded bg-dune" />
+            <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
           ))}
         </div>
       ) : (
