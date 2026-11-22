@@ -16,6 +16,8 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/search?q=appel", None),
     ("GET", "/api/companies/AAPL", None),
     ("GET", "/api/companies/AAPL/history?metric=roic", None),
+    ("GET", "/api/snapshot/meta", None),
+    ("GET", "/api/snapshot/values", None),
 ]
 """§5.5 MVP routes that need a build: 503 NO_BUILD without one."""
 

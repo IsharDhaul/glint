@@ -220,6 +220,39 @@ class DistributionResponse(ApiResponse):
     percentiles: dict[str, float] = Field(description="Keys p5, p25, p50, p75, p95")
 
 
+# --- GET /api/snapshot/meta, /api/snapshot/values ----------------------------------------------
+
+
+class SnapshotRows(_Model):
+    """One entry per company, in the same order as every values/notes block."""
+
+    cik: list[str]
+    ticker: list[str]
+    name: list[str]
+    sector: list[Sector]
+    exchange: list[Exchange | None]
+    kind: list[Kind]
+    is_foreign_filer: list[bool]
+    is_stale: list[bool]
+    has_facts: list[bool]
+
+
+class SnapshotMeta(ApiResponse):
+    """How to read `/api/snapshot/values` for the same build: the build's metric values as
+    columns, for live screening in the browser (the server stays authoritative).
+
+    The values body is `len(metrics)` blocks of `n` little-endian float64 (NaN = null; booleans
+    as 1/0), then `len(metrics)` blocks of `n` uint8 reason codes: 0 = none, k = `note_codes[k-1]`
+    (info codes such as DERIVED_INPUT can sit beside a value). Note messages stay server-side."""
+
+    n: int
+    metrics: list[str] = Field(description="Metric ids, in block order (registry order, live only)")
+    note_codes: list[NoteCode]
+    rows: SnapshotRows
+    values_bytes: int = Field(description="n × len(metrics) × 8")
+    notes_bytes: int = Field(description="n × len(metrics)")
+
+
 # --- GET /api/search ---------------------------------------------------------------------------
 
 
