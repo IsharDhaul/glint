@@ -135,3 +135,23 @@ def test_a_lease_never_creates_debt() -> None:
     decl = LeaseDeclaration({"noncurrent": OTHER[1]}, FY, "k")
     assert apply_finance_leases(sel, LEASES, decl, DEBT, "USD") == []
     assert LineItem.TOTAL_DEBT not in sel
+
+
+def test_a_10q_tagging_only_the_undivided_total_uses_it_when_both_parts_are_outside_debt() -> None:
+    """LNG: the 10-K declares current and non-current in other liabilities; its 10-Qs tag only
+    FinanceLeaseLiability. Counted once."""
+    both = LeaseDeclaration({"current": OTHER[0], "noncurrent": OTHER[1]}, FY, "k")
+    only_total = [_fact("FinanceLeaseLiability", 140, Q3)]
+    sel = _selected()
+    assert apply_finance_leases(sel, only_total, both, DEBT, "USD") == [
+        "total_debt: finance lease (current) not tagged at 2025-12-31; not added",
+        "total_debt: finance lease (noncurrent) not tagged at 2025-12-31; not added",
+    ]
+    assert sel[LineItem.TOTAL_DEBT][Period(end=Q3)].value == 1_140
+    # one part inside debt: the undivided total can't be split, so nothing is added
+    mixed = LeaseDeclaration(
+        {"current": OTHER[0], "noncurrent": ("us-gaap:LongTermDebtNoncurrent",)}, FY, "k"
+    )
+    sel = _selected()
+    apply_finance_leases(sel, only_total, mixed, DEBT, "USD")
+    assert sel[LineItem.TOTAL_DEBT][Period(end=Q3)].value == 1_000

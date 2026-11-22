@@ -102,21 +102,24 @@ def apply_finance_leases(
             continue
         if v.source_tag and "CapitalLease" in v.source_tag:  # the filer's total includes leases
             continue
+        eligible = [p for p in parts if not _pick_includes_leases(selected, p, period)]
+        found = {p: _part_facts(leases, p, period.end) for p in eligible}
+        whole = leases.get((LEASE_TAGS["total"], period.end))
         added: list[tuple[str, Fact]] = []
-        for part in parts:
-            component = _COMPONENT.get(part)
-            pick = selected.get(component, {}).get(period) if component else None
-            if pick is not None and pick.source_tag and "CapitalLease" in pick.source_tag:
-                continue  # Glint's own pick already includes the lease
-            found = _part_facts(leases, part, period.end)
-            if not found:
-                warnings.append(f"total_debt: finance lease ({part}) not tagged at "
-                                f"{period.end}; not added")  # fmt: skip
-                continue
-            added += [(part, f) for f in found]
+        if set(eligible) == {"current", "noncurrent"} and not all(found.values()) and whole:
+            # Both parts sit outside debt, but this filing tags only the undivided total (10-Qs
+            # often do): the total is exactly those two parts.
+            added = [("current", whole), ("noncurrent", whole)]
+        else:
+            for part in eligible:
+                if not found[part]:
+                    warnings.append(f"total_debt: finance lease ({part}) not tagged at "
+                                    f"{period.end}; not added")  # fmt: skip
+                added += [(part, f) for f in found[part]]
         if not added:
             continue
         named = dict.fromkeys(p for p, _ in added)
+        added = list({id(f): (p, f) for p, f in added}.values())  # one fact counted once
         where = "; ".join(f"{p} in {', '.join(decl.lines[p])}" for p in named)
         out[period] = replace(
             v,
@@ -131,6 +134,15 @@ def apply_finance_leases(
         )  # fmt: skip
     selected[LineItem.TOTAL_DEBT] = out
     return warnings
+
+
+def _pick_includes_leases(
+    selected: dict[LineItem, dict[Period, Value]], part: str, period: Period
+) -> bool:
+    """Glint's own pick for this debt component is a `…CapitalLease…` tag (leases included)."""
+    component = _COMPONENT.get(part)
+    pick = selected.get(component, {}).get(period) if component else None
+    return pick is not None and pick.source_tag is not None and "CapitalLease" in pick.source_tag
 
 
 def _part_facts(leases: dict[tuple[str, date], Fact], part: str, end: date) -> list[Fact]:
