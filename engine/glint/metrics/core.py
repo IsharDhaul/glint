@@ -295,6 +295,10 @@ def result(
         cases.append((info.when, pl.lit(info.code.value), _lit(info.message)))
     if any(i.item is LineItem.TOTAL_DEBT and i.slot is MRQ for i in inputs):
         cases.append(lease_not_counted())
+    for i in inputs:  # an earlier metric that leaves out a lease (EV inside EV/EBIT) says so too
+        if i.metric_id is not None:
+            excludes = i.code == C.INPUT_EXCLUDES.value
+            cases.append((excludes, i.code, pl.concat_str(pl.lit(f"{i.label}: "), i.message)))
     if inputs:
         derived = [
             pl.when(i.derived).then(
