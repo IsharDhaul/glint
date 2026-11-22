@@ -10,9 +10,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from glint.api.build import Build
-from glint.contracts.api import SnapshotMeta, SnapshotRows
+from glint.contracts.api import SnapshotMeta, SnapshotRows, SnapshotScreenConfig
 from glint.contracts.enums import Exchange, Kind, NoteCode, Sector, Unit
 from glint.contracts.metrics import MetricRegistry
+from glint.screen.config import load_screen_config
 
 NOTE_CODES: list[NoteCode] = list(NoteCode)
 _CODE_INDEX = {code.value: k + 1 for k, code in enumerate(NOTE_CODES)}
@@ -88,6 +89,10 @@ def build_snapshot(build: Build, registry: MetricRegistry) -> Snapshot:
             is_foreign_filer=[bool(r[6]) for r in rows],
             is_stale=[bool(r[7]) for r in rows],
             has_facts=[bool(r[8]) for r in rows],
+        ),
+        screen_config=SnapshotScreenConfig(
+            float_tolerance=load_screen_config().float_tolerance,
+            small_peer_group_min=load_screen_config().small_peer_group_min,
         ),
         values_bytes=n * len(metric_ids) * 8,
         notes_bytes=n * len(metric_ids),

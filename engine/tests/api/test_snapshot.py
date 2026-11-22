@@ -11,6 +11,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from glint.contracts.enums import NoteCode
+from glint.screen.config import load_screen_config
 
 
 def _decode(client: TestClient) -> tuple[dict[str, Any], np.ndarray, np.ndarray]:
@@ -62,6 +63,11 @@ def test_meta_lists_live_metrics_and_every_note_code(client: TestClient) -> None
     assert meta["metrics"] == [m for m in live if m in meta["metrics"]]
     assert set(meta["note_codes"]) == {c.value for c in NoteCode}
     assert all(len(v) == meta["n"] for v in meta["rows"].values())
+    cfg = load_screen_config()
+    assert meta["screen_config"] == {
+        "float_tolerance": cfg.float_tolerance,
+        "small_peer_group_min": cfg.small_peer_group_min,
+    }
 
 
 def test_gzip_and_cache_headers(client: TestClient) -> None:

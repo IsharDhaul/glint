@@ -1213,6 +1213,7 @@ export interface components {
             /** Note Codes */
             note_codes: components["schemas"]["NoteCode"][];
             rows: components["schemas"]["SnapshotRows"];
+            screen_config: components["schemas"]["SnapshotScreenConfig"];
             /**
              * Values Bytes
              * @description n × len(metrics) × 8
@@ -1247,6 +1248,17 @@ export interface components {
             is_stale: boolean[];
             /** Has Facts */
             has_facts: boolean[];
+        };
+        /**
+         * SnapshotScreenConfig
+         * @description The screen engine's settings (`config/thresholds.yaml`), so a browser preview compares
+         *     exactly as the server does.
+         */
+        SnapshotScreenConfig: {
+            /** Float Tolerance */
+            float_tolerance: number;
+            /** Small Peer Group Min */
+            small_peer_group_min: number;
         };
         /** Sort */
         Sort: {

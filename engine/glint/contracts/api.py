@@ -237,6 +237,14 @@ class SnapshotRows(_Model):
     has_facts: list[bool]
 
 
+class SnapshotScreenConfig(_Model):
+    """The screen engine's settings (`config/thresholds.yaml`), so a browser preview compares
+    exactly as the server does."""
+
+    float_tolerance: float
+    small_peer_group_min: int
+
+
 class SnapshotMeta(ApiResponse):
     """How to read `/api/snapshot/values` for the same build: the build's metric values as
     columns, for live screening in the browser (the server stays authoritative).
@@ -249,6 +257,7 @@ class SnapshotMeta(ApiResponse):
     metrics: list[str] = Field(description="Metric ids, in block order (registry order, live only)")
     note_codes: list[NoteCode]
     rows: SnapshotRows
+    screen_config: SnapshotScreenConfig
     values_bytes: int = Field(description="n × len(metrics) × 8")
     notes_bytes: int = Field(description="n × len(metrics)")
 
