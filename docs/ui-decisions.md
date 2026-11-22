@@ -37,3 +37,13 @@ One dated line per non-obvious choice made while working through `docs/glint-ui-
 - 2026-11-22 · Crisp vs soft (user's call): only ticker, price, market cap, the screen's metric values and sieve counts are crisp `ink #16261C`. Everything else read is `ink-soft #344238` (7.8 / 9.4 / 6.9), and meta is `muted`. All tiers stay above 4.5:1.
 - 2026-11-22 · `sand-soft #B6B49E` (sand at 75% over forest, 5.7:1) for inactive navigation on the header band; the active item is full sand.
 - 2026-11-22 · No font weights below 400; prose 15/24 and ≤ 70 characters wide; labels 13/20.
+
+## Phase 2: handoff spec
+
+- 2026-11-22 · The collapsed histograms are a display bug: the API already bins p1–p99 with the tails in the two end bins, but `Histogram.tsx` draws bins on a linear min–max axis, so a −17,919% minimum stretches one bin across the chart. The spec draws bins at equal widths and labels the end bins as under/overflow. No computation changes.
+- 2026-11-22 · Sieve trays are scaled linearly to the universe (not √), with kept / failed / no-data segments, so every tray is read against the same frame.
+- 2026-11-22 · Near misses group by failed filter and sort by gap in the metric's units within a group; across groups they keep the engine's relative order, since pp and $ can't be ranked together.
+- 2026-11-22 · Non-interactive pills (flag count, coverage, tier, kind) become plain text; Chip is only for removable or toggleable things.
+- 2026-11-22 · The gold `.glint-new` shimmer is replaced by a 1.5s purple left bar on rows that entered because of the user's edit (static under reduced motion).
+- 2026-11-22 · Company opened without a screen: no screen check, and the screen-metrics block becomes a fixed "Key metrics" set.
+- 2026-11-22 · `no-raw-style.test.ts` will enforce tokens-only styling (no hex, rgb, arbitrary sizes, uppercase, tracking, or mono outside the allow-list), alongside `no-stray-formatting.test.ts`.
