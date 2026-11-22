@@ -17,6 +17,7 @@ export const NOTE_DISPLAY: Record<NoteCode, { shown: "missing" | "n/m" | "info";
   SMALL_PEER_GROUP: { shown: "missing", label: "Too few companies in the sector for a sector comparison" },
   DERIVED_INPUT: { shown: "info", label: "Uses a derived input" },
   ASSUMED_TAX_RATE: { shown: "info", label: "Uses the statutory tax rate" },
+  INPUT_EXCLUDES: { shown: "info", label: "An input leaves out an item the filing doesn't place" },
 };
 
 export const MISSING_GLYPH = "—";

@@ -15,6 +15,7 @@ from glint.financials.select import Value
 from glint.financials.share_checks import (
     check_diluted_scale,
     drop_placeholder_counts,
+    same_filing_diluted,
     scale_power,
 )
 from tests.financials.conftest import DATA_DIR, concepts
@@ -23,6 +24,7 @@ D = date.fromisoformat
 P = ShareCheckParams(
     min_count=10_000,
     placeholder_ratio=0.01,
+    class_ratio=0.5,
     scale_band=0.25,
     scale_reject_ratio=100,
     check_min_eps=0.05,
@@ -158,6 +160,66 @@ def test_latest_count_far_below_a_checked_diluted_count_is_dropped() -> None:
     assert list(kept) == [D("2025-12-31"), D("2026-03-31")]
 
 
+def test_class_only_count_is_dropped_at_any_date() -> None:
+    """IHRT Q3 2025 10-Q: the special-warrants count (5,039,323) tagged as the undimensioned
+    CommonStockSharesOutstanding, against 155,187,000 diluted for the quarter in the same filing."""
+    q3 = Period(start=D("2025-07-01"), end=D("2025-09-30"))
+    nine = Period(start=D("2025-01-01"), end=D("2025-09-30"))
+    accn = "0000000000-26-000001"  # _v's accession: count and diluted from one filing
+    shares = {
+        D("2023-12-31"): _sh("2023-12-31", 150_748_521),
+        D("2025-09-30"): _sh("2025-09-30", 5_039_323),
+    }
+    dil = {q3: _dil(q3, 155_187_000), nine: _dil(nine, 153_991_000)}
+    tag = "WeightedAverageNumberOfDilutedSharesOutstanding"
+    filed = same_filing_diluted(
+        [
+            _fact(tag, "2025-09-30", 153_991_000, "2025-01-01"),
+            _fact(tag, "2025-09-30", 155_187_000, "2025-07-01"),
+        ]
+    )
+    assert filed == {(accn, D("2025-09-30")): (q3, 155_187_000)}
+    kept, warnings = drop_placeholder_counts(shares, dil, {q3, nine}, P, filed)
+    assert list(kept) == [D("2023-12-31")]
+    assert len(warnings) == 1 and "0.5 × the 155,187,000 diluted_shares" in warnings[0]
+    # Another filing's diluted count (a reverse split in between can't trip it): kept.
+    other = {("0000000000-26-000099", D("2025-09-30")): (q3, 155_187_000.0)}
+    assert list(drop_placeholder_counts(shares, dil, {q3}, P, other)[0]) == list(shares)
+    # No checked diluted count for that day to corroborate the filing's: kept.
+    assert list(drop_placeholder_counts(shares, dil, set(), P, filed)[0]) == list(shares)
+    # The filing's diluted count is mis-scaled (WAT, x1,000) and the count is right: kept.
+    scaled = {(accn, D("2025-09-30")): (q3, 155_187_000_000.0)}
+    shares[D("2025-09-30")] = _sh("2025-09-30", 150e6)
+    assert list(drop_placeholder_counts(shares, dil, {q3}, P, scaled)[0]) == list(shares)
+    # Within half of the diluted count (buybacks, classes netted differently): kept.
+    shares[D("2025-09-30")] = _sh("2025-09-30", 0.6 * 155_187_000)
+    assert list(drop_placeholder_counts(shares, dil, {q3}, P, filed)[0]) == list(shares)
+
+
+def test_class_only_count_falls_back_to_the_diluted_count() -> None:
+    """End to end: the class-only count is dropped, the 2023 count is stale against the 2026
+    diluted count, so the diluted count is used (derived)."""
+    facts = [
+        _fact("CommonStockSharesOutstanding", "2023-12-31", 150_748_521),
+        _fact("CommonStockSharesOutstanding", "2025-09-30", 5_039_323),
+    ]
+    for start, end, n, ni, eps in (
+        ("2025-07-01", "2025-09-30", 155_187_000, -40e6, -0.26),
+        ("2026-07-01", "2026-09-30", 158_494_000, -50e6, -0.32),
+    ):
+        facts += [
+            _fact("WeightedAverageNumberOfDilutedSharesOutstanding", end, n, start),
+            dataclasses.replace(_fact("NetIncomeLoss", end, ni, start), unit="USD"),
+            dataclasses.replace(
+                _fact("EarningsPerShareDiluted", end, eps, start), unit="USD/shares"
+            ),
+        ]
+    cf = normalize_company("0000000001", facts, concepts())
+    s = cf.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
+    assert s is not None and s.derived and s.value == 158_494_000
+    assert any("one class or instrument" in w for w in cf.warnings)
+
+
 def _fact(tag: str, end: str, val: float, start: str | None = None) -> Fact:
     return Fact(Taxonomy.US_GAAP, tag, "shares", D(start) if start else None, D(end), val,
                 "0000000000-26-000001", 2026, "Q1", "10-Q", D("2026-05-01"))  # fmt: skip
@@ -173,6 +235,50 @@ def test_zero_counts_are_rejected_and_the_diluted_count_is_used() -> None:
     assert cf.rejections.counts["nonpositive_shares"] == 2
     s = cf.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
     assert s is not None and s.value == 7e6 and s.derived
+
+
+def _filing(accn: str, filed: str, *rows: tuple[str, str, float, str | None]) -> list[Fact]:
+    return [
+        Fact(
+            Taxonomy.US_GAAP,
+            tag,
+            "shares",
+            D(start) if start else None,
+            D(end),
+            val,
+            accn,
+            2026,
+            "FY",
+            "20-F",
+            D(filed),
+        )
+        for tag, end, val, start in rows
+    ]
+
+
+def test_older_count_is_not_used_after_a_class_only_count() -> None:
+    """YAAS-like: the year-old count (22.3M, before a reverse split the new filing restated) is
+    within the stale window, but only the new filing's own diluted count stands in."""
+    cs, wa = "CommonStockSharesOutstanding", "WeightedAverageNumberOfDilutedSharesOutstanding"
+    facts = _filing("a-2025", "2025-01-30", (cs, "2024-09-30", 22_304_693, None))
+    facts += _filing("a-2026", "2026-01-28", (cs, "2025-09-30", 2_325_550, None),
+                     (wa, "2025-09-30", 9_311_589, "2024-10-01"))  # fmt: skip
+    facts += [
+        dataclasses.replace(
+            _fact("NetIncomeLoss", "2025-09-30", -9.3e6, "2024-10-01"), unit="USD", accn="a-2026"
+        ),
+        dataclasses.replace(
+            _fact("EarningsPerShareDiluted", "2025-09-30", -1.0, "2024-10-01"),
+            unit="USD/shares",
+            accn="a-2026",
+        ),
+    ]
+    cf = normalize_company("0000000001", facts, concepts())
+    s = cf.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
+    assert s is not None and s.derived and s.value == 9_311_589
+    assert s.period.end == D("2025-09-30")
+    # The older count stays in the history.
+    assert D("2024-09-30") in cf.series(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
 
 
 def _real(ticker: str) -> CompanyFinancials:
