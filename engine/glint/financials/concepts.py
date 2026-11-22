@@ -115,6 +115,7 @@ class _Normalize(BaseModel):
     shares_stale_days: int = Field(gt=0)
     shares_min_count: float = Field(gt=0)
     shares_placeholder_ratio: float = Field(gt=0, lt=1)
+    shares_class_ratio: float = Field(gt=0, lt=1)
     shares_scale_band: float = Field(gt=0, lt=0.5)
     shares_scale_reject_ratio: float = Field(gt=1)
     shares_check_min_eps: float = Field(gt=0)
@@ -232,6 +233,7 @@ class ShareCheckParams:
 
     min_count: float
     placeholder_ratio: float
+    class_ratio: float
     scale_band: float
     scale_reject_ratio: float
     check_min_eps: float
@@ -393,6 +395,7 @@ def parse_concepts(raw: object) -> ConceptMap:
         share_checks=ShareCheckParams(
             min_count=n.shares_min_count,
             placeholder_ratio=n.shares_placeholder_ratio,
+            class_ratio=n.shares_class_ratio,
             scale_band=n.shares_scale_band,
             scale_reject_ratio=n.shares_scale_reject_ratio,
             check_min_eps=n.shares_check_min_eps,
