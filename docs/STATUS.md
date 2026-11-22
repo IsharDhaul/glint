@@ -40,5 +40,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #51 | WT-03 | ✅ | 2026-11-21 | Up-C market cap counts every cover-page class |
 | #53 | WT-03, WT-06 | ✅ | 2026-11-22 | interest_expense maps InterestAndDebtExpense + InterestExpenseBorrowings; interest_coverage n/m for financials; absence-as-zero-debt declined |
 | #54 | WT-01 | ✅ | 2026-11-22 | the 14 missed Up-Cs: complement match at 1pp, filing-cited `up_c.confirmed` (13) and `excluded` (DKNG), `glint universe --up-c-candidates` |
+| #PR | WT-01 | 🟦 | | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
