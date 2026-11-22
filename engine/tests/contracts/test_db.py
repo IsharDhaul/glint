@@ -24,3 +24,15 @@ def test_up_c_columns_default_for_producers_that_omit_them() -> None:
         " VALUES ('1', 'X', ['X'], 'Technology', 'operating', false, false, true, false, false)"
     )
     assert con.execute("SELECT is_up_c, up_c_evidence FROM companies").fetchone() == (False, None)
+
+
+def test_finance_lease_columns_are_null_for_producers_that_omit_them() -> None:
+    con = duckdb.connect()
+    con.execute(BUILD_TABLES["companies"])
+    con.execute(
+        "INSERT INTO companies (cik, name, tickers, sector, kind, is_foreign_filer, is_reit,"
+        " has_facts, nt_filing_12m, fy_end_changed)"
+        " VALUES ('1', 'X', ['X'], 'Technology', 'operating', false, false, true, false, false)"
+    )
+    row = con.execute("SELECT finance_lease_status, finance_lease_evidence FROM companies")
+    assert row.fetchone() == (None, None)

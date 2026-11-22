@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition
 
-DB_SCHEMA_VERSION = 3
+DB_SCHEMA_VERSION = 4
 
 # --- Build database (data/builds/<build_id>.duckdb) -------------------------------------------
 
@@ -49,7 +49,12 @@ CREATE TABLE IF NOT EXISTS companies (
     -- Up-C: an unlisted class paired with exchangeable units of the operating subsidiary, so
     -- market cap counts every cover-page common class (WT-01 detection, WT-03 share count).
     is_up_c BOOLEAN NOT NULL DEFAULT false,
-    up_c_evidence VARCHAR                  -- filing, classes and NCI % behind is_up_c
+    up_c_evidence VARCHAR,                 -- filing, classes and NCI % behind is_up_c
+    -- Finance leases (ASC 842) in total_debt go by the filing's own word: the balance-sheet line
+    -- the latest 10-Q (else 10-K) names for the lease liability (WT-01 reads it, WT-03 counts
+    -- the lease unless that line is the debt tag already picked, WT-06 notes it).
+    finance_lease_status VARCHAR,          -- 'stated' | 'not_stated'; NULL: no finance lease
+    finance_lease_evidence VARCHAR         -- filing and the line(s) it names for the lease
 )"""
 
 FINANCIALS = """
