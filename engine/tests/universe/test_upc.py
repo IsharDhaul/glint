@@ -182,6 +182,7 @@ def test_a_cik_in_both_lists_is_rejected() -> None:
     with pytest.raises(ValidationError, match="more than once"):
         UpCRule(
             nci_tolerance=0.01, min_class_share=0.04, candidate_min_ratio=1.05,
+            total_member_tolerance=0.005,
             confirmed=(UpCConfirm(**dup, keyed_by="k"),), excluded=(dup,),  # pyright: ignore[reportArgumentType]
         )  # fmt: skip
 
@@ -220,3 +221,71 @@ def test_review_candidate_needs_the_cover_above_glints_count(
     assert RULE.candidate_min_ratio == 1.05
     c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
     assert (review_candidate(c, RULE, glint) is not None) is listed
+
+
+def test_gct_common_stock_member_is_the_total_of_its_classes() -> None:
+    """GigaCloud's cover (10-Q accn 0001628280-26-070475) tags `CommonStockMember` 35,624,024
+    next to Class A 29,167,292 and Class B 6,456,732: exactly their sum, so it isn't a class."""
+    gct = real("gct-20260930-cover.xml", "0001857816", "0001628280-26-070475")
+    assert len(gct.classes) == 3
+    assert common_classes(gct) == {
+        "us-gaap:CommonClassAMember": 29_167_292,
+        "us-gaap:CommonClassBMember": 6_456_732,
+    }
+    assert review_candidate(gct, RULE, None) is not None  # still a 2-class cover to read
+
+
+def test_knsa_total_member_over_four_classes_is_dropped() -> None:
+    """Kiniksa's cover (10-Q accn 0001104659-26-119186): CommonStock 78,571,705 = Class A
+    48,836,965 + Class B 895,158 + Class A-1 12,781,964 + Class B-1 16,057,618."""
+    knsa = cover({
+        "us-gaap:CommonStockMember": 78_571_705,
+        "us-gaap:CommonClassAMember": 48_836_965,
+        "us-gaap:CommonClassBMember": 895_158,
+        "knsa:CommonClassA1Member": 12_781_964,
+        "knsa:CommonClassB1Member": 16_057_618,
+    }, [])  # fmt: skip
+    classes = common_classes(knsa)
+    assert "us-gaap:CommonStockMember" not in classes and len(classes) == 4
+    assert sum(classes.values()) == 78_571_705
+
+
+@pytest.mark.parametrize(("total", "dropped"), [(100.4e6, True), (99.6e6, True), (100.6e6, False)])
+def test_total_member_tolerance(total: float, dropped: bool) -> None:
+    """A member within `up_c.total_member_tolerance` (0.5%) of the other members' sum."""
+    assert RULE.total_member_tolerance == 0.005
+    c = cover({"x:AllCommonMember": total, "us-gaap:CommonClassAMember": 60e6,
+               "us-gaap:CommonClassBMember": 40e6}, [])  # fmt: skip
+    assert ("x:AllCommonMember" not in common_classes(c)) is dropped
+
+
+def test_total_member_needs_two_other_members() -> None:
+    """With two members, one equal to the other is a duplicate class count, not a total."""
+    c = cover({"us-gaap:CommonStockMember": 50e6, "us-gaap:CommonClassAMember": 50e6}, [])
+    assert len(common_classes(c)) == 2
+
+
+def test_explicit_tolerance_overrides_config() -> None:
+    c = cover({"x:AllCommonMember": 100e6, "us-gaap:CommonClassAMember": 60e6,
+               "us-gaap:CommonClassBMember": 40e6}, [])  # fmt: skip
+    assert len(common_classes(c, -1.0)) == 3 and len(common_classes(c)) == 2
+
+
+@pytest.mark.parametrize(
+    ("ticker", "cik", "where"),
+    [
+        ("FPH", "0001574197", "confirmed"),
+        ("OPAL", "0001842279", "confirmed"),
+        ("ANDG", "0002065708", "excluded"),
+        ("AVAT", "0002092446", "excluded"),
+        ("MC", "0001596967", "excluded"),
+        ("SUN", "0001552275", "excluded"),
+        ("BXBL", "0001906364", None),  # ordinary dual-class: economically identical classes
+    ],
+)
+def test_the_seven_ambiguous_up_cs_are_resolved(ticker: str, cik: str, where: str | None) -> None:
+    confirmed = RULE.confirmed_entry(cik)
+    assert (confirmed is not None) is (where == "confirmed")
+    assert RULE.is_excluded(cik) is (where == "excluded")
+    if confirmed is not None:
+        assert confirmed.ticker == ticker
