@@ -89,6 +89,19 @@ def test_cost_of_revenue_ex_dna_is_last_and_explained() -> None:
     assert "excludes D&A" in c.tag_notes[tag]
 
 
+def test_interest_expense_gross_tags_only() -> None:
+    """Gross expense tags, existing ones first; operating (interest already inside operating
+    income), sub-line, net and cash-paid tags stay unmapped (decision 2026-11-22)."""
+    tags = list(load_concepts()[LineItem.INTEREST_EXPENSE].tags[Taxonomy.US_GAAP])
+    assert tags == [
+        "InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt",
+        "InterestAndDebtExpense", "InterestExpenseBorrowings",
+    ]  # fmt: skip
+    for unmapped in ("InterestExpenseOperating", "InterestExpenseOther",
+                     "InterestIncomeExpenseNet", "InterestPaidNet"):  # fmt: skip
+        assert unmapped not in tags
+
+
 def test_not_applicable_sectors() -> None:
     cm = load_concepts()
     assert Sector.BANKS in cm[LineItem.GROSS_PROFIT].not_applicable

@@ -221,7 +221,7 @@ line_items:
     nonnegative: true
     unit: currency
     tags:
-      us-gaap: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
+      us-gaap: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt, InterestAndDebtExpense, InterestExpenseBorrowings]
       ifrs-full: [FinanceCosts]
   dna:
     kind: duration

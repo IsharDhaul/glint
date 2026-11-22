@@ -74,6 +74,22 @@ def test_highest_priority_tag_wins_per_period() -> None:
     assert out[Period(end=D("2024-03-31"), start=D("2024-01-01"))].value == 7
 
 
+def test_interest_and_debt_expense_fills_only_when_no_higher_tag() -> None:
+    cm = concepts()
+    q1, q0 = (
+        Period(end=D("2025-03-31"), start=D("2025-01-01")),
+        Period(end=D("2024-03-31"), start=D("2024-01-01")),
+    )
+    facts = [
+        _fact("InterestAndDebtExpense", 12, "2025-05-01", "a"),
+        _fact("InterestExpense", 10, "2025-05-01", "a"),
+        _fact("InterestExpenseBorrowings", 9, "2025-05-01", "a", start=q0.start, end=q0.end),
+    ]
+    out = select_item(cm[LineItem.INTEREST_EXPENSE], Taxonomy.US_GAAP, facts)
+    assert (out[q1].value, out[q1].source_tag) == (10, "InterestExpense")
+    assert (out[q0].value, out[q0].source_tag) == (9, "InterestExpenseBorrowings")
+
+
 def test_same_day_ties_are_deterministic() -> None:
     cm = concepts()
     a = [_fact("Revenues", 1, "2025-05-01", "b"), _fact("Revenues", 2, "2025-05-01", "a")]
