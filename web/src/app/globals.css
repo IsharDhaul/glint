@@ -142,25 +142,27 @@
   }
 }
 
-body {
-  background: var(--sand);
-  color: var(--ink-soft);
-  font-family: var(--font-words);
-  font-weight: 400;
-}
+@layer base {
+  body {
+    background: var(--sand);
+    color: var(--ink-soft);
+    font-family: var(--font-words);
+    font-weight: 400;
+  }
 
-/* Every number: IBM Plex Sans with tabular figures. */
-.num,
-table,
-input[inputmode="decimal"] {
-  font-family: var(--font-numbers);
-  font-variant-numeric: tabular-nums;
-}
+  /* Every number: IBM Plex Sans with tabular figures. */
+  .num,
+  table,
+  input[inputmode="decimal"] {
+    font-family: var(--font-numbers);
+    font-variant-numeric: tabular-nums;
+  }
 
-:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-control);
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-control);
+  }
 }
 
 /* No-data bars: the nodata tone, always hatched (never colour alone). */

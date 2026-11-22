@@ -60,7 +60,7 @@ test("OR group with two conditions runs as one sieve step", async ({ page }) => 
 });
 
 test("Esc closes the picker without adding anything", async ({ page }) => {
-  await page.keyboard.press("/");
+  await page.keyboard.press("f");
   await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Add a filter" })).toBeHidden();

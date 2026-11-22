@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { onCommand } from "@/lib/commands";
 
-// SPEC §3.3 keyboard table, plus the extras the UI added. Shown with "?" or the header button.
+// The keyboard map (docs/ui-spec.md §6.3). Shown with "?" or from Settings.
 const SHORTCUTS: [string[], string][] = [
-  [["/"], "Search metrics (open the metric picker)"],
+  [["/", "⌘ K"], "Search companies, presets, filters and actions"],
   [["f"], "Add a filter"],
-  [["j", "k"], "Move between result rows"],
-  [["↑", "↓"], "Move between result rows (when a row has focus)"],
-  [["Home", "End"], "First / last result row"],
-  [["Enter"], "Open the company drawer for the focused row"],
-  [["Esc"], "Close the drawer, picker or menu"],
+  [["j", "k"], "Next / previous result (also in the drawer)"],
+  [["↑", "↓"], "Next / previous result when a row has focus"],
+  [["Home", "End"], "First / last result"],
+  [["Enter"], "Open the drawer for the focused row"],
+  [["o"], "Open the full company page for the focused row"],
+  [["Esc"], "Close the drawer, palette, picker or menu"],
   [["?"], "Show this list"],
 ];
 
@@ -18,7 +21,7 @@ function typingIn(el: EventTarget | null): boolean {
   return el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
 }
 
-/** Keyboard shortcuts dialog: "?" anywhere (not while typing), or the header button. */
+/** Keyboard shortcuts dialog: "?" anywhere (not while typing), or Settings → Keyboard shortcuts. */
 export function ShortcutsHelp() {
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -37,7 +40,15 @@ export function ShortcutsHelp() {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const off = onCommand((c) => {
+      if (c.kind !== "show-shortcuts") return;
+      opener.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      off();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -47,18 +58,8 @@ export function ShortcutsHelp() {
 
   return (
     <>
-      <button
-        type="button"
-        aria-keyshortcuts="?"
-        onClick={(e) => {
-          opener.current = e.currentTarget;
-          setOpen(true);
-        }}
-        className="inline-flex h-7 items-center rounded-control px-2 text-label text-sand-soft hover:text-on-forest"
-      >
-        Shortcuts
-      </button>
-      {open && (
+      {open &&
+        createPortal(
         <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15vh]" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
@@ -98,8 +99,9 @@ export function ShortcutsHelp() {
             </dl>
             <p className="mt-3 text-meta text-muted">Shortcuts are off while you type in a field.</p>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

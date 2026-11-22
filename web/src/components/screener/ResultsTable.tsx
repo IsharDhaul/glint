@@ -33,6 +33,7 @@ export function ResultsTable({
   selected,
   freshTickers,
   onOpen,
+  onOpenPage,
   onSort,
   actions,
   badges,
@@ -48,6 +49,8 @@ export function ResultsTable({
   /** Tickers that newly entered since the last run: one glint each. */
   freshTickers: ReadonlySet<string>;
   onOpen: (ticker: string) => void;
+  /** "o" on a row: the full company page. */
+  onOpenPage?: (ticker: string) => void;
   onSort: (column: string, numeric: boolean) => void;
   actions?: ReactNode;
   /** Badge columns the response carries (only live metrics are requested). */
@@ -193,6 +196,7 @@ export function ResultsTable({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") onOpen(r.ticker);
+                    else if (e.key === "o" && onOpenPage) onOpenPage(r.ticker);
                     else if (e.key === "j" || e.key === "ArrowDown") moveTo(item.index + 1);
                     else if (e.key === "k" || e.key === "ArrowUp") moveTo(item.index - 1);
                     else if (e.key === "Home") moveTo(0);

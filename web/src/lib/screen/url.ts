@@ -39,8 +39,32 @@ export function withScreenParam(search: string, s: string | null): string {
   return q ? `?${q}` : "";
 }
 
-/** A shareable absolute URL for a screen on the screener (no transient params like ?mock=). */
-export function shareUrl(origin: string, screen: Screen): string {
+/** The non-screen UI state that rides in the URL: the selected ticker and whether its drawer is open. */
+export type UiParams = { ticker: string | null; drawer: boolean };
+
+/** `t` and `d` from a query string. A drawer can't be open without a ticker. */
+export function uiFromSearch(search: string): UiParams {
+  const params = new URLSearchParams(search);
+  const ticker = params.get("t")?.trim().toUpperCase() || null;
+  return { ticker, drawer: ticker !== null && params.get("d") === "1" };
+}
+
+/** The query string with `t` and `d` set (or removed), keeping every other parameter. */
+export function withUiParams(search: string, ui: UiParams): string {
+  const params = new URLSearchParams(search);
+  if (ui.ticker) params.set("t", ui.ticker);
+  else params.delete("t");
+  if (ui.ticker && ui.drawer) params.set("d", "1");
+  else params.delete("d");
+  const q = params.toString();
+  return q ? `?${q}` : "";
+}
+
+/**
+ * A shareable absolute URL for a screen on the screener, with the selected ticker and open drawer
+ * when given (never transient params like ?mock=).
+ */
+export function shareUrl(origin: string, screen: Screen, ui: UiParams = { ticker: null, drawer: false }): string {
   const s = screenParam(screen);
-  return `${origin}/${s ? `?s=${s}` : ""}`;
+  return `${origin}/${withUiParams(s ? `?s=${s}` : "", ui)}`;
 }

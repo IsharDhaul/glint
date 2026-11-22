@@ -2,13 +2,24 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export type MenuItem = { id: string; label: ReactNode; hint?: ReactNode; onSelect: () => void };
+export type MenuItem = { id: string; label: ReactNode; hint?: ReactNode; checked?: boolean; onSelect: () => void };
 
 /**
  * Menu button (WAI-ARIA menu pattern): Enter/Space/↓ opens and focuses the first item,
  * ↑/↓/Home/End move, Esc closes and returns focus, clicking outside closes.
  */
-export function Menu({ label, items, align = "end" }: { label: ReactNode; items: MenuItem[]; align?: "start" | "end" }) {
+export function Menu({
+  label,
+  items,
+  align = "end",
+  variant = "default",
+}: {
+  label: ReactNode;
+  items: MenuItem[];
+  align?: "start" | "end";
+  /** "band": the trigger sits on the forest header band. */
+  variant?: "default" | "band";
+}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -60,7 +71,11 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
             setOpen(true);
           }
         }}
-        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label transition-colors duration-150 ease-out hover:border-forest"
+        className={
+          variant === "band"
+            ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-label text-sand-soft transition-colors duration-150 ease-out hover:text-on-forest"
+            : "inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft transition-colors duration-150 ease-out hover:border-ink-soft"
+        }
       >
         {label} <span aria-hidden>▾</span>
       </button>
@@ -78,16 +93,24 @@ export function Menu({ label, items, align = "end" }: { label: ReactNode; items:
                 itemRefs.current[i] = el;
               }}
               type="button"
-              role="menuitem"
+              role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+              aria-checked={item.checked}
               tabIndex={-1}
               onClick={() => {
                 item.onSelect();
                 close();
               }}
-              className="block w-full rounded-control px-2.5 py-1.5 text-left text-label hover:bg-paper focus:bg-paper"
+              className="flex w-full items-start gap-2 rounded-control px-2.5 py-1.5 text-left text-label text-ink-soft hover:bg-dune/50 focus:bg-dune/50"
             >
-              <span className="block">{item.label}</span>
-              {item.hint && <span className="block text-meta text-muted">{item.hint}</span>}
+              {item.checked !== undefined && (
+                <span aria-hidden className="w-3 shrink-0 text-forest">
+                  {item.checked ? "✓" : ""}
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block">{item.label}</span>
+                {item.hint && <span className="block text-meta text-muted">{item.hint}</span>}
+              </span>
             </button>
           ))}
         </div>

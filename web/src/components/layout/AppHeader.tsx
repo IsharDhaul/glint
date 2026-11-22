@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DensityToggle } from "@/components/PrefsToggles";
+import { SettingsMenu } from "@/components/PrefsToggles";
+import { CommandPalette } from "./CommandPalette";
 import { AsOfLine } from "./AsOfLine";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 
@@ -39,9 +40,10 @@ export function AppHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          <CommandPalette />
+          <SettingsMenu />
           <ShortcutsHelp />
-          <DensityToggle />
         </div>
       </div>
       <div className="border-b border-line bg-sand px-4 py-1">

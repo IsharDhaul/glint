@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
 import { exportScreen, queryKeys, useMeta, useMetrics, usePresets, useScreen, useSectors } from "@/lib/api/hooks";
@@ -14,6 +14,10 @@ import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateA
 import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
 import { shareUrl } from "@/lib/screen/url";
+import { useUiUrlState } from "@/lib/screen/useUiUrlState";
+import { onCommand, type GlintCommand } from "@/lib/commands";
+import { encodeScreen } from "@/lib/screen/codec";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useScreenUrlState } from "@/lib/screen/useScreenUrlState";
 import { useDebounced } from "@/lib/useDebounced";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -37,7 +41,12 @@ function typingIn(el: EventTarget | null): boolean {
 export function Screener() {
   // The screen lives in ?s=: shared links open it, each settled edit is a history entry.
   const [screen, setScreen, { brokenLink }] = useScreenUrlState();
-  const [ticker, setTicker] = useState<string | null>(null);
+  // The selected ticker and open drawer live in ?t= and ?d=1 (replace, not push).
+  const ui = useUiUrlState();
+  const ticker = ui.drawer ? ui.ticker : null;
+  const setTicker = (t: string | null) => ui.set(t ? { ticker: t, drawer: true } : { ticker: ui.ticker, drawer: false });
+  const router = useRouter();
+  const params = useSearchParams();
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);
   const qc = useQueryClient();
@@ -81,7 +90,7 @@ export function Screener() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target) || document.querySelector('[role="dialog"][aria-modal="true"]:not([inert])')) return;
-      if (e.key === "f" || e.key === "/") {
+      if (e.key === "f") {
         e.preventDefault();
         setPick({ mode: "add" });
       } else if ((e.key === "j" || e.key === "k") && !(e.target instanceof Element && e.target.closest("tbody tr"))) {
@@ -167,6 +176,31 @@ export function Screener() {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
+  // Palette commands (CommandPalette sends them while the screener is mounted).
+  const commandRef = useRef<(c: GlintCommand) => void>(() => {});
+  useEffect(() => {
+    commandRef.current = (c: GlintCommand) => {
+      if (c.kind === "open-company") setTicker(c.ticker);
+      else if (c.kind === "apply-preset") void loadPreset(c.id);
+      else if (c.kind === "add-filter") setScreen((s) => addFilter(s, newCondition(c.metric, metrics)));
+      else if (c.kind === "share") void navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer }));
+      else if (c.kind === "export") void doExport();
+    };
+  });
+  useEffect(() => onCommand((c) => commandRef.current(c)), []);
+
+  // ?preset=<id> (the palette, off the screener): load it once, then drop the param.
+  const presetParam = params.get("preset");
+  useEffect(() => {
+    if (!presetParam) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("preset");
+    window.history.replaceState(null, "", url.pathname + url.search);
+    void loadPreset(presetParam);
+    // loadPreset is stable enough for a one-shot on the param; re-running on its identity would loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetParam]);
+
   return (
     <div className="flex min-h-[calc(100vh-7rem)] flex-col">
       <Toolbar
@@ -177,7 +211,7 @@ export function Screener() {
         buildCount={meta.data?.universe_counts?.companies ?? null}
         excluded={data?.funnel[0]?.removed ?? null}
         onExport={doExport}
-        onShare={() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen))}
+        onShare={() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer }))}
       />
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -255,6 +289,7 @@ export function Screener() {
                   selected={ticker}
                   freshTickers={glint.fresh}
                   onOpen={setTicker}
+                  onOpenPage={(t) => router.push(companyHref(t, settled.screen))}
                   onSort={(col, numeric) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) }))}
                   actions={
                     <ColumnPicker
@@ -305,4 +340,9 @@ function EmptyResult({ funnel, labelFor }: { funnel: components["schemas"]["Funn
       )}
     </div>
   );
+}
+
+/** The full company page, carrying the screen so the page can show its screen check. */
+function companyHref(ticker: string, screen: Screen): string {
+  return `/company/${encodeURIComponent(ticker)}${screen.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}`;
 }

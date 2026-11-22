@@ -7,7 +7,8 @@ test("kitchen sink: banner, density and drawer", async ({ page }) => {
   const html = page.locator("html");
   // One theme only: nothing sets data-theme.
   await expect(html).not.toHaveAttribute("data-theme", /.+/);
-  await page.getByRole("radio", { name: "Comfortable" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("menuitemradio", { name: "Comfortable rows" }).click();
   await expect(html).toHaveAttribute("data-density", "comfortable");
 
   // The preference survives a reload (applied before paint by the inline script).

@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Menu } from "@/components/ui/Menu";
+import { sendCommand } from "@/lib/commands";
 import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
 
 function useHtmlAttr<T extends string>(attr: "density", fallback: T): T {
@@ -57,6 +59,22 @@ export function DensityToggle() {
         { value: "comfortable", label: "Comfortable" },
       ]}
       onChange={(v) => applyPref("density", v, DENSITY_KEY)}
+    />
+  );
+}
+
+/** Settings on the header band: row density and the keyboard map (there is one theme). */
+export function SettingsMenu() {
+  const density = useHtmlAttr<Density>("density", "compact");
+  return (
+    <Menu
+      label="Settings"
+      variant="band"
+      items={[
+        { id: "compact", label: "Compact rows", checked: density === "compact", onSelect: () => applyPref("density", "compact", DENSITY_KEY) },
+        { id: "comfortable", label: "Comfortable rows", checked: density === "comfortable", onSelect: () => applyPref("density", "comfortable", DENSITY_KEY) },
+        { id: "shortcuts", label: "Keyboard shortcuts", hint: "Press ? anywhere", onSelect: () => sendCommand({ kind: "show-shortcuts" }) },
+      ]}
     />
   );
 }
