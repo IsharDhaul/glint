@@ -28,6 +28,7 @@ from glint.universe.facts_profile import (
     revenue_tags,
 )
 from glint.universe.leases import LeasePresentation, finance_lease_presentation
+from glint.universe.listed_classes import ListedClass, listed_classes, load_exclusions
 from glint.universe.predecessors import load_predecessors
 from glint.universe.submissions import SubmissionRecord, read_submissions
 from glint.universe.tickers import build_ticker_map
@@ -43,6 +44,15 @@ CONTRACT_COLUMNS = (
     "nt_filing_12m", "fy_end_changed", "is_up_c", "up_c_evidence", "finance_lease_status",
     "finance_lease_evidence",
 )  # fmt: skip
+LISTED_CLASS_FIELDS: dict[str, Any] = {
+    "ticker": pl.String,
+    "symbol": pl.String,
+    "member": pl.String,
+    "shares": pl.Float64,
+    "as_of": pl.Date,
+    "accn": pl.String,
+    "form": pl.String,
+}
 SCHEMA: dict[str, Any] = {
     "cik": pl.String,
     "name": pl.String,
@@ -94,6 +104,9 @@ SCHEMA: dict[str, Any] = {
     "finance_lease_accn": pl.String,
     "finance_lease_as_of": pl.Date,
     "finance_lease_since": pl.Date,
+    # Separately listed cover-page classes for metrics/share_classes.py (null unless every
+    # common class on the latest 10-K/10-Q cover has its own trading symbol; never for Up-Cs)
+    "listed_classes": pl.List(pl.Struct(LISTED_CLASS_FIELDS)),
 }
 
 
@@ -118,6 +131,7 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
     profiles = facts_profiles(folder / "facts_raw", revenue_tags())
     evidence = equity_evidence(folder / "facts_raw", line_item_tags(*PER_SHARE_ITEMS))
     none = FactsProfile(False, None, None)
+    excluded = frozenset(load_exclusions())
 
     rows: list[dict[str, Any]] = []
     for cik in sorted(tmap):
@@ -211,6 +225,10 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
                     finance_lease_as_of=lease.as_of,
                     finance_lease_since=lease.since,
                 )
+            listed = _listed(folder.parent, rec, c.is_foreign_filer, info.tickers,
+                             is_up_c=upc is not None, excluded=excluded)  # fmt: skip
+            if listed:
+                row["listed_classes"] = [vars(x) for x in listed]
         row.setdefault("is_up_c", False)
         rows.append(row)
     return pl.DataFrame(rows, schema=SCHEMA)
@@ -259,6 +277,29 @@ def _finance_lease(sec_raw: Path, rec: SubmissionRecord, foreign: bool) -> Lease
         load_cover(sec_raw, rec.cik, latest.accn),
         load_cover(sec_raw, rec.cik, annual.accn) if older and annual else None,
     )
+
+
+def _listed(
+    sec_raw: Path,
+    rec: SubmissionRecord,
+    foreign: bool,
+    tickers: list[str],
+    *,
+    is_up_c: bool,
+    excluded: frozenset[str],
+) -> list[ListedClass]:
+    """Separately listed classes from the latest 10-K/10-Q's cached cover (none cached → none).
+    Domestic filers only; Up-Cs and `cover_excluded` CIKs get none."""
+    filings = [f for f in (rec.last_annual, rec.last_quarterly) if f is not None]
+    if foreign or is_up_c or not filings or rec.cik in excluded:
+        return []
+    latest = max(filings, key=lambda f: (f.filed, f.accn))
+    if latest.form not in DOMESTIC_FORMS:
+        return []
+    cover = load_cover(sec_raw, rec.cik, latest.accn)
+    if cover is None:
+        return []
+    return listed_classes(cover, tickers, is_up_c=is_up_c, excluded=excluded)
 
 
 def write_companies(folder: Path, as_of: date) -> BuildReport:
