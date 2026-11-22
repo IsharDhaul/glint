@@ -258,6 +258,21 @@ def first(cases: Sequence[tuple[pl.Expr, pl.Expr]], default: pl.Expr) -> pl.Expr
     return out
 
 
+def lease_not_counted() -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """INPUT_EXCLUDES on a value built from MRQ total_debt when the company tags a finance lease
+    but no filing says which balance-sheet line holds it, so total_debt leaves it out (WT-03's
+    rule; `companies.finance_lease_status`, user decision 2026-11-22)."""
+    return (
+        pl.col("finance_lease_status").fill_null("") == "not_stated",
+        pl.lit(C.INPUT_EXCLUDES.value),
+        pl.concat_str(
+            pl.lit("total_debt leaves out a finance lease (the filing doesn't say where it's "
+                   "presented): "),
+            pl.col("finance_lease_evidence").fill_null(""),
+        ),
+    )  # fmt: skip
+
+
 def result(
     value: pl.Expr,
     inputs: Sequence[In],
@@ -278,6 +293,8 @@ def result(
         nulls.append(g.when)
     for info in infos:
         cases.append((info.when, pl.lit(info.code.value), _lit(info.message)))
+    if any(i.item is LineItem.TOTAL_DEBT and i.slot is MRQ for i in inputs):
+        cases.append(lease_not_counted())
     if inputs:
         derived = [
             pl.when(i.derived).then(

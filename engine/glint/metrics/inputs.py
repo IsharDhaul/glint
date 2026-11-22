@@ -202,6 +202,8 @@ COMPANY_COLUMNS = (
     "fy_end_changed",
 )
 OPTIONAL_COMPANY_COLUMNS = ("primary_ticker_provisional", "last_annual_form")
+# Finance-lease presentation (contract #57): null-filled when a frame predates it.
+LEASE_COLUMNS = ("finance_lease_status", "finance_lease_evidence")
 
 
 def build_inputs(
@@ -214,7 +216,13 @@ def build_inputs(
     window = concepts.params.year_ago_window_days
     ends = period_ends(fin, concepts, window)
     extra = [c for c in OPTIONAL_COMPANY_COLUMNS if c in companies.columns]
-    base = companies.select(*COMPANY_COLUMNS, *extra).join(ends, on="cik", how="left")
+    missing = [
+        pl.lit(None, pl.String).alias(c) for c in LEASE_COLUMNS if c not in companies.columns
+    ]
+    companies = companies.with_columns(missing) if missing else companies
+    base = companies.select(*COMPANY_COLUMNS, *extra, *LEASE_COLUMNS).join(
+        ends, on="cik", how="left"
+    )
     ends = base.select("cik", *(c for c in ends.columns if c != "cik"))
     flows = sorted(i.value for i in LineItem if concepts[i].kind is PeriodKind.DURATION)
     instants = sorted(
