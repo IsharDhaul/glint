@@ -100,5 +100,9 @@ def test_empty_override_files_parse() -> None:
     overrides = load("sector_overrides.yaml")["overrides"]
     assert [o["ticker"] for o in overrides] == ["QVCG"]  # temporary: see its review_by
     assert all(o["reason"] for o in overrides)
-    ciks = [c["cik"] for c in load("share_classes.yaml")["companies"]]
-    assert ciks == ["0001067983", "0000940942", "0001562088"]  # BRK, HUBG, DUOL
+    share_classes = load("share_classes.yaml")
+    ciks = [c["cik"] for c in share_classes["companies"]]
+    assert ciks == ["0000940942", "0001562088"]  # HUBG, DUOL (BRK comes from its cover page)
+    excluded = share_classes["cover_excluded"]
+    assert [e["ticker"] for e in excluded] == ["USCI", "YSAG", "ESBA", "SF"]
+    assert all(e["reason"] for e in excluded)

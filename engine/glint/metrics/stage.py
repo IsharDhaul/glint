@@ -35,7 +35,12 @@ from glint.metrics.defs.composites import piotroski_parts
 from glint.metrics.history import build_history
 from glint.metrics.io import insert_frame, read_sql
 from glint.metrics.params import Params, load_params
-from glint.metrics.share_classes import ShareClassEntry, load_share_classes
+from glint.metrics.share_classes import (
+    LISTED_COLUMN,
+    ShareClassEntry,
+    load_share_classes,
+    merged_share_classes,
+)
 from glint.universe.cli import load_companies
 
 log = get_logger(__name__)
@@ -70,6 +75,12 @@ def run_metrics(
     flag_cfg: dict[str, Any],
     recent_adv: pl.DataFrame | None = None,
 ) -> MetricsOutput:
+    # cover-listed classes (companies.parquet) under the yaml's entries; the column stops here
+    share_classes = merged_share_classes(
+        share_classes, companies, stats,
+        as_of_prices=as_of_prices, stale_days=params.price_stale_days,
+    )  # fmt: skip
+    companies = companies.drop(LISTED_COLUMN, strict=False)
     frame = prepare(
         companies, fin, stats, splits, concepts,
         as_of_fundamentals=as_of_fundamentals, as_of_prices=as_of_prices,
@@ -227,13 +238,13 @@ def archive(
 def load_side_inputs(
     con: duckdb.DuckDBPyConnection, paths: Paths, companies: pl.DataFrame
 ) -> dict[str, Any]:
-    """What the build tables don't hold: WT-01's `last_annual_form` (companies.parquet), splits
+    """What the build tables don't hold: WT-01's `last_annual_form` and `listed_classes`
+    (companies.parquet; folders built before the column existed give none), splits
     and the recent dollar volume (`market_cap_implausible`) from the price store, and the
     build's as-of dates (build_meta)."""
     raw_companies, _ = load_companies(paths.sec_raw)
-    companies = companies.join(
-        raw_companies.select("cik", "last_annual_form"), on="cik", how="left"
-    )
+    extra = [c for c in ("last_annual_form", LISTED_COLUMN) if c in raw_companies.columns]
+    companies = companies.join(raw_companies.select("cik", *extra), on="cik", how="left")
     meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
     as_of_prices = meta.get("as_of_prices")
     prices_date = date.fromisoformat(as_of_prices[:10]) if as_of_prices else None
