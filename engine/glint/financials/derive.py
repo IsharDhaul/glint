@@ -8,7 +8,8 @@ comes from a tag that already includes the current portion (`LongTermDebt`), onl
 borrowings component of debt_current is added. Without a non-current value there's no total: a
 missing long-term side is more often an unmapped tag than no long-term debt, and adding only the
 current side would understate debt. A missing current side means nothing is due within a year.
-Operating leases are never debt.
+Operating leases are never debt. Finance leases are added afterwards, only where the filing
+presents them outside debt (financials/leases.py).
 """
 
 from collections.abc import Mapping

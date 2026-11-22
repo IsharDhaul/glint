@@ -11,6 +11,7 @@ from glint.financials.facts import Fact
 from glint.financials.fychange import FiscalYearChange, detect_changes
 from glint.financials.guards import apply_cik_sum, apply_notes_and_loans
 from glint.financials.instants import last_n, latest
+from glint.financials.leases import LeaseDeclaration, apply_finance_leases
 from glint.financials.periods import Period, classify
 from glint.financials.quarters import discrete_quarters, fiscal_years
 from glint.financials.select import (
@@ -149,7 +150,12 @@ def keep_from(concepts: ConceptMap) -> dict[Basis, int]:
     }
 
 
-def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> CompanyFinancials:
+def normalize_company(
+    cik: str,
+    facts: Iterable[Fact],
+    concepts: ConceptMap,
+    lease: LeaseDeclaration | None = None,
+) -> CompanyFinancials:
     facts = list(facts)
     taxonomy = company_taxonomy(facts, concepts)
     currency = reporting_currency(facts, concepts)
@@ -178,6 +184,7 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
     selected = derive_items(selected, concepts, short_term)
     if taxonomy is Taxonomy.US_GAAP:  # the evidence tags are us-gaap
         _add_zero_debt(selected, facts, concepts, currency)
+        out.warnings += apply_finance_leases(selected, facts, lease, debt_tags(concepts), currency)
 
     params = concepts.params
     scale = check_diluted_scale(
@@ -247,6 +254,15 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
         out, scale, params, same_filing_diluted(usable.get(LineItem.DILUTED_SHARES, []))
     )
     return out
+
+
+def debt_tags(concepts: ConceptMap) -> frozenset[str]:
+    """Every us-gaap tag that names debt: the debt line items' tags and the evidence debt tags."""
+    items = (LineItem.DEBT_CURRENT, LineItem.DEBT_NONCURRENT, LineItem.TOTAL_DEBT)
+    tags = {t for i in items for ts in concepts[i].tags.values() for t in ts}
+    if concepts.zero_debt is not None:
+        tags |= concepts.zero_debt.debt_lines
+    return frozenset(tags)
 
 
 def _add_zero_debt(

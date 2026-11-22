@@ -475,12 +475,12 @@ line_items:
     tags:
       us-gaap: [DebtLongtermAndShorttermCombinedAmount, DebtAndCapitalLeaseObligations]
       ifrs-full: []
-    derive: debt_current + debt_noncurrent  # no double count when only LongTermDebt exists; leases excluded
+    derive: debt_current + debt_noncurrent  # no double count when only LongTermDebt exists; finance leases: financials/leases.py
     prefer_derived: true  # the filer's combined total only where the components give no total
     tag_notes:
       DebtLongtermAndShorttermCombinedAmount: the filer's total of all debt, current and non-current (fallback; within ±10% of the component sum on 84% of 1,974 non-financial dates since 2023)
       DebtAndCapitalLeaseObligations: all debt plus finance leases (fallback; within ±10% of the component sum on 81% of 1,635 non-financial dates since 2023)
-    note: debt reported only as components (notes, convertibles, loans, credit lines) without a debt total isn't summed, because components often overlap
+    note: debt reported only as components (notes, convertibles, loans, credit lines) without a debt total isn't summed, because components often overlap. Finance leases are added where the filing presents them outside debt; operating leases never
   ebitda:
     kind: duration
     unit: currency

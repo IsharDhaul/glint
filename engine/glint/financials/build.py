@@ -27,6 +27,7 @@ from glint.core.log import get_logger, log_event
 from glint.financials.concepts import ConceptMap
 from glint.financials.coverage import CoverageReport, Gap, Group, add_company, gaps
 from glint.financials.facts import Fact
+from glint.financials.leases import LeaseDeclaration
 from glint.financials.normalize import FinancialRow, keep_from, normalize_company
 from glint.financials.predecessors import merge_predecessor
 from glint.financials.shares import EconomicCount, apply_economic_count
@@ -72,6 +73,28 @@ def company_meta(companies: pl.DataFrame) -> dict[str, CompanyMeta]:
                 r["exchange"] in default_exchanges and r["kind"] == Kind.OPERATING.value
             ),
         )
+    return out
+
+
+def lease_declarations(companies: pl.DataFrame) -> dict[str, LeaseDeclaration]:
+    """CIK → where the filing presents its finance-lease liability (companies.parquet, WT-01's
+    cover facts; only `finance_lease_status = 'stated'`). Folders built before the columns
+    existed give none."""
+    parts = {
+        "current": "finance_lease_lines_current",
+        "noncurrent": "finance_lease_lines_noncurrent",
+        "total": "finance_lease_lines_total",
+    }
+    needed = {"finance_lease_status", "finance_lease_since", "finance_lease_accn", *parts.values()}
+    if not needed <= set(companies.columns):
+        return {}
+    out: dict[str, LeaseDeclaration] = {}
+    for r in companies.filter(pl.col("finance_lease_status") == "stated").iter_rows(named=True):
+        lines = {p: tuple(r[c]) for p, c in parts.items() if r[c]}
+        if lines and r["finance_lease_since"] is not None:
+            out[r["cik"]] = LeaseDeclaration(
+                lines, r["finance_lease_since"], r["finance_lease_accn"]
+            )
     return out
 
 
@@ -184,6 +207,7 @@ def build_financials(
     started = time.monotonic()
     meta = company_meta(companies)
     economic = economic_counts(companies)
+    leases = lease_declarations(companies)
     report = BuildReport()
     keep = keep_from(concepts)
     linked = {cik: link for cik, link in links.items() if cik in meta}
@@ -196,7 +220,7 @@ def build_financials(
         seen.add(cik)
         m = meta[cik]
         merged = company_facts(facts, cik, linked, predecessor_facts, concepts)
-        cf = normalize_company(cik, merged, concepts)
+        cf = normalize_company(cik, merged, concepts, leases.get(cik))
         apply_economic_count(cf, economic.get(cik), concepts.params.shares_stale_days)
         report.companies += 1
         report.warnings += len(cf.warnings)
