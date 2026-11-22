@@ -102,7 +102,9 @@ def test_empty_override_files_parse() -> None:
     assert all(o["reason"] for o in overrides)
     share_classes = load("share_classes.yaml")
     ciks = [c["cik"] for c in share_classes["companies"]]
-    assert ciks == ["0000940942", "0001562088"]  # HUBG, DUOL (BRK comes from its cover page)
+    assert ciks == []  # BRK from its cover; HUBG, DUOL from cover + quote (`unlisted_economic`)
+    confirmed = {e["ticker"] for e in share_classes["unlisted_economic"]}
+    assert {"HUBG", "DUOL", "GOOGL"} <= confirmed
     excluded = share_classes["cover_excluded"]
     assert [e["ticker"] for e in excluded] == ["USCI", "YSAG", "ESBA", "SF"]
     assert all(e["reason"] for e in excluded)

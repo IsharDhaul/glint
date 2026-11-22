@@ -1,13 +1,15 @@
 """Multi-class share counts for market cap (§4.3 rule 11), from two places:
 
-- `config/share_classes.yaml` (WT-01's file, read only): hand-keyed entries, for companies whose
-  count companyfacts lacks or whose unlisted class a person has priced from the filing's words
-  (HUBG, DUOL).
+- `config/share_classes.yaml` (WT-01's file, read only) `companies`: hand-keyed entries, for a
+  company whose classes neither the cover nor a filing quote can supply (none today).
 - The cover page: companies.parquet `listed_classes` (`universe/listed_classes.py`), when every
-  common class on the latest 10-K/10-Q cover has its own trading symbol (HEI/HEI.A, BRK.A/BRK.B).
-  A yaml entry wins for its CIK. A cover entry is only made when every class has a close no more
-  than `price_stale_days` old; otherwise the company keeps its single-count market cap (logged),
-  rather than turning a value into MISSING_INPUT or STALE_DATA.
+  common class on the latest 10-K/10-Q cover has its own trading symbol (HEI/HEI.A, BRK.A/BRK.B),
+  or is an unlisted class that `unlisted_economic` in the same yaml confirms, in the filing's
+  words, has the listed class's economics (GOOGL's Class B, HUBG, DUOL): that class is priced at
+  the close of the listed class it converts into. A `companies` entry wins for its CIK.
+  A cover entry is only made when every class has a close no more than `price_stale_days` old;
+  otherwise the company keeps its single-count market cap (logged), rather than turning a value
+  into MISSING_INPUT or STALE_DATA.
 
 Market cap for such a company = Σ class shares × that class's own unadjusted close, each class's
 shares adjusted for splits between its `as_of` and its price date. A yaml class without bars makes
@@ -17,7 +19,7 @@ the cell MISSING_INPUT; the oldest class price drives STALE_DATA.
 from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import polars as pl
 import yaml
@@ -25,7 +27,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from glint.core.log import get_logger, log_event
 from glint.ingest.prices.splits import SplitIndex
-from glint.universe.listed_classes import SHARE_CLASSES_PATH, ListedClassExclude
+from glint.universe.listed_classes import (
+    SHARE_CLASSES_PATH,
+    ListedClassExclude,
+    UnlistedEconomic,
+    load_unlisted_economic,
+)
 
 log = get_logger(__name__)
 
@@ -41,6 +48,7 @@ class ShareClass(BaseModel):
     accn: str
     conversion_ratio: float | None = Field(default=None, gt=0)  # None: the filing doesn't say
     reason: str
+    label: str | None = None  # how the note names the class when not by `ticker` (unlisted)
 
 
 class ShareClassEntry(BaseModel):
@@ -58,6 +66,7 @@ class _File(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     companies: list[ShareClassEntry]
+    unlisted_economic: list[UnlistedEconomic] = []  # read by universe/listed_classes.py
     cover_excluded: list[ListedClassExclude] = []
 
     @model_validator(mode="after")
@@ -72,12 +81,22 @@ def load_share_classes(path: Path = SHARE_CLASSES_PATH) -> dict[str, ShareClassE
     return {e.cik: e for e in parsed.companies}
 
 
-def cover_entries(companies: pl.DataFrame, priced: set[str]) -> dict[str, ShareClassEntry]:
+def _local(member: str) -> str:
+    return member.rsplit(":", maxsplit=1)[-1].removesuffix("Member")
+
+
+def cover_entries(
+    companies: pl.DataFrame,
+    priced: set[str],
+    unlisted: Mapping[str, UnlistedEconomic] | None = None,
+) -> dict[str, ShareClassEntry]:
     """Entries from companies.parquet `listed_classes` for every CIK whose classes all have a
     usable close (`priced` tickers). The others are logged and keep their single-count market
-    cap."""
+    cap. A record with no cover symbol is an unlisted class confirmed in `unlisted` (default:
+    config/share_classes.yaml), priced at its listed class."""
     if LISTED_COLUMN not in companies.columns:
         return {}
+    confirmed = load_unlisted_economic() if unlisted is None else unlisted
     rows = companies.filter(pl.col(LISTED_COLUMN).list.len() >= 2)
     out: dict[str, ShareClassEntry] = {}
     for cik, name, listed in rows.select("cik", "name", LISTED_COLUMN).iter_rows():
@@ -89,24 +108,35 @@ def cover_entries(companies: pl.DataFrame, priced: set[str]) -> dict[str, ShareC
             )  # fmt: skip
             continue
         first = listed[0]
+        source = f"{first['form']} accn {first['accn']}"
+        quote = confirmed.get(cik)
+        if quote is not None and any(not c["symbol"] for c in listed):
+            source += f"; unlisted class economics per {quote.source}, accn {quote.accn}"
         out[cik] = ShareClassEntry(
             cik=cik,
             name=name or "",
-            source=f"{first['form']} accn {first['accn']}",
+            source=source,
             keyed_by="cover page XBRL (dei:EntityCommonStockSharesOutstanding, dei:TradingSymbol)",
-            classes=[
-                ShareClass(
-                    ticker=c["ticker"],
-                    shares_outstanding=c["shares"],
-                    as_of=c["as_of"],
-                    accn=c["accn"],
-                    reason=f"{c['member']} (cover symbol {c['symbol']})",
-                )
-                for c in listed
-            ],
+            classes=[_cover_class(c) for c in listed],
             origin="cover",
         )
     return out
+
+
+def _cover_class(c: Mapping[str, Any]) -> ShareClass:
+    if c["symbol"]:
+        reason, label = f"{c['member']} (cover symbol {c['symbol']})", None
+    else:
+        reason = f"{c['member']} (unlisted; filing-confirmed same economics): at {c['ticker']}"
+        label = f"{_local(c['member'])} (unlisted, at {c['ticker']})"
+    return ShareClass(
+        ticker=c["ticker"],
+        shares_outstanding=c["shares"],
+        as_of=c["as_of"],
+        accn=c["accn"],
+        reason=reason,
+        label=label,
+    )
 
 
 def merged_share_classes(
@@ -171,7 +201,7 @@ def with_share_classes(
             total += shares * close
             oldest = day if oldest is None else min(oldest, day)
             split = f" × {ratio:g} split" if ratio else ""
-            parts.append(f"{c.ticker} {c.shares_outstanding:,.0f}{split} × {close:,.2f}")
+            parts.append(f"{c.label or c.ticker} {c.shares_outstanding:,.0f}{split} × {close:,.2f}")
         rows.append({
             "cik": cik,
             "sc_mcap": None if missing else total,
