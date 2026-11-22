@@ -448,6 +448,191 @@
         }
       }
     },
+    "/api/snapshot/meta": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Snapshot Meta",
+        "description": "Rows and layout for `/api/snapshot/values` (same build).",
+        "operationId": "snapshot_meta_api_snapshot_meta_get",
+        "parameters": [
+          {
+            "name": "build",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cache key: the build_id",
+              "title": "Build"
+            },
+            "description": "Cache key: the build_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotMeta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/snapshot/values": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Snapshot Values",
+        "description": "The build's metric values and reason codes as binary columns (layout: SnapshotMeta).\nGzipped when the client accepts it. Check `X-Glint-Build` against the meta's `build_id`.",
+        "operationId": "snapshot_values_api_snapshot_values_get",
+        "parameters": [
+          {
+            "name": "build",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cache key: the build_id",
+              "title": "Build"
+            },
+            "description": "Cache key: the build_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/screen": {
       "post": {
         "tags": [
@@ -4084,6 +4269,156 @@
           "sectors"
         ],
         "title": "SectorsResponse"
+      },
+      "SnapshotMeta": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Metrics",
+            "description": "Metric ids, in block order (registry order, live only)"
+          },
+          "note_codes": {
+            "items": {
+              "$ref": "#/components/schemas/NoteCode"
+            },
+            "type": "array",
+            "title": "Note Codes"
+          },
+          "rows": {
+            "$ref": "#/components/schemas/SnapshotRows"
+          },
+          "values_bytes": {
+            "type": "integer",
+            "title": "Values Bytes",
+            "description": "n × len(metrics) × 8"
+          },
+          "notes_bytes": {
+            "type": "integer",
+            "title": "Notes Bytes",
+            "description": "n × len(metrics)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "n",
+          "metrics",
+          "note_codes",
+          "rows",
+          "values_bytes",
+          "notes_bytes"
+        ],
+        "title": "SnapshotMeta",
+        "description": "How to read `/api/snapshot/values` for the same build: the build's metric values as\ncolumns, for live screening in the browser (the server stays authoritative).\n\nThe values body is `len(metrics)` blocks of `n` little-endian float64 (NaN = null; booleans\nas 1/0), then `len(metrics)` blocks of `n` uint8 reason codes: 0 = none, k = `note_codes[k-1]`\n(info codes such as DERIVED_INPUT can sit beside a value). Note messages stay server-side."
+      },
+      "SnapshotRows": {
+        "properties": {
+          "cik": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cik"
+          },
+          "ticker": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ticker"
+          },
+          "name": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Name"
+          },
+          "sector": {
+            "items": {
+              "$ref": "#/components/schemas/Sector"
+            },
+            "type": "array",
+            "title": "Sector"
+          },
+          "exchange": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Exchange"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Exchange"
+          },
+          "kind": {
+            "items": {
+              "$ref": "#/components/schemas/Kind"
+            },
+            "type": "array",
+            "title": "Kind"
+          },
+          "is_foreign_filer": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Is Foreign Filer"
+          },
+          "is_stale": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Is Stale"
+          },
+          "has_facts": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Has Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cik",
+          "ticker",
+          "name",
+          "sector",
+          "exchange",
+          "kind",
+          "is_foreign_filer",
+          "is_stale",
+          "has_facts"
+        ],
+        "title": "SnapshotRows",
+        "description": "One entry per company, in the same order as every values/notes block."
       },
       "Sort": {
         "properties": {

@@ -122,6 +122,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/snapshot/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Snapshot Meta
+         * @description Rows and layout for `/api/snapshot/values` (same build).
+         */
+        get: operations["snapshot_meta_api_snapshot_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/snapshot/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Snapshot Values
+         * @description The build's metric values and reason codes as binary columns (layout: SnapshotMeta).
+         *     Gzipped when the client accepts it. Check `X-Glint-Build` against the meta's `build_id`.
+         */
+        get: operations["snapshot_values_api_snapshot_values_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screen": {
         parameters: {
             query?: never;
@@ -1147,6 +1188,66 @@ export interface components {
             /** Sectors */
             sectors: components["schemas"]["SectorCount"][];
         };
+        /**
+         * SnapshotMeta
+         * @description How to read `/api/snapshot/values` for the same build: the build's metric values as
+         *     columns, for live screening in the browser (the server stays authoritative).
+         *
+         *     The values body is `len(metrics)` blocks of `n` little-endian float64 (NaN = null; booleans
+         *     as 1/0), then `len(metrics)` blocks of `n` uint8 reason codes: 0 = none, k = `note_codes[k-1]`
+         *     (info codes such as DERIVED_INPUT can sit beside a value). Note messages stay server-side.
+         */
+        SnapshotMeta: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** N */
+            n: number;
+            /**
+             * Metrics
+             * @description Metric ids, in block order (registry order, live only)
+             */
+            metrics: string[];
+            /** Note Codes */
+            note_codes: components["schemas"]["NoteCode"][];
+            rows: components["schemas"]["SnapshotRows"];
+            /**
+             * Values Bytes
+             * @description n × len(metrics) × 8
+             */
+            values_bytes: number;
+            /**
+             * Notes Bytes
+             * @description n × len(metrics)
+             */
+            notes_bytes: number;
+        };
+        /**
+         * SnapshotRows
+         * @description One entry per company, in the same order as every values/notes block.
+         */
+        SnapshotRows: {
+            /** Cik */
+            cik: string[];
+            /** Ticker */
+            ticker: string[];
+            /** Name */
+            name: string[];
+            /** Sector */
+            sector: components["schemas"]["Sector"][];
+            /** Exchange */
+            exchange: (components["schemas"]["Exchange"] | null)[];
+            /** Kind */
+            kind: components["schemas"]["Kind"][];
+            /** Is Foreign Filer */
+            is_foreign_filer: boolean[];
+            /** Is Stale */
+            is_stale: boolean[];
+            /** Has Facts */
+            has_facts: boolean[];
+        };
         /** Sort */
         Sort: {
             /** By */
@@ -1644,6 +1745,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresetResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    snapshot_meta_api_snapshot_meta_get: {
+        parameters: {
+            query?: {
+                /** @description Cache key: the build_id */
+                build?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotMeta"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    snapshot_values_api_snapshot_values_get: {
+        parameters: {
+            query?: {
+                /** @description Cache key: the build_id */
+                build?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
