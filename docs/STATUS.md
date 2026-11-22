@@ -43,6 +43,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #56 | WT-09 | ✅ | 2026-11-22 | smoke: SEV `fcf_growth_yoy` NEGATIVE_DENOMINATOR (Q3 2026 10-Q added the year-back TTM; prior FCF −17.5M) |
 | #58 | WT-01 | ✅ | 2026-11-22 | Up-C review list filtered on Glint's share count (`up_c.candidate_min_ratio`); ZETA's combined cover member; +31 confirmed, +3 excluded Up-C entries |
 | #59 | WT-01, WT-06 | ✅ | 2026-11-22 | market cap from separately listed cover-page classes (`listed_classes`, 24 companies: HEI, LEN, FOXA, BRK …); `cover_excluded` (USCI, YSAG, ESBA, SF); BRK hand entry retired, DUOL re-keyed; unlisted-class triage CSV |
-| #PR | WT-01 | 🟦 | | `common_classes` drops a cover member equal to the sum of the others (`up_c.total_member_tolerance`: GCT, KNSA, BLK, USCI); the seven ambiguous Up-Cs: FPH, OPAL confirmed; ANDG, AVAT, MC, SUN excluded; BXBL ordinary dual-class |
+| #61 | WT-01 | 🟦 | | `common_classes` drops a cover member equal to the sum of the others (`up_c.total_member_tolerance`: GCT, KNSA, BLK, USCI); the seven ambiguous Up-Cs: FPH, OPAL confirmed; ANDG, AVAT, MC, SUN excluded; BXBL ordinary dual-class |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
