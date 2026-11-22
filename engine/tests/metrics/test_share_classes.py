@@ -49,10 +49,42 @@ def with_listed(rows: list[dict[str, Any]]) -> pl.DataFrame:
     )
 
 
-def test_yaml_loads_hand_entries_only() -> None:
-    entries = load_share_classes()
-    assert sorted(entries) == ["0000940942", DUOL]  # HUBG, DUOL; BRK comes from its cover
-    assert all(e.origin == "config" for e in entries.values())
+def test_yaml_has_no_hand_keyed_counts() -> None:
+    """BRK comes from its cover; HUBG and DUOL from their cover plus the filing's quote
+    (`unlisted_economic`), so no count is keyed by hand."""
+    assert load_share_classes() == {}
+
+
+GOOGL = "0001652044"
+GOOG_COMPANY = {"cik": GOOGL, "tickers": ["GOOGL", "GOOG"], "primary_ticker": "GOOGL"}
+GOOG_ACCN = "0001652044-26-000084"
+GOOG_LISTED: list[dict[str, Any]] = [
+    {"ticker": "GOOGL", "symbol": "GOOGL", "member": "us-gaap:CommonClassAMember",
+     "shares": 5_888_000_000.0, "as_of": date(2026, 10, 23), "accn": GOOG_ACCN, "form": "10-Q"},
+    {"ticker": "GOOG", "symbol": "GOOG", "member": "goog:CapitalClassCMember",
+     "shares": 5_579_000_000.0, "as_of": date(2026, 10, 23), "accn": GOOG_ACCN, "form": "10-Q"},
+    {"ticker": "GOOGL", "symbol": "", "member": "us-gaap:CommonClassBMember",
+     "shares": 827_000_000.0, "as_of": date(2026, 10, 23), "accn": GOOG_ACCN, "form": "10-Q"},
+]  # fmt: skip
+
+
+def test_unlisted_class_is_priced_at_the_class_it_converts_into() -> None:
+    """GOOGL's Class B (cover count, filing-confirmed economics) at the GOOGL close."""
+    frame = with_listed([{**GOOG_COMPANY, "listed_classes": GOOG_LISTED}])
+    entries = cover_entries(frame, {"GOOGL", "GOOG"})
+    goog_rows = [(GOOGL, "equity", "mrq", date(2026, 6, 30), 1)]
+    prices = [{"ticker": "GOOGL", "close": 300.0}, {"ticker": "GOOG", "close": 301.0}]
+    v, _, m = cell(
+        run(goog_rows, [GOOG_COMPANY], prices, share_classes=entries), GOOGL, "market_cap"
+    )
+    assert v == (5_888_000_000 + 827_000_000) * 300.0 + 5_579_000_000 * 301.0
+    assert m == (
+        f"share classes from the cover page (10-Q accn {GOOG_ACCN}; unlisted class economics per "
+        "Alphabet 10-K FY2025, Note 11 (Stockholders' Equity), accn 0001652044-26-000018): "
+        "GOOGL 5,888,000,000 × 300.00 + GOOG 5,579,000,000 × 301.00 + "
+        "CommonClassB (unlisted, at GOOGL) 827,000,000 × 300.00"
+    )
+    assert "unlisted" in entries[GOOGL].classes[2].reason
 
 
 def test_conversion_ratio_is_optional() -> None:
@@ -113,7 +145,11 @@ def test_no_column_or_one_class_gives_nothing() -> None:
 
 
 def test_yaml_entry_wins_for_its_cik() -> None:
-    hand = load_share_classes()[DUOL]
+    hand = ShareClassEntry(
+        cik=DUOL, name="Duolingo", source="test", keyed_by="test",
+        classes=[ShareClass(ticker="DUOL", shares_outstanding=n, as_of=date(2026, 11, 3),
+                            accn="a", reason="r") for n in (40_779_003, 6_399_257)],
+    )  # fmt: skip
     listed = [{**c, "ticker": t} for c, t in zip(BRK_LISTED, ["DUOL", "DUOLB"], strict=True)]
     frame = with_listed([
         {"cik": DUOL, "tickers": ["DUOL"], "primary_ticker": "DUOL", "listed_classes": listed},
