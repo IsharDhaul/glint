@@ -33,7 +33,7 @@ Educational tool. Not investment advice.
 | glint fixtures sec | real trimmed SEC fixtures for Appendix D → engine/tests/fixtures/sec | live |
 | glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
 | glint ingest sec [--no-download] [--force-extract] [--covers-only] | download + extract SEC bulk files, fetch cover-page share classes of new 10-K/10-Qs (raw/sec-covers), build companies.parquet; --covers-only: just the covers | live |
-| glint universe --summary / glint universe TICKER | universe counts / one company | live |
+| glint universe --summary / glint universe TICKER / --up-c-candidates | universe counts / one company / multi-class covers the Up-C logic leaves alone (review list) | live |
 | glint ingest prices [--backfill N] | daily bars | (planned WT-02) |
 | glint price TICKER | bars + price stats | (planned WT-02) |
 | glint financials TICKER [--basis fy\|q\|ttm\|mrq] [--periods N] [--sources] / --coverage [--write DB] [--facts-dir DIR] | normalized series / universe coverage | live |
