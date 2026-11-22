@@ -181,7 +181,9 @@ def test_up_c_columns_come_from_the_cached_cover(folder: Path, tmp_path: Path) -
     assert {"is_up_c", "up_c_evidence"} <= set(CONTRACT_COLUMNS)
 
 
-def _aapl_cover(d: Path, nci: list[NciPercent]) -> tuple[str, str]:
+def _aapl_cover(
+    d: Path, nci: list[NciPercent], symbols: dict[str, str] | None = None
+) -> tuple[str, str]:
     aapl = by_ticker(d)["AAPL"]
     filed, accn, form = max(
         [(aapl["last_annual_date"], aapl["last_annual_accn"], "10-K"),
@@ -191,7 +193,7 @@ def _aapl_cover(d: Path, nci: list[NciPercent]) -> tuple[str, str]:
     cover = Cover(
         aapl["cik"], accn, form, filed, "x_htm.xml",
         [ClassCount("us-gaap:CommonClassAMember", 6e9, as_of),
-         ClassCount("us-gaap:CommonClassBMember", 4e9, as_of)], {}, nci,
+         ClassCount("us-gaap:CommonClassBMember", 4e9, as_of)], symbols or {}, nci,
     )  # fmt: skip
     path = cover_path(d.parent, aapl["cik"], accn)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -224,3 +226,35 @@ def test_excluded_beats_the_nci_rule(folder: Path, tmp_path: Path) -> None:
     rows = build_companies(d, date(2026, 10, 29), _rules_with(excluded=(exclude,)))
     row = rows.filter(pl.col("cik") == cik).row(0, named=True)
     assert not row["is_up_c"] and row["economic_shares"] is None
+
+
+LISTED = {"us-gaap:CommonClassAMember": "AAPL", "us-gaap:CommonClassBMember": "AAPL-B"}
+
+
+def test_listed_classes_flow_into_the_row(folder: Path, tmp_path: Path) -> None:
+    """Both cover classes have a symbol and no NCI %: one record per class, parquet-only."""
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    cik, accn = _aapl_cover(d, nci=[], symbols=LISTED)
+    rows = build_companies(d, date(2026, 10, 29))
+    row = rows.filter(pl.col("cik") == cik).row(0, named=True)
+    assert not row["is_up_c"]
+    assert [(c["ticker"], c["symbol"], c["shares"], c["accn"]) for c in row["listed_classes"]] == [
+        ("AAPL", "AAPL", 6e9, accn),
+        ("AAPL.B", "AAPL-B", 4e9, accn),
+    ]
+    assert rows.filter(pl.col("cik") != cik)["listed_classes"].null_count() == rows.height - 1
+    assert "listed_classes" not in CONTRACT_COLUMNS and "listed_classes" not in COMPANIES
+
+
+def test_up_c_and_excluded_get_no_listed_classes(
+    folder: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    cik, _ = _aapl_cover(d, nci=[NciPercent(date(2026, 6, 27), 0.40)], symbols=LISTED)
+    row = build_companies(d, date(2026, 10, 29)).filter(pl.col("cik") == cik).row(0, named=True)
+    assert row["is_up_c"] and row["listed_classes"] is None
+
+    _aapl_cover(d, nci=[], symbols=LISTED)
+    monkeypatch.setattr("glint.universe.build.load_exclusions", lambda: {cik: None})
+    row = build_companies(d, date(2026, 10, 29)).filter(pl.col("cik") == cik).row(0, named=True)
+    assert row["listed_classes"] is None
