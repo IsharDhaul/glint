@@ -1,39 +1,27 @@
 # Manual share-class entries for market cap (SPEC §4.3 rule 11). WT-01 owns this file.
 # Used only when companyfacts has no usable single total, or classes trade at very different prices.
+# Companies whose every cover-page common class has its own trading symbol (BRK.A/BRK.B, HEI/HEI.A,
+# LEN/LEN.B) need no entry: the universe build reads their classes from the latest 10-K/10-Q cover
+# (companies.parquet `listed_classes`, universe/listed_classes.py). An entry here wins for its CIK.
+# `cover_excluded` (end of file) lists registrants whose cover-listed "classes" aren't classes of
+# one equity; they are never summed.
 # Format:
-#   - cik: "0001067983"
-#     classes:
-#       - {ticker: BRK.A, conversion_ratio: 1500, reason: "1 A = 1,500 B"}
-#       - {ticker: BRK.B, conversion_ratio: 1, reason: "base class"}
-# Needed now (see docs/decisions/WT-01.md, multi-class investigation):
-#   Berkshire Hathaway (CIK 0001067983): companyfacts has no current share count, so enter
-#   Class A and Class B shares outstanding from the latest 10-K/10-Q cover page, and the A→B
-#   conversion ratio, each with its accession number. Keyed by a person from the filing.
-#   Alphabet needs no entry (a us-gaap total is available and classes trade at ~the same price).
-# Market cap = Σ class shares_outstanding × that class's own close (WT-06). conversion_ratio is
-# B shares per share of the class, kept for reference; it isn't used to price a class.
+#   - cik: "0000000000"
+#     name, source, keyed_by
+#     classes:  (each with shares_outstanding, as_of, accn)
+#       - {ticker: XYZ, conversion_ratio: 1, reason: "Class A (listed)"}
+#       - {ticker: XYZ, reason: "Class B (unlisted; the filing's words on its economics)"}
+# Berkshire Hathaway (CIK 0001067983) was keyed here until 2026-11-22 (Q2 2026 10-Q); both its
+# classes are listed on the cover, so it now comes from there (latest 10-Q).
+# Alphabet needs no entry: a us-gaap total is available, and its Class B is unlisted.
+# Market cap = Σ class shares_outstanding × that class's own close (WT-06). conversion_ratio
+# (optional; omit when the filing doesn't state one) is base-class shares per share of the class,
+# kept for reference; it isn't used to price a class.
 # `ticker` is the listing a class is priced at. An unlisted class with the same economic rights
 # (votes aside) is priced at its listed class, and its reason says so with the filing's words.
 # Also needed for companies that tag cover counts only by class and have no undimensioned total
 # (Hub Group: companyfacts has none since 2010, so market cap fell back to diluted shares).
 companies:
-  - cik: "0001067983"
-    name: "Berkshire Hathaway Inc."
-    source: "10-Q for the period ended 2026-06-30, cover page; accn 0001193125-26-341032"
-    keyed_by: "Ishar Dhaul, 2026-10-30. Replace from the Q3 2026 10-Q (due early November 2026)."
-    classes:
-      - ticker: BRK.A
-        shares_outstanding: 488450
-        as_of: 2026-07-29
-        accn: "0001193125-26-341032"
-        conversion_ratio: 1500
-        reason: "Class A; 1 A converts into 1,500 B"
-      - ticker: BRK.B
-        shares_outstanding: 1408035161
-        as_of: 2026-07-29
-        accn: "0001193125-26-341032"
-        conversion_ratio: 1
-        reason: "Class B (base class)"
   - cik: "0000940942"
     name: "Hub Group, Inc."
     source: "10-Q for the period ended 2025-09-30, cover page; accn 0001193125-25-266623"
@@ -62,17 +50,19 @@ companies:
         reason: "Class B (unlisted, ~84 votes, same economics): priced at the Class A close"
   - cik: "0001562088"
     name: "Duolingo, Inc."
-    source: "10-Q for the period ended 2026-06-30, cover page; accn 0001628280-26-053603"
+    source: "10-Q for the period ended 2026-09-30, cover page; accn 0001628280-26-069692"
     keyed_by: >-
       Claude (fix-universe-classes worktree), 2026-11-03, from the filing's own XBRL cover facts
       (dei:EntityCommonStockSharesOutstanding by us-gaap:StatementClassOfStockAxis); check against
       the filing. Without it, market cap used weighted diluted shares (50,031,000, Q2 2026), which
-      include options and RSUs. Replace from the next 10-Q.
+      include options and RSUs. Re-keyed 2026-11-22 by Claude (feat-listed-share-classes) from the
+      Q3 2026 10-Q's cached cover facts (was Q2, accn 0001628280-26-053603). Replace from the next
+      10-Q.
     classes:
       - ticker: DUOL
-        shares_outstanding: 40387012
-        as_of: 2026-08-04
-        accn: "0001628280-26-053603"
+        shares_outstanding: 40779003
+        as_of: 2026-11-03
+        accn: "0001628280-26-069692"
         conversion_ratio: 1
         reason: "Class A (Nasdaq: DUOL)"
       # Class B has no ticker of its own and is priced at the Class A close. 2025 10-K (accn
@@ -81,7 +71,39 @@ companies:
       # and conversion"; Class B has 20 votes per share.
       - ticker: DUOL
         shares_outstanding: 6399257
-        as_of: 2026-08-04
-        accn: "0001628280-26-053603"
+        as_of: 2026-11-03
+        accn: "0001628280-26-069692"
         conversion_ratio: 1
         reason: "Class B (unlisted, 20 votes, same economics): priced at the Class A close"
+
+# Registrants whose cover lists symbols on StatementClassOfStockAxis members that aren't classes of
+# one common equity: never summed into a market cap (universe/listed_classes.py). Evidence: the
+# latest cached 10-Q cover (dei facts by class) and what its members are.
+cover_excluded:
+  - cik: "0001479247"
+    ticker: USCI
+    reason: >-
+      United States Commodity Index Funds Trust: USCI (United States Commodity Index Fund) and
+      CPER (United States Copper Index Fund) are separate funds, each with its own NAV, under one
+      registrant (10-Q accn 0001104659-26-124000, members UnitedStatesCommodityIndexFundMember and
+      UnitedStatesCopperIndexFundMember). Not classes of one equity.
+  - cik: "0002087989"
+    ticker: YSAG
+    reason: >-
+      Texas Precious Metals Trust: YSAU (Yall Street Physical Gold ETF) and YSAG (Yall Street
+      Physical Silver ETF) are separate funds under one registrant (10-Q accn
+      0001999371-26-025050, members YallStreetPhysicalGoldETFMember and
+      YallStreetPhysicalSilverETFMember). Not classes of one equity.
+  - cik: "0001553079"
+    ticker: ESBA
+    reason: >-
+      Empire State Realty OP, L.P.: ESBA, OGCP and FISK are its Series ES, 60 and 250 operating
+      partnership units (10-Q accn 0001553079-26-000011, 21.7M units on the cover). The units
+      held by its general partner, Empire State Realty Trust (ESRT, its own registrant and
+      listing), aren't on this cover, so the listed series are not the partnership's whole equity.
+  - cik: "0000720672"
+    ticker: SF
+    reason: >-
+      Stifel Financial: SFB on its cover is the 5.20% Senior Notes due 2047 (10-Q accn
+      0001193125-26-446268, member SeniorNotes520Due2047Member, 225,000,000), debt tagged on the
+      class axis. Stifel has one class of common stock (SF).
