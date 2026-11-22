@@ -4,7 +4,7 @@ from typing import Any
 
 import yaml
 
-from glint.contracts.enums import FlagId, LineItem, Sector, Taxonomy
+from glint.contracts.enums import FlagId, FlagSeverity, LineItem, Sector, Taxonomy
 from glint.contracts.metrics import METRIC_ID_RE, load_registry
 from glint.core.settings import REPO_ROOT
 
@@ -94,6 +94,7 @@ def test_thresholds_cover_every_flag() -> None:
     assert t["float_tolerance"] == 1e-9
     assert set(t["flags"]) == {f.value for f in FlagId}
     assert all("?" in f["question"] for f in t["flags"].values())
+    assert all(f["severity"] in {s.value for s in FlagSeverity} for f in t["flags"].values())
 
 
 def test_empty_override_files_parse() -> None:

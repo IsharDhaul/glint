@@ -326,21 +326,25 @@ const EXCHANGES: S["Exchange"][] = ["NYSE", "Nasdaq", "NYSE American"];
 const MOCK_FLAGS: S["FlagOut"][] = [
   {
     flag_id: "dilution",
+    severity: "caution",
     question: "Synthetic: share count is up in a year. What's driving the dilution?",
     evidence: { share_count_change_yoy: 0.124, note: "Synthetic evidence, not from a filing." },
   },
   {
     flag_id: "heavy_sbc",
+    severity: "caution",
     question: "Synthetic: stock comp is a large share of revenue. What are FCF and margins after SBC?",
     evidence: { sbc_to_revenue: 0.181, note: "Synthetic evidence, not from a filing." },
   },
   {
     flag_id: "stale_filing",
+    severity: "info",
     question: "Synthetic: the latest annual report is old. Is the company late or delisting?",
     evidence: { days_since_filing: 482, note: "Synthetic evidence, not from a filing." },
   },
   {
     flag_id: "market_cap_implausible",
+    severity: "info",
     question: "Synthetic: market cap is below the average day's trading. Is the share count out of date?",
     evidence: { avg_dollar_volume_recent: 4_200_000, adv_sessions: 20, market_cap_to_adv: 0.31, note: "Synthetic evidence, not from a filing." },
   },

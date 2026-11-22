@@ -208,6 +208,13 @@ class PeriodKind(StrEnum):
     INSTANT = "instant"
 
 
+class FlagSeverity(StrEnum):
+    """How to read a flag (`config/thresholds.yaml` `flags.<id>.severity`)."""
+
+    CAUTION = "caution"  # about the business: dilution, coverage, cash
+    INFO = "info"  # about reading the data: a stale or restated filing, a lagging share count
+
+
 class FlagId(StrEnum):
     """Flags (§2.10). Questions, not verdicts."""
 

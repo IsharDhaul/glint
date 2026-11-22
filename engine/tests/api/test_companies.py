@@ -190,6 +190,7 @@ def test_flags_are_questions_with_evidence(client: TestClient) -> None:
         flags = client.get(f"/api/companies/SYN{i:04d}").json()["flags"]
         if flags:
             assert all(f["question"].endswith("?") and f["evidence"] for f in flags)
+            assert all(f["severity"] in ("caution", "info") for f in flags)
             return
     pytest.fail("no flagged company in the first 60")
 

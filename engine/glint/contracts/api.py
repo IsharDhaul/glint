@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glint.contracts.enums import Exchange, FlagId, Kind, NoteCode, Sector
+from glint.contracts.enums import Exchange, FlagId, FlagSeverity, Kind, NoteCode, Sector
 from glint.contracts.metrics import MetricDefinition
 from glint.contracts.screen import Comparator, Screen, Within
 
@@ -276,6 +276,10 @@ class MetricValue(_Model):
 
 class FlagOut(_Model):
     flag_id: FlagId
+    severity: FlagSeverity = Field(
+        description="caution: about the business; info: about reading the data "
+        "(config/thresholds.yaml)"
+    )
     question: str
     evidence: dict[str, Any]
 

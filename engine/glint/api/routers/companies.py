@@ -1,6 +1,7 @@
 """Search, the company drawer (§2.9) and metric history."""
 
 import json
+from functools import cache
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
@@ -23,8 +24,9 @@ from glint.contracts.api import (
     SearchResponse,
     SourceFiling,
 )
-from glint.contracts.enums import FlagId, NoteCode
+from glint.contracts.enums import FlagId, FlagSeverity, NoteCode
 from glint.core.log import get_logger, log_event
+from glint.metrics.params import load_thresholds
 
 log = get_logger(__name__)
 
@@ -95,6 +97,12 @@ def _metrics(build: Build, cik: str) -> dict[str, MetricValue]:
     return out
 
 
+@cache
+def flag_severity() -> dict[str, FlagSeverity]:
+    """Each flag's severity, from `config/thresholds.yaml` (principle 8)."""
+    return {fid: FlagSeverity(cfg["severity"]) for fid, cfg in load_thresholds()["flags"].items()}
+
+
 def _flags(build: Build, cik: str) -> list[FlagOut]:
     rows = (
         build.cursor()
@@ -103,7 +111,11 @@ def _flags(build: Build, cik: str) -> list[FlagOut]:
         )
         .fetchall()
     )
-    return [FlagOut(flag_id=FlagId(f), question=q, evidence=json.loads(ev)) for f, q, ev in rows]
+    severity = flag_severity()
+    return [
+        FlagOut(flag_id=FlagId(f), severity=severity[f], question=q, evidence=json.loads(ev))
+        for f, q, ev in rows
+    ]
 
 
 def _history(build: Build, cik: str, metric: str | None = None) -> dict[str, list[HistoryPoint]]:
