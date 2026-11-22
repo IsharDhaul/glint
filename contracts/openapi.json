@@ -4292,6 +4292,9 @@
           "rows": {
             "$ref": "#/components/schemas/SnapshotRows"
           },
+          "screen_config": {
+            "$ref": "#/components/schemas/SnapshotScreenConfig"
+          },
           "values_bytes": {
             "type": "integer",
             "title": "Values Bytes",
@@ -4311,6 +4314,7 @@
           "metrics",
           "note_codes",
           "rows",
+          "screen_config",
           "values_bytes",
           "notes_bytes"
         ],
@@ -4405,6 +4409,26 @@
         ],
         "title": "SnapshotRows",
         "description": "One entry per company, in the same order as every values/notes block."
+      },
+      "SnapshotScreenConfig": {
+        "properties": {
+          "float_tolerance": {
+            "type": "number",
+            "title": "Float Tolerance"
+          },
+          "small_peer_group_min": {
+            "type": "integer",
+            "title": "Small Peer Group Min"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "float_tolerance",
+          "small_peer_group_min"
+        ],
+        "title": "SnapshotScreenConfig",
+        "description": "The screen engine's settings (`config/thresholds.yaml`), so a browser preview compares\nexactly as the server does."
       },
       "Sort": {
         "properties": {
