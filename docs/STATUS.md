@@ -37,6 +37,11 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #44, #47 | WT-02 | ✅ | 2026-11-03 | keep every same-day split leg, net on read |
 | #46 | WT-01 | ✅ | 2026-11-05 | HUBG and DUOL share-classes entries |
 | #48, #50 | CONTRACT, WT-01 | ✅ | 2026-11-05, 2026-11-11 | Up-C detection from cover-page share classes (`is_up_c`, `up_c_evidence`) |
-| #51 | WT-03 | ✅ | 2026-11-21 | Up-C market cap counts every cover-page class; open: ~14 Up-Cs the ±1pp NCI rule misses (user decision, decisions/WT-01.md) |
+| #51 | WT-03 | ✅ | 2026-11-21 | Up-C market cap counts every cover-page class |
+| #53 | WT-03, WT-06 | ✅ | 2026-11-22 | interest_expense maps InterestAndDebtExpense + InterestExpenseBorrowings; interest_coverage n/m for financials; absence-as-zero-debt declined |
+| #54 | WT-01 | ✅ | 2026-11-22 | the 14 missed Up-Cs: complement match at 1pp, filing-cited `up_c.confirmed` (13) and `excluded` (DKNG), `glint universe --up-c-candidates` |
+| #56 | WT-09 | ✅ | 2026-11-22 | smoke: SEV `fcf_growth_yoy` NEGATIVE_DENOMINATOR (Q3 2026 10-Q added the year-back TTM; prior FCF −17.5M) |
+| #58 | WT-01 | ✅ | 2026-11-22 | Up-C review list filtered on Glint's share count (`up_c.candidate_min_ratio`); ZETA's combined cover member; +31 confirmed, +3 excluded Up-C entries |
+| #59 | WT-01, WT-06 | ✅ | 2026-11-22 | market cap from separately listed cover-page classes (`listed_classes`, 24 companies: HEI, LEN, FOXA, BRK …); `cover_excluded` (USCI, YSAG, ESBA, SF); BRK hand entry retired, DUOL re-keyed; unlisted-class triage CSV |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)

@@ -4,7 +4,7 @@ from typing import Any
 
 import yaml
 
-from glint.contracts.enums import FlagId, LineItem, Sector, Taxonomy
+from glint.contracts.enums import FlagId, FlagSeverity, LineItem, Sector, Taxonomy
 from glint.contracts.metrics import METRIC_ID_RE, load_registry
 from glint.core.settings import REPO_ROOT
 
@@ -94,11 +94,16 @@ def test_thresholds_cover_every_flag() -> None:
     assert t["float_tolerance"] == 1e-9
     assert set(t["flags"]) == {f.value for f in FlagId}
     assert all("?" in f["question"] for f in t["flags"].values())
+    assert all(f["severity"] in {s.value for s in FlagSeverity} for f in t["flags"].values())
 
 
 def test_empty_override_files_parse() -> None:
     overrides = load("sector_overrides.yaml")["overrides"]
     assert [o["ticker"] for o in overrides] == ["QVCG"]  # temporary: see its review_by
     assert all(o["reason"] for o in overrides)
-    ciks = [c["cik"] for c in load("share_classes.yaml")["companies"]]
-    assert ciks == ["0001067983", "0000940942", "0001562088"]  # BRK, HUBG, DUOL
+    share_classes = load("share_classes.yaml")
+    ciks = [c["cik"] for c in share_classes["companies"]]
+    assert ciks == ["0000940942", "0001562088"]  # HUBG, DUOL (BRK comes from its cover page)
+    excluded = share_classes["cover_excluded"]
+    assert [e["ticker"] for e in excluded] == ["USCI", "YSAG", "ESBA", "SF"]
+    assert all(e["reason"] for e in excluded)

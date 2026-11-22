@@ -426,7 +426,10 @@ def test_response_metadata_and_warnings(
     assert r.build_id == "synthetic"
     assert r.as_of.prices is not None and r.as_of.fundamentals is not None
     assert len(r.warnings) == 1 and "0.15" in r.warnings[0]
-    assert r.total == 0
+    # The threshold is applied as given (15 = 1,500%), never silently read as 0.15: at most the
+    # rare synthetic outliers with tiny invested capital pass. A seed-free bound, not `== 0`.
+    over = con.execute("SELECT count(*) FROM metrics_snapshot WHERE roic >= 15").fetchone()
+    assert over is not None and r.total <= over[0]
 
 
 def test_registry_for_build_treats_synthetic_as_live(con: duckdb.DuckDBPyConnection) -> None:

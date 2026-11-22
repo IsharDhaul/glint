@@ -43,6 +43,7 @@ from glint.contracts.enums import (
     ApplicabilityScope,
     Exchange,
     FlagId,
+    FlagSeverity,
     Kind,
     NoteCode,
     Sector,
@@ -633,7 +634,12 @@ def export_mocks(
             "header": header.model_dump(mode="json"),
             "is_stale": c.is_stale,
             "flags": [
-                FlagOut(flag_id=FlagId(fid), question=q, evidence=ev).model_dump(mode="json")
+                FlagOut(
+                    flag_id=FlagId(fid),
+                    severity=FlagSeverity(_flag_thresholds()[fid]["severity"]),
+                    question=q,
+                    evidence=ev,
+                ).model_dump(mode="json")
                 for fid, q, ev in sorted(flags)
             ],
         }

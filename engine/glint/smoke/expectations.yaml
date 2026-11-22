@@ -34,8 +34,11 @@ companies:
     is_foreign_filer: true
     notes: {pe_ttm: FOREIGN_PRICE_BASIS}
   AAC: {kind: spac}
-  SEV:  # recent IPO, pre-revenue: no TTM a year back, only two fiscal year-ends
-    notes: {fcf_growth_yoy: INSUFFICIENT_HISTORY, piotroski_f: INSUFFICIENT_HISTORY}
+  # SEV: recent IPO, pre-revenue. piotroski_f: only two fiscal year-ends (no FY2023 total assets).
+  # fcf_growth_yoy: the Q3 2026 10-Q (0001493152-26-051733) gave the 9M 2025 YTD, so a year-back
+  # TTM exists: FCF 2024-10-01..2025-09-30 = -17.458M (CFO -16.492M, capex 0.966M), so n/m.
+  SEV:
+    notes: {fcf_growth_yoy: NEGATIVE_DENOMINATOR, piotroski_f: INSUFFICIENT_HISTORY}
   ANAB: {}  # fiscal-year change (10-KT)
 
 search:

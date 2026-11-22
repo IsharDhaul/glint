@@ -684,6 +684,8 @@ metrics:
     tells_you: "How many times operating profit covers the year's interest cost."
     misleads: "A good year flatters it, and floating-rate debt can make next year's interest bill much higher."
     inputs: [operating_income, interest_expense]
+    applicability:
+      not_meaningful: [banks, insurance, capital_markets]
     status: live
   - id: altman_z
     name: "Altman Z (1968)"

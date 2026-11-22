@@ -13,7 +13,8 @@ C = NoteCode
 
 
 def _by_class(p: Params) -> MetricExprs:
-    """Σ class shares × class close, from config/share_classes.yaml (see `share_classes`)."""
+    """Σ class shares × class close, from config/share_classes.yaml or the cover-listed classes
+    (see `share_classes`)."""
     days_old = (pl.col("as_of_prices") - pl.col("sc_price_as_of")).dt.total_days()
     missing = pl.col("sc_missing").is_not_null()
     stale = days_old > p.price_stale_days
@@ -36,7 +37,8 @@ def _by_class(p: Params) -> MetricExprs:
 @metric("market_cap")
 def market_cap(p: Params) -> MetricExprs:
     """Unadjusted close × shares (split-adjusted to the price date; §4.3 rules 11–12), or the
-    share-class sum for companies listed in config/share_classes.yaml."""
+    share-class sum for companies in config/share_classes.yaml or whose every cover-page class is
+    separately listed."""
     close = price_in("close", p)
     shares, split = shares_in()
     single = result(close.value * shares.value, [close, shares], infos=[split])

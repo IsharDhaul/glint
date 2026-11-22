@@ -2535,6 +2535,10 @@
           "flag_id": {
             "$ref": "#/components/schemas/FlagId"
           },
+          "severity": {
+            "$ref": "#/components/schemas/FlagSeverity",
+            "description": "caution: about the business; info: about reading the data (config/thresholds.yaml)"
+          },
           "question": {
             "type": "string",
             "title": "Question"
@@ -2549,10 +2553,20 @@
         "type": "object",
         "required": [
           "flag_id",
+          "severity",
           "question",
           "evidence"
         ],
         "title": "FlagOut"
+      },
+      "FlagSeverity": {
+        "type": "string",
+        "enum": [
+          "caution",
+          "info"
+        ],
+        "title": "FlagSeverity",
+        "description": "How to read a flag (`config/thresholds.yaml` `flags.<id>.severity`)."
       },
       "FunnelStep": {
         "properties": {

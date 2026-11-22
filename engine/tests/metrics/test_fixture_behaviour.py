@@ -14,6 +14,7 @@ CHECKS = [
     ("JPM", "gross_margin", "NOT_APPLICABLE_SECTOR"),
     ("JPM", "current_ratio", "NOT_APPLICABLE_SECTOR"),
     ("JPM", "altman_z", "NOT_APPLICABLE_SECTOR"),
+    ("JPM", "interest_coverage", "NOT_APPLICABLE_SECTOR"),
     ("SBUX", "pb", "NEGATIVE_DENOMINATOR"),
     ("SBUX", "debt_to_equity", "NEGATIVE_DENOMINATOR"),
     ("RIVN", "pe_ttm", "NEGATIVE_DENOMINATOR"),

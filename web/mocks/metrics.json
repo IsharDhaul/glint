@@ -1130,7 +1130,11 @@
         "interest_expense"
       ],
       "applicability": {
-        "not_meaningful": [],
+        "not_meaningful": [
+          "banks",
+          "insurance",
+          "capital_markets"
+        ],
         "notes": {}
       },
       "status": "live",

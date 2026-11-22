@@ -584,6 +584,8 @@ export interface components {
         /** FlagOut */
         FlagOut: {
             flag_id: components["schemas"]["FlagId"];
+            /** @description caution: about the business; info: about reading the data (config/thresholds.yaml) */
+            severity: components["schemas"]["FlagSeverity"];
             /** Question */
             question: string;
             /** Evidence */
@@ -591,6 +593,12 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * FlagSeverity
+         * @description How to read a flag (`config/thresholds.yaml` `flags.<id>.severity`).
+         * @enum {string}
+         */
+        FlagSeverity: "caution" | "info";
         /** FunnelStep */
         FunnelStep: {
             /**

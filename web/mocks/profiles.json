@@ -32,6 +32,7 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
             "interest_coverage": 1.78089
@@ -65,6 +66,7 @@
       "flags": [
         {
           "flag_id": "dilution",
+          "severity": "caution",
           "question": "Share count is up 8.6% in a year. What's driving the dilution?",
           "evidence": {
             "share_count_change_yoy": 0.086028
@@ -173,6 +175,7 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
             "interest_coverage": -0.580165
@@ -253,15 +256,7 @@
         "last_quarterly_date": "2025-11-05"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.050091
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000010": {
       "header": {
@@ -314,6 +309,7 @@
       "flags": [
         {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-05-14"
@@ -347,6 +343,7 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
             "interest_coverage": -20.253399
@@ -380,6 +377,7 @@
       "flags": [
         {
           "flag_id": "dilution",
+          "severity": "caution",
           "question": "Share count is up 10.0% in a year. What's driving the dilution?",
           "evidence": {
             "share_count_change_yoy": 0.099826
@@ -387,6 +385,7 @@
         },
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
             "interest_coverage": 1.240988
@@ -420,6 +419,7 @@
       "flags": [
         {
           "flag_id": "dilution",
+          "severity": "caution",
           "question": "Share count is up 5.8% in a year. What's driving the dilution?",
           "evidence": {
             "share_count_change_yoy": 0.05839
@@ -453,16 +453,10 @@
       "flags": [
         {
           "flag_id": "dilution",
+          "severity": "caution",
           "question": "Share count is up 7.2% in a year. What's driving the dilution?",
           "evidence": {
             "share_count_change_yoy": 0.072496
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -10.256475
           }
         }
       ]
@@ -490,7 +484,24 @@
         "last_quarterly_date": "2025-12-13"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.062442
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -2.231527
+          }
+        }
+      ]
     },
     "9000000017": {
       "header": {
@@ -515,7 +526,16 @@
         "last_quarterly_date": "2025-10-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.670957
+          }
+        }
+      ]
     },
     "9000000018": {
       "header": {
@@ -540,15 +560,7 @@
         "last_quarterly_date": "2025-11-03"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 0.169962
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000019": {
       "header": {
@@ -575,10 +587,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.9% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": 0.558702
+            "share_count_change_yoy": 0.068848
           }
         }
       ]
@@ -606,15 +619,7 @@
         "last_quarterly_date": "2025-06-21"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.237474
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000021": {
       "header": {
@@ -639,22 +644,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 7.1% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.071489
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -3.916806
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000022": {
       "header": {
@@ -679,15 +669,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 12.9% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.128615
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000023": {
       "header": {
@@ -712,15 +694,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -3.843496
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000024": {
       "header": {
@@ -773,9 +747,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.191286
+            "interest_coverage": 0.951977
           }
         }
       ]
@@ -806,9 +781,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.865815
+            "interest_coverage": -12.83892
           }
         }
       ]
@@ -861,7 +837,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.4% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.103608
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.535038
+          }
+        }
+      ]
     },
     "9000000029": {
       "header": {
@@ -911,7 +904,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.6% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.076342
+          }
+        }
+      ]
     },
     "9000000031": {
       "header": {
@@ -938,17 +940,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 16.3% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.162888
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.092947
+            "interest_coverage": 0.252119
           }
         }
       ]
@@ -1001,7 +997,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.29946
+          }
+        }
+      ]
     },
     "9000000034": {
       "header": {
@@ -1029,9 +1034,18 @@
       "flags": [
         {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-08-24"
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.591267
           }
         }
       ]
@@ -1059,7 +1073,16 @@
         "last_quarterly_date": "2025-09-06"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.051093
+          }
+        }
+      ]
     },
     "9000000036": {
       "header": {
@@ -1084,15 +1107,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.127036
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000037": {
       "header": {
@@ -1119,10 +1134,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.7% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -1.296075
+            "share_count_change_yoy": 0.056608
           }
         }
       ]
@@ -1150,7 +1166,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 15.8% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.157543
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.576334
+          }
+        }
+      ]
     },
     "9000000039": {
       "header": {
@@ -1175,15 +1208,7 @@
         "last_quarterly_date": "2025-11-10"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.7% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.056501
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000040": {
       "header": {
@@ -1208,15 +1233,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.09803
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000041": {
       "header": {
@@ -1241,7 +1258,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 11.3% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.113315
+          }
+        }
+      ]
     },
     "9000000042": {
       "header": {
@@ -1266,22 +1292,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.5% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.055364
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.440292
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000043": {
       "header": {
@@ -1306,7 +1317,16 @@
         "last_quarterly_date": "2025-12-22"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -2.559032
+          }
+        }
+      ]
     },
     "9000000044": {
       "header": {
@@ -1383,17 +1403,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.06774
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -15.026409
+            "interest_coverage": -4.596906
           }
         }
       ]
@@ -1421,15 +1435,7 @@
         "last_quarterly_date": "2025-12-13"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -15.472411
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000048": {
       "header": {
@@ -1457,9 +1463,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -4.180861
+            "interest_coverage": -0.098864
           }
         }
       ]
@@ -1487,15 +1494,7 @@
         "last_quarterly_date": "2025-12-11"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.535866
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000050": {
       "header": {
@@ -1523,16 +1522,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 8.7% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 7.0% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.087018
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.004693
+            "share_count_change_yoy": 0.070023
           }
         }
       ]
@@ -1560,7 +1553,16 @@
         "last_quarterly_date": "2025-12-17"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.4% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.10356
+          }
+        }
+      ]
     },
     "9000000052": {
       "header": {
@@ -1585,7 +1587,16 @@
         "last_quarterly_date": "2025-11-10"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.072404
+          }
+        }
+      ]
     },
     "9000000053": {
       "header": {
@@ -1610,15 +1621,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -5.394182
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000054": {
       "header": {
@@ -1646,9 +1649,18 @@
       "flags": [
         {
           "flag_id": "goodwill_heavy",
+          "severity": "caution",
           "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
           "evidence": {
-            "goodwill_to_assets": 0.536538
+            "goodwill_to_assets": 0.525298
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -40.413319
           }
         }
       ]
@@ -1676,15 +1688,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.2% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.05247
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000056": {
       "header": {
@@ -1709,7 +1713,24 @@
         "last_quarterly_date": "2025-08-30"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.8% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.07825
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -2.031286
+          }
+        }
+      ]
     },
     "9000000057": {
       "header": {
@@ -1759,7 +1780,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.622803
+          }
+        }
+      ]
     },
     "9000000059": {
       "header": {
@@ -1786,17 +1816,19 @@
       "is_stale": true,
       "flags": [
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.539552
-          }
-        },
-        {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-04-26"
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -0.170863
           }
         }
       ]
@@ -1827,9 +1859,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 11.1% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 5.2% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.111367
+            "share_count_change_yoy": 0.052283
           }
         }
       ]
@@ -1859,10 +1892,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.10064
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.962291
+            "interest_coverage": -1.486287
           }
         }
       ]
@@ -1917,7 +1959,16 @@
       "is_stale": true,
       "flags": [
         {
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
+          "evidence": {
+            "equity": -327594467
+          }
+        },
+        {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-08-25"
@@ -1948,15 +1999,7 @@
         "last_quarterly_date": "2025-08-29"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.654433
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000065": {
       "header": {
@@ -1983,10 +2026,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -54.67042
+            "share_count_change_yoy": 0.064618
           }
         }
       ]
@@ -2016,17 +2060,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 8.6% in a year. What's driving the dilution?",
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
           "evidence": {
-            "share_count_change_yoy": 0.08614
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.75548
+            "equity": -153938989
           }
         }
       ]
@@ -2056,10 +2094,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 8.5% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.084526
+            "interest_coverage": -0.456968
           }
         }
       ]
@@ -2087,15 +2126,7 @@
         "last_quarterly_date": "2025-09-07"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.7% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.096553
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000069": {
       "header": {
@@ -2148,9 +2179,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -2.356667
+            "interest_coverage": -4.330777
           }
         }
       ]
@@ -2178,7 +2210,16 @@
         "last_quarterly_date": "2025-11-25"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -3.44051
+          }
+        }
+      ]
     },
     "9000000072": {
       "header": {
@@ -2203,7 +2244,16 @@
         "last_quarterly_date": "2025-10-15"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.919705
+          }
+        }
+      ]
     },
     "9000000073": {
       "header": {
@@ -2228,15 +2278,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -1.427154
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000074": {
       "header": {
@@ -2263,24 +2305,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 7.3% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.072627
-          }
-        },
-        {
-          "flag_id": "negative_equity",
-          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
-          "evidence": {
-            "equity": -7996351
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.448827
+            "interest_coverage": -0.740245
           }
         }
       ]
@@ -2311,9 +2340,26 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 6.8% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 7.3% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.067504
+            "share_count_change_yoy": 0.072627
+          }
+        },
+        {
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
+          "evidence": {
+            "equity": -7996351
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -2.667126
           }
         }
       ]
@@ -2341,15 +2387,7 @@
         "last_quarterly_date": "2025-10-11"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.46341
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000077": {
       "header": {
@@ -2377,9 +2415,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -2.26706
+            "interest_coverage": 1.907556
           }
         }
       ]
@@ -2407,29 +2446,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 11.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.113732
-          }
-        },
-        {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.514151
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.671159
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000079": {
       "header": {
@@ -2457,9 +2474,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 16.9% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 15.8% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.16883
+            "share_count_change_yoy": 0.157928
           }
         }
       ]
@@ -2489,10 +2507,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "goodwill_to_assets": 0.556427
+            "interest_coverage": -1792.180082
           }
         }
       ]
@@ -2520,15 +2539,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.1% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.061375
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000082": {
       "header": {
@@ -2553,15 +2564,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -8.713458
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000083": {
       "header": {
@@ -2586,7 +2589,16 @@
         "last_quarterly_date": "2025-08-21"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.061439
+          }
+        }
+      ]
     },
     "9000000084": {
       "header": {
@@ -2611,22 +2623,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.9% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.068768
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.74387
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000085": {
       "header": {
@@ -2653,17 +2650,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.050428
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -3.769173
+            "interest_coverage": -6.206028
           }
         }
       ]
@@ -2691,15 +2682,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 13.2% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.132322
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000087": {
       "header": {
@@ -2724,15 +2707,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 0.812316
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000088": {
       "header": {
@@ -2757,7 +2732,16 @@
         "last_quarterly_date": "2025-08-18"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.3144
+          }
+        }
+      ]
     },
     "9000000089": {
       "header": {
@@ -2782,7 +2766,16 @@
         "last_quarterly_date": "2025-10-05"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -0.455091
+          }
+        }
+      ]
     },
     "9000000090": {
       "header": {
@@ -2807,7 +2800,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.4% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.063763
+          }
+        }
+      ]
     },
     "9000000091": {
       "header": {
@@ -2834,10 +2836,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 13.0% in a year. What's driving the dilution?",
+          "flag_id": "heavy_sbc",
+          "severity": "caution",
+          "question": "Stock comp is over 15% of revenue. What are FCF and margins after SBC?",
           "evidence": {
-            "share_count_change_yoy": 0.130469
+            "sbc_to_revenue": 0.153711
           }
         }
       ]
@@ -2890,15 +2893,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 7.5% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.075494
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000094": {
       "header": {
@@ -2926,9 +2921,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.729721
+            "interest_coverage": 1.475235
           }
         }
       ]
@@ -2956,7 +2952,16 @@
         "last_quarterly_date": "2025-05-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.5% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.054621
+          }
+        }
+      ]
     },
     "9000000096": {
       "header": {
@@ -2981,15 +2986,7 @@
         "last_quarterly_date": "2025-05-08"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -31.256301
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000097": {
       "header": {
@@ -3014,7 +3011,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -4.173686
+          }
+        }
+      ]
     },
     "9000000098": {
       "header": {
@@ -3042,16 +3048,10 @@
       "flags": [
         {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-07-12"
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.928409
           }
         }
       ]
@@ -3079,22 +3079,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 13.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.138028
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 0.925704
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000100": {
       "header": {
@@ -3119,7 +3104,24 @@
         "last_quarterly_date": "2025-11-10"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.8% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.108254
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -7.362293
+          }
+        }
+      ]
     },
     "9000000101": {
       "header": {
@@ -3169,22 +3171,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.687289
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.309277
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000103": {
       "header": {
@@ -3211,17 +3198,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.063739
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.083731
+            "interest_coverage": -4.548733
           }
         }
       ]
@@ -3277,9 +3258,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -25.387116
+            "interest_coverage": -5.260842
           }
         }
       ]
@@ -3334,17 +3316,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.548207
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.9132
+            "interest_coverage": 1.573373
           }
         }
       ]
@@ -3372,7 +3348,16 @@
         "last_quarterly_date": "2025-12-15"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.587947
+          }
+        }
+      ]
     },
     "9000000109": {
       "header": {
@@ -3397,7 +3382,16 @@
         "last_quarterly_date": "2025-11-21"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.164496
+          }
+        }
+      ]
     },
     "9000000110": {
       "header": {
@@ -3422,15 +3416,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.014569
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000111": {
       "header": {
@@ -3458,9 +3444,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -5.162337
+            "interest_coverage": -2.950761
           }
         }
       ]
@@ -3540,10 +3527,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.061115
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.653101
+            "interest_coverage": -3.099899
           }
         }
       ]
@@ -3571,7 +3567,16 @@
         "last_quarterly_date": "2025-12-23"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -6.567795
+          }
+        }
+      ]
     },
     "9000000116": {
       "header": {
@@ -3623,10 +3628,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "goodwill_to_assets": 0.58792
+            "interest_coverage": 0.131283
           }
         }
       ]
@@ -3654,15 +3660,7 @@
         "last_quarterly_date": "2025-08-03"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 13.2% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.132293
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000119": {
       "header": {
@@ -3687,22 +3685,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.05827
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.075642
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000120": {
       "header": {
@@ -3727,15 +3710,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.063943
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000121": {
       "header": {
@@ -3785,15 +3760,7 @@
         "last_quarterly_date": "2025-08-04"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 7.1% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.070927
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000123": {
       "header": {
@@ -3818,7 +3785,24 @@
         "last_quarterly_date": "2025-10-08"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.9% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.068957
+          }
+        },
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.604087
+          }
+        }
+      ]
     },
     "9000000124": {
       "header": {
@@ -3846,9 +3830,18 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 10.5% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 9.0% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.105103
+            "share_count_change_yoy": 0.089599
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.064138
           }
         }
       ]
@@ -3879,9 +3872,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -2.359719
+            "interest_coverage": -7.975352
           }
         }
       ]
@@ -3912,23 +3906,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 12.2% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 6.3% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.122131
-          }
-        },
-        {
-          "flag_id": "heavy_sbc",
-          "question": "Stock comp is over 15% of revenue. What are FCF and margins after SBC?",
-          "evidence": {
-            "sbc_to_revenue": 0.163922
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.445078
+            "share_count_change_yoy": 0.06272
           }
         }
       ]
@@ -4031,7 +4012,16 @@
         "last_quarterly_date": "2025-11-17"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.218583
+          }
+        }
+      ]
     },
     "9000000131": {
       "header": {
@@ -4059,9 +4049,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.836246
+            "interest_coverage": 0.556208
           }
         }
       ]
@@ -4114,7 +4105,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.6% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.105584
+          }
+        }
+      ]
     },
     "9000000134": {
       "header": {
@@ -4166,10 +4166,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 13.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.131902
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.405887
+            "interest_coverage": 1.020155
           }
         }
       ]
@@ -4197,15 +4206,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -33.150948
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000137": {
       "header": {
@@ -4230,15 +4231,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -5.9205
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000138": {
       "header": {
@@ -4265,17 +4258,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.3% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.053189
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.952158
+            "interest_coverage": 0.136427
           }
         }
       ]
@@ -4305,10 +4292,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "heavy_sbc",
-          "question": "Stock comp is over 15% of revenue. What are FCF and margins after SBC?",
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
           "evidence": {
-            "sbc_to_revenue": 0.158258
+            "goodwill_to_assets": 0.5126
           }
         }
       ]
@@ -4361,7 +4349,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.637029
+          }
+        }
+      ]
     },
     "9000000142": {
       "header": {
@@ -4386,7 +4383,16 @@
         "last_quarterly_date": "2026-01-01"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.190028
+          }
+        }
+      ]
     },
     "9000000143": {
       "header": {
@@ -4439,9 +4445,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -10.621901
+            "interest_coverage": -2.053051
           }
         }
       ]
@@ -4469,7 +4476,16 @@
         "last_quarterly_date": "2025-10-29"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 18.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.181427
+          }
+        }
+      ]
     },
     "9000000146": {
       "header": {
@@ -4494,7 +4510,16 @@
         "last_quarterly_date": "2025-06-05"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 8.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.081676
+          }
+        }
+      ]
     },
     "9000000147": {
       "header": {
@@ -4544,15 +4569,7 @@
         "last_quarterly_date": "2025-10-22"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.709349
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000149": {
       "header": {
@@ -4577,15 +4594,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.974936
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000150": {
       "header": {
@@ -4610,15 +4619,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 10.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.103956
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000151": {
       "header": {
@@ -4645,10 +4646,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.8% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.05795
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.961549
+            "interest_coverage": -6.261439
           }
         }
       ]
@@ -4679,9 +4689,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -3.470726
+            "interest_coverage": 0.692305
           }
         }
       ]
@@ -4712,16 +4723,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 6.8% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.06461
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -1.06738
+            "share_count_change_yoy": 0.067725
           }
         }
       ]
@@ -4752,6 +4757,7 @@
       "flags": [
         {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-05-07"
@@ -4759,9 +4765,10 @@
         },
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -2.080774
+            "interest_coverage": 0.512417
           }
         }
       ]
@@ -4817,9 +4824,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.123047
+            "interest_coverage": 1.667841
           }
         }
       ]
@@ -4872,7 +4880,16 @@
         "last_quarterly_date": "2025-10-08"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.795982
+          }
+        }
+      ]
     },
     "9000000159": {
       "header": {
@@ -4925,16 +4942,18 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 18.5% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 14.4% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.184999
+            "share_count_change_yoy": 0.143962
           }
         },
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "goodwill_to_assets": 0.508871
+            "interest_coverage": -0.516051
           }
         }
       ]
@@ -4962,22 +4981,7 @@
         "last_quarterly_date": "2025-09-22"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.1% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.050968
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -4.38694
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000162": {
       "header": {
@@ -5002,7 +5006,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.61676
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.472658
+          }
+        }
+      ]
     },
     "9000000163": {
       "header": {
@@ -5029,10 +5050,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 11.1% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.110769
+            "interest_coverage": 1.707393
           }
         }
       ]
@@ -5085,15 +5107,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -47.613656
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000166": {
       "header": {
@@ -5145,10 +5159,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 12.2% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.121823
+            "interest_coverage": -4.982342
           }
         }
       ]
@@ -5176,15 +5191,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.7% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.067315
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000169": {
       "header": {
@@ -5211,17 +5218,19 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.7% in a year. What's driving the dilution?",
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
           "evidence": {
-            "share_count_change_yoy": 0.09735
+            "goodwill_to_assets": 0.501475
           }
         },
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.068399
+            "interest_coverage": -0.597591
           }
         }
       ]
@@ -5251,10 +5260,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 19.1% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.190693
+            "interest_coverage": -1.695982
           }
         }
       ]
@@ -5282,22 +5292,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.6% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.056245
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.756515
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000172": {
       "header": {
@@ -5347,7 +5342,16 @@
         "last_quarterly_date": "2025-05-08"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 11.4% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.113737
+          }
+        }
+      ]
     },
     "9000000174": {
       "header": {
@@ -5375,9 +5379,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 10.8% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 12.5% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.107932
+            "share_count_change_yoy": 0.125423
           }
         }
       ]
@@ -5407,10 +5412,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 9.9% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": 1.046755
+            "share_count_change_yoy": 0.098813
           }
         }
       ]
@@ -5440,17 +5446,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 7.8% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.077941
-          }
-        },
-        {
-          "flag_id": "heavy_sbc",
-          "question": "Stock comp is over 15% of revenue. What are FCF and margins after SBC?",
-          "evidence": {
-            "sbc_to_revenue": 0.164671
+            "interest_coverage": -139.791504
           }
         }
       ]
@@ -5478,15 +5478,7 @@
         "last_quarterly_date": "2025-06-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.872571
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000178": {
       "header": {
@@ -5513,17 +5505,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 8.9% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.08945
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -4.601558
+            "interest_coverage": -7.933125
           }
         }
       ]
@@ -5551,15 +5537,7 @@
         "last_quarterly_date": "2025-08-06"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -1.417173
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000180": {
       "header": {
@@ -5587,9 +5565,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.544725
+            "interest_coverage": 1.293086
           }
         }
       ]
@@ -5617,7 +5596,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.4% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.103873
+          }
+        }
+      ]
     },
     "9000000182": {
       "header": {
@@ -5645,9 +5633,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -4.213786
+            "interest_coverage": -1.444402
           }
         }
       ]
@@ -5725,15 +5714,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -1.303483
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000186": {
       "header": {
@@ -5758,15 +5739,7 @@
         "last_quarterly_date": "2025-09-03"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.215446
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000187": {
       "header": {
@@ -5791,22 +5764,7 @@
         "last_quarterly_date": "2025-11-23"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 10.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.10845
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -7.545983
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000188": {
       "header": {
@@ -5834,9 +5792,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.112249
+            "interest_coverage": 1.790454
           }
         }
       ]
@@ -5889,7 +5848,16 @@
         "last_quarterly_date": "2025-09-04"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.505445
+          }
+        }
+      ]
     },
     "9000000191": {
       "header": {
@@ -5914,7 +5882,24 @@
         "last_quarterly_date": "2025-11-28"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
+          "evidence": {
+            "equity": -3280162360
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.499253
+          }
+        }
+      ]
     },
     "9000000192": {
       "header": {
@@ -5939,7 +5924,16 @@
         "last_quarterly_date": "2025-07-24"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.589186
+          }
+        }
+      ]
     },
     "9000000193": {
       "header": {
@@ -5966,10 +5960,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.510065
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -2.353739
+            "interest_coverage": 1.181452
           }
         }
       ]
@@ -6024,10 +6027,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.4% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -0.291647
+            "share_count_change_yoy": 0.053607
           }
         }
       ]
@@ -6055,7 +6059,16 @@
         "last_quarterly_date": "2025-08-09"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -0.101361
+          }
+        }
+      ]
     },
     "9000000197": {
       "header": {
@@ -6083,9 +6096,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -28.651027
+            "interest_coverage": 0.560053
           }
         }
       ]
@@ -6138,7 +6152,16 @@
         "last_quarterly_date": "2025-04-09"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.247016
+          }
+        }
+      ]
     },
     "9000000200": {
       "header": {
@@ -6165,10 +6188,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.3% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.093238
+            "interest_coverage": 1.51342
           }
         }
       ]
@@ -6196,15 +6220,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -0.464436
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000202": {
       "header": {
@@ -6231,10 +6247,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.3% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -2.137873
+            "share_count_change_yoy": 0.05293
           }
         }
       ]
@@ -6264,10 +6281,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.8% in a year. What's driving the dilution?",
           "evidence": {
-            "goodwill_to_assets": 0.615494
+            "share_count_change_yoy": 0.06824
           }
         }
       ]
@@ -6298,16 +6316,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 9.6% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 11.0% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.096333
-          }
-        },
-        {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.554205
+            "share_count_change_yoy": 0.109919
           }
         }
       ]
@@ -6360,7 +6372,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.7% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.056518
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -0.938377
+          }
+        }
+      ]
     },
     "9000000207": {
       "header": {
@@ -6388,9 +6417,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.141701
+            "interest_coverage": 0.828936
           }
         }
       ]
@@ -6418,22 +6448,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 12.3% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.123046
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.233381
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000209": {
       "header": {
@@ -6483,15 +6498,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.089727
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000211": {
       "header": {
@@ -6518,10 +6525,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.2% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.092038
+            "interest_coverage": -5.124216
           }
         }
       ]
@@ -6552,16 +6560,18 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 12.3% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 5.0% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.123042
+            "share_count_change_yoy": 0.050226
           }
         },
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.914626
+            "interest_coverage": -1.160064
           }
         }
       ]
@@ -6589,7 +6599,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.123841
+          }
+        }
+      ]
     },
     "9000000214": {
       "header": {
@@ -6639,7 +6658,16 @@
         "last_quarterly_date": "2025-12-19"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -0.944301
+          }
+        }
+      ]
     },
     "9000000216": {
       "header": {
@@ -6664,7 +6692,16 @@
         "last_quarterly_date": "2025-07-28"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -7.220866
+          }
+        }
+      ]
     },
     "9000000217": {
       "header": {
@@ -6689,22 +6726,7 @@
         "last_quarterly_date": "2025-06-11"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.093877
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -98.580839
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000218": {
       "header": {
@@ -6729,15 +6751,7 @@
         "last_quarterly_date": "2025-06-07"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.414328
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000219": {
       "header": {
@@ -6762,15 +6776,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.77304
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000220": {
       "header": {
@@ -6795,7 +6801,16 @@
         "last_quarterly_date": "2025-12-21"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 16.5% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.165425
+          }
+        }
+      ]
     },
     "9000000221": {
       "header": {
@@ -6820,15 +6835,7 @@
         "last_quarterly_date": "2025-11-21"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -5.828642
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000222": {
       "header": {
@@ -6856,9 +6863,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.306031
+            "interest_coverage": 0.196629
           }
         }
       ]
@@ -6886,7 +6894,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 9.0% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.090369
+          }
+        }
+      ]
     },
     "9000000224": {
       "header": {
@@ -6911,7 +6928,16 @@
         "last_quarterly_date": "2025-12-29"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 13.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.131776
+          }
+        }
+      ]
     },
     "9000000225": {
       "header": {
@@ -6938,17 +6964,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 8.3% in a year. What's driving the dilution?",
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
           "evidence": {
-            "share_count_change_yoy": 0.083464
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.093334
+            "equity": -64240042
           }
         }
       ]
@@ -6978,10 +6998,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
+          "evidence": {
+            "equity": -22176325
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.382017
+            "interest_coverage": 1.471526
           }
         }
       ]
@@ -7009,7 +7038,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 9.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.09174
+          }
+        }
+      ]
     },
     "9000000228": {
       "header": {
@@ -7034,7 +7072,16 @@
         "last_quarterly_date": "2025-12-09"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.368736
+          }
+        }
+      ]
     },
     "9000000229": {
       "header": {
@@ -7061,10 +7108,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "negative_equity",
+          "severity": "caution",
+          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
+          "evidence": {
+            "equity": -95238428
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -4.479277
+            "interest_coverage": -3.493935
           }
         }
       ]
@@ -7092,7 +7148,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.58242
+          }
+        }
+      ]
     },
     "9000000231": {
       "header": {
@@ -7119,10 +7184,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.065332
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -1.544071
+            "interest_coverage": -2.512789
           }
         }
       ]
@@ -7175,7 +7249,16 @@
         "last_quarterly_date": "2025-12-17"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.040478
+          }
+        }
+      ]
     },
     "9000000234": {
       "header": {
@@ -7200,7 +7283,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.9% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.068546
+          }
+        }
+      ]
     },
     "9000000235": {
       "header": {
@@ -7225,15 +7317,7 @@
         "last_quarterly_date": "2025-10-20"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.010815
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000236": {
       "header": {
@@ -7258,7 +7342,16 @@
         "last_quarterly_date": "2025-10-15"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.063482
+          }
+        }
+      ]
     },
     "9000000237": {
       "header": {
@@ -7283,15 +7376,7 @@
         "last_quarterly_date": "2025-10-03"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.8% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.067772
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000238": {
       "header": {
@@ -7316,7 +7401,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.051746
+          }
+        }
+      ]
     },
     "9000000239": {
       "header": {
@@ -7341,7 +7435,24 @@
         "last_quarterly_date": "2025-10-17"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.065343
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.031005
+          }
+        }
+      ]
     },
     "9000000240": {
       "header": {
@@ -7366,15 +7477,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 0.305668
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000241": {
       "header": {
@@ -7402,9 +7505,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -18.457833
+            "interest_coverage": -1.101455
           }
         }
       ]
@@ -7434,17 +7538,19 @@
       "is_stale": true,
       "flags": [
         {
-          "flag_id": "stale_filing",
-          "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.0% in a year. What's driving the dilution?",
           "evidence": {
-            "last_annual_date": "2024-04-09"
+            "share_count_change_yoy": 0.099952
           }
         },
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "stale_filing",
+          "severity": "info",
+          "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
-            "interest_coverage": 1.263218
+            "last_annual_date": "2024-04-09"
           }
         }
       ]
@@ -7500,16 +7606,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 10.3% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 8.5% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.102791
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 1.398459
+            "share_count_change_yoy": 0.084529
           }
         }
       ]
@@ -7537,7 +7637,16 @@
         "last_quarterly_date": "2025-08-29"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.759383
+          }
+        }
+      ]
     },
     "9000000246": {
       "header": {
@@ -7589,10 +7698,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.7% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.076856
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.681188
+            "interest_coverage": 1.310498
           }
         }
       ]
@@ -7670,7 +7788,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -6.023538
+          }
+        }
+      ]
     },
     "9000000251": {
       "header": {
@@ -7697,10 +7824,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.0% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": 1.455117
+            "share_count_change_yoy": 0.059887
           }
         }
       ]
@@ -7728,22 +7856,7 @@
         "last_quarterly_date": "2025-09-15"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.064049
-          }
-        },
-        {
-          "flag_id": "goodwill_heavy",
-          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
-          "evidence": {
-            "goodwill_to_assets": 0.504245
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000253": {
       "header": {
@@ -7771,9 +7884,10 @@
       "flags": [
         {
           "flag_id": "dilution",
-          "question": "Share count is up 9.6% in a year. What's driving the dilution?",
+          "severity": "caution",
+          "question": "Share count is up 8.7% in a year. What's driving the dilution?",
           "evidence": {
-            "share_count_change_yoy": 0.096018
+            "share_count_change_yoy": 0.086729
           }
         }
       ]
@@ -7803,17 +7917,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.6% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.066424
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -135.169591
+            "interest_coverage": 1.50112
           }
         }
       ]
@@ -7841,15 +7949,7 @@
         "last_quarterly_date": "2025-09-12"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.050484
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000256": {
       "header": {
@@ -7874,15 +7974,7 @@
         "last_quarterly_date": "2025-10-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -80.402559
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000257": {
       "header": {
@@ -7985,9 +8077,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -3.690403
+            "interest_coverage": -3.972296
           }
         }
       ]
@@ -8015,22 +8108,7 @@
         "last_quarterly_date": "2025-10-17"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.2% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.062098
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -452.603897
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000262": {
       "header": {
@@ -8055,15 +8133,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": 0.668626
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000263": {
       "header": {
@@ -8088,7 +8158,16 @@
         "last_quarterly_date": "2025-07-28"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.062098
+          }
+        }
+      ]
     },
     "9000000264": {
       "header": {
@@ -8116,9 +8195,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.280098
+            "interest_coverage": 1.179852
           }
         }
       ]
@@ -8148,10 +8228,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.5% in a year. What's driving the dilution?",
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
           "evidence": {
-            "share_count_change_yoy": 0.055495
+            "goodwill_to_assets": 0.501837
           }
         }
       ]
@@ -8204,15 +8285,7 @@
         "last_quarterly_date": "2025-10-29"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -1.043956
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000268": {
       "header": {
@@ -8240,9 +8313,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.575198
+            "interest_coverage": -0.15685
           }
         }
       ]
@@ -8270,7 +8344,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.043956
+          }
+        }
+      ]
     },
     "9000000270": {
       "header": {
@@ -8295,7 +8378,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -4.199065
+          }
+        }
+      ]
     },
     "9000000271": {
       "header": {
@@ -8320,7 +8412,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.1% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.060524
+          }
+        }
+      ]
     },
     "9000000272": {
       "header": {
@@ -8372,10 +8473,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.9% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.059236
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -5.99452
+            "interest_coverage": -0.35869
           }
         }
       ]
@@ -8403,15 +8513,7 @@
         "last_quarterly_date": "2025-09-07"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.434465
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000275": {
       "header": {
@@ -8463,17 +8565,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "negative_equity",
-          "question": "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)",
-          "evidence": {
-            "equity": -113563468
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 0.319003
+            "interest_coverage": 1.654331
           }
         }
       ]
@@ -8501,22 +8597,7 @@
         "last_quarterly_date": "2025-05-22"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 21.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.209771
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -5.454059
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000278": {
       "header": {
@@ -8541,7 +8622,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.3% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.063435
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.15071
+          }
+        }
+      ]
     },
     "9000000279": {
       "header": {
@@ -8568,10 +8666,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.064877
+            "interest_coverage": 0.545638
           }
         }
       ]
@@ -8601,10 +8700,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 9.2% in a year. What's driving the dilution?",
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "share_count_change_yoy": 0.091608
+            "interest_coverage": -0.157925
           }
         }
       ]
@@ -8634,17 +8734,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.9% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.058978
-          }
-        },
-        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -0.187054
+            "interest_coverage": 1.480227
           }
         }
       ]
@@ -8674,10 +8768,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.3% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.073303
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.187615
+            "interest_coverage": 0.154444
           }
         }
       ]
@@ -8705,22 +8808,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.0% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.050412
-          }
-        },
-        {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
-          "evidence": {
-            "interest_coverage": -2.095418
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000284": {
       "header": {
@@ -8747,10 +8835,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -2.468879
+            "share_count_change_yoy": 0.064855
           }
         }
       ]
@@ -8805,10 +8894,19 @@
       "is_stale": false,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 9.9% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.09918
+          }
+        },
+        {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": -1.281265
+            "interest_coverage": -1.663531
           }
         }
       ]
@@ -8836,15 +8934,7 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": [
-        {
-          "flag_id": "dilution",
-          "question": "Share count is up 5.4% in a year. What's driving the dilution?",
-          "evidence": {
-            "share_count_change_yoy": 0.053801
-          }
-        }
-      ]
+      "flags": []
     },
     "9000000288": {
       "header": {
@@ -8896,10 +8986,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 10.8% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": -7.002149
+            "share_count_change_yoy": 0.1082
           }
         }
       ]
@@ -8930,9 +9021,10 @@
       "flags": [
         {
           "flag_id": "thin_coverage",
+          "severity": "caution",
           "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
           "evidence": {
-            "interest_coverage": 1.80709
+            "interest_coverage": 0.690168
           }
         }
       ]
@@ -8987,7 +9079,16 @@
       "is_stale": true,
       "flags": [
         {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 8.6% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.085795
+          }
+        },
+        {
           "flag_id": "stale_filing",
+          "severity": "info",
           "question": "The latest annual report is over 15 months old. Is the company late or delisting?",
           "evidence": {
             "last_annual_date": "2024-03-13"
@@ -9018,7 +9119,16 @@
         "last_quarterly_date": "2025-06-06"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.373843
+          }
+        }
+      ]
     },
     "9000000294": {
       "header": {
@@ -9043,7 +9153,32 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 8.2% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.081696
+          }
+        },
+        {
+          "flag_id": "goodwill_heavy",
+          "severity": "caution",
+          "question": "Over half the assets are goodwill and intangibles. How were the acquisitions priced?",
+          "evidence": {
+            "goodwill_to_assets": 0.50389
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -36.034729
+          }
+        }
+      ]
     },
     "9000000295": {
       "header": {
@@ -9095,10 +9230,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 6.5% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": 1.359022
+            "share_count_change_yoy": 0.065037
           }
         }
       ]
@@ -9126,7 +9262,24 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 5.5% in a year. What's driving the dilution?",
+          "evidence": {
+            "share_count_change_yoy": 0.054566
+          }
+        },
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": -1.688238
+          }
+        }
+      ]
     },
     "9000000298": {
       "header": {
@@ -9151,7 +9304,16 @@
         "last_quarterly_date": "2026-01-02"
       },
       "is_stale": false,
-      "flags": []
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 0.434708
+          }
+        }
+      ]
     },
     "9000000299": {
       "header": {
@@ -9203,10 +9365,11 @@
       "is_stale": false,
       "flags": [
         {
-          "flag_id": "thin_coverage",
-          "question": "EBIT covers interest less than twice. How exposed is it to rates or a downturn?",
+          "flag_id": "dilution",
+          "severity": "caution",
+          "question": "Share count is up 7.1% in a year. What's driving the dilution?",
           "evidence": {
-            "interest_coverage": 0.28235
+            "share_count_change_yoy": 0.070642
           }
         }
       ]
