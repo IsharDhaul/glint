@@ -30,7 +30,7 @@ from glint.universe.facts_profile import (
 from glint.universe.predecessors import load_predecessors
 from glint.universe.submissions import SubmissionRecord, read_submissions
 from glint.universe.tickers import build_ticker_map
-from glint.universe.upc import UpC, detect_up_c
+from glint.universe.upc import UpC, confirmed_up_c, detect_up_c
 
 log = get_logger(__name__)
 
@@ -194,15 +194,30 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
 
 def _up_c(sec_raw: Path, rec: SubmissionRecord, foreign: bool, rules: Rules) -> UpC | None:
     """Up-C evidence from the latest 10-K/10-Q's cover facts (fetched by ingest/sec/covers.py;
-    none cached → not detected). Domestic filers only."""
+    none cached → not detected). Domestic filers only. `up_c.excluded` wins, then
+    `up_c.confirmed` (the sum of the cover classes), then the NCI rule."""
     filings = [f for f in (rec.last_annual, rec.last_quarterly) if f is not None]
     if foreign or not filings:
         return None
     latest = max(filings, key=lambda f: (f.filed, f.accn))
     if latest.form not in DOMESTIC_FORMS:
         return None
+    if rules.up_c.is_excluded(rec.cik):
+        return None
     cover = load_cover(sec_raw, rec.cik, latest.accn)
-    return detect_up_c(cover, rules.up_c) if cover is not None else None
+    if cover is None:
+        return None
+    detected = detect_up_c(cover, rules.up_c)
+    entry = rules.up_c.confirmed_entry(rec.cik)
+    if entry is None:
+        return detected
+    if detected is not None:
+        log_event(log, "up_c_confirmed_entry_redundant", cik=rec.cik, ticker=entry.ticker)
+    confirmed = confirmed_up_c(cover, entry)
+    if confirmed is None:
+        log_event(log, "up_c_confirmed_cover_mismatch", cik=rec.cik, ticker=entry.ticker,
+                  accn=latest.accn, classes=list(entry.classes))  # fmt: skip
+    return confirmed
 
 
 def write_companies(folder: Path, as_of: date) -> BuildReport:

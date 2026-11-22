@@ -10,9 +10,12 @@ from rich.table import Table
 
 from glint.contracts.enums import DEFAULT_EXCHANGES, Kind
 from glint.core.paths import Paths
+from glint.ingest.sec.covers import load_cover
 from glint.ingest.sec.download import latest_folder
 from glint.universe.build import COMPANIES_FILE
+from glint.universe.classify import load_rules
 from glint.universe.tickers import canonical_symbol
+from glint.universe.upc import review_candidate
 
 app = typer.Typer(help="Universe counts (--summary) or one company's record.")
 console = Console()
@@ -71,6 +74,28 @@ def summary(df: pl.DataFrame, folder: Path) -> None:
         console.print(_counts(df, col, title))
 
 
+def up_c_candidates(df: pl.DataFrame, sec_raw: Path) -> list[tuple[str, str]]:
+    """(ticker, what the cover shows) for default-universe domestic filers whose latest 10-K/10-Q
+    cover is multi-class and that the Up-C logic leaves alone (upc.review_candidate)."""
+    rule = load_rules().up_c
+    out: list[tuple[str, str]] = []
+    uni = default_universe(df).filter(~pl.col("is_foreign_filer") & ~pl.col("is_up_c"))
+    for row in uni.sort("primary_ticker").iter_rows(named=True):
+        filings = [
+            (d, a) for d, a in [
+                (row["last_annual_date"], row["last_annual_accn"]),
+                (row["last_quarterly_date"], row["last_quarterly_accn"]),
+            ] if d is not None and a is not None
+        ]  # fmt: skip
+        if not filings:
+            continue
+        cover = load_cover(sec_raw, row["cik"], max(filings)[1])
+        note = review_candidate(cover, rule) if cover is not None else None
+        if note is not None:
+            out.append((row["primary_ticker"], note))
+    return out
+
+
 def show_company(row: dict[str, Any]) -> None:
     table = Table(title=f"{row['name']} ({row['primary_ticker']})", show_header=False)
     table.add_column("field", style="bold")
@@ -89,6 +114,11 @@ def show_company(row: dict[str, Any]) -> None:
 def universe(
     ticker: str | None = typer.Argument(None, help="Show one company, e.g. AAPL or BRK.B."),
     show_summary: bool = typer.Option(False, "--summary", help="Counts by exchange, sector, kind."),
+    show_candidates: bool = typer.Option(
+        False,
+        "--up-c-candidates",
+        help="Multi-class covers the Up-C logic leaves alone (review for up_c.confirmed/excluded).",
+    ),
 ) -> None:
     """Universe counts (--summary) or one company's record."""
     try:
@@ -97,10 +127,25 @@ def universe(
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(1) from exc
     if ticker is None:
+        if show_candidates:
+            found = up_c_candidates(df, folder.parent)
+            title = f"Up-C review candidates: {len(found)} (default universe, domestic)"
+            table = Table(title=title)
+            table.add_column("ticker")
+            table.add_column("latest cover")
+            for tk, note in found:
+                table.add_row(tk, note)
+            console.print(table)
+            return
         if not show_summary:
-            console.print("Pass a ticker or --summary.")
+            console.print("Pass a ticker, --summary or --up-c-candidates.")
             raise typer.Exit(2)
         summary(df, folder)
+        n_up_c = default_universe(df).filter(pl.col("is_up_c")).height
+        console.print(
+            f"Up-Cs in the default universe: {n_up_c:,}; review candidates: "
+            f"{len(up_c_candidates(df, folder.parent)):,} (glint universe --up-c-candidates)"
+        )
         return
     wanted = canonical_symbol(ticker)
     hit = df.filter(pl.col("tickers").list.contains(wanted))

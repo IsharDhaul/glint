@@ -1,5 +1,6 @@
 """End to end on fixtures: ticker file + submissions.zip + facts_raw → companies.parquet."""
 
+import dataclasses
 import shutil
 import zipfile
 from datetime import date
@@ -15,7 +16,9 @@ from glint.fixtures.sec import FIXTURE_DIR
 from glint.ingest.sec.covers import ClassCount, Cover, NciPercent, cover_path
 from glint.ingest.sec.extract import extract_facts, load_whitelist
 from glint.universe.build import CONTRACT_COLUMNS, build_companies, write_companies
+from glint.universe.classify import Rules, load_rules
 from glint.universe.facts_profile import facts_profiles, revenue_tags
+from glint.universe.upc import UpCConfirm, UpCExclude
 
 TICKERS = ["AAPL", "TSM", "AAC", "XOM", "JPM"]
 
@@ -176,3 +179,48 @@ def test_up_c_columns_come_from_the_cached_cover(folder: Path, tmp_path: Path) -
     assert not any(r["is_up_c"] for r in others)
     assert all(r["economic_shares"] is None for r in others)
     assert {"is_up_c", "up_c_evidence"} <= set(CONTRACT_COLUMNS)
+
+
+def _aapl_cover(d: Path, nci: list[NciPercent]) -> tuple[str, str]:
+    aapl = by_ticker(d)["AAPL"]
+    filed, accn, form = max(
+        [(aapl["last_annual_date"], aapl["last_annual_accn"], "10-K"),
+         (aapl["last_quarterly_date"], aapl["last_quarterly_accn"], "10-Q")],
+    )  # fmt: skip
+    as_of = date(2026, 7, 18)
+    cover = Cover(
+        aapl["cik"], accn, form, filed, "x_htm.xml",
+        [ClassCount("us-gaap:CommonClassAMember", 6e9, as_of),
+         ClassCount("us-gaap:CommonClassBMember", 4e9, as_of)], {}, nci,
+    )  # fmt: skip
+    path = cover_path(d.parent, aapl["cik"], accn)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(cover.to_json())
+    return aapl["cik"], accn
+
+
+def _rules_with(**update: Any) -> Rules:
+    rules = load_rules()
+    return dataclasses.replace(rules, up_c=rules.up_c.model_copy(update=update))
+
+
+def test_confirmed_up_c_without_nci_flows_into_the_row(folder: Path, tmp_path: Path) -> None:
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    cik, accn = _aapl_cover(d, nci=[])
+    confirm = UpCConfirm(
+        cik=cik, ticker="AAPL", source="10-K, accn x", quote="paired 1:1 with units",
+        keyed_by="test",
+    )  # fmt: skip
+    rows = build_companies(d, date(2026, 10, 29), _rules_with(confirmed=(confirm,)))
+    up = rows.filter(pl.col("cik") == cik).row(0, named=True)
+    assert up["is_up_c"] and up["economic_shares"] == 1e10 and up["economic_shares_accn"] == accn
+    assert "confirmed Up-C" in up["up_c_evidence"]
+
+
+def test_excluded_beats_the_nci_rule(folder: Path, tmp_path: Path) -> None:
+    d = shutil.copytree(folder, tmp_path / "sec" / "2026-10-29")
+    cik, _ = _aapl_cover(d, nci=[NciPercent(date(2026, 6, 27), 0.40)])
+    exclude = UpCExclude(cik=cik, ticker="AAPL", source="10-K, accn x", quote="no economics")
+    rows = build_companies(d, date(2026, 10, 29), _rules_with(excluded=(exclude,)))
+    row = rows.filter(pl.col("cik") == cik).row(0, named=True)
+    assert not row["is_up_c"] and row["economic_shares"] is None

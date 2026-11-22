@@ -194,6 +194,86 @@ no_common_equity:
 # Up-Cs. min_class_share 0.04 drops ALIT, AMH, CHCI and ACN (classes of 0.03–2.2%) and keeps
 # PTLO (Class B 4.5%, NCI tagged on that class); UONEK still matches by coincidence (Reach Media
 # NCI 5.4% vs Class B 6.2%), harmlessly: its classes are all economic, so the sum is its total.
+# The NCI % is also compared with the rest of the cover (1 − one class's share): TWFG's two
+# unlisted classes (B + C) are 76.2%, NCI 76.3%. Tolerance stays 1pp: at 3pp RDDT, EZPW, CENT
+# and ZEO match by coincidence (2026-11-22 scan of 4,455 cached covers).
+# confirmed: Up-Cs the rule can't see (no NCI % tagged, or tagged at a balance-sheet date far
+#   from the cover date, or only for subsidiaries). Each quotes the filing on the 1:1 pairing of
+#   the unlisted class with exchangeable units; the count is still the sum of the latest cover's
+#   classes. `classes` (optional) names the cover members to sum, e.g. [CommonClassA, ...].
+# excluded: multi-class filers whose extra class has no economics and no paired unit; never an
+#   Up-C, even if the rule matches. Wins over confirmed and the rule.
 up_c:
   nci_tolerance: 0.01
   min_class_share: 0.04
+  confirmed:
+    - cik: "0001823945"
+      ticker: OWL
+      source: "10-K FY2025, accn 0001823945-26-000009"
+      quote: "Subject to certain restrictions, Common Units are exchangeable on a one -for-one basis for either Class A Shares (if exchanging Class C Shares or exchanging Class D Shares that will not continue to be held by a holder exchanging such shares) or Class B Shares"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001859392"
+      ticker: GLXY
+      source: "10-K FY2025, accn 0001859392-26-000016"
+      quote: "One share of Class B common stock and one LP Unit are together exchangeable for one share of Class A common stock."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002074176"
+      ticker: VNOM
+      source: "10-K FY2025, accn 0002074176-26-000010"
+      quote: "one OpCo Unit and one share of Class B Common Stock, together, are exchangeable for one share of Class A Common Stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001592386"
+      ticker: VIRT
+      source: "10-K FY2025, accn 0001592386-26-000009"
+      quote: "future exchanges by the Virtu Post-IPO Members of Virtu Financial Units and corresponding shares of Class C Common Stock or Class D Common Stock, as the case may be, for shares of our Class A Common Stock or Class B Common Stock, respectively"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001739566"
+      ticker: UTZ
+      source: "10-K FY2025, accn 0001628280-26-007757"
+      quote: "Subject to certain timing restrictions, one Common Company Unit can be exchanged, together with the forfeiture of one share of Class V Common Stock, for a share of Class A Common Stock."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001819404"
+      ticker: NRDY
+      source: "10-K FY2025, accn 0001819404-26-000015"
+      quote: "Upon the redemption of the OpCo Units and Class B Common Stock for shares of Class A Common Stock or the equivalent thereof, all redeemed shares of Class B Common Stock will be cancelled."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001891101"
+      ticker: BRCC
+      source: "10-K FY2025, accn 0001891101-26-000022"
+      quote: "Each continuing owner of Authentic Brands also holds a number of shares of Class B Common Stock in the Company equal to the number of Common Units held by such owner, which shares of Class B Common Stock have no economic value, but entitle the holder thereof to one vote per share"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001549966"
+      ticker: SAMG
+      source: "10-K FY2025, accn 0001193125-26-108402"
+      quote: "Class B units of SLP held by principals will be exchangeable for shares of the Company’s Class A common stock, on a one-for-one basis"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001845437"
+      ticker: NPWR
+      source: "10-K FY2025, accn 0001845437-26-000009"
+      quote: "In the event that a holder of Class B Common Stock elects to redeem Class B Common Stock and the corresponding Class A OpCo Units, the Company can exchange such Class B Common Stock for Class A Common Stock or cash at the sole discretion of the Company."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001982518"
+      ticker: SDHC
+      source: "10-K FY2025, accn 0001628280-26-017245"
+      quote: "Shares of Class B common stock are transferable only together with an equal number of LLC Interests."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002110029"
+      ticker: EROC
+      source: "10-Q for the period ended 2026-09-30, accn 0001193125-26-458698"
+      quote: "These unitholders have the right to periodically exchange their common units in ER Holdings (along with the cancellation of the paired shares of Class B common stock in ERock) for shares of Class A common stock on a one-to-one basis."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001653653"
+      ticker: RRR
+      source: "10-K FY2025, accn 0001653653-26-000004"
+      quote: "Holders of LLC Units are entitled at any time to exchange LLC Units, together with an equal number of shares of Class B common stock, for shares of Class A common stock or for cash, at the Company’s election."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001843973"
+      ticker: FLYX
+      source: "10-K FY2025, accn 0001843973-26-000013"
+      quote: "For each LGM Common Unit that is redeemed, one Class B Common Stock share will be automatically cancelled."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+  excluded:
+    - cik: "0001883685"
+      ticker: DKNG
+      source: "10-K FY2025, accn 0001883685-26-000013"
+      quote: "The weighted-average number of common shares outstanding during the period includes Class A common stock but is exclusive of Class B common stock as these shares have no economic or participating rights."
