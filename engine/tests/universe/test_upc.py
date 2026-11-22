@@ -161,27 +161,27 @@ def test_dkng_is_excluded_and_never_a_candidate() -> None:
     dkng = real(*DKNG)
     assert RULE.is_excluded(DKNG[1])
     assert detect_up_c(dkng, RULE) is None
-    assert review_candidate(dkng, RULE) is None
+    assert review_candidate(dkng, RULE, None) is None
 
 
 def test_review_candidate_lists_an_unconfirmed_no_nci_multiclass_cover() -> None:
     c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
-    note = review_candidate(c, RULE)
+    note = review_candidate(c, RULE, None)
     assert note is not None and "CommonClassA 60.0%" in note and "none tagged" in note
 
 
 def test_review_candidate_skips_detected_confirmed_and_two_listed_classes() -> None:
-    assert review_candidate(real(*TWFG), RULE) is None  # detected
-    assert review_candidate(real(*OWL), RULE) is None  # confirmed
+    assert review_candidate(real(*TWFG), RULE, None) is None  # detected
+    assert review_candidate(real(*OWL), RULE, None) is None  # confirmed
     goog = real("goog-20260930-cover.xml", "0001652044", "0001652044-26-000084")
-    assert review_candidate(goog, RULE) is None  # GOOGL and GOOG both listed
+    assert review_candidate(goog, RULE, None) is None  # GOOGL and GOOG both listed
 
 
 def test_a_cik_in_both_lists_is_rejected() -> None:
     dup = {"cik": "0000000009", "ticker": "X", "source": "s", "quote": "q"}
     with pytest.raises(ValidationError, match="more than once"):
         UpCRule(
-            nci_tolerance=0.01, min_class_share=0.04,
+            nci_tolerance=0.01, min_class_share=0.04, candidate_min_ratio=1.05,
             confirmed=(UpCConfirm(**dup, keyed_by="k"),), excluded=(dup,),  # pyright: ignore[reportArgumentType]
         )  # fmt: skip
 
@@ -189,3 +189,34 @@ def test_a_cik_in_both_lists_is_rejected() -> None:
 def test_every_configured_entry_is_a_ten_digit_cik_with_a_quote() -> None:
     for e in (*RULE.confirmed, *RULE.excluded):
         assert len(e.cik) == 10 and e.quote and "accn" in e.source
+
+
+def test_combined_member_is_their_total_not_a_third_class() -> None:
+    """ZETA's cover tags `CommonClassAAndCommonClassB` (A + B) next to CommonClassA and
+    CommonClassB (10-Q accn 0001193125-26-453696)."""
+    zeta = cover({
+        "zeta:CommonClassAAndCommonClassBMember": 255_458_977,
+        "us-gaap:CommonClassAMember": 231_820_551,
+        "us-gaap:CommonClassBMember": 23_638_426,
+    }, [])  # fmt: skip
+    assert common_classes(zeta) == {
+        "us-gaap:CommonClassAMember": 231_820_551,
+        "us-gaap:CommonClassBMember": 23_638_426,
+    }
+
+
+def test_and_member_is_kept_unless_both_parts_are_present() -> None:
+    c = cover({"x:CommonClassAAndCommonClassBMember": 50e6, "us-gaap:CommonClassAMember": 40e6}, [])
+    assert len(common_classes(c)) == 2
+
+
+@pytest.mark.parametrize(
+    ("glint", "listed"), [(None, True), (100e6, False), (95.3e6, False), (95.2e6, True)]
+)
+def test_review_candidate_needs_the_cover_above_glints_count(
+    glint: float | None, listed: bool
+) -> None:
+    """Cover total 100M: listed if ≥ 1.05 × Glint's shares, or Glint has no count."""
+    assert RULE.candidate_min_ratio == 1.05
+    c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
+    assert (review_candidate(c, RULE, glint) is not None) is listed

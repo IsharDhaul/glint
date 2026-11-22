@@ -58,6 +58,8 @@ class UpCRule(BaseModel):
 
     nci_tolerance: float = Field(gt=0, lt=1)
     min_class_share: float = Field(ge=0, lt=1)
+    # review list only: the cover total must be at least this multiple of Glint's share count
+    candidate_min_ratio: float = Field(gt=0)
     confirmed: tuple[UpCConfirm, ...] = ()
     excluded: tuple[UpCExclude, ...] = ()
 
@@ -92,9 +94,16 @@ def _label(member: str | None) -> str:
     return local.removesuffix("Member")
 
 
+def _combined(local: str, others: set[str]) -> bool:
+    """`CommonClassAAndCommonClassB` when CommonClassA and CommonClassB are both present."""
+    return any(f"{a}And{b}" == local for a in others for b in others if a != b)
+
+
 def common_classes(cover: Cover) -> dict[str | None, float]:
     """Common classes on the cover page. With 2+ class members, an undimensioned count is a
-    total (or a duplicate) and is left out; with one member it counts as another class."""
+    total (or a duplicate) and is left out; with one member it counts as another class. A member
+    naming two other present members joined by "And" (ZETA's `CommonClassAAndCommonClassB`) is
+    their total and is left out too."""
     by_member: dict[str | None, float] = {}
     for c in cover.classes:
         if c.member is not None and any(word in c.member for word in _NOT_COMMON):
@@ -103,6 +112,10 @@ def common_classes(cover: Cover) -> dict[str | None, float]:
     members = [m for m in by_member if m is not None]
     if len(members) >= 2:
         by_member.pop(None, None)
+    locals_ = {m: _label(m) for m in members}
+    for m, local in locals_.items():
+        if _combined(local, {v for k, v in locals_.items() if k != m}):
+            by_member.pop(m)
     return by_member
 
 
@@ -171,17 +184,22 @@ def confirmed_up_c(cover: Cover, entry: UpCConfirm) -> UpC | None:
     return UpC(total, as_of, cover.accn, cover.filed, evidence)
 
 
-def review_candidate(cover: Cover, rule: UpCRule) -> str | None:
+def review_candidate(cover: Cover, rule: UpCRule, glint_shares: float | None) -> str | None:
     """A multi-class cover the Up-C logic leaves alone that a person should look at: 2+ common
     classes of at least `min_class_share` each, at most one of them listed, and neither detected,
     confirmed nor excluded. Up-Cs with no NCI tag look like this, and so do voting-only classes
     (DKNG) and ordinary dual-class companies with an unlisted class (META), so it's a list to
-    read, not a rule. Returns what the cover shows, or None."""
+    read, not a rule. `glint_shares` is Glint's latest `shares_outstanding` (None: no count):
+    when the cover total is under `candidate_min_ratio` × that count, Glint's count already
+    includes the other classes, so summing the cover would change nothing worth reviewing.
+    Returns what the cover shows, or None."""
     if rule.is_excluded(cover.cik) or rule.confirmed_entry(cover.cik) is not None:
         return None
     classes = common_classes(cover)
     total = sum(classes.values())
     if total <= 0 or sum(v / total >= rule.min_class_share for v in classes.values()) < 2:
+        return None
+    if glint_shares is not None and total < rule.candidate_min_ratio * glint_shares:
         return None
     if len({s for s in cover.symbols.values() if s}) > 1 or detect_up_c(cover, rule) is not None:
         return None
