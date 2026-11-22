@@ -203,9 +203,13 @@ no_common_equity:
 #   classes. `classes` (optional) names the cover members to sum, e.g. [CommonClassA, ...].
 # excluded: multi-class filers whose extra class has no economics and no paired unit; never an
 #   Up-C, even if the rule matches. Wins over confirmed and the rule.
+# candidate_min_ratio: `glint universe --up-c-candidates` lists a cover only if its total is at
+#   least this multiple of Glint's latest shares_outstanding (or Glint has no count). Below it,
+#   Glint's count already includes the other classes and summing would change little.
 up_c:
   nci_tolerance: 0.01
   min_class_share: 0.04
+  candidate_min_ratio: 1.05
   confirmed:
     - cik: "0001823945"
       ticker: OWL
@@ -272,8 +276,177 @@ up_c:
       source: "10-K FY2025, accn 0001843973-26-000013"
       quote: "For each LGM Common Unit that is redeemed, one Class B Common Stock share will be automatically cancelled."
       keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    # 2026-11-22 triage of `glint universe --up-c-candidates` (WT-01 follow-up)
+    - cik: "0002141406"
+      ticker: ACCV
+      source: "10-Q for the period ended 2026-09-30, accn 0001628280-26-073820"
+      quote: "entitled to exchange Series B Units of Holdings LLC, together with an equal number of shares of Class B common stock of Pubco, for shares of Class A common stock of Pubco on a one -for-one basis"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001838615"
+      ticker: ALTI
+      source: "10-K FY2025, accn 0001628280-26-022450"
+      quote: "“Class B Paired Interest” means a Class B Unit together with a share of Class B Common Stock."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001866581"
+      ticker: BROS
+      source: "10-K FY2025, accn 0001866581-26-000006"
+      quote: "following the issuance of shares of Class A common stock in connection with the redemption or exchange of Dutch Bros OpCo Class A common units from our Continuing Members (together with the cancellation of any shares of our Class B common stock or Class C common stock paired with such units)"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001819253"
+      ticker: BTMD
+      source: "10-K FY2025, accn 0001193125-26-106099"
+      quote: "the Members may have their Holdings Units (including the Earnout Units, if any, that have vested in accordance with the Business Combination Agreement), together with the cancelation of an equal number of shares of Class V voting stock, redeemed in exchange for shares of our Class A common stock (or cash)"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001665988"
+      ticker: BVS
+      source: "10-K FY2025, accn 0001665988-26-000011"
+      quote: "Shares of Class B common stock are transferable only together with an equal number of LLC Interests."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001781755"
+      ticker: BWIN
+      source: "10-K FY2025, accn 0001781755-26-000018"
+      quote: "future exchanges of LLC Units from Baldwin Holdings’ LLC Members and the corresponding number of shares of Class B common stock for shares of Class A common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002079999"
+      ticker: CDNL
+      source: "10-K FY2025, accn 0001193125-26-120014"
+      quote: "In connection with any such redemption or exchange of LLC Units, a corresponding number of shares of Class B Common Stock held by the relevant Continuing Equity Holder will automatically be transferred to Cardinal Group for no consideration and be canceled."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001669779"
+      ticker: CWH
+      source: "10-K FY2025, accn 0001104659-26-021548"
+      quote: "Shares of Class B common stock are transferable only together with an equal number of common units of CWGS, LLC."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001828791"
+      ticker: DSP
+      source: "10-K FY2025, accn 0001828791-26-000019"
+      quote: "noncontrolling interests exchanged 1,036,625 Class B units of Viant Technology LLC for 1,036,625 shares of the Company’s Class A common stock, which also resulted in the cancellation of 1,036,625 shares of the Company’s Class B common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002104882"
+      ticker: EROK
+      source: "10-Q for the period ended 2026-09-30, accn 0001193125-26-458250"
+      quote: "our Existing Owners (as defined herein) and the TCW Entities (as defined herein) initially hold a majority of OpCo Units paired with our Class B shares."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001891856"
+      ticker: GENK
+      source: "10-K FY2025, accn 0001193125-26-134555"
+      quote: "holders of our Class B common stock have rights to require us to file registration statements covering the sale of shares of Class A common stock issuable upon exchange of the corresponding Class B units"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001433642"
+      ticker: HLNE
+      source: "10-K for the fiscal year ended 2026-03-31, accn 0001433642-26-000019"
+      quote: "Class B common stock may not be transferred independently of the corresponding Class B units, which are subject to significant restrictions on transfer as set forth in the HLA Operating Agreement."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001841925"
+      ticker: INDI
+      source: "10-K FY2025, accn 0001193125-26-082535"
+      quote: "In connection with the Transaction, the Company issued to ADK LLC Minority Holders an aggregate of 33,827,371 shares of Class V common stock of indie (the “Class V Holders”), which can be exchanged to Class A common stock at an exchange ratio of one to one."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002029118"
+      ticker: INR
+      source: "10-K FY2025, accn 0002029118-26-000014"
+      quote: "“INR Units” refers to units representing limited liability company interests in INR Holdings issued pursuant to the INR Holdings LLC Agreement, which shall only be held along with a corresponding number of shares of Class B common stock of INR (other than those held by INR)"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002100805"
+      ticker: JAN
+      source: "10-Q for the period ended 2026-09-30, accn 0001628280-26-069530"
+      quote: "Healthpeak also purchased shares of Class A-2 common stock in an amount equivalent to the common units of Janus Living OP that Healthpeak held following completion of the formation transactions described above"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001689796"
+      ticker: JBGS
+      source: "10-K FY2025, accn 0001104659-26-016450"
+      quote: "Class B Shares are automatically cancelled and redeemed upon the redemption of each corresponding OP Unit."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001692787"
+      ticker: KNTK
+      source: "10-K FY2025, accn 0001692787-26-000048"
+      quote: "During 2025, 7.9 million common units were redeemed on a one -for-one basis for shares of Class A Common Stock and a corresponding number of shares of Class C Common Stock were cancelled."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001657788"
+      ticker: KRP
+      source: "10-K FY2025, accn 0001104659-26-020477"
+      quote: "Our Class B units are exchangeable on a one-for-one basis, together with an equal number of common units of the Operating Company (“OpCo common units”), for common units."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001995807"
+      ticker: LB
+      source: "10-K FY2025, accn 0001193125-26-072404"
+      quote: "to cause OpCo to acquire all or a portion of its OpCo Units (along with the cancellation of a corresponding number of our Class B shares)"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002110105"
+      ticker: QNT
+      source: "10-Q for the period ended 2026-09-30, accn 0001628280-26-072454"
+      quote: "Each share of Class B common stock is cancellable upon the redemption or exchange of one Common Unit for, at Quantinuum Inc.’s election, cash or one share of Class A common stock and has no economic rights."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001618756"
+      ticker: QSR
+      source: "10-K FY2025, accn 0001618756-26-000017"
+      quote: "there were 109,356,045 Class B exchangeable limited partnership units of Restaurant Brands International Limited Partnership which are exchangeable, on a one for one basis, into common shares of the Registrant."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001644378"
+      ticker: RMR
+      source: "10-K for the fiscal year ended 2026-09-30, accn 0001644378-26-000026"
+      quote: "including the shares received on conversion of Class B-1 Common Shares or redemption of the paired Class B-2 Common Shares and Class A Units of RMR LLC"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001697500"
+      ticker: SEI
+      source: "10-K FY2025, accn 0001628280-26-012501"
+      quote: "Solaris LLC Units are exchangeable for shares of Class A common stock on a one -for-one basis through their associated Class B common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001805833"
+      ticker: SST
+      source: "10-K FY2025, accn 0001805833-26-000014"
+      quote: "The non-controlling interest is comprised of certain selling equity holders of System1 Holdings that retained an economic interest through their ownership of Class B units in System1 Holdings, along with the same number of corresponding shares of Class C common stock in us."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001796022"
+      ticker: STEP
+      source: "10-K for the fiscal year ended 2026-03-31, accn 0001628280-26-038446"
+      quote: "certain members of management, employee and former employee owners and outside investors, all of whom own Class B units and an equivalent number of shares of Class B common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001973266"
+      ticker: TKO
+      source: "10-K FY2025, accn 0001193125-26-071651"
+      quote: "Endeavor collectively owned approximately 63% of the voting interests of TKO through its holdings of shares of TKO Class A common stock and TKO Class B common stock which are paired with common units of TKO OpCo."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0002064947"
+      ticker: WBI
+      source: "10-K FY2025, accn 0001193125-26-106541"
+      quote: "The Legacy Owners hold Class B shares together with an equal number of OpCo Units."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001699136"
+      ticker: WHD
+      source: "10-K FY2025, accn 0001628280-26-012377"
+      quote: "Since our IPO through December 31, 2025, 49.6 million CC Units (including CW Units prior to the CC Reorganization) and a corresponding number of shares of Class B common stock have been redeemed in exchange for shares of Class A common stock."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001921603"
+      ticker: WHK
+      source: "10-Q for the period ended 2026-09-30, accn 0001193125-26-460682"
+      quote: "The Management Contributor received one share of non-economic voting Class B Common Stock for each OpCo Interest received."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001693256"
+      ticker: WTTR
+      source: "10-K FY2025, accn 0001104659-26-017085"
+      quote: "Crestview and its permitted transferees may exchange their SES Holdings LLC Units (together with a corresponding number of shares of Class B common stock) for shares of Class A common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001802156"
+      ticker: XPOF
+      source: "10-K FY2025, accn 0001802156-26-000016"
+      quote: "the Continuing Pre-IPO LLC Members are able to exchange their LLC Units for shares of Class A common stock on a one-for-one basis (simultaneously cancelling an equal number of shares of Class B common stock of the exchanging member)"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
   excluded:
     - cik: "0001883685"
       ticker: DKNG
       source: "10-K FY2025, accn 0001883685-26-000013"
       quote: "The weighted-average number of common shares outstanding during the period includes Class A common stock but is exclusive of Class B common stock as these shares have no economic or participating rights."
+    # 2026-11-22 triage: the extra class has no economics of its own or doesn't convert 1:1
+    - cik: "0001680048"
+      ticker: MBIO
+      source: "10-K FY2025, accn 0001104659-26-032063"
+      quote: "As of March 2026, COH owns 845,385 shares of our Class A common stock, which are convertible into 1,127 shares of Common Stock."
+    - cik: "0001826470"
+      ticker: WOOF
+      source: "10-K for the fiscal year ended 2026-01-31, accn 0001193125-26-106114"
+      quote: "The rights of the holders of Class B-2 common stock differ from the rights of the holders of Class A common stock and Class B-1 common stock in that holders of Class B-2 common stock only possess the right to vote on the election or removal of the Company’s directors."
+    - cik: "0002070457"
+      ticker: XXI
+      source: "10-K FY2025, accn 0001213900-26-037460"
+      quote: "The Company measures BPS using outstanding shares of Class A Common Stock, excluding outstanding shares of Class B Common Stock, as Class B Common Stock carry no economic rights and are not entitled to receive dividends or distributions."
