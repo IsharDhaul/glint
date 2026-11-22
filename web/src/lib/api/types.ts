@@ -853,7 +853,7 @@ export interface components {
          * @description Null reason codes (§2.4), one per null cell, stored in `metric_notes`.
          * @enum {string}
          */
-        NoteCode: "MISSING_INPUT" | "NEGATIVE_DENOMINATOR" | "NOT_APPLICABLE_SECTOR" | "FOREIGN_PRICE_BASIS" | "INSUFFICIENT_HISTORY" | "STALE_DATA" | "NO_INTEREST_EXPENSE" | "SMALL_PEER_GROUP" | "DERIVED_INPUT" | "ASSUMED_TAX_RATE";
+        NoteCode: "MISSING_INPUT" | "NEGATIVE_DENOMINATOR" | "NOT_APPLICABLE_SECTOR" | "FOREIGN_PRICE_BASIS" | "INSUFFICIENT_HISTORY" | "STALE_DATA" | "NO_INTEREST_EXPENSE" | "SMALL_PEER_GROUP" | "DERIVED_INPUT" | "ASSUMED_TAX_RATE" | "INPUT_EXCLUDES";
         /**
          * Preset
          * @description Also the shape of `config/presets/<id>.json` (with `id` = file stem).

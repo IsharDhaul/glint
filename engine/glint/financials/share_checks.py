@@ -24,15 +24,26 @@ Two checks, both against the filer's own numbers:
    count of the same or a later period (AVEX: 1,000 vs 52.8M) isn't the listed company's count.
    Such counts are dropped from the latest end backwards, so the next count, or the diluted
    fallback, is used.
+3. **One class, not the company.** A count below `class_ratio` × the diluted count that the
+   *same filing* reports for a period ending the same day is one class or instrument tagged
+   without its class dimension (IHRT's Q3 2025 10-Q: its 5,039,323 special warrants as the
+   undimensioned `CommonStockSharesOutstanding`, against 155,187,000 diluted for the quarter).
+   Within one filing both counts are on the same split basis, so a reverse split between filings
+   can't trip it; the filing's diluted count must also agree (within `same_filing_max_ratio`)
+   with a checked diluted count for that period, so a mis-scaled one (WAT) can't either. Such
+   counts are dropped at any date. When the latest one is dropped, older counts aren't used as
+   the current count (they may predate a split the filing has restated): the diluted fallback
+   of that date or later is, or nothing (normalize._set_share_count).
 """
 
 import dataclasses
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
 from glint.financials.concepts import ShareCheckParams
+from glint.financials.facts import Fact
 from glint.financials.periods import Period
 from glint.financials.select import Value
 
@@ -244,21 +255,72 @@ def _checked_diluted_at_or_after(
     return diluted[min(hits, key=lambda p: (p.end, p.start or p.end))] if hits else None
 
 
+def same_filing_diluted(facts: Iterable[Fact]) -> dict[tuple[str, date], tuple[Period, float]]:
+    """(accn, end) → the diluted count that filing reports for its shortest period ending that
+    day (the quarter's, when filed)."""
+    out: dict[tuple[str, date], tuple[Period, float]] = {}
+    for f in facts:
+        if f.start is None:
+            continue
+        key, period = (f.accn, f.end), Period(end=f.end, start=f.start)
+        if key not in out or period.days < out[key][0].days:
+            out[key] = (period, f.val)
+    return out
+
+
+def class_only_reason(
+    v: Value,
+    filed: Mapping[tuple[str, date], tuple[Period, float]],
+    diluted: Mapping[Period, Value],
+    checked: set[Period],
+    p: ShareCheckParams,
+) -> str | None:
+    """Why `v` is one class's count, not the company's (rule 3), or None."""
+    hit = filed.get((v.source_accn or "", v.period.end))
+    if hit is None:
+        return None
+    period, same = hit
+    if v.value >= p.class_ratio * same:
+        return None
+    agrees = [
+        q
+        for q in checked
+        if q in diluted
+        and q.end == v.period.end
+        and _within(same, diluted[q].value, p.same_filing_max_ratio)
+    ]
+    if not agrees:
+        return None
+    return (
+        f"is below {p.class_ratio:g} × the {same:,.0f} diluted_shares the same filing reports for "
+        f"{period.label()}: one class or instrument, not the company's count"
+    )
+
+
 def drop_placeholder_counts(
     shares: Mapping[date, Value],
     diluted: Mapping[Period, Value],
     checked: set[Period],
     p: ShareCheckParams,
+    filed_diluted: Mapping[tuple[str, date], tuple[Period, float]] | None = None,
 ) -> tuple[dict[date, Value], list[str]]:
-    """Counts with implausible ones removed: any below `min_count`; then, from the latest end
-    backwards, counts below `placeholder_ratio` × a checked diluted count dated at or after."""
+    """Counts with implausible ones removed: any below `min_count` or below `class_ratio` × the
+    diluted count of the same filing and day (`filed_diluted`, from `same_filing_diluted`); then,
+    from the latest end backwards, counts below `placeholder_ratio` × a checked diluted count
+    dated at or after."""
     kept: dict[date, Value] = {}
     warnings: list[str] = []
     for end, v in sorted(shares.items()):
+        class_only = class_only_reason(v, filed_diluted or {}, diluted, checked, p)
         if v.value < p.min_count:
             warnings.append(
                 f"shares_outstanding {end}: {v.source_tag} {v.value:,.0f} is below "
                 f"{p.min_count:,.0f} shares, not a listed company's count; dropped"
+            )
+        elif class_only is not None:
+            warnings.append(
+                f"shares_outstanding {end}: {v.source_tag} {v.value:,.0f} (accn {v.source_accn}) "
+                f"{class_only}; dropped"
             )
         else:
             kept[end] = v

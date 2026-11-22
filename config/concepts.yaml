@@ -40,6 +40,7 @@ normalize:
   # shares_min_count applies to diluted counts too.
   shares_min_count: 10000      # a cover/balance-sheet count below this is a pre-IPO or subsidiary placeholder (1, 100, 1,000)
   shares_placeholder_ratio: 0.01  # latest count below this × a checked diluted count (same or later period) → dropped
+  shares_class_ratio: 0.5      # any count below this × a checked diluted count for a period ending that day → one class tagged undimensioned (IHRT), dropped
   shares_scale_band: 0.25      # diluted_shares / (net income ÷ diluted EPS) within ±25% of 1000^k (k ≠ 0) → filed value ÷ 1000^k
   shares_scale_reject_ratio: 100  # ratio beyond this (either way) and not in a band → rejected, not rescaled
   shares_check_min_eps: 0.05   # |diluted EPS| below this (cent rounding) → no check for that period

@@ -45,6 +45,7 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #59 | WT-01, WT-06 | ✅ | 2026-11-22 | market cap from separately listed cover-page classes (`listed_classes`, 24 companies: HEI, LEN, FOXA, BRK …); `cover_excluded` (USCI, YSAG, ESBA, SF); BRK hand entry retired, DUOL re-keyed; unlisted-class triage CSV |
 | #61 | WT-01 | ✅ | 2026-11-22 | `common_classes` drops a cover member equal to the sum of the others (`up_c.total_member_tolerance`: GCT, KNSA, BLK, USCI); the seven ambiguous Up-Cs: FPH, OPAL confirmed; ANDG, AVAT, MC, SUN excluded; BXBL ordinary dual-class |
 | #62 | WT-01, WT-06 | ✅ | 2026-11-22 | filing-confirmed unlisted classes (`unlisted_economic`, 47: GOOGL, UAA, Z, FWONK, CENT, HUBG, DUOL + 40 from the triage CSV) priced at the class they convert into; counts from the cover; hand-keyed counts retired; market_cap definition states the share basis |
+| #66 | WT-03 | ✅ | 2026-11-22 | class-only share counts dropped (IHRT: special warrants tagged undimensioned; `shares_class_ratio`); `four_quarters` O(1) (~20% faster stage); financials slowdown was machine load, not #53 |
 | #55 | WT-01 | 🟦 | | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
