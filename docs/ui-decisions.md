@@ -33,3 +33,7 @@ One dated line per non-obvious choice made while working through `docs/glint-ui-
 - 2026-11-22 · Caution is ochre `#734600`, kept apart from brand and purple; the synthetic banner is hatched ochre `#D9A441` with ink text, the only ochre fill in the app.
 - 2026-11-22 · Type: IBM Plex Sans (UI and numbers, tabular figures) and Plex Mono (formulas, XBRL tags, accessions, build ids only), self-hosted via `@fontsource`. Tickers move from mono to Plex Sans 600.
 - 2026-11-22 · Phase 1 delivers one direction ("the assay", `docs/design-direction.md`) on the fixed palette instead of the brief's two.
+- 2026-11-22 · Type split (supersedes "Plex for UI" above): Atkinson Hyperlegible Next for words (prose, labels, navigation, home screen, 10-K facts), IBM Plex Sans for numbers, Plex Mono for formulas/tags/accessions. Atkinson was built by the Braille Institute so look-alike characters can't be confused; Plex has compact tabular figures. Fallback if the `@fontsource` package for the Next version is missing: original Atkinson Hyperlegible, logged here.
+- 2026-11-22 · Crisp vs soft (user's call): only ticker, price, market cap, the screen's metric values and sieve counts are crisp `ink #16261C`. Everything else read is `ink-soft #344238` (7.8 / 9.4 / 6.9), and meta is `muted`. All tiers stay above 4.5:1.
+- 2026-11-22 · `sand-soft #B6B49E` (sand at 75% over forest, 5.7:1) for inactive navigation on the header band; the active item is full sand.
+- 2026-11-22 · No font weights below 400; prose 15/24 and ≤ 70 characters wide; labels 13/20.

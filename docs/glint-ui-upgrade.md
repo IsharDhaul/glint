@@ -35,9 +35,11 @@ Light theme only. The dark theme and its toggle are removed (approved 2026-11-22
 | `sand` (page bg) | `#E8DCC4` | Page background | — |
 | `paper` (surface) | `#F6F1E7` | Tables, drawer, panels: where data is read | — |
 | `dune` (surface-2) | `#DDCFB2` | Table header, hover, pressed | — |
-| `ink` (text) | `#16261C` | Body text | 11.6 / 14.0 / 10.3 |
+| `ink` (crisp) | `#16261C` | The headline facts only: ticker, price, market cap, the screen's metric values, sieve counts | 11.6 / 14.0 / 10.3 |
+| `ink-soft` | `#344238` | Everything else that is read: body text, labels, metric names, values outside the screen, 10-K facts, home-screen copy | 7.8 / 9.4 / 6.9 |
 | `forest` (brand) | `#1F3D2B` | Header bar, primary actions, tickers, the sieve's "kept" fill | 8.8 / 10.6 / 7.7 |
-| `muted` | `#4F5345` | Meta text, including 11–12px | 5.8 / 7.0 / 5.1 |
+| `muted` | `#4F5345` | Meta text, including 11–12px: as-of times, units, sector medians, sources | 5.8 / 7.0 / 5.1 |
+| `sand-soft` | `#B6B49E` | Inactive navigation on the forest band (sand at 75% over forest); the active item is full `sand` (8.8) | 5.7 on forest |
 | `purple` (hint) | `#8B5CF6` | Fills only: focus ring, threshold handle, selected-row bar, a count that just changed | 3.1 / 3.8 (non-text) |
 | `purple-ink` | `#5B2ED1` | Purple when it must be text (rare) | 5.6 / 6.8 / 4.9 |
 | `pos` (blue) | `#17508E` | Positive values | 6.0 / 7.2 / 5.3 |
@@ -56,18 +58,46 @@ Colour rules:
 - **Missing data is `nodata` plus a hatch;** not meaningful (n/m) is text, never a colour.
 - Tints are tokens with alpha. No new hexes in components, no gradients on data, no drop shadows except the one overlay elevation.
 
-### Type: IBM Plex Sans + IBM Plex Mono
+### Type: Atkinson Hyperlegible Next for words, IBM Plex for numbers
 
-Self-hosted through `@fontsource` (builds make no network request). Plex was chosen for its numerals: tabular figures (`font-variant-numeric: tabular-nums` on every number), compact widths for dense tables, and a tailed `l` that doesn't read as `I` or `1`. Check `0`/`O` and `1`/`l`/`I` in the built UI before shipping. Mono is only for formulas, XBRL tags, accession numbers and build ids: never for small labels, prose or tickers.
+Self-hosted through `@fontsource` (builds make no network request). Use `@fontsource/atkinson-hyperlegible-next`; if that package isn't available at build time, fall back to `@fontsource/atkinson-hyperlegible` and log it in `docs/ui-decisions.md`.
 
-| Use | Size / line height | Weight |
+- **Atkinson Hyperlegible Next carries words:** prose, labels, navigation, the home screen, 10-K facts, tooltips. The Braille Institute designed it for low-vision readers. Look-alike characters are drawn to be told apart (`I`/`l`/`1`, `0`/`O`, `b`/`d`, `rn`/`m`), with open apertures and a generous x-height. Those traits ease reading for everyone. (That's its documented design intent, not a measured eye-strain claim.)
+- **IBM Plex Sans carries numbers:** the results table, counts, prices, every metric value. It has compact tabular figures (`font-variant-numeric: tabular-nums` on every number) and a tailed `l`.
+- **IBM Plex Mono** is only for formulas, XBRL tags, accession numbers and build ids. It's never used for small labels, prose or tickers.
+
+The two families are deliberately different, one humanist and one engineered, so the split between words and numbers is visible.
+
+| Use | Family | Size / line height | Weight | Tier |
+|---|---|---|---|---|
+| Page title (company name, screen name) | Atkinson | 24 / 32 | 600 | `ink` |
+| Section title | Atkinson | 16 / 24, sentence case | 600 | `ink-soft` |
+| Prose | Atkinson | 15 / 24, measure ≤ 70ch | 400 | `ink-soft` |
+| Labels, navigation, metric names | Atkinson | 13 / 20 | 400 | `ink-soft` |
+| Table body | Plex Sans | 13 / 20, tabular | 400; screened columns 500 | `ink-soft`; screened columns `ink` |
+| Table header | Atkinson | 12 / 16, sentence case, no letter-spacing | 500 | `muted` on `dune` |
+| Meta text | Atkinson | 12 / 16 | 400 | `muted` |
+| Ticker | Plex Sans | 13 / 20; 24 / 32 in page headers | 600 | `forest` |
+| Price, market cap, sieve counts | Plex Sans | 20 / 28, tabular | 600 | `ink` |
+
+### Reading comfort: crisp vs soft
+
+Only what a user scans *for* is crisp. Everything they read *around* it is soft. All tiers clear 4.5:1; "soft" means lower contrast inside the accessible range, never faint grey.
+
+| Tier | Token | Gets |
 |---|---|---|
-| Page title | 24 / 32 | 600 |
-| Section title | 16 / 24, sentence case | 600 |
-| Table body | 13 / 20 | 400 |
-| Table header | 12 / 16, sentence case, no letter-spacing | 500 |
-| Meta text | 12 / 16, `muted` | 400 |
-| Numeric emphasis (sieve counts, headline values) | 20 / 28 | 600 |
+| Crisp | `ink`, 500–600 | Ticker (in `forest`), price, market cap, the values of the active screen's metrics, sieve counts |
+| Soft | `ink-soft`, 400 | Labels, metric names, values not in the screen, 10-K facts (sector, SIC, fiscal year end, filing dates), flag questions, home-screen and About copy |
+| Quiet | `muted`, 400 | As-of times, units, sector medians, sources and accessions, "—" and "n/m" |
+| On the band | `sand-soft` / `sand` | Inactive / active navigation |
+
+Rules:
+- **Never use weights below 400.** Thin strokes on a warm ground strain the eye.
+- **Prose is 15/24 and at most 70 characters wide,** left-aligned. Labels are 13/20.
+- **No long runs of italics or all caps.** Emphasis comes from weight or tier, never colour alone.
+- **No pure black and no pure white.** Ink is forest-black; surfaces are paper and sand.
+- **Low contrast between neighbouring regions** (sand page, paper surfaces, dune headers). The forest band is the only high-contrast block.
+- **Crisp is rare.** If more than the scanned-for facts are crisp on a screen, demote the extras to soft.
 
 ### Shape, elevation, motion
 - **Radius follows hierarchy:** 2px controls, 4px panels and tables, 8px drawer and sheets. Fully rounded only for removable chips.
@@ -227,7 +257,7 @@ The palette, typeface and theme are fixed by the visual standard above. Write `d
   - a caution hue separate from the accent
   - positive and negative data colours that pass colour-blind checks
   - a neutral for "no data"
-- **Type:** IBM Plex Sans and Plex Mono, per the standard.
+- **Type:** Atkinson Hyperlegible Next for words, IBM Plex Sans and Mono for numbers and code, per the standard.
   - Requirements: tabular figures, unambiguous 1/l/I and 0/O, compact widths for dense tables.
   - Don't use Inter or another default grotesk.
   - Give the type scale (size, weight, line height) for the page title, section title, table body, table header, small meta text, and numeric emphasis.
@@ -303,7 +333,7 @@ Before building, write a short `docs/interaction-architecture.md` with an ASCII 
 Build in this order and commit after each item. An item is done when it works by keyboard, at 390px, with reduced motion, and passes the visual standard (palette roles, type scale, banned defaults).
 
 1. **Tokens, type and theme.**
-   - Apply the visual standard: tokens, Plex via `@fontsource`, radius and elevation scale.
+   - Apply the visual standard: tokens (including `ink-soft` and `sand-soft`), Atkinson Hyperlegible Next and IBM Plex via `@fontsource`, the crisp/soft tiers, radius and elevation scale.
    - Remove the dark theme: the `data-theme` attribute, its CSS block, the theme toggle and its localStorage key. Rewrite `docs/DESIGN.md` to match.
    - Remove the generic kit: pills on non-interactive things, identical boxes, all-caps eyebrows, and the explanatory subtitle under every section.
    - Use sentence case for section labels, and move explanations behind an info button.

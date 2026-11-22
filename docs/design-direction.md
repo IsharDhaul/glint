@@ -6,7 +6,7 @@ Phase 1 deliverable for `docs/glint-ui-upgrade.md`. The palette, typeface and th
 
 An assay office takes a sample of ore and reports, line by line, what it contained and what it didn't. Glint does the same to the market. A universe of companies goes into the sieve. Each filter is a tray that keeps some, rejects some, and sets aside the ones it couldn't test because the data isn't there. The report at the end says exactly how many came through and why the rest didn't.
 
-The identity comes from that world: survey green, the colour of paper stock, and the plain, dense typography of a filing. One accent, purple, marks the user's hand: wherever they're adjusting the assay. It doesn't come from SaaS dashboards or from trading-terminal neon.
+The identity comes from that world: survey green, the colour of paper stock, and the plain, dense typography of a filing. The report is printed in two voices. The figures you came for are crisp; the paperwork around them is softer and easier on the eye. One accent, purple, marks the user's hand: wherever they're adjusting the assay. It doesn't come from SaaS dashboards or from trading-terminal neon.
 
 - **Audience:** retail investors and finance students scanning dozens of tickers quickly.
 - **Primary job:** set a few thresholds, see what survives and why, and open the survivors one by one.
@@ -20,8 +20,10 @@ The identity comes from that world: survey green, the colour of paper stock, and
 | `sand` | `#E8DCC4` | Page ground. The app sits on it like papers on a desk. |
 | `paper` | `#F6F1E7` | Everything that is read: the table, the drawer, the filter rail, the sieve panel. |
 | `dune` | `#DDCFB2` | Table header row, row hover, pressed controls. |
-| `ink` | `#16261C` | Body text and numbers. |
+| `ink` | `#16261C` | Crisp: ticker, price, market cap, the screen's metric values, sieve counts. |
+| `ink-soft` | `#344238` | Soft: body text, labels, metric names, values outside the screen, 10-K facts, home-screen copy. |
 | `forest` | `#1F3D2B` | Header band; primary buttons (with `paper` text); tickers; the "kept" part of every sieve tray and histogram. |
+| `sand-soft` | `#B6B49E` | Inactive navigation on the forest band; the active item is full `sand`. |
 | `muted` | `#4F5345` | Meta text: as-of times, units, sector medians. |
 | `purple` | `#8B5CF6` | The user's hand: focus ring, threshold handle, selected-row bar, a count that just changed from an edit. |
 | `purple-ink` | `#5B2ED1` | Purple text, used only for the active item in the command palette. |
@@ -42,25 +44,51 @@ The identity comes from that world: survey green, the colour of paper stock, and
 | Positive / negative data, colour-blind safe | `pos` blue / `neg` vermilion. They differ in hue and in lightness, and every value carries a sign and an arrow. |
 | A neutral for "no data" | `nodata` + hatch |
 
-### Type: IBM Plex Sans, IBM Plex Mono
+### Type: Atkinson Hyperlegible Next for words, IBM Plex for numbers
 
-| Use | Size / line height | Weight | Notes |
-|---|---|---|---|
-| Page title | 24 / 32 | 600 | Company name, screen name. |
-| Section title | 16 / 24 | 600 | Sentence case. No eyebrow above it, no subtitle under it. |
-| Table body | 13 / 20 | 400 | `tabular-nums`, numbers right-aligned on the decimal. |
-| Table header | 12 / 16 | 500 | Sentence case, no letter-spacing, `muted` on `dune`. |
-| Meta text | 12 / 16 | 400 | `muted`. |
-| Numeric emphasis | 20 / 28 | 600 | Sieve counts, headline price and market cap. |
-| Mono | 12 / 16 | 400 | Formulas, XBRL tags, accession numbers, build ids. Nothing else. |
+| Use | Family | Size / line height | Weight | Tier |
+|---|---|---|---|---|
+| Page title | Atkinson | 24 / 32 | 600 | `ink` |
+| Section title | Atkinson | 16 / 24, sentence case, nothing above or below it | 600 | `ink-soft` |
+| Prose | Atkinson | 15 / 24, ≤ 70ch | 400 | `ink-soft` |
+| Labels, navigation, metric names | Atkinson | 13 / 20 | 400 | `ink-soft` |
+| Table body | Plex Sans | 13 / 20, `tabular-nums`, right-aligned on the decimal | 400; screened columns 500 | `ink-soft`; screened columns `ink` |
+| Table header | Atkinson | 12 / 16, sentence case, no letter-spacing | 500 | `muted` on `dune` |
+| Meta text | Atkinson | 12 / 16 | 400 | `muted` |
+| Ticker | Plex Sans | 13 / 20; 24 / 32 in page headers | 600 | `forest` |
+| Price, market cap, sieve counts | Plex Sans | 20 / 28, tabular | 600 | `ink` |
+| Mono | Plex Mono | 12 / 16 | 400 | Formulas, XBRL tags, accession numbers, build ids; nothing else |
 
-Tickers are Plex Sans 600 in `forest`, not mono: a ticker is a name, not code.
+Atkinson is the reading face. It was designed by the Braille Institute so look-alike characters can't be confused, with open shapes and a large x-height. Plex is the counting face: compact tabular figures for dense columns. Words and numbers look different on purpose. A ticker is a name, but it is matched character by character, so it's set in Plex 600, not mono.
 
 ### Shape, elevation, spacing, motion
 - **Radius:** 2px for inputs, buttons and table cells' focus outline; 4px for panels, the table frame and popovers; 8px for the drawer's leading corners and the mobile bottom sheet. Removable universe rules are the only fully rounded elements.
 - **Elevation:** one shadow, `0 8px 24px rgb(22 38 28 / 0.18)`, used only by the drawer, sheets, popovers and the command palette. Panels are set apart by `paper` on `sand`, not by shadow.
 - **Spacing:** 4px base. Panels 16px inside, 24px between major regions. Table rows 32px (compact) or 40px (comfortable).
 - **Motion:** 160ms `ease-out` for the drawer and sheets, 200ms for count ticks, instant for the threshold handle. The single first-load moment: the sieve trays fill left to right once, 400ms in total. Reduced motion shows the final state immediately.
+
+## Crisp and soft
+
+What a user scans *for* is crisp: ticker, price, market cap, and the values of the metrics in their screen. Everything around those facts is soft (`ink-soft`, weight 400) or quiet (`muted`). All three tiers stay above 4.5:1; soft means calmer, not faint.
+
+```
+Company page header
+  ADBE  Adobe                                   $512.40        $221B        ← crisp: Plex 600, ink (ticker in forest)
+  Technology, Nasdaq                            price          market cap   ← soft: Atkinson 400, ink-soft / muted labels
+  Fiscal year ends Nov 30.  Latest 10-K filed 15 Jan 2025.                  ← soft: 10-K facts, ink-soft
+  Filings as of 2 Jan 2026                                                  ← quiet: muted
+
+Results row (screen on ROIC and gross margin)
+  ADBE   Adobe        Technology    $221B    31.2%    88.0%    4.1%    22.4x
+  ^crisp ^soft        ^soft         ^crisp   ^crisp   ^crisp   ^soft   ^soft
+                                    mkt cap  screened columns  not in the screen
+
+Header band (forest)
+  Glint    Screener    Presets   Metrics   About         [ / Search ]
+           ^sand        ^sand-soft (inactive)
+```
+
+The home screen follows the same split. The screen name, the sieve counts and the results' crisp columns are what the eye lands on. The universe description, the as-of line, filter labels, near-miss explanations and the footer are soft or quiet.
 
 ## The memorable element: the sieve
 
@@ -184,10 +212,10 @@ These are Phase 2's starting points.
   - Secondary: `paper` with a `line-strong` border.
   - Ghost: text only.
   - Focus is a 2px `purple` ring with a 2px offset.
-- **Filter line:** text, not a card. The kept count is right-aligned numeric text. The binding filter's count is printed in `ink` 600 with "removes the most" beside it.
+- **Filter line:** text, not a card. The metric label is soft (Atkinson 13, `ink-soft`); the threshold and kept count are Plex, right-aligned. The binding filter's count is printed in `ink` 600 with "removes the most" beside it.
 - **Results table:** `dune` header, `paper` rows, `line` dividers. Hover is `dune` at 50%. The selected row gets a 3px `purple` bar on the left plus `dune`. Status markers (ⓘ, flags) sit in a fixed 16px slot left of the number, so decimals stay aligned.
-- **Flags:** `ink` question text, evidence in `muted`, and a 2px `caution` rule on the left. No filled boxes.
-- **Null values:** "—" for missing and "n/m" for not meaningful, both in `muted`, each with a tooltip. The table header's tooltip explains both.
+- **Flags:** the question is soft prose (Atkinson 15/24, `ink-soft`), evidence values in Plex, evidence labels `muted`, and a 2px `caution` rule on the left. No filled boxes.
+- **Null values:** "—" for missing and "n/m" for not meaningful, both quiet (`muted`), each with a tooltip. The table header's tooltip explains both.
 - **Synthetic banner:** `banner` with a diagonal hatch and `ink` text, full width above the header, in every view. It can't be hidden, and nothing else in the app uses ochre fill.
 
 ## Self-review against the defaults
@@ -201,6 +229,8 @@ These are Phase 2's starting points.
 | Tracked all-caps eyebrows | **Removed.** Section titles are 16px sentence case. Table headers are 12px sentence case with no tracking. |
 | Middle-dot meta strings | **Removed.** Meta uses commas and sentences ("Technology, Nasdaq"; "5 filters, 139 results"). Changed: the mobile summary bar was drafted with a middle dot and now uses a comma. |
 | Mono for small data labels | **Removed.** Mono is only for formulas, tags, accessions and build ids. Tickers moved from mono to Plex Sans 600. |
+| An Inter-like grotesk for everything | **Avoided.** Two clearly different families, each chosen for a job: Atkinson Hyperlegible Next (humanist, built for legibility) for words, IBM Plex Sans (engineered, compact tabular figures) for numbers. |
+| Everything at full contrast | **Avoided.** Three tiers (crisp, soft, quiet); only the facts a user scans for are crisp. |
 | Arrows appended to button text | **Removed.** "←" survives only on the back link, where it points somewhere. Arrows in the sieve diagram describe flow. |
 | One border radius on everything | **Avoided.** 2 / 4 / 8px by hierarchy, and full rounding only for removable rules. |
 | Fade-and-slide-up entrances | **Avoided.** One first-load moment (the sieve fills); everything else answers an action. |
@@ -216,6 +246,7 @@ WCAG 2.x relative luminance, computed by script on 2026-11-22. Format: against `
 | Foreground | Ratio | Requirement |
 |---|---|---|
 | `ink` | 11.6 / 14.0 / 10.3 | text ≥ 4.5 ✓ |
+| `ink-soft` | 7.8 / 9.4 / 6.9 | text ≥ 4.5 ✓ |
 | `forest` | 8.8 / 10.6 / 7.7 | text ≥ 4.5 ✓ |
 | `muted` | 5.8 / 7.0 / 5.1 | text ≥ 4.5 ✓ (11–12px meta included) |
 | `purple-ink` | 5.6 / 6.8 / 4.9 | text ≥ 4.5 ✓ |
@@ -229,6 +260,7 @@ WCAG 2.x relative luminance, computed by script on 2026-11-22. Format: against `
 Other pairs:
 - `paper` text on `forest`: 10.6.
 - `sand` text on `forest` (header band): 8.8.
+- `sand-soft` (inactive navigation) on `forest`: 5.7.
 - `paper` on `purple-ink`: 6.8.
 - `ink` on `banner`: 7.0.
 - `purple` against `forest`: 2.8, so the threshold handle gets a 2px `paper` ring where it sits on kept bins.
