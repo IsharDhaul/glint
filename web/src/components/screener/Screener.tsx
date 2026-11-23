@@ -14,8 +14,8 @@ import { formatCount } from "@/lib/format";
 import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns, withMetricColumn } from "@/lib/screen/columns";
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
-import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition, type Group, type Screen } from "@/lib/screen/types";
+import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, unitOf, updateAt, type NodePath } from "@/lib/screen/filters";
+import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
 import { MAX_PINNED, shareUrl } from "@/lib/screen/url";
 import { useUiUrlState } from "@/lib/screen/useUiUrlState";
@@ -31,6 +31,10 @@ import { FilterPanel, type PickTarget } from "./FilterPanel";
 import { MetricPicker } from "./MetricPicker";
 import { NearMisses } from "./NearMisses";
 import { RemovedPanel } from "./RemovedPanel";
+import { type Include } from "./NearMisses";
+import { Button } from "@/components/ui/Button";
+import { relaxCondition } from "@/lib/screen/relax";
+import { describeThreshold } from "@/lib/screen/nearMiss";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
 import { Toolbar } from "./Toolbar";
@@ -288,6 +292,35 @@ export function Screener() {
   const resultOrder = useMemo(() => (tableRowsForOrder ?? []).map((r) => r.ticker), [tableRowsForOrder]);
   const closeDrawer = useStableCallback(() => setTicker(null));
 
+  // "Include" for a near miss: relax the filter it missed just far enough, and preview the result
+  // count with the live engine (cached per screen).
+  const includeCache = useRef<{ screen: Screen | null; engine: ScreenEngine | null; map: Map<string, Include | null> }>({ screen: null, engine: null, map: new Map() });
+  const includeFor = useStableCallback((m: components["schemas"]["NearMiss"]): Include | null => {
+    const cache = includeCache.current;
+    if (cache.screen !== run.screen || cache.engine !== engine) {
+      cache.screen = run.screen;
+      cache.engine = engine;
+      cache.map = new Map();
+    }
+    const key = `${m.cik}|${m.failed_filter_path.join(".")}`;
+    if (cache.map.has(key)) return cache.map.get(key) ?? null;
+    const k = m.failed_filter_path[2];
+    const node = typeof k === "number" ? run.screen.filters?.children?.[k] : undefined;
+    let out: Include | null = null;
+    if (engine && node && !isGroup(node)) {
+      const pct = m.cmp === "pct_rank_gte" || m.cmp === "pct_rank_lte";
+      const relaxed = relaxCondition(node, m.value, pct && typeof m.value === "number" ? m.value : null, unitOf(node.metric, metrics));
+      if (relaxed && typeof k === "number") {
+        const final = run.screen.filters?.children?.length ?? 0;
+        const count = engine.evaluate(updateAt(run.screen, { top: k }, relaxed), { nearMisses: false }).funnel[final]?.remaining;
+        const current = engine.evaluate(run.screen, { nearMisses: false }).funnel[final]?.remaining;
+        if (count !== undefined && current !== undefined) out = { count, current, apply: () => changeStage({ top: k }, relaxed) };
+      }
+    }
+    cache.map.set(key, out);
+    return out;
+  });
+
   // Palette commands (CommandPalette sends them while the screener is mounted).
   const commandRef = useRef<(c: GlintCommand) => void>(() => {});
   useEffect(() => {
@@ -405,7 +438,7 @@ export function Screener() {
             <div>
               {data.total === 0 ? (
                 <div className={stale ? "opacity-50 transition-opacity duration-200" : "transition-opacity duration-200"}>
-                  <EmptyResult funnel={data.funnel} labelFor={labelFor} />
+                  <EmptyResult funnel={data.funnel} labelFor={labelFor} nearMisses={data.near_misses} includeFor={includeFor} metrics={metrics} screen={run.screen} />
                 </div>
               ) : (
                 <ResultsTable
@@ -445,6 +478,7 @@ export function Screener() {
               metrics={metrics}
               onOpen={openTicker}
               labelFor={nearMissLabel}
+              includeFor={includeFor}
             />
           )}
         </main>
@@ -470,18 +504,66 @@ export function Screener() {
   );
 }
 
-function EmptyResult({ funnel, labelFor }: { funnel: components["schemas"]["FunnelStep"][]; labelFor: (s: components["schemas"]["FunnelStep"]) => string }) {
+/**
+ * Zero results: the advice comes from the near misses ("Lowering FCF margin to 7.4% adds 1
+ * company", with a button that does it), not from the filter that removed the most, because
+ * loosening a threshold can't bring back companies that have no value.
+ */
+function EmptyResult({
+  funnel,
+  labelFor,
+  nearMisses,
+  includeFor,
+  metrics,
+  screen,
+}: {
+  funnel: components["schemas"]["FunnelStep"][];
+  labelFor: (s: components["schemas"]["FunnelStep"]) => string;
+  nearMisses: components["schemas"]["NearMiss"][];
+  includeFor: (m: components["schemas"]["NearMiss"]) => Include | null;
+  metrics: Map<string, MetricDefinition>;
+  screen: Screen;
+}) {
+  const filters = funnel.length - 1;
+  const best = nearMisses
+    .slice(0, 12)
+    .map((m) => ({ m, inc: includeFor(m) }))
+    .find(({ inc }) => inc !== null && inc.count > inc.current);
   const binding = funnel.find((s) => s.binding);
-  return (
-    <div className="rounded-panel bg-paper p-panel text-label">
-      <p className="font-medium">No companies pass.</p>
-      {binding ? (
-        <p className="text-muted">
-          Loosen the binding filter: <span className="text-forest">{labelFor(binding)}</span> (removed {formatCount(binding.removed)}).
+  if (filters === 0) {
+    return (
+      <div className="space-y-2 rounded-panel bg-paper p-panel">
+        <p className="text-prose text-ink-soft">The universe itself is empty. Widen it with the universe rules above.</p>
+      </div>
+    );
+  }
+  if (best && best.inc) {
+    const node = screen.filters?.children?.[best.m.failed_filter_path[2] as number];
+    const name = node && !isGroup(node) ? (metrics.get(node.metric)?.name ?? node.metric) : best.m.metric;
+    const verb = best.m.cmp.endsWith("lte") || best.m.cmp === "lt" ? "Raising" : best.m.cmp === "between" ? "Widening" : "Lowering";
+    const added = best.inc.count - best.inc.current;
+    const target = best.m.value === null ? "" : ` to ${describeThreshold({ ...best.m, threshold: best.m.value }, metrics).replace(/^(≥|≤|>|<|between|percentile ≥|percentile ≤)\s*/, "")}`;
+    return (
+      <div className="space-y-2 rounded-panel bg-paper p-panel">
+        <p className="text-prose text-ink-soft">
+          No company passes all {formatCount(filters)} filters. {verb} {name}
+          {target} adds {formatCount(added)} {added === 1 ? "company" : "companies"}.
         </p>
-      ) : (
-        <p className="text-muted">The universe itself is empty. Widen it in the top bar.</p>
-      )}
+        <Button variant="primary" onClick={best.inc.apply}>
+          {{ Lowering: "Lower", Raising: "Raise", Widening: "Widen" }[verb]} {name}
+          {target}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-panel bg-paper p-panel">
+      <p className="text-prose text-ink-soft">
+        No company passes all {formatCount(filters)} filters.
+        {binding
+          ? ` ${labelFor(binding)} removes the most${binding.removed_missing > binding.removed / 2 ? `, mostly companies with no value for it, so try letting missing values pass` : ""}.`
+          : ""}
+      </p>
     </div>
   );
 }

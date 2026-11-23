@@ -39,11 +39,10 @@ test.describe("states (SPEC §3.3)", () => {
     await page.goto("/?mock=ok");
   });
 
-  test("empty result: sieve, binding filter to loosen, near misses", async ({ page }) => {
+  test("empty result: says what happened and what to do, with near misses", async ({ page }) => {
     await page.goto("/?mock=empty");
     await openPreset(page);
-    await expect(page.getByText("No companies pass.")).toBeVisible();
-    await expect(page.getByText(/Loosen the binding filter:/)).toBeVisible();
+    await expect(page.getByText(/^No company passes all \d+ filters\./)).toBeVisible();
     await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
     await page.goto("/?mock=ok");
   });

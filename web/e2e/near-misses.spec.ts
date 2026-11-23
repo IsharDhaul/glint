@@ -45,10 +45,11 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
 });
 
-test("rows show the failed filter, the value, the threshold and the gap", async ({ page }) => {
+test("rows are grouped by the filter they missed, with value, threshold and gap", async ({ page }) => {
   const panel = page.getByRole("region", { name: "Near misses" });
+  await expect(panel.getByRole("group", { name: /^Missed / }).first()).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /^Missed .*, \d+ compan/ }).first()).toBeVisible();
   const first = panel.getByRole("listitem").first();
-  await expect(first).toContainText("failed");
   await expect(first).toContainText("vs ");
   // The gap is in the metric's own unit ("4.8 pp short"), never a relative "% away".
   await expect(panel).toContainText(/\d pp short/);
@@ -62,10 +63,11 @@ test("filter chips narrow the list to one failed filter", async ({ page }) => {
   const all = await panel.getByRole("listitem").count();
   await chips.nth(1).click();
   await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
-  const label = ((await chips.nth(1).textContent()) ?? "").split(" · ")[0] ?? "";
+  const label = ((await chips.nth(1).textContent()) ?? "").replace(/, \d+$/, "");
   const rows = panel.getByRole("listitem");
   expect(await rows.count()).toBeLessThan(all);
-  for (const text of await rows.allTextContents()) expect(text).toContain(label);
+  await expect(panel.getByRole("group", { name: /^Missed / })).toHaveCount(1);
+  await expect(panel.getByRole("group", { name: `Missed ${label}` })).toBeVisible();
   await chips.first().click();
   await expect(rows).toHaveCount(all);
 });
@@ -80,4 +82,29 @@ test("the ticker button opens the drawer, and near misses can be switched off", 
 
   await panel.getByRole("checkbox", { name: "Compute near misses" }).uncheck();
   await expect(panel).toContainText("Near misses are off for this screen.");
+});
+
+test("Include relaxes the missed filter and the result count follows", async ({ page }) => {
+  const panel = page.getByRole("region", { name: "Near misses" });
+  const include = panel.getByRole("button", { name: /^Include \(\d+\)/ }).first();
+  const preview = Number((await include.innerText()).match(/\((\d+)\)/)?.[1]);
+  await include.click();
+  await expect(page.getByText(new RegExp(`^${preview} compan`))).toBeVisible();
+});
+
+
+test("zero results: the advice comes from the closest near miss, and its button works", async ({ page }) => {
+  const screen = {
+    dsl_version: 1,
+    name: "Too strict",
+    filters: { op: "and", children: [{ metric: "roic", cmp: "gte", value: 5, missing: "fail" }, { metric: "gross_margin", cmp: "gte", value: 0.3, missing: "fail" }] },
+    limit: 100,
+    near_misses: true,
+  };
+  await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
+  const advice = page.getByText(/^No company passes all 2 filters\. Lowering ROIC to .* adds \d+ compan/);
+  await expect(advice).toBeVisible();
+  await page.getByRole("button", { name: /^Lower ROIC to/ }).click();
+  await expect(page.getByRole("region", { name: "Results" }).getByText(/^\d+ compan/)).toBeVisible();
+  await expect(page.getByText(/^No company passes/)).toHaveCount(0);
 });

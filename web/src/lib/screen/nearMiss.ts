@@ -76,3 +76,13 @@ export function countByFilter(items: NearMiss[]): { key: string; path: (string |
   }
   return [...out.values()];
 }
+
+/** The unsigned gap to passing, in the metric's own units (percentile points for percentile
+ * filters), for sorting a group; null when either side is missing or it isn't a numeric test. */
+export function gapOf(m: NearMiss): number | null {
+  const x = m.value;
+  const t = m.threshold;
+  if (typeof x !== "number" || !Number.isFinite(x)) return null;
+  if (Array.isArray(t) && typeof t[0] === "number" && typeof t[1] === "number") return x < t[0] ? t[0] - x : x > t[1] ? x - t[1] : null;
+  return typeof t === "number" && Number.isFinite(t) ? Math.abs(x - t) : null;
+}

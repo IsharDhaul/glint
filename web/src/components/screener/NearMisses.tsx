@@ -1,24 +1,29 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
-import { useId, useState } from "react";
-import { memo } from "react";
+import { memo, useId, useMemo, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { FadeScroller } from "@/components/ui/FadeScroller";
+import { Icon } from "@/components/ui/Icon";
 import { MetricValue } from "@/components/ui/MetricValue";
-import { InfoTip } from "@/components/ui/Tooltip";
 import { NullValue } from "@/components/ui/NullValue";
+import { InfoTip } from "@/components/ui/Tooltip";
 import { formatCount } from "@/lib/format";
-import { countByFilter, describeDistance, describeThreshold, nearMissNote, nearMissUnit } from "@/lib/screen/nearMiss";
+import { displayName } from "@/lib/names";
+import { describeDistance, describeThreshold, gapOf, nearMissNote, nearMissUnit } from "@/lib/screen/nearMiss";
 import type { MetricDefinition, NearMiss } from "@/lib/screen/types";
 
 // The contract has NearMiss.note now; this only shows if the API sends a null value without one.
 const NO_NOTE = "Missing value; no reason given.";
 
+/** What "Include" would do for a near miss: the result count after relaxing its filter. */
+export type Include = { count: number; current: number; apply: () => void };
+
 /**
- * Near misses (SPEC §2.7): companies that pass the universe and fail exactly one top-level
- * filter, closest first (the API's order). Each row: the failed filter, the company's value,
- * the threshold it missed, and how far off it was. Rows open the drawer.
+ * Near misses (docs/ui-spec.md §4.11): companies that pass the universe and fail exactly one
+ * filter. Grouped by the filter they missed (in sieve order), each group sorted by the gap in
+ * that metric's own units, so unlike units are never ranked against each other. "Include" moves
+ * that filter's threshold just far enough and shows the new result count.
  */
 export const NearMisses = memo(function NearMisses({
   items,
@@ -27,6 +32,7 @@ export const NearMisses = memo(function NearMisses({
   metrics,
   onOpen,
   labelFor,
+  includeFor,
 }: {
   items: NearMiss[];
   /** screen.near_misses */
@@ -36,24 +42,41 @@ export const NearMisses = memo(function NearMisses({
   onOpen: (ticker: string) => void;
   /** Label for the failed filter, built from the screen (format.ts), not the API string. */
   labelFor: (m: NearMiss) => string;
+  /** The Include action for a near miss, or null when relaxing can't include it. */
+  includeFor?: (m: NearMiss) => Include | null;
 }) {
   const [only, setOnly] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
   const bodyId = useId();
-  const groups = countByFilter(items);
+
+  const groups = useMemo(() => {
+    const by = new Map<string, NearMiss[]>();
+    for (const m of items) {
+      const key = m.failed_filter_path.join(".");
+      const list = by.get(key);
+      if (list) list.push(m);
+      else by.set(key, [m]);
+    }
+    const stage = (key: string) => Number(key.split(".")[2] ?? 0);
+    return [...by]
+      .sort(([a], [b]) => stage(a) - stage(b))
+      .map(([key, list]) => ({
+        key,
+        label: labelFor(list[0] as NearMiss),
+        rows: [...list].sort((a, b) => {
+          const ga = gapOf(a);
+          const gb = gapOf(b);
+          return Number(ga === null) - Number(gb === null) || (ga ?? 0) - (gb ?? 0) || (a.ticker < b.ticker ? -1 : 1);
+        }),
+      }));
+  }, [items, labelFor]);
   const activeOnly = only && groups.some((g) => g.key === only) ? only : null;
-  const shown = activeOnly ? items.filter((m) => m.failed_filter_path.join(".") === activeOnly) : items;
+  const shown = activeOnly ? groups.filter((g) => g.key === activeOnly) : groups;
 
   return (
     <section aria-labelledby="nm-h" className="rounded-panel bg-paper">
       <div className="flex flex-wrap items-center gap-2 px-panel py-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-1.5 text-left"
-        >
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-left">
           <span aria-hidden className={`text-meta text-muted transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
             <Icon name="chevron-right" />
           </span>
@@ -62,8 +85,8 @@ export const NearMisses = memo(function NearMisses({
           </h2>
           {enabled && <span className="num text-label text-muted">{formatCount(items.length)}</span>}
         </button>
-        <InfoTip label="About near misses">Companies in the universe that fail exactly one filter, closest first.</InfoTip>
-        <label className="ml-auto flex items-center gap-1.5 text-meta text-muted">
+        <InfoTip label="About near misses">Companies in the universe that fail exactly one filter, grouped by that filter, closest first.</InfoTip>
+        <label className="ml-auto flex items-center gap-1.5 text-label text-ink-soft">
           <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} className="accent-forest" />
           Compute near misses
         </label>
@@ -72,70 +95,35 @@ export const NearMisses = memo(function NearMisses({
       {open && (
         <div id={bodyId} className="border-t border-line">
           {!enabled ? (
-            <p className="px-panel py-3 text-label text-muted">Near misses are off for this screen.</p>
+            <p className="px-panel py-3 text-prose text-ink-soft">Near misses are off for this screen.</p>
           ) : items.length === 0 ? (
-            <p className="px-panel py-3 text-label text-muted">No company in the universe failed exactly one filter.</p>
+            <p className="px-panel py-3 text-prose text-ink-soft">No company missed by just one filter.</p>
           ) : (
             <>
               {groups.length > 1 && (
                 <FadeScroller role="group" aria-label="Show near misses for" className="flex gap-1 px-panel pt-2 pb-1 sm:flex-wrap">
-                  <FilterChip active={activeOnly === null} onClick={() => setOnly(null)}>
-                    All · {formatCount(items.length)}
-                  </FilterChip>
-                  {groups.map((g) => {
-                    const first = items.find((m) => m.failed_filter_path.join(".") === g.key);
-                    return (
-                      <FilterChip key={g.key} active={activeOnly === g.key} onClick={() => setOnly(g.key)}>
-                        {first ? labelFor(first) : g.key} · {formatCount(g.count)}
-                      </FilterChip>
-                    );
-                  })}
+                  <Chip pressed={activeOnly === null} onToggle={() => setOnly(null)}>
+                    All, {formatCount(items.length)}
+                  </Chip>
+                  {groups.map((g) => (
+                    <Chip key={g.key} pressed={activeOnly === g.key} onToggle={() => setOnly(g.key)}>
+                      {g.label}, {formatCount(g.rows.length)}
+                    </Chip>
+                  ))}
                 </FadeScroller>
               )}
-              <ul className="divide-y divide-line text-label">
-                {shown.map((m) => {
-                  const unit = nearMissUnit(m, metrics);
-                  const distance = describeDistance(m, metrics);
-                  return (
-                    <li key={`${m.cik}-${m.failed_filter_path.join(".")}`}>
-                      <div
-                        onClick={() => onOpen(m.ticker)}
-                        className="grid w-full cursor-pointer grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5 text-left hover:bg-dune md:grid-cols-[5.5rem_minmax(0,14rem)_minmax(0,1fr)_auto]"
-                      >
-                        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(m.ticker); }} className="justify-self-start rounded-control num font-semibold text-forest underline-offset-2 hover:underline" aria-label={`Open ${m.ticker}, ${m.name}`}>
-                          {m.ticker}
-                        </button>
-                        <span className="truncate text-muted">
-                          {m.name} · {m.sector}
-                        </span>
-                        <span className="col-start-2 min-w-0 md:col-start-auto">
-                          <span className="text-muted">failed </span>
-                          <span className="break-words">{labelFor(m)}</span>
-                        </span>
-                        <span className="num col-start-2 flex flex-wrap items-baseline gap-x-2 md:col-start-auto md:justify-end">
-                          <span>
-                            <span className="sr-only">value </span>
-                            {m.value === null ? (
-                              <NullValue note={nearMissNote(m)} fallbackReason={NO_NOTE} />
-                            ) : (
-                              <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={null} />
-                            )}
-                          </span>
-                          {(m.value !== null && m.note) || (m.threshold === null && m.cmp !== "is_null" && m.cmp !== "not_null") ? (
-                            // What the value was compared with is missing (small sector, median ≤ 0, or no threshold sent).
-                            <span className="text-muted">
-                              vs <NullValue note={m.note} fallbackReason="No threshold to compare with, and no reason given." />
-                            </span>
-                          ) : (
-                            <span className="text-muted">vs {describeThreshold(m, metrics)}</span>
-                          )}
-                          {distance && <span className="text-meta text-caution">{distance}</span>}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              {shown.map((g) => (
+                <div key={g.key} role="group" aria-label={`Missed ${g.label}`} className="pt-2">
+                  <h3 className="px-panel text-label text-ink-soft">
+                    Missed <span className="text-ink">{g.label}</span>, <span className="num">{formatCount(g.rows.length)}</span> {g.rows.length === 1 ? "company" : "companies"}
+                  </h3>
+                  <ul className="divide-y divide-line">
+                    {g.rows.map((m) => (
+                      <Row key={m.cik} m={m} metrics={metrics} onOpen={onOpen} include={includeFor?.(m) ?? null} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </>
           )}
         </div>
@@ -144,10 +132,39 @@ export const NearMisses = memo(function NearMisses({
   );
 });
 
-function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string, MetricDefinition>; onOpen: (t: string) => void; include: Include | null }) {
+  const unit = nearMissUnit(m, metrics);
+  const distance = describeDistance(m, metrics);
   return (
-    <Chip pressed={active} onToggle={onClick}>
-      {children}
-    </Chip>
+    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-panel py-1.5 hover:bg-row-hover md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,14rem)_7rem_auto]">
+      <button type="button" onClick={() => onOpen(m.ticker)} className="num justify-self-start rounded-control text-label font-semibold text-forest underline-offset-2 hover:underline" aria-label={`Open ${m.ticker}, ${m.name}`}>
+        {m.ticker}
+      </button>
+      <span className="min-w-0 truncate text-label text-ink-soft" title={m.name}>
+        {displayName(m.name)} <span className="text-muted">{m.sector}</span>
+      </span>
+      <span className="num col-start-2 flex items-baseline gap-2 text-cell md:col-start-auto md:justify-end">
+        <span className="font-medium text-ink">
+          <span className="sr-only">value </span>
+          {m.value === null ? <NullValue note={nearMissNote(m)} fallbackReason={NO_NOTE} /> : <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={null} />}
+        </span>
+        {(m.value !== null && m.note) || (m.threshold === null && m.cmp !== "is_null" && m.cmp !== "not_null") ? (
+          // What the value was compared with is missing (small sector, median ≤ 0, or no threshold sent).
+          <span className="text-muted">
+            vs <NullValue note={m.note} fallbackReason="No threshold to compare with, and no reason given." />
+          </span>
+        ) : (
+          <span className="text-muted">vs {describeThreshold(m, metrics)}</span>
+        )}
+      </span>
+      <span className="num hidden text-right text-meta text-caution md:block">{distance}</span>
+      <span className="col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto">
+        {include && (
+          <Button onClick={include.apply} title="Move this filter's threshold just far enough to include this company">
+            Include <span className="num text-muted">{include.count === include.current ? "(no change)" : `(${formatCount(include.count)})`}</span>
+          </Button>
+        )}
+      </span>
+    </li>
   );
 }

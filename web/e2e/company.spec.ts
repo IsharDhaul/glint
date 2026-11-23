@@ -1,10 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** The table renders from a deferred copy: wait until it shows the screen's final count. */
+async function tableCaughtUp(page: Page) {
+  const final = (await page.getByRole("list", { name: /Sieve/ }).getByRole("listitem").last().innerText()).match(/\n(\d+)\n/)?.[1];
+  await expect(page.getByRole("region", { name: "Results" }).getByText(new RegExp(`^${final} compan`))).toBeVisible();
+}
 
 test("drawer: screen check, flags, history, metrics by category, sources", async ({ page }) => {
   await page.goto("/?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
+  await tableCaughtUp(page);
   await page.locator("tbody tr[data-index]").first().click();
 
   const drawer = page.getByRole("dialog");
@@ -30,9 +37,7 @@ test("company page is shareable and keeps the screen for why-it-passed", async (
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
-  // The table renders from a deferred copy: wait until it shows the preset's result count.
-  const final = (await page.getByRole("list", { name: /Sieve/ }).getByRole("listitem").last().innerText()).match(/\n(\d+)\n/)?.[1];
-  await expect(page.getByText(new RegExp(`^${final} compan`))).toBeVisible();
+  await tableCaughtUp(page);
   const ticker = (await page.locator("tbody tr[data-index]").first().getByRole("rowheader").textContent())?.trim() ?? "";
   await page.locator("tbody tr[data-index]").first().click();
   await page.getByRole("link", { name: "Full page" }).click();
@@ -53,9 +58,7 @@ test("drawer: price and market cap up top; j/k flick through results without clo
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
-  // The table renders from a deferred copy: wait until it shows the preset's result count.
-  const final = (await page.getByRole("list", { name: /Sieve/ }).getByRole("listitem").last().innerText()).match(/\n(\d+)\n/)?.[1];
-  await expect(page.getByText(new RegExp(`^${final} compan`))).toBeVisible();
+  await tableCaughtUp(page);
   const rows = page.locator("tbody tr[data-index]");
   const first = ((await rows.nth(0).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
   const second = ((await rows.nth(1).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
