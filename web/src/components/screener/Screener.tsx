@@ -283,6 +283,11 @@ export function Screener() {
     return engine && row !== undefined ? engine.sectorPercentile(run.screen.universe, metric, row) : null;
   });
 
+  // The drawer flicks through results in table order (j/k, "12 of 139").
+  const tableRowsForOrder = liveFull?.results ?? deferredData?.results;
+  const resultOrder = useMemo(() => (tableRowsForOrder ?? []).map((r) => r.ticker), [tableRowsForOrder]);
+  const closeDrawer = useStableCallback(() => setTicker(null));
+
   // Palette commands (CommandPalette sends them while the screener is mounted).
   const commandRef = useRef<(c: GlintCommand) => void>(() => {});
   useEffect(() => {
@@ -445,7 +450,15 @@ export function Screener() {
         </main>
       </div>
 
-      <CompanyDrawer ticker={ticker} screen={settled.screen} onClose={() => setTicker(null)} />
+      <CompanyDrawer
+        ticker={ticker}
+        screen={settled.screen}
+        onClose={closeDrawer}
+        order={resultOrder}
+        onNavigate={openTicker}
+        pinned={pinnedList}
+        onPin={togglePin}
+      />
       <MetricPicker
         open={pick !== null}
         title={pick?.mode === "replace" ? "Change metric" : pick?.mode === "new_or" ? "Start an OR group" : "Add a filter"}

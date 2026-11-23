@@ -9,7 +9,7 @@ import { NullValue } from "@/components/ui/NullValue";
 import { InfoTip, Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
 import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
-import { formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatValue } from "@/lib/format";
+import { describePercentile, formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatPercentile } from "@/lib/format";
 import { describeNode } from "@/lib/screen/describe";
 import { nodeAtPath } from "@/lib/screen/funnel";
 import { screenCheck } from "@/lib/screen/check";
@@ -47,20 +47,22 @@ export function CompanyView({
   return (
     <div className="space-y-6 text-label">
       {variant === "page" && <Header data={data} />}
-      <Facts data={data} />
+      {variant === "page" && <Facts data={data} />}
 
-      {data.why_passed && data.why_passed.length > 0 && screen && (
-        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} />
+      {data.why_passed && data.why_passed.length > 0 && screen ? (
+        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} sector={c.sector} verdictInHeader={variant === "drawer"} />
+      ) : (
+        <KeyMetrics data={data} defs={defs} />
       )}
 
-      <Section title="Flags" note="Questions to look into, not verdicts.">
+      <Section title="Flags">
         {data.flags.length === 0 ? (
           <p className="text-muted">No flags raised.</p>
         ) : (
           <ul className="space-y-2">
             {data.flags.map((f) => (
-              <li key={f.flag_id} className="rounded-panel border border-caution/50 bg-caution/10 p-panel">
-                <p className="font-medium">{f.question}</p>
+              <li key={f.flag_id} className={`border-l-2 py-1 pl-3 ${f.severity === "caution" ? "border-caution" : "border-line-strong"}`}>
+                <p className="max-w-prose text-prose text-ink-soft">{f.question}</p>
                 {Object.keys(f.evidence).length > 0 && (
                   <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
                     {Object.entries(f.evidence).map(([k, v]) => (
@@ -78,9 +80,22 @@ export function CompanyView({
         <Sparklines history={data.history} metrics={defs} />
       </Section>
 
-      <Section title="Key metrics" note="Hover or focus a name for its formula, basis and unit.">
-        <MetricsByCategory data={data} metrics={metrics} variant={variant} />
-      </Section>
+      {variant === "drawer" ? (
+        <Collapsible title="All metrics">
+          <MetricsByCategory data={data} metrics={metrics} variant={variant} />
+        </Collapsible>
+      ) : (
+        <Section title="Key metrics" note="Hover or focus a name for its formula, basis and unit.">
+          <MetricsByCategory data={data} metrics={metrics} variant={variant} />
+        </Section>
+      )}
+
+      {variant === "drawer" && (
+        <Collapsible title="Company details">
+          <p className="text-label text-ink">{c.name}</p>
+          <Facts data={data} />
+        </Collapsible>
+      )}
 
       <Section title="Sources" note="The filings this build used.">
         {data.sources.length === 0 ? (
@@ -217,11 +232,16 @@ function ScreenCheckSection({
   screen,
   defs,
   cells,
+  sector,
+  verdictInHeader = false,
 }: {
   outcomes: components["schemas"]["FilterOutcome"][];
   screen: Screen;
   defs: Map<string, MetricDefinition>;
   cells: Company["metrics"];
+  sector: string;
+  /** The drawer shows the verdict in its header: here the section is just the screen's metrics. */
+  verdictInHeader?: boolean;
 }) {
   const check = screenCheck(screen, outcomes);
   const total = check.filters.length;
@@ -229,6 +249,9 @@ function ScreenCheckSection({
   const failedNames = check.failed.map((f) => filterName(f.node, defs));
   return (
     <section className="space-y-2" aria-label="Screen check">
+      {verdictInHeader ? (
+        <h3 className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</h3>
+      ) : (
       <div className="space-y-0.5">
         <h3 className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-forest" : "text-neg") : ""}`}>{title}</h3>
         {!check.inUniverse ? (
@@ -237,7 +260,8 @@ function ScreenCheckSection({
           <p className="text-meta text-neg">Fails {failedNames.join(", ")}</p>
         ) : null}
       </div>
-      <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} />
+      )}
+      <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} sector={sector} />
     </section>
   );
 }
@@ -247,12 +271,15 @@ function WhyPassed({
   screen,
   defs,
   cells,
+  sector,
 }: {
   outcomes: components["schemas"]["FilterOutcome"][];
   screen: Screen | null;
   defs: Map<string, MetricDefinition>;
   /** The company's metric cells, for the reason behind a null filter value. */
   cells: Company["metrics"];
+  /** The company's sector, for "better than 87% of Technology". */
+  sector: string;
 }) {
   return (
     <ul className="divide-y divide-line rounded-panel bg-paper">
@@ -273,10 +300,8 @@ function WhyPassed({
                 <MetricValue def={def} value={o.value} note={metric ? (cells[metric]?.note ?? null) : null} />
               </span>
             )}
-            {o.sector_percentile !== null && (
-              <span className="num text-meta text-muted">
-                {formatValue("frac", o.sector_percentile)} sector pct.
-              </span>
+            {o.sector_percentile !== null && def && (
+              <PercentileTick p={o.sector_percentile} said={describePercentile(o.sector_percentile, ("better" in def ? def.better : "neutral") as "higher" | "lower" | "neutral", sector)} />
             )}
           </li>
         );
@@ -338,5 +363,61 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
         </details>
       ))}
     </div>
+  );
+}
+
+/** A sector-percentile tick: a short track with a forest dot, "p87", and the direction in words. */
+function PercentileTick({ p, said }: { p: number; said: string }) {
+  return (
+    <Tooltip tip={said}>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="relative inline-block h-0.5 w-12 rounded-full bg-line-strong/50">
+          <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-forest" style={{ left: `${p * 100}%` }} />
+        </span>
+        <span className="num text-meta text-muted">
+          {formatPercentile(p)}
+          <span className="sr-only">, {said}</span>
+        </span>
+      </span>
+    </Tooltip>
+  );
+}
+
+/** A section that starts collapsed (drawer: all metrics, company details). */
+function Collapsible({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group/c" aria-label={title}>
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-section font-semibold text-ink-soft">
+        <Icon name="chevron-right" className="transition-transform duration-150 group-open/c:rotate-90" />
+        {title}
+      </summary>
+      <div className="space-y-3 pt-2">{children}</div>
+    </details>
+  );
+}
+
+/** Opened without a screen: a fixed set of headline metrics instead of a screen check. */
+const KEY_METRICS = ["market_cap", "revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
+function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDefinition> }) {
+  const ids = KEY_METRICS.filter((id) => id in data.metrics);
+  if (ids.length === 0) return null;
+  return (
+    <section className="space-y-2" aria-label="Key metrics">
+      <h3 className="text-section font-semibold text-ink-soft">Key metrics</h3>
+      <dl className="divide-y divide-line">
+        {ids.map((id) => {
+          const def = defs.get(id) ?? { id, unit: "text" as const, name: id };
+          const cell = data.metrics[id];
+          return (
+            <div key={id} className="flex items-baseline justify-between gap-3 py-1.5">
+              <dt className="text-label text-ink-soft">{"name" in def ? def.name : id}</dt>
+              <dd className="num text-cell font-medium text-ink">
+                <MetricValue def={def} value={cell?.value} note={cell?.note} />
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
   );
 }

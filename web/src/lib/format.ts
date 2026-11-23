@@ -106,6 +106,27 @@ export function formatPercentilePoints(gap: number): string {
   return `${fixed1.format(Math.abs(gap) * 100)} pts`;
 }
 
+/** A share price: always two decimals ("$512.40", "$9.38", "$1,204.00"). */
+export function formatPrice(v: number): string {
+  return `${v < 0 ? MINUS : ""}$${fixed2.format(Math.abs(v))}`;
+}
+
+/** A percentile (0..1) in compact form: 0.873 → "p87". */
+export function formatPercentile(p: number): string {
+  return `p${countFmt.format(Math.round(Math.min(1, Math.max(0, p)) * 100))}`;
+}
+
+/**
+ * A percentile said with its direction, from the metric's `better`: higher-is-better p87 →
+ * "better than 87% of Technology"; lower-is-better p87 → "better than 13% of Technology";
+ * neutral p87 → "higher than 87% of Technology".
+ */
+export function describePercentile(p: number, better: "higher" | "lower" | "neutral", scope: string): string {
+  const pct = Math.round(Math.min(1, Math.max(0, p)) * 100);
+  if (better === "neutral") return `higher than ${countFmt.format(pct)}% of ${scope}`;
+  return `better than ${countFmt.format(better === "higher" ? pct : 100 - pct)}% of ${scope}`;
+}
+
 /** Format a metric's non-null value using its definition (unit, score scale, counts). */
 export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {
   if (COUNT_METRICS.has(def.id) && typeof v === "number" && Number.isInteger(v)) return formatCount(v);

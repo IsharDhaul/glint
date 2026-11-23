@@ -14,8 +14,24 @@ import {
   formatUsd,
   formatValue,
   formatGap,
+  formatPrice,
+  formatPercentile,
+  describePercentile,
   type Unit,
 } from "./format";
+
+describe("prices and percentiles", () => {
+  it("prices always have two decimals", () => {
+    expect(formatPrice(512.4)).toBe("$512.40");
+    expect(formatPrice(1204)).toBe("$1,204.00");
+  });
+  it("percentiles read p87, and say their direction", () => {
+    expect(formatPercentile(0.873)).toBe("p87");
+    expect(describePercentile(0.87, "higher", "Technology")).toBe("better than 87% of Technology");
+    expect(describePercentile(0.87, "lower", "Technology")).toBe("better than 13% of Technology");
+    expect(describePercentile(0.87, "neutral", "Technology")).toBe("higher than 87% of Technology");
+  });
+});
 
 const M = "−";
 
