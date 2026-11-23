@@ -1466,6 +1466,864 @@ unlisted_economic:
       - {member: "us-gaap:CommonClassBMember", priced_at: LILA}
     checked_by: "Claude (feat-unlisted-classes-2), 2026-11-23"
 
+  - cik: "0001337634"
+    ticker: STUB
+    source: >-
+      StubHub Holdings 10-K FY2025, notes (Stockholders' Equity); the conversion is from its Exhibit
+      3.1 (Amended and Restated Certificate of Incorporation), filed with accn 0001193125-25-207371
+      and incorporated in the 10-K
+    accn: "0001628280-26-014844"
+    quote: >-
+      The rights, including the liquidation and dividend rights, of the holders of the Company's
+      Class A, Class B and Class C common stock are identical, except with respect to voting.
+    conversion: >-
+      Each share of Class B Common Stock shall be convertible into one (1) validly issued, fully
+      paid and nonassessable share of Class A Common Stock at the option of the holder thereof at
+      any time upon written notice to the Corporation.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: STUB}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001522540"
+    ticker: MQ
+    source: >-
+      Marqeta Exhibit 4.8 (Description of Securities), filed with accn 0001522540-22-000013 and
+      incorporated in the 10-K FY2025 (accn 0001522540-26-000017)
+    accn: "0001522540-22-000013"
+    quote: >-
+      The rights of the holders of Class A common stock and Class B common stock are identical,
+      except with respect to voting, conversion and transfer rights. [...] If we become subject to
+      a liquidation, dissolution or winding-up, the assets legally available for distribution to
+      our stockholders would be distributable ratably among the holders of our Class A common stock
+      and Class B common stock and any participating preferred stock outstanding at that time
+    conversion: >-
+      Each outstanding share of Class B common stock is convertible at any time at the option of
+      the holder into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: MQ}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001569345"
+    ticker: CXM
+    source: "Sprinklr 10-K FY ended 2026-01-31, notes (Stockholders' Equity, Net Income Per Share) and Item 5"
+    accn: "0001569345-26-000015"
+    quote: >-
+      The rights of the holders of Class A common stock and Class B common stock are identical,
+      except with respect to voting and conversion rights. [...] As the liquidation and dividend
+      rights are identical, the undistributed earnings are allocated on a proportionate basis
+    conversion: >-
+      There currently is no established public trading market for our Class B common stock, but
+      each share of Class B common stock is convertible at any time at the option of the holder
+      into one share of Class A common stock and is automatically converted upon sale or transfer
+      into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: CXM}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001514416"
+    ticker: BAND
+    source: "Bandwidth 10-K FY2025, Exhibit 4.1 (Description of Securities)"
+    accn: "0001514416-26-000017"
+    quote: >-
+      shares of Class A common stock and Class B common stock have the same rights and privileges
+      and rank equally, share ratably and are identical in all respects as to all matters,
+      including, without limitation, those described below. [...] Liquidation In the event of our
+      liquidation, dissolution or winding-up, upon the completion of the distributions required
+      with respect to any series of preferred stock that may then be outstanding, our remaining
+      assets legally available for distribution to stockholders shall be distributed on an equal
+      priority, pro rata basis to the holders of Class A common stock and Class B common stock.
+    conversion: >-
+      Each share of Class B common stock is convertible at any time at the option of the holder
+      into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: BAND}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001069899"
+    ticker: PAHC
+    source: >-
+      Phibro Animal Health Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed
+      with accn 0001571049-14-001787 and incorporated in the 10-K FY ended 2026-06-30 (accn
+      0001104659-26-101493), which gives the conversion
+    accn: "0001571049-14-001787"
+    quote: >-
+      holders of Class A Common Stock and Class B Common Stock shall be entitled to receive
+      equally, on a per share basis, such dividends and other distributions in cash, securities or
+      other property of the Corporation as may be declared thereon by the Board of Directors from
+      time to time out of assets or funds of the Corporation legally available therefor [...] the
+      remaining assets of the Corporation available for distribution to stockholders shall be
+      distributed among holders of shares of Class A Common Stock and Class B Common Stock equally
+      on a per share basis
+    conversion: >-
+      Each share of Class B common stock is convertible at any time at the option of the holder
+      into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: PAHC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001883085"
+    ticker: PGY
+    source: >-
+      Pagaya Technologies 10-K FY2025, notes (Net Income (Loss) Per Share); the conversion is from
+      its Exhibit 4.9 (Description of Securities), same accn
+    accn: "0001883085-26-000018"
+    quote: >-
+      The rights, including the liquidation and dividend rights, of the holders of the Company’s
+      Class A Ordinary Shares and Class B Ordinary Shares are identical, except with respect to
+      voting.
+    conversion: >-
+      Each Class B Ordinary Share shall be convertible into one Class A Ordinary Share at the
+      option of the holder, at any time.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: PGY}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001746618"
+    ticker: RVLV
+    source: "Revolve Group 10-K FY2025, notes (Stockholders' Equity, Net Income Per Share)"
+    accn: "0001193125-26-071307"
+    quote: >-
+      The rights of the holders of Class A and Class B common stock are identical, except for
+      voting and conversion rights. [...] As the liquidation and dividend rights are identical for
+      both classes, the undistributed earnings are allocated on a proportionate basis.
+    conversion: >-
+      Each share of Class B common stock is entitled to ten votes per share and is convertible at
+      any time into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: RVLV}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001488139"
+    ticker: AMRC
+    source: >-
+      Ameresco Exhibit 3.1 (Restated Certificate of Incorporation), filed with accn
+      0000950123-10-070340 and incorporated in the 10-K FY2025 (accn 0001628280-26-013574)
+    accn: "0000950123-10-070340"
+    quote: >-
+      Class A Common Stock and Class B Common Stock shall have the same rights and privileges and
+      rank equally, share ratably and be identical in all respects as to all matters. [...] The
+      holders of shares of Class A Common Stock and the holders of shares of Class B Common Stock
+      shall be entitled to share equally, on a per-share basis, in such dividends and other
+      distributions of cash, property or shares of stock of the Corporation as may be declared by
+      the Board of Directors from time to time with respect to the Common Stock [...] In the event
+      of the voluntary or involuntary liquidation, dissolution, or winding up of the Corporation,
+      the holders of Class A Common Stock and the holders of Class B Common Stock shall be entitled
+      to share equally, on a per-share basis, in all assets of the Corporation of whatever kind
+      available for distribution to the holders of Common Stock.
+    conversion: >-
+      Each share of Class B Common Stock shall be convertible into one fully paid and
+      nonassessable share of Class A Common Stock at the option of the holder thereof at any time.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: AMRC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001640428"
+    ticker: EVER
+    source: >-
+      EverQuote Exhibit 3.1 (Restated Certificate of Incorporation), filed with accn
+      0001193125-18-211396 and incorporated in the 10-K FY2025 (accn 0001193125-26-066957), which
+      gives the conversion
+    accn: "0001193125-18-211396"
+    quote: >-
+      Shares of Class A Common Stock and Class B Common Stock shall be treated equally,
+      identically and ratably, on a per share basis, with respect to any Distribution paid or
+      distributed by the Corporation [...] As used herein, the term “Distribution” means (i) any
+      dividend or distribution of cash, property or shares of the Corporation’s capital stock; and
+      (ii) any distribution following or in connection with any liquidation, dissolution or
+      winding up of the Corporation, either voluntary or involuntary.
+    conversion: >-
+      Each share of Class B common stock is convertible into one share of Class A common stock at
+      the option of the holder at any time.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: EVER}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0002057463"
+    ticker: GLIBA
+    source: >-
+      GCI Liberty Exhibit 3.1 (Articles of Incorporation), filed with accn 0001104659-25-067808 and
+      incorporated in the 10-K FY2025 (accn 0001104659-26-013442), whose Exhibit 4.3 (Description
+      of Securities) gives the dividend sentence and whose Item 1A the conversion. No Ventures
+      Group stock is issued (the 10-K: "if and when issued"). Series B is quoted OTC as GLIBB but
+      the 10-K says it "is not actively traded", so it is priced at GLIBA, the series it converts
+      into.
+    accn: "0001104659-25-067808"
+    quote: >-
+      Each share of Series A GCI Group Common Stock, Series B GCI Group Common Stock and Series C
+      GCI Group Common Stock will, except as otherwise provided in this Section A.2., be identical
+      in all respects and will have equal rights, powers and privileges. [...] If dividends are
+      paid on any series of GCI Group common stock, an equal per share dividend will be
+      concurrently paid on the other series of GCI Group common stock.
+    conversion: >-
+      Each share of Series B GCI Group common stock is convertible, at any time at the option of
+      the holder, into one share of Series A GCI Group common stock, which is listed and traded on
+      the Nasdaq Global Select Market under the symbol “GLIBA.”
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: GLIBA}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001809519"
+    ticker: GDRX
+    source: >-
+      GoodRx Holdings Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed with
+      accn 0001193125-20-256438 and incorporated in the 10-K FY2025 (accn 0001809519-26-000031)
+    accn: "0001193125-20-256438"
+    quote: >-
+      Except as otherwise provided herein or required by law, shares of Class A Common Stock and
+      Class B Common Stock shall have the same rights, privileges, preferences and powers, rank
+      equally (including as to dividends and distributions, and upon any liquidation, dissolution,
+      distribution of assets or winding up of the Corporation), share ratably and be identical in
+      all respects and as to all matters.
+    conversion: >-
+      Each share of Class B Common Stock shall be convertible into one (1) fully paid and
+      nonassessable share of Class A Common Stock at the option of the holder thereof at any time
+      upon written notice to the Corporation
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: GDRX}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001422930"
+    ticker: PUBM
+    source: >-
+      PubMatic Exhibit 4.3 (Description of Securities), filed with accn 0001422930-21-000009 and
+      incorporated in the 10-K FY2025 (accn 0001422930-26-000010), which gives the conversion
+    accn: "0001422930-21-000009"
+    quote: >-
+      Any dividend or distributions paid or payable to the holders of shares of Class A common
+      stock and Class B common stock will be paid equally, identically and ratably, on a per share
+      basis [...] upon our liquidation, dissolution or winding up, holders of Class A common stock
+      and Class B common stock will be entitled to receive ratably all of our assets available for
+      distribution to our stockholders
+    conversion: >-
+      Each share of Class B is convertible anytime at the option of the holder into one share of
+      Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: PUBM}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001109116"
+    ticker: EVC
+    source: >-
+      Entravision Exhibit 4.1 (Fourth Amended and Restated Certificate of Incorporation), filed with
+      accn 0000950170-24-078508, and Exhibit 4.1 (Description of Securities), accn
+      0000950170-24-031460, both incorporated in the 10-K FY2025 (accn 0001193125-26-093993)
+    accn: "0000950170-24-078508"
+    quote: >-
+      each of the shares of Class U Common Stock shall be treated in an identical manner in all
+      respects, including with respect to dividends and treatment upon liquidation, to shares of
+      Class A Common Stock.
+    conversion: >-
+      Shares of Entravision’s Class U common stock are convertible into shares of Entravision’s
+      Class A common stock on a share-for-share basis automatically upon the transfer of such
+      shares to a person or entity which is not an affiliate of the holder.
+    classes:
+      - {member: "evc:CommonClassUMember", priced_at: EVC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001825088"
+    ticker: DFH
+    source: >-
+      Dream Finders Homes Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed
+      with accn 0001140361-21-002037 and incorporated in the 10-K FY2025 (accn 0001628280-26-010837)
+    accn: "0001140361-21-002037"
+    quote: >-
+      the holders of Class A Common Stock and Class B Common Stock shall be entitled to share
+      equally, identically and ratably, on a per share basis, with respect to any dividend or other
+      distribution paid or distributed by the Corporation [...] In the event of any voluntary or
+      involuntary liquidation, dissolution or winding-up of the Corporation, the holders of Class A
+      Common Stock and Class B Common Stock shall be entitled to share equally, identically and
+      ratably in all assets remaining after the payment of any liabilities
+    conversion: >-
+      Each share of Class B Common Stock shall be convertible at any time at the option of the
+      holder thereof, and without the payment of additional consideration by the holder thereof,
+      into one share of Class A Common Stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: DFH}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001829864"
+    ticker: TASK
+    source: >-
+      TaskUs Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed with accn
+      0001193125-21-191190 and incorporated in the 10-K FY2025 (accn 0001829864-26-000012); the
+      conversion is from the 10-K (notes, Stockholders' Equity)
+    accn: "0001193125-21-191190"
+    quote: >-
+      Except as otherwise provided herein or required by law, shares of Class A Common Stock and
+      Class B Common Stock shall have the same rights, privileges, preferences and powers, rank
+      equally (including as to dividends and distributions, and upon any liquidation, dissolution,
+      distribution of assets or winding up of the Corporation), share ratably and be identical in
+      all respects and as to all matters.
+    conversion: >-
+      Each share of Class B common stock is entitled to ten votes per share and is convertible into
+      one share of Class A common stock at any time or automatically upon certain conditions but no
+      later than June 10, 2028
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: TASK}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0000928658"
+    ticker: CVLG
+    source: >-
+      Covenant Logistics Group Exhibit 4.3 (Description of Securities), filed with accn
+      0001437749-23-004926 and incorporated in the 10-K FY2025 (accn 0001437749-26-006086)
+    accn: "0001437749-23-004926"
+    quote: >-
+      Holders of Class A common stock and Class B common stock are entitled to receive dividends
+      payable in cash or property other than common stock on an equal basis, if and when such
+      dividends are declared by the Board of Directors from funds legally available [...] In the
+      event of liquidation, dissolution, or winding up, holders of Class A and Class B common stock
+      share with each other on a ratable basis as a single class in our assets
+    conversion: >-
+      A holder of Class B common stock may convert its Class B common stock into Class A common
+      stock at any time at the ratio of one share of Class A common stock for each share of Class B
+      common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: CVLG}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0000880117"
+    ticker: JBSS
+    source: "John B. Sanfilippo & Son 10-K FY ended 2026-06-25, Exhibit 4.1 (Description of Securities) and Item 5"
+    accn: "0001193125-26-356919"
+    quote: >-
+      When and as dividends are declared on any shares of Common Stock and Class A Stock, whether
+      payable in cash, property or securities of the Company, the holders of Common Stock and Class
+      A Stock will be entitled to share equally, share for share, in such dividends. [...] Holders
+      of Common Stock and Class A Stock will share ratably in all assets legally available for
+      distribution to our stockholders in the event of dissolution.
+    conversion: >-
+      In addition, each share of Class A Stock is convertible at the option of the holder at any
+      time into one share of Common Stock
+    classes:
+      - {member: "us-gaap:CommonClassAMember", priced_at: JBSS}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0000072573"
+    ticker: MOV
+    source: >-
+      Movado Group Exhibit 4.2 (Description of Securities), filed with accn 0001564590-20-013004 and
+      incorporated in the 10-K FY ended 2026-01-31 (accn 0001193125-26-115298). Class A has an SEC
+      ticker (MOVAA) but the 10-K says "There is currently no established public trading market
+      for the class A common stock", so it is priced at MOV, the common stock it converts into.
+    accn: "0001564590-20-013004"
+    quote: >-
+      Shares of Common Stock and Class A Common Stock will share equally on a per share basis in
+      any dividends declared by the Board of Directors. [...] Upon the liquidation, dissolution or
+      winding up of the Company, the holders of Common Stock and Class A Common Stock are entitled
+      to receive ratably the net assets of the Company
+    conversion: >-
+      Each holder of shares of Class A Common Stock is entitled to convert, at any time and from
+      time to time, any and all such shares into the same number of shares of Common Stock.
+    classes:
+      - {member: "us-gaap:CommonClassAMember", priced_at: MOV}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001788882"
+    ticker: ROOT
+    source: >-
+      Root Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed with accn
+      0001628280-20-015173 and incorporated in the 10-K FY2025 (accn 0001788882-26-000014), which
+      gives the conversion
+    accn: "0001628280-20-015173"
+    quote: >-
+      any dividends paid to the holders of shares of Class A Common Stock and Class B Common Stock
+      shall be paid pro rata, on an equal priority, pari passu basis [...] the remaining assets of
+      the Company legally available for distribution to stockholders, or consideration payable to
+      the stockholders of the Company, in the case of an Acquisition constituting a Liquidation
+      Event, shall be distributed on an equal priority, pro rata basis to the holders of Class A
+      Common Stock and Class B Common Stock
+    conversion: >-
+      Our Class B common stock is neither listed nor traded, but each share of Class B common stock
+      is convertible at any time at the option of the holder into one share of Class A common stock
+      and is automatically converted upon sale or transfer into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: ROOT}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001517375"
+    ticker: SPT
+    source: >-
+      Sprout Social Exhibit 4.4 (Description of Securities), filed with accn 0001517375-20-000012,
+      and Exhibit 3.1 (Amended and Restated Certificate of Incorporation), accn
+      0001628280-19-015150, both incorporated in the 10-K FY2025 (accn 0001517375-26-000015)
+    accn: "0001517375-20-000012"
+    quote: >-
+      The rights of the holders of Class A common stock and Class B common stock are identical,
+      except with respect to voting, conversion and transfer rights. [...] shall have the same
+      rights, privileges and powers, rank equally (including as to dividends and distributions, and
+      upon any liquidation, dissolution, distribution of assets or winding up of the Corporation),
+      share ratably and be identical in all respects and as to all matters.
+    conversion: >-
+      Each outstanding share of our Class B common stock is convertible at any time at the option
+      of the holder into one share of our Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: SPT}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001840502"
+    ticker: TBLA
+    source: >-
+      Taboola.com Exhibit 3.1 (Amended and Restated Articles of Association), filed with accn
+      0001140361-23-001725 and incorporated in the 10-K FY2025 (accn 0001840502-26-000004)
+    accn: "0001140361-23-001725"
+    quote: >-
+      Except only with respect to voting rights and to the rights to receive notice of meetings of
+      the shareholders (or any class thereof), the Non-Voting Ordinary Shares shall have rights and
+      privileges identical in all respects and matters to the rights and privileges of Ordinary
+      Shares (including if applicable, upon liquidation, dissolution or winding up of the Company)
+      [...] the Shares shall rank pari passu in all respects and matters.
+    conversion: >-
+      Immediately prior to, and as a condition to the transfer of a Non-Voting Ordinary Share by
+      the holder thereof to a non-Affiliated person or entity, each such Non-Voting Ordinary Share
+      shall be converted, without payment of any additional consideration, into one (1) fully-paid
+      and non-assessable Ordinary Share
+    classes:
+      - {member: "us-gaap:NonvotingCommonStockMember", priced_at: TBLA}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001874315"
+    ticker: SATL
+    source: >-
+      Satellogic Exhibit 3.2 (Certificate of Incorporation), filed with accn 0001437749-25-009269
+      and incorporated in the 10-K FY2025 (accn 0001874315-26-000013)
+    accn: "0001437749-25-009269"
+    quote: >-
+      the holders of record of Common Stock shall share ratably, on a per share basis, in all
+      dividends, whether payable in cash, stock or otherwise. [...] Upon any liquidation,
+      dissolution or winding up of the affairs of the Corporation, whether voluntary or
+      involuntary, holders of Common Stock will be entitled to receive all assets of the
+      Corporation available for distribution to its stockholders ratably in proportion to the
+      number of shares of Class A Common Stock and/or Class B Common Stock held of record by them
+    conversion: >-
+      Each share of Class B Common Stock shall be convertible into one (1) share of Class A Common
+      Stock at the option of the Class B Holder at any time upon written notice to the Corporation.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: SATL}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001494582"
+    ticker: BOC
+    source: "Boston Omaha 10-K FY2025, Item 1A and notes (Stockholders' Equity)"
+    accn: "0001437749-26-010341"
+    quote: >-
+      Each share of Class B common stock is identical to the Class A common stock in liquidation,
+      dividend and similar rights.
+    conversion: >-
+      580,558 shares of our Class B common stock, which converts on a one for one basis into an
+      equivalent number of shares of our Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: BOC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001709164"
+    ticker: HBB
+    source: >-
+      Hamilton Beach Brands Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed
+      with accn 0001193125-17-291492 and incorporated in the 10-K FY2025 (accn
+      0001709164-26-000037), which gives the conversion
+    accn: "0001193125-17-291492"
+    quote: >-
+      Each share of Class A Common Stock and Class B Common Stock shall be equal in respect of
+      rights to dividends and other distributions in cash, stock or property of the Corporation
+      [...] the remaining assets and funds of the Corporation shall be divided among and paid
+      ratably, in accordance with the number of shares of Class A Common Stock and Class B Common
+      Stock held by each such holder, to the holders of Class A Common Stock and Class B Common
+      Stock.
+    conversion: "Class B Common is convertible into Class A Common on a one-for-one basis."
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: HBB}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001514991"
+    ticker: AMCX
+    source: >-
+      AMC Networks Exhibit 3.1 (Articles of Incorporation), filed with accn 0001193125-25-137075 and
+      incorporated in the 10-K FY2025 (accn 0001514991-26-000011), which gives the conversion
+    accn: "0001193125-25-137075"
+    quote: >-
+      holders of Class A Common Stock and Class B Common Stock shall be entitled to receive equally
+      on a per share basis such dividends and other distributions in cash, stock or property of the
+      Corporation [...] the remaining assets and funds of the Corporation shall be divided among,
+      and paid ratably to the holders of Class A Common Stock and Class B Common Stock (including
+      those persons who shall become holders of Class A Common Stock by reason of the conversion of
+      their shares of Class B Common Stock) as a single class.
+    conversion: >-
+      AMC Networks Class B shares can be converted to AMC Networks Class A Common Stock at any time
+      with a conversion ratio of one AMC Networks Class A common share for one AMC Networks Class B
+      common share.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: AMCX}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001891027"
+    ticker: MNTN
+    source: "MNTN 10-K FY2025, notes (Class A and Class B Common Stock) and Exhibit 4.3 (Description of Capital Stock)"
+    accn: "0001891027-26-000019"
+    quote: >-
+      The rights of the holders of our Class A common stock and our Class B common stock are
+      identical, except with respect to voting, conversion and transfer rights. [...] In the event
+      of our liquidation or dissolution, the holders of our Class A common stock and our Class B
+      common stock will be entitled to receive proportionately our net assets available for
+      distribution to stockholders
+    conversion: >-
+      Each outstanding share of our Class B common stock is convertible at any time at the option
+      of the holder into one share of our Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: MNTN}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001576942"
+    ticker: SFIX
+    source: >-
+      Stitch Fix Exhibit 3.1 (Restated Certificate of Incorporation), filed with accn
+      0001193125-17-349294 and incorporated in the 10-K FY ended 2026-08-01 (accn
+      0001628280-26-063365), which gives the conversion
+    accn: "0001193125-17-349294"
+    quote: >-
+      Any dividends paid to the holders of shares of Class A Common Stock and Class B Common Stock
+      shall be paid pro rata, on an equal priority, pari passu basis [...] the remaining assets of
+      the Company legally available for distribution to stockholders shall be distributed on an
+      equal priority, pro rata basis to the holders of Class A Common Stock and Class B Common
+      Stock
+    conversion: >-
+      Each share of Class B common stock is convertible at any time at the option of the
+      stockholder into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: SFIX}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001319947"
+    ticker: DBI
+    source: >-
+      Designer Brands Exhibit 4.2 (Description of the Registrant's Securities), filed with accn
+      0001319947-20-000025 and incorporated in the 10-K FY ended 2026-01-31 (accn
+      0001319947-26-000022)
+    accn: "0001319947-20-000025"
+    quote: >-
+      Holders of Class A Common Shares and Class B Common Shares will share in an equal amount per
+      share in any dividend declared by the board of directors [...] The holders of Common Shares
+      would be entitled to receive a pro rata distribution of any excess amount.
+    conversion: >-
+      Holders of Class B Common Shares have the right, upon notice to the Company, to convert each
+      Class B Common Share to one Class A Common Share.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: DBI}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0000832428"
+    ticker: SSP
+    source: >-
+      E.W. Scripps Exhibit 3.05 (Amended and Restated Articles of Incorporation) and Exhibit 4.03
+      (Description of Securities), filed with accn 0000832428-23-000019 and incorporated in the 10-K
+      FY2025 (accn 0000832428-26-000010)
+    accn: "0000832428-23-000019"
+    quote: >-
+      the amount of any such dividend payable on each of the Class A Common Shares shall be equal
+      in all cases to the amount of such dividend payable on each of the Common Voting Shares, and
+      the amount of any such dividend payable on each of the Common Voting Shares shall be equal in
+      all cases to the amount of the dividend payable on each of the Class A Common Shares. [...] In
+      the event of liquidation, dissolution or winding up, holders of class A common shares and
+      common voting shares are entitled to participate equally, share for share, in the assets
+      available for distribution.
+    conversion: >-
+      Each Common Voting Share may at any time be converted at the election of the holder thereof
+      into one Class A Common Share.
+    classes:
+      - {member: "ssp:VotingCommonStockMember", priced_at: SSP}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001755953"
+    ticker: ABTC
+    source: >-
+      American Bitcoin Exhibit 3.2 (Second Amended and Restated Certificate of Incorporation),
+      filed with accn 0001213900-25-083726 and incorporated in the 10-K FY2025 (accn
+      0001193125-26-127278). The cover's Class C has 0 shares and is not summed.
+    accn: "0001213900-25-083726"
+    quote: >-
+      the holders of each series of Common Stock shall be entitled to receive, on a per share
+      basis, the same form and amount of dividends and other distributions of cash, property or
+      shares of stock of the Corporation [...] In the event of a voluntary or involuntary
+      liquidation, dissolution, distribution of assets or winding up of the Corporation, the
+      holders of each series of Common Stock shall be entitled to share equally, on a per share
+      basis, in all assets of the Corporation of whatever kind available for distribution to the
+      holders of Common Stock.
+    conversion: >-
+      At any time, any holder of shares of Class B Common Stock or Class C Common Stock, at the
+      option of such holder, may convert any share of Class B Common Stock or Class C Common Stock
+      held by such holder at any time after the date of issuance of such share, in each case, at
+      the office of the Corporation or any transfer agent for such stock, into one (1) validly
+      issued, fully paid and nonassessable share of Class A Common Stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: ABTC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0000064472"
+    ticker: GENC
+    source: "Gencor Industries 10-K FY ended 2025-09-30, Exhibit 4.2 (Description of Securities) and Item 5"
+    accn: "0001193125-25-312742"
+    quote: >-
+      Holders of our Common Stock and our Class B Stock are entitled to receive cash dividends at
+      the same rate if and when declared by our Board out of funds legally available therefor
+      [...] With respect to distributions other than cash dividends, all other distributions,
+      including stock dividends and all other distributions and rights including distributions upon
+      liquidation, our Common Stock and our Class B Stock will rank equally and have the same rights
+    conversion: >-
+      Our Class B Stock will be convertible on a share-for-share basis at all times other than while
+      our stock transfer books are closed for any purpose.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: GENC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0002080921"
+    ticker: APC
+    source: >-
+      ARKO Petroleum 10-K FY2025, Exhibit 4.1 (Description of Securities); the conversion is from
+      its Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed with accn
+      0001193125-26-034394 and incorporated in the 10-K. Class B is held by ARKO Corp. (the parent).
+    accn: "0001193125-26-131747"
+    quote: >-
+      Cash dividends paid in respect of our Class A common stock will also be paid in respect of
+      our Class B common stock equally on a per share basis. [...] the holders of shares of Class A
+      common stock are entitled to share ratably (together with the holders of Class B common
+      stock) in all of our remaining assets and funds available for distribution to holders of
+      shares of common stock.
+    conversion: >-
+      ARKO Parent (as defined below), as holder of shares of Class B Common Stock may convert any or
+      all of such shares of Class B Common Stock at any time into Class A Common Stock on a
+      one-for-one basis at the option of ARKO Parent.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: APC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001299969"
+    ticker: CHCI
+    source: >-
+      Comstock Holding Companies Exhibit 3.1 (Amended and Restated Certificate of Incorporation),
+      filed with accn 0001193125-15-378579 and incorporated in the 10-K FY2025 (accn
+      0001628280-26-018409); "Common Stock" there is the Class A and Class B together
+    accn: "0001193125-15-378579"
+    quote: >-
+      holders of Common Stock shall be entitled to receive equally, on a per share basis, such
+      dividends and other distributions in cash, securities or other property of the Corporation
+      [...] the remaining net assets of the Corporation shall be distributed among holders of
+      shares of Common Stock equally on a per share basis.
+    conversion: >-
+      The holder of each share of Class B Common Stock shall have the right at any time, or from
+      time to time, at such holder’s option, to convert such share into one fully paid and
+      nonassessable share of Class A Common Stock
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: CHCI}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001524025"
+    ticker: TLYS
+    source: >-
+      Tilly's Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed with accn
+      0001193125-11-242512 and incorporated in the 10-K FY ended 2026-01-31 (accn
+      0001628280-26-024440)
+    accn: "0001193125-11-242512"
+    quote: >-
+      Except as otherwise expressly provided in this Certificate of Incorporation, the powers,
+      preferences and rights of the holders of Class A Common Stock and holders of Class B Common
+      Stock, and the qualifications, limitations and restrictions thereof, shall be in all respects
+      identical.
+    conversion: >-
+      A share of Class B Common Stock shall be automatically converted into one share of Class A
+      Common Stock effective immediately upon
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: TLYS}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001534969"
+    ticker: SERA
+    source: "Sera Prognostics 10-K FY2025, notes (Stockholders' Equity, Net Loss Per Share) and Item 5"
+    accn: "0001534969-26-000009"
+    quote: >-
+      The rights, including the liquidation and dividend rights, of the holders of the Company’s
+      Class A and Class B common stock are identical, except with respect to voting and conversion.
+    conversion: >-
+      Each share of Class B common stock may be converted at any time to one share of Class A
+      common stock at the option of its holder, subject to the ownership limitations provided for in
+      the Company’s amended and restated certificate of incorporation, as amended.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: SERA}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001009759"
+    ticker: CEPL
+    source: >-
+      Capstone Energy Plus 10-K FY ended 2026-03-31 (notes) and its Exhibit 3.1 (Certificate of
+      Incorporation), filed with accn 0001104659-23-124877 and incorporated in the 10-K
+    accn: "0001104659-26-077817"
+    quote: >-
+      As both classes carry identical economic rights, earnings per share is presented on a
+      combined basis. [...] the holders of the shares of Common Stock and the holders of any shares
+      of Non-Voting Common Stock each shall be entitled to receive such dividends and other
+      distributions (payable in cash, property or capital stock of the Corporation) when, as and if
+      declared thereon by the Board from time to time out of any assets or funds of the Corporation
+      legally available therefor and shall share equally on a per share basis in such dividends and
+      distributions.
+    conversion: >-
+      Each share of non-voting common stock automatically converts into one share of common stock
+      upon transfer
+    classes:
+      - {member: "us-gaap:NonvotingCommonStockMember", priced_at: CEPL}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001826889"
+    ticker: BODI
+    source: >-
+      The Beachbody Company Exhibit 4.3 (Description of Securities), filed with accn
+      0000950170-22-002537, and Exhibit 3.1 (Certificate of Incorporation), accn
+      0000950170-25-046760, both incorporated in the 10-K FY2025 (accn 0001193125-26-100284)
+    accn: "0000950170-22-002537"
+    quote: >-
+      The Class X common stock is identical to our Class A common stock in all respects, except
+      that the holders of our Class X common stock will be entitled to cast 10 votes per Class X
+      share.
+    conversion: >-
+      Each share of Class X Common Stock shall be convertible into one share of Class A Common Stock
+      at the option of the holder thereof at any time upon written notice to the transfer agent of
+      the Corporation.
+    classes:
+      - {member: "body:CommonClassXMember", priced_at: BODI}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001783328"
+    ticker: TCRX
+    source: >-
+      TScan Therapeutics Exhibit 3.1 (Amended and Restated Certificate of Incorporation), filed
+      with accn 0001193125-21-219696 and incorporated in the 10-K FY2025 (accn 0001193125-26-089884)
+    accn: "0001193125-21-219696"
+    quote: >-
+      holders of shares of Voting Common Stock and Non-Voting Common Stock shall be entitled to
+      receive on a pari passu basis such dividends and distributions and other distributions in
+      cash, stock or property of the Corporation [...] shares of Voting Common Stock and Non-Voting
+      Common Stock shall be entitled to receive on a pari passu basis the assets and funds of the
+      Corporation available for distribution in the event of any liquidation, dissolution or
+      winding up of the affairs of the Corporation, whether voluntary or involuntary.
+    conversion: >-
+      Each holder of shares of Non-Voting Common Stock shall have the right to convert each share of
+      Non-Voting Common Stock held by such holder into one (1) share of Voting Common Stock at such
+      holder’s election by providing written notice to the Corporation
+    classes:
+      - {member: "us-gaap:NonvotingCommonStockMember", priced_at: TCRX}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001061069"
+    ticker: AWX
+    source: >-
+      Avalon Holdings Articles of Incorporation (Article FOURTH, Division C) and description of
+      capital stock, in the 1998 filing accn 0000950132-98-000427 incorporated in the 10-K FY2025
+      (accn 0001437749-26-009091)
+    accn: "0000950132-98-000427"
+    quote: >-
+      No dividend or other distribution upon the shares of Class A Common Stock or the shares of
+      Class B Common Stock of the Corporation shall be made unless a corresponding and, subject to
+      the next sentence, pro rata dividend or distribution is made upon the shares of the other
+      class of Common Stock. [...] In the event of any liquidation, dissolution or winding up of the
+      Corporation or any reduction in its capital resulting in any distribution of its assets to
+      its shareholders, the holders of the Class A and Class B Common Stock shall be entitled to
+      receive, as a single class pro rata, the assets of the Corporation remaining for distribution
+      to its shareholders.
+    conversion: >-
+      Each share of Avalon Class B Common Stock is convertible at any time, at the option of and
+      without cost to its holder, into one share of Avalon Class A Common Stock
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: AWX}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001735041"
+    ticker: GTEC
+    source: "Greenland Technologies Holding 10-K FY2025, Item 5 / description of share capital"
+    accn: "0001213900-26-032928"
+    quote: >-
+      Economic Rights Both classes have identical rights to dividends, distributions, and
+      liquidation proceeds.
+    conversion: >-
+      Each Class B ordinary share is convertible into one Class A ordinary share at any time by the
+      holder thereof
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: GTEC}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001823878"
+    ticker: MYPS
+    source: >-
+      PLAYSTUDIOS Exhibit 3.1 (Second Amended and Restated Certificate of Incorporation), filed with
+      accn 0001823878-21-000008 and incorporated in the 10-K FY2025 (accn 0001823878-26-000020)
+    accn: "0001823878-21-000008"
+    quote: >-
+      shares of Class A Common Stock and Class B Common Stock shall have the same rights and powers,
+      share ratably and be identical in all respects as to all matters [...] Any dividends paid to
+      the holders of shares of Common Stock shall be paid pro rata to the holders of the Class A
+      Common Stock and Class B Common Stock, on an equal priority, pari passu basis. [...] the
+      assets of the Corporation legally available for distribution to stockholders shall be
+      distributed on an equal priority, pro rata basis to the holders of Class A Common Stock and
+      Class B Common Stock
+    conversion: >-
+      Each share of Class B Common Stock will automatically convert into one fully paid and
+      nonassessable share of Class A Common Stock on the Final Conversion Date.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: MYPS}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001892292"
+    ticker: MSS
+    source: "Maison Solutions 10-K FY ended 2025-04-30, Item 5 and notes (Stockholders' Equity)"
+    accn: "0001213900-25-075991"
+    quote: >-
+      While the economic rights of our common stock are the same, the Class A common stock has one
+      (1) vote per share, while Class B common stock has ten (10) votes per share. [...] the rights
+      of the holders of Class A common stock and Class B common stock are identical, except with
+      respect to voting and conversion rights.
+    conversion: >-
+      Each share of Class B common stock is entitled to ten (10) votes and is convertible at any
+      time into one share of Class A common stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: MSS}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001703056"
+    ticker: ADT
+    source: >-
+      ADT Exhibit 3.1 (Amended and Restated Certificate of Incorporation, as amended), filed with
+      accn 0001193125-20-248089 and incorporated in the 10-K FY2025 (accn 0001703056-26-000022),
+      which gives the conversion
+    accn: "0001193125-20-248089"
+    quote: >-
+      Except as expressly provided in this Section 4.02, including the voting restriction
+      applicable to Class B Common Stock set forth in Section 4.02(a)(i), shares of Common Stock and
+      Class B Common Stock shall have the same rights and privileges and rank equally, share
+      ratably, and be identical in all respects as to all matters.
+    conversion: >-
+      Class B common stock is not listed for public trading on any exchange or market system;
+      however, each share will become immediately convertible into one share of common stock, at
+      the option of the holder, subject to certain timing and restrictions.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: ADT}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
+  - cik: "0001805521"
+    ticker: FFAI
+    source: "Faraday Future Intelligent Electric 10-K FY2025, Exhibit 4.1 (Description of Securities)"
+    accn: "0001628280-26-022509"
+    quote: >-
+      Shares of Class A Common Stock and Class B Common Stock shall be treated equally, identically
+      and ratably, on a per share basis, with respect to any dividend paid by the Company [...]
+      Upon the dissolution, liquidation or winding up of the company, subject to the rights, if
+      any, of the holders of our Preferred Stock, the holders of our Common Stock shall be entitled
+      to receive the assets of the company available for distribution to its stockholders ratably
+      in proportion to the number of shares held by them.
+    conversion: >-
+      Shares of Class B Common Stock have the right to convert into shares of Class A Common Stock
+      at any time at the rate of one share of Class A Common Stock for each share of Class B Common
+      Stock.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: FFAI}
+    checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+
 # Registrants whose cover lists symbols on StatementClassOfStockAxis members that aren't classes of
 # one common equity: never summed into a market cap (universe/listed_classes.py). Evidence: the
 # latest cached 10-Q cover (dei facts by class) and what its members are.
