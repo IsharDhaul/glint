@@ -15,7 +15,7 @@ describe("plainText", () => {
   it("leaves no internal token in any live metric's text", () => {
     for (const m of metrics.metrics) {
       const texts = [m.definition, ...Object.values(m.applicability.notes as Record<string, string>), m.tells_you ?? "", m.misleads ?? ""];
-      for (const t of texts) expect(plainText(t), m.id).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b|§|config\/|\bF20\b/);
+      for (const t of texts) expect(plainText(t), m.id).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b|§|config\/|\bF20\b|metric_history/);
     }
   });
 });

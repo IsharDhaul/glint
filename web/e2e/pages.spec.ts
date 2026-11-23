@@ -52,6 +52,22 @@ test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
 
   await page.goto("/metrics?mock=ok#gross_margin");
   await expect(page.locator("#gross_margin")).toBeInViewport();
+  // An entry: what it tells you, the formula in mono, when it misleads; no reason codes.
+  const fcf = page.getByRole("article", { name: "FCF yield" });
+  await expect(fcf).toContainText("When it misleads");
+  await expect(fcf.locator(".font-code").first()).toHaveText("fcf_ttm / market_cap");
+  for (const t of await page.getByRole("article").allTextContents()) expect(t).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b|metric_history|§/);
+  // Inputs that are metrics link to their entries.
+  await fcf.getByRole("link", { name: "Market cap" }).click();
+  await expect(page).toHaveURL(/#market_cap$/);
+  await expect(page.locator("#market_cap")).toBeInViewport();
+});
+
+test("metric names on the company page link to their dictionary entries", async ({ page }) => {
+  await page.goto("/company/SYN0186?mock=ok");
+  await page.getByRole("region", { name: "All metrics" }).getByRole("link", { name: "ROIC", exact: true }).click();
+  await expect(page).toHaveURL(/\/metrics#roic$/);
+  await expect(page.locator("#roic")).toBeInViewport();
 });
 
 test("about page states the principles and the disclaimer", async ({ page }) => {

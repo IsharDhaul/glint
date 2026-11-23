@@ -3,7 +3,9 @@ import { useId, type ReactNode } from "react";
 
 /**
  * Hover- and keyboard-reachable tooltip (SPEC §3.5). The trigger is focusable and points at the
- * tip with aria-describedby, so screen readers announce it on focus.
+ * tip with aria-describedby, so screen readers announce it on focus. When the trigger is itself a
+ * link or button, pass children as a function: it gets the aria-describedby to put on that
+ * control, and the wrapper adds no tab stop of its own.
  */
 export function Tooltip({
   tip,
@@ -11,15 +13,19 @@ export function Tooltip({
   side = "top",
 }: {
   tip: ReactNode;
-  children: ReactNode;
+  children: ReactNode | ((describedBy: { "aria-describedby": string }) => ReactNode);
   side?: "top" | "bottom";
 }) {
   const id = useId();
   return (
     <span className="group relative inline-flex">
-      <span tabIndex={0} aria-describedby={id} className="cursor-help rounded-control">
-        {children}
-      </span>
+      {typeof children === "function" ? (
+        children({ "aria-describedby": id })
+      ) : (
+        <span tabIndex={0} aria-describedby={id} className="cursor-help rounded-control">
+          {children}
+        </span>
+      )}
       <span
         role="tooltip"
         id={id}

@@ -5,10 +5,13 @@ import dynamic from "next/dynamic";
 import { useMemo, useState, type ReactNode } from "react";
 import { Figures } from "./Figures";
 import { displayName } from "@/lib/names";
-import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
+import { CATEGORY_LABEL } from "@/lib/labels";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
 import { PercentileTick } from "@/components/ui/PercentileTick";
+import { MetricTip } from "@/components/ui/MetricTip";
+import { metricHref } from "@/lib/metricText";
+import Link from "next/link";
 import { InfoTip, Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
 import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
@@ -401,20 +404,12 @@ function MetricsByCategory({
                 return (
                   <div key={m.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-cell py-1 ${hot ? "shadow-[inset_2px_0_0_var(--forest)]" : ""}`}>
                     <dt className="min-w-0 text-label text-ink-soft">
-                      <Tooltip
-                        tip={
-                          <>
-                            <span className="block">{plainText(m.definition)}</span>
-                            <span className="mt-1 block text-muted">
-                              {m.basis.toUpperCase()}, {UNIT_LABEL[m.unit]}
-                              {m.tier === "price" ? `, price as of ${formatDate(data.as_of.prices)}` : ", SEC filings"}
-                            </span>
-                            {m.inputs.length > 0 && <span className="mt-1 block font-code text-meta text-muted">{m.inputs.join(", ")}</span>}
-                          </>
-                        }
-                        side="bottom"
-                      >
-                        {m.name}
+                      <Tooltip tip={<MetricTip def={m} extra={m.tier === "price" ? `price as of ${formatDate(data.as_of.prices)}` : "SEC filings"} />} side="bottom">
+                        {(described) => (
+                          <Link href={metricHref(m.id)} {...described} className="rounded-control underline-offset-2 hover:underline">
+                            {m.name}
+                          </Link>
+                        )}
                       </Tooltip>
                       {m.tier === "price" && (
                         <span className="ml-1 text-meta text-muted" title="Uses the latest market price">

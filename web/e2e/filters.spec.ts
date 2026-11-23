@@ -10,7 +10,7 @@ test("add a filter from the keyboard and type a threshold in display units", asy
   const picker = page.getByRole("dialog", { name: "Add a filter" });
   await expect(picker).toBeVisible();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("roic");
-  await expect(picker).toContainText("NOPAT"); // definition preview
+  await expect(picker).toContainText("nopat_ttm / average invested capital"); // formula preview
   await page.keyboard.press("Enter");
   await expect(picker).toBeHidden();
 

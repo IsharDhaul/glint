@@ -1,9 +1,10 @@
 "use client";
 
+import { metricHref, splitDefinition } from "@/lib/metricText";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { components } from "@/lib/api/types";
 import { FILTER_FIELDS } from "@/lib/screen/filters";
-import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, plainText, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
+import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
 import type { MetricDefinition } from "@/lib/screen/types";
 
 type Category = components["schemas"]["Category"];
@@ -140,18 +141,23 @@ function Preview({ option }: { option: Option }) {
       <div className="flex items-center gap-2">
         <p className="font-medium">{d.name}</p>
       </div>
-      <p className="text-muted">{plainText(d.definition)}</p>
+      {d.tells_you && <p className="text-ink-soft">{d.tells_you}</p>}
+      <p className="font-code text-meta text-ink-soft">{splitDefinition(d.definition).formula}</p>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
         <dt className="text-muted">Unit</dt>
         <dd>{UNIT_LABEL[d.unit]}</dd>
         <dt className="text-muted">Basis</dt>
         <dd>{BASIS_LABEL[d.basis]}</dd>
-        <dt className="text-muted">Better</dt>
+        <dt className="text-muted">Direction</dt>
         <dd>{BETTER_LABEL[d.better]}</dd>
-        <dt className="text-muted">Tier</dt>
+        <dt className="text-muted">Source</dt>
         <dd>{TIER_LABEL[d.tier]}</dd>
       </dl>
-      {d.inputs.length > 0 && <p className="font-code text-meta break-words text-muted">inputs: {d.inputs.join(", ")}</p>}
+      <a href={metricHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+        Full entry in the metric dictionary
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {d.inputs.length > 0 && <p className="text-meta break-words text-muted">Inputs: <span className="font-code">{d.inputs.join(", ")}</span></p>}
     </div>
   );
 }

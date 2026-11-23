@@ -1,13 +1,15 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { memo, useId, useMemo, type ReactNode } from "react";
+import { memo, useId, type ReactNode } from "react";
 import { IconButton } from "@/components/ui/Button";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { MetricTip } from "@/components/ui/MetricTip";
+import { metricHref } from "@/lib/metricText";
+import Link from "next/link";
 import type { components } from "@/lib/api/types";
 import { formatCount, type Unit } from "@/lib/format";
-import { plainText, UNIT_LABEL } from "@/lib/labels";
 import { describeCondition } from "@/lib/screen/describe";
 import { allowedComparators, CMP_LABEL, FILTER_FIELDS, isComplete, unitOf, valueKind, vsMedianUnit, withComparator } from "@/lib/screen/filters";
 import type { NodePath } from "@/lib/screen/filters";
@@ -78,7 +80,7 @@ function FilterRowView({
   const summary = complete ? describeCondition(cond, metrics) : `${name}: needs a value`;
   const hint = incompleteHint(cond, kind);
   const numeric = def !== undefined && kind === "number";
-  const tip = useMemo(() => (def ? `${plainText(def.definition)} · ${def.basis.toUpperCase()} · ${UNIT_LABEL[def.unit]}` : "Glint sector (from the SIC code)"), [def]);
+  const tip = def ? <MetricTip def={def} more={false} /> : "Glint sector (from the SIC code)";
 
   return (
     <div role="group" aria-label={`Filter: ${summary}`} className="group/row">
@@ -172,6 +174,12 @@ function FilterRowView({
           )}
           {def && kind === "range" && dist && (
             <Histogram dist={dist} threshold={Array.isArray(cond.value) ? (cond.value as [number, number]) : null} cmp={cond.cmp} unit={unit} label={`${name} distribution in the universe`} />
+          )}
+          {def && (
+            <Link href={metricHref(def.id)} className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+              <Icon name="info" />
+              How {name} is computed
+            </Link>
           )}
           {kind !== "none" && (
             <label className="flex items-center gap-2 text-label text-ink-soft">

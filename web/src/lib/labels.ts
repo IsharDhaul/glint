@@ -72,6 +72,7 @@ const PLAIN_REWRITES: [RegExp, string][] = [
   [/\s*\(§[\d.]+(?: rules? [\d–-]+)?\)/g, ""],
   [/§[\d.]+(?: rules? [\d–-]+)?:\s*/g, ""],
   [/ in config\/share_classes\.yaml/g, " on Glint's share-class list"],
+  [/\s*The \w+ parts are stored in metric_history as \S+\./g, ""],
 ];
 
 /** Registry prose for people: no reason codes, spec section numbers or config paths. */
