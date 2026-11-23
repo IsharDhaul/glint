@@ -126,6 +126,11 @@ def test_duration_classes() -> None:
     assert d.classify(370) is DurationClass.FISCAL_YEAR  # 53-week year
     assert d.classify(120) is DurationClass.OTHER
     assert d.classify(0) is DurationClass.OTHER
+    # Memoized: a second call gives the same class; the cache doesn't affect equality.
+    assert [d.classify(n) for n in (90, 120, 90)] == [
+        DurationClass.QUARTER, DurationClass.OTHER, DurationClass.QUARTER
+    ]  # fmt: skip
+    assert d == load_concepts().durations
 
 
 def test_forms_exclude_proxies() -> None:

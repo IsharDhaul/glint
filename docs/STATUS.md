@@ -53,5 +53,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #67 | WT-10 | ✅ | 2026-11-23 | `docs/metric-examples.md` regenerated on build 20261122T225909Z (#62 market_cap definition); 71/71 examples |
 | #68 | WT-01 | ✅ | 2026-11-23 | Up-C confirms from the filings: MDLN, CNM, TPG (Class B paired 1:1 with exchangeable units); BLK (common + Subco units exchangeable 1:1; not a classic Up-C) and SUN (common + Class D, never Class C) via `classes`; Up-Cs 88 → 93 |
 | #70 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +43 (90): WMG; MA, UHS, LEVI, ECHO, CRCL from #62's rejects via their Description of Securities/charter exhibits; 38 more from the triage CSV; UNF, RBCAA, ATRO, BRC, MCHB, AOS rejected for different economics; GCMG, NMRK for the Up-C owner |
+| #71 | WT-03 | ✅ | 2026-11-23 | financials stage 456 → 261 s (median, whole universe), output byte-identical: tuple facts and periods, one dedupe per item, GC paused while loading |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
