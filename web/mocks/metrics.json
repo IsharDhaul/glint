@@ -962,7 +962,7 @@
       },
       "status": "live",
       "tells_you": "How much the diluted share count changed in a year: positive means dilution, negative means buybacks.",
-      "misleads": "Diluted counts move with the share price (options in or out of the money), and an acquisition paid in shares raises it for a reason. Splits the filings don't confirm (ADR ratio changes, a predecessor's comparatives) are not adjusted."
+      "misleads": "Diluted counts move with the share price (options in or out of the money), an acquisition paid in shares raises it for a reason, and splits the filings don't confirm (ADR ratio changes, a predecessor's comparatives) are not adjusted."
     },
     {
       "id": "rule_of_40",
