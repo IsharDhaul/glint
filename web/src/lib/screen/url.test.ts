@@ -45,8 +45,10 @@ describe("URL codec for screens", () => {
   });
 
   it("selected ticker and open drawer ride in t and d, alongside s", () => {
-    expect(uiFromSearch("?s=abc&t=adbe&d=1")).toEqual({ ticker: "ADBE", drawer: true });
-    expect(uiFromSearch("?d=1")).toEqual({ ticker: null, drawer: false }); // no drawer without a ticker
+    expect(uiFromSearch("?s=abc&t=adbe&d=1")).toEqual({ ticker: "ADBE", drawer: true, pinned: [] });
+    expect(uiFromSearch("?d=1")).toEqual({ ticker: null, drawer: false, pinned: [] }); // no drawer without a ticker
+    expect(uiFromSearch("?c=adbe,msft,aapl,nvda").pinned).toEqual(["ADBE", "MSFT", "AAPL"]); // at most three
+    expect(withUiParams("?s=abc", { ticker: null, drawer: false, pinned: ["ADBE", "MSFT"] })).toBe("?s=abc&c=ADBE%2CMSFT");
     expect(withUiParams("?s=abc&mock=ok", { ticker: "ADBE", drawer: true })).toBe("?s=abc&mock=ok&t=ADBE&d=1");
     expect(withUiParams("?s=abc&t=ADBE&d=1", { ticker: "ADBE", drawer: false })).toBe("?s=abc&t=ADBE");
     expect(withUiParams("?t=ADBE&d=1", { ticker: null, drawer: false })).toBe("");

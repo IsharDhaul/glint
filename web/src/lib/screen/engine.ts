@@ -480,6 +480,13 @@ export class ScreenEngine {
     return unknown ?? failing.reduce((a, b) => (dist(b) > dist(a) ? b : a));
   }
 
+  /** A company's percentile within its sector (0..1) over the screen's universe; null if none. */
+  sectorPercentile(universe: S["Universe"] | undefined, metric: string, row: number): number | null {
+    const { key: uk, rows: U } = this.universe(effectiveUniverse(universe));
+    const p = this.percentile(uk, U, metric, "sector")[row] as number;
+    return Number.isNaN(p) ? null : p;
+  }
+
   // ---- distributions -----------------------------------------------------------------------
 
   /**

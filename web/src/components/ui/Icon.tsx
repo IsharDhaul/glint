@@ -20,7 +20,8 @@ export type IconName =
   | "search"
   | "download"
   | "link"
-  | "warning";
+  | "warning"
+  | "pin";
 
 /** Stroke in grid units (1 unit = 1/16 em) for the weight of the adjacent text. */
 const STROKE: Record<400 | 500 | 600, number> = { 400: 1.35, 500: 1.6, 600: 1.85 };
@@ -56,6 +57,7 @@ const PATHS: Record<IconName, ReactNode> = {
   download: <path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" />,
   link: <path d="M6.5 9.5l3-3M7 4.5l1-1a2.83 2.83 0 0 1 4 4l-1 1M9 11.5l-1 1a2.83 2.83 0 0 1-4-4l1-1" />,
   warning: <path d="M8 2.5l6.5 11h-13zM8 6.5v3M8 11.5v.01" />,
+  pin: <path d="M6 2.5h4M7 2.5v4l-2.5 3h7L9 6.5v-4M8 9.5v4" />,
 };
 
 /**

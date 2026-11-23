@@ -38,7 +38,7 @@ test("load → filter → preset → drawer → CSV → share URL", async ({ pag
   const csv = await readFile((await file.path()) as string, "utf8");
   const [header, ...lines] = csv.trim().split("\n");
   const cols = (header ?? "").split(",");
-  expect(cols.slice(0, 3)).toEqual(["ticker", "name", "sector"]);
+  expect(cols.slice(0, 4)).toEqual(["ticker", "name", "rank_score", "sector"]); // ranked: Score follows the name
   for (const c of ["roic", "gross_margin", "rank_score", "flag_count", "data_coverage", "as_of_fundamentals", "as_of_prices", "notes"]) {
     expect(cols, c).toContain(c);
   }

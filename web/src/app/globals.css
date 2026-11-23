@@ -14,6 +14,8 @@
   --sand: oklch(89.8% 0.035 84.6);
   --paper: oklch(95.9% 0.014 84.6);
   --dune: oklch(85.8% 0.042 85.3);
+  /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
+  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
   /* text tiers: forest's hue (156), stepped in lightness; muted leans olive */
   --ink: oklch(25.1% 0.029 156.2);
   --ink-soft: oklch(36.3% 0.025 156.2);
@@ -78,6 +80,7 @@
   --color-sand: var(--sand);
   --color-paper: var(--paper);
   --color-dune: var(--dune);
+  --color-row-hover: var(--row-hover);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
@@ -202,6 +205,11 @@
   to {
     transform: scaleX(1);
   }
+}
+
+/* A table's sticky first column casts a soft edge once the table scrolls sideways. */
+[data-fade-start] .sticky-col {
+  box-shadow: 6px 0 8px -6px oklch(25.1% 0.029 156.2 / 0.3);
 }
 
 /* No-data bars: the nodata tone, always hatched (never colour alone). */

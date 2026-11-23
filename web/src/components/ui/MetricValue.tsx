@@ -11,28 +11,34 @@ export function MetricValue({
   def,
   value,
   note,
+  slot = false,
 }: {
   def: { id: string; unit: Unit };
   value: number | boolean | string | null | undefined;
   note?: CellNote | null;
+  /** Tables: put the info mark in a fixed slot left of the number, so decimals stay aligned. */
+  slot?: boolean;
 }) {
   if (value === null || value === undefined) return <NullValue note={note} />;
   const text = formatMetric(def, value);
   const info = note && NOTE_DISPLAY[note.code].shown === "info" ? <InfoMark note={note} /> : null;
+  const slotted = slot ? <span className="inline-flex w-4 justify-start">{info}</span> : null;
   if (def.unit === "pp" && typeof value === "number" && text !== "0.0 pp") {
     const up = value > 0;
     return (
       <span className={up ? "text-pos" : "text-neg"}>
+        {slotted}
         <Icon name={up ? "caret-up" : "caret-down"} className="mr-0.5" />
         {text}
-        {info}
+        {slot ? null : info}
       </span>
     );
   }
   return (
     <span>
+      {slotted}
       {text}
-      {info}
+      {slot ? null : info}
     </span>
   );
 }

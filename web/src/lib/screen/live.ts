@@ -10,12 +10,12 @@ type S = components["schemas"];
 
 const DEFAULT_COLUMNS = ["ticker", "name", "sector", "market_cap"];
 
-export function liveResponse(engine: ScreenEngine, screen: Screen, ev: Evaluation, asOf: S["AsOf"]): S["ScreenResponse"] {
+export function liveResponse(engine: ScreenEngine, screen: Screen, ev: Evaluation, asOf: S["AsOf"], opts: { limit?: number } = {}): S["ScreenResponse"] {
   const cols = screen.columns && screen.columns.length > 0 ? screen.columns : DEFAULT_COLUMNS;
   const rows = engine.store.rows;
   const results = engine
     .order(screen, ev)
-    .slice(0, screen.limit)
+    .slice(0, opts.limit ?? screen.limit)
     .map((i): S["ResultRow"] => {
       const sc = ev.scores.get(i);
       const values: S["ResultRow"]["values"] = {};
@@ -55,9 +55,12 @@ export function liveResponse(engine: ScreenEngine, screen: Screen, ev: Evaluatio
   };
 }
 
-/** Does the server's answer match the preview? (funnel counts and result order) */
-export function sameAnswer(a: S["ScreenResponse"], b: S["ScreenResponse"]): boolean {
+/**
+ * Does the server's answer match the preview? Same funnel, and the server's rows (capped by its
+ * `limit`) are the first rows of the preview's (which has every passing company).
+ */
+export function sameAnswer(preview: S["ScreenResponse"], server: S["ScreenResponse"]): boolean {
   const f = (r: S["ScreenResponse"]) => r.funnel.map((s) => `${s.remaining}/${s.removed}/${s.removed_missing}/${s.binding}`).join(",");
-  const t = (r: S["ScreenResponse"]) => r.results.map((x) => x.ticker).join(",");
-  return f(a) === f(b) && t(a) === t(b);
+  const t = (rows: S["ResultRow"][]) => rows.map((x) => x.ticker).join(",");
+  return f(preview) === f(server) && t(preview.results.slice(0, server.results.length)) === t(server.results);
 }

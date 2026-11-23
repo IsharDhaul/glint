@@ -8,10 +8,10 @@ export type ColumnDef = { id: string; label: string; unit: Unit; numeric: boolea
 const FIXED: Record<string, Omit<ColumnDef, "id">> = {
   ticker: { label: "Ticker", unit: "text", numeric: false, definition: null },
   name: { label: "Name", unit: "text", numeric: false, definition: null },
-  sector: { label: "Sector", unit: "text", numeric: false, definition: "Glint sector from the SIC code (§4.5)" },
+  sector: { label: "Sector", unit: "text", numeric: false, definition: "Glint's sector, from the company's SIC code." },
   exchange: { label: "Exchange", unit: "text", numeric: false, definition: null },
   kind: { label: "Kind", unit: "text", numeric: false, definition: null },
-  rank_score: { label: "Rank score", unit: "score", numeric: true, definition: "Composite rank score from the screen's rank block" },
+  rank_score: { label: "Score", unit: "score", numeric: true, definition: "How the company ranks on this screen's ranking metrics, from 0 to 1 (higher is better). Hover the column's header for the method." },
 };
 
 export function columnDef(id: string, metrics: Map<string, MetricDefinition>): ColumnDef {

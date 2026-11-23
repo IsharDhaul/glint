@@ -6,7 +6,9 @@ import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-tab
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { memo } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { MetricValue } from "@/components/ui/MetricValue";
+import { displayName } from "@/lib/names";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue } from "@/lib/format";
@@ -19,6 +21,8 @@ import { columnDef, type ColumnDef } from "./columns";
 const features = tableFeatures({});
 const helper = createColumnHelper<typeof features, ResultRow>();
 const noRows: ResultRow[] = [];
+const EMPTY: ReadonlySet<string> = new Set();
+const EMPTY_LIST: readonly string[] = [];
 
 type Meta = { def: ColumnDef; kind: "index" | "ticker" | "value" | "flags" | "coverage" };
 
@@ -41,6 +45,10 @@ export const ResultsTable = memo(function ResultsTable({
   actions,
   badges,
   pending = false,
+  screened = EMPTY,
+  pinned = EMPTY_LIST,
+  onPin,
+  percentile,
 }: {
   rows: ResultRow[];
   total: number;
@@ -60,7 +68,16 @@ export const ResultsTable = memo(function ResultsTable({
   badges: string[];
   /** An edit hasn't settled or its request is in flight: the rows are the previous result. */
   pending?: boolean;
+  /** Metric ids the screen filters or ranks on: those columns are crisp, the rest soft. */
+  screened?: ReadonlySet<string>;
+  /** Tickers pinned for comparison. */
+  pinned?: readonly string[];
+  /** "x" on a row: pin or unpin it. */
+  onPin?: (ticker: string) => void;
+  /** Sector percentile (0..1) of a company's value, for the hover tick; null when there is none. */
+  percentile?: (metric: string, cik: string) => number | null;
 }) {
+  const [hovered, setHovered] = useState<string | null>(null);
   const sort = effectiveSort(screen);
 
   const tableColumns = useMemo(() => {
@@ -123,7 +140,7 @@ export const ResultsTable = memo(function ResultsTable({
           Results
         </h2>
         <p className="num text-meta text-muted" aria-live="polite">
-          {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} companies`}
+          {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} ${total === 1 ? "company" : "companies"}`}
         </p>
         {pending && (
           <span role="status" data-testid="results-pending" className="text-meta text-forest">
@@ -152,7 +169,7 @@ export const ResultsTable = memo(function ResultsTable({
                       scope="col"
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
                       className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
-                        kind === "ticker" ? "sticky left-0 z-10 bg-dune" : ""
+                        kind === "ticker" ? "sticky-col sticky left-0 z-10 bg-dune" : ""
                       }`}
                     >
                       {sortable ? (
@@ -199,6 +216,7 @@ export const ResultsTable = memo(function ResultsTable({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") onOpen(r.ticker);
                     else if (e.key === "o" && onOpenPage) onOpenPage(r.ticker);
+                    else if (e.key === "x" && onPin) onPin(r.ticker);
                     else if (e.key === "j" || e.key === "ArrowDown") moveTo(item.index + 1);
                     else if (e.key === "k" || e.key === "ArrowUp") moveTo(item.index - 1);
                     else if (e.key === "Home") moveTo(0);
@@ -206,7 +224,9 @@ export const ResultsTable = memo(function ResultsTable({
                     else return;
                     e.preventDefault();
                   }}
-                  className={`group h-row cursor-pointer border-t border-line hover:bg-dune focus-visible:bg-dune aria-selected:bg-forest/10 ${
+                  onMouseEnter={() => setHovered(r.cik)}
+                  onMouseLeave={() => setHovered((h) => (h === r.cik ? null : h))}
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune aria-selected:bg-dune aria-selected:shadow-[inset_3px_0_0_var(--purple)] ${
                     freshTickers.has(r.ticker) ? "entered" : ""
                   }`}
                 >
@@ -223,8 +243,17 @@ export const ResultsTable = memo(function ResultsTable({
                         );
                       case "ticker":
                         return (
-                          <th key={cell.id} scope="row" className="sticky left-0 z-10 bg-paper px-cell text-left num font-semibold text-forest group-hover:bg-dune group-focus-visible:bg-dune">
+                          <th
+                            key={cell.id}
+                            scope="row"
+                            className="sticky-col num sticky left-0 z-10 bg-paper px-cell text-left font-semibold whitespace-nowrap text-forest group-hover:bg-row-hover group-focus-visible:bg-dune group-aria-selected:bg-dune"
+                          >
                             {r.ticker}
+                            {pinned.includes(r.ticker) && (
+                              <span className="ml-1 text-meta text-forest" title="Pinned for comparison">
+                                <Icon name="pin" label="pinned" />
+                              </span>
+                            )}
                           </th>
                         );
                       case "flags":
@@ -249,15 +278,31 @@ export const ResultsTable = memo(function ResultsTable({
                             )}
                           </td>
                         );
-                      default:
+                      default: {
+                        const id = cell.column.id;
+                        const crisp = screened.has(id) || id === "rank_score" || id === "market_cap";
+                        if (id === "name") {
+                          return (
+                            <td key={cell.id} className="max-w-64 truncate px-cell whitespace-nowrap font-words text-ink-soft" title={r.name}>
+                              {displayName(r.name)}
+                            </td>
+                          );
+                        }
+                        const p = def.numeric && screened.has(id) && hovered === r.cik && percentile ? percentile(id, r.cik) : null;
                         return (
                           <td
                             key={cell.id}
-                            className={`px-cell whitespace-nowrap ${def.numeric ? "num text-right" : cell.column.id === "name" ? "max-w-64 truncate" : "text-muted"}`}
+                            className={`relative px-cell whitespace-nowrap ${def.numeric ? `num text-right ${crisp ? "font-medium text-ink" : "text-ink-soft"}` : "font-words text-ink-soft"}`}
                           >
-                            <MetricValue def={def} value={v} note={note} />
+                            <MetricValue def={def} value={v} note={note} slot={def.numeric} />
+                            {p !== null && (
+                              <span aria-hidden className="absolute right-cell bottom-1 left-cell h-0.5 rounded-full bg-line" title={`Sector percentile p${Math.round(p * 100)}`}>
+                                <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-forest" style={{ left: `${p * 100}%` }} />
+                              </span>
+                            )}
                           </td>
                         );
+                      }
                     }
                   })}
                 </tr>
@@ -287,8 +332,9 @@ function HeaderLabel({ def, text, srText }: { def: ColumnDef; text: string; srTe
       </>
     );
   if (!def.definition) return <span>{body}</span>;
+  const legend = def.numeric ? " — means the filings don't have a value; n/m means it isn't meaningful here (for example, a ratio with a negative denominator)." : "";
   return (
-    <Tooltip tip={`${def.label}: ${def.definition}`} side="bottom">
+    <Tooltip tip={`${def.label}: ${def.definition}${legend}`} side="bottom">
       {body}
     </Tooltip>
   );

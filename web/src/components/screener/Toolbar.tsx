@@ -33,18 +33,18 @@ export const Toolbar = memo(function Toolbar({
   buildCount: number | null;
   /** Companies outside the universe: the funnel's universe step `removed`. */
   excluded: number | null;
-  onExport: () => Promise<void>;
+  onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState<"export" | "share" | null>(null);
 
-  const run = async (kind: "export" | "share", fn: () => Promise<void>, done: string) => {
+  const run = async (kind: "export" | "share", fn: () => Promise<string | void>, done: string) => {
     setBusy(kind);
     try {
-      await fn();
-      setNotice(done);
+      const said = await fn();
+      setNotice(typeof said === "string" ? said : done);
       setDone(kind);
       setTimeout(() => setDone((d) => (d === kind ? null : d)), 1500);
     } catch (e) {

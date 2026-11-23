@@ -11,13 +11,13 @@ import { ScreenEngine } from "@/lib/screen/engine";
 import { liveResponse, sameAnswer } from "@/lib/screen/live";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
-import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns } from "@/lib/screen/columns";
+import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns, withMetricColumn } from "@/lib/screen/columns";
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition, type Screen } from "@/lib/screen/types";
+import { isGroup, type Condition, type Group, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
-import { shareUrl } from "@/lib/screen/url";
+import { MAX_PINNED, shareUrl } from "@/lib/screen/url";
 import { useUiUrlState } from "@/lib/screen/useUiUrlState";
 import { onCommand, type GlintCommand } from "@/lib/commands";
 import { encodeScreen } from "@/lib/screen/codec";
@@ -93,7 +93,8 @@ export function Screener() {
   const liveFunnel = useMemo(() => (engine ? engine.evaluate(liveScreen, { nearMisses: false }).funnel : undefined), [engine, liveScreen]);
   const deferredLiveScreen = useDeferredValue(liveScreen);
   const liveFull = useMemo(
-    () => (engine && meta.data ? liveResponse(engine, deferredLiveScreen, engine.evaluate(deferredLiveScreen), meta.data.as_of) : undefined),
+    // Every passing company (no 100-row cap): the table is virtualised.
+    () => (engine && meta.data ? liveResponse(engine, deferredLiveScreen, engine.evaluate(deferredLiveScreen), meta.data.as_of, { limit: Infinity }) : undefined),
     [engine, deferredLiveScreen, meta.data],
   );
   const live = useMemo(
@@ -159,7 +160,10 @@ export function Screener() {
     setPick(null);
     if (!target) return;
     const c = newCondition(metric, metrics);
-    setScreen((s) => {
+    // A new filter's metric becomes a column, so the table shows what the screen tests.
+    const shown = (s: Screen) => (target.mode === "replace" ? s : withMetricColumn(s, metric, metrics.has(metric)));
+    setScreen((prev) => {
+      const s = shown(prev);
       switch (target.mode) {
         case "add":
           return addFilter(s, c);
@@ -200,7 +204,9 @@ export function Screener() {
 
   const doExport = async () => {
     // Export what the table shows: the visible columns, badges included (SPEC §2.12).
-    const { blob, filename } = await exportScreen(withBadgeColumns(run.screen, metrics));
+    // Up to the API's 1,000-row maximum; say so when the result is larger.
+    const total = data?.total ?? 0;
+    const { blob, filename } = await exportScreen({ ...withBadgeColumns(run.screen, metrics), limit: Math.max(1, Math.min(1000, total)) });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -208,6 +214,7 @@ export function Screener() {
     a.click();
     // Revoke later: some browsers (Safari, Firefox) cancel a download whose URL is revoked at once.
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return total > 1000 ? `CSV downloaded: the first 1,000 of ${formatCount(total)} rows.` : `CSV downloaded: ${formatCount(total)} rows.`;
   };
 
   // The table and near misses render from deferred copies: a threshold drag updates the sieve and
@@ -234,7 +241,7 @@ export function Screener() {
   const presetList = useMemo(() => presets.data?.presets ?? [], [presets.data]);
   const applyPreset = useStableCallback((id: string) => void loadPreset(id));
   const exportCsv = useStableCallback(() => doExport());
-  const shareLink = useStableCallback(() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer })));
+  const shareLink = useStableCallback(() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer, pinned: ui.pinned })));
   const sectorList = useMemo(() => (sectorsQ.data?.sectors ?? []).map((s) => s.sector), [sectorsQ.data]);
 
   // A selected sieve stage opens the list of companies it removed; the universe stage goes to
@@ -255,14 +262,35 @@ export function Screener() {
     return node && !isGroup(node) ? (metrics.get(node.metric)?.name ?? node.metric) : null;
   });
 
+  // Crisp columns: the metrics this screen filters or ranks on.
+  const screened = useMemo(() => {
+    const ids = new Set<string>();
+    const walk = (n: Condition | Group) => (isGroup(n) ? (n.children ?? []).forEach(walk) : ids.add(n.metric));
+    (run.screen.filters?.children ?? []).forEach(walk);
+    for (const f of run.screen.rank?.factors ?? []) ids.add(f.metric);
+    return ids;
+  }, [run.screen]);
+  // Pins for comparison live in ?c= (at most three; pinning a fourth drops the oldest).
+  const pinnedKey = (ui.pinned ?? []).join(",");
+  const pinnedList = useMemo(() => (pinnedKey ? pinnedKey.split(",") : []), [pinnedKey]);
+  const togglePin = useStableCallback((t: string) => {
+    const cur = ui.pinned ?? [];
+    const next = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t].slice(-MAX_PINNED);
+    ui.set({ ticker: ui.ticker, drawer: ui.drawer, pinned: next });
+  });
+  const percentileOf = useStableCallback((metric: string, cik: string) => {
+    const row = engine?.store.index.get(cik);
+    return engine && row !== undefined ? engine.sectorPercentile(run.screen.universe, metric, row) : null;
+  });
+
   // Palette commands (CommandPalette sends them while the screener is mounted).
   const commandRef = useRef<(c: GlintCommand) => void>(() => {});
   useEffect(() => {
     commandRef.current = (c: GlintCommand) => {
       if (c.kind === "open-company") setTicker(c.ticker);
       else if (c.kind === "apply-preset") void loadPreset(c.id);
-      else if (c.kind === "add-filter") setScreen((s) => addFilter(s, newCondition(c.metric, metrics)));
-      else if (c.kind === "share") void navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer }));
+      else if (c.kind === "add-filter") setScreen((s) => addFilter(withMetricColumn(s, c.metric, metrics.has(c.metric)), newCondition(c.metric, metrics)));
+      else if (c.kind === "share") void navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer, pinned: ui.pinned }));
       else if (c.kind === "export") void doExport();
     };
   });
@@ -377,7 +405,7 @@ export function Screener() {
               ) : (
                 <ResultsTable
                   pending={busy}
-                  rows={deferredData?.results ?? data.results}
+                  rows={liveFull?.results ?? deferredData?.results ?? data.results}
                   badges={tableBadges}
                   total={deferredData?.total ?? data.total}
                   screen={deferredScreen}
@@ -388,6 +416,10 @@ export function Screener() {
                   onOpen={openTicker}
                   onOpenPage={openPage}
                   onSort={sortBy}
+                  screened={screened}
+                  pinned={pinnedList}
+                  onPin={togglePin}
+                  percentile={percentileOf}
                   actions={columnPicker}
                 />
               )}
