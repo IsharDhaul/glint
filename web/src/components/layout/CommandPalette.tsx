@@ -9,6 +9,7 @@ import { sendCommand, type GlintCommand } from "@/lib/commands";
 import { fuzzyFilter } from "@/lib/fuzzy";
 import { applyPref, DENSITY_KEY } from "@/lib/prefs";
 import { encodeScreen } from "@/lib/screen/codec";
+import { MAX_PINNED, uiFromSearch } from "@/lib/screen/url";
 import { emptyScreen } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, newCondition } from "@/lib/screen/filters";
@@ -117,6 +118,8 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const presets = usePresets();
   const metricsQ = useMetrics();
   const recent = useMemo(() => readRecent(), []);
+  // Pins for comparison, as the screener's URL has them when the palette opened.
+  const pinnedNow = useMemo(() => (onScreener ? (uiFromSearch(window.location.search).pinned ?? []) : []), [onScreener]);
 
   useEffect(() => input.current?.focus(), []);
 
@@ -151,6 +154,24 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
           ? [
               { kind: "action" as const, id: "a-share", label: "Copy a link to this screen", run: () => sendCommand({ kind: "share" }) },
               { kind: "action" as const, id: "a-export", label: "Download this screen as CSV", run: () => sendCommand({ kind: "export" }) },
+              // Pin the top company match; compare once two are pinned.
+              ...(needle ? companies.slice(0, 1) : []).flatMap((c) =>
+                c.kind === "company"
+                  ? [
+                      {
+                        kind: "action" as const,
+                        id: `a-pin-${c.ticker}`,
+                        label: pinnedNow.includes(c.ticker.toUpperCase())
+                          ? `Unpin ${c.ticker} from comparison`
+                          : `Pin ${c.ticker} for comparison${pinnedNow.length >= MAX_PINNED ? ` (drops ${pinnedNow[0]})` : ""}`,
+                        run: () => sendCommand({ kind: "pin-company", ticker: c.ticker }),
+                      },
+                    ]
+                  : [],
+              ),
+              ...(pinnedNow.length >= 2
+                ? [{ kind: "action" as const, id: "a-compare", label: `Compare pinned companies (${pinnedNow.join(", ")})`, run: () => sendCommand({ kind: "compare" }) }]
+                : []),
             ]
           : []),
       ],
@@ -162,7 +183,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
       { label: "Add a filter", items: filterItems },
       { label: "Actions", items: actions },
     ].filter((g) => g.items.length > 0);
-  }, [q, debounced, search.data, recent, presets.data, metricsQ.data, onScreener]);
+  }, [q, debounced, search.data, recent, presets.data, metricsQ.data, onScreener, pinnedNow]);
 
   const flat = groups.flatMap((g) => g.items);
   const current = flat[Math.min(active, flat.length - 1)];

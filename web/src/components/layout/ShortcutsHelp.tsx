@@ -13,6 +13,8 @@ const SHORTCUTS: [string[], string][] = [
   [["Home", "End"], "First / last result"],
   [["Enter"], "Open the drawer for the focused row"],
   [["o"], "Open the full company page for the focused row"],
+  [["x"], "Pin or unpin the focused row or open company for comparison (up to 3)"],
+  [["c"], "Compare the pinned companies"],
   [["Esc"], "Close the drawer, palette, picker or menu"],
   [["?"], "Show this list"],
 ];

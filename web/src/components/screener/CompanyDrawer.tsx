@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { CompanyView } from "@/components/company/CompanyView";
 import { Figures } from "@/components/company/Figures";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -52,6 +52,23 @@ export const CompanyDrawer = memo(function CompanyDrawer({
     if (next) onNavigate(next);
   };
   const isPinned = ticker ? pinned.includes(ticker) : false;
+  // "x" inside the open drawer pins or unpins its company (the table's rows do the same).
+  const pinRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    pinRef.current = ticker && onPin ? () => onPin(ticker) : null;
+  });
+  useEffect(() => {
+    if (ticker === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      const typing = t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName));
+      if (e.key !== "x" || typing || e.metaKey || e.ctrlKey || e.altKey || !(t instanceof Element && t.closest('[role="dialog"]:not([data-compare])'))) return;
+      e.preventDefault();
+      pinRef.current?.();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [ticker]);
   const data = same ? company.data : undefined;
 
   return (

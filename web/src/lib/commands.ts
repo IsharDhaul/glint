@@ -7,6 +7,8 @@ export type GlintCommand =
   | { kind: "add-filter"; metric: string }
   | { kind: "share" }
   | { kind: "export" }
+  | { kind: "pin-company"; ticker: string }
+  | { kind: "compare" }
   | { kind: "show-shortcuts" };
 
 export const COMMAND_EVENT = "glint:command";

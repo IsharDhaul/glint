@@ -8,10 +8,11 @@ import { displayName } from "@/lib/names";
 import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
+import { PercentileTick } from "@/components/ui/PercentileTick";
 import { InfoTip, Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
 import { evidenceLabel, formatEvidence, sourceHref } from "@/lib/company";
-import { describePercentile, formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd, formatPercentile } from "@/lib/format";
+import { describePercentile, formatCount, formatDate, formatDateTimeEt, formatFiscalYearEnd } from "@/lib/format";
 import { describeNode } from "@/lib/screen/describe";
 import { nodeAtPath } from "@/lib/screen/funnel";
 import { screenCheck } from "@/lib/screen/check";
@@ -449,24 +450,6 @@ function MetricsByCategory({
   );
 }
 
-/** A sector-percentile tick: a short track with a forest dot, "p87", and the direction in words. */
-function PercentileTick({ p, said }: { p: number; said: string }) {
-  return (
-    <Tooltip tip={said}>
-      <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden className="relative inline-block h-0.5 w-12 rounded-full bg-line-strong/50">
-          <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-forest" style={{ left: `${p * 100}%` }} />
-        </span>
-        <span className="num text-meta text-muted">
-          {formatPercentile(p)}
-          <span className="sr-only">, {said}</span>
-        </span>
-      </span>
-    </Tooltip>
-  );
-}
-
-/** A section that starts collapsed (drawer: all metrics, company details). */
 function Collapsible({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group/c" aria-label={title}>
@@ -480,7 +463,7 @@ function Collapsible({ title, children }: { title: string; children: ReactNode }
 }
 
 /** Opened without a screen: a fixed set of headline metrics instead of a screen check. */
-const KEY_METRICS = ["market_cap", "revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
+export const KEY_METRICS = ["market_cap", "revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
 function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDefinition> }) {
   const ids = KEY_METRICS.filter((id) => id in data.metrics);
   if (ids.length === 0) return null;

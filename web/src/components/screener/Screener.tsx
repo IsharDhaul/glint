@@ -27,6 +27,7 @@ import { useDebounced } from "@/lib/useDebounced";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { ColumnPicker } from "./ColumnPicker";
 import { CompanyDrawer } from "./CompanyDrawer";
+import { CompareSheet, CompareTray, resolvePinned } from "./Compare";
 import { FilterPanel, type PickTarget } from "./FilterPanel";
 import { MetricPicker } from "./MetricPicker";
 import { NearMisses } from "./NearMisses";
@@ -58,6 +59,9 @@ export function Screener() {
   const params = useSearchParams();
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  // Read by the page's key handler ("c" opens the comparison once two are pinned).
+  const canCompare = useRef(false);
   const qc = useQueryClient();
 
   const meta = useMeta();
@@ -130,6 +134,9 @@ export function Screener() {
       if (e.key === "f") {
         e.preventDefault();
         setPick({ mode: "add" });
+      } else if (e.key === "c" && canCompare.current) {
+        e.preventDefault();
+        setCompareOpen(true);
       } else if ((e.key === "j" || e.key === "k") && !(e.target instanceof Element && e.target.closest("tbody tr"))) {
         // From anywhere on the page, j/k jump into the results at the current row; once a row
         // has focus, the table's own handler moves between rows.
@@ -278,9 +285,25 @@ export function Screener() {
   const pinnedKey = (ui.pinned ?? []).join(",");
   const pinnedList = useMemo(() => (pinnedKey ? pinnedKey.split(",") : []), [pinnedKey]);
   const togglePin = useStableCallback((t: string) => {
-    const cur = ui.pinned ?? [];
-    const next = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t].slice(-MAX_PINNED);
-    ui.set({ ticker: ui.ticker, drawer: ui.drawer, pinned: next });
+    ui.update((cur) => {
+      const pins = cur.pinned ?? [];
+      const T = t.toUpperCase();
+      return { ...cur, pinned: pins.includes(T) ? pins.filter((x) => x !== T) : [...pins, T].slice(-MAX_PINNED) };
+    });
+  });
+  const clearPins = useStableCallback(() => {
+    ui.update((cur) => ({ ...cur, pinned: [] }));
+    setCompareOpen(false);
+  });
+  const pinnedResolved = useMemo(() => resolvePinned(engine, pinnedList), [engine, pinnedList]);
+  useEffect(() => {
+    canCompare.current = pinnedList.length >= 2;
+  });
+  const openCompare = useStableCallback(() => setCompareOpen(true));
+  const closeCompare = useStableCallback(() => setCompareOpen(false));
+  const openFromCompare = useStableCallback((t: string) => {
+    setCompareOpen(false);
+    setTicker(t);
   });
   const percentileOf = useStableCallback((metric: string, cik: string) => {
     const row = engine?.store.index.get(cik);
@@ -330,6 +353,8 @@ export function Screener() {
       else if (c.kind === "add-filter") setScreen((s) => addFilter(withMetricColumn(s, c.metric, metrics.has(c.metric)), newCondition(c.metric, metrics)));
       else if (c.kind === "share") void navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer, pinned: ui.pinned }));
       else if (c.kind === "export") void doExport();
+      else if (c.kind === "pin-company") togglePin(c.ticker);
+      else if (c.kind === "compare" && pinnedList.length >= 2) setCompareOpen(true);
     };
   });
   useEffect(() => onCommand((c) => commandRef.current(c)), []);
@@ -347,7 +372,7 @@ export function Screener() {
   }, [presetParam]);
 
   return (
-    <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
+    <div className={`flex min-h-[calc(100dvh-7rem)] flex-col ${pinnedList.length > 0 ? "pb-24 sm:pb-16" : ""}`}>
       <Toolbar
         name={screen.name}
         universe={screen.universe}
@@ -492,6 +517,17 @@ export function Screener() {
         onNavigate={openTicker}
         pinned={pinnedList}
         onPin={togglePin}
+      />
+      <CompareTray pinned={pinnedResolved} onRemove={togglePin} onClear={clearPins} onOpen={openCompare} />
+      <CompareSheet
+        open={compareOpen && pinnedList.length > 0}
+        onClose={closeCompare}
+        engine={engine}
+        screen={settled.screen}
+        pinned={pinnedResolved}
+        defs={metrics}
+        onOpenCompany={openFromCompare}
+        onUnpin={togglePin}
       />
       <MetricPicker
         open={pick !== null}

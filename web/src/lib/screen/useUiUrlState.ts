@@ -9,7 +9,7 @@ import { uiFromSearch, withUiParams, type UiParams } from "./url";
  * they survive a reload and travel with Share. Changes *replace* the history entry, so flicking
  * through results with j/k doesn't add a Back step per company; screen edits still push.
  */
-export function useUiUrlState(): UiParams & { set: (ui: UiParams) => void } {
+export function useUiUrlState(): UiParams & { set: (ui: UiParams) => void; update: (fn: (current: UiParams) => UiParams) => void } {
   const params = useSearchParams();
   const ui = useMemo(() => uiFromSearch(`?${params.toString()}`), [params]);
   const set = useCallback((next: UiParams) => {
@@ -17,5 +17,7 @@ export function useUiUrlState(): UiParams & { set: (ui: UiParams) => void } {
     // null state: Next.js syncs useSearchParams only for history entries it didn't write itself.
     window.history.replaceState(null, "", url);
   }, []);
-  return { ...ui, set };
+  // From the address bar as it is now, not the last render: two quick pins both land.
+  const update = useCallback((fn: (current: UiParams) => UiParams) => set(fn(uiFromSearch(window.location.search))), [set]);
+  return { ...ui, set, update };
 }
