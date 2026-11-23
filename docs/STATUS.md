@@ -50,5 +50,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #57, #63 | CONTRACT, WT-01 | ✅ | 2026-11-22 | finance-lease presentation from each filing's ASC 842 declaration (`finance_lease_*` columns): 413 stated, 313 not stated |
 | #64 | WT-03 | ✅ | 2026-11-22 | finance leases in total_debt where the filing presents them outside debt: 166 companies, EV median +0.25% (KSS +64%) |
 | #60, #65 | CONTRACT, WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
+| #TBD | WT-10 | 🟦 | | `docs/metric-examples.md` regenerated on build 20261122T225909Z (#62 market_cap definition); 71/71 examples |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
