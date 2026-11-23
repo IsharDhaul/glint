@@ -279,13 +279,67 @@ def test_explicit_tolerance_overrides_config() -> None:
         ("ANDG", "0002065708", "excluded"),
         ("AVAT", "0002092446", "excluded"),
         ("MC", "0001596967", "excluded"),
-        ("SUN", "0001552275", "excluded"),
+        ("SUN", "0001552275", "confirmed"),  # Class D summed, Class C not (2026-11-23)
         ("BXBL", "0001906364", None),  # ordinary dual-class: economically identical classes
+        # 2026-11-23: Class B "no economic rights" but paired 1:1 with exchangeable units
+        ("MDLN", "0002046386", "confirmed"),
+        ("CNM", "0001856525", "confirmed"),
+        ("TPG", "0001880661", "confirmed"),
+        ("BLK", "0002012383", "confirmed"),
     ],
 )
-def test_the_seven_ambiguous_up_cs_are_resolved(ticker: str, cik: str, where: str | None) -> None:
+def test_reviewed_multi_class_filers_are_resolved(ticker: str, cik: str, where: str | None) -> None:
     confirmed = RULE.confirmed_entry(cik)
     assert (confirmed is not None) is (where == "confirmed")
     assert RULE.is_excluded(cik) is (where == "excluded")
     if confirmed is not None:
         assert confirmed.ticker == ticker
+
+
+BLK = ("blk-20260930-cover.xml", "0002012383", "0001193125-26-447043")
+SUN = ("sun-20260930-cover.xml", "0001552275", "0001552275-26-000096")
+
+
+def test_blk_sums_common_and_exchangeable_subco_units_not_the_fully_diluted_total() -> None:
+    """BlackRock's 10-Q cover: common 154,423,421, `ExchangeableUnitsMember` 7,606,927 (Subco
+    Class B-2 units, exchangeable 1:1 into common) and `FullyDilutedSharesMember` 162,030,348,
+    their exact total. Not an Up-C by the NCI rule (no NCI % tagged; two listed symbols)."""
+    blk = real(*BLK)
+    assert len(blk.classes) == 3
+    assert detect_up_c(blk, RULE) is None
+    confirmed = RULE.confirmed_entry(BLK[1])
+    assert confirmed is not None and confirmed.classes == ("CommonStock", "ExchangeableUnits")
+    upc = confirmed_up_c(blk, confirmed)
+    assert upc is not None
+    assert upc.economic_shares == 154_423_421 + 7_606_927 == 162_030_348
+    assert upc.as_of == date(2026, 10, 31)
+    assert "not a classic Up-C" in upc.evidence and "FullyDilutedShares" not in upc.evidence
+
+
+def test_blk_without_its_exchangeable_units_on_the_cover_gives_none() -> None:
+    blk = real(*BLK)
+    gone = Cover(
+        blk.cik, blk.accn, blk.form, blk.filed, blk.instance,
+        [c for c in blk.classes if "ExchangeableUnits" not in (c.member or "")],
+        blk.symbols, blk.nci,
+    )  # fmt: skip
+    confirmed = RULE.confirmed_entry(BLK[1])
+    assert confirmed is not None and confirmed_up_c(gone, confirmed) is None
+
+
+def test_sun_sums_common_and_class_d_units_never_class_c() -> None:
+    """Sunoco LP's 10-Q cover: common 136,896,738, Class C 16,410,780 (held by its own
+    subsidiaries) and Class D 51,517,198 (held by SunocoCorp, economically equivalent)."""
+    sun = real(*SUN)
+    assert len(common_classes(sun)) == 3
+    confirmed = RULE.confirmed_entry(SUN[1])
+    assert confirmed is not None and confirmed.classes == ("SUN", "CommonClassDUnits")
+    upc = confirmed_up_c(sun, confirmed)
+    assert upc is not None
+    assert upc.economic_shares == 136_896_738 + 51_517_198
+    assert "CommonClassC" not in upc.evidence and "not an Up-C" in upc.evidence
+
+
+def test_structure_defaults_to_up_c_in_the_evidence() -> None:
+    upc = confirmed_up_c(real(*OWL), entry(OWL[1]))
+    assert upc is not None and "confirmed Up-C (" in upc.evidence
