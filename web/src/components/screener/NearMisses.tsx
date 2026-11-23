@@ -33,6 +33,7 @@ export const NearMisses = memo(function NearMisses({
   onOpen,
   labelFor,
   includeFor,
+  defaultOpen = true,
 }: {
   items: NearMiss[];
   /** screen.near_misses */
@@ -44,9 +45,13 @@ export const NearMisses = memo(function NearMisses({
   labelFor: (m: NearMiss) => string;
   /** The Include action for a near miss, or null when relaxing can't include it. */
   includeFor?: (m: NearMiss) => Include | null;
+  /** Collapsed on phones until opened (docs/ui-spec.md §2). */
+  defaultOpen?: boolean;
 }) {
   const [only, setOnly] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
+  // null until toggled: follows defaultOpen (which can settle after the first render).
+  const [openChoice, setOpen] = useState<boolean | null>(null);
+  const open = openChoice ?? defaultOpen;
   const bodyId = useId();
 
   const groups = useMemo(() => {
@@ -76,7 +81,7 @@ export const NearMisses = memo(function NearMisses({
   return (
     <section aria-labelledby="nm-h" className="rounded-panel bg-paper">
       <div className="flex flex-wrap items-center gap-2 px-panel py-2">
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-left">
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="flex items-center gap-1.5 text-left">
           <span aria-hidden className={`text-meta text-muted transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
             <Icon name="chevron-right" />
           </span>

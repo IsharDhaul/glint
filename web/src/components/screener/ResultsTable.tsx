@@ -49,6 +49,7 @@ export const ResultsTable = memo(function ResultsTable({
   pinned = EMPTY_LIST,
   onPin,
   percentile,
+  compact = false,
 }: {
   rows: ResultRow[];
   total: number;
@@ -76,6 +77,8 @@ export const ResultsTable = memo(function ResultsTable({
   onPin?: (ticker: string) => void;
   /** Sector percentile (0..1) of a company's value, for the hover tick; null when there is none. */
   percentile?: (metric: string, cik: string) => number | null;
+  /** Phones: no rank or badge columns (the caller passes ticker, name, score and one metric). */
+  compact?: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const sort = effectiveSort(screen);
@@ -83,14 +86,14 @@ export const ResultsTable = memo(function ResultsTable({
   const tableColumns = useMemo(() => {
     const meta = (def: ColumnDef, kind: Meta["kind"]): Meta => ({ def, kind });
     return helper.columns([
-      helper.display({ id: "#", header: "#", meta: meta({ id: "#", label: "#", unit: "score", numeric: true, definition: null }, "index") }),
+      ...(compact ? [] : [helper.display({ id: "#", header: "#", meta: meta({ id: "#", label: "#", unit: "score", numeric: true, definition: null }, "index") })]),
       ...columns.map((id) =>
         helper.accessor((r) => r.values[id], { id, header: columnDef(id, metrics).label, meta: meta(columnDef(id, metrics), id === "ticker" ? "ticker" : "value") }),
       ),
-      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "Flags", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
-      ...(badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
+      ...(!compact && badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "Flags", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
+      ...(!compact && badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
     ]);
-  }, [columns, metrics, badges]);
+  }, [columns, metrics, badges, compact]);
 
   const table = useTable({ features, columns: tableColumns, data: rows.length ? rows : noRows, getRowId: (r) => r.cik });
   const tableRows = table.getRowModel().rows;
@@ -132,6 +135,8 @@ export const ResultsTable = memo(function ResultsTable({
   };
 
   const colCount = table.getAllLeafColumns().length;
+  // Swipe left on a row opens its drawer (phones; a tap does too).
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <section aria-labelledby="results-h" className="space-y-2">
@@ -224,6 +229,16 @@ export const ResultsTable = memo(function ResultsTable({
                     else return;
                     e.preventDefault();
                   }}
+                  onTouchStart={(e) => {
+                    const t = e.touches[0];
+                    touch.current = t ? { x: t.clientX, y: t.clientY } : null;
+                  }}
+                  onTouchEnd={(e) => {
+                    const t = e.changedTouches[0];
+                    const start = touch.current;
+                    touch.current = null;
+                    if (t && start && start.x - t.clientX > 48 && Math.abs(t.clientY - start.y) < 32) onOpen(r.ticker);
+                  }}
                   onMouseEnter={() => setHovered(r.cik)}
                   onMouseLeave={() => setHovered((h) => (h === r.cik ? null : h))}
                   className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune aria-selected:bg-dune aria-selected:shadow-[inset_3px_0_0_var(--purple)] ${
@@ -283,7 +298,7 @@ export const ResultsTable = memo(function ResultsTable({
                         const crisp = screened.has(id) || id === "rank_score" || id === "market_cap";
                         if (id === "name") {
                           return (
-                            <td key={cell.id} className="max-w-64 truncate px-cell whitespace-nowrap font-words text-ink-soft" title={r.name}>
+                            <td key={cell.id} className={`${compact ? "max-w-[9rem]" : "max-w-64"} truncate px-cell whitespace-nowrap font-words text-ink-soft`} title={r.name}>
                               {displayName(r.name)}
                             </td>
                           );

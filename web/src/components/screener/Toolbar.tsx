@@ -24,6 +24,7 @@ export const Toolbar = memo(function Toolbar({
   excluded,
   onExport,
   onShare,
+  compact = false,
 }: {
   name: string;
   universe: Screen["universe"];
@@ -35,6 +36,8 @@ export const Toolbar = memo(function Toolbar({
   excluded: number | null;
   onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
+  /** Phones: universe rules fold into a disclosure (the excluded count stays in its summary); CSV and Share move into a menu. */
+  compact?: boolean;
 }) {
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -60,6 +63,44 @@ export const Toolbar = memo(function Toolbar({
       <h1 className="mr-1 truncate text-section font-semibold text-ink" title={name}>
         {name}
       </h1>
+      {compact ? (
+        <details id="universe-details" className="w-full">
+          <summary className="cursor-pointer text-label text-ink-soft">
+            Universe: {formatCount(universeChips(universe).length)} rules
+            {excluded !== null && (
+              <>
+                , <span className="num text-caution">{formatCount(excluded)} excluded</span>
+              </>
+            )}
+          </summary>
+          <div className="pt-2">
+          <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded-panel">
+            {universeChips(universe).map((c) => (
+              <li key={`${c.key}-${c.label}`}>
+                <Chip
+                  onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
+                  removeLabel={`Remove universe rule: ${c.label}`}
+                  locked={!c.clear}
+                  lockReason={c.clear ? undefined : "Glint always applies this rule."}
+                >
+                  {c.label}
+                </Chip>
+              </li>
+            ))}
+            {excluded !== null && (
+              <li>
+                <Tooltip
+                  side="bottom"
+                  tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
+                >
+                  <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
+                </Tooltip>
+              </li>
+            )}
+          </ul>
+          </div>
+        </details>
+      ) : (
       <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded-panel">
         {universeChips(universe).map((c) => (
           <li key={`${c.key}-${c.label}`}>
@@ -84,6 +125,7 @@ export const Toolbar = memo(function Toolbar({
           </li>
         )}
       </ul>
+      )}
       <div className="ml-auto flex items-center gap-1">
         <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}
@@ -92,12 +134,24 @@ export const Toolbar = memo(function Toolbar({
           label="Presets"
           items={presets.map((p) => ({ id: p.id, label: p.name, hint: p.summary, onSelect: () => onPreset(p.id) }))}
         />
-        <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
-          <IconSwap name={done === "export" ? "check" : "download"} names={["download", "check"]} /> CSV
-        </Button>
-        <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
-          <IconSwap name={done === "share" ? "check" : "link"} names={["link", "check"]} /> Share
-        </Button>
+        {compact ? (
+          <Menu
+            label="More"
+            items={[
+              { id: "share", label: "Copy share link", onSelect: () => void run("share", onShare, "Link copied.") },
+              { id: "export", label: "Download CSV", onSelect: () => void run("export", onExport, "CSV downloaded.") },
+            ]}
+          />
+        ) : (
+          <>
+            <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
+              <IconSwap name={done === "export" ? "check" : "download"} names={["download", "check"]} /> CSV
+            </Button>
+            <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
+              <IconSwap name={done === "share" ? "check" : "link"} names={["link", "check"]} /> Share
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );

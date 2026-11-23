@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu } from "@/components/ui/Menu";
 import { SettingsMenu } from "@/components/PrefsToggles";
 import { CommandPalette } from "./CommandPalette";
 import { AsOfLine } from "./AsOfLine";
@@ -14,18 +15,21 @@ const NAV = [
   { href: "/about", label: "About" },
 ];
 
-/** The forest band: wordmark, navigation (inactive items soft), and settings. */
+/** The forest band: wordmark, navigation (inactive items soft), and settings. On phones the nav
+ * folds into a menu so the band is one row (docs/ui-spec.md §2). */
 export function AppHeader() {
   const path = usePathname();
+  const router = useRouter();
+  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <header className="sticky top-banner z-20">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 bg-forest px-4 py-2">
+      <div className="flex items-center gap-x-6 bg-forest px-4 py-2">
         <Link href="/" className="text-section font-semibold text-on-forest">
           Glint
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-1">
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => {
-            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+            const active = isActive(n.href);
             return (
               <Link
                 key={n.href}
@@ -43,6 +47,20 @@ export function AppHeader() {
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
           <SettingsMenu />
+          <div className="md:hidden">
+            <Menu label="Menu" variant="band" items={NAV.map((n) => ({
+                id: n.href,
+                label: isActive(n.href) ? (
+                  <span className="font-semibold">
+                    {n.label}
+                    <span className="sr-only">, current page</span>
+                  </span>
+                ) : (
+                  n.label
+                ),
+                onSelect: () => router.push(n.href),
+              }))} />
+          </div>
           <ShortcutsHelp />
         </div>
       </div>

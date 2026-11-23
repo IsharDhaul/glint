@@ -28,6 +28,8 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { ColumnPicker } from "./ColumnPicker";
 import { CompanyDrawer } from "./CompanyDrawer";
 import { CompareSheet, CompareTray, resolvePinned } from "./Compare";
+import { FiltersBar, FiltersSheet } from "./MobileFilters";
+import { PHONE, useMediaQuery, WIDE } from "@/lib/useMediaQuery";
 import { FilterPanel, type PickTarget } from "./FilterPanel";
 import { MetricPicker } from "./MetricPicker";
 import { NearMisses } from "./NearMisses";
@@ -60,6 +62,11 @@ export function Screener() {
   const [highlight, setHighlight] = useState<number | null>(null);
   const [pick, setPick] = useState<PickTarget | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Below 1024px the rail is a summary bar and a sheet; below 768px the phone layout.
+  const wide = useMediaQuery(WIDE, true);
+  const phone = useMediaQuery(PHONE, false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [phoneMetricChoice, setPhoneMetricChoice] = useState<string | null>(null);
   // Read by the page's key handler ("c" opens the comparison once two are pinned).
   const canCompare = useRef(false);
   const qc = useQueryClient();
@@ -196,8 +203,18 @@ export function Screener() {
 
   /** Sieve click: the universe tray goes to the universe chips; a filter tray to its card. */
   const jumpToStep = (stepIndex: number) => {
+    // Without the rail, a filter row only exists in the sheet: open it, then go to the row.
+    if (!wide && stepIndex > 0 && !filtersOpen) {
+      setFiltersOpen(true);
+      setTimeout(() => focusStep(stepIndex), 60);
+      return;
+    }
+    focusStep(stepIndex);
+  };
+  const focusStep = (stepIndex: number) => {
     const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (stepIndex === 0) {
+      document.getElementById("universe-details")?.setAttribute("open", "");
       const chips = document.getElementById("universe-chips");
       chips?.scrollIntoView({ behavior: smooth, block: "center" });
       chips?.focus({ preventScroll: true });
@@ -371,6 +388,48 @@ export function Screener() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presetParam]);
 
+  const filterPanel = (
+    <FilterPanel
+      screen={screen}
+      metrics={metrics}
+      sectors={sectorList}
+      steps={steps}
+      dist={dist}
+      highlight={highlight}
+      onUpdate={onUpdate}
+      onRemove={onRemove}
+      onPick={onPick}
+    />
+  );
+  // Phones show ticker, name, score and one metric the viewer picks from the table's columns
+  // (only those the response carries), defaulting to the first one the screen uses.
+  const FIXED = new Set(["ticker", "name", "rank_score"]);
+  const metricChoices = tableColumns.filter((c) => !FIXED.has(c));
+  const phoneMetric = (phoneMetricChoice && metricChoices.includes(phoneMetricChoice) ? phoneMetricChoice : null) ?? metricChoices.find((c) => screened.has(c)) ?? metricChoices[0] ?? null;
+  const phoneColumns = tableColumns.filter((c) => FIXED.has(c) || c === phoneMetric);
+  const phoneMetricPicker = (
+    <label className="flex items-center gap-1.5 text-label text-ink-soft">
+      <span className="text-muted">Showing</span>
+      <select
+        value={phoneMetric ?? ""}
+        onChange={(e) => setPhoneMetricChoice(e.target.value)}
+        aria-label="Metric column"
+        className="h-ctl max-w-[10rem] rounded-control border border-line-strong bg-paper px-2 text-label"
+      >
+        {metricChoices.map((c) => (
+          <option key={c} value={c}>
+            {metrics.get(c)?.name ?? (c === "sector" ? "Sector" : c)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const finalStep = data?.funnel.at(-1);
+  const bindingStep = data?.funnel.find((st) => st.binding);
+  const sieveLine = data
+    ? `${formatCount(data.funnel[0]?.remaining ?? 0)} in the universe${bindingStep ? `; ${labelFor(bindingStep)} removes the most` : ""}.`
+    : null;
+
   return (
     <div className={`flex min-h-[calc(100dvh-7rem)] flex-col ${pinnedList.length > 0 ? "pb-24 sm:pb-16" : ""}`}>
       <Toolbar
@@ -383,24 +442,25 @@ export function Screener() {
         excluded={data?.funnel[0]?.removed ?? null}
         onExport={exportCsv}
         onShare={shareLink}
+        compact={phone}
       />
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
-          <FilterPanel
-            screen={screen}
-            metrics={metrics}
-            sectors={sectorList}
-            steps={steps}
-            dist={dist}
-            highlight={highlight}
-            onUpdate={onUpdate}
-            onRemove={onRemove}
-            onPick={onPick}
-          />
-        </aside>
+        {wide && (
+          <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+            {filterPanel}
+          </aside>
+        )}
 
         <main className="min-w-0 space-y-4" aria-busy={busy}>
+          {!wide && (
+            <FiltersBar
+              filters={screen.filters?.children?.length ?? 0}
+              results={finalStep?.remaining ?? null}
+              onOpen={() => setFiltersOpen(true)}
+              summary={phone ? sieveLine : null}
+            />
+          )}
           <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
           {brokenLink && (
             <div role="alert" className="rounded-panel border border-caution/60 bg-caution/10 p-panel text-label">
@@ -409,6 +469,7 @@ export function Screener() {
             </div>
           )}
 
+          {!phone && (
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
               <h2 id="sieve-h" className="text-section font-semibold text-ink-soft">
@@ -434,6 +495,7 @@ export function Screener() {
               <div className="h-16 animate-pulse rounded-panel bg-dune" aria-hidden />
             )}
           </section>
+          )}
 
           {openStage !== null && data && data.funnel[openStage] && (
             <RemovedPanel
@@ -472,7 +534,8 @@ export function Screener() {
                   badges={tableBadges}
                   total={deferredData?.total ?? data.total}
                   screen={deferredScreen}
-                  columns={tableColumns}
+                  columns={phone ? phoneColumns : tableColumns}
+                  compact={phone}
                   metrics={metrics}
                   selected={ticker}
                   freshTickers={glint.fresh}
@@ -483,7 +546,7 @@ export function Screener() {
                   pinned={pinnedList}
                   onPin={togglePin}
                   percentile={percentileOf}
-                  actions={columnPicker}
+                  actions={phone ? phoneMetricPicker : columnPicker}
                 />
               )}
             </div>
@@ -504,6 +567,7 @@ export function Screener() {
               onOpen={openTicker}
               labelFor={nearMissLabel}
               includeFor={includeFor}
+              defaultOpen={!phone}
             />
           )}
         </main>
@@ -518,6 +582,16 @@ export function Screener() {
         pinned={pinnedList}
         onPin={togglePin}
       />
+      {!wide && (
+        <FiltersSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} side={phone ? "bottom" : "left"} results={finalStep?.remaining ?? null}>
+          {phone && data && (
+            <section aria-label="Sieve" className="space-y-1">
+              <SieveBar steps={data.funnel} dimmed={busy} onSelect={(st) => jumpToStep(st.index)} selected={null} labelFor={labelFor} missingName={missingName} />
+            </section>
+          )}
+          {filterPanel}
+        </FiltersSheet>
+      )}
       <CompareTray pinned={pinnedResolved} onRemove={togglePin} onClear={clearPins} onOpen={openCompare} />
       <CompareSheet
         open={compareOpen && pinnedList.length > 0}

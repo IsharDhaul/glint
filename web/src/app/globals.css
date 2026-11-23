@@ -55,10 +55,11 @@
   --touch: 44px;
 }
 
-/* The sticky app header (band + as-of line) is two rows on phones. Scrolling to a focused or
-   anchored element stops below it and the banner, so focus is never hidden (WCAG 2.4.11). */
+/* The sticky app header (band + as-of line; the as-of line wraps on phones). The filter bar sticks
+   under it, and scrolling to a focused or anchored element stops below it and the banner, so
+   focus is never hidden (WCAG 2.4.11). */
 :root {
-  --header-h: 7.75rem;
+  --header-h: 5.5625rem;
 }
 @media (min-width: 48rem) {
   :root {
@@ -88,6 +89,16 @@ html {
   --ctl-h: 2.25rem;
   --cell-x: 0.75rem;
   --panel-pad: 1rem;
+}
+
+/* Phones: 44px rows and controls, whatever the density (touch targets, docs/ui-spec.md §2). */
+@media (max-width: 47.99rem) {
+  :root,
+  [data-density="compact"],
+  [data-density="comfortable"] {
+    --row-h: 2.75rem;
+    --ctl-h: 2.75rem;
+  }
 }
 
 @theme inline {
