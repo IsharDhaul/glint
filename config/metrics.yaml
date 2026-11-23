@@ -513,7 +513,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "Computed from TTM net income, not reported EPS: (net_income_ttm / diluted shares) ÷ the same a year earlier − 1. Diluted shares = the weighted count for the quarter ending at the TTM end, or the fiscal-year count at a fiscal year end. Preferred dividends are not subtracted. Null (NEGATIVE_DENOMINATOR) if the prior EPS ≤ 0."
+    definition: "Computed from TTM net income, not reported EPS: (net_income_ttm / diluted shares) ÷ the same a year earlier − 1. Diluted shares = the weighted count for the quarter ending at the TTM end, or the fiscal-year count at a fiscal year end. Preferred dividends are not subtracted. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio). Null (NEGATIVE_DENOMINATOR) if the prior EPS ≤ 0."
     tells_you: "How much profit per share grew over the last twelve months, computed from net income and diluted shares."
     misleads: "Buybacks raise it even when profit is flat, and one-off items in either year can swing it wildly."
     inputs: [net_income, diluted_shares]
@@ -580,9 +580,9 @@ metrics:
     tier: sec
     priority: P0
     basis: q
-    definition: "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1."
+    definition: "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio)."
     tells_you: "How much the diluted share count changed in a year: positive means dilution, negative means buybacks."
-    misleads: "Diluted counts move with the share price (options in or out of the money), and an acquisition paid in shares raises it for a reason."
+    misleads: "Diluted counts move with the share price (options in or out of the money), an acquisition paid in shares raises it for a reason, and splits the filings don't confirm (ADR ratio changes, a predecessor's comparatives) are not adjusted."
     inputs: [diluted_shares]
     status: live
   - id: rule_of_40
@@ -839,7 +839,7 @@ metrics:
     tier: sec
     priority: P0
     basis: fy
-    definition: "The 9 binary tests of Piotroski (2000), latest FY vs prior FY, scaled as in the paper by total assets at the start of each year: ROA > 0, CFO > 0, ΔROA > 0, CFO > NI, Δ(long-term debt / average assets) < 0, Δcurrent ratio > 0, diluted shares not up, Δgross margin > 0, Δasset turnover > 0. Null if any input is missing (long-term debt must be tagged). The 9 parts are stored in metric_history as piotroski_f.<test>. n/m for banks and insurers."
+    definition: "The 9 binary tests of Piotroski (2000), latest FY vs prior FY, scaled as in the paper by total assets at the start of each year: ROA > 0, CFO > 0, ΔROA > 0, CFO > NI, Δ(long-term debt / average assets) < 0, Δcurrent ratio > 0, diluted shares not up (prior count adjusted for filing-confirmed splits), Δgross margin > 0, Δasset turnover > 0. Null if any input is missing (long-term debt must be tagged). The 9 parts are stored in metric_history as piotroski_f.<test>. n/m for banks and insurers."
     tells_you: "A 0–9 count of nine pass/fail tests that ask whether profitability, funding and efficiency improved over the last year."
     misleads: "Every test weighs the same and only compares two years, so small changes count as much as big ones."
     inputs: [net_income, total_assets, cfo, debt_noncurrent, current_assets, current_liabilities, diluted_shares, gross_profit, revenue]
