@@ -209,10 +209,8 @@ def test_class_only_count_falls_back_to_the_diluted_count() -> None:
     ):
         facts += [
             _fact("WeightedAverageNumberOfDilutedSharesOutstanding", end, n, start),
-            dataclasses.replace(_fact("NetIncomeLoss", end, ni, start), unit="USD"),
-            dataclasses.replace(
-                _fact("EarningsPerShareDiluted", end, eps, start), unit="USD/shares"
-            ),
+            _fact("NetIncomeLoss", end, ni, start)._replace(unit="USD"),
+            _fact("EarningsPerShareDiluted", end, eps, start)._replace(unit="USD/shares"),
         ]
     cf = normalize_company("0000000001", facts, concepts())
     s = cf.latest(LineItem.SHARES_OUTSTANDING, Basis.MRQ)
@@ -264,13 +262,11 @@ def test_older_count_is_not_used_after_a_class_only_count() -> None:
     facts += _filing("a-2026", "2026-01-28", (cs, "2025-09-30", 2_325_550, None),
                      (wa, "2025-09-30", 9_311_589, "2024-10-01"))  # fmt: skip
     facts += [
-        dataclasses.replace(
-            _fact("NetIncomeLoss", "2025-09-30", -9.3e6, "2024-10-01"), unit="USD", accn="a-2026"
+        _fact("NetIncomeLoss", "2025-09-30", -9.3e6, "2024-10-01")._replace(
+            unit="USD", accn="a-2026"
         ),
-        dataclasses.replace(
-            _fact("EarningsPerShareDiluted", "2025-09-30", -1.0, "2024-10-01"),
-            unit="USD/shares",
-            accn="a-2026",
+        _fact("EarningsPerShareDiluted", "2025-09-30", -1.0, "2024-10-01")._replace(
+            unit="USD/shares", accn="a-2026"
         ),
     ]
     cf = normalize_company("0000000001", facts, concepts())

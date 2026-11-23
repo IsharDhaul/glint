@@ -1,6 +1,5 @@
 """Period engine: periods are keyed by (start, end) and classified by length, never by fy/fp."""
 
-import dataclasses
 from datetime import date
 
 from glint.contracts.enums import Taxonomy
@@ -20,6 +19,10 @@ def test_period_basics() -> None:
     assert i.is_instant and i.days == 0 and i.label() == "2025-03-29"
     assert classify(i, concepts().durations) is None
     assert classify(q, concepts().durations) is DurationClass.QUARTER
+    # Ordered, compared and hashed as (end, start).
+    q_next = Period(end=D("2025-06-28"), start=D("2025-03-30"))
+    assert sorted([q_next, q]) == [q, q_next] and Period(D("2025-03-29")) == i
+    assert len({q, Period(end=D("2025-03-29"), start=D("2024-12-29"))}) == 1
 
 
 def test_contiguity() -> None:
@@ -57,7 +60,7 @@ def test_10k_comparatives_are_keyed_by_their_own_dates() -> None:
 
 def test_grouping_ignores_fy_and_fp() -> None:
     facts = fixture_facts("AAPL")
-    scrambled = [dataclasses.replace(f, fy=1999, fp="Q9") for f in facts]
+    scrambled = [f._replace(fy=1999, fp="Q9") for f in facts]
     a = {p: sorted((f.accn, f.tag, f.val) for f in fs) for p, fs in by_period(facts).items()}
     b = {p: sorted((f.accn, f.tag, f.val) for f in fs) for p, fs in by_period(scrambled).items()}
     assert a == b

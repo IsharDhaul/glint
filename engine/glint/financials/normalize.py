@@ -18,6 +18,7 @@ from glint.financials.select import (
     Rejections,
     Value,
     company_taxonomy,
+    dedupe,
     reporting_currency,
     select_all,
     select_alternatives,
@@ -161,9 +162,12 @@ def normalize_company(
     currency = reporting_currency(facts, concepts)
     out = CompanyFinancials(cik=cik, taxonomy=taxonomy, currency=currency)
     usable = usable_facts(facts, concepts, taxonomy, currency, out.rejections)
-    selected: dict[LineItem, dict[Period, Value]] = select_all(usable, concepts, taxonomy)
+    # Each item's facts grouped once, shared by every selection below (same result as passing
+    # the facts each time).
+    deduped = {item: dedupe(fs) for item, fs in usable.items()}
+    selected: dict[LineItem, dict[Period, Value]] = select_all(deduped, concepts, taxonomy)
     dc = concepts[LineItem.DEBT_CURRENT]
-    dc_facts = usable.get(LineItem.DEBT_CURRENT, [])
+    dc_facts = deduped.get(LineItem.DEBT_CURRENT, {})
     short_term = select_group(dc, taxonomy, dc_facts, "short_term")
     if dc.guarded:
         selected[LineItem.DEBT_CURRENT], short_term = apply_notes_and_loans(
@@ -178,7 +182,7 @@ def normalize_company(
         rule = concept.cik_sums.get(cik)
         if rule is None:
             continue
-        item_facts = usable.get(item, [])
+        item_facts = deduped.get(item, {})
         parts = {t: select_tags(concept, taxonomy, item_facts, [t]) for t in rule.tags}
         selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
     selected = derive_items(selected, concepts, short_term)
@@ -215,7 +219,7 @@ def normalize_company(
             out.instants[item] = {p.end: v for p, v in sorted(values.items())}
             continue
         fys = fiscal_years(values, concepts.durations)
-        alts = select_alternatives(c, taxonomy, usable.get(item, []))
+        alts = select_alternatives(c, taxonomy, deduped.get(item, {}))
         qs = discrete_quarters(
             values,
             concepts.durations,

@@ -219,8 +219,18 @@ class Concept:
 @dataclass(frozen=True)
 class DurationBounds:
     bounds: Mapping[DurationClass, tuple[int, int]]
+    # days → class, filled on use: classify runs millions of times over a few hundred lengths.
+    _seen: dict[int, DurationClass] = field(
+        default_factory=dict[int, DurationClass], init=False, repr=False, compare=False
+    )
 
     def classify(self, days: int) -> DurationClass:
+        cls = self._seen.get(days)
+        if cls is None:
+            cls = self._seen[days] = self._classify(days)
+        return cls
+
+    def _classify(self, days: int) -> DurationClass:
         for cls, (lo, hi) in self.bounds.items():
             if lo <= days <= hi:
                 return cls

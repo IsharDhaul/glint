@@ -10,11 +10,12 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
+from typing import cast
 
 from glint.contracts.enums import LineItem, PeriodKind, Taxonomy
 from glint.financials.concepts import Concept, ConceptMap, DurationClass, UnitKind
 from glint.financials.facts import Fact
-from glint.financials.periods import Period, classify, period_of
+from glint.financials.periods import Period
 
 _ISO_CURRENCY = re.compile(r"^[A-Z]{3}$")
 
@@ -61,8 +62,9 @@ def is_currency(unit: str) -> bool:
 def company_taxonomy(facts: Iterable[Fact], concepts: ConceptMap) -> Taxonomy:
     """us-gaap or ifrs-full: whichever has more mapped facts (ties go to us-gaap)."""
     counts: Counter[Taxonomy] = Counter()
+    tag_index = concepts.tag_index
     for f in facts:
-        if f.taxonomy is not Taxonomy.DEI and (f.taxonomy, f.tag) in concepts.tag_index:
+        if f.taxonomy is not Taxonomy.DEI and (f.taxonomy, f.tag) in tag_index:
             counts[f.taxonomy] += 1
     if counts[Taxonomy.IFRS_FULL] > counts[Taxonomy.US_GAAP]:
         return Taxonomy.IFRS_FULL
@@ -73,15 +75,21 @@ def reporting_currency(facts: Iterable[Fact], concepts: ConceptMap) -> str | Non
     """The most common currency on revenue facts (§4.3 rule 10); else on any monetary fact."""
     revenue: Counter[str] = Counter()
     monetary: Counter[str] = Counter()
+    tag_index = concepts.tag_index
+    currencies: dict[str, bool] = {}  # unit → is_currency(unit); a company has a few units
     for f in facts:
-        if not is_currency(f.unit):
+        unit = f.unit
+        cur = currencies.get(unit)
+        if cur is None:
+            cur = currencies[unit] = is_currency(unit)
+        if not cur:
             continue
-        item = concepts.tag_index.get((f.taxonomy, f.tag))
+        item = tag_index.get((f.taxonomy, f.tag))
         if item is None:
             continue
-        monetary[f.unit] += 1
+        monetary[unit] += 1
         if item is LineItem.REVENUE:
-            revenue[f.unit] += 1
+            revenue[unit] += 1
     for counts in (revenue, monetary):
         if counts:
             # Most common; ties broken alphabetically so the choice is deterministic.
@@ -108,28 +116,41 @@ def usable_facts(
 ) -> dict[LineItem, list[Fact]]:
     """Facts that may feed a line item: right form, taxonomy, unit and period kind."""
     out: dict[LineItem, list[Fact]] = defaultdict(list)
+    tag_index, forms, durations = concepts.tag_index, concepts.forms, concepts.durations
+    # Per line item: (expected unit, counts are shares, is an instant). Hoisted out of the loop.
+    rules: dict[LineItem, tuple[str | None, bool, bool]] = {}
     for f in facts:
-        item = concepts.tag_index.get((f.taxonomy, f.tag))
+        item = tag_index.get((f.taxonomy, f.tag))
         if item is None:
             continue
-        if f.taxonomy not in (taxonomy, Taxonomy.DEI):
+        if f.taxonomy is not taxonomy and f.taxonomy is not Taxonomy.DEI:
             rejections.add("other_taxonomy")
             continue
-        if f.form not in concepts.forms:
+        if f.form not in forms:
             rejections.add("form")
             continue
-        concept = concepts[item]
-        if f.unit != expected_unit(concept, currency):
+        rule = rules.get(item)
+        if rule is None:
+            concept = concepts[item]
+            rule = rules[item] = (
+                expected_unit(concept, currency),
+                concept.unit is UnitKind.SHARES,
+                concept.kind is PeriodKind.INSTANT,
+            )
+        unit, shares, instant = rule
+        if f.unit != unit:
             rejections.add("unit")
             continue
-        if concept.unit is UnitKind.SHARES and f.val <= 0:
+        if shares and f.val <= 0:
             # Multi-class and preferred-only filers tag 0 undimensioned; never a count.
             rejections.add("nonpositive_shares")
             continue
-        if (concept.kind is PeriodKind.INSTANT) != (f.start is None):
+        start = f.start
+        if instant != (start is None):
             rejections.add("period_kind")
             continue
-        if classify(period_of(f), concepts.durations) is DurationClass.OTHER:
+        # = classify(period_of(f), durations), without building a Period per fact.
+        if start is not None and durations.classify((f.end - start).days) is DurationClass.OTHER:
             rejections.add("duration_length")
             continue
         out[item].append(f)
@@ -143,15 +164,33 @@ class _TagValue:
     first: Fact
 
 
-def _dedupe(facts: Iterable[Fact]) -> dict[tuple[Period, str], _TagValue]:
-    """Per (period, tag): latest-filed fact is the value, earliest-filed is the first value."""
-    groups: dict[tuple[Period, str], list[Fact]] = defaultdict(list)
+Deduped = Mapping[tuple[Period, str], _TagValue]
+
+
+def _filing_order(f: Fact) -> tuple[date, str, float]:
+    return (f.filed, f.accn, f.val)
+
+
+def dedupe(facts: Iterable[Fact]) -> dict[tuple[Period, str], _TagValue]:
+    """Per (period, tag): latest-filed fact is the value, earliest-filed is the first value.
+
+    Ordered by (filed, accn, val); on a full tie the later fact in input order is the value and
+    the earlier one the first value (what a stable sort gives). Keys are in first-seen order.
+    Grouping is by plain (end, start, tag) tuples, so one Period is built per group, not per fact.
+    """
+    groups: dict[tuple[date, date | None, str], list[Fact]] = {}
     for f in facts:
-        groups[(period_of(f), f.tag)].append(f)
+        key = (f.end, f.start, f.tag)
+        fs = groups.get(key)
+        if fs is None:
+            groups[key] = [f]
+        else:
+            fs.append(f)
     out: dict[tuple[Period, str], _TagValue] = {}
-    for key, fs in groups.items():
-        fs.sort(key=lambda f: (f.filed, f.accn, f.val))
-        out[key] = _TagValue(tag=key[1], latest=fs[-1], first=fs[0])
+    for (end, start, tag), fs in groups.items():
+        if len(fs) > 1:
+            fs.sort(key=_filing_order)
+        out[(Period(end=end, start=start), tag)] = _TagValue(tag=tag, latest=fs[-1], first=fs[0])
     return out
 
 
@@ -188,12 +227,20 @@ def _from_groups(item: LineItem, period: Period, parts: list[_TagValue]) -> Valu
     )
 
 
-def select_item(concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]) -> dict[Period, Value]:
-    """One value per period for one line item, by tag precedence."""
-    deduped = _dedupe(facts)
+def _deduped(facts: Iterable[Fact] | Deduped) -> Deduped:
+    return cast(Deduped, facts) if isinstance(facts, Mapping) else dedupe(facts)
+
+
+def select_item(
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact] | Deduped
+) -> dict[Period, Value]:
+    """One value per period for one line item, by tag precedence. `facts` may be already
+    deduped (`dedupe`), so one item's facts are grouped once for all its selections."""
+    deduped = _deduped(facts)
     periods = sorted({p for p, _ in deduped})
     priority = [tag for _, tag in concept.tags_for(taxonomy)]
-    totals = [t for t in priority if t in concept.total_tags]
+    total_tags = concept.total_tags
+    totals = [t for t in priority if t in total_tags]
     groups = {
         name: [t for t in group if t in priority] for name, group in concept.sum_groups.items()
     }
@@ -217,11 +264,11 @@ Alternatives = Mapping[Period, Mapping[str, Value]]
 
 
 def select_alternatives(
-    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact]
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact] | Deduped
 ) -> Alternatives:
     """Every total tag's value per period, not just the winning one. Used only to subtract like
     from like: when FY and 9M won under different tags, the same tag may be filed for both."""
-    deduped = _dedupe(facts)
+    deduped = _deduped(facts)
     totals = {t for _, t in concept.tags_for(taxonomy)} & concept.total_tags
     out: dict[Period, dict[str, Value]] = {}
     for (period, tag), tv in deduped.items():
@@ -236,17 +283,17 @@ def as_lineage(v: Value, key: str, alternatives: Alternatives) -> Value | None:
 
 
 def select_group(
-    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact], group: str
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact] | Deduped, group: str
 ) -> dict[Period, Value]:
     """One sum-group component on its own: per period, the first tag in the group with a value."""
     return select_tags(concept, taxonomy, facts, concept.sum_groups.get(group, ()))
 
 
 def select_tags(
-    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact], wanted: Iterable[str]
+    concept: Concept, taxonomy: Taxonomy, facts: Iterable[Fact] | Deduped, wanted: Iterable[str]
 ) -> dict[Period, Value]:
     """Per period, the first of `wanted` (in order) with a value, under its own tag."""
-    deduped = _dedupe(facts)
+    deduped = _deduped(facts)
     allowed = {tag for _, tag in concept.tags_for(taxonomy)}
     tags = [t for t in wanted if t in allowed]
     out: dict[Period, Value] = {}
@@ -258,7 +305,9 @@ def select_tags(
 
 
 def select_all(
-    usable: Mapping[LineItem, list[Fact]], concepts: ConceptMap, taxonomy: Taxonomy
+    usable: Mapping[LineItem, list[Fact]] | Mapping[LineItem, Deduped],
+    concepts: ConceptMap,
+    taxonomy: Taxonomy,
 ) -> dict[LineItem, dict[Period, Value]]:
     return {
         item: select_item(concepts[item], taxonomy, facts) for item, facts in sorted(usable.items())
