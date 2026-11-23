@@ -934,24 +934,6 @@ unlisted_economic:
     classes:
       - {member: "us-gaap:CommonClassBMember", priced_at: VICR}
     checked_by: "Claude (feat-unlisted-classes-2), 2026-11-23"
-  - cik: "0002064124"
-    ticker: FIGR
-    source: "Figure Technology Solutions 10-K FY2025, Exhibit 4.5 (Description of Stock)"
-    accn: "0002064124-26-000009"
-    quote: >-
-      The rights of the holders of our Class A common stock and Class B common stock are identical,
-      except with respect to voting and conversion. [...] Holders of blockchain common stock
-      generally have economic rights that are intended to be substantially comparable to those of
-      holders of Class A common stock, including parity ranking with Class A common stock as to
-      dividends and liquidation distributions
-    conversion: >-
-      Each outstanding share of Class B common stock is convertible at any time at the option of
-      the holder into one share of Class A common stock. [...] However, holders of blockchain stock
-      may convert their shares into shares of our Class A common stock on a one-for-one basis.
-    classes:
-      - {member: "us-gaap:CommonClassBMember", priced_at: FIGR}
-      - {member: "figr:BlockchainCommonStockMember", priced_at: FIGR}
-    checked_by: "Claude (feat-unlisted-classes-2), 2026-11-23"
   - cik: "0001384905"
     ticker: RNG
     source: "RingCentral 10-K FY2025, Stockholders' Equity note"
