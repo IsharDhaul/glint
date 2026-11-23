@@ -75,3 +75,21 @@ nothing here is an estimate.
 
 - **Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
   with `rank` (WT-09.md, deferred).
+
+## Found in the v0.1 review, deferred to v1 (WT-11.md 2026-11-23; user decision)
+
+- **The accounting standard isn't shown.** IFRS filers (e.g. Canadian 40-F filers reporting in
+  USD, which get every metric) rank next to US-GAAP filers with no marker in the results or the
+  drawer; only the methodology page says so (principle 7).
+- **The UI shows Glint's line items, not the XBRL tags behind a value.** The tag, period and
+  accession for each number are in `glint metrics TICKER --explain ID` (and `glint financials
+  --sources`), not in the API or the drawer (principle 2).
+- **Universe defaults are in code** (the $1M average dollar volume floor and the excluded kinds,
+  `contracts/screen.py`, mirrored in `web/src/lib/screen/defaults.ts`), not in `thresholds.yaml`.
+- **"Excluded" is a total.** The screener shows one count, not a split by reason; the refresh
+  report's default-universe count leaves out the dollar-volume and stale defaults.
+- **"Every null has a reason" is enforced by tests** (fixture build, smoke), not by a check that
+  fails a real build.
+- **Some preset wording reads as a verdict** ("red flags" in two preset names, "Good businesses at
+  cheap prices").
+
