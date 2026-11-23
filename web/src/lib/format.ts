@@ -52,6 +52,11 @@ export function formatUsd(v: number): string {
   return `${sign}$${fixed2.format(abs)}`;
 }
 
+/** A dollar amount in a sentence, trailing zeros dropped: $1M, $2B, $1.5B, $312M. */
+export function formatUsdShort(v: number): string {
+  return formatUsd(v).replace(/\.0+(?=[KMB]$)/, "").replace(/(\.\d*?)0+(?=[KMB]$)/, "$1");
+}
+
 /** 0.152 → "15.2%". */
 export function formatFrac(v: number): string {
   return signed(noNegZero(fixed1.format(v * 100))) + "%";

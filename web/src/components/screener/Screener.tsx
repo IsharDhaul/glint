@@ -67,6 +67,7 @@ export function Screener() {
   const phone = useMediaQuery(PHONE, false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [phoneMetricChoice, setPhoneMetricChoice] = useState<string | null>(null);
+  const [universeOpen, setUniverseOpen] = useState(false);
   // Read by the page's key handler ("c" opens the comparison once two are pinned).
   const canCompare = useRef(false);
   const qc = useQueryClient();
@@ -214,10 +215,13 @@ export function Screener() {
   const focusStep = (stepIndex: number) => {
     const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (stepIndex === 0) {
-      document.getElementById("universe-details")?.setAttribute("open", "");
-      const chips = document.getElementById("universe-chips");
-      chips?.scrollIntoView({ behavior: smooth, block: "center" });
-      chips?.focus({ preventScroll: true });
+      // The universe rules live in the Universe panel: open it, then focus its list.
+      setUniverseOpen(true);
+      setTimeout(() => {
+        const chips = document.getElementById("universe-chips");
+        chips?.scrollIntoView({ behavior: smooth, block: "center" });
+        chips?.focus({ preventScroll: true });
+      }, 30);
       return;
     }
     const i = stepOf.indexOf(stepIndex);
@@ -443,6 +447,8 @@ export function Screener() {
         onExport={exportCsv}
         onShare={shareLink}
         compact={phone}
+        universeOpen={universeOpen}
+        onUniverseOpen={setUniverseOpen}
       />
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -478,9 +484,9 @@ export function Screener() {
               <Tooltip
                 tip={
                   <>
-                    Each tray is what is left after that filter, in your order. <span className="text-caution">−k missing</span> counts companies
-                    removed because the value is missing rather than failing the test. The binding filter removes the most. Click a tray to jump
-                    to its filter.
+                    Each tray is what&apos;s left after that filter, in your order. The hatched part of a bar is companies removed because they have no
+                    value for it. &ldquo;Removes the most&rdquo; marks the filter that removes the most. Select a tray to list the companies it
+                    removed.
                   </>
                 }
               >

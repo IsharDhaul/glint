@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatBool,
+  formatUsdShort,
   formatCount,
   formatDate,
   formatDateTimeEt,
@@ -198,3 +199,13 @@ describe("formatGap", () => {
   });
 });
 
+
+describe("formatUsdShort", () => {
+  it("drops trailing zeros for sentences", () => {
+    expect(formatUsdShort(1e6)).toBe("$1M");
+    expect(formatUsdShort(2e9)).toBe("$2B");
+    expect(formatUsdShort(1.5e9)).toBe("$1.5B");
+    expect(formatUsdShort(312e6)).toBe("$312M");
+    expect(formatUsdShort(300e6)).toBe("$300M");
+  });
+});

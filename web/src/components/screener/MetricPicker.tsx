@@ -98,7 +98,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
         </div>
         <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_18rem]">
           <ul id={listId} role="listbox" aria-label="Metrics" className="min-h-0 overflow-y-auto p-1">
-            {options.length === 0 && <li className="p-3 text-label text-muted">No metric matches “{q}”.</li>}
+            {options.length === 0 && <li className="p-3 text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin” or “yield”.</li>}
             {options.map((o, i) => {
               const header = i === 0 || options[i - 1]?.group !== o.group ? CATEGORY_LABEL[o.group] : null;
               return (

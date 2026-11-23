@@ -23,7 +23,8 @@ test("results come first: a summary bar, then a compact table with one chosen me
   await results.getByRole("combobox", { name: "Metric column" }).selectOption({ label: "Gross margin" });
   await expect(headers).toHaveText([/Ticker/, /Name/, /Score/, /Gross margin/]);
   // Universe honesty survives the fold: the excluded count is in the summary.
-  await expect(page.getByText(/Universe: \d+ rules, \d+ excluded/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Universe \d+ rules/ })).toBeVisible();
+  await expect(page.getByText(/^\d+ excluded$/)).toBeVisible();
   // Near misses start collapsed.
   await expect(page.getByRole("button", { name: /Near misses/ })).toHaveAttribute("aria-expanded", "false");
 });

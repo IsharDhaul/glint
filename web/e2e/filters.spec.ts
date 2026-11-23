@@ -45,7 +45,7 @@ test("invalid input is flagged and not applied", async ({ page }) => {
 });
 
 test("OR group with two conditions runs as one sieve step", async ({ page }) => {
-  await page.getByRole("button", { name: "Any of…" }).click();
+  await page.getByRole("button", { name: "Add OR group" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("revenue growth");
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: /Revenue growth.*threshold/ }).fill("5");

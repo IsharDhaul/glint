@@ -80,7 +80,7 @@ export function FilterPanel({
           </div>
           <div className="flex gap-1">
             <Button onClick={() => onPick({ mode: "new_or" })} title="Add a group where any one condition passes">
-              Any of…
+              Add OR group
             </Button>
             <Button onClick={() => onPick({ mode: "add" })} aria-keyshortcuts="f" data-add-filter>
               Add filter

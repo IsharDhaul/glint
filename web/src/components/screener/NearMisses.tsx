@@ -100,9 +100,9 @@ export const NearMisses = memo(function NearMisses({
       {open && (
         <div id={bodyId} className="border-t border-line">
           {!enabled ? (
-            <p className="px-panel py-3 text-prose text-ink-soft">Near misses are off for this screen.</p>
+            <p className="px-panel py-3 text-prose text-ink-soft">Near misses are off for this screen. Turn on Compute near misses to see companies that fail just one filter.</p>
           ) : items.length === 0 ? (
-            <p className="px-panel py-3 text-prose text-ink-soft">No company missed by just one filter.</p>
+            <p className="px-panel py-3 text-prose text-ink-soft">No company fails just one filter: every company outside the results fails two or more.</p>
           ) : (
             <>
               {groups.length > 1 && (

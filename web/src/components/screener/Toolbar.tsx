@@ -3,12 +3,9 @@
 import { IconSwap } from "@/components/ui/IconSwap";
 import { useState, memo } from "react";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { Menu } from "@/components/ui/Menu";
-import { Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
-import { formatCount } from "@/lib/format";
-import { universeChips } from "@/lib/screen/universe";
+import { UniverseControl } from "./UniverseControl";
 import type { Screen } from "@/lib/screen/types";
 
 type Universe = components["schemas"]["Universe"];
@@ -25,6 +22,8 @@ export const Toolbar = memo(function Toolbar({
   onExport,
   onShare,
   compact = false,
+  universeOpen = false,
+  onUniverseOpen = () => {},
 }: {
   name: string;
   universe: Screen["universe"];
@@ -36,8 +35,11 @@ export const Toolbar = memo(function Toolbar({
   excluded: number | null;
   onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
-  /** Phones: universe rules fold into a disclosure (the excluded count stays in its summary); CSV and Share move into a menu. */
+  /** Phones: CSV and Share move into a menu. */
   compact?: boolean;
+  /** The universe panel, controlled so the sieve's universe tray can open it. */
+  universeOpen?: boolean;
+  onUniverseOpen?: (open: boolean) => void;
 }) {
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export const Toolbar = memo(function Toolbar({
       setDone(kind);
       setTimeout(() => setDone((d) => (d === kind ? null : d)), 1500);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Something went wrong.");
+      setNotice(e instanceof Error ? e.message : kind === "share" ? "Couldn't copy the link. Copy it from the address bar." : "Couldn't download the CSV. Try again.");
     } finally {
       setBusy(null);
       setTimeout(() => setNotice(null), 2500);
@@ -63,69 +65,14 @@ export const Toolbar = memo(function Toolbar({
       <h1 className="mr-1 truncate text-section font-semibold text-ink" title={name}>
         {name}
       </h1>
-      {compact ? (
-        <details id="universe-details" className="w-full">
-          <summary className="cursor-pointer text-label text-ink-soft">
-            Universe: {formatCount(universeChips(universe).length)} rules
-            {excluded !== null && (
-              <>
-                , <span className="num text-caution">{formatCount(excluded)} excluded</span>
-              </>
-            )}
-          </summary>
-          <div className="pt-2">
-          <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded-panel">
-            {universeChips(universe).map((c) => (
-              <li key={`${c.key}-${c.label}`}>
-                <Chip
-                  onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
-                  removeLabel={`Remove universe rule: ${c.label}`}
-                  locked={!c.clear}
-                  lockReason={c.clear ? undefined : "Glint always applies this rule."}
-                >
-                  {c.label}
-                </Chip>
-              </li>
-            ))}
-            {excluded !== null && (
-              <li>
-                <Tooltip
-                  side="bottom"
-                  tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
-                >
-                  <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
-                </Tooltip>
-              </li>
-            )}
-          </ul>
-          </div>
-        </details>
-      ) : (
-      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded-panel">
-        {universeChips(universe).map((c) => (
-          <li key={`${c.key}-${c.label}`}>
-            <Chip
-              onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
-              removeLabel={`Remove universe rule: ${c.label}`}
-              locked={!c.clear}
-              lockReason={c.clear ? undefined : "Glint always applies this rule."}
-            >
-              {c.label}
-            </Chip>
-          </li>
-        ))}
-        {excluded !== null && (
-          <li>
-            <Tooltip
-              side="bottom"
-              tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
-            >
-              <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
-            </Tooltip>
-          </li>
-        )}
-      </ul>
-      )}
+      <UniverseControl
+        universe={universe}
+        onUniverse={onUniverse}
+        excluded={excluded}
+        buildCount={buildCount}
+        open={universeOpen}
+        onOpenChange={onUniverseOpen}
+      />
       <div className="ml-auto flex items-center gap-1">
         <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}

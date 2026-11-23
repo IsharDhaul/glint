@@ -101,7 +101,7 @@ export function MetricsDictionary() {
         </div>
       ) : (
         <div id="metric-list" role="tabpanel" className="space-y-3">
-          {shown.length === 0 && all.length > 0 && <p className="text-label text-muted">No metric matches “{q}”.</p>}
+          {shown.length === 0 && all.length > 0 && <p className="text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin”, or clear the search.</p>}
           {shown.map((m) => (
             <MetricEntry key={m.id} m={m} names={names} targeted={m.id === target} />
           ))}

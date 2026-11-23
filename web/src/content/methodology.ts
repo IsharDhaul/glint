@@ -14,7 +14,7 @@ export interface MethodologySection {
 }
 
 export const INTRO =
-  "How Glint gets its numbers, what it leaves out, and where its numbers can mislead. Educational tool. **Not investment advice.**";
+  "How Glint gets its numbers, what it leaves out, and where its numbers can mislead.";
 
 /** Manual sector overrides from config/sector_overrides.yaml (each with its reason). A test keeps this in step. */
 export const SECTOR_OVERRIDES: {
@@ -54,7 +54,7 @@ export const METHODOLOGY: MethodologySection[] = [
     blocks: [
       {
         kind: "p",
-        text: "The default universe is every company (one row per SEC CIK, not per ticker) with a ticker on NYSE, Nasdaq, NYSE American or the Texas Stock Exchange.",
+        text: "The default universe is every company (one row per SEC CIK, so a company with two tickers appears once) with a ticker on NYSE, Nasdaq, NYSE American or the Texas Stock Exchange.",
       },
       {
         kind: "ul",
@@ -101,7 +101,7 @@ export const METHODOLOGY: MethodologySection[] = [
           "**FY** means fiscal-year series, used for multi-year tests (3- and 5-year growth, the Piotroski F-score, the five-year dividend record).",
           "**Averages** of balance-sheet items (for example in ROIC, ROA and the accruals ratio) are (now + one year earlier) / 2. The year-earlier value must be within 45 days of the same date a year before, or the metric is missing.",
           "**One date per company.** Every TTM metric for a company uses the same TTM end, and every balance-sheet metric uses the same MRQ date. If an item has no value at that date, it's missing. Glint never quietly uses an older value.",
-          "Periods are identified by their start and end dates, not by the fiscal-year label on the filing. A 10-K's comparative columns carry the new filing's label.",
+          "Glint identifies each period by its start and end dates. The fiscal-year label on a filing describes the filing, and a 10-K's comparative columns carry the new filing's label.",
           "Restatements: the latest-filed value for a period wins.",
         ],
       },
@@ -113,7 +113,7 @@ export const METHODOLOGY: MethodologySection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Some metrics don't mean anything for some kinds of company. Glint shows those as **n/m** (not meaningful), not as a number, and they never pass a filter.",
+        text: "Some metrics don't mean anything for some kinds of company. Glint shows those as **n/m** (not meaningful), and they never pass a filter.",
       },
       {
         kind: "table",
@@ -249,7 +249,7 @@ export const METHODOLOGY: MethodologySection[] = [
     blocks: [
       {
         kind: "p",
-        text: "The 12 [presets](/presets) are starting points, not recommendations. Each one states its source (a book, paper or common heuristic), what it looks for and what it misses. Where Glint's version differs from the source, the preset says so. Thresholds were set so each preset returns a workable list on the current data. No preset claims any returns.",
+        text: "The 12 [presets](/presets) are starting points to adjust. Each one states its source (a book, paper or common heuristic), what it looks for and what it misses. Where Glint's version differs from the source, the preset says so. Thresholds were set so each preset returns a workable list on the current data. No preset claims any returns.",
       },
     ],
   },

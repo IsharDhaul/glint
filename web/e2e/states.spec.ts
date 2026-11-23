@@ -25,7 +25,7 @@ test.describe("states (SPEC §3.3)", () => {
     await page.getByRole("button", { name: "Remove filter: FCF margin" }).click();
     // The live preview keeps answering from this build's data, but nothing on screen is confirmed:
     // it says so, and the results are greyed out.
-    await expect(page.getByRole("alert").filter({ hasText: "API unreachable" })).toContainText("a preview from this build's data");
+    await expect(page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" })).toContainText("a preview from this build's data");
     await expect(rows(page).first()).toContainText(/SYN/);
     await expect(page.locator("div.opacity-50").filter({ has: page.getByRole("table") })).toBeVisible();
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
@@ -33,7 +33,7 @@ test.describe("states (SPEC §3.3)", () => {
 
   test("API down from the start: banner without promising old results", async ({ page }) => {
     await page.goto("/?mock=down");
-    const banner = page.getByRole("alert").filter({ hasText: "API unreachable" });
+    const banner = page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" });
     await expect(banner).toBeVisible();
     await expect(banner).not.toContainText("last results");
     await page.goto("/?mock=ok");

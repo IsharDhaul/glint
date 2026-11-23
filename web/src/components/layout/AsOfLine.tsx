@@ -11,7 +11,7 @@ export function AsOfLine() {
     const kind = meta.error instanceof ApiError ? meta.error.kind : "http";
     return (
       <p className="text-meta text-caution" role="status">
-        {kind === "no_build" ? "No build yet: run glint refresh." : kind === "network" ? "API unreachable: data freshness unknown." : "Couldn't load build info."}
+        {kind === "no_build" ? "No build yet: run glint refresh." : kind === "network" ? "Can't reach the API, so data freshness is unknown." : "Build info didn't load. Reload to try again."}
       </p>
     );
   }

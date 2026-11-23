@@ -46,7 +46,7 @@ export function PresetGallery() {
     {
       id: "risk",
       title: "Risk checks",
-      note: "Red-flag screens. Run candidates against them; a match is a question to look into, not a verdict. The company page shows which ones a company matches.",
+      note: "Red-flag screens. Run candidates against them: each match is a question worth looking into. The company page shows which ones a company matches.",
       items: summaries.map((p, i) => ({ p, i })).filter(({ p }) => isRedFlagPreset(p.name)),
     },
   ].filter((g) => g.items.length > 0);
@@ -56,8 +56,7 @@ export function PresetGallery() {
       <header className="space-y-1">
         <h1 className="text-title font-semibold text-ink">Presets</h1>
         <p className="max-w-3xl text-prose text-ink-soft">
-          Starting points from published screens and common heuristics. Thresholds are starting points, not recommendations, and no preset claims a
-          return. Open one to change it.
+          Starting points from published screens and common heuristics. Open one to adjust its thresholds. No preset claims a return.
         </p>
         <p className="max-w-3xl text-label text-muted">
           Every preset screens the default universe ({DEFAULT_RULES.join(", ")}) unless its card says otherwise.

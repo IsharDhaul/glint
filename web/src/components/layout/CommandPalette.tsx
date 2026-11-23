@@ -297,7 +297,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
           {searching && <p className="px-2 py-1 text-label text-muted">Searching companies…</p>}
           {searchFailed && <p className="px-2 py-1 text-label text-ink-soft">Company search isn&apos;t available right now. Commands still work.</p>}
           {!searching && !searchFailed && flat.length === 0 && (
-            <p className="px-2 py-3 text-prose text-ink-soft">No company or command matches &ldquo;{q.trim()}&rdquo;.</p>
+            <p className="px-2 py-3 text-prose text-ink-soft">No company or command matches &ldquo;{q.trim()}&rdquo;. Try a ticker or part of a company name.</p>
           )}
         </div>
         <p className="hidden border-t border-line px-4 py-2 text-meta text-muted sm:block">
