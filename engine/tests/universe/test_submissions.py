@@ -8,8 +8,11 @@ import pytest
 
 from glint.fixtures.sec import FIXTURE_DIR
 from glint.universe.submissions import (
+    FilingRules,
     detect_fy_change,
     filings_from_columns,
+    load_filing_rules,
+    months_before,
     parse_submission,
     read_submissions,
 )
@@ -125,3 +128,36 @@ def test_falls_back_to_older_pages_for_annual_report() -> None:
     rec = parse_submission(d, AS_OF, older_pages=[page])
     assert rec.last_annual is not None and rec.last_annual.filed == date(2024, 3, 1)
     assert parse_submission(d, AS_OF).last_annual is None
+
+
+def test_filing_rules_come_from_thresholds_yaml() -> None:
+    """Principle 8: the late-filer and FY-change rules are config, not constants."""
+    assert load_filing_rules() == FilingRules(
+        nt_forms=frozenset({"NT 10-K", "NT 10-Q"}),
+        nt_lookback_months=12,
+        fy_change_lookback_years=2,
+        fy_end_drift_days=10,
+    )
+
+
+def test_months_before_is_calendar_months() -> None:
+    assert months_before(date(2026, 10, 29), 12) == date(2025, 10, 29)
+    assert months_before(date(2026, 3, 31), 1) == date(2026, 2, 28)  # month-end clamps
+    assert months_before(date(2028, 2, 29), 12) == date(2027, 2, 28)  # leap day
+    assert months_before(date(2026, 1, 15), 24) == date(2024, 1, 15)
+
+
+def test_changing_the_config_changes_the_result() -> None:
+    nt = doc(("NT 10-K", "2025-08-01", None))
+    base = load_filing_rules()
+    assert not parse_submission(nt, AS_OF, rules=base).nt_filing_12m
+    longer = FilingRules(base.nt_forms, 18, base.fy_change_lookback_years, base.fy_end_drift_days)
+    assert parse_submission(nt, AS_OF, rules=longer).nt_filing_12m
+    only_q = FilingRules(frozenset({"NT 10-Q"}), 18, 2, 10)
+    assert not parse_submission(nt, AS_OF, rules=only_q).nt_filing_12m
+    moved = filings_from_columns(cols(
+        ("10-K", "2026-02-20", "2025-10-14"), ("10-K", "2025-02-20", "2024-10-01"),
+    ))  # fmt: skip  # period ends 13 days apart
+    assert detect_fy_change(moved, AS_OF, base)
+    assert not detect_fy_change(moved, AS_OF, FilingRules(base.nt_forms, 12, 2, 15))
+    assert not detect_fy_change(moved, date(2028, 3, 1), FilingRules(base.nt_forms, 12, 1, 10))

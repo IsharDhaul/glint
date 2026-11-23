@@ -6,6 +6,7 @@ question is filled with the evidence value formatted with its unit.
 """
 
 import json
+import string
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -62,9 +63,29 @@ def recent_dollar_volume(bars: pl.DataFrame, sessions: list[date]) -> pl.DataFra
     )
 
 
+class _Keys(dict[str, Any]):
+    """The flag's own keys for its question; `{x}` stays for the evidence value."""
+
+    def __missing__(self, key: str) -> str:
+        if key == "x":
+            return "{x}"
+        raise KeyError(f"question placeholder {{{key}}} is not one of the flag's keys")
+
+
+def render_question(block: dict[str, Any]) -> str:
+    """The question with `{key}` / `{key:spec}` filled from the flag's own thresholds, so the
+    wording can't drift from the number (principle 8)."""
+    return string.Formatter().vformat(str(block["question"]), (), _Keys(block))
+
+
 @cache
 def load_rules() -> dict[str, Any]:
-    return load_thresholds()["flags"]
+    t = load_thresholds()
+    flags: dict[str, Any] = dict(t["flags"])
+    # One stale number for the flag and the universe's stale exclusion (principle 8).
+    stale = int(t["freshness"]["stale_annual_report_months"])
+    flags["stale_filing"] = {**flags["stale_filing"], "annual_report_age_months_gt": stale}
+    return {k: {**v, "question": render_question(v)} for k, v in flags.items()}
 
 
 def rules(cfg: dict[str, Any]) -> list[Rule]:

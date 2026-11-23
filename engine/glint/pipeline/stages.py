@@ -77,6 +77,7 @@ COMPANIES_INPUT_CONFIGS = (
     "share_classes.yaml",
     "cik_predecessors.yaml",
     "concepts.yaml",
+    "thresholds.yaml",  # late-filer / FY-change rules (universe/submissions.py)
 )
 UNIVERSE_SOURCE = REPO_ROOT / "engine" / "glint" / "universe"
 
