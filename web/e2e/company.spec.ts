@@ -23,7 +23,7 @@ test("drawer: screen check, flags, history, metrics by category, sources", async
   await expect(drawer.locator("header")).toContainText(/Passes all \d+/);
   await expect(why.getByRole("heading")).toHaveText("This screen's metrics");
   await expect(drawer.getByRole("region", { name: "Flags" })).toBeVisible();
-  await expect(drawer.getByRole("region", { name: "History" }).getByRole("img", { name: /FY/ }).first()).toBeVisible();
+  await expect(drawer.getByRole("region", { name: "History" }).getByRole("figure", { name: /FY/ }).first()).toBeVisible();
   await drawer.getByText("All metrics", { exact: true }).click();
   await expect(drawer.getByRole("group", { name: "All metrics" })).toContainText("Profitability");
 
@@ -46,6 +46,11 @@ test("company page is shareable and keeps the screen for why-it-passed", async (
   await expect(page.getByRole("heading", { level: 1 })).toContainText(ticker);
   await expect(page.getByRole("region", { name: "Screen check" })).toContainText("Gross margin ≥ 40.0%");
   await expect(page.getByRole("link", { name: /Back to Quality compounders/ })).toBeVisible();
+  // Every metric carries its sector median and percentile from the build's columns.
+  const all = page.getByRole("region", { name: "All metrics" });
+  await expect(all).toContainText("Profitability");
+  await expect(all.getByText(/^median /).first()).toBeVisible();
+  await expect(all.getByText(/^p\d{1,3},/).first()).toBeVisible();
 });
 
 test("unknown ticker shows the API's error", async ({ page }) => {

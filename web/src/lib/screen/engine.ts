@@ -487,6 +487,13 @@ export class ScreenEngine {
     return Number.isNaN(p) ? null : p;
   }
 
+  /** The median of a metric in a company's sector over the screen's universe; null for small sectors. */
+  sectorMedianOf(universe: S["Universe"] | undefined, metric: string, row: number): number | null {
+    const { key: uk, rows: U } = this.universe(effectiveUniverse(universe));
+    const m = this.median(uk, U, metric)[row] as number;
+    return Number.isNaN(m) ? null : m;
+  }
+
   // ---- distributions -----------------------------------------------------------------------
 
   /**

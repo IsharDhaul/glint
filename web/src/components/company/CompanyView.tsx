@@ -2,7 +2,9 @@
 
 import { Icon } from "@/components/ui/Icon";
 import dynamic from "next/dynamic";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Figures } from "./Figures";
+import { displayName } from "@/lib/names";
 import { CATEGORY_LABEL, plainText, UNIT_LABEL } from "@/lib/labels";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
@@ -34,30 +36,39 @@ export function CompanyView({
   metrics,
   screen,
   variant,
+  stats,
+  screened,
+  extraFlags,
 }: {
   data: Company;
   metrics: MetricDefinition[];
   /** The screen the company was opened from, to label why_passed. */
   screen: Screen | null;
   variant: "drawer" | "page";
+  /** Sector median and percentile for a metric (from the build's columns), when loaded. */
+  stats?: (metric: string) => { median: number | null; percentile: number | null } | null;
+  /** Metrics the screen filters or ranks on: highlighted in the metric groups. */
+  screened?: ReadonlySet<string>;
+  /** More flag rows (red-flag presets this company trips). */
+  extraFlags?: ReactNode;
 }) {
   const defs = useMemo(() => new Map(metrics.map((m) => [m.id, m])), [metrics]);
   const c = data.company;
 
   return (
     <div className="space-y-6 text-label">
-      {variant === "page" && <Header data={data} />}
-      {variant === "page" && <Facts data={data} />}
+      {variant === "page" && <Header data={data} defs={defs} screen={screen} />}
 
       {data.why_passed && data.why_passed.length > 0 && screen ? (
-        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} sector={c.sector} verdictInHeader={variant === "drawer"} />
+        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} sector={c.sector} verdictInHeader />
       ) : (
         <KeyMetrics data={data} defs={defs} />
       )}
 
       <Section title="Flags">
+        {extraFlags}
         {data.flags.length === 0 ? (
-          <p className="text-muted">No flags raised.</p>
+          <p className="text-ink-soft">No flags raised.</p>
         ) : (
           <ul className="space-y-2">
             {data.flags.map((f) => (
@@ -85,16 +96,21 @@ export function CompanyView({
           <MetricsByCategory data={data} metrics={metrics} variant={variant} />
         </Collapsible>
       ) : (
-        <Section title="Key metrics" note="Hover or focus a name for its formula, basis and unit.">
-          <MetricsByCategory data={data} metrics={metrics} variant={variant} />
+        <Section title="All metrics" note="Hover or focus a name for its formula, basis and unit. Each row shows the sector median and where the company sits in its sector.">
+          <MetricsByCategory data={data} metrics={metrics} variant={variant} stats={stats} screened={screened} />
         </Section>
       )}
 
-      {variant === "drawer" && (
+      {variant === "drawer" ? (
         <Collapsible title="Company details">
           <p className="text-label text-ink">{c.name}</p>
           <Facts data={data} />
         </Collapsible>
+      ) : (
+        <Section title="Company details">
+          <p className="text-label text-ink">{c.name}</p>
+          <Facts data={data} />
+        </Section>
       )}
 
       <Section title="Sources" note="The filings this build used.">
@@ -131,14 +147,17 @@ export function CompanyView({
   );
 }
 
-function Header({ data }: { data: Company }) {
+function Header({ data, defs, screen }: { data: Company; defs: Map<string, MetricDefinition>; screen: Screen | null }) {
   const c = data.company;
   return (
-    <header className="space-y-1">
-      <h1 className="text-title font-semibold">
-        <span className="num font-semibold text-forest">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {c.name}
-      </h1>
-      <p className="text-muted">{[c.sic_description ?? c.sector, c.exchange].filter(Boolean).join(" · ")}</p>
+    <header className="space-y-3">
+      <div className="space-y-1">
+        <h1 className="text-title font-semibold text-ink">
+          <span className="num text-forest">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
+        </h1>
+        <p className="text-label text-ink-soft">{[c.sector, c.exchange].filter(Boolean).join(", ")}</p>
+      </div>
+      <Figures data={data} defs={defs} screen={screen} />
     </header>
   );
 }
@@ -310,7 +329,47 @@ function WhyPassed({
   );
 }
 
-function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics: MetricDefinition[]; variant: "drawer" | "page" }) {
+const COLLAPSED_KEY = "glint.metricGroups.collapsed";
+
+function readCollapsed(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * All metrics by category. On the page: groups flow in CSS columns (no holes), each collapsible
+ * with the choice remembered; each row has the value, the sector median and a percentile tick;
+ * the screen's metrics get a forest rule. In the drawer: a plain list of groups.
+ */
+function MetricsByCategory({
+  data,
+  metrics,
+  variant,
+  stats,
+  screened,
+}: {
+  data: Company;
+  metrics: MetricDefinition[];
+  variant: "drawer" | "page";
+  stats?: (metric: string) => { median: number | null; percentile: number | null } | null;
+  screened?: ReadonlySet<string>;
+}) {
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => (variant === "page" ? readCollapsed() : new Set()));
+  const toggle = (cat: string, open: boolean) =>
+    setCollapsed((cur) => {
+      const next = new Set(cur);
+      if (open) next.delete(cat);
+      else next.add(cat);
+      try {
+        localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+      } catch {
+        // Storage blocked: the choice lasts for this page only.
+      }
+      return next;
+    });
   const groups = new Map<Category, MetricDefinition[]>();
   for (const m of metrics) {
     if (!(m.id in data.metrics)) continue;
@@ -318,50 +377,74 @@ function MetricsByCategory({ data, metrics, variant }: { data: Company; metrics:
     list.push(m);
     groups.set(m.category, list);
   }
+  const anyPrice = [...groups.values()].some((list) => list.some((m) => m.tier === "price"));
   return (
-    <div className={variant === "page" ? "grid gap-3 md:grid-cols-2 xl:grid-cols-3" : "space-y-2"}>
-      {[...groups].map(([cat, defs]) => (
-        <details key={cat} open={variant === "page" || DRAWER_OPEN.includes(cat)} className="rounded-panel bg-paper">
-          <summary className="cursor-pointer px-cell py-1.5 text-meta font-medium">
-            {CATEGORY_LABEL[cat]} <span className="text-muted">· {formatCount(defs.length)}</span>
-          </summary>
-          <dl className="divide-y divide-line border-t border-line">
-            {defs.map((m) => {
-              const cell = data.metrics[m.id];
-              return (
-                <div key={m.id} className="flex items-baseline justify-between gap-3 px-cell py-1">
-                  <dt className="min-w-0 text-muted">
-                    <Tooltip
-                      tip={
-                        <>
-                          <span className="block">{plainText(m.definition)}</span>
-                          <span className="mt-1 block text-muted">
-                            {m.basis.toUpperCase()} · {UNIT_LABEL[m.unit]}
-                            {m.tier === "price" ? ` · price as of ${formatDate(data.as_of.prices)}` : " · SEC filings"}
+    <div className="space-y-3">
+      <div className={variant === "page" ? "gap-6 md:columns-2 xl:columns-3" : "space-y-2"}>
+        {[...groups].map(([cat, defs]) => (
+          <details
+            key={cat}
+            open={variant === "page" ? !collapsed.has(cat) : DRAWER_OPEN.includes(cat)}
+            onToggle={variant === "page" ? (e) => toggle(cat, (e.currentTarget as HTMLDetailsElement).open) : undefined}
+            className="group/g mb-4 break-inside-avoid rounded-panel bg-paper"
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-1 px-cell py-1.5 text-label font-semibold text-ink-soft">
+              <Icon name="chevron-right" className="transition-transform duration-150 group-open/g:rotate-90" />
+              {CATEGORY_LABEL[cat]} <span className="num font-normal text-muted">{formatCount(defs.length)}</span>
+            </summary>
+            <dl className="divide-y divide-line border-t border-line">
+              {defs.map((m) => {
+                const cell = data.metrics[m.id];
+                const st = stats?.(m.id) ?? null;
+                const hot = screened?.has(m.id) ?? false;
+                return (
+                  <div key={m.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-cell py-1 ${hot ? "shadow-[inset_2px_0_0_var(--forest)]" : ""}`}>
+                    <dt className="min-w-0 text-label text-ink-soft">
+                      <Tooltip
+                        tip={
+                          <>
+                            <span className="block">{plainText(m.definition)}</span>
+                            <span className="mt-1 block text-muted">
+                              {m.basis.toUpperCase()}, {UNIT_LABEL[m.unit]}
+                              {m.tier === "price" ? `, price as of ${formatDate(data.as_of.prices)}` : ", SEC filings"}
+                            </span>
+                            {m.inputs.length > 0 && <span className="mt-1 block font-code text-meta text-muted">{m.inputs.join(", ")}</span>}
+                          </>
+                        }
+                        side="bottom"
+                      >
+                        {m.name}
+                      </Tooltip>
+                      {m.tier === "price" && (
+                        <span className="ml-1 text-meta text-muted" title="Uses the latest market price">
+                          <span aria-hidden>$</span>
+                          <span className="sr-only">(uses the market price)</span>
+                        </span>
+                      )}
+                    </dt>
+                    <dd className={`num text-right text-cell ${hot ? "font-medium text-ink" : "text-ink-soft"}`}>
+                      <MetricValue def={m} value={cell?.value} note={cell?.note} slot />
+                    </dd>
+                    {variant === "page" && st && (st.median !== null || st.percentile !== null) && (
+                      <dd className="col-span-2 flex items-center justify-end gap-3 pb-0.5">
+                        {st.median !== null && (
+                          <span className="num text-meta text-muted">
+                            median <MetricValue def={m} value={st.median} note={null} />
                           </span>
-                          {m.inputs.length > 0 && <span className="mt-1 block font-code text-meta text-muted">{m.inputs.join(", ")}</span>}
-                        </>
-                      }
-                      side="bottom"
-                    >
-                      {m.name}
-                    </Tooltip>
-                    {m.tier === "price" && (
-                      <span className="ml-1 text-meta text-muted" title="Uses the latest market price">
-                        <span aria-hidden>$</span>
-                        <span className="sr-only">(uses the market price)</span>
-                      </span>
+                        )}
+                        {st.percentile !== null && typeof cell?.value === "number" && (
+                          <PercentileTick p={st.percentile} said={describePercentile(st.percentile, m.better, data.company.sector)} />
+                        )}
+                      </dd>
                     )}
-                  </dt>
-                  <dd className="num shrink-0">
-                    <MetricValue def={m} value={cell?.value} note={cell?.note} />
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </details>
-      ))}
+                  </div>
+                );
+              })}
+            </dl>
+          </details>
+        ))}
+      </div>
+      {anyPrice && <p className="text-meta text-muted">$ uses the latest market price, as of {formatDate(data.as_of.prices)}. Everything else comes from SEC filings.</p>}
     </div>
   );
 }
