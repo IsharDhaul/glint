@@ -13,6 +13,7 @@ import {
   formatScore,
   formatUsd,
   formatValue,
+  formatGap,
   type Unit,
 } from "./format";
 
@@ -171,3 +172,13 @@ describe("dates", () => {
     expect(formatDateTimeEt(undefined)).toBe("—");
   });
 });
+
+describe("formatGap", () => {
+  it("never shows a real gap as zero", () => {
+    expect(formatGap("frac", 0.0002)).toBe("< 0.1 pp");
+    expect(formatGap("frac", 0.075)).toBe("7.5 pp");
+    expect(formatGap("x", 0.02)).toBe("< 0.1x");
+    expect(formatGap("x", 0.4)).toBe("0.4x");
+  });
+});
+

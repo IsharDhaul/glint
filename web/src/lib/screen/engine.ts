@@ -81,6 +81,23 @@ export type Distribution = {
   median: number | null;
 };
 
+/** A company a sieve stage removed (`ScreenEngine.removedAt`). */
+export type Removed = {
+  row: number;
+  ticker: string;
+  name: string;
+  reason: "failed" | "no_data";
+  /** The condition that explains the removal (the closest/furthest leaf of a group). */
+  cond: Condition;
+  /** Path of that condition when it is the stage itself (a top-level condition), else null. */
+  leafPath: (string | number)[] | null;
+  /** The company's raw value for the condition's metric. */
+  value: Cell;
+  /** The value the condition compared (percentile, gap or ratio to the median), when it differs. */
+  compared: number | null;
+  distance: number | null;
+};
+
 export type Score = { score: number | null; contributions: Record<string, number | null>; note: S["CellNote"] | null };
 
 /**
@@ -702,6 +719,51 @@ export class ScreenEngine {
     };
     steps.forEach(walk);
     return out;
+  }
+
+  /**
+   * The companies a sieve stage removed (alive before it, failed it), closest to passing first,
+   * then those it removed for missing data. Each carries the value the stage compared (the
+   * explaining leaf's, for a group) and the distance, so the UI can offer to include it.
+   */
+  removedAt(screen: Screen, stepIndex: number, limit = 50): Removed[] {
+    const top = screen.filters?.children ?? [];
+    const k = stepIndex - 1;
+    if (k < 0 || k >= top.length) return [];
+    const u = effectiveUniverse(screen.universe);
+    const { key: uk, rows: U } = this.universe(u);
+    const steps = top.slice(0, k + 1).map((node, j) => this.node(uk, U, node, ["filters", "children", j]));
+    const out: Removed[] = [];
+    const step = steps[k] as NodeResult;
+    for (const i of U) {
+      let alive = true;
+      for (let j = 0; j < k && alive; j++) if (!(steps[j] as NodeResult).ok[i]) alive = false;
+      if (!alive || step.ok[i]) continue;
+      const leaf = this.explain(step, i);
+      const compared = leaf.v ? (leaf.v[i] as number) : Number.NaN;
+      const raw = this.cell(leaf.cond.metric, i);
+      const d = leaf.d[i] as number;
+      out.push({
+        row: i,
+        ticker: this.store.rows.ticker[i] as string,
+        name: this.store.rows.name[i] as string,
+        reason: step.opt[i] ? "no_data" : "failed",
+        cond: leaf.cond,
+        leafPath: leaf === step.leaf ? step.path : null,
+        value: raw,
+        compared: Number.isNaN(compared) ? null : compared,
+        distance: Number.isNaN(d) ? null : d,
+      });
+    }
+    const tick = this.store.rows.ticker;
+    out.sort(
+      (a, b) =>
+        Number(a.reason === "no_data") - Number(b.reason === "no_data") ||
+        Number(a.distance === null) - Number(b.distance === null) ||
+        (a.distance ?? 0) - (b.distance ?? 0) ||
+        ((tick[a.row] as string) < (tick[b.row] as string) ? -1 : 1),
+    );
+    return out.slice(0, limit);
   }
 
   /**

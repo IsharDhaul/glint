@@ -194,6 +194,16 @@
   mask-image: linear-gradient(90deg, #000 max(85%, calc(100% - 4rem)), transparent);
 }
 
+/* The sieve's one orchestrated moment: on first load each tray's kept bar grows from the left. */
+@keyframes sieve-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* No-data bars: the nodata tone, always hatched (never colour alone). */
 .hatch {
   background-image: repeating-linear-gradient(135deg, var(--nodata) 0 2px, transparent 2px 5px);

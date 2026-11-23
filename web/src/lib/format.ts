@@ -95,7 +95,9 @@ const COUNT_METRICS: ReadonlySet<string> = new Set(["flag_count"]);
  */
 export function formatGap(unit: Unit, gap: number): string {
   const g = Math.abs(gap);
-  if (unit === "frac" || unit === "pp") return `${fixed1.format(g * 100)} pp`;
+  // A real gap that rounds to zero still isn't zero: say "< 0.1".
+  if (unit === "frac" || unit === "pp") return g > 0 && g * 100 < 0.05 ? "< 0.1 pp" : `${fixed1.format(g * 100)} pp`;
+  if (unit === "x" && g > 0 && g < 0.05) return "< 0.1x";
   return formatValue(unit, g);
 }
 

@@ -30,6 +30,7 @@ import { CompanyDrawer } from "./CompanyDrawer";
 import { FilterPanel, type PickTarget } from "./FilterPanel";
 import { MetricPicker } from "./MetricPicker";
 import { NearMisses } from "./NearMisses";
+import { RemovedPanel } from "./RemovedPanel";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
 import { Toolbar } from "./Toolbar";
@@ -236,6 +237,24 @@ export function Screener() {
   const shareLink = useStableCallback(() => navigator.clipboard.writeText(shareUrl(window.location.origin, screen, { ticker: ui.ticker, drawer: ui.drawer })));
   const sectorList = useMemo(() => (sectorsQ.data?.sectors ?? []).map((s) => s.sector), [sectorsQ.data]);
 
+  // A selected sieve stage opens the list of companies it removed; the universe stage goes to
+  // the universe rules.
+  const [openStage, setOpenStage] = useState<number | null>(null);
+  const selectStage = useStableCallback((step: components["schemas"]["FunnelStep"]) => {
+    if (step.index === 0) return jumpToStep(0);
+    setOpenStage((o) => (o === step.index ? null : step.index));
+  });
+  if (openStage !== null && data && !data.funnel[openStage]) setOpenStage(null);
+  /** An edit from the removed list: map the runnable screen's filter back to the user's. */
+  const changeStage = useStableCallback((path: NodePath, c: Condition) => {
+    const userIndex = run.stepOf.indexOf(path.top + 1);
+    if (userIndex >= 0) setScreen((s) => updateAt(s, { top: userIndex }, c));
+  });
+  const missingName = useStableCallback((step: components["schemas"]["FunnelStep"]) => {
+    const node = run.screen.filters?.children?.[step.index - 1];
+    return node && !isGroup(node) ? (metrics.get(node.metric)?.name ?? node.metric) : null;
+  });
+
   // Palette commands (CommandPalette sends them while the screener is mounted).
   const commandRef = useRef<(c: GlintCommand) => void>(() => {});
   useEffect(() => {
@@ -319,11 +338,24 @@ export function Screener() {
               </Tooltip>
             </div>
             {data ? (
-              <SieveBar steps={data.funnel} dimmed={busy} onSelect={(s) => jumpToStep(s.index)} labelFor={labelFor} />
+              <SieveBar steps={data.funnel} dimmed={busy} onSelect={selectStage} selected={openStage} labelFor={labelFor} missingName={missingName} />
             ) : (
               <div className="h-16 animate-pulse rounded-panel bg-dune" aria-hidden />
             )}
           </section>
+
+          {openStage !== null && data && data.funnel[openStage] && (
+            <RemovedPanel
+              engine={engine}
+              screen={run.screen}
+              step={data.funnel[openStage]}
+              label={labelFor(data.funnel[openStage])}
+              metrics={metrics}
+              onChange={changeStage}
+              onEdit={() => jumpToStep(openStage)}
+              onClose={() => setOpenStage(null)}
+            />
+          )}
 
           {data && data.warnings.length > 0 && (
             <ul className="space-y-1 text-meta text-caution">

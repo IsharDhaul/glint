@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { screenCheck } from "@/lib/screen/check";
 import { isGroup, type Condition, type Group, type Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
-import { mockCompany, mockScreen } from "./generate";
+import { mockCompany, mockEngine, mockScreen } from "./generate";
 import { loadPresetFiles } from "./presetFiles";
 
 const PRESETS = await loadPresetFiles();
@@ -171,5 +171,23 @@ describe.each(SCREENS)("screen invariants: %s", (_id, screen) => {
       }
       if (leaf) expect(m.metric).toBe(leaf.metric);
     }
+  });
+});
+
+describe.each(SCREENS)("removed lists agree with the sieve: %s", (_id, screen) => {
+  const engine = mockEngine(MOCK_DATA);
+  const ev = engine.evaluate(screen);
+  it("each stage lists exactly what it removed: count, no-data count, and failing values", () => {
+    ev.funnel.slice(1).forEach((step) => {
+      const removed = engine.removedAt(screen, step.index, 10_000);
+      expect(removed.length, `stage ${step.index}`).toBe(step.removed);
+      expect(removed.filter((r) => r.reason === "no_data").length, `stage ${step.index} no data`).toBe(step.removed_missing);
+      for (const r of removed) {
+        if (r.reason !== "failed" || typeof r.value !== "number") continue;
+        const node = (screen.filters?.children ?? [])[step.index - 1]!;
+        if (isGroup(node)) continue;
+        expect(simplePass(node, { [node.metric]: r.value }), `${r.ticker} passes the stage it was removed at`).not.toBe(true);
+      }
+    });
   });
 });
