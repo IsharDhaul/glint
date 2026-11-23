@@ -201,6 +201,7 @@ no_common_equity:
 #   from the cover date, or only for subsidiaries). Each quotes the filing on the 1:1 pairing of
 #   the unlisted class with exchangeable units; the count is still the sum of the latest cover's
 #   classes. `classes` (optional) names the cover members to sum, e.g. [CommonClassA, ...].
+#   `structure` (optional, default "Up-C") names what was confirmed, in the evidence text.
 # excluded: multi-class filers whose extra class has no economics and no paired unit; never an
 #   Up-C, even if the rule matches. Wins over confirmed and the rule.
 # candidate_min_ratio: `glint universe --up-c-candidates` lists a cover only if its total is at
@@ -447,6 +448,44 @@ up_c:
       source: "10-K FY2025, accn 0001628280-26-017908"
       quote: "Each Class B Unit is paired with a single share of Class B or Class D of common stock issued by the Company. Each share of Class B common stock is exchangeable for one share of Class A common stock and each share of Class D common stock is exchangeable for one share of Class C common stock."
       keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    # 2026-11-23: Class B "no economic rights" (found by #62), but each share is paired 1:1 with
+    # an operating-partnership unit exchangeable 1:1 for Class A: Up-Cs (WT-01 follow-up)
+    - cik: "0002046386"
+      ticker: MDLN
+      source: "10-K FY2025, accn 0002046386-26-000009"
+      quote: "The shares of Class B common stock, together with the transfer of an identical number of Common Units, are convertible at the option of the holder into shares of Class A common stock on a one -for-one basis, subject to customary conversion rate adjustments for stock splits, stock dividends and reclassifications."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    - cik: "0001856525"
+      ticker: CNM
+      source: "10-K for the fiscal year ended 2026-02-01, accn 0001856525-26-000031"
+      quote: "Management Feeder (or its permitted transferees) has the right to exchange its Partnership Interests, together with the retirement of a corresponding number of shares of our Class B common stock, for shares of our Class A common stock on a one-for-one basis"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    - cik: "0001880661"
+      ticker: TPG
+      source: "10-K FY2025, accn 0001880661-26-000011"
+      quote: "certain holders of Common Units exchanged Common Units for an equal number of shares of Class A common stock resulting in the issuance of shares of Class A common stock and the cancellation of an equal number of shares of Class B common stock for no additional consideration"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    # 2026-11-23: not Up-Cs, but the cover carries an unlisted economic class next to the listed
+    # one, and `classes` names exactly the two to sum (WT-01 follow-up)
+    # BLK: HPS consideration paid in Subco Class B-2 units (cover `ExchangeableUnitsMember`);
+    # `FullyDilutedSharesMember` is their total and is never summed.
+    - cik: "0002012383"
+      ticker: BLK
+      source: "10-K FY2025, accn 0001193125-26-071966"
+      quote: "Such Subco Units are exchangeable on a one-for-one basis into BlackRock common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+      classes: [CommonStock, ExchangeableUnits]
+      structure: "subsidiary units exchangeable 1:1 (not a classic Up-C)"
+    # SUN: Class D units (held by SunocoCorp) are summed; Class C units are never summed: "The
+    # Partnership has outstanding an aggregate of 16,410,780 Class C Units, all of which are held
+    # by wholly owned subsidiaries of the Partnership." (same 10-K; excluded until 2026-11-23)
+    - cik: "0001552275"
+      ticker: SUN
+      source: "10-K FY2025, accn 0001552275-26-000021"
+      quote: "Class D Units represent limited partner interests in the Partnership and are economically equivalent to other Partnership common units."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+      classes: [SUN, CommonClassDUnits]
+      structure: "unlisted economically equivalent units (not an Up-C)"
   excluded:
     - cik: "0001883685"
       ticker: DKNG
@@ -478,7 +517,3 @@ up_c:
       ticker: MC
       source: "10-K FY2025, accn 0001193125-26-076747"
       quote: "The economic rights of Class B common stock are based on the ratio of the Class B subscription price to the initial public offering price of shares of Class A common stock (.00055 to 1)."
-    - cik: "0001552275"
-      ticker: SUN
-      source: "10-K FY2025, accn 0001552275-26-000021"
-      quote: "The Partnership has outstanding an aggregate of 16,410,780 Class C Units, all of which are held by wholly owned subsidiaries of the Partnership."
