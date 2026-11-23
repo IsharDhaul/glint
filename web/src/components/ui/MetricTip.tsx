@@ -1,3 +1,4 @@
+import { Formula } from "@/components/ui/Formula";
 import { BASIS_LABEL, UNIT_LABEL } from "@/lib/labels";
 import { splitDefinition } from "@/lib/metricText";
 import type { MetricDefinition } from "@/lib/screen/types";
@@ -12,7 +13,7 @@ export function MetricTip({ def, extra, more = true }: { def: MetricDefinition; 
   return (
     <>
       {def.tells_you && <span className="block text-ink-soft">{def.tells_you}</span>}
-      <span className="mt-1 block font-code text-meta text-ink-soft">{formula}</span>
+      <Formula formula={formula} className="mt-1 block text-meta text-ink-soft" />
       <span className="mt-1 block text-muted">
         {BASIS_LABEL[def.basis]}, {UNIT_LABEL[def.unit]}
         {extra ? <>, {extra}</> : null}

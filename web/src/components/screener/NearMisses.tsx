@@ -146,7 +146,7 @@ function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string
         {m.ticker}
       </button>
       <span className="min-w-0 truncate text-label text-ink-soft" title={m.name}>
-        {displayName(m.name)} <span className="text-muted">{m.sector}</span>
+        {displayName(m.name)} <span className="ml-1 text-meta text-muted">{m.sector}</span>
       </span>
       <span className="num col-start-2 flex items-baseline gap-2 text-cell md:col-start-auto md:justify-end">
         <span className="font-medium text-ink">

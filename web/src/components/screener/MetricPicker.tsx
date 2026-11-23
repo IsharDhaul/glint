@@ -1,5 +1,6 @@
 "use client";
 
+import { Formula } from "@/components/ui/Formula";
 import { metricHref, splitDefinition } from "@/lib/metricText";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { components } from "@/lib/api/types";
@@ -142,7 +143,7 @@ function Preview({ option }: { option: Option }) {
         <p className="font-medium">{d.name}</p>
       </div>
       {d.tells_you && <p className="text-ink-soft">{d.tells_you}</p>}
-      <p className="font-code text-meta text-ink-soft">{splitDefinition(d.definition).formula}</p>
+      <Formula formula={splitDefinition(d.definition).formula} className="block text-meta text-ink-soft" />
       <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
         <dt className="text-muted">Unit</dt>
         <dd>{UNIT_LABEL[d.unit]}</dd>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useScrollEdges } from "@/lib/useScrollEdges";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { IconSwap } from "@/components/ui/IconSwap";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -81,6 +82,8 @@ export const ResultsTable = memo(function ResultsTable({
   compact?: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
+  // Touch screens keep a "hover" after a tap, which would leave one row's tick showing.
+  const canHover = useMediaQuery("(hover: hover)", true);
   const sort = effectiveSort(screen);
 
   const tableColumns = useMemo(() => {
@@ -303,7 +306,7 @@ export const ResultsTable = memo(function ResultsTable({
                             </td>
                           );
                         }
-                        const p = def.numeric && screened.has(id) && hovered === r.cik && percentile ? percentile(id, r.cik) : null;
+                        const p = canHover && def.numeric && screened.has(id) && hovered === r.cik && percentile ? percentile(id, r.cik) : null;
                         return (
                           <td
                             key={cell.id}

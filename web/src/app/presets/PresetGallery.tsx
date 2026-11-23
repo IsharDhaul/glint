@@ -21,6 +21,9 @@ type Preset = components["schemas"]["Preset"];
 // The default universe's rules: cards list only what a preset changes from them.
 const DEFAULT_RULES = universeChips(DEFAULT_UNIVERSE).map((c) => c.label);
 
+/** A rule label set inside a sentence: "Listed on NYSE…" → "listed on NYSE…"; "US companies…" stays. */
+const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label);
+
 /**
  * Preset gallery (docs/glint-ui-upgrade.md Phase 4.10). Each card is one link to the screener: its
  * name, what it looks for, how many companies pass in this build (the browser engine over the
@@ -56,10 +59,10 @@ export function PresetGallery() {
       <header className="space-y-1">
         <h1 className="text-title font-semibold text-ink">Presets</h1>
         <p className="max-w-3xl text-prose text-ink-soft">
-          Starting points from published screens and common heuristics. Open one to adjust its thresholds. No preset claims a return.
+          Starting points from published screens and common heuristics. Open one to adjust its thresholds.
         </p>
         <p className="max-w-3xl text-label text-muted">
-          Every preset screens the default universe ({DEFAULT_RULES.join(", ")}) unless its card says otherwise.
+          Every preset screens the default universe ({DEFAULT_RULES.map(inSentence).join(", ")}) unless its card says otherwise.
         </p>
       </header>
 
@@ -109,7 +112,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
   const [more, setMore] = useState(false);
   const count = useMemo(() => {
     if (!engine) return null;
-    const funnel = engine.evaluate(s, { nearMisses: false }).funnel;
+    const funnel = engine.evaluate(s, { nearMisses: false, rank: false }).funnel;
     return funnel[funnel.length - 1]?.remaining ?? null;
   }, [engine, s]);
   const name = risk ? preset.name.replace(/\s*\(red flags\)\s*$/i, "") : preset.name;
@@ -164,7 +167,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
             within the {s.rank.within}.
           </p>
         )}
-        {narrowing.length > 0 && <p className="text-label text-ink-soft">Also limits the universe: {narrowing.map((c) => c.label).join(", ")}.</p>}
+        {narrowing.length > 0 && <p className="text-label text-ink-soft">Also limits the universe: {narrowing.map((c) => inSentence(c.label)).join(", ")}.</p>}
       </div>
 
       <div className="space-y-1">

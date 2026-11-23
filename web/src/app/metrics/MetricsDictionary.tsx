@@ -1,5 +1,6 @@
 "use client";
 
+import { Formula } from "@/components/ui/Formula";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useMetrics } from "@/lib/api/hooks";
@@ -56,8 +57,7 @@ export function MetricsDictionary() {
       <header className="space-y-1">
         <h1 className="text-title font-semibold">Metric dictionary</h1>
         <p className="text-label text-muted">
-          Every metric Glint computes, with its formula, inputs, basis and unit. Glint computes all of them from SEC filings (and, where
-          marked, a market price). It never imports vendor ratios.
+          Every metric Glint computes, with its formula, inputs, basis and unit.
         </p>
       </header>
 
@@ -162,7 +162,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
 
       <div className="space-y-1">
         <h3 className="text-label font-medium text-muted">Formula</h3>
-        <p className="rounded-panel bg-sand/60 px-3 py-2 font-code text-cell break-words text-ink">{formula}</p>
+        <Formula formula={formula} className="block rounded-panel bg-sand/60 px-3 py-2 text-cell break-words text-ink-soft" />
         {rules && <p className="max-w-prose text-label text-ink-soft">{rules}</p>}
       </div>
 

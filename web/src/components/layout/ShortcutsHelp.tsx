@@ -15,7 +15,7 @@ const SHORTCUTS: [string[], string][] = [
   [["o"], "Open the full company page for the focused row"],
   [["x"], "Pin or unpin the focused row or open company for comparison (up to 3)"],
   [["c"], "Compare the pinned companies"],
-  [["Esc"], "Close the drawer, palette, picker or menu"],
+  [["Esc"], "Close the drawer, palette, picker, menu or sheet"],
   [["?"], "Show this list"],
 ];
 

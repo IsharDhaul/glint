@@ -11,14 +11,17 @@ export function Tooltip({
   tip,
   children,
   side = "top",
+  className = "",
 }: {
   tip: ReactNode;
   children: ReactNode | ((describedBy: { "aria-describedby": string }) => ReactNode);
   side?: "top" | "bottom";
+  /** On the wrapper, e.g. `min-w-0` so a truncating trigger can shrink inside a grid cell. */
+  className?: string;
 }) {
   const id = useId();
   return (
-    <span className="group relative inline-flex">
+    <span className={`group relative inline-flex ${className}`}>
       {typeof children === "function" ? (
         children({ "aria-describedby": id })
       ) : (

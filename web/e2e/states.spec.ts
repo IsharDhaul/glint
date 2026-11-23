@@ -42,7 +42,7 @@ test.describe("states (SPEC §3.3)", () => {
   test("empty result: says what happened and what to do, with near misses", async ({ page }) => {
     await page.goto("/?mock=empty");
     await openPreset(page);
-    await expect(page.getByText(/^No company passes all \d+ filters\./)).toBeVisible();
+    await expect(page.getByText(/^No company passes (all \d+ filters|the filter)\./)).toBeVisible();
     await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
     await page.goto("/?mock=ok");
   });

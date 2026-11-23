@@ -11,7 +11,7 @@ import Link from "next/link";
 import type { components } from "@/lib/api/types";
 import { formatCount, type Unit } from "@/lib/format";
 import { describeCondition } from "@/lib/screen/describe";
-import { allowedComparators, CMP_LABEL, FILTER_FIELDS, isComplete, unitOf, valueKind, vsMedianUnit, withComparator } from "@/lib/screen/filters";
+import { allowedComparators, CMP_LABEL, CMP_WORDS, FILTER_FIELDS, isComplete, unitOf, valueKind, vsMedianUnit, withComparator } from "@/lib/screen/filters";
 import type { NodePath } from "@/lib/screen/filters";
 import type { Comparator, Condition, MetricDefinition, Sector } from "@/lib/screen/types";
 import type { PickTarget } from "./FilterPanel";
@@ -98,10 +98,19 @@ function FilterRowView({
             <Icon name="chevron-right" />
           </span>
         </button>
-        <Tooltip tip={tip} side="bottom">
-          <button type="button" onClick={onChangeMetric} aria-label={`Metric: ${name}. Change metric`} className="block w-full truncate text-left text-label text-ink-soft hover:text-ink">
-            {name}
-          </button>
+        <Tooltip tip={tip} side="bottom" className="min-w-0">
+          {(describedBy) => (
+            <button
+              type="button"
+              {...describedBy}
+              onClick={onChangeMetric}
+              aria-label={`Metric: ${name}. Change metric`}
+              title={name}
+              className="block w-full min-w-0 truncate text-left text-label text-ink-soft hover:text-ink"
+            >
+              {name}
+            </button>
+          )}
         </Tooltip>
         {flip ? (
           <button
@@ -141,9 +150,10 @@ function FilterRowView({
           <Icon name="close" />
         </IconButton>
       </div>
-      {!inGroup && step?.binding && (
-        <p className="pl-7 text-meta text-ink">
-          removes the most{step.removed_missing > step.removed / 2 ? `: ${formatCount(step.removed_missing)} have no ${name}` : ""}
+      {/* The sieve marks the stage that removes the most; the rail adds only when missing data is most of it. */}
+      {!inGroup && step?.binding && step.removed_missing > step.removed / 2 && (
+        <p className="pl-7 text-meta text-ink-soft">
+          {formatCount(step.removed_missing)} of the {formatCount(step.removed)} removed have no {name}
         </p>
       )}
       {!complete && <p className="pl-7 text-meta text-caution">{hint ?? "Enter a value to apply this filter."}</p>}
@@ -154,7 +164,7 @@ function FilterRowView({
             <select aria-label={`Comparator for ${name}`} value={cond.cmp} onChange={(e) => onChange(withComparator(cond, e.target.value as Comparator, unit))} className={SELECT}>
               {allowedComparators(unit).map((c) => (
                 <option key={c} value={c}>
-                  {CMP_LABEL[c]}
+                  {CMP_WORDS[c]}
                 </option>
               ))}
             </select>

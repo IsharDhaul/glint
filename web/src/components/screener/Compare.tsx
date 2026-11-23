@@ -171,7 +171,7 @@ export function CompareSheet({
   const rows = useMemo(() => rowsFor(screen, defs), [screen, defs]);
   const outcomes = useMemo(() => {
     if (!open || !engine) return new Map<number, Map<string, boolean>>();
-    const ev = engine.evaluate(screen, { nearMisses: false });
+    const ev = engine.evaluate(screen, { nearMisses: false, rank: false });
     const out = new Map<number, Map<string, boolean>>();
     for (const p of pinned) {
       if (p.row === null) continue;

@@ -26,7 +26,7 @@ export function describeThreshold(m: NearMiss, metrics: Map<string, MetricDefini
   const one = (v: unknown) => (v === null || v === undefined ? "—" : formatMetric(def, v as number | string | boolean));
   const t = m.threshold;
   if (m.cmp === "between" && Array.isArray(t)) return `between ${one(t[0])} and ${one(t[1])}`;
-  if (m.cmp === "in" && Array.isArray(t)) return `in ${t.map(one).join(", ")}`;
+  if (m.cmp === "in" && Array.isArray(t)) return `one of ${t.map(one).join(", ")}`;
   if (VS.has(m.cmp)) return `${m.cmp.endsWith("gte") ? "≥" : "≤"} ${one(t)} (implied by the sector median)`;
   if (m.cmp === "is_null" || m.cmp === "not_null") return CMP_LABEL[m.cmp];
   return `${CMP_LABEL[m.cmp]} ${Array.isArray(t) ? t.map(one).join(", ") : one(t)}`;

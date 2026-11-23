@@ -52,13 +52,13 @@ export const RemovedPanel = memo(function RemovedPanel({
   const path: NodePath = { top: step.index - 1 };
   const rows = useMemo(() => (engine ? engine.removedAt(screen, step.index, limit) : []), [engine, screen, step.index, limit]);
   const final = screen.filters?.children?.length ?? 0;
-  const current = engine ? (engine.evaluate(screen, { nearMisses: false }).funnel[final]?.remaining ?? null) : null;
+  const current = engine ? (engine.evaluate(screen, { nearMisses: false, rank: false }).funnel[final]?.remaining ?? null) : null;
 
   /** The result count if this condition replaced the stage's. */
   const preview = (c: Condition) => {
     if (!engine) return null;
     const next = updateAt(screen, path, c);
-    return engine.evaluate(next, { nearMisses: false }).funnel[final]?.remaining ?? null;
+    return engine.evaluate(next, { nearMisses: false, rank: false }).funnel[final]?.remaining ?? null;
   };
 
   return (

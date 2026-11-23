@@ -32,7 +32,7 @@ function RedFlagPreset({ id, engine, row, defs }: { id: string; engine: ScreenEn
   const preset = usePreset(id);
   const p = preset.data?.preset;
   if (!p) return null;
-  const check = screenCheck(p.screen, engine.evaluate(p.screen, { nearMisses: false }).whyPassed(row));
+  const check = screenCheck(p.screen, engine.evaluate(p.screen, { nearMisses: false, rank: false }).whyPassed(row));
   if (!check.inUniverse || check.filters.length === 0 || check.failed.length > 0) return null;
   const rules = check.filters.map((f) => (isGroup(f.node) ? describeNode(f.node, defs) : describeNode(f.node, defs)));
   return (

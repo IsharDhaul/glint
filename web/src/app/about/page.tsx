@@ -14,15 +14,16 @@ export default function Page() {
         <p className="text-label text-muted">
           <Inline text={INTRO} />
         </p>
-        <nav aria-label="Sections" className="text-meta text-muted">
-          {METHODOLOGY.map((s, i) => (
-            <span key={s.id}>
-              {i > 0 && " · "}
-              <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-ink-soft">
-                {s.title}
-              </a>
-            </span>
-          ))}
+        <nav aria-label="Sections">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
+            {METHODOLOGY.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-ink-soft">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
       </header>
 

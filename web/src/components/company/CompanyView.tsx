@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import dynamic from "next/dynamic";
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { Figures } from "./Figures";
 import { displayName } from "@/lib/names";
 import { CATEGORY_LABEL } from "@/lib/labels";
@@ -35,6 +35,15 @@ const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"]
 const KIND_LABEL: Record<Kind, string> = { spac: "SPAC", fund: "Fund", shell: "Shell company", no_common_equity: "No listed common stock", synthetic: "Synthetic", operating: "Operating" };
 
 /** SPEC §2.9 company view: the drawer body and the /company/[ticker] page. Display only. */
+// Section headings sit one level under the company's own: h2 on the page (under its h1), h3 in
+// the drawer (under the drawer's h2 title).
+const SectionLevel = createContext<2 | 3>(3);
+
+function SectionHeading({ className, children }: { className: string; children: ReactNode }) {
+  const H = useContext(SectionLevel) === 2 ? "h2" : "h3";
+  return <H className={className}>{children}</H>;
+}
+
 export function CompanyView({
   data,
   metrics,
@@ -60,6 +69,7 @@ export function CompanyView({
   const c = data.company;
 
   return (
+    <SectionLevel.Provider value={variant === "page" ? 2 : 3}>
     <div className="space-y-6 text-label">
       {variant === "page" && <Header data={data} defs={defs} screen={screen} />}
 
@@ -148,6 +158,7 @@ export function CompanyView({
         </p>
       </Section>
     </div>
+    </SectionLevel.Provider>
   );
 }
 
@@ -232,7 +243,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   return (
     <section className="space-y-2" aria-label={title}>
       <div className="flex items-center gap-1">
-        <h3 className="text-section font-semibold text-ink-soft">{title}</h3>
+        <SectionHeading className="text-section font-semibold text-ink-soft">{title}</SectionHeading>
         {note && <InfoTip label={`About ${title.toLowerCase()}`}>{note}</InfoTip>}
       </div>
       {children}
@@ -273,10 +284,10 @@ function ScreenCheckSection({
   return (
     <section className="space-y-2" aria-label="Screen check">
       {verdictInHeader ? (
-        <h3 className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</h3>
+        <SectionHeading className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</SectionHeading>
       ) : (
       <div className="space-y-0.5">
-        <h3 className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-forest" : "text-neg") : ""}`}>{title}</h3>
+        <SectionHeading className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-forest" : "text-neg") : ""}`}>{title}</SectionHeading>
         {!check.inUniverse ? (
           <p className="text-meta text-muted">Outside this screen&apos;s universe, so its filters weren&apos;t checked.</p>
         ) : failedNames.length > 0 ? (
@@ -304,6 +315,8 @@ function WhyPassed({
   /** The company's sector, for "better than 87% of Technology". */
   sector: string;
 }) {
+  // A pass is the check alone (the verdict above already says "Passes all"); a failure keeps its word.
+  const anyFailed = outcomes.some((o) => !o.passed);
   return (
     <ul className="divide-y divide-line rounded-panel bg-paper">
       {outcomes.map((o) => {
@@ -313,9 +326,9 @@ function WhyPassed({
         const def = metric ? (defs.get(metric) ?? { id: metric, unit: "text" as const }) : null;
         return (
           <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
-            <span className={`w-16 shrink-0 text-meta font-semibold ${o.passed ? "text-forest" : "text-neg"}`}>
+            <span className={`${anyFailed ? "w-16" : "w-4"} shrink-0 text-meta font-semibold ${o.passed ? "text-forest" : "text-neg"}`}>
               <Icon name={o.passed ? "check" : "cross"} weight={600} className="mr-1" />
-              {o.passed ? "Passed" : "Failed"}
+              {o.passed ? <span className="sr-only">Passed</span> : "Failed"}
             </span>
             <span className="min-w-0 flex-1">{label}</span>
             {def && (
@@ -458,13 +471,14 @@ function Collapsible({ title, children }: { title: string; children: ReactNode }
 }
 
 /** Opened without a screen: a fixed set of headline metrics instead of a screen check. */
-export const KEY_METRICS = ["market_cap", "revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
+// Market cap and price sit in the header figures, so they aren't repeated here.
+export const KEY_METRICS = ["revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
 function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDefinition> }) {
   const ids = KEY_METRICS.filter((id) => id in data.metrics);
   if (ids.length === 0) return null;
   return (
     <section className="space-y-2" aria-label="Key metrics">
-      <h3 className="text-section font-semibold text-ink-soft">Key metrics</h3>
+      <SectionHeading className="text-section font-semibold text-ink-soft">Key metrics</SectionHeading>
       <dl className="divide-y divide-line">
         {ids.map((id) => {
           const def = defs.get(id) ?? { id, unit: "text" as const, name: id };
@@ -472,7 +486,7 @@ function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDef
           return (
             <div key={id} className="flex items-baseline justify-between gap-3 py-1.5">
               <dt className="text-label text-ink-soft">{"name" in def ? def.name : id}</dt>
-              <dd className="num text-cell font-medium text-ink">
+              <dd className="num text-cell text-ink-soft">
                 <MetricValue def={def} value={cell?.value} note={cell?.note} />
               </dd>
             </div>

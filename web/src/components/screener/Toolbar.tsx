@@ -1,7 +1,7 @@
 "use client";
 
 import { IconSwap } from "@/components/ui/IconSwap";
-import { useState, memo } from "react";
+import { useId, useState, memo } from "react";
 import { Button } from "@/components/ui/Button";
 import { Menu } from "@/components/ui/Menu";
 import type { components } from "@/lib/api/types";
@@ -41,6 +41,7 @@ export const Toolbar = memo(function Toolbar({
   universeOpen?: boolean;
   onUniverseOpen?: (open: boolean) => void;
 }) {
+  const titleId = useId();
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState<"export" | "share" | null>(null);
@@ -61,18 +62,22 @@ export const Toolbar = memo(function Toolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
-      <h1 className="mr-1 truncate text-section font-semibold text-ink" title={name}>
+    // A region named by the screen, so the title and universe sit in a landmark (main starts below).
+    <section aria-labelledby={titleId} className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
+      <h1 id={titleId} className={`mr-1 truncate text-section font-semibold text-ink ${compact ? "min-w-0 flex-1" : ""}`} title={name}>
         {name}
       </h1>
-      <UniverseControl
-        universe={universe}
-        onUniverse={onUniverse}
-        excluded={excluded}
-        buildCount={buildCount}
-        open={universeOpen}
-        onOpenChange={onUniverseOpen}
-      />
+      {/* Phones: the title and actions share the first row, the universe takes the second. */}
+      <div className={compact ? "order-last basis-full" : "contents"}>
+        <UniverseControl
+          universe={universe}
+          onUniverse={onUniverse}
+          excluded={excluded}
+          buildCount={buildCount}
+          open={universeOpen}
+          onOpenChange={onUniverseOpen}
+        />
+      </div>
       <div className="ml-auto flex items-center gap-1">
         <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}
@@ -100,6 +105,6 @@ export const Toolbar = memo(function Toolbar({
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 });

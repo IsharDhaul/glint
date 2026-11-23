@@ -106,7 +106,7 @@ export function Screener() {
   const liveScreen = useMemo(() => withBadgeColumns(run.screen, metrics), [run.screen, metrics]);
   // Urgent: the funnel only (sieve and rail counts). Deferred: rows and near misses, built from
   // the deferred screen, so a drag never waits on them.
-  const liveFunnel = useMemo(() => (engine ? engine.evaluate(liveScreen, { nearMisses: false }).funnel : undefined), [engine, liveScreen]);
+  const liveFunnel = useMemo(() => (engine ? engine.evaluate(liveScreen, { nearMisses: false, rank: false }).funnel : undefined), [engine, liveScreen]);
   const deferredLiveScreen = useDeferredValue(liveScreen);
   const liveFull = useMemo(
     // Every passing company (no 100-row cap): the table is virtualised.
@@ -356,8 +356,8 @@ export function Screener() {
       const relaxed = relaxCondition(node, m.value, pct && typeof m.value === "number" ? m.value : null, unitOf(node.metric, metrics));
       if (relaxed && typeof k === "number") {
         const final = run.screen.filters?.children?.length ?? 0;
-        const count = engine.evaluate(updateAt(run.screen, { top: k }, relaxed), { nearMisses: false }).funnel[final]?.remaining;
-        const current = engine.evaluate(run.screen, { nearMisses: false }).funnel[final]?.remaining;
+        const count = engine.evaluate(updateAt(run.screen, { top: k }, relaxed), { nearMisses: false, rank: false }).funnel[final]?.remaining;
+        const current = engine.evaluate(run.screen, { nearMisses: false, rank: false }).funnel[final]?.remaining;
         if (count !== undefined && current !== undefined) out = { count, current, apply: () => changeStage({ top: k }, relaxed) };
       }
     }
@@ -428,6 +428,9 @@ export function Screener() {
       </select>
     </label>
   );
+  // A failed load with nothing to show: the banner says why, so no skeletons pretend to load.
+  const loadError = result.error ?? metricsQ.error ?? meta.error;
+  const nothingComing = Boolean(loadError) && !data;
   const finalStep = data?.funnel.at(-1);
   const bindingStep = data?.funnel.find((st) => st.binding);
   const sieveLine = data
@@ -467,7 +470,7 @@ export function Screener() {
               summary={phone ? sieveLine : null}
             />
           )}
-          <StatusBanner error={result.error ?? metricsQ.error ?? meta.error} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
+          <StatusBanner error={loadError} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
           {brokenLink && (
             <div role="alert" className="rounded-panel border border-caution/60 bg-caution/10 p-panel text-label">
               <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
@@ -475,7 +478,7 @@ export function Screener() {
             </div>
           )}
 
-          {!phone && (
+          {!phone && !nothingComing && (
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
               <h2 id="sieve-h" className="text-section font-semibold text-ink-soft">
@@ -556,7 +559,7 @@ export function Screener() {
                 />
               )}
             </div>
-          ) : result.isPending && !result.isError ? (
+          ) : result.isPending && !result.isError && !nothingComing ? (
             <div className="space-y-1" role="status" aria-label="Loading results">
               {Array.from({ length: 8 }, (_, k) => (
                 <div key={k} className="h-row animate-pulse rounded-panel bg-dune" />
@@ -662,7 +665,7 @@ function EmptyResult({
     return (
       <div className="space-y-2 rounded-panel bg-paper p-panel">
         <p className="text-prose text-ink-soft">
-          No company passes all {formatCount(filters)} filters. {verb} {name}
+          {noneLine(filters)} {verb} {name}
           {target} adds {formatCount(added)} {added === 1 ? "company" : "companies"}.
         </p>
         <Button variant="primary" onClick={best.inc.apply}>
@@ -675,10 +678,12 @@ function EmptyResult({
   return (
     <div className="space-y-2 rounded-panel bg-paper p-panel">
       <p className="text-prose text-ink-soft">
-        No company passes all {formatCount(filters)} filters.
-        {binding
+        {noneLine(filters)}
+        {binding && filters > 1
           ? ` ${labelFor(binding)} removes the most${binding.removed_missing > binding.removed / 2 ? `, mostly companies with no value for it, so try letting missing values pass` : ""}.`
-          : ""}
+          : binding && binding.removed_missing > binding.removed / 2
+            ? " Most of the companies it removes have no value for it, so try letting missing values pass."
+            : ""}
       </p>
     </div>
   );
@@ -687,4 +692,9 @@ function EmptyResult({
 /** The full company page, carrying the screen so the page can show its screen check. */
 function companyHref(ticker: string, screen: Screen): string {
   return `/company/${encodeURIComponent(ticker)}${screen.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}`;
+}
+
+/** "No company passes the filter." or "No company passes all 3 filters." */
+function noneLine(filters: number): string {
+  return filters === 1 ? "No company passes the filter." : `No company passes all ${formatCount(filters)} filters.`;
 }

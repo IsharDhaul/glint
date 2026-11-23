@@ -554,8 +554,12 @@ export class ScreenEngine {
 
   // ---- the screen ---------------------------------------------------------------------------
 
-  /** `opts.nearMisses: false` skips near misses (the drag path only needs the sieve). */
-  evaluate(screen: Screen, opts: { nearMisses?: boolean } = {}): Evaluation {
+  /**
+   * `opts.nearMisses: false` skips near misses and `opts.rank: false` skips scoring: the drag path
+   * and every count-only caller need just the funnel (with `rank: false`, `scores` and `positions`
+   * are empty).
+   */
+  evaluate(screen: Screen, opts: { nearMisses?: boolean; rank?: boolean } = {}): Evaluation {
     const u = effectiveUniverse(screen.universe);
     const { key: uk, rows: U, optimistic } = this.universe(u);
     const top = screen.filters?.children ?? [];
@@ -590,7 +594,7 @@ export class ScreenEngine {
     if (first && most > 0) first.binding = true;
 
     const nearMisses = opts.nearMisses === false ? [] : this.nearMisses(uk, U, steps);
-    const { scores, positions } = this.rank(uk, U, screen, alive);
+    const { scores, positions } = opts.rank === false ? { scores: new Map<number, Score>(), positions: new Map<number, number>() } : this.rank(uk, U, screen, alive);
 
     return {
       universe: U,
