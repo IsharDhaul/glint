@@ -57,7 +57,9 @@ nothing here is an estimate.
 - **SIC 7389 ("Business Services, NEC") maps to Industrials**, so e.g. MercadoLibre shows as
   Industrials; per-company fixes go in `config/sector_overrides.yaml` (WT-09.md, deferred).
 - **Some crypto and commodity ETFs/trusts that file 10-Ks are `kind: operating`** rather than
-  funds (WT-01.md 2026-11-03); ⟨check status on the release build⟩.
+  funds (WT-01.md 2026-11-03). Still open on build 20261122T225909Z: all 12 examples named
+  there (VBNB, SOLC, LTCC, GDOG, TDOG…) are `operating`, and 122 SIC 6221 (commodity contracts)
+  filers are `operating` (1 is `no_common_equity`); their SIC still needs checking one by one.
 
 ## Prices
 
