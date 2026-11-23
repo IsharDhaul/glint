@@ -465,6 +465,16 @@ up_c:
       source: "10-K FY2025, accn 0001880661-26-000011"
       quote: "certain holders of Common Units exchanged Common Units for an equal number of shares of Class A common stock resulting in the issuance of shares of Class A common stock and the cancellation of an equal number of shares of Class B common stock for no additional consideration"
       keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    # GCMG: Class C "does not have any of the economic rights (including rights to dividends and
+    # distributions upon liquidation) associated with Class A common stock"; "GCM V held
+    # 141,665,831 shares of Class C common stock, which corresponds to the number of Common Units
+    # held by the GCMH Equityholders" (same 10-K; found by #70). Glint's diluted count was already
+    # within 1.05x of the cover total, so the rule and the candidate list both missed it.
+    - cik: "0001819796"
+      ticker: GCMG
+      source: "10-K FY2025, accn 0001819796-26-000010"
+      quote: "As of February 16, 2026, there were 60,810,959 shares of Class A common stock outstanding and 141,665,831 common units of GCMH (“Common Units”) outstanding held by the GCMH Equityholders, which may be exchanged for shares of Class A common stock on a one-to-one basis, or, at the Company’s election for cash"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
     # 2026-11-23: not Up-Cs, but the cover carries an unlisted economic class next to the listed
     # one, and `classes` names exactly the two to sum (WT-01 follow-up)
     # BLK: HPS consideration paid in Subco Class B-2 units (cover `ExchangeableUnitsMember`);
