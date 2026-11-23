@@ -4,7 +4,7 @@
 |----|------|------|--------|----|---------|--------|----------|-------|
 | 00 | foundation | 0 | ✅ | #1 | 2026-10-28 | 2026-10-29 | 1 | |
 | 01 | sec-ingest | 1 | ✅ | #6 | 2026-10-29 | 2026-10-29 | 2 | TXSE + has_facts contracts (#2, #4); BRK share classes pending (WT-06) |
-| 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep now unused (WT-00 to remove) |
+| 02 | prices | 1 | ✅ | #3 | 2026-10-29 | 2026-10-29 | 1 | yfinance dep removed (chore PR, 2026-11-23); the Yahoo fallback uses the chart endpoint directly |
 | 03 | normalize | 1 | ✅ | #12 | 2026-10-29 | 2026-10-30 | 2 | Core coverage 83.6% (domestic non-fin, TTM/MRQ) after review fixes: R1 tripwire, not 90%; §4.3 rule 6 amended (TTM bridge); hand-offs: NVRI predecessor (WT-01), EPS TTM + common TTM end (WT-06), debt component tags in whitelist (WT-00) |
 | 04 | screen-engine | 1 | ✅ | #10 | 2026-10-29 | 2026-10-29 | 1 | NearMiss.note contract change proposed (decisions/WT-04.md); web/mocks stale since #6 (WT-00/WT-05) |
 | 05 | web-ui | 1 | ✅ | #19 | 2026-10-29 | 2026-10-30 | 2 | Mock mode only; contract gaps 1–4 in decisions/WT-05.md for §8.6; web/mocks regenerated; real-API switch is WT-09 |
@@ -49,7 +49,7 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #55 | WT-01 | ✅ | 2026-11-22 | cover cache v2: debt facts + ASC 842 lease lines from each instance, latest 10-K fetched too; measurements for the finance-lease rule; 10-Q debt rule dropped |
 | #57, #63 | CONTRACT, WT-01 | ✅ | 2026-11-22 | finance-lease presentation from each filing's ASC 842 declaration (`finance_lease_*` columns): 413 stated, 313 not stated |
 | #64 | WT-03 | ✅ | 2026-11-22 | finance leases in total_debt where the filing presents them outside debt: 166 companies, EV median +0.25% (KSS +64%) |
-| #60, #65 | CONTRACT, WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
+| #60, #65 | CONTRACT, WT-06 | ✅ | 2026-11-22 | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
 | #67 | WT-10 | ✅ | 2026-11-23 | `docs/metric-examples.md` regenerated on build 20261122T225909Z (#62 market_cap definition); 71/71 examples |
 | #68 | WT-01 | ✅ | 2026-11-23 | Up-C confirms from the filings: MDLN, CNM, TPG (Class B paired 1:1 with exchangeable units); BLK (common + Subco units exchangeable 1:1; not a classic Up-C) and SUN (common + Class D, never Class C) via `classes`; Up-Cs 88 → 93 |
 | #70 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +43 (90): WMG; MA, UHS, LEVI, ECHO, CRCL from #62's rejects via their Description of Securities/charter exhibits; 38 more from the triage CSV; UNF, RBCAA, ATRO, BRC, MCHB, AOS rejected for different economics; GCMG, NMRK for the Up-C owner |

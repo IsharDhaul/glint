@@ -9,16 +9,17 @@ dependencies = [
     "fastapi>=0.162.0",
     "httpx>=0.28.1",
     "orjson>=3.13.0",
+    "pandas>=3.1.0",
     "polars>=2.1.0",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.2",
+    "pytz>=2026.5",
     "pyyaml>=6.0.3",
     "rapidfuzz>=3.14.6",
     "rich>=15.0.0",
     "tenacity>=9.2.1",
     "typer>=0.27.3",
     "uvicorn[standard]>=0.54.0",
-    "yfinance>=1.7.0",
 ]
 
 [project.scripts]

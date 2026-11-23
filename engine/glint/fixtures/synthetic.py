@@ -49,6 +49,7 @@ log = get_logger(__name__)
 
 BUILD_ID = "synthetic"
 AS_OF = date(2026, 1, 2)  # fixed, so the build and mocks are reproducible
+TTM_END = date(2025, 9, 30)  # the latest quarter end before AS_OF, for note wording
 CIK_BASE = 9_000_000_000
 MOCKS_DIR = REPO_ROOT / "web" / "mocks"
 MOCK_COMPANIES = 300
@@ -366,7 +367,10 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
                 values[m.id], notes[m.id] = None, nm
             elif x is None and m.id == "interest_coverage" and raw["_no_interest"]:
                 values[m.id] = None
-                notes[m.id] = (NoteCode.NO_INTEREST_EXPENSE, "No interest expense is reported.")
+                notes[m.id] = (
+                    NoteCode.NO_INTEREST_EXPENSE,
+                    f"interest_coverage: interest expense is zero for the TTM to {TTM_END}",
+                )
             elif x is None:
                 values[m.id] = None
                 notes[m.id] = (NoteCode.NEGATIVE_DENOMINATOR, "Denominator ≤ 0: not meaningful.")
