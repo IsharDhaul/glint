@@ -1,0 +1,75 @@
+# Known limits (v0.1)
+
+What Glint doesn't do, or does only partly, and why. Each line names where the decision is
+recorded. Numbers marked ⟨build⟩ are filled from the release build in `docs/release-notes.md`;
+nothing here is an estimate.
+
+## Coverage
+
+- **Enterprise value and other debt-based metrics are null for many companies** (EV, net debt,
+  net debt/EBITDA, D/E, ROIC, EV multiples). Most nulls are MISSING_INPUT on total debt:
+  the filer's debt isn't tagged in a way Glint can add up without guessing. Share of domestic
+  non-financials with EV: ⟨build⟩. Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
+  - **Debt reported only as components** (notes, convertibles, credit lines) with no total isn't
+    summed, because components often overlap (WT-03.md 2026-10-29).
+  - **Debt a 10-Q carries only as custom or dimensional facts** (companyfacts drops them) is
+    not read from the filing's own XBRL: a safe rule would fix 5 of 1,363 companies
+    (WT-01.md 2026-11-22; user decision).
+  - **No zero debt from absence.** A company that never tagged debt is not called debt-free;
+    only an exact balance-sheet sum proves a zero (WT-03.md 2026-11-03, #49; WT-06.md 2026-11-22).
+- **Interest coverage** is n/m for banks, insurance and capital markets, and MISSING_INPUT where
+  interest is tagged only as operating interest, net interest or cash paid (WT-03.md, WT-06.md
+  2026-11-22).
+- **Utilities, energy and health care** have no company in the golden set (no trimmed fixture);
+  their numbers are covered by the pipeline and audit, not by hand-verified values (WT-11.md).
+
+## Definitions that leave things out (stated in each metric's definition)
+
+- **Operating leases, pensions and other debt-like items** are not debt.
+- **Finance leases count only on the filing's word.** They're added to total debt where the
+  latest 10-Q (else 10-K) presents them outside debt; where no filing says which line holds
+  them, they're left out and the cell's ⓘ says so (`INPUT_EXCLUDES`) (WT-03.md, WT-06.md
+  2026-11-22).
+- **Financing obligations** (e.g. sale-leasebacks presented with leases) are not added.
+- **EPS growth does not subtract preferred dividends** (no preferred-dividend line item yet;
+  WT-06.md 2026-10-30).
+- **Cost of revenue excluding D&A** is used as a last resort, so those filers' gross margin reads
+  higher than peers' (WT-03.md 2026-10-29; noted on the cell).
+
+## Foreign filers and currencies
+
+- **Price metrics are n/m (FOREIGN_PRICE_BASIS) for every 20-F filer and non-USD 40-F filer**
+  until FX and ADR ratios exist (F20). 40-F filers reporting in USD are priced (WT-06.md
+  2026-10-30). Ratios of two reporting-currency amounts (margins, growth, returns) are kept.
+- **ADR ratio changes** appear in the price provider's split table as splits; they aren't share
+  splits, and telling them apart needs ADS data Glint doesn't have (WT-02.md 2026-11-03).
+
+## Shares and splits
+
+- **Diluted-share comparisons adjust only for splits the filings confirm** (a later filing
+  restated a count by the ratio); unconfirmed splits are left as reported (WT-06.md 2026-11-03).
+- **Multi-class companies and Up-Cs**: market cap counts the classes the filings show (cover-page
+  classes, filing-confirmed unlisted classes, Up-C units); companies outside those rules use the
+  listed class and appear on `glint universe --up-c-candidates` for review (WT-01.md).
+
+## Universe and classification
+
+- **SIC 7389 ("Business Services, NEC") maps to Industrials**, so e.g. MercadoLibre shows as
+  Industrials; per-company fixes go in `config/sector_overrides.yaml` (WT-09.md, deferred).
+- **Some crypto and commodity ETFs/trusts that file 10-Ks are `kind: operating`** rather than
+  funds (WT-01.md 2026-11-03); ⟨check status on the release build⟩.
+
+## Prices
+
+- **End-of-day only, never today** (free Massive plan, 5 calls/min). Without a key, prices come
+  from an unofficial Yahoo endpoint, labelled as a fallback (WT-02.md).
+
+## Not in v0.1
+
+- **No point-in-time history or backtests** (WT-14). Saved screens, natural-language screens
+  and scheduled deploys are Wave 4 (WT-12, WT-13, WT-15).
+
+## Interface
+
+- **Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
+  with `rank` (WT-09.md, deferred).
