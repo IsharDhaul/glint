@@ -51,5 +51,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #64 | WT-03 | ✅ | 2026-11-22 | finance leases in total_debt where the filing presents them outside debt: 166 companies, EV median +0.25% (KSS +64%) |
 | #60, #65 | CONTRACT, WT-06 | 🟦 | | INPUT_EXCLUDES ⓘ on debt-based values when the filing doesn't place the finance lease (188 companies); definitions |
 | #67 | WT-10 | ✅ | 2026-11-23 | `docs/metric-examples.md` regenerated on build 20261122T225909Z (#62 market_cap definition); 71/71 examples |
+| #68 | WT-01 | ✅ | 2026-11-23 | Up-C confirms from the filings: MDLN, CNM, TPG (Class B paired 1:1 with exchangeable units); BLK (common + Subco units exchangeable 1:1; not a classic Up-C) and SUN (common + Class D, never Class C) via `classes`; Up-Cs 88 → 93 |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)

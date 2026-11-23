@@ -22,6 +22,9 @@ Some Up-Cs tag no usable NCI percentage (OWL, UTZ, VIRT, …); on the cover they
 whose Class B has no economics and no paired unit. Those are listed in `up_c.confirmed` with the
 filing's own words on the 1:1 exchangeable units; the count is still the sum of the cover facts.
 `up_c.excluded` lists multi-class filers that must never be summed (DKNG), and wins over both.
+Two confirmed entries aren't classic Up-Cs but need the same count, named class by class: BLK
+(common + subsidiary units exchangeable 1:1 into it, not its cover's fully diluted total) and SUN
+(common + Class D units economically equivalent to them, not the Class C its subsidiaries hold).
 """
 
 from dataclasses import dataclass
@@ -48,10 +51,13 @@ class UpCExclude(BaseModel):
 
 class UpCConfirm(UpCExclude):
     """An Up-C the NCI rule can't see (no usable NCI % tagged), confirmed from the filing's words.
-    `classes` (cover-page class members, local names) restricts the sum; empty = every class."""
+    `classes` (cover-page class members, local names) restricts the sum; empty = every class.
+    `structure` names what was confirmed when it isn't a classic Up-C (BLK's exchangeable
+    subsidiary units, SUN's unlisted economically equivalent units); it goes in the evidence."""
 
     keyed_by: str
     classes: tuple[str, ...] = ()
+    structure: str = "Up-C"
 
 
 class UpCRule(BaseModel):
@@ -205,7 +211,8 @@ def confirmed_up_c(cover: Cover, entry: UpCConfirm) -> UpC | None:
     as_of = _as_of(cover, classes)
     evidence = (
         f"{cover.form} {cover.accn}: cover page {_parts(classes)} = {total:,.0f} shares at "
-        f"{as_of}; confirmed Up-C (config/sectors.yaml up_c.confirmed), {entry.source}: "
+        f"{as_of}; confirmed {entry.structure} (config/sectors.yaml up_c.confirmed), "
+        f"{entry.source}: "
         f"\u201c{entry.quote}\u201d"
     )
     return UpC(total, as_of, cover.accn, cover.filed, evidence)
