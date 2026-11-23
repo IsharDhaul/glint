@@ -9,7 +9,7 @@ nothing here is an estimate.
 - **Enterprise value and other debt-based metrics are null for many companies** (EV, net debt,
   net debt/EBITDA, D/E, ROIC, EV multiples). Most nulls are MISSING_INPUT on total debt:
   the filer's debt isn't tagged in a way Glint can add up without guessing. Share of domestic
-  non-financials with EV: ⟨build⟩. Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
+  non-financials with EV: 57.2% on the release build (EV null 42.8%, n = 3,414; 48.0% null on 2026-10-31). Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
   - **Debt reported only as components** (notes, convertibles, credit lines) with no total isn't
     summed, because components often overlap (WT-03.md 2026-10-29).
   - **Debt a 10-Q carries only as custom or dimensional facts** (companyfacts drops them) is
@@ -22,6 +22,20 @@ nothing here is an estimate.
   2026-11-22).
 - **Utilities, energy and health care** have no company in the golden set (no trimmed fixture);
   their numbers are covered by the pipeline and audit, not by hand-verified values (WT-11.md).
+
+## Outliers the audit shows on the release build (`glint audit`, build 20261123T210447Z)
+
+Each class is real data, kept as filed and flagged or listed by the audit; none is filled in.
+
+- **Gross margin far outside 0–100% on tiny revenue** (IFRX: $29K revenue, −$7.2M gross loss;
+  SPCE, FFAI): the arithmetic of what was filed.
+- **Gross profit larger than revenue** (HCTI: $1,240M gross profit on $31M revenue; JLHL): the
+  filer's own tags disagree with each other; the margin shows above 100%, and the audit's
+  `gross_margin_range` rule lists them. Not corrected: Glint can't tell which tag is wrong.
+- **Equity and share-count jumps of 1,000× or more** (CMDB, XXI, HCAC, BIII, ALLR, BMNR…): new
+  entities, SPAC shells and reverse-splitters whose year-ago figures are a predecessor's or a
+  shell's; share-count comparisons adjust only for filing-confirmed splits (below).
+- **Crypto-treasury companies classed as Banks** by SIC (XXI, BMNR).
 
 ## Definitions that leave things out (stated in each metric's definition)
 
