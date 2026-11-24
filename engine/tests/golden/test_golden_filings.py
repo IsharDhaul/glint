@@ -18,6 +18,7 @@ from glint.contracts.enums import Basis, LineItem
 from glint.financials.normalize import normalize_company
 from glint.fixtures.sec import FIXTURE_DIR, fixture_name
 from tests.financials.conftest import concepts, fixture_facts
+from tests.golden.lookup import person_verified
 
 GOLDEN = Path(__file__).resolve().parent / "golden_values.csv"
 TOLERANCE = 0.005  # §5.8
@@ -62,3 +63,11 @@ def test_golden_value(row: dict[str, str]) -> None:
     assert v.unit == row["unit"]
     if row["accn"].strip():
         assert v.source_accn == row["accn"]
+
+
+def test_recheck_lists_rows_no_person_verified() -> None:
+    base = {"verified_on": "2026-11-24"}
+    assert person_verified({**base, "verified_by": "A Person"})
+    assert not person_verified({**base, "verified_by": ""})
+    assert not person_verified({**base, "verified_by": "Claude (independent check), accepted"})
+    assert not person_verified({"verified_by": "A Person", "verified_on": ""})

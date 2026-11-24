@@ -2,6 +2,7 @@
 
     cd engine && uv run python -m tests.golden.lookup MSFT revenue [--basis fy] [--periods 3]
     cd engine && uv run python -m tests.golden.lookup --pending
+    cd engine && uv run python -m tests.golden.lookup --recheck
 
 For each of the latest periods: Glint's normalized value, the XBRL tag it came from, the
 accession, form and filed date of the filing that reported it, and the filing's index URL on
@@ -24,11 +25,16 @@ from glint.fixtures.sec import FIXTURE_DIR, fixture_name
 from tests.financials.conftest import concepts, fixture_facts
 
 GOLDEN = Path(__file__).resolve().parent / "golden_values.csv"
+# Facts for golden companies outside the Appendix D fixtures (WAT, AVEX, DUOL, POWI).
+EXTRA_FACT_DIRS = [Path(__file__).resolve().parents[1] / "financials" / d
+                   for d in ("share_facts", "debt_facts")]  # fmt: skip
 
 
 def cik_of(ticker: str) -> str:
-    doc = orjson.loads((FIXTURE_DIR / f"{fixture_name(ticker)}.companyfacts.json").read_bytes())
-    return str(doc["cik"]).zfill(10)
+    paths = [FIXTURE_DIR / f"{fixture_name(ticker)}.companyfacts.json"]
+    paths += [d / f"{ticker}.companyfacts.json" for d in EXTRA_FACT_DIRS]
+    path = next(p for p in paths if p.exists())
+    return str(orjson.loads(path.read_bytes())["cik"]).zfill(10)
 
 
 def filing_url(cik: str, accn: str) -> str:
@@ -69,6 +75,30 @@ def pending_rows(path: Path = GOLDEN) -> list[dict[str, str]]:
                 and not r["where_in_filing"].strip()]  # fmt: skip
 
 
+def person_verified(row: dict[str, str]) -> bool:
+    """A person's name and date, not blank and not Claude's own check (WT-11: every golden value is
+    checked by hand before v0.1.0)."""
+    by = row["verified_by"].strip()
+    return bool(by and row["verified_on"].strip()) and "claude" not in by.lower()
+
+
+def recheck_rows(path: Path = GOLDEN) -> list[dict[str, str]]:
+    """Rows with a value that no person has verified yet (blank `verified_by`, or Claude's check)."""
+    with path.open(newline="") as f:
+        return [r for r in csv.DictReader(f) if r["expected"].strip() and not person_verified(r)]
+
+
+def recheck_lines(row: dict[str, str]) -> list[str]:
+    """The filing to open for a value already in the CSV. The value isn't printed: read the filing
+    first, then compare with the CSV."""
+    return [
+        f"{row['ticker']} · {row['item']} · {row['basis']} · period_end {row['period_end']} "
+        f"· unit {row['unit']}",
+        f"    filing {row['accn']}  {filing_url(cik_of(row['ticker']), row['accn'])}",
+        f"    verified_by now: {row['verified_by'] or '(nobody)'}",
+    ]
+
+
 def _out(text: str) -> None:
     sys.stdout.write(text + "\n")
 
@@ -80,7 +110,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--basis", default="fy", choices=[b.value for b in Basis])
     ap.add_argument("--periods", type=int, default=3)
     ap.add_argument("--pending", action="store_true", help="every CSV row without expected")
+    ap.add_argument("--recheck", action="store_true",
+                    help="every CSV row with a value no person has verified")  # fmt: skip
     a = ap.parse_args(argv)
+    if a.recheck:
+        rows = recheck_rows()
+        _out(f"{len(rows)} golden rows have a value no person has verified yet\n")
+        for r in rows:
+            _out("\n".join(recheck_lines(r)) + "\n")
+        return
     if a.pending:
         rows = pending_rows()
         _out(f"{len(rows)} golden rows still need a value from the filing\n")
