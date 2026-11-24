@@ -54,6 +54,7 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #68 | WT-01 | ✅ | 2026-11-23 | Up-C confirms from the filings: MDLN, CNM, TPG (Class B paired 1:1 with exchangeable units); BLK (common + Subco units exchangeable 1:1; not a classic Up-C) and SUN (common + Class D, never Class C) via `classes`; Up-Cs 88 → 93 |
 | #70 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +43 (90): WMG; MA, UHS, LEVI, ECHO, CRCL from #62's rejects via their Description of Securities/charter exhibits; 38 more from the triage CSV; UNF, RBCAA, ATRO, BRC, MCHB, AOS rejected for different economics; GCMG, NMRK for the Up-C owner |
 | #71 | WT-03 | ✅ | 2026-11-23 | financials stage 456 → 261 s (median, whole universe), output byte-identical: tuple facts and periods, one dedupe per item, GC paused while loading |
+| #72 | WT-01, WT-06 | 🟦 | | review fixes (principle 8): late-filer / FY-change rules from thresholds.yaml; flag questions built from their thresholds; one stale number |
 | #73 | WT-01 | ✅ | 2026-11-23 | GCMG confirmed as an Up-C (Class C paired 1:1 with GCMH Common Units exchangeable one-to-one): market cap $2.585B → $2.559B; Up-Cs 94 |
 | #74 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +44 (134), rows 111–175 of the triage CSV: ADT and FFAI get a market cap; APC +278% (Class B now counted); MCS, HOV, MBIO, AENT rejected for different economics; IIIV, MBUU, FNKO, FOA, VGAS, PRPL, RANI, ESRT for the Up-C owner; RPC, NC need code (no tagged symbol) |
 
