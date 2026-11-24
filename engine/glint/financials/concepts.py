@@ -115,6 +115,7 @@ class _Normalize(BaseModel):
     shares_stale_days: int = Field(gt=0)
     shares_min_count: float = Field(gt=0)
     shares_placeholder_ratio: float = Field(gt=0, lt=1)
+    shares_class_ratio: float = Field(gt=0, lt=1)
     shares_scale_band: float = Field(gt=0, lt=0.5)
     shares_scale_reject_ratio: float = Field(gt=1)
     shares_check_min_eps: float = Field(gt=0)
@@ -218,8 +219,18 @@ class Concept:
 @dataclass(frozen=True)
 class DurationBounds:
     bounds: Mapping[DurationClass, tuple[int, int]]
+    # days → class, filled on use: classify runs millions of times over a few hundred lengths.
+    _seen: dict[int, DurationClass] = field(
+        default_factory=dict[int, DurationClass], init=False, repr=False, compare=False
+    )
 
     def classify(self, days: int) -> DurationClass:
+        cls = self._seen.get(days)
+        if cls is None:
+            cls = self._seen[days] = self._classify(days)
+        return cls
+
+    def _classify(self, days: int) -> DurationClass:
         for cls, (lo, hi) in self.bounds.items():
             if lo <= days <= hi:
                 return cls
@@ -232,6 +243,7 @@ class ShareCheckParams:
 
     min_count: float
     placeholder_ratio: float
+    class_ratio: float
     scale_band: float
     scale_reject_ratio: float
     check_min_eps: float
@@ -393,6 +405,7 @@ def parse_concepts(raw: object) -> ConceptMap:
         share_checks=ShareCheckParams(
             min_count=n.shares_min_count,
             placeholder_ratio=n.shares_placeholder_ratio,
+            class_ratio=n.shares_class_ratio,
             scale_band=n.shares_scale_band,
             scale_reject_ratio=n.shares_scale_reject_ratio,
             check_min_eps=n.shares_check_min_eps,

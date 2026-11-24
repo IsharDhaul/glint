@@ -4,7 +4,6 @@ Uses a temp facts_raw (bucketed like WT-01's) and companies.parquet built from t
 fixtures; never the real data dirs.
 """
 
-import dataclasses
 from datetime import date
 from pathlib import Path
 
@@ -16,7 +15,12 @@ from typer.testing import CliRunner
 from glint.cli import app
 from glint.contracts.enums import Basis, LineItem, NoteCode, Taxonomy
 from glint.financials import cli as financials_cli
-from glint.financials.build import build_financials, company_meta, read_facts
+from glint.financials.build import (
+    _facts_of,  # pyright: ignore[reportPrivateUsage]
+    build_financials,
+    company_meta,
+    read_facts,
+)
 from glint.financials.coverage import Group
 from glint.financials.facts import Fact
 from glint.financials.normalize import normalize_company
@@ -49,7 +53,7 @@ LINK = PredecessorLink(
 def _fact(**kw: object) -> Fact:
     base = Fact(Taxonomy.US_GAAP, "Revenues", "USD", D("2025-01-01"), D("2025-12-31"), 1.0,
                 "a", None, None, "10-K", D("2026-02-01"))  # fmt: skip
-    return dataclasses.replace(base, **kw)  # pyright: ignore[reportArgumentType]
+    return base._replace(**kw)  # pyright: ignore[reportArgumentType]
 
 
 def _frame(cik: str, facts: tuple[Fact, ...] | list[Fact]) -> pl.DataFrame:
@@ -161,6 +165,26 @@ def test_read_facts_for_a_few_ciks(tmp_path: Path) -> None:
     assert read_facts(tmp_path / "nowhere", ["0000320193"]) == {}
     cf = normalize_company("0000320193", got["0000320193"], concepts())
     assert cf.latest(LineItem.REVENUE, Basis.FY) is not None
+
+
+def test_facts_of_keeps_each_companys_row_order_and_values() -> None:
+    """Interleaved CIKs: each company's facts in frame order, values exact (-0.0 stays -0.0,
+    a null form reads as ""), and equal strings share one object."""
+    a, b = "0000000001", "0000000002"
+    rows = [
+        _fact(val=3.0, accn="x"), _fact(val=-0.0, accn="y"), _fact(val=0.0, accn="z"),
+        _fact(val=1.0, accn="x", start=None), _fact(val=2.0, accn="w", fy=2025, fp="FY"),
+    ]  # fmt: skip
+    frame = pl.concat(
+        [_frame(c, [f]) for c, f in zip((b, a, b, a, b), rows, strict=True)]
+    ).with_columns(form=pl.when(pl.col("accn") == "w").then(None).otherwise(pl.col("form")))
+    got = _facts_of(frame)
+    assert list(got) == [a, b]
+    assert got[a] == [rows[1], rows[3]]
+    assert got[b] == [rows[0], rows[2], rows[4]._replace(form="")]
+    assert str(got[a][0].val) == "-0.0" and str(got[b][1].val) == "0.0"
+    assert got[a][0].tag is got[b][0].tag and got[a][1].start is None
+    assert _facts_of(frame.clear()) == {}
 
 
 runner = CliRunner()

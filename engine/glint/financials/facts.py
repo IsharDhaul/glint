@@ -1,16 +1,19 @@
 """Raw XBRL facts in the `facts_raw` shape, and a reader for companyfacts JSON (fixtures, CLI)."""
 
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
 from datetime import date
-from typing import Any
+from typing import Any, NamedTuple
 
 from glint.contracts.enums import Taxonomy
 
 
-@dataclass(frozen=True, slots=True)
-class Fact:
-    """One row of `facts_raw` for one company. `fy`/`fp` describe the filing, not the period."""
+class Fact(NamedTuple):
+    """One row of `facts_raw` for one company. `fy`/`fp` describe the filing, not the period.
+
+    A NamedTuple, not a dataclass: the universe has ~37M facts, and a tuple is built about 4x
+    faster than a frozen dataclass (WT-03.md, 2026-11-23). Immutable all the same; copy with
+    `_replace`.
+    """
 
     taxonomy: Taxonomy
     tag: str

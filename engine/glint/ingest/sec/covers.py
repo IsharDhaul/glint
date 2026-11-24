@@ -12,9 +12,14 @@ those facts from the filing's own instance document.
   the next run); a filing with no XBRL instance, no filing index (HTTP 404) or an instance that
   isn't well-formed XML is cached as having no instance.
 - All requests go through `core/http.py`'s SecGateway (≤ 8 req/s, User-Agent with contact).
+- Balance-sheet debt facts companyfacts drops (custom-extension or dimensional), and the ASC 842
+  `…StatementOfFinancialPositionExtensibleList` facts naming the balance-sheet line that holds a
+  lease liability, are kept too (`parse_balance_facts`). A cache file written before they were
+  (`version` < COVER_VERSION) is fetched again once; until that succeeds the old file stays.
 """
 
 import asyncio
+import dataclasses
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -42,6 +47,11 @@ _XBRLI = "{http://www.xbrl.org/2003/instance}"
 _XBRLDI = "{http://xbrl.org/2006/xbrldi}"
 _LINKBASE = re.compile(r"(_cal|_def|_lab|_pre)\.xml$|^FilingSummary\.xml$|^R\d+\.xml$")
 _BATCH = 16
+COVER_VERSION = 2  # 1: classes, symbols, NCI; 2: + balance-sheet debt facts and lease lines
+_LEASE_LIST = re.compile(r"^(Finance|Operating)Lease\w*StatementOfFinancialPositionExtensibleList$")
+# Names of liability-side debt concepts; matched facts are kept only if monetary and instant.
+_DEBT_NAME = re.compile(r"Debt|Borrowing|Notes|Loan|Credit|Lease|CommercialPaper")
+_NOT_DEBT = re.compile(r"Receivable|Securities|Investment|Asset|Collateral")
 
 
 @dataclass(frozen=True)
@@ -59,6 +69,28 @@ class NciPercent:
 
 
 @dataclass(frozen=True)
+class InstanceFact:
+    """A monetary instant fact from the instance, with every dimension kept. `concept` is
+    `us-gaap:X`, `ifrs-full:X`, `dei:X`, or `ext:X` for a company's own extension."""
+
+    concept: str
+    value: float
+    end: date
+    unit: str  # ISO 4217 code
+    dims: dict[str, str] = field(default_factory=dict[str, str])
+
+
+@dataclass(frozen=True)
+class LeaseLine:
+    """ASC 842: the balance-sheet line(s) a lease liability is presented in, as the filing says."""
+
+    concept: str  # e.g. FinanceLeaseLiabilityNoncurrentStatementOfFinancialPositionExtensibleList
+    lines: list[str]  # e.g. ["us-gaap:LongTermDebtNoncurrent"]
+    end: date
+    dims: dict[str, str] = field(default_factory=dict[str, str])
+
+
+@dataclass(frozen=True)
 class Cover:
     cik: str
     accn: str
@@ -68,6 +100,9 @@ class Cover:
     classes: list[ClassCount]
     symbols: dict[str, str]  # class member ("" when undimensioned) → trading symbol
     nci: list[NciPercent]
+    balance_facts: list[InstanceFact] = field(default_factory=list[InstanceFact])
+    lease_lines: list[LeaseLine] = field(default_factory=list[LeaseLine])
+    version: int = COVER_VERSION
 
     def to_json(self) -> bytes:
         return orjson.dumps({
@@ -77,6 +112,11 @@ class Cover:
                         for c in self.classes],
             "symbols": self.symbols,
             "nci": [{"end": n.end, "value": n.value, "dims": n.dims} for n in self.nci],
+            "balance_facts": [{"concept": f.concept, "value": f.value, "end": f.end,
+                               "unit": f.unit, "dims": f.dims} for f in self.balance_facts],
+            "lease_lines": [{"concept": x.concept, "lines": x.lines, "end": x.end, "dims": x.dims}
+                            for x in self.lease_lines],
+            "version": self.version,
         })  # fmt: skip
 
     @staticmethod
@@ -97,6 +137,21 @@ class Cover:
                 NciPercent(date.fromisoformat(n["end"]), float(n["value"]), n["dims"])
                 for n in d["nci"]
             ],
+            balance_facts=[
+                InstanceFact(
+                    f["concept"],
+                    float(f["value"]),
+                    date.fromisoformat(f["end"]),
+                    f["unit"],
+                    f["dims"],
+                )
+                for f in d.get("balance_facts", [])
+            ],
+            lease_lines=[
+                LeaseLine(x["concept"], list(x["lines"]), date.fromisoformat(x["end"]), x["dims"])
+                for x in d.get("lease_lines", [])
+            ],
+            version=int(d.get("version", 1)),
         )
 
 
@@ -104,19 +159,7 @@ def parse_instance(raw: bytes) -> tuple[list[ClassCount], dict[str, str], list[N
     """Cover-page share counts (by class), trading symbols and NCI ownership % from an XBRL
     instance. Pure."""
     root = ET.fromstring(raw)
-    contexts: dict[str, tuple[dict[str, str], date | None]] = {}
-    for ctx in root.iter(f"{_XBRLI}context"):
-        dims = {
-            (m.get("dimension") or ""): (m.text or "").strip()
-            for m in ctx.iter(f"{_XBRLDI}explicitMember")
-        }
-        end_el = ctx.find(f"{_XBRLI}period/{_XBRLI}instant")
-        if end_el is None:
-            end_el = ctx.find(f"{_XBRLI}period/{_XBRLI}endDate")
-        end = None
-        if end_el is not None and end_el.text:
-            end = date.fromisoformat(end_el.text.strip()[:10])
-        contexts[ctx.get("id") or ""] = (dims, end)
+    contexts = {k: (dims, end) for k, (dims, end, _) in _contexts(root).items()}
     classes: list[ClassCount] = []
     symbols: dict[str, str] = {}
     nci: list[NciPercent] = []
@@ -144,6 +187,90 @@ def parse_instance(raw: bytes) -> tuple[list[ClassCount], dict[str, str], list[N
     return classes, symbols, nci
 
 
+def _contexts(root: ET.Element) -> dict[str, tuple[dict[str, str], date | None, bool]]:
+    """Context id → (dimensions, end date, is an instant). Typed members keep their text."""
+    out: dict[str, tuple[dict[str, str], date | None, bool]] = {}
+    for ctx in root.iter(f"{_XBRLI}context"):
+        dims = {
+            (m.get("dimension") or ""): (m.text or "").strip()
+            for m in ctx.iter(f"{_XBRLDI}explicitMember")
+        }
+        for m in ctx.iter(f"{_XBRLDI}typedMember"):
+            dims[m.get("dimension") or ""] = "".join(m.itertext()).strip()
+        end_el = ctx.find(f"{_XBRLI}period/{_XBRLI}instant")
+        instant = end_el is not None
+        if end_el is None:
+            end_el = ctx.find(f"{_XBRLI}period/{_XBRLI}endDate")
+        end = None
+        if end_el is not None and end_el.text:
+            end = date.fromisoformat(end_el.text.strip()[:10])
+        out[ctx.get("id") or ""] = (dims, end, instant)
+    return out
+
+
+def _prefix(namespace: str) -> str:
+    if "fasb.org/us-gaap" in namespace:
+        return "us-gaap"
+    if "xbrl.sec.gov/dei" in namespace:
+        return "dei"
+    if "xbrl.ifrs.org" in namespace:
+        return "ifrs-full"
+    return "ext"
+
+
+def _qname(tag: str) -> str:
+    """`{namespace}Local` → `us-gaap:Local` (or `ext:Local` for a company extension)."""
+    ns, _, local = tag[1:].partition("}") if tag.startswith("{") else ("", "", tag)
+    return f"{_prefix(ns)}:{local}"
+
+
+def _enum_value(token: str) -> str:
+    """An extensible-enumeration value: `http://fasb.org/us-gaap/2025#X` (2.0) or `us-gaap:X`
+    (1.0) → `us-gaap:X`."""
+    if "#" in token:
+        ns, _, local = token.rpartition("#")
+        return f"{_prefix(ns)}:{local}"
+    prefix, _, local = token.rpartition(":")
+    return f"{prefix or 'ext'}:{local}"
+
+
+def parse_balance_facts(raw: bytes) -> tuple[list[InstanceFact], list[LeaseLine]]:
+    """Monetary instant facts whose concept names debt (any namespace, any dimensions), and the
+    lease-liability line declarations, from an XBRL instance. Pure. Nothing is summed or chosen
+    here: financials decides which fact, if any, is the balance-sheet line."""
+    root = ET.fromstring(raw)
+    contexts = _contexts(root)
+    units: dict[str, str] = {}  # unit id → ISO 4217 code, for single-measure currency units
+    for unit in root.iter(f"{_XBRLI}unit"):
+        measures = [(m.text or "").strip() for m in unit.iter(f"{_XBRLI}measure")]
+        if len(measures) == 1 and measures[0].startswith("iso4217:"):
+            units[unit.get("id") or ""] = measures[0].removeprefix("iso4217:")
+    facts: list[InstanceFact] = []
+    leases: list[LeaseLine] = []
+    for el in root:
+        if not el.tag.startswith("{"):
+            continue
+        local = el.tag.rsplit("}", 1)[-1]
+        dims, end, instant = contexts.get(el.get("contextRef") or "", ({}, None, False))
+        text = (el.text or "").strip()
+        if end is None or not text:
+            continue
+        if _LEASE_LIST.match(local):
+            leases.append(LeaseLine(local, [_enum_value(t) for t in text.split()], end, dims))
+            continue
+        if not instant or not _DEBT_NAME.search(local) or _NOT_DEBT.search(local):
+            continue
+        unit = units.get(el.get("unitRef") or "")
+        if unit is None:
+            continue
+        try:
+            value = float(text)
+        except ValueError:
+            continue
+        facts.append(InstanceFact(_qname(el.tag), value, end, unit, dims))
+    return facts, leases
+
+
 def pick_instance(index: dict[str, Any]) -> str | None:
     """The XBRL instance in a filing's index.json: the inline-XBRL extract (`*_htm.xml`) if any,
     else the one .xml file that isn't a linkbase or rendering file."""
@@ -164,6 +291,13 @@ def load_cover(sec_raw: Path, cik: str, accn: str) -> Cover | None:
     return Cover.from_json(path.read_bytes()) if path.exists() else None
 
 
+def _is_current(path: Path) -> bool:
+    """Cached and written by this version (older files lack the balance-sheet facts)."""
+    if not path.exists():
+        return False
+    return int(orjson.loads(path.read_bytes()).get("version", 1)) >= COVER_VERSION
+
+
 @dataclass(frozen=True)
 class Target:
     cik: str
@@ -173,7 +307,9 @@ class Target:
 
 
 def cover_targets(folder: Path) -> list[Target]:
-    """CIKs on a default exchange whose latest periodic filing is a 10-K/10-Q (or -T)."""
+    """CIKs on a default exchange whose latest periodic filing is a 10-K/10-Q (or -T): that
+    filing, plus the latest 10-K when it is older (annual reports carry the ASC 842 lease-line
+    declarations most 10-Qs leave out)."""
     tickers, subs_zip = folder / "company_tickers_exchange.json", folder / "submissions.zip"
     if not tickers.exists() or not subs_zip.exists():
         return []
@@ -191,8 +327,12 @@ def cover_targets(folder: Path) -> list[Target]:
         if not filings:
             continue
         latest = max(filings, key=lambda f: (f.filed, f.accn))
-        if latest.form in DOMESTIC_FORMS:
-            out.append(Target(cik, latest.accn, latest.form, latest.filed))
+        if latest.form not in DOMESTIC_FORMS:
+            continue
+        out.append(Target(cik, latest.accn, latest.form, latest.filed))
+        annual = rec.last_annual if rec else None
+        if annual and annual is not latest and annual.form in DOMESTIC_FORMS:
+            out.append(Target(cik, annual.accn, annual.form, annual.filed))
     return out
 
 
@@ -218,19 +358,26 @@ async def _fetch_one(gateway: SecGateway, sec_raw: Path, t: Target) -> str:
     classes: list[ClassCount] = []
     symbols: dict[str, str] = {}
     nci: list[NciPercent] = []
+    balance: list[InstanceFact] = []
+    leases: list[LeaseLine] = []
     if name is not None:
         tmp = cover_path(sec_raw, t.cik, t.accn).with_suffix(".xml.part")
         await gateway.download(f"{base}/{name}", tmp)
         try:
-            classes, symbols, nci = parse_instance(tmp.read_bytes())
+            raw = tmp.read_bytes()
+            classes, symbols, nci = parse_instance(raw)
+            balance, leases = parse_balance_facts(raw)
         except ET.ParseError as exc:  # a malformed instance stays malformed: cache, don't retry
             log_event(log, "sec_cover_unparseable", cik=t.cik, accn=t.accn, error=str(exc))
             name = None
         finally:
             tmp.unlink(missing_ok=True)
             tmp.with_name(tmp.name + ".meta.json").unlink(missing_ok=True)
-    cover = Cover(t.cik, t.accn, t.form, t.filed, name, classes, symbols, nci)
+    cover = Cover(t.cik, t.accn, t.form, t.filed, name, classes, symbols, nci, balance, leases)
     dest = cover_path(sec_raw, t.cik, t.accn)
+    old = load_cover(sec_raw, t.cik, t.accn)
+    if name is None and old is not None and old.instance is not None:
+        cover = dataclasses.replace(old, version=COVER_VERSION)  # a re-fetch never loses facts
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_suffix(".json.tmp")
     part.write_bytes(cover.to_json())
@@ -240,7 +387,7 @@ async def _fetch_one(gateway: SecGateway, sec_raw: Path, t: Target) -> str:
 
 async def fetch_covers(gateway: SecGateway, sec_raw: Path, targets: list[Target]) -> CoverReport:
     """Fetch every target's cover facts not already cached. Errors are reported, not raised."""
-    todo = [t for t in targets if not cover_path(sec_raw, t.cik, t.accn).exists()]
+    todo = [t for t in targets if not _is_current(cover_path(sec_raw, t.cik, t.accn))]
     counts = {"fetched": 0, "no_instance": 0}
     failed: list[str] = []
     for i in range(0, len(todo), _BATCH):

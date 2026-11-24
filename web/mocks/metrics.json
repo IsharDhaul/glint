@@ -31,7 +31,7 @@
       "tier": "price",
       "priority": "P0",
       "basis": "mixed",
-      "definition": "Unadjusted close × shares outstanding (§4.3 rules 11–12): the latest cover-page count (else balance-sheet, else diluted weighted count, DERIVED_INPUT), adjusted for splits between the count's date and the price date. Multi-class companies in config/share_classes.yaml (Berkshire): Σ class shares × that class's own close. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
+      "definition": "Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits between the count's date and the price date. Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
       "inputs": [
         "close",
         "shares_outstanding"
@@ -57,7 +57,7 @@
       "tier": "price",
       "priority": "P0",
       "basis": "mixed",
-      "definition": "market_cap + total_debt + preferred + minority_interest − cash − st_investments (MRQ balances). Preferred, minority interest and short-term investments not tagged on the balance sheet count as none (noted); total_debt must be tagged. Operating leases excluded from debt.",
+      "definition": "market_cap + total_debt + preferred + minority_interest − cash − st_investments (MRQ balances). Preferred, minority interest and short-term investments not tagged on the balance sheet count as none (noted); total_debt must be tagged. total_debt includes finance leases where the filing presents them outside debt (when no filing says where, they're left out and the ⓘ says so: INPUT_EXCLUDES); operating leases are excluded.",
       "inputs": [
         "market_cap",
         "total_debt",
@@ -80,7 +80,7 @@
       },
       "status": "live",
       "tells_you": "The price of the whole business: equity plus debt and other claims, minus cash.",
-      "misleads": "Operating leases, pensions and other debt-like items are left out, so EV understates the claims on lease-heavy or pension-heavy companies."
+      "misleads": "Operating leases, pensions, finance leases the filing doesn't place, and other debt-like items are left out, so EV understates the claims on lease-heavy or pension-heavy companies."
     },
     {
       "id": "revenue_ttm",
@@ -842,7 +842,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "ttm",
-      "definition": "Computed from TTM net income, not reported EPS: (net_income_ttm / diluted shares) ÷ the same a year earlier − 1. Diluted shares = the weighted count for the quarter ending at the TTM end, or the fiscal-year count at a fiscal year end. Preferred dividends are not subtracted. Null (NEGATIVE_DENOMINATOR) if the prior EPS ≤ 0.",
+      "definition": "Computed from TTM net income, not reported EPS: (net_income_ttm / diluted shares) ÷ the same a year earlier − 1. Diluted shares = the weighted count for the quarter ending at the TTM end, or the fiscal-year count at a fiscal year end. Preferred dividends are not subtracted. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio). Null (NEGATIVE_DENOMINATOR) if the prior EPS ≤ 0.",
       "inputs": [
         "net_income",
         "diluted_shares"
@@ -952,7 +952,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "q",
-      "definition": "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1.",
+      "definition": "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio).",
       "inputs": [
         "diluted_shares"
       ],
@@ -962,7 +962,7 @@
       },
       "status": "live",
       "tells_you": "How much the diluted share count changed in a year: positive means dilution, negative means buybacks.",
-      "misleads": "Diluted counts move with the share price (options in or out of the money), and an acquisition paid in shares raises it for a reason."
+      "misleads": "Diluted counts move with the share price (options in or out of the money), an acquisition paid in shares raises it for a reason, and splits the filings don't confirm (ADR ratio changes, a predecessor's comparatives) are not adjusted."
     },
     {
       "id": "rule_of_40",
@@ -995,7 +995,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "mrq",
-      "definition": "total_debt − cash − st_investments (negative = net cash; untagged short-term investments count as none). Operating leases excluded from debt.",
+      "definition": "total_debt − cash − st_investments (negative = net cash; untagged short-term investments count as none). total_debt includes finance leases where the filing presents them outside debt (when no filing says where, they're left out and the ⓘ says so: INPUT_EXCLUDES); operating leases are excluded.",
       "inputs": [
         "total_debt",
         "cash",
@@ -1018,7 +1018,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "mixed",
-      "definition": "net_debt / ebitda_ttm. Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0.",
+      "definition": "net_debt / ebitda_ttm. Null (NEGATIVE_DENOMINATOR) if EBITDA ≤ 0. Finance leases count in debt as for net_debt.",
       "inputs": [
         "net_debt",
         "ebitda"
@@ -1048,7 +1048,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "mrq",
-      "definition": "total_debt / equity. Null (NEGATIVE_DENOMINATOR) if equity ≤ 0.",
+      "definition": "total_debt / equity. Null (NEGATIVE_DENOMINATOR) if equity ≤ 0. Finance leases count in total_debt as for net_debt.",
       "inputs": [
         "total_debt",
         "equity"
@@ -1403,7 +1403,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "fy",
-      "definition": "The 9 binary tests of Piotroski (2000), latest FY vs prior FY, scaled as in the paper by total assets at the start of each year: ROA > 0, CFO > 0, ΔROA > 0, CFO > NI, Δ(long-term debt / average assets) < 0, Δcurrent ratio > 0, diluted shares not up, Δgross margin > 0, Δasset turnover > 0. Null if any input is missing (long-term debt must be tagged). The 9 parts are stored in metric_history as piotroski_f.<test>. n/m for banks and insurers.",
+      "definition": "The 9 binary tests of Piotroski (2000), latest FY vs prior FY, scaled as in the paper by total assets at the start of each year: ROA > 0, CFO > 0, ΔROA > 0, CFO > NI, Δ(long-term debt / average assets) < 0, Δcurrent ratio > 0, diluted shares not up (prior count adjusted for filing-confirmed splits), Δgross margin > 0, Δasset turnover > 0. Null if any input is missing (long-term debt must be tagged). The 9 parts are stored in metric_history as piotroski_f.<test>. n/m for banks and insurers.",
       "inputs": [
         "net_income",
         "total_assets",

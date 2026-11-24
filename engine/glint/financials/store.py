@@ -3,6 +3,7 @@
 import tempfile
 from collections.abc import Iterable
 from dataclasses import fields
+from operator import attrgetter
 from pathlib import Path
 
 import duckdb
@@ -29,8 +30,11 @@ SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+_AS_TUPLE = attrgetter(*COLUMNS)
+
+
 def rows_frame(rows: Iterable[FinancialRow]) -> pl.DataFrame:
-    data = [tuple(getattr(r, c) for c in COLUMNS) for r in rows]
+    data = list(map(_AS_TUPLE, rows))
     return pl.DataFrame(data, schema=SCHEMA, orient="row").sort(
         "cik", "line_item", "basis", "period_end"
     )

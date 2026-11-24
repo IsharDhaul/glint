@@ -27,6 +27,7 @@ from glint.universe.facts_profile import (
     line_item_tags,
     revenue_tags,
 )
+from glint.universe.leases import LeasePresentation, finance_lease_presentation
 from glint.universe.listed_classes import ListedClass, listed_classes, load_exclusions
 from glint.universe.predecessors import load_predecessors
 from glint.universe.submissions import SubmissionRecord, read_submissions
@@ -40,7 +41,8 @@ CONTRACT_COLUMNS = (
     "cik", "name", "tickers", "primary_ticker", "exchange", "sic", "sic_description", "sector",
     "state_of_inc", "fiscal_year_end", "filer_category", "kind", "is_foreign_filer", "is_reit",
     "has_facts", "taxonomy", "reporting_currency", "last_annual_date", "last_quarterly_date",
-    "nt_filing_12m", "fy_end_changed", "is_up_c", "up_c_evidence",
+    "nt_filing_12m", "fy_end_changed", "is_up_c", "up_c_evidence", "finance_lease_status",
+    "finance_lease_evidence",
 )  # fmt: skip
 LISTED_CLASS_FIELDS: dict[str, Any] = {
     "ticker": pl.String,
@@ -75,6 +77,8 @@ SCHEMA: dict[str, Any] = {
     "fy_end_changed": pl.Boolean,
     "is_up_c": pl.Boolean,
     "up_c_evidence": pl.String,
+    "finance_lease_status": pl.String,
+    "finance_lease_evidence": pl.String,
     # provenance (not in the contract)
     "sec_symbols": pl.List(pl.String),
     "sec_exchange": pl.String,
@@ -92,6 +96,14 @@ SCHEMA: dict[str, Any] = {
     "economic_shares_as_of": pl.Date,
     "economic_shares_accn": pl.String,
     "economic_shares_filed": pl.Date,
+    # Finance-lease presentation for financials (null unless finance_lease_status = 'stated'):
+    # the balance-sheet lines the filing names, by part of the lease liability
+    "finance_lease_lines_current": pl.List(pl.String),
+    "finance_lease_lines_noncurrent": pl.List(pl.String),
+    "finance_lease_lines_total": pl.List(pl.String),
+    "finance_lease_accn": pl.String,
+    "finance_lease_as_of": pl.Date,
+    "finance_lease_since": pl.Date,
     # Separately listed cover-page classes for metrics/share_classes.py (null unless every
     # common class on the latest 10-K/10-Q cover has its own trading symbol; never for Up-Cs)
     "listed_classes": pl.List(pl.Struct(LISTED_CLASS_FIELDS)),
@@ -201,6 +213,18 @@ def build_companies(folder: Path, as_of: date, rules: Rules | None = None) -> pl
                     economic_shares_filed=upc.filed,
                     classification_notes=[*row["classification_notes"], f"Up-C: {upc.evidence}"],
                 )
+            lease = _finance_lease(folder.parent, rec, c.is_foreign_filer)
+            if lease is not None:
+                row.update(
+                    finance_lease_status=lease.status,
+                    finance_lease_evidence=lease.evidence,
+                    finance_lease_lines_current=lease.lines.get("current"),
+                    finance_lease_lines_noncurrent=lease.lines.get("noncurrent"),
+                    finance_lease_lines_total=lease.lines.get("total"),
+                    finance_lease_accn=lease.accn,
+                    finance_lease_as_of=lease.as_of,
+                    finance_lease_since=lease.since,
+                )
             listed = _listed(folder.parent, rec, c.is_foreign_filer, info.tickers,
                              is_up_c=upc is not None, excluded=excluded)  # fmt: skip
             if listed:
@@ -236,6 +260,23 @@ def _up_c(sec_raw: Path, rec: SubmissionRecord, foreign: bool, rules: Rules) -> 
         log_event(log, "up_c_confirmed_cover_mismatch", cik=rec.cik, ticker=entry.ticker,
                   accn=latest.accn, classes=list(entry.classes))  # fmt: skip
     return confirmed
+
+
+def _finance_lease(sec_raw: Path, rec: SubmissionRecord, foreign: bool) -> LeasePresentation | None:
+    """Finance-lease presentation from the latest 10-K/10-Q's cover facts, else the latest
+    10-K's (both fetched by ingest/sec/covers.py; none cached → None). Domestic filers only."""
+    filings = [f for f in (rec.last_annual, rec.last_quarterly) if f is not None]
+    if foreign or not filings:
+        return None
+    latest = max(filings, key=lambda f: (f.filed, f.accn))
+    if latest.form not in DOMESTIC_FORMS:
+        return None
+    annual = rec.last_annual
+    older = annual is not None and annual is not latest and annual.form in DOMESTIC_FORMS
+    return finance_lease_presentation(
+        load_cover(sec_raw, rec.cik, latest.accn),
+        load_cover(sec_raw, rec.cik, annual.accn) if older and annual else None,
+    )
 
 
 def _listed(

@@ -22,10 +22,14 @@ Some Up-Cs tag no usable NCI percentage (OWL, UTZ, VIRT, …); on the cover they
 whose Class B has no economics and no paired unit. Those are listed in `up_c.confirmed` with the
 filing's own words on the 1:1 exchangeable units; the count is still the sum of the cover facts.
 `up_c.excluded` lists multi-class filers that must never be summed (DKNG), and wins over both.
+Two confirmed entries aren't classic Up-Cs but need the same count, named class by class: BLK
+(common + subsidiary units exchangeable 1:1 into it, not its cover's fully diluted total) and SUN
+(common + Class D units economically equivalent to them, not the Class C its subsidiaries hold).
 """
 
 from dataclasses import dataclass
 from datetime import date
+from functools import cache
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -47,10 +51,13 @@ class UpCExclude(BaseModel):
 
 class UpCConfirm(UpCExclude):
     """An Up-C the NCI rule can't see (no usable NCI % tagged), confirmed from the filing's words.
-    `classes` (cover-page class members, local names) restricts the sum; empty = every class."""
+    `classes` (cover-page class members, local names) restricts the sum; empty = every class.
+    `structure` names what was confirmed when it isn't a classic Up-C (BLK's exchangeable
+    subsidiary units, SUN's unlisted economically equivalent units); it goes in the evidence."""
 
     keyed_by: str
     classes: tuple[str, ...] = ()
+    structure: str = "Up-C"
 
 
 class UpCRule(BaseModel):
@@ -60,6 +67,8 @@ class UpCRule(BaseModel):
     min_class_share: float = Field(ge=0, lt=1)
     # review list only: the cover total must be at least this multiple of Glint's share count
     candidate_min_ratio: float = Field(gt=0)
+    # a cover member within this fraction of the sum of 2+ other members is their total
+    total_member_tolerance: float = Field(ge=0, lt=1)
     confirmed: tuple[UpCConfirm, ...] = ()
     excluded: tuple[UpCExclude, ...] = ()
 
@@ -99,11 +108,33 @@ def _combined(local: str, others: set[str]) -> bool:
     return any(f"{a}And{b}" == local for a in others for b in others if a != b)
 
 
-def common_classes(cover: Cover) -> dict[str | None, float]:
+@cache
+def _configured_total_tolerance() -> float:
+    from glint.universe.classify import load_rules  # noqa: PLC0415 (classify imports upc)
+
+    return load_rules().up_c.total_member_tolerance
+
+
+def _drop_total(by_member: dict[str | None, float], tolerance: float) -> None:
+    """With 3+ class members, drop one whose shares equal the sum of all the others within
+    `tolerance` (relative): it is their total (GCT's `CommonStockMember` = Class A + Class B)."""
+    members = [m for m in by_member if m is not None]
+    if len(members) < 3:
+        return
+    for m in members:
+        rest = sum(by_member[k] for k in members if k != m)
+        if rest > 0 and abs(by_member[m] - rest) <= tolerance * rest:
+            by_member.pop(m)
+            return
+
+
+def common_classes(cover: Cover, total_tolerance: float | None = None) -> dict[str | None, float]:
     """Common classes on the cover page. With 2+ class members, an undimensioned count is a
     total (or a duplicate) and is left out; with one member it counts as another class. A member
     naming two other present members joined by "And" (ZETA's `CommonClassAAndCommonClassB`) is
-    their total and is left out too."""
+    their total and is left out too, and so is a member whose shares equal the sum of 2+ other
+    members within `total_tolerance` (GCT and KNSA tag `CommonStockMember` next to their classes;
+    None: `up_c.total_member_tolerance` from config/sectors.yaml)."""
     by_member: dict[str | None, float] = {}
     for c in cover.classes:
         if c.member is not None and any(word in c.member for word in _NOT_COMMON):
@@ -116,6 +147,8 @@ def common_classes(cover: Cover) -> dict[str | None, float]:
     for m, local in locals_.items():
         if _combined(local, {v for k, v in locals_.items() if k != m}):
             by_member.pop(m)
+    tolerance = _configured_total_tolerance() if total_tolerance is None else total_tolerance
+    _drop_total(by_member, tolerance)
     return by_member
 
 
@@ -128,7 +161,7 @@ def _as_of(cover: Cover, classes: dict[str | None, float]) -> date:
 
 
 def detect_up_c(cover: Cover, rule: UpCRule) -> UpC | None:
-    classes = common_classes(cover)
+    classes = common_classes(cover, rule.total_member_tolerance)
     total = sum(classes.values())
     if len(classes) < 2 or total <= 0 or not cover.nci:
         return None
@@ -178,7 +211,8 @@ def confirmed_up_c(cover: Cover, entry: UpCConfirm) -> UpC | None:
     as_of = _as_of(cover, classes)
     evidence = (
         f"{cover.form} {cover.accn}: cover page {_parts(classes)} = {total:,.0f} shares at "
-        f"{as_of}; confirmed Up-C (config/sectors.yaml up_c.confirmed), {entry.source}: "
+        f"{as_of}; confirmed {entry.structure} (config/sectors.yaml up_c.confirmed), "
+        f"{entry.source}: "
         f"\u201c{entry.quote}\u201d"
     )
     return UpC(total, as_of, cover.accn, cover.filed, evidence)
@@ -195,7 +229,7 @@ def review_candidate(cover: Cover, rule: UpCRule, glint_shares: float | None) ->
     Returns what the cover shows, or None."""
     if rule.is_excluded(cover.cik) or rule.confirmed_entry(cover.cik) is not None:
         return None
-    classes = common_classes(cover)
+    classes = common_classes(cover, rule.total_member_tolerance)
     total = sum(classes.values())
     if total <= 0 or sum(v / total >= rule.min_class_share for v in classes.values()) < 2:
         return None

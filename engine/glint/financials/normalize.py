@@ -11,12 +11,14 @@ from glint.financials.facts import Fact
 from glint.financials.fychange import FiscalYearChange, detect_changes
 from glint.financials.guards import apply_cik_sum, apply_notes_and_loans
 from glint.financials.instants import last_n, latest
+from glint.financials.leases import LeaseDeclaration, apply_finance_leases
 from glint.financials.periods import Period, classify
 from glint.financials.quarters import discrete_quarters, fiscal_years
 from glint.financials.select import (
     Rejections,
     Value,
     company_taxonomy,
+    dedupe,
     reporting_currency,
     select_all,
     select_alternatives,
@@ -27,7 +29,9 @@ from glint.financials.select import (
 from glint.financials.share_checks import (
     ScaleResult,
     check_diluted_scale,
+    class_only_reason,
     drop_placeholder_counts,
+    same_filing_diluted,
 )
 from glint.financials.shares import share_count
 from glint.financials.ttm import ttm_series
@@ -147,15 +151,23 @@ def keep_from(concepts: ConceptMap) -> dict[Basis, int]:
     }
 
 
-def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> CompanyFinancials:
+def normalize_company(
+    cik: str,
+    facts: Iterable[Fact],
+    concepts: ConceptMap,
+    lease: LeaseDeclaration | None = None,
+) -> CompanyFinancials:
     facts = list(facts)
     taxonomy = company_taxonomy(facts, concepts)
     currency = reporting_currency(facts, concepts)
     out = CompanyFinancials(cik=cik, taxonomy=taxonomy, currency=currency)
     usable = usable_facts(facts, concepts, taxonomy, currency, out.rejections)
-    selected: dict[LineItem, dict[Period, Value]] = select_all(usable, concepts, taxonomy)
+    # Each item's facts grouped once, shared by every selection below (same result as passing
+    # the facts each time).
+    deduped = {item: dedupe(fs) for item, fs in usable.items()}
+    selected: dict[LineItem, dict[Period, Value]] = select_all(deduped, concepts, taxonomy)
     dc = concepts[LineItem.DEBT_CURRENT]
-    dc_facts = usable.get(LineItem.DEBT_CURRENT, [])
+    dc_facts = deduped.get(LineItem.DEBT_CURRENT, {})
     short_term = select_group(dc, taxonomy, dc_facts, "short_term")
     if dc.guarded:
         selected[LineItem.DEBT_CURRENT], short_term = apply_notes_and_loans(
@@ -170,12 +182,13 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
         rule = concept.cik_sums.get(cik)
         if rule is None:
             continue
-        item_facts = usable.get(item, [])
+        item_facts = deduped.get(item, {})
         parts = {t: select_tags(concept, taxonomy, item_facts, [t]) for t in rule.tags}
         selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
     selected = derive_items(selected, concepts, short_term)
     if taxonomy is Taxonomy.US_GAAP:  # the evidence tags are us-gaap
         _add_zero_debt(selected, facts, concepts, currency)
+        out.warnings += apply_finance_leases(selected, facts, lease, debt_tags(concepts), currency)
 
     params = concepts.params
     scale = check_diluted_scale(
@@ -206,7 +219,7 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
             out.instants[item] = {p.end: v for p, v in sorted(values.items())}
             continue
         fys = fiscal_years(values, concepts.durations)
-        alts = select_alternatives(c, taxonomy, usable.get(item, []))
+        alts = select_alternatives(c, taxonomy, deduped.get(item, {}))
         qs = discrete_quarters(
             values,
             concepts.durations,
@@ -241,8 +254,19 @@ def normalize_company(cik: str, facts: Iterable[Fact], concepts: ConceptMap) -> 
                 if t.inputs[:1] and t.inputs[0].startswith("FY ") and t.value < 0
             ]
 
-    _set_share_count(out, scale, params)
+    _set_share_count(
+        out, scale, params, same_filing_diluted(usable.get(LineItem.DILUTED_SHARES, []))
+    )
     return out
+
+
+def debt_tags(concepts: ConceptMap) -> frozenset[str]:
+    """Every us-gaap tag that names debt: the debt line items' tags and the evidence debt tags."""
+    items = (LineItem.DEBT_CURRENT, LineItem.DEBT_NONCURRENT, LineItem.TOTAL_DEBT)
+    tags = {t for i in items for ts in concepts[i].tags.values() for t in ts}
+    if concepts.zero_debt is not None:
+        tags |= concepts.zero_debt.debt_lines
+    return frozenset(tags)
 
 
 def _add_zero_debt(
@@ -272,24 +296,48 @@ def _add_zero_debt(
         selected[LineItem.TOTAL_DEBT] = dict(sorted({**debt, at: v}.items()))
 
 
-def _set_share_count(out: CompanyFinancials, scale: ScaleResult, params: NormalizeParams) -> None:
-    """The count used for market cap (§4.3 rule 11), after dropping placeholder counts."""
-    shares, dropped = drop_placeholder_counts(
-        out.instants.get(LineItem.SHARES_OUTSTANDING, {}),
-        scale.values,
-        scale.checked,
-        params.share_checks,
-    )
+def _set_share_count(
+    out: CompanyFinancials,
+    scale: ScaleResult,
+    params: NormalizeParams,
+    filed_diluted: Mapping[tuple[str, date], tuple[Period, float]],
+) -> None:
+    """The count used for market cap (§4.3 rule 11), after dropping placeholder and class-only
+    counts."""
+    filed = out.instants.get(LineItem.SHARES_OUTSTANDING, {})
+    p = params.share_checks
+    shares, dropped = drop_placeholder_counts(filed, scale.values, scale.checked, p, filed_diluted)
     out.warnings += dropped
-    if shares:
-        out.instants[LineItem.SHARES_OUTSTANDING] = shares
-    else:
-        out.instants.pop(LineItem.SHARES_OUTSTANDING, None)
     diluted = {
         **out.fy.get(LineItem.DILUTED_SHARES, {}),
         **out.q.get(LineItem.DILUTED_SHARES, {}),
     }
-    count = share_count(shares, diluted, params.shares_stale_days)
+    # A class-only count after every kept one: older counts may predate a split its filing
+    # restated, so only the diluted count of that date or later can stand in (or nothing).
+    cut = max(
+        (
+            d
+            for d, v in filed.items()
+            if d not in shares
+            and class_only_reason(v, filed_diluted, scale.values, scale.checked, p)
+        ),
+        default=None,
+    )
+    if cut is not None and (not shares or max(shares) < cut):
+        diluted = {e: v for e, v in diluted.items() if e >= cut}
+        if not diluted:
+            out.warnings.append(
+                f"shares_outstanding: the count at {cut} is one class and no diluted count "
+                f"is dated on or after it; {len(shares)} older count(s) not used"
+            )
+            shares = {}
+        count = share_count({}, diluted, params.shares_stale_days)
+    else:
+        count = share_count(shares, diluted, params.shares_stale_days)
+    if shares:
+        out.instants[LineItem.SHARES_OUTSTANDING] = shares
+    else:
+        out.instants.pop(LineItem.SHARES_OUTSTANDING, None)
     if count is not None and count.derived:
         out.instants[LineItem.SHARES_OUTSTANDING] = {**shares, count.period.end: count}
     last_balance = out.balance_sheet_date

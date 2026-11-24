@@ -297,6 +297,7 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 | `SMALL_PEER_GROUP` | — | A sector percentile was requested, but the sector has fewer than 5 companies in the universe. |
 | `DERIVED_INPUT` | value plus ⓘ | Not a null: the value used a derived input (for example gross profit = revenue − COGS). |
 | `ASSUMED_TAX_RATE` | value plus ⓘ | Not a null: ROIC used the 21% statutory rate (see the `roic` row). |
+| `INPUT_EXCLUDES` | value plus ⓘ | Not a null: an input leaves out a known item the filing doesn't place (a finance lease whose balance-sheet line isn't stated). |
 
 ## 2.5 Filter comparators
 
@@ -686,7 +687,7 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 
 | Table | Key | Columns (main) |
 |---|---|---|
-| `companies` | cik | name, tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell/no_common_equity), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed, is_up_c, up_c_evidence |
+| `companies` | cik | name, tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell/no_common_equity), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed, is_up_c, up_c_evidence, finance_lease_status, finance_lease_evidence |
 | `facts_raw` (parquet) | — | cik, taxonomy, tag, unit, start, end, val, accn, fy, fp, form, filed, frame |
 | `financials` | cik, line_item, basis, period_end | period_start, value, unit, source_tag, source_accn, filed, first_filed_value, first_filed_date, derived |
 | `prices_daily` (parquet) | ticker, date | open, high, low, close, volume, vwap |

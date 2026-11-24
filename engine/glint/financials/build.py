@@ -5,11 +5,14 @@ history (config/cik_predecessors.yaml), normalizes each company and appends its 
 collected for the default universe (listed on a default exchange, operating, has facts).
 """
 
+import gc
 import time
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Generator, Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import polars as pl
@@ -27,6 +30,7 @@ from glint.core.log import get_logger, log_event
 from glint.financials.concepts import ConceptMap
 from glint.financials.coverage import CoverageReport, Gap, Group, add_company, gaps
 from glint.financials.facts import Fact
+from glint.financials.leases import LeaseDeclaration
 from glint.financials.normalize import FinancialRow, keep_from, normalize_company
 from glint.financials.predecessors import merge_predecessor
 from glint.financials.shares import EconomicCount, apply_economic_count
@@ -75,6 +79,28 @@ def company_meta(companies: pl.DataFrame) -> dict[str, CompanyMeta]:
     return out
 
 
+def lease_declarations(companies: pl.DataFrame) -> dict[str, LeaseDeclaration]:
+    """CIK → where the filing presents its finance-lease liability (companies.parquet, WT-01's
+    cover facts; only `finance_lease_status = 'stated'`). Folders built before the columns
+    existed give none."""
+    parts = {
+        "current": "finance_lease_lines_current",
+        "noncurrent": "finance_lease_lines_noncurrent",
+        "total": "finance_lease_lines_total",
+    }
+    needed = {"finance_lease_status", "finance_lease_since", "finance_lease_accn", *parts.values()}
+    if not needed <= set(companies.columns):
+        return {}
+    out: dict[str, LeaseDeclaration] = {}
+    for r in companies.filter(pl.col("finance_lease_status") == "stated").iter_rows(named=True):
+        lines = {p: tuple(r[c]) for p, c in parts.items() if r[c]}
+        if lines and r["finance_lease_since"] is not None:
+            out[r["cik"]] = LeaseDeclaration(
+                lines, r["finance_lease_since"], r["finance_lease_accn"]
+            )
+    return out
+
+
 def economic_counts(companies: pl.DataFrame) -> dict[str, EconomicCount]:
     """CIK → Up-C economic share count (companies.parquet, WT-01's cover-page facts). Folders
     built before the columns existed give none."""
@@ -99,27 +125,64 @@ def _bucket_files(facts_dir: Path) -> list[Path]:
     return sorted(facts_dir.glob("bucket=*/*.parquet"))
 
 
+_FACT_COLUMNS = (
+    "taxonomy",
+    "tag",
+    "unit",
+    "start",
+    "end",
+    "val",
+    "accn",
+    "fy",
+    "fp",
+    "form",
+    "filed",
+)
+
+
+def _shared(column: pl.Series) -> list[Any]:
+    """The column's values, equal ones sharing one Python object. A bucket repeats a few
+    thousand tags, units, accessions and dates across ~600k rows: sharing them cuts the facts'
+    memory to about a third, and each string's hash is computed once. Values are looked up by
+    dense rank among the sorted distinct values (null → None). Not for floats: 0.0 == -0.0."""
+    distinct = [None, *column.drop_nulls().unique().sort().to_list()]
+    return [distinct[i] for i in column.rank("dense").fill_null(0).to_list()]
+
+
 def _facts_of(frame: pl.DataFrame) -> dict[str, list[Fact]]:
-    out: dict[str, list[Fact]] = defaultdict(list)
-    for (
-        cik,
-        tax,
-        tag,
-        unit,
-        start,
-        end,
-        val,
-        accn,
-        fy,
-        fp,
-        form,
-        filed,
-        _frame,
-    ) in frame.iter_rows():
-        out[cik].append(
-            Fact(_TAXONOMY[tax], tag, unit, start, end, val, accn, fy, fp, form or "", filed)
-        )
+    """CIK → its facts, in frame order. Column-wise: a bucket is ~600k rows, and converting
+    whole columns then building tuples is far cheaper than a dataclass per `iter_rows` row.
+    A stable sort by CIK keeps each company's facts in frame order, so a company is a slice."""
+    frame = frame.sort("cik", maintain_order=True)
+    cols = [
+        frame.get_column(c).to_list() if c == "val" else _shared(frame.get_column(c))
+        for c in _FACT_COLUMNS
+    ]
+    cols[0] = [_TAXONOMY[t] for t in cols[0]]
+    if frame.get_column("form").null_count():
+        cols[9] = [form or "" for form in cols[9]]
+    facts = list(map(Fact._make, zip(*cols, strict=True)))
+    runs = frame.get_column("cik").rle()
+    out: dict[str, list[Fact]] = {}
+    at = 0
+    lengths, ciks = runs.struct.field("len").to_list(), runs.struct.field("value").to_list()
+    for n, cik in zip(lengths, ciks, strict=True):
+        out[cik] = facts[at : at + n]
+        at += n
     return out
+
+
+@contextmanager
+def _gc_paused() -> Generator[None]:
+    """No cyclic GC while a bucket's facts are built: they're ~600k acyclic tuples, and the
+    collector would rescan the growing heap many times over (about half of `_facts_of`)."""
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if enabled:
+            gc.enable()
 
 
 def read_facts(facts_dir: Path, ciks: Iterable[str]) -> dict[str, list[Fact]]:
@@ -130,20 +193,32 @@ def read_facts(facts_dir: Path, ciks: Iterable[str]) -> dict[str, list[Fact]]:
     if not files:
         return {}
     frame = pl.scan_parquet(files).filter(pl.col("cik").is_in(list(wanted))).collect()
-    return _facts_of(frame)
+    with _gc_paused():
+        return _facts_of(frame)
 
 
 def iter_company_facts(facts_dir: Path, ciks: Iterable[str]) -> Iterator[tuple[str, list[Fact]]]:
-    """(cik, facts) for every wanted CIK, one bucket in memory at a time, in CIK order."""
+    """(cik, facts) for every wanted CIK, one bucket in memory at a time, in CIK order.
+
+    While a bucket is being normalized its facts are frozen out of the cyclic GC (`gc.freeze`):
+    they hold no cycles and are freed by reference counting, so rescanning them on every full
+    collection is pure overhead."""
     wanted = set(ciks)
     by_bucket: dict[str, list[Path]] = defaultdict(list)
     for p in _bucket_files(facts_dir):
         by_bucket[p.parent.name].append(p)
     for name in sorted(by_bucket):
         frame = pl.read_parquet(by_bucket[name]).filter(pl.col("cik").is_in(list(wanted)))
-        grouped = _facts_of(frame)
-        for cik in sorted(grouped):
-            yield cik, grouped[cik]
+        with _gc_paused():
+            grouped = _facts_of(frame)
+        del frame
+        gc.freeze()
+        try:
+            for cik in sorted(grouped):
+                yield cik, grouped[cik]
+        finally:
+            del grouped
+            gc.unfreeze()
 
 
 def company_facts(
@@ -184,6 +259,7 @@ def build_financials(
     started = time.monotonic()
     meta = company_meta(companies)
     economic = economic_counts(companies)
+    leases = lease_declarations(companies)
     report = BuildReport()
     keep = keep_from(concepts)
     linked = {cik: link for cik, link in links.items() if cik in meta}
@@ -196,7 +272,7 @@ def build_financials(
         seen.add(cik)
         m = meta[cik]
         merged = company_facts(facts, cik, linked, predecessor_facts, concepts)
-        cf = normalize_company(cik, merged, concepts)
+        cf = normalize_company(cik, merged, concepts, leases.get(cik))
         apply_economic_count(cf, economic.get(cik), concepts.params.shares_stale_days)
         report.companies += 1
         report.warnings += len(cf.warnings)

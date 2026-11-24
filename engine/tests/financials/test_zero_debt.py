@@ -1,6 +1,5 @@
 """Zero total debt only on positive balance-sheet evidence (glint/financials/zero_debt.py)."""
 
-from dataclasses import replace
 from datetime import date
 from typing import Any
 
@@ -124,10 +123,10 @@ def test_roll_up_is_not_counted_twice() -> None:
 
 
 def test_only_the_first_10q_or_10k_counts() -> None:
-    eight_k = [replace(f, form="8-K") for f in balance_sheet()]
+    eight_k = [f._replace(form="8-K") for f in balance_sheet()]
     assert zero_debt(eight_k, AT, "USD", RULE) is None
     later = [
-        replace(f, accn="0000000001-26-000020", filed=date(2026, 11, 1)) for f in balance_sheet()
+        f._replace(accn="0000000001-26-000020", filed=date(2026, 11, 1)) for f in balance_sheet()
     ]
     first = [fact("Liabilities", 10_270), fact("AccountsPayableCurrent", 1)]  # doesn't itemize
     assert zero_debt([*first, *later], AT, "USD", RULE) is None
@@ -252,7 +251,7 @@ def test_unmapped_or_negative_interest_blocks(tag: str, val: float) -> None:
 
 def test_normalize_fills_only_the_latest_balance_sheet() -> None:
     earlier = [
-        replace(f, end=date(2026, 3, 31), accn="0000000001-26-000005") for f in balance_sheet()
+        f._replace(end=date(2026, 3, 31), accn="0000000001-26-000005") for f in balance_sheet()
     ]
     cf = normalize_company("1", [*earlier, *balance_sheet()], concepts())
     series = cf.series(LineItem.TOTAL_DEBT, Basis.MRQ)
@@ -262,7 +261,7 @@ def test_normalize_fills_only_the_latest_balance_sheet() -> None:
 
 def test_normalize_skips_ifrs_filers() -> None:
     ifrs = [fact("Revenue", 1, start=date(2026, 1, 1)), fact("Equity", 5)]
-    ifrs = [replace(f, taxonomy=Taxonomy.IFRS_FULL) for f in ifrs]
+    ifrs = [f._replace(taxonomy=Taxonomy.IFRS_FULL) for f in ifrs]
     cf = normalize_company("1", [*ifrs * 3, *balance_sheet()], concepts())
     assert cf.taxonomy is Taxonomy.IFRS_FULL
     assert cf.series(LineItem.TOTAL_DEBT, Basis.MRQ) == {}

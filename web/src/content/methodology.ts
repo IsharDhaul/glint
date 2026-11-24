@@ -189,6 +189,11 @@ export const METHODOLOGY: MethodologySection[] = [
             "`ASSUMED_TAX_RATE`",
             "The value is real, but ROIC used the 21% statutory tax rate because pretax income was zero or negative, so the company's own rate couldn't be worked out.",
           ],
+          [
+            "value ⓘ",
+            "`INPUT_EXCLUDES`",
+            "The value is real, but an input leaves out an item Glint can't place from the filing (for example a finance lease when the filing doesn't say which balance-sheet line holds it). The note says what and how much.",
+          ],
         ],
       },
       {

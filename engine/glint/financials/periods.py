@@ -2,16 +2,19 @@
 
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import NamedTuple
 
 from glint.financials.concepts import DurationBounds, DurationClass
 from glint.financials.facts import Fact
 
 
-@dataclass(frozen=True, order=True, slots=True)
-class Period:
-    """A duration `[start, end]` or, with `start=None`, an instant at `end`."""
+class Period(NamedTuple):
+    """A duration `[start, end]` or, with `start=None`, an instant at `end`.
+
+    A NamedTuple (ordered, hashed and compared as `(end, start)`, like the frozen dataclass it
+    replaced): periods are dict keys everywhere, and a tuple hashes in C (WT-03.md, 2026-11-23).
+    """
 
     end: date
     start: date | None = None

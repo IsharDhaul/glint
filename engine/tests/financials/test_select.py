@@ -1,6 +1,5 @@
 """Dedupe and tag precedence: latest filed wins, earliest remembered, highest-priority tag per period."""
 
-import dataclasses
 from datetime import date
 
 from glint.contracts.enums import LineItem, Taxonomy
@@ -11,6 +10,7 @@ from glint.financials.select import (
     Value,
     as_lineage,
     company_taxonomy,
+    dedupe,
     reporting_currency,
     select_all,
     select_alternatives,
@@ -43,7 +43,7 @@ def _fact(tag: str, val: float, filed: str, accn: str, **kw: object) -> Fact:
         form="10-Q",
         filed=D(filed),
     )
-    return dataclasses.replace(base, **kw)  # pyright: ignore[reportArgumentType]
+    return base._replace(**kw)  # pyright: ignore[reportArgumentType]
 
 
 def test_latest_filed_wins_and_first_filed_is_kept() -> None:
@@ -185,7 +185,7 @@ def test_comparatives_do_not_use_fy_fp() -> None:
     assert sel[LineItem.REVENUE][fy2024].value == 391_035_000_000
     # The latest filing carrying FY2024 is the FY2025 10-K (a comparative tagged fy=2025).
     assert sel[LineItem.REVENUE][fy2024].source_accn == "0000320193-25-000079"
-    scrambled = [dataclasses.replace(f, fy=1900 + i % 7, fp="Q4") for i, f in enumerate(facts)]
+    scrambled = [f._replace(fy=1900 + i % 7, fp="Q4") for i, f in enumerate(facts)]
     assert _selected(scrambled) == sel
 
 
@@ -200,3 +200,36 @@ def test_alternatives_hold_every_total_tag_but_no_components() -> None:
     rev = select_alternatives(cm[LineItem.REVENUE], Taxonomy.US_GAAP, usable[LineItem.REVENUE])
     assert rev and all(v.source_tag == tag for by_tag in rev.values() for tag, v in by_tag.items())
     assert as_lineage(next(iter(next(iter(rev.values())).values())), "NoSuchTag", rev) is None
+
+
+def test_dedupe_order_and_ties() -> None:
+    """Keys in first-seen order; per key, ordered by (filed, accn, val), and on a full tie the
+    later fact is the value and the earlier the first value (a stable sort)."""
+    q1 = _fact("Revenues", 1.0, "2025-05-01", "a")
+    restated = _fact("Revenues", 2.0, "2026-05-01", "b")
+    tie = _fact("Revenues", 2.0, "2026-05-01", "b", fy=2026)  # equal key, differs in fy
+    other = _fact("SalesRevenueNet", 9.0, "2025-05-01", "a")
+    instant = _fact("Revenues", 5.0, "2025-05-01", "a", start=None)
+    got = dedupe([restated, other, tie, q1, instant])
+    q = Period(end=D("2025-03-31"), start=D("2025-01-01"))
+    assert list(got) == [
+        (q, "Revenues"),
+        (q, "SalesRevenueNet"),
+        (Period(D("2025-03-31")), "Revenues"),
+    ]
+    tv = got[(q, "Revenues")]
+    assert tv.latest is tie and tv.first is q1 and tv.tag == "Revenues"
+    assert got[(q, "SalesRevenueNet")].latest is other is got[(q, "SalesRevenueNet")].first
+    assert dedupe([]) == {}
+
+
+def test_selection_from_deduped_matches_selection_from_facts() -> None:
+    cm = concepts()
+    facts = fixture_facts("AAPL")
+    usable = usable_facts(facts, cm, Taxonomy.US_GAAP, "USD", Rejections())
+    deduped = {item: dedupe(fs) for item, fs in usable.items()}
+    assert select_all(deduped, cm, Taxonomy.US_GAAP) == select_all(usable, cm, Taxonomy.US_GAAP)
+    c = cm[LineItem.REVENUE]
+    assert select_alternatives(c, Taxonomy.US_GAAP, deduped[LineItem.REVENUE]) == (
+        select_alternatives(c, Taxonomy.US_GAAP, usable[LineItem.REVENUE])
+    )

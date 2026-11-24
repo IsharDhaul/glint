@@ -566,7 +566,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -2038,7 +2038,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "momentum_12_1": {
           "code": "INSUFFICIENT_HISTORY",
@@ -2162,7 +2162,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -2822,7 +2822,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -4497,7 +4497,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -4721,7 +4721,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -4841,7 +4841,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "pct_from_52w_high": {
           "code": "MISSING_INPUT",
@@ -5688,7 +5688,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -6164,7 +6164,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -6695,7 +6695,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -7563,7 +7563,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -7855,7 +7855,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "ncav_to_mcap": {
           "code": "MISSING_INPUT",
@@ -7979,7 +7979,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -8911,7 +8911,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -9575,7 +9575,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -9715,7 +9715,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -11271,7 +11271,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "MISSING_INPUT",
@@ -11635,7 +11635,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "operating_margin": {
           "code": "MISSING_INPUT",
@@ -12015,7 +12015,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -12303,7 +12303,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -12659,7 +12659,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -14501,7 +14501,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "return_1m": {
           "code": "MISSING_INPUT",
@@ -15101,7 +15101,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -15241,7 +15241,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -15349,7 +15349,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -15800,7 +15800,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -16692,7 +16692,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -16844,7 +16844,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -17072,7 +17072,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -17456,7 +17456,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -17596,7 +17596,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -18464,7 +18464,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -18768,7 +18768,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -19750,7 +19750,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -20577,7 +20577,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -21353,7 +21353,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -22295,7 +22295,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -22890,7 +22890,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -22986,7 +22986,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -23086,7 +23086,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -23514,7 +23514,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -23662,7 +23662,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -24329,7 +24329,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -25428,7 +25428,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "roic": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -25804,7 +25804,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "market_cap": {
           "code": "FOREIGN_PRICE_BASIS",
@@ -25944,7 +25944,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -27168,7 +27168,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -27364,7 +27364,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -28008,7 +28008,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -28272,7 +28272,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -29244,7 +29244,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -29476,7 +29476,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -30320,7 +30320,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -31092,7 +31092,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "ncav_to_mcap": {
           "code": "MISSING_INPUT",
@@ -31556,7 +31556,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -32300,7 +32300,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_margin": {
           "code": "MISSING_INPUT",
@@ -32772,7 +32772,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "return_12m": {
           "code": "MISSING_INPUT",
@@ -32872,7 +32872,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "operating_margin": {
           "code": "MISSING_INPUT",
@@ -32968,7 +32968,7 @@
       "notes": {
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         }
       }
     },
@@ -33900,7 +33900,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -34024,7 +34024,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -34256,7 +34256,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -35160,7 +35160,7 @@
         },
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
-          "message": "No interest expense is reported."
+          "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",

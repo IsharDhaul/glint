@@ -182,6 +182,7 @@ def test_a_cik_in_both_lists_is_rejected() -> None:
     with pytest.raises(ValidationError, match="more than once"):
         UpCRule(
             nci_tolerance=0.01, min_class_share=0.04, candidate_min_ratio=1.05,
+            total_member_tolerance=0.005,
             confirmed=(UpCConfirm(**dup, keyed_by="k"),), excluded=(dup,),  # pyright: ignore[reportArgumentType]
         )  # fmt: skip
 
@@ -220,3 +221,125 @@ def test_review_candidate_needs_the_cover_above_glints_count(
     assert RULE.candidate_min_ratio == 1.05
     c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
     assert (review_candidate(c, RULE, glint) is not None) is listed
+
+
+def test_gct_common_stock_member_is_the_total_of_its_classes() -> None:
+    """GigaCloud's cover (10-Q accn 0001628280-26-070475) tags `CommonStockMember` 35,624,024
+    next to Class A 29,167,292 and Class B 6,456,732: exactly their sum, so it isn't a class."""
+    gct = real("gct-20260930-cover.xml", "0001857816", "0001628280-26-070475")
+    assert len(gct.classes) == 3
+    assert common_classes(gct) == {
+        "us-gaap:CommonClassAMember": 29_167_292,
+        "us-gaap:CommonClassBMember": 6_456_732,
+    }
+    assert review_candidate(gct, RULE, None) is not None  # still a 2-class cover to read
+
+
+def test_knsa_total_member_over_four_classes_is_dropped() -> None:
+    """Kiniksa's cover (10-Q accn 0001104659-26-119186): CommonStock 78,571,705 = Class A
+    48,836,965 + Class B 895,158 + Class A-1 12,781,964 + Class B-1 16,057,618."""
+    knsa = cover({
+        "us-gaap:CommonStockMember": 78_571_705,
+        "us-gaap:CommonClassAMember": 48_836_965,
+        "us-gaap:CommonClassBMember": 895_158,
+        "knsa:CommonClassA1Member": 12_781_964,
+        "knsa:CommonClassB1Member": 16_057_618,
+    }, [])  # fmt: skip
+    classes = common_classes(knsa)
+    assert "us-gaap:CommonStockMember" not in classes and len(classes) == 4
+    assert sum(classes.values()) == 78_571_705
+
+
+@pytest.mark.parametrize(("total", "dropped"), [(100.4e6, True), (99.6e6, True), (100.6e6, False)])
+def test_total_member_tolerance(total: float, dropped: bool) -> None:
+    """A member within `up_c.total_member_tolerance` (0.5%) of the other members' sum."""
+    assert RULE.total_member_tolerance == 0.005
+    c = cover({"x:AllCommonMember": total, "us-gaap:CommonClassAMember": 60e6,
+               "us-gaap:CommonClassBMember": 40e6}, [])  # fmt: skip
+    assert ("x:AllCommonMember" not in common_classes(c)) is dropped
+
+
+def test_total_member_needs_two_other_members() -> None:
+    """With two members, one equal to the other is a duplicate class count, not a total."""
+    c = cover({"us-gaap:CommonStockMember": 50e6, "us-gaap:CommonClassAMember": 50e6}, [])
+    assert len(common_classes(c)) == 2
+
+
+def test_explicit_tolerance_overrides_config() -> None:
+    c = cover({"x:AllCommonMember": 100e6, "us-gaap:CommonClassAMember": 60e6,
+               "us-gaap:CommonClassBMember": 40e6}, [])  # fmt: skip
+    assert len(common_classes(c, -1.0)) == 3 and len(common_classes(c)) == 2
+
+
+@pytest.mark.parametrize(
+    ("ticker", "cik", "where"),
+    [
+        ("FPH", "0001574197", "confirmed"),
+        ("OPAL", "0001842279", "confirmed"),
+        ("ANDG", "0002065708", "excluded"),
+        ("AVAT", "0002092446", "excluded"),
+        ("MC", "0001596967", "excluded"),
+        ("SUN", "0001552275", "confirmed"),  # Class D summed, Class C not (2026-11-23)
+        ("BXBL", "0001906364", None),  # ordinary dual-class: economically identical classes
+        # 2026-11-23: Class B "no economic rights" but paired 1:1 with exchangeable units
+        ("MDLN", "0002046386", "confirmed"),
+        ("CNM", "0001856525", "confirmed"),
+        ("TPG", "0001880661", "confirmed"),
+        ("BLK", "0002012383", "confirmed"),
+    ],
+)
+def test_reviewed_multi_class_filers_are_resolved(ticker: str, cik: str, where: str | None) -> None:
+    confirmed = RULE.confirmed_entry(cik)
+    assert (confirmed is not None) is (where == "confirmed")
+    assert RULE.is_excluded(cik) is (where == "excluded")
+    if confirmed is not None:
+        assert confirmed.ticker == ticker
+
+
+BLK = ("blk-20260930-cover.xml", "0002012383", "0001193125-26-447043")
+SUN = ("sun-20260930-cover.xml", "0001552275", "0001552275-26-000096")
+
+
+def test_blk_sums_common_and_exchangeable_subco_units_not_the_fully_diluted_total() -> None:
+    """BlackRock's 10-Q cover: common 154,423,421, `ExchangeableUnitsMember` 7,606,927 (Subco
+    Class B-2 units, exchangeable 1:1 into common) and `FullyDilutedSharesMember` 162,030,348,
+    their exact total. Not an Up-C by the NCI rule (no NCI % tagged; two listed symbols)."""
+    blk = real(*BLK)
+    assert len(blk.classes) == 3
+    assert detect_up_c(blk, RULE) is None
+    confirmed = RULE.confirmed_entry(BLK[1])
+    assert confirmed is not None and confirmed.classes == ("CommonStock", "ExchangeableUnits")
+    upc = confirmed_up_c(blk, confirmed)
+    assert upc is not None
+    assert upc.economic_shares == 154_423_421 + 7_606_927 == 162_030_348
+    assert upc.as_of == date(2026, 10, 31)
+    assert "not a classic Up-C" in upc.evidence and "FullyDilutedShares" not in upc.evidence
+
+
+def test_blk_without_its_exchangeable_units_on_the_cover_gives_none() -> None:
+    blk = real(*BLK)
+    gone = Cover(
+        blk.cik, blk.accn, blk.form, blk.filed, blk.instance,
+        [c for c in blk.classes if "ExchangeableUnits" not in (c.member or "")],
+        blk.symbols, blk.nci,
+    )  # fmt: skip
+    confirmed = RULE.confirmed_entry(BLK[1])
+    assert confirmed is not None and confirmed_up_c(gone, confirmed) is None
+
+
+def test_sun_sums_common_and_class_d_units_never_class_c() -> None:
+    """Sunoco LP's 10-Q cover: common 136,896,738, Class C 16,410,780 (held by its own
+    subsidiaries) and Class D 51,517,198 (held by SunocoCorp, economically equivalent)."""
+    sun = real(*SUN)
+    assert len(common_classes(sun)) == 3
+    confirmed = RULE.confirmed_entry(SUN[1])
+    assert confirmed is not None and confirmed.classes == ("SUN", "CommonClassDUnits")
+    upc = confirmed_up_c(sun, confirmed)
+    assert upc is not None
+    assert upc.economic_shares == 136_896_738 + 51_517_198
+    assert "CommonClassC" not in upc.evidence and "not an Up-C" in upc.evidence
+
+
+def test_structure_defaults_to_up_c_in_the_evidence() -> None:
+    upc = confirmed_up_c(real(*OWL), entry(OWL[1]))
+    assert upc is not None and "confirmed Up-C (" in upc.evidence

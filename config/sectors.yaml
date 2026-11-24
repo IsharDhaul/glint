@@ -201,15 +201,20 @@ no_common_equity:
 #   from the cover date, or only for subsidiaries). Each quotes the filing on the 1:1 pairing of
 #   the unlisted class with exchangeable units; the count is still the sum of the latest cover's
 #   classes. `classes` (optional) names the cover members to sum, e.g. [CommonClassA, ...].
+#   `structure` (optional, default "Up-C") names what was confirmed, in the evidence text.
 # excluded: multi-class filers whose extra class has no economics and no paired unit; never an
 #   Up-C, even if the rule matches. Wins over confirmed and the rule.
 # candidate_min_ratio: `glint universe --up-c-candidates` lists a cover only if its total is at
 #   least this multiple of Glint's latest shares_outstanding (or Glint has no count). Below it,
 #   Glint's count already includes the other classes and summing would change little.
+# total_member_tolerance: with 3+ cover class members, one whose shares equal the sum of all the
+#   others within this fraction is their total, not another class (GCT, KNSA tag a
+#   CommonStockMember = the sum of their class members; ZETA a CommonClassAAndCommonClassB).
 up_c:
   nci_tolerance: 0.01
   min_class_share: 0.04
   candidate_min_ratio: 1.05
+  total_member_tolerance: 0.005
   confirmed:
     - cik: "0001823945"
       ticker: OWL
@@ -432,6 +437,65 @@ up_c:
       source: "10-K FY2025, accn 0001802156-26-000016"
       quote: "the Continuing Pre-IPO LLC Members are able to exchange their LLC Units for shares of Class A common stock on a one-for-one basis (simultaneously cancelling an equal number of shares of Class B common stock of the exchanging member)"
       keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    # 2026-11-22: two of the seven left ambiguous by the triage (WT-01 follow-up)
+    - cik: "0001574197"
+      ticker: FPH
+      source: "10-Q for the period ended 2026-09-30, accn 0001574197-26-000035"
+      quote: "holders of Class A Common Units of the Operating Company may exchange their units for, at the Company’s option, either (i) Class A common shares on a one-for-one basis (subject to adjustment in the event of share splits, distributions of shares, warrants or share rights, specified extraordinary distributions and similar events), or (ii) cash in an amount equal to the market value of such shares at the time of exchange. In either situation, an equal number of that holder’s Class B common shares will automatically convert into Class A common shares, at a ratio of 0.0003 Class A common shares for each Class B common share."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    - cik: "0001842279"
+      ticker: OPAL
+      source: "10-K FY2025, accn 0001628280-26-017908"
+      quote: "Each Class B Unit is paired with a single share of Class B or Class D of common stock issued by the Company. Each share of Class B common stock is exchangeable for one share of Class A common stock and each share of Class D common stock is exchangeable for one share of Class C common stock."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-22"
+    # 2026-11-23: Class B "no economic rights" (found by #62), but each share is paired 1:1 with
+    # an operating-partnership unit exchangeable 1:1 for Class A: Up-Cs (WT-01 follow-up)
+    - cik: "0002046386"
+      ticker: MDLN
+      source: "10-K FY2025, accn 0002046386-26-000009"
+      quote: "The shares of Class B common stock, together with the transfer of an identical number of Common Units, are convertible at the option of the holder into shares of Class A common stock on a one -for-one basis, subject to customary conversion rate adjustments for stock splits, stock dividends and reclassifications."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    - cik: "0001856525"
+      ticker: CNM
+      source: "10-K for the fiscal year ended 2026-02-01, accn 0001856525-26-000031"
+      quote: "Management Feeder (or its permitted transferees) has the right to exchange its Partnership Interests, together with the retirement of a corresponding number of shares of our Class B common stock, for shares of our Class A common stock on a one-for-one basis"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    - cik: "0001880661"
+      ticker: TPG
+      source: "10-K FY2025, accn 0001880661-26-000011"
+      quote: "certain holders of Common Units exchanged Common Units for an equal number of shares of Class A common stock resulting in the issuance of shares of Class A common stock and the cancellation of an equal number of shares of Class B common stock for no additional consideration"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    # GCMG: Class C "does not have any of the economic rights (including rights to dividends and
+    # distributions upon liquidation) associated with Class A common stock"; "GCM V held
+    # 141,665,831 shares of Class C common stock, which corresponds to the number of Common Units
+    # held by the GCMH Equityholders" (same 10-K; found by #70). Glint's diluted count was already
+    # within 1.05x of the cover total, so the rule and the candidate list both missed it.
+    - cik: "0001819796"
+      ticker: GCMG
+      source: "10-K FY2025, accn 0001819796-26-000010"
+      quote: "As of February 16, 2026, there were 60,810,959 shares of Class A common stock outstanding and 141,665,831 common units of GCMH (“Common Units”) outstanding held by the GCMH Equityholders, which may be exchanged for shares of Class A common stock on a one-to-one basis, or, at the Company’s election for cash"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+    # 2026-11-23: not Up-Cs, but the cover carries an unlisted economic class next to the listed
+    # one, and `classes` names exactly the two to sum (WT-01 follow-up)
+    # BLK: HPS consideration paid in Subco Class B-2 units (cover `ExchangeableUnitsMember`);
+    # `FullyDilutedSharesMember` is their total and is never summed.
+    - cik: "0002012383"
+      ticker: BLK
+      source: "10-K FY2025, accn 0001193125-26-071966"
+      quote: "Such Subco Units are exchangeable on a one-for-one basis into BlackRock common stock"
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+      classes: [CommonStock, ExchangeableUnits]
+      structure: "subsidiary units exchangeable 1:1 (not a classic Up-C)"
+    # SUN: Class D units (held by SunocoCorp) are summed; Class C units are never summed: "The
+    # Partnership has outstanding an aggregate of 16,410,780 Class C Units, all of which are held
+    # by wholly owned subsidiaries of the Partnership." (same 10-K; excluded until 2026-11-23)
+    - cik: "0001552275"
+      ticker: SUN
+      source: "10-K FY2025, accn 0001552275-26-000021"
+      quote: "Class D Units represent limited partner interests in the Partnership and are economically equivalent to other Partnership common units."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
+      classes: [SUN, CommonClassDUnits]
+      structure: "unlisted economically equivalent units (not an Up-C)"
   excluded:
     - cik: "0001883685"
       ticker: DKNG
@@ -450,3 +514,16 @@ up_c:
       ticker: XXI
       source: "10-K FY2025, accn 0001213900-26-037460"
       quote: "The Company measures BPS using outstanding shares of Class A Common Stock, excluding outstanding shares of Class B Common Stock, as Class B Common Stock carry no economic rights and are not entitled to receive dividends or distributions."
+    # 2026-11-22: the rest of the seven left ambiguous by the triage (WT-01 follow-up)
+    - cik: "0002065708"
+      ticker: ANDG
+      source: "10-Q for the period ended 2026-09-30, accn 0002065708-26-000009"
+      quote: "Andersen Group Inc. issued to Aggregator shares of Class B common stock equal in number to the maximum number of Class X Umbrella Units issuable upon exchange of such LTIP Units issued to Aggregator in exchange for the payment by Aggregator of the aggregate par value of the Class B common stock that is received."
+    - cik: "0002092446"
+      ticker: AVAT
+      source: "10-Q for the period ended 2026-09-30, accn 0001104659-26-126194"
+      quote: "In connection with the Company Merger, each member of Treasury LLC other than the Seller received one share of the Company’s Class A common stock, par value $0.01 per share (“Class A Stock”), for each unit held immediately prior to the effective time of the Company Merger, and the Seller received one share of Class A Stock and one share of the Company’s Class B common stock, par value $0.01 per share (“Class B Stock”), for each unit it held."
+    - cik: "0001596967"
+      ticker: MC
+      source: "10-K FY2025, accn 0001193125-26-076747"
+      quote: "The economic rights of Class B common stock are based on the ratio of the Class B subscription price to the initial public offering price of shares of Class A common stock (.00055 to 1)."

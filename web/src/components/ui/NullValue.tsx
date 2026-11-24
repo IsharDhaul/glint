@@ -21,7 +21,7 @@ export function NullValue({ note, fallbackReason }: { note: CellNote | null | un
   );
 }
 
-/** Info marker for a real value that carries an info note (DERIVED_INPUT, ASSUMED_TAX_RATE). */
+/** Info marker for a real value that carries an info note (DERIVED_INPUT, ASSUMED_TAX_RATE, INPUT_EXCLUDES). */
 export function InfoMark({ note }: { note: CellNote }) {
   return (
     <Tooltip
