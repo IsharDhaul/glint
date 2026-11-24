@@ -52,7 +52,12 @@ come; none is an estimate.
 ## Verification
 
 - Golden values: 30 filing values (10 companies × revenue, net income, total assets) plus the
-  earlier hand-checked rows, all passing (see §1.7 for how each was read); 20 metric spot-checks (`tests/golden/spot_checks.csv`) ⟨agree / explained⟩.
+  earlier hand-checked rows, all passing (see §1.7 for how each was read); 20 metric spot-checks (`tests/golden/spot_checks.csv`), **all 20 agree** with Glint to rounding
+  (`tests/golden/test_spot_checks.py`). They were recomputed in code by Claude (claude.ai) from the
+  inputs and components Glint lists, and confirmed by the user. That checks formulas and
+  definitions; the inputs that are also golden rows were read from the filings. The questions they
+  raised led to #88 (IFRS bonds and short-term investments; TSM ROIC 51.3% → 39.1%; FY-history
+  wording) and to two known limits (restricted cash; 58 IFRS bond filers).
 - Full review against SPEC §1.5 and §1.7 (a separate read-only reviewer, given the code and the SPEC):
   no P0. Fixed before v0.1.0 in #72: late-filer and fiscal-year-change rules now read
   `config/thresholds.yaml` (they had been hard-coded), and flag questions are built from their own
