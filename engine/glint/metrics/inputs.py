@@ -163,6 +163,26 @@ def _slot_values(
     return out
 
 
+SHARES_NOW_TAG = "shares_outstanding__now__tag"
+SHARES_NOW_FILED = "shares_outstanding__now__filed"
+
+
+def _shares_now_source(fin: pl.DataFrame, ends: pl.DataFrame) -> pl.DataFrame:
+    """The source tag and filing date of the share count at `shares_as_of`, for the share basis of
+    the market-cap split adjustment (`prices.add_split_ratios`)."""
+    shares = LineItem.SHARES_OUTSTANDING.value
+    rows = fin.filter(
+        (pl.col("basis") == SHARES_NOW.basis.value) & (pl.col("line_item") == shares)
+    ).select("cik", "period_end", pl.col("source_tag").alias(SHARES_NOW_TAG),
+             pl.col("filed").alias(SHARES_NOW_FILED))  # fmt: skip
+    return (
+        ends.select("cik", SHARES_NOW.end_col)
+        .join(rows, left_on=["cik", SHARES_NOW.end_col], right_on=["cik", "period_end"])
+        .select("cik", SHARES_NOW_TAG, SHARES_NOW_FILED)
+        .unique("cik", keep="first", maintain_order=True)
+    )
+
+
 def _last_seen(fin: pl.DataFrame) -> pl.DataFrame:
     """Per (cik, item): the latest end on any basis, and on FY/Q (for null reasons)."""
     last = fin.group_by("cik", "line_item").agg(
@@ -241,6 +261,7 @@ def build_inputs(
         on="cik",
         how="left",
     )
+    out = out.join(_shares_now_source(fin, ends), on="cik", how="left")
     out = out.join(_eps_shares(fin, ends), on="cik", how="left")
     out = out.join(_shares_basis(fin, ends), on="cik", how="left")
     out = out.join(_last_seen(fin), on="cik", how="left")

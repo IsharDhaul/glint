@@ -17,7 +17,13 @@ from glint.financials.concepts import load_concepts
 from glint.ingest.prices.splits import SplitIndex
 from glint.ingest.prices.stats import DEFAULT_WINDOWS
 from glint.metrics.core import In, Info
-from glint.metrics.inputs import FILING_FIELDS, SHARES_NOW, basis_col
+from glint.metrics.inputs import (
+    FILING_FIELDS,
+    SHARES_NOW,
+    SHARES_NOW_FILED,
+    SHARES_NOW_TAG,
+    basis_col,
+)
 from glint.metrics.params import Params
 
 C = NoteCode
@@ -79,7 +85,8 @@ def shares_stale() -> pl.Expr:
 
 def shares_in() -> tuple[In, Info]:
     """Shares outstanding for market cap (§4.3 rules 11–12), adjusted for splits between the
-    count's date and the price date. The Info notes the adjustment (DERIVED_INPUT)."""
+    count's share basis (`SHARES_BASIS`) and the price date. The Info notes the adjustment
+    (DERIVED_INPUT)."""
     raw = pl.col("shares_outstanding__now")
     stale = shares_stale()
     value = pl.when(stale).then(None).otherwise(raw * pl.col("split_ratio").fill_null(1.0))
@@ -106,14 +113,46 @@ def shares_in() -> tuple[In, Info]:
     split = Info(
         pl.col("split_ratio").is_not_null(),
         C.DERIVED_INPUT,
-        pl.format(
-            "shares_outstanding × {} for a split between the share count ({}) and the price ({})",
-            pl.col("split_ratio").round(6),
-            _s(pl.col("shares_as_of")),
-            _s(pl.col("price_as_of")),
+        pl.when(pl.col(SHARES_BASIS) == pl.col("shares_as_of"))
+        .then(
+            pl.format(
+                "shares_outstanding × {} for a split between the share count ({}) and the "
+                "price ({})",
+                pl.col("split_ratio").round(6),
+                _s(pl.col("shares_as_of")),
+                _s(pl.col("price_as_of")),
+            )
+        )
+        .otherwise(
+            pl.format(
+                "shares_outstanding × {} for a split between the filing the share count ({}) is "
+                "from ({}) and the price ({})",
+                pl.col("split_ratio").round(6),
+                _s(pl.col("shares_as_of")),
+                _s(pl.col(SHARES_BASIS)),
+                _s(pl.col("price_as_of")),
+            )
         ),
     )
     return shares, split
+
+
+SHARES_BASIS = "shares_outstanding__now__basis"
+
+
+def shares_basis() -> pl.Expr:
+    """The date the market-cap share count's basis is on. A cover-page count (`dei_cover_tags`)
+    is the number outstanding on its own date (`shares_as_of`). A count from the financial
+    statements (balance sheet, or the diluted fallback) is presented on the basis of the day its
+    filing was issued: statements give retroactive effect to a split made after the period ends
+    but before they're issued (SAB Topic 4C, ASC 260-10-55-12). So a split between the period
+    end and the filing is already in the count (MYPS, ENHA) and isn't applied again."""
+    cover = list(load_concepts().dei_cover_tags)
+    return (
+        pl.when(pl.col(SHARES_NOW_TAG).is_in(cover) | pl.col(SHARES_NOW_FILED).is_null())
+        .then(pl.col("shares_as_of"))
+        .otherwise(pl.max_horizontal("shares_as_of", SHARES_NOW_FILED))
+    )
 
 
 def share_split_ratios(index: SplitIndex, rows: Iterable[tuple[Any, Any, Any]]) -> pl.Series:
@@ -152,11 +191,12 @@ def share_basis(index: SplitIndex, count: tuple[Any, ...], tolerance: float) -> 
 def add_split_ratios(
     frame: pl.DataFrame, splits: pl.DataFrame, fin: pl.DataFrame, tolerance: float
 ) -> pl.DataFrame:
-    """`split_ratio`: product of splits effective in (shares_as_of, price_as_of] for the primary
+    """`split_ratio`: product of splits effective in (`SHARES_BASIS`, price_as_of] for the primary
     ticker (WT-02's `split_between`), or null when there were none. Also, for diluted-share
     comparisons, from the splits the filings confirm (`confirmed_splits`): each count's share-basis
     date (`basis_col(slot)`, `share_basis`) and the ratios between them (`SHARE_SPLITS`)."""
-    rows = frame.select("primary_ticker", "shares_as_of", "price_as_of").iter_rows()
+    frame = frame.with_columns(shares_basis().alias(SHARES_BASIS))
+    rows = frame.select("primary_ticker", SHARES_BASIS, "price_as_of").iter_rows()
     frame = frame.with_columns(share_split_ratios(SplitIndex(splits), rows).alias("split_ratio"))
     tickers = frame.select("cik", "primary_ticker")
     index = SplitIndex(confirmed_splits(splits, fin, tickers, tolerance))
