@@ -29,6 +29,18 @@ export const SECTOR_OVERRIDES: {
     reason:
       "Temporary, review by 2026-11-30: QVC, Inc. (wholly owned) became the listed QVC Group, Inc. on 2026-08-04, and its latest 10-Q still reports 1 share and no EPS, which would otherwise mark it as having no listed common stock.",
   },
+  {
+    ticker: "MELI",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 7389 (business services, a catch-all), but the 10-K calls it \"the leading online commerce and fintech ecosystem in Latin America\" (10-K for FY2025). Online retail sits in Consumer Discretionary.",
+  },
+  {
+    ticker: "NUTX",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 7389 (business services, a catch-all), but operates 26 hospital facilities, including micro-hospitals and specialty hospitals, plus physician networks (10-K for FY2025). Hospitals sit in Health Care.",
+  },
 ];
 
 export const METHODOLOGY: MethodologySection[] = [
