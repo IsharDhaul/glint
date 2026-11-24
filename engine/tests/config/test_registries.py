@@ -106,5 +106,5 @@ def test_empty_override_files_parse() -> None:
     confirmed = {e["ticker"] for e in share_classes["unlisted_economic"]}
     assert {"HUBG", "DUOL", "GOOGL"} <= confirmed
     excluded = share_classes["cover_excluded"]
-    assert [e["ticker"] for e in excluded] == ["USCI", "YSAG", "ESBA", "SF"]
+    assert [e["ticker"] for e in excluded] == ["USCI", "YSAG", "ESBA", "SF", "TAP"]
     assert all(e["reason"] for e in excluded)

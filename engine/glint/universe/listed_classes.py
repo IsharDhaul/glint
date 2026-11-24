@@ -20,6 +20,17 @@ listed classes: no records (logged), and the single count stays. `non_economic` 
 Founder Share) are left out of the sum, with the filing's words. Up-Cs get nothing either
 (`is_up_c` wins; their count is the summed cover classes).
 
+Some covers give no class a symbol Glint reads (NC and RPC tag `dei:TradingSymbol` only by
+listing exchange, TAP by class and exchange, and `parse_instance` keeps symbols on the class axis
+alone): `cover_symbols` in config/share_classes.yaml gives each class's symbol from the 10-K
+cover's "Title of each class / Trading Symbol(s)" table, quoted verbatim. A class the cover tags
+no symbol for takes the configured one; the cover's own tag always wins, and this comes before
+the undimensioned-symbol fallback above. A configured member that isn't on the cover is logged
+(`cover_symbols_member_missing`) and ignored, and the rules above decide as usual. A configured
+symbol only says which class is listed: an unlisted class still needs its `unlisted_economic`
+quote, so NC (Class A listed, Class B not) needs both, and RPC, with only the symbol, keeps its
+single count. TAP is `cover_excluded`: its cover misses the exchangeable shares.
+
 The cover's symbol is matched to one of the company's own SEC tickers so it meets the price
 data: the canonical spelling first (CRD-A → CRD.A), else the one ticker equal to it with the
 punctuation removed (Brown-Forman's cover says BFA/BFB, SEC lists BF.A/BF.B).
@@ -51,6 +62,7 @@ log = get_logger(__name__)
 SHARE_CLASSES_PATH = REPO_ROOT / "config" / "share_classes.yaml"
 EXCLUDED_KEY = "cover_excluded"
 UNLISTED_KEY = "unlisted_economic"
+SYMBOLS_KEY = "cover_symbols"
 _PUNCT = re.compile(r"[^A-Z0-9]")
 
 
@@ -128,6 +140,45 @@ def _configured_unlisted() -> dict[str, UnlistedEconomic]:
     return load_unlisted_economic()
 
 
+class CoverSymbols(BaseModel):
+    """A company whose cover XBRL tags no trading symbol on its classes: each class's symbol from
+    the 10-K cover's "Title of each class / Trading Symbol(s)" table."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cik: str = Field(pattern=r"^\d{10}$")
+    ticker: str
+    accn: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    source: str  # filing and section the quote comes from
+    quote: str = Field(min_length=20)  # verbatim rows of the cover's registered-securities table
+    symbols: dict[str, str] = Field(min_length=1)  # StatementClassOfStockAxis member -> symbol
+    checked_by: str
+
+    @model_validator(mode="after")
+    def _one_symbol_per_member(self) -> "CoverSymbols":
+        values = [v.strip() for v in self.symbols.values()]
+        if not all(values) or not all(m.strip() for m in self.symbols):
+            raise ValueError(f"{self.ticker}: a blank member or symbol")
+        if len(set(values)) < len(values):
+            raise ValueError(f"{self.ticker}: two members on one symbol")
+        return self
+
+
+def load_cover_symbols(path: Path = SHARE_CLASSES_PATH) -> dict[str, CoverSymbols]:
+    doc: dict[str, Any] = yaml.safe_load(path.read_text()) or {}
+    raw: list[Any] = doc.get(SYMBOLS_KEY) or []
+    entries = [CoverSymbols.model_validate(e) for e in raw]
+    out = {e.cik: e for e in entries}
+    if len(out) < len(entries):
+        raise ValueError(f"{path.name}: one `{SYMBOLS_KEY}` entry per CIK")
+    return out
+
+
+@cache
+def _configured_symbols() -> dict[str, CoverSymbols]:
+    return load_cover_symbols()
+
+
 @dataclass(frozen=True)
 class ListedClass:
     ticker: str  # one of the company's SEC tickers when the symbol matches one
@@ -157,9 +208,11 @@ def listed_classes(
     is_up_c: bool,
     excluded: frozenset[str] = frozenset(),
     unlisted: Mapping[str, UnlistedEconomic] | None = None,
+    cover_symbols: Mapping[str, CoverSymbols] | None = None,
 ) -> list[ListedClass]:
     """One record per cover class when every common class with shares is separately listed or is
     named in `unlisted` (default: config/share_classes.yaml `unlisted_economic`); otherwise none.
+    A class the cover tags no symbol for takes its `cover_symbols` one (default: the same yaml).
     The caller passes the latest 10-K/10-Q cover of a domestic filer."""
     if is_up_c or cover.cik in excluded:
         return []
@@ -173,6 +226,13 @@ def listed_classes(
         return _no_entry(cover, entry, "named member not on the latest cover", missing)
     members = [m for m in classes if m is not None]
     symbols = {m: (cover.symbols.get(m) or "").strip() for m in members if m not in named}
+    keyed = (_configured_symbols() if cover_symbols is None else cover_symbols).get(cover.cik)
+    if keyed is not None:  # the 10-K cover table's symbol, for a class the XBRL tags none for
+        symbols = {m: sym or keyed.symbols.get(m, "").strip() for m, sym in symbols.items()}
+        on_cover = {c.member for c in cover.classes}
+        if off := [m for m in keyed.symbols if m not in on_cover]:
+            log_event(log, "cover_symbols_member_missing", cik=cover.cik, ticker=keyed.ticker,
+                      accn=cover.accn, members=off)  # fmt: skip
     blank = [m for m, sym in symbols.items() if not sym]
     shared = (cover.symbols.get("") or "").strip()
     if entry and len(blank) == 1 and shared and shared not in symbols.values():
