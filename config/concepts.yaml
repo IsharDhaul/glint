@@ -343,7 +343,7 @@ line_items:
       "0001046179":  # TSMC: three current financial-asset lines on the balance sheet, no total
         tags: [CurrentFinancialAssetsAtFairValueThroughProfitOrLoss, CurrentFinancialAssetsAtAmortisedCost, CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome]
         evidence: "20-F FY2024 (0001193125-25-083423) consolidated balance sheet (R2.htm), current assets, NT$ millions: Financial assets at fair value through profit or loss 207.7, at fair value through other comprehensive income 192,202.7, at amortized cost 101,971.3 (2023: 924.6, 154,530.8, 66,761.2), each its own line; no subtotal."
-        keyed_by: "claude-code from 20-F R2.htm via core/http, 2026-11-24; confirmed by Ishar (pending)"
+        keyed_by: "claude-code from 20-F R2.htm via core/http, 2026-11-24; confirmed by Ishar Dhaul against R2.htm, 2026-11-24 (all six lines, NT$ millions)"
     verify: true
   receivables:
     kind: instant
@@ -439,7 +439,7 @@ line_items:
       "0001046179":  # TSMC: bonds payable and long-term bank loans are separate balance-sheet lines
         tags: [LongtermBorrowings, NoncurrentPortionOfNoncurrentBondsIssued]
         evidence: "20-F FY2024 (0001193125-25-083423) consolidated balance sheet (R2.htm), noncurrent liabilities, NT$ millions: Bonds payable 926,604.5 and Long-term bank loans 31,824.4 (2023: 913,899.8 and 4,383.0), separate lines. The current portion of both is one line, 'Long-term liabilities - current portion' 59,857.9 (CurrentPortionOfLongtermBorrowings), so the current side needs no sum."
-        keyed_by: "claude-code from 20-F R2.htm via core/http, 2026-11-24; confirmed by Ishar (pending)"
+        keyed_by: "claude-code from 20-F R2.htm via core/http, 2026-11-24; confirmed by Ishar Dhaul against R2.htm, 2026-11-24 (all six lines, NT$ millions)"
     includes_current: [LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities]
     tag_notes:
       LongTermDebt: includes the current portion; don't add debt_current on top
