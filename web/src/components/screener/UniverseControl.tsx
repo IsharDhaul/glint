@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { useMeta } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
 import { universeChips } from "@/lib/screen/universe";
@@ -30,7 +31,8 @@ export function UniverseControl({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const rules = universeChips(universe);
+  const meta = useMeta();
+  const rules = universeChips(universe, meta.data?.universe_rules);
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
