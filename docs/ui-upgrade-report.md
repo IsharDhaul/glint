@@ -118,11 +118,12 @@ before HTTP.
 
 ## Deferred, or waiting on a decision
 
-1. **Next.js 16.4.3 security advisory.** Both `next build` and the dev overlay recommend
-   upgrading. A dependency upgrade wasn't made without your OK.
+1. **Next.js advisories: done.** Upgraded `next` and `eslint-config-next` 16.4.3 → 16.4.6, which
+   clears all seven Next.js advisories. `npm audit` still lists a moderate minimatch issue reached
+   through typescript-eslint (dev-only lint tooling); left alone.
 2. **Tied percentiles.** Ties take the lowest rank (percent_rank, matching the engine), so a
    sector where every company has a 0% dividend yield shows p0 for all of them. Changing that is
-   a computation change.
+   a computation change. Decision (2026-11-23): keep the lowest rank.
 3. **Contract follow-ups:**
    - expose `stale_annual_report_months`, so the universe rule can say "15 months";
    - a Preset `kind` field (red-flag presets are found by their "(red flags)" name today);
