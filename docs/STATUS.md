@@ -60,5 +60,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #77 | WT-06 | ✅ | 2026-11-23 | market-cap split window starts at the count's share basis (cover date, or the filing date for a statement count, SAB Topic 4C): ENHA $8.1M → $81.3M, PARA ×10; no other company |
 | #78 | WT-01 | ✅ | 2026-11-23 | Up-C triage from #74: IIIV, FNKO, FOA, VGAS, PRPL confirmed (Class B/C paired 1:1 with exchangeable units; Up-Cs 99); MBUU (12 per-holder voting shares) and ESRT (OP units not on the cover) excluded; RANI left out (pre-funded warrants and unpaired units need code) |
 | #81 | WT-01 | ✅ | 2026-11-24 | `--up-c-candidates` ignores warrant/right/preferred/depositary/note symbols (`up_c.non_equity_symbol_words`; VGAS was hidden by VGASW): list 44 → 74; ANNA confirmed (Up-Cs 100); SF, AENT, FBYD, RUM, USDE, ZEO excluded; 13 SPAC-like names untriaged |
+| #82 | WT-01, WT-06 | ✅ | 2026-11-24 | `cover_symbols` for covers that tag the symbol only on the exchange axis: NC (Class A at NC; Class B added to `unlisted_economic`), RPC (symbol only; its Class B dividend wording conflicts, left for a person); TAP to `cover_excluded` (Molson Coors Canada exchangeable shares aren't on the cover) |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
