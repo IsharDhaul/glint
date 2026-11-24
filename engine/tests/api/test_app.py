@@ -64,6 +64,7 @@ def test_meta_without_build(bare_client: TestClient) -> None:
     assert body["build_id"] is None
     assert body["synthetic"] is False
     assert "No build yet" in body["warnings"][0]
+    assert body["universe_rules"]["stale_annual_report_months"] > 0  # config, even with no build
 
 
 @pytest.mark.parametrize(("method", "url", "body"), MVP_REQUESTS)

@@ -43,7 +43,7 @@ export const handlers: HttpHandler[] = [
     const presets = await mockPresets();
     return HttpResponse.json<S["PresetListResponse"]>({
       build_id: buildId,
-      presets: presets.map(({ id, name, summary }) => ({ id, name, summary })),
+      presets: presets.map(({ id, name, summary, kind }) => ({ id, name, summary, kind })),
     });
   }),
 

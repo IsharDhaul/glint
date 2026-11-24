@@ -18,7 +18,7 @@ _ANNOTATIONS = frozenset({"title", "description", "default"})
 _KNOWN = _ANNOTATIONS | {
     "$ref", "type", "properties", "required", "additionalProperties", "anyOf", "oneOf",
     "const", "enum", "items", "format", "minimum", "maximum", "exclusiveMinimum",
-    "minItems", "minLength", "maxLength", "propertyNames",
+    "minItems", "maxItems", "minLength", "maxLength", "propertyNames",
 }  # fmt: skip
 _TYPES: dict[str, Any] = {
     "object": dict,
@@ -101,6 +101,8 @@ def validate(value: Any, schema: dict[str, Any], spec: dict[str, Any], where: st
     if isinstance(value, list):
         if len(value) < schema.get("minItems", 0):
             raise SchemaError(f"{where}: fewer than {schema['minItems']} items")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            raise SchemaError(f"{where}: more than {schema['maxItems']} items")
         if "items" in schema:
             for i, item in enumerate(value):
                 validate(item, schema["items"], spec, f"{where}[{i}]")

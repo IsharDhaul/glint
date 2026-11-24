@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import pytest
@@ -33,7 +34,14 @@ def test_starter_presets_run_on_synthetic(
 
 
 def _write(d: Path, name: str, screen: dict[str, object]) -> None:
-    doc = {"name": "X", "summary": "x", "how_to_read": "x", "source": "x", "screen": screen}
+    doc = {
+        "name": "X",
+        "summary": "x",
+        "kind": "screen",
+        "how_to_read": "x",
+        "source": "x",
+        "screen": screen,
+    }
     (d / name).write_text(json.dumps(doc))
 
 
@@ -57,3 +65,21 @@ def test_bad_presets_are_rejected(tmp_path: Path, strict_registry: MetricRegistr
     _write(tmp_path, "p1.json", {"limit": 5000})
     with pytest.raises(ContractError, match=r"p1\.json"):
         load_presets(strict_registry, tmp_path)
+
+
+def test_kind_is_required_and_misses_default_empty(
+    tmp_path: Path, strict_registry: MetricRegistry
+) -> None:
+    doc: dict[str, Any] = {
+        "name": "X",
+        "summary": "x",
+        "how_to_read": "x",
+        "source": "x",
+        "screen": {},
+    }
+    (tmp_path / "p1.json").write_text(json.dumps(doc))
+    with pytest.raises(ContractError, match="kind"):
+        load_presets(strict_registry, tmp_path)
+    (tmp_path / "p1.json").write_text(json.dumps({**doc, "kind": "red_flags"}))
+    p = load_presets(strict_registry, tmp_path)["p1"]
+    assert p.kind == "red_flags" and p.misses == []

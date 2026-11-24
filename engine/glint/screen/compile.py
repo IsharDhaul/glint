@@ -463,9 +463,10 @@ class _Compiler:
         funnel counts from a one-row aggregate over every universe row. `f` is materialized,
         so the screen is evaluated once for both."""
         narrow = self._identity()
-        sort = self.screen.sort
-        if sort is not None and sort.by not in SPECIAL_COLUMNS:
-            narrow[sort.by] = self.allow.ident(sort.by)
+        if self.screen.sort is not None:
+            for key in self.screen.sort.all_keys():
+                if key.by not in SPECIAL_COLUMNS:
+                    narrow[key.by] = self.allow.ident(key.by)
         if self.screen.near_misses:
             for leaf in self.leaves:
                 narrow |= self._leaf_columns(leaf, with_opt=False)

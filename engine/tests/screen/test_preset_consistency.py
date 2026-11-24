@@ -8,6 +8,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from glint.contracts.api import PresetKind
 from glint.contracts.enums import MetricStatus, Priority, Unit
 from glint.contracts.metrics import MetricRegistry, load_registry
 from glint.contracts.screen import Comparator, Condition, Screen
@@ -37,7 +38,7 @@ def metric_refs(screen: Screen, registry: MetricRegistry) -> set[str]:
     if screen.rank is not None:
         refs |= {f.metric for f in screen.rank.factors}
     if screen.sort is not None:
-        refs.add(screen.sort.by)
+        refs |= {k.by for k in screen.sort.all_keys()}
     return {r for r in refs if registry.get(r) is not None}
 
 
@@ -61,7 +62,20 @@ def test_every_preset_metric_exists_is_live_and_p0() -> None:
 def test_every_preset_has_source_and_how_to_read() -> None:
     for pid, p in load_presets().items():
         assert p.summary.strip() and p.source.strip(), pid
-        assert len(p.how_to_read) >= 200, f"{pid}: how_to_read should say what it finds and misses"
+        assert len(p.how_to_read) >= 200, f"{pid}: how_to_read should say what it finds"
+        assert all(m.strip() and m == m.strip() for m in p.misses), f"{pid}: blank misses line"
+
+
+RED_FLAG_PRESETS = {"accruals-risk", "dilution-watch"}
+
+
+def test_red_flag_presets_say_so() -> None:
+    """`kind` is the field the UI groups by; the name and copy must agree with it."""
+    for pid, p in load_presets().items():
+        red = p.kind is PresetKind.RED_FLAGS
+        assert red == (pid in RED_FLAG_PRESETS), pid
+        assert red == p.name.endswith("(red flags)"), pid
+        assert red == p.how_to_read.startswith("A risk screen, not a buy list."), pid
 
 
 @pytest.mark.parametrize("path", sorted(PRESETS_DIR.glob("*.json")), ids=lambda p: p.stem)

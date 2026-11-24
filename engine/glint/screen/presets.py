@@ -32,7 +32,7 @@ def _metric_refs(screen: Screen) -> list[str]:
     if screen.rank is not None:
         refs += [f.metric for f in screen.rank.factors]
     if screen.sort is not None:
-        refs.append(screen.sort.by)
+        refs += [k.by for k in screen.sort.all_keys()]
     return [r for r in refs if r not in CATEGORICAL_FIELDS and r not in SPECIAL_COLUMNS]
 
 

@@ -21,9 +21,11 @@ from glint.contracts.api import (
     MetaResponse,
     RunStatus,
     UniverseCounts,
+    UniverseRules,
 )
 from glint.contracts.db import DB_SCHEMA_VERSION, CurrentPointer
 from glint.contracts.enums import Kind
+from glint.metrics.params import load_params
 
 router = APIRouter(tags=["meta"])
 
@@ -45,6 +47,11 @@ def as_of(build: Build) -> AsOf:
     )
 
 
+def universe_rules() -> UniverseRules:
+    """From `config/thresholds.yaml` via the same loader the metrics stage uses."""
+    return UniverseRules(stale_annual_report_months=load_params().stale_annual_report_months)
+
+
 def _no_build_meta() -> MetaResponse:
     return MetaResponse(
         build_id=None,
@@ -53,6 +60,7 @@ def _no_build_meta() -> MetaResponse:
         built_at=None,
         as_of=AsOf(fundamentals=None, prices=None),
         universe_counts=None,
+        universe_rules=universe_rules(),
         source_timestamps={},
         last_run=None,
         warnings=[NO_BUILD_WARNING],
@@ -145,6 +153,7 @@ def meta_from_connection(
             foreign_filers=sum(1 for r in rows if r[2]),
             stale=sum(1 for r in rows if r[3]),
         ),
+        universe_rules=universe_rules(),
         source_timestamps={k: _as_datetime(v) for k, v in sorted(sources.items())},
         last_run=last_run,
         warnings=warnings,

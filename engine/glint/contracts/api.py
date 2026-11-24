@@ -92,12 +92,23 @@ class LastRun(_Model):
     warnings: list[str]
 
 
+class UniverseRules(_Model):
+    """Universe rules from `config/thresholds.yaml`, so the UI states them without hard-coding
+    a number (principle 8)."""
+
+    stale_annual_report_months: int = Field(
+        description="A company is stale (left out by default) when its latest annual report is "
+        "older than this many months (`freshness.stale_annual_report_months`)"
+    )
+
+
 class MetaResponse(ApiResponse):
     synthetic: bool = Field(description="True for synthetic builds; the UI shows a banner")
     db_schema_version: int | None
     built_at: datetime | None
     as_of: AsOf
     universe_counts: UniverseCounts | None
+    universe_rules: UniverseRules
     source_timestamps: dict[str, datetime | None]
     last_run: LastRun | None
     warnings: list[str]
@@ -125,16 +136,27 @@ class SectorsResponse(ApiResponse):
 # --- GET /api/presets, /api/presets/{id} -------------------------------------------------------
 
 
+class PresetKind(StrEnum):
+    SCREEN = "screen"  # an ordinary screen: what it finds is worth a closer look
+    RED_FLAGS = "red_flags"  # a risk screen, not a buy list: each match is a question
+
+
 class PresetSummary(_Model):
     id: str
     name: str
     summary: str
+    kind: PresetKind = Field(description="Set explicitly in every preset file")
 
 
 class Preset(PresetSummary):
     """Also the shape of `config/presets/<id>.json` (with `id` = file stem)."""
 
     how_to_read: str
+    misses: list[str] = Field(
+        default_factory=list[str],
+        description="What this screen misses: one short plain-language line per known blind "
+        "spot; empty when the preset states none",
+    )
     source: str
     screen: Screen
 

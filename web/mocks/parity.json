@@ -56,7 +56,8 @@
         ],
         "sort": {
           "by": "accruals_ratio",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -520,7 +521,8 @@
         ],
         "sort": {
           "by": "cash_to_mcap",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -1001,7 +1003,8 @@
         ],
         "sort": {
           "by": "share_count_change_yoy",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -1533,7 +1536,8 @@
         ],
         "sort": {
           "by": "dividend_yield",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -1848,7 +1852,8 @@
         ],
         "sort": {
           "by": "rank_score",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -2516,7 +2521,8 @@
         ],
         "sort": {
           "by": "operating_margin_change_yoy",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -2968,7 +2974,8 @@
         ],
         "sort": {
           "by": "ncav_to_mcap",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -3409,7 +3416,8 @@
         ],
         "sort": {
           "by": "piotroski_f",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -3898,7 +3906,8 @@
         ],
         "sort": {
           "by": "rank_score",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -4433,7 +4442,8 @@
         ],
         "sort": {
           "by": "rank_score",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -4840,7 +4850,8 @@
         ],
         "sort": {
           "by": "rule_of_40",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -5293,7 +5304,8 @@
         ],
         "sort": {
           "by": "shareholder_yield",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true
@@ -6414,7 +6426,8 @@
         ],
         "sort": {
           "by": "market_cap",
-          "dir": "desc"
+          "dir": "desc",
+          "then": []
         },
         "limit": 1000,
         "near_misses": true

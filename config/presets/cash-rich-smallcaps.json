@@ -1,7 +1,13 @@
 {
   "name": "Cash-rich small caps",
   "summary": "Small companies holding cash worth 30%+ of their market cap, with positive free cash flow.",
-  "how_to_read": "The universe is limited to market caps between $300M and $2B. Two filters must both pass: cash and short-term investments of at least 30% of market cap, and a positive free-cash-flow margin. The FCF test is there to drop companies whose cash pile is shrinking. The screen doesn't net out debt, so a company that borrowed the cash still passes: check net debt. Cash held abroad, restricted, or owed to customers (deposits, client funds) also counts here. Cash only helps shareholders if management returns it or invests it well, and this screen can't tell you which.",
+  "kind": "screen",
+  "how_to_read": "The universe is limited to market caps between $300M and $2B. Two filters must both pass: cash and short-term investments of at least 30% of market cap, and a positive free-cash-flow margin. The FCF test is there to drop companies whose cash pile is shrinking.",
+  "misses": [
+    "Debt: the screen doesn't net it out, so a company that borrowed the cash still passes. Check net debt.",
+    "Cash held abroad, restricted, or owed to customers (deposits, client funds): it counts here like any other cash.",
+    "Whether management returns the cash or invests it well: cash only helps shareholders if it does, and this screen can't tell you which."
+  ],
   "source": "Heuristic",
   "screen": {
     "dsl_version": 1,

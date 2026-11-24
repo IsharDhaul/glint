@@ -184,6 +184,16 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
         >
           {more ? "Show less" : "Read more"}
         </button>
+        {preset.misses && preset.misses.length > 0 && (
+          <>
+            <h4 className="pt-1 text-label font-medium text-muted">What it misses</h4>
+            <ul className="list-disc space-y-0.5 pl-4 text-label text-ink-soft">
+              {preset.misses.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <p className="mt-auto text-meta text-muted">Source: {preset.source}</p>
