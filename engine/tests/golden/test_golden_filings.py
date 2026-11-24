@@ -70,4 +70,6 @@ def test_recheck_lists_rows_no_person_verified() -> None:
     assert person_verified({**base, "verified_by": "A Person"})
     assert not person_verified({**base, "verified_by": ""})
     assert not person_verified({**base, "verified_by": "Claude (independent check), accepted"})
+    assert person_verified({**base, "verified_by": "claude-chat, confirmed by Ishar"})
+    assert not person_verified({**base, "verified_by": "claude-chat, confirmed by"})
     assert not person_verified({"verified_by": "A Person", "verified_on": ""})

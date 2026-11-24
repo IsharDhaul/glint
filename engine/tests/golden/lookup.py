@@ -13,6 +13,7 @@ filing (principle 1).
 
 import argparse
 import csv
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -76,14 +77,17 @@ def pending_rows(path: Path = GOLDEN) -> list[dict[str, str]]:
 
 
 def person_verified(row: dict[str, str]) -> bool:
-    """A person's name and date, not blank and not Claude's own check (WT-11: every golden value is
-    checked by hand before v0.1.0)."""
+    """A person's name and date. A value Claude read counts only once a person confirmed it
+    ("claude-chat, confirmed by NAME"; WT-11.md 2026-11-24, user decision)."""
     by = row["verified_by"].strip()
-    return bool(by and row["verified_on"].strip()) and "claude" not in by.lower()
+    if not (by and row["verified_on"].strip()):
+        return False
+    return "claude" not in by.lower() or bool(re.search(r"confirmed by \S", by))
 
 
 def recheck_rows(path: Path = GOLDEN) -> list[dict[str, str]]:
-    """Rows with a value that no person has verified yet (blank `verified_by`, or Claude's check)."""
+    """Rows with a value no person has verified yet (blank `verified_by`, or Claude's check that no
+    person confirmed)."""
     with path.open(newline="") as f:
         return [r for r in csv.DictReader(f) if r["expected"].strip() and not person_verified(r)]
 
