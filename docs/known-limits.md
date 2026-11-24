@@ -65,6 +65,40 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 - **Multi-class companies and Up-Cs**: market cap counts the classes the filings show (cover-page
   classes, filing-confirmed unlisted classes, Up-C units); companies outside those rules use the
   listed class and appear on `glint universe --up-c-candidates` for review (WT-01.md).
+- **Share counts some filings leave off the cover** (WT-01.md 2026-11-24, #83; recorded, not
+  changed):
+  - **RANI**: its cover leaves out 1.1M unpaired units and 83.6M pre-funded warrants that the
+    filing counts in basic EPS. Glint uses its diluted count (199.0M; economic count about 224M).
+  - **ESRT, NMRK, TAP**: exchangeable units and shares (OP units, Newmark Holdings units, Molson
+    Coors Canada exchangeable shares) aren't on the cover. Glint's diluted count already
+    includes them.
+  - **FCNCA**: Class B trades OTC as FCNCB, which has no price bars. It's counted at the FCNCA
+    close.
+  - **PARA (Parabolic Technologies)**: the cover doesn't name its 14,983-share Class B, so Glint
+    keeps the balance-sheet count (454,398 at 09-30) rather than the cover's 68.0M Class A.
+  - **RPC**: its Ex 4.1 says both that Class B dividends are equivalent and that Class B gets
+    none. Left for a person.
+  - **ZEO**: its count (13.3M) is far below its 46.5M Class A.
+- **Primary ticker on a non-equity listing.** Glint prices a company at its most liquid SEC
+  ticker. Strive (ASST) was priced at its SATS preferred and is now fixed by hand
+  (`config/share_classes.yaml` `non_common_symbols`, #84: $7.76B → $1.31B). Great Elm (GEG,
+  priced at its GEGGL notes), CHS and NRUC (no common listing) are still affected. Detecting
+  these symbols from the cover needs a new companies.parquet column, a contract change (v1;
+  WT-01.md, WT-06.md 2026-11-24).
+- **Cover symbols on the exchange axis** (NC, RPC, TAP tag `dei:TradingSymbol` there) aren't
+  read from the filing; `cover_symbols` stands in for them, and reading that axis would mean
+  re-fetching every cover (WT-01.md 2026-11-24).
+- **Share-count change has no freshness limit** (v1; WT-06.md 2026-11-24, #85).
+  `share_count_change_yoy` uses the latest diluted count however old it is: about 170 companies
+  use a count more than a year older than their TTM end (REG's is from 2020).
+
+## Periods (v1; WT-06.md 2026-11-24, #85)
+
+- **16-week quarters** (ACI, AZO, COST, KR, PEP) fall outside the 80–100-day quarter, so those
+  quarters aren't used.
+- **The latest 10-K's facts are missing** from SEC's companyfacts for CLX, SENEA, NCL and BTBD.
+  Glint shows the latest period it has.
+- **Fiscal-year-change detection misses AEHR and FDX**, so neither gets the `fy_change` flag.
 
 ## Universe and classification
 
@@ -74,6 +108,8 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   funds (WT-01.md 2026-11-03). Still open on build 20261122T225909Z: all 12 examples named
   there (VBNB, SOLC, LTCC, GDOG, TDOG…) are `operating`, and 122 SIC 6221 (commodity contracts)
   filers are `operating` (1 is `no_common_equity`); their SIC still needs checking one by one.
+- **SPACs with a SIC other than 6770 are classed `operating`** (found by #81; WT-01.md
+  2026-11-24).
 
 ## Prices
 

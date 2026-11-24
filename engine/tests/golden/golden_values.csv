@@ -42,9 +42,9 @@ POWI,total_debt,fy,2026-06-30,0,USD,0000833640-26-000145,"10-Q Q2 2026, Condense
 MSFT,revenue,fy,2026-06-30,331839000000,USD,0001193125-26-323660,"10-K FY2026, Income Statements (R2.htm): Total revenue, FY2026 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
 MSFT,net_income,fy,2026-06-30,133749000000,USD,0001193125-26-323660,"10-K FY2026, Income Statements (R2.htm): Net income, FY2026 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
 MSFT,total_assets,fy,2026-06-30,758376000000,USD,,"10-K FY2026 (0001193125-26-323660), Balance Sheets (R4.htm): Total assets, June 30 2026 ($ millions). Glint takes the same figure from the June 30 comparative column of the Q1 FY2027 10-Q (0001193125-26-436133), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
-JPM,revenue,fy,2025-12-31,,USD,,,,
-JPM,net_income,fy,2025-12-31,,USD,,,,
-JPM,total_assets,fy,2025-12-31,,USD,,,,
+JPM,revenue,fy,2025-12-31,182447000000,USD,0001628280-26-008131,"10-K FY2025, Consolidated Statements of Income (R3.htm): Total net revenue, 2025 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
+JPM,net_income,fy,2025-12-31,57048000000,USD,0001628280-26-008131,"10-K FY2025, Consolidated Statements of Income (R3.htm): Net income, 2025 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
+JPM,total_assets,fy,2025-12-31,4424900000000,USD,,"10-K FY2025 (0001628280-26-008131), Consolidated Balance Sheets (R5.htm): Total assets, December 31 2025 ($ millions). Glint takes the same figure from the December 31 comparative column of the Q2 2026 10-Q (0001628280-26-054343), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
 MU,revenue,fy,2026-09-03,,USD,,,,
 MU,net_income,fy,2026-09-03,,USD,,,,
 MU,total_assets,fy,2026-09-03,,USD,,,,
