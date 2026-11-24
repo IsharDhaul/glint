@@ -59,5 +59,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #74 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +44 (134), rows 111–175 of the triage CSV: ADT and FFAI get a market cap; APC +278% (Class B now counted); MCS, HOV, MBIO, AENT rejected for different economics; IIIV, MBUU, FNKO, FOA, VGAS, PRPL, RANI, ESRT for the Up-C owner; RPC, NC need code (no tagged symbol) |
 | #77 | WT-06 | ✅ | 2026-11-23 | market-cap split window starts at the count's share basis (cover date, or the filing date for a statement count, SAB Topic 4C): ENHA $8.1M → $81.3M, PARA ×10; no other company |
 | #78 | WT-01 | ✅ | 2026-11-23 | Up-C triage from #74: IIIV, FNKO, FOA, VGAS, PRPL confirmed (Class B/C paired 1:1 with exchangeable units; Up-Cs 99); MBUU (12 per-holder voting shares) and ESRT (OP units not on the cover) excluded; RANI left out (pre-funded warrants and unpaired units need code) |
+| #81 | WT-01 | ✅ | 2026-11-24 | `--up-c-candidates` ignores warrant/right/preferred/depositary/note symbols (`up_c.non_equity_symbol_words`; VGAS was hidden by VGASW): list 44 → 74; ANNA confirmed (Up-Cs 100); SF, AENT, FBYD, RUM, USDE, ZEO excluded; 13 SPAC-like names untriaged |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
