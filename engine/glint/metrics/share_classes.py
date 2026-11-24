@@ -31,6 +31,7 @@ from glint.universe.listed_classes import (
     SHARE_CLASSES_PATH,
     CoverSymbols,
     ListedClassExclude,
+    NonCommonSymbol,
     UnlistedEconomic,
     load_cover_symbols,
     load_unlisted_economic,
@@ -70,6 +71,7 @@ class _File(BaseModel):
     companies: list[ShareClassEntry]
     unlisted_economic: list[UnlistedEconomic] = []  # read by universe/listed_classes.py
     cover_symbols: list[CoverSymbols] = []  # read by universe/listed_classes.py
+    non_common_symbols: list[NonCommonSymbol] = []  # read by metrics/primary.py via compute.py
     cover_excluded: list[ListedClassExclude] = []
 
     @model_validator(mode="after")

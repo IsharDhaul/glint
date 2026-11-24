@@ -62,5 +62,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #81 | WT-01 | ✅ | 2026-11-24 | `--up-c-candidates` ignores warrant/right/preferred/depositary/note symbols (`up_c.non_equity_symbol_words`; VGAS was hidden by VGASW): list 44 → 74; ANNA confirmed (Up-Cs 100); SF, AENT, FBYD, RUM, USDE, ZEO excluded; 13 SPAC-like names untriaged |
 | #82 | WT-01, WT-06 | ✅ | 2026-11-24 | `cover_symbols` for covers that tag the symbol only on the exchange axis: NC (Class A at NC; Class B added to `unlisted_economic`), RPC (symbol only; its Class B dividend wording conflicts, left for a person); TAP to `cover_excluded` (Molson Coors Canada exchangeable shares aren't on the cover) |
 | #83 | WT-01 | ✅ | 2026-11-24 | decisions line: share-basis items recorded, not changed (RANI, ESRT/NMRK/TAP, FCNCA, PARA, RPC, exchange-axis symbols, primary ticker on a non-equity listing: ASST, GEG) |
+| #PR | WT-06 | ✅ | 2026-11-24 | fix: Strive (ASST) priced at its common stock, not the SATS preferred (`non_common_symbols`); $7.76B → $1.31B |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)

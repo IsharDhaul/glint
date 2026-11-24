@@ -63,6 +63,7 @@ SHARE_CLASSES_PATH = REPO_ROOT / "config" / "share_classes.yaml"
 EXCLUDED_KEY = "cover_excluded"
 UNLISTED_KEY = "unlisted_economic"
 SYMBOLS_KEY = "cover_symbols"
+NON_COMMON_KEY = "non_common_symbols"
 _PUNCT = re.compile(r"[^A-Z0-9]")
 
 
@@ -177,6 +178,41 @@ def load_cover_symbols(path: Path = SHARE_CLASSES_PATH) -> dict[str, CoverSymbol
 @cache
 def _configured_symbols() -> dict[str, CoverSymbols]:
     return load_cover_symbols()
+
+
+class NonCommonSymbol(BaseModel):
+    """A symbol the cover lists on a preferred or note row, with no suffix that marks it as one
+    (Strive's SATS): never the primary ticker."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cik: str = Field(pattern=r"^\d{10}$")
+    ticker: str  # the company's common listing
+    symbol: str
+    accn: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    source: str
+    quote: str = Field(min_length=20)  # the cover's registered-securities row, verbatim
+    checked_by: str
+
+    @model_validator(mode="after")
+    def _quote_names_symbol(self) -> "NonCommonSymbol":
+        if self.symbol == self.ticker or self.symbol not in self.quote:
+            raise ValueError(f"{self.ticker}: {self.symbol} must differ and appear in the quote")
+        return self
+
+
+def load_non_common_symbols(path: Path = SHARE_CLASSES_PATH) -> dict[str, frozenset[str]]:
+    """CIK -> symbols that are never its primary ticker (canonical form)."""
+    doc: dict[str, Any] = yaml.safe_load(path.read_text()) or {}
+    raw: list[Any] = doc.get(NON_COMMON_KEY) or []
+    entries = [NonCommonSymbol.model_validate(e) for e in raw]
+    out: dict[str, set[str]] = {}
+    for e in entries:
+        sym = canonical_symbol(e.symbol)
+        if sym in out.get(e.cik, set()):
+            raise ValueError(f"{path.name}: {e.symbol} listed twice in `{NON_COMMON_KEY}`")
+        out.setdefault(e.cik, set()).add(sym)
+    return {cik: frozenset(s) for cik, s in out.items()}
 
 
 @dataclass(frozen=True)
