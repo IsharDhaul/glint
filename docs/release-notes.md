@@ -45,7 +45,13 @@ come; none is an estimate.
 
 - Golden values: ⟨30⟩ filing values (10 companies × revenue, net income, total assets) plus the
   earlier hand-checked rows; 20 metric spot-checks (`tests/golden/spot_checks.csv`) ⟨agree / explained⟩.
-- Full review against SPEC §1.5 and §1.7: ⟨findings and the PRs that fixed them⟩.
+- Full review against SPEC §1.5 and §1.7 (a separate read-only reviewer, given the code and the SPEC):
+  no P0. Fixed before v0.1.0 in #72: late-filer and fiscal-year-change rules now read
+  `config/thresholds.yaml` (they had been hard-coded), and flag questions are built from their own
+  thresholds, with one stale-filing number (principle 8). Deferred to v1, listed in
+  `docs/known-limits.md`: accounting standard not shown, XBRL tags not in the UI, universe
+  defaults in code, excluded shown as a total, null-reason rule enforced only in tests, verdict-like
+  preset wording (WT-11.md 2026-11-23).
 
 ## Known limits
 
