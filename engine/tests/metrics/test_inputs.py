@@ -127,6 +127,7 @@ def test_configured_non_common_symbol_is_never_primary() -> None:
 
 def test_non_common_symbols_config_quotes_the_symbol(tmp_path: Path) -> None:
     assert load_non_common_symbols()["0001920406"] == frozenset({"SATS"})
+    assert load_non_common_symbols()["0001831096"] == frozenset({"GEGGL"})
     bad = tmp_path / "share_classes.yaml"
     bad.write_text(
         "non_common_symbols:\n"
