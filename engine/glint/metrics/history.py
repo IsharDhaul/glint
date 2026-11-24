@@ -87,7 +87,12 @@ def _basis_points(fin: pl.DataFrame, basis: Basis, window: int) -> pl.DataFrame:
         "cik", "period_end", pl.col("value").alias(SHARES),
         **{f"{SHARES}_{k}": e for k, e in filing_exprs().items()},
     )  # fmt: skip
-    pts = flows.join(inst, on=["cik", "period_end"], how="left")
+    # Points at every flow end and every share-count end: the latest diluted count often has no
+    # flow row at its date (a 16-week quarter, a gap in the year, a fiscal-year change), and the
+    # snapshot's share_count_change_yoy is taken at that count's date. Other metrics are null there.
+    ends = pl.concat([flows.select("cik", "period_end"), shares.select("cik", "period_end")])
+    pts = ends.unique().join(flows, on=["cik", "period_end"], how="left")
+    pts = pts.join(inst, on=["cik", "period_end"], how="left")
     pts = pts.join(shares, on=["cik", "period_end"], how="left")
     pts = _with_year_ago(pts, inst, INSTANTS, window)
     pts = _with_year_ago(pts, inst.select("cik", "period_end", *OPTIONAL), OPTIONAL, window, 2)
