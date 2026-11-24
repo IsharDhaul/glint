@@ -16,7 +16,6 @@ import random
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +53,7 @@ from glint.contracts.screen import Screen
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
+from glint.flags.engine import load_rules
 from glint.screen.config import load_screen_config
 
 log = get_logger(__name__)
@@ -316,9 +316,9 @@ class SyntheticBuild:
     flags: list[list[tuple[str, str, dict[str, Any]]]]
 
 
-@cache
 def _flag_thresholds() -> dict[str, Any]:
-    return yaml.safe_load(THRESHOLDS_PATH.read_text())["flags"]
+    """The flag rules with their questions rendered, as the real flag engine uses them."""
+    return load_rules()
 
 
 def _flags(v: dict[str, float | bool | None], c: Company) -> list[tuple[str, str, dict[str, Any]]]:

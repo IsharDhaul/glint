@@ -6,24 +6,55 @@ Parsing is pure; `read_submissions` is the only function that touches the zip.
 `CIK##########-submissions-NNN.json` pages, used only when no annual report is found in `recent`.
 """
 
+import calendar
 import zipfile
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import orjson
+import yaml
+
+from glint.core.settings import REPO_ROOT
 
 ANNUAL_FORMS = frozenset({"10-K", "10-KT", "20-F", "40-F"})
 QUARTERLY_FORMS = frozenset({"10-Q", "10-QT"})
 FOREIGN_ANNUAL_FORMS = frozenset({"20-F", "40-F"})
-NT_FORMS = frozenset({"NT 10-K", "NT 10-Q"})
 TRANSITION_FORMS = frozenset({"10-KT", "10-QT"})
-NT_LOOKBACK = timedelta(days=365)
-FY_CHANGE_LOOKBACK = timedelta(days=730)
-FY_END_DRIFT_DAYS = 10  # 52/53-week years move the period end by up to ~7 days
+THRESHOLDS_PATH = REPO_ROOT / "config" / "thresholds.yaml"
+
+
+@dataclass(frozen=True)
+class FilingRules:
+    """Late-filer and fiscal-year-change rules, from `config/thresholds.yaml` (`flags.late_filer`,
+    `flags.fy_change`; principle 8). No defaults here: the config is the only source."""
+
+    nt_forms: frozenset[str]
+    nt_lookback_months: int
+    fy_change_lookback_years: int
+    fy_end_drift_days: int
+
+
+@cache
+def load_filing_rules(path: Path = THRESHOLDS_PATH) -> FilingRules:
+    flags: dict[str, Any] = yaml.safe_load(path.read_text())["flags"]
+    late, fy = flags["late_filer"], flags["fy_change"]
+    return FilingRules(
+        nt_forms=frozenset(str(f) for f in late["forms"]),
+        nt_lookback_months=int(late["lookback_months"]),
+        fy_change_lookback_years=int(fy["lookback_years"]),
+        fy_end_drift_days=int(fy["fy_end_drift_days"]),
+    )
+
+
+def months_before(d: date, months: int) -> date:
+    """The same day `months` calendar months earlier (the month's last day when it has fewer)."""
+    y, m = divmod(d.year * 12 + d.month - 1 - months, 12)
+    return date(y, m + 1, min(d.day, calendar.monthrange(y, m + 1)[1]))
 
 
 @dataclass(frozen=True)
@@ -97,13 +128,17 @@ def _md_distance(a: date, b: date) -> int:
     return min(d, 365 - d)
 
 
-def detect_fy_change(filings: list[Filing], as_of: date) -> list[str]:
-    """Evidence that the fiscal year end changed in the last 2 years (empty = no change).
+def detect_fy_change(
+    filings: list[Filing], as_of: date, rules: FilingRules | None = None
+) -> list[str]:
+    """Evidence that the fiscal year end changed in the last `fy_change_lookback_years` years
+    (empty = no change).
 
     Signals: a transition report (10-KT / 10-QT), or two annual reports whose period-end
     month-day differ by more than the 52/53-week drift.
     """
-    since = as_of - FY_CHANGE_LOOKBACK
+    r = rules or load_filing_rules()
+    since = months_before(as_of, 12 * r.fy_change_lookback_years)
     evidence = [
         f"{f.form} filed {f.filed} ({f.accn})"
         for f in filings
@@ -118,7 +153,7 @@ def detect_fy_change(filings: list[Filing], as_of: date) -> list[str]:
         if newer.filed < since:
             break
         assert newer.report_date is not None and older.report_date is not None
-        if _md_distance(newer.report_date, older.report_date) > FY_END_DRIFT_DAYS:
+        if _md_distance(newer.report_date, older.report_date) > r.fy_end_drift_days:
             evidence.append(
                 f"annual period end moved {older.report_date} → {newer.report_date} "
                 f"({older.form} {older.accn} → {newer.form} {newer.accn})"
@@ -134,17 +169,21 @@ def _clean_category(raw: Any) -> str | None:
 
 
 def parse_submission(
-    doc: dict[str, Any], as_of: date, older_pages: Iterable[dict[str, Any]] = ()
+    doc: dict[str, Any],
+    as_of: date,
+    older_pages: Iterable[dict[str, Any]] = (),
+    rules: FilingRules | None = None,
 ) -> SubmissionRecord:
+    r = rules or load_filing_rules()
     recent = filings_from_columns(doc.get("filings", {}).get("recent", {}))
     filings = recent
     if latest(recent, ANNUAL_FORMS) is None:
         for page in older_pages:
             filings = filings + filings_from_columns(page)
         filings.sort(key=lambda f: (f.filed, f.accn), reverse=True)
-    window = as_of - NT_LOOKBACK
+    window = months_before(as_of, r.nt_lookback_months)
     sic = str(doc.get("sic") or "").strip()
-    fy_evidence = detect_fy_change(filings, as_of)
+    fy_evidence = detect_fy_change(filings, as_of, r)
     tickers: list[Any] = doc.get("tickers") or []
     exchanges: list[Any] = doc.get("exchanges") or []
     former: list[dict[str, Any]] = doc.get("formerNames") or []
@@ -162,7 +201,7 @@ def parse_submission(
         former_names=[str(n["name"]) for n in former if n.get("name")],
         last_annual=latest(filings, ANNUAL_FORMS),
         last_quarterly=latest(filings, QUARTERLY_FORMS),
-        nt_filing_12m=any(f.form in NT_FORMS and f.filed >= window for f in filings),
+        nt_filing_12m=any(f.form in r.nt_forms and f.filed >= window for f in filings),
         fy_end_changed=bool(fy_evidence),
         fy_change_evidence=fy_evidence,
         recent_forms=frozenset(f.form for f in recent),
@@ -170,7 +209,7 @@ def parse_submission(
 
 
 def read_submissions(
-    zip_path: Path, ciks: Iterable[str], as_of: date
+    zip_path: Path, ciks: Iterable[str], as_of: date, rules: FilingRules | None = None
 ) -> tuple[dict[str, SubmissionRecord], list[str]]:
     """Parse the submissions of the given CIKs straight from the zip.
 
@@ -191,5 +230,5 @@ def read_submissions(
             if latest(recent, ANNUAL_FORMS) is None:
                 files: list[dict[str, Any]] = doc.get("filings", {}).get("files") or []
                 pages = [orjson.loads(zf.read(f["name"])) for f in files if f.get("name") in names]
-            records[cik] = parse_submission(doc, as_of, older_pages=pages)
+            records[cik] = parse_submission(doc, as_of, older_pages=pages, rules=rules)
     return records, missing
