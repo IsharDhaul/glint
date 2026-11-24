@@ -29,8 +29,10 @@ from glint.core.log import get_logger, log_event
 from glint.ingest.prices.splits import SplitIndex
 from glint.universe.listed_classes import (
     SHARE_CLASSES_PATH,
+    CoverSymbols,
     ListedClassExclude,
     UnlistedEconomic,
+    load_cover_symbols,
     load_unlisted_economic,
 )
 
@@ -67,6 +69,7 @@ class _File(BaseModel):
 
     companies: list[ShareClassEntry]
     unlisted_economic: list[UnlistedEconomic] = []  # read by universe/listed_classes.py
+    cover_symbols: list[CoverSymbols] = []  # read by universe/listed_classes.py
     cover_excluded: list[ListedClassExclude] = []
 
     @model_validator(mode="after")
@@ -97,6 +100,7 @@ def cover_entries(
     if LISTED_COLUMN not in companies.columns:
         return {}
     confirmed = load_unlisted_economic() if unlisted is None else unlisted
+    keyed_symbols = load_cover_symbols()
     rows = companies.filter(pl.col(LISTED_COLUMN).list.len() >= 2)
     out: dict[str, ShareClassEntry] = {}
     for cik, name, listed in rows.select("cik", "name", LISTED_COLUMN).iter_rows():
@@ -112,6 +116,8 @@ def cover_entries(
         quote = confirmed.get(cik)
         if quote is not None and any(not c["symbol"] for c in listed):
             source += f"; unlisted class economics per {quote.source}, accn {quote.accn}"
+        if (keyed := keyed_symbols.get(cik)) is not None:  # the cover XBRL tags no symbol
+            source += f"; class symbols per {keyed.source}, accn {keyed.accn}"
         out[cik] = ShareClassEntry(
             cik=cik,
             name=name or "",

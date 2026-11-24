@@ -9,6 +9,11 @@
 #      and conversion aside). It is priced at the close of the listed class it converts into
 #      (`priced_at`). Counts are never keyed here: each build sums the cover's classes. A named
 #      member missing from the latest cover gives no entry (logged) and the single count stays.
+#   2b. `cover_symbols` (below): for a cover whose XBRL gives no class a symbol Glint reads (NC
+#      and RPC tag `dei:TradingSymbol` only by listing exchange), each class's symbol from the 10-K cover's "Title of each class / Trading
+#      Symbol(s)" table, quoted verbatim. A class the cover tags no symbol for takes the configured
+#      one (the cover's own tag wins). It only says which class is listed: an unlisted class still
+#      needs its `unlisted_economic` entry. A configured member missing from the cover is logged.
 #   3. `companies`: hand-keyed counts, only when neither the cover nor a quote can supply them.
 #      None today; an entry here wins for its CIK.
 # Never assume an unlisted class is economic (user decision, 2026-11-22): no quote, no entry.
@@ -2323,6 +2328,62 @@ unlisted_economic:
     classes:
       - {member: "us-gaap:CommonClassBMember", priced_at: FFAI}
     checked_by: "Claude (feat-unlisted-classes-3), 2026-11-23"
+  - cik: "0000789933"
+    ticker: NC
+    source: "NACCO Industries 10-K FY2025, Note 12 (Stockholders' Equity and Earnings Per Share)"
+    accn: "0000789933-26-000070"
+    quote: >-
+      Our Class A common stock and Class B common stock have the same cash dividend rights per
+      share. As the liquidation and dividend rights are identical, any distribution of earnings
+      would be allocated to Class A and Class B stockholders on a proportionate basis, and
+      accordingly the net income per share for each class of common stock is identical. The Class
+      A common stock has one vote per share and the Class B common stock has ten votes per share.
+    conversion: >-
+      The Class B common stock is convertible into Class A common stock on a one-for-one basis at
+      any time at the request of the holder.
+    classes:
+      - {member: "us-gaap:CommonClassBMember", priced_at: NC}
+    checked_by: "Claude (feat-cover-symbols), 2026-11-23"
+
+# cover_symbols format (the cover's XBRL tags no dei:TradingSymbol on any class):
+#   - cik: "0000000000"
+#     ticker: the company's primary listing
+#     accn: the 10-K the quote comes from
+#     source: the filing and section
+#     quote: verbatim rows of the cover's "Title of each class / Trading Symbol(s) / Name of each
+#       exchange" table (cells joined with " | ", line breaks inside a cell as " / ")
+#     symbols: {<StatementClassOfStockAxis member>: <symbol as the cover table states it>}
+#     checked_by: who read the filing, and when
+# RPC's Class A symbol is recorded, but its unlisted Class B has no `unlisted_economic` entry (the
+# 10-K's Ex 4.1 says Class B dividends are "equivalent" and that Class B is "not entitled to
+# dividends"; docs/decisions/WT-01.md 2026-11-23), so it keeps its single count.
+# Molson Coors (TAP) is not here: both its classes are listed (TAP.A, TAP), but the cover misses
+# its exchangeable shares, so it is in `cover_excluded` below.
+cover_symbols:
+  - cik: "0000789933"
+    ticker: NC
+    accn: "0000789933-26-000070"
+    source: "NACCO Industries 10-K FY2025, cover page (Section 12(b) and 12(g) securities)"
+    quote: >-
+      Class A Common Stock, $1 par value per share | NC | New York Stock Exchange
+      Class A Common Stock, $1 par value per share | NC | NYSE Texas
+      Securities registered pursuant to Section 12(g) of the Act: Class B Common Stock, $1 par
+      value per share. Class B Common Stock is not publicly listed for trade on any exchange or
+      market system; however, Class B Common Stock is convertible into Class A Common Stock on a
+      share-for-share basis.
+    symbols:
+      "us-gaap:CommonClassAMember": NC
+    checked_by: "Claude (feat-cover-symbols), 2026-11-23"
+  - cik: "0001841968"
+    ticker: RPC
+    accn: "0001193125-26-081484"
+    source: "Ridgepost Capital 10-K FY2025, cover page (Section 12(b) securities)"
+    quote: >-
+      Class A Common Stock, $0.001 par value per share | RPC | NYSE / NYSE Texas, Inc.
+      Securities registered pursuant to Section 12(g) of the Act: None
+    symbols:
+      "us-gaap:CommonClassAMember": RPC
+    checked_by: "Claude (feat-cover-symbols), 2026-11-23"
 
 # Registrants whose cover lists symbols on StatementClassOfStockAxis members that aren't classes of
 # one common equity: never summed into a market cap (universe/listed_classes.py). Evidence: the
@@ -2355,3 +2416,16 @@ cover_excluded:
       Stifel Financial: SFB on its cover is the 5.20% Senior Notes due 2047 (10-Q accn
       0001193125-26-446268, member SeniorNotes520Due2047Member, 225,000,000), debt tagged on the
       class axis. Stifel has one class of common stock (SF).
+  - cik: "0000024545"
+    ticker: TAP
+    reason: >-
+      Molson Coors Beverage Company: Class A (TAP.A) and Class B (TAP) are both listed (10-K FY2025
+      accn 0000024545-26-000006 cover: "Class A Common Stock, $0.01 par value | TAP.A | New York
+      Stock Exchange", "Class B Common Stock, $0.01 par value | TAP | New York Stock Exchange"),
+      but the cover classes are not its whole equity: the Class A and Class B exchangeable shares
+      of Molson Coors Canada Inc. (2,678,963 and 7,093,946 at 2026-02-11, same 10-K) "are
+      exchangeable at any time, at the option of the holder on a one -for-one basis for
+      corresponding shares of Molson Coors common stock" and "receive the same dividends", and the
+      weighted-average share count "includes Class A common stock and Class B common stock and
+      Class A exchangeable shares and Class B exchangeable shares". Summing the cover (175.6M,
+      10-Q accn 0000024545-26-000079) would undercount the 186.8M Glint uses now (like NMRK).

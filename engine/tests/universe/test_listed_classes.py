@@ -10,8 +10,10 @@ import yaml
 
 from glint.ingest.sec.covers import ClassCount, Cover, parse_instance
 from glint.universe.listed_classes import (
+    CoverSymbols,
     UnlistedEconomic,
     listed_classes,
+    load_cover_symbols,
     load_exclusions,
     load_unlisted_economic,
     match_ticker,
@@ -203,5 +205,92 @@ def test_unlisted_economic_schema(tmp_path: Path) -> None:
 
 def test_config_exclusions_carry_evidence() -> None:
     ex = load_exclusions()
-    assert {e.ticker for e in ex.values()} == {"USCI", "YSAG", "ESBA", "SF"}
+    assert {e.ticker for e in ex.values()} == {"USCI", "YSAG", "ESBA", "SF", "TAP"}
     assert all(len(e.reason) > 40 for e in ex.values())
+
+
+TAP_CIK = "0000024545"
+
+
+def keyed(cik: str, symbols: dict[str, str]) -> CoverSymbols:
+    return CoverSymbols.model_validate({
+        "cik": cik, "ticker": "X", "accn": "0000000001-26-000002", "source": "10-K cover page",
+        "quote": "Class A Common Stock | XYZ | New York Stock Exchange", "symbols": symbols,
+        "checked_by": "test",
+    })  # fmt: skip
+
+
+def test_molson_coors_symbols_from_the_10k_cover_table() -> None:
+    """TAP tags its symbols on the exchange axis too, so the parsed cover has none: configured
+    10-K cover-table symbols name each class, and each is priced at its own close. The real
+    config leaves TAP out (`cover_excluded`: the cover misses its exchangeable shares)."""
+    tap = real("tap-20260930-cover.xml", TAP_CIK, "0000024545-26-000079")
+    assert tap.symbols == {}
+    assert listed_classes(tap, ["TAP", "TAP.A"], is_up_c=False, cover_symbols={}) == []
+    entry = keyed(TAP_CIK, {A: "TAP.A", B: "TAP"})
+    out = listed_classes(tap, ["TAP", "TAP.A"], is_up_c=False, cover_symbols={TAP_CIK: entry})
+    assert [(c.ticker, c.symbol, c.member, c.shares, c.as_of) for c in out] == [
+        ("TAP.A", "TAP.A", A, 2_563_034, date(2026, 10, 29)),
+        ("TAP", "TAP", B, 173_017_657, date(2026, 10, 29)),
+    ]
+    assert listed_classes(tap, ["TAP", "TAP.A"], is_up_c=False) == []  # config/share_classes.yaml
+    assert TAP_CIK in load_exclusions()
+
+
+def test_cover_tag_wins_over_a_configured_symbol() -> None:
+    c = cover({A: 10e6, B: 5e6}, {A: "XYZ"})
+    sym = {c.cik: keyed(c.cik, {A: "ABC", B: "XYZB"})}
+    out = listed_classes(c, ["XYZ", "XYZB"], is_up_c=False, cover_symbols=sym)
+    assert [(x.ticker, x.member) for x in out] == [("XYZ", A), ("XYZB", B)]
+
+
+def test_configured_symbol_names_the_listed_class_unlisted_still_needs_a_quote() -> None:
+    """NC: Class A is listed, Class B isn't. The symbol alone gives nothing (RPC); with the
+    filing's quote, Class B is priced at NC."""
+    c = cover({A: 5_984_941, B: 1_561_754}, {})
+    sym = {c.cik: keyed(c.cik, {A: "NC"})}
+    assert listed_classes(c, ["NC"], is_up_c=False, unlisted={}, cover_symbols=sym) == []
+    entry = {c.cik: confirm(c.cik, (B, "NC"))}
+    out = listed_classes(c, ["NC"], is_up_c=False, unlisted=entry, cover_symbols=sym)
+    assert [(x.ticker, x.symbol, x.member, x.shares) for x in out] == [
+        ("NC", "NC", A, 5_984_941), ("NC", "", B, 1_561_754),
+    ]  # fmt: skip
+    assert listed_classes(c, ["NC"], is_up_c=True, unlisted=entry, cover_symbols=sym) == []
+
+
+def test_configured_member_not_on_the_cover_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    cls_c = "us-gaap:CommonClassCMember"
+    c = cover({A: 10e6, B: 5e6}, {})
+    sym = {c.cik: keyed(c.cik, {A: "XYZ", B: "XYZB", cls_c: "XYZC"})}
+    with caplog.at_level(logging.INFO):
+        out = listed_classes(c, ["XYZ", "XYZB"], is_up_c=False, cover_symbols=sym)
+    assert [x.ticker for x in out] == ["XYZ", "XYZB"]
+    assert any(r.message == "cover_symbols_member_missing" for r in caplog.records)
+
+
+def test_config_cover_symbols_carry_quotes() -> None:
+    entries = load_cover_symbols()
+    assert {e.ticker for e in entries.values()} == {"NC", "RPC"}
+    assert entries["0000789933"].symbols == {A: "NC"}
+    assert all("|" in e.quote and e.accn and e.checked_by for e in entries.values())
+    unlisted = load_unlisted_economic()
+    for cik, e in entries.items():  # a class is either listed (here) or unlisted (quoted), not both
+        named: set[str] = {u.member for u in unlisted[cik].classes} if cik in unlisted else set()
+        assert not named & set(e.symbols)
+
+
+def test_cover_symbols_schema(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="two members on one symbol"):
+        keyed("0000000001", {A: "XYZ", B: "XYZ"})
+    with pytest.raises(ValueError, match="blank"):
+        keyed("0000000001", {A: " "})
+    with pytest.raises(ValueError):
+        keyed("0000000001", {})
+    path = tmp_path / "sc.yaml"
+    one = keyed("0000000001", {A: "XYZ"}).model_dump()
+    path.write_text(yaml.safe_dump({"cover_symbols": [one, one]}))
+    with pytest.raises(ValueError, match="one `cover_symbols` entry per CIK"):
+        load_cover_symbols(path)
+    path.write_text(yaml.safe_dump({"cover_symbols": [one | {"shares_outstanding": 5}]}))
+    with pytest.raises(ValueError):  # counts are never keyed: they come from the cover
+        load_cover_symbols(path)
