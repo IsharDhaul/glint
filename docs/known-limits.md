@@ -169,4 +169,5 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   fails a real build.
 - **Some preset wording reads as a verdict** ("red flags" in two preset names, "Good businesses at
   cheap prices").
+- **Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it yet.**
 
