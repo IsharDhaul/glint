@@ -67,4 +67,17 @@ describe("universeChips", () => {
     expect(chips.find((c) => c.key === "scope")?.clear).toBeNull();
     expect(chips.find((c) => c.key === "exchanges")?.clear).toEqual({ exchanges: ["NYSE", "Nasdaq", "NYSE American", "TXSE"] });
   });
+
+  it("stale rule names the window from /api/meta's universe_rules", () => {
+    const chip = (rules?: { stale_annual_report_months: number } | null) => universeChips(undefined, rules).find((c) => c.key === "include_stale");
+    expect(chip({ stale_annual_report_months: 15 })?.label).toBe("Only companies with an annual report in the last 15 months");
+    expect(chip({ stale_annual_report_months: 15 })?.hint).toBe("Companies whose latest annual report is more than 15 months old are left out.");
+    // The number follows the config, not code.
+    expect(chip({ stale_annual_report_months: 18 })?.label).toBe("Only companies with an annual report in the last 18 months");
+    // Until meta has loaded, no number is guessed.
+    expect(chip(undefined)?.label).toBe("Only companies with a recent annual report");
+    expect(chip(null)?.label).toBe("Only companies with a recent annual report");
+    // Including stale companies drops the rule either way.
+    expect(universeChips({ ...DEFAULT_UNIVERSE, include_stale: true }, { stale_annual_report_months: 15 }).some((c) => c.key === "include_stale")).toBe(false);
+  });
 });

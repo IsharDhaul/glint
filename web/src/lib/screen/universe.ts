@@ -4,6 +4,7 @@ import { DEFAULT_EXCHANGES, DEFAULT_UNIVERSE, effectiveUniverse } from "./defaul
 
 type Universe = components["schemas"]["Universe"];
 type Kind = components["schemas"]["Kind"];
+type UniverseRules = components["schemas"]["UniverseRules"];
 
 export type UniverseChip = {
   key: keyof Universe | "scope";
@@ -38,8 +39,9 @@ function listOf(xs: readonly string[], last = "and"): string {
 /**
  * The universe's rules in plain language (docs/ui-spec.md §7), in a stable order. Every rule that
  * narrows the universe is listed, so the screen never hides what it leaves out (principle 6).
+ * `rules` is `/api/meta`'s `universe_rules`; until it has loaded, the stale rule names no number.
  */
-export function universeChips(u: Universe | undefined): UniverseChip[] {
+export function universeChips(u: Universe | undefined, rules?: UniverseRules | null): UniverseChip[] {
   const e = effectiveUniverse(u);
   const chips: UniverseChip[] = [
     { key: "scope", label: "US companies that file with the SEC", clear: null, lockReason: "Glint covers SEC filers listed in the US." },
@@ -82,15 +84,26 @@ export function universeChips(u: Universe | undefined): UniverseChip[] {
     });
   }
   if (!e.include_foreign_filers) chips.push({ key: "include_foreign_filers", label: "No foreign private issuers", clear: { include_foreign_filers: true } });
-  // The stale window (stale_annual_report_months in config/thresholds.yaml) isn't in the API yet,
-  // so the label names no number (docs/ui-spec.md §7).
-  if (!e.include_stale)
-    chips.push({
-      key: "include_stale",
-      label: "Only companies with a recent annual report",
-      hint: "Companies whose latest annual report is older than the build's stale window are left out.",
-      clear: { include_stale: true },
-    });
+  // The stale window comes from config/thresholds.yaml via /api/meta (principle 8: never a number
+  // in code). Before meta has loaded, the label names no number rather than guess one.
+  if (!e.include_stale) {
+    const months = rules?.stale_annual_report_months;
+    chips.push(
+      months == null
+        ? {
+            key: "include_stale",
+            label: "Only companies with a recent annual report",
+            hint: "Companies whose latest annual report is older than the build's stale window are left out.",
+            clear: { include_stale: true },
+          }
+        : {
+            key: "include_stale",
+            label: `Only companies with an annual report in the last ${formatCount(months)} months`,
+            hint: `Companies whose latest annual report is more than ${formatCount(months)} months old are left out.`,
+            clear: { include_stale: true },
+          },
+    );
+  }
   if (!e.include_no_facts)
     chips.push({
       key: "include_no_facts",
