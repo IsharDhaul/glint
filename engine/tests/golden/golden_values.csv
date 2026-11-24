@@ -48,9 +48,9 @@ JPM,total_assets,fy,2025-12-31,4424900000000,USD,,"10-K FY2025 (0001628280-26-00
 MU,revenue,fy,2026-09-03,133188000000,USD,0000723125-26-000023,"10-K FY2026, Consolidated Statements of Operations and Comprehensive Income (R3.htm): Revenue, FY2026 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
 MU,net_income,fy,2026-09-03,84969000000,USD,0000723125-26-000023,"10-K FY2026, Consolidated Statements of Operations and Comprehensive Income (R3.htm): Net income, FY2026 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
 MU,total_assets,fy,2026-09-03,195888000000,USD,0000723125-26-000023,"10-K FY2026, Consolidated Balance Sheets (R4.htm): Total assets, September 3 2026 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
-SBUX,revenue,fy,2025-09-28,,USD,,,,
-SBUX,net_income,fy,2025-09-28,,USD,,,,
-SBUX,total_assets,fy,2025-09-28,,USD,,,,
+SBUX,revenue,fy,2025-09-28,37184400000,USD,0000829224-25-000114,"10-K FY2025, Consolidated Statements of Earnings (R3.htm): Revenues (the filing's label), FY2025 ($ millions, 37,184.4)","claude-chat, confirmed by Ishar",2026-11-24
+SBUX,net_income,fy,2025-09-28,1856400000,USD,0000829224-25-000114,"10-K FY2025, Consolidated Statements of Earnings (R3.htm): Net earnings attributable to Starbucks, FY2025 ($ millions, 1,856.4; not the 1,856.7 including noncontrolling interests)","claude-chat, confirmed by Ishar",2026-11-24
+SBUX,total_assets,fy,2025-09-28,32019700000,USD,,"10-K FY2025 (0000829224-25-000114), Consolidated Balance Sheets (R7.htm): Total assets, September 28 2025 ($ millions, 32,019.7). Glint takes the same figure from the September 28 2025 comparative column of the Q3 FY2026 10-Q (0000829224-26-000130), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
 O,revenue,fy,2025-12-31,,USD,,,,
 O,net_income,fy,2025-12-31,,USD,,,,
 O,total_assets,fy,2025-12-31,,USD,,,,
