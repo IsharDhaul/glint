@@ -4,42 +4,48 @@ Fundamentals-first US stock screener: SEC XBRL filings (tier 1), end-of-day pric
 tier 2), every metric with its formula, inputs, period basis and unit. Educational tool, not
 investment advice.
 
-Release build: `20261123T210447Z` (SEC bulk files of 2026-11-21: SEC had not republished them on
-2026-11-23; prices to 2026-11-20, the last completed session). Values marked ⟨…⟩ are still to
+Release build: `20261124T155501Z`. SEC bulk files are of 2026-11-24 and prices run to 2026-11-23,
+the last completed session. The build is a `--no-download` rebuild on main with #84–#87, after
+the full refresh `20261124T152302Z` (same raw data); both are reported in `data/reports/`. Values marked ⟨…⟩ are still to
 come; none is an estimate.
 
 ## §1.7 success criteria
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| One command (`glint refresh`) rebuilds everything; if it fails, the previous build stays live | Release build: every stage ok, 2,743 s (report `data/reports/20261123T210447Z.md`); build-then-swap with an atomic pointer (`pipeline/swap.py`, `tests/pipeline/test_runner.py`), kill test (WT-07) | ✅ |
+| One command (`glint refresh`) rebuilds everything; if it fails, the previous build stays live | Full refresh `20261124T152302Z`: every stage ok, 651 s; release build `20261124T155501Z` (no download): every stage ok, 273 s, no warnings; build-then-swap with an atomic pointer (`pipeline/swap.py`, `tests/pipeline/test_runner.py`), kill test (WT-07) | ✅ |
 | Universe built, real counts by exchange, sector and kind recorded | `glint universe --summary` on the release build, below | ✅ |
 | Every P0 metric live and shows its definition | 52 of 52 P0 metrics `live` (71 in the registry, all with definition, inputs, basis, unit); `docs/metrics.md`; shown in the picker, column ⓘ and /metrics. The UI shows Glint's line items, not XBRL tags (known-limits) | ✅ |
-| Core-metric coverage ≥ 90% (non-financial US-GAAP 10-K filers, last 15 months); real figure recorded | `glint financials --coverage`, default universe domestic non-financials (n = 3,414; the default universe already leaves out annual reports older than 15 months): **83.8%** at TTM/MRQ, 84.6% at the latest FY (83.6% on 2026-10-30). Gaps by reason: MISSING_INPUT 14,338, INSUFFICIENT_HISTORY 3,638, NOT_APPLICABLE_SECTOR 2,819 | ❌ below target; recorded, and v0.1.0 ships with it (user decision 2026-11-23: the spec calls this "a target to measure; the real figure gets recorded"); raising it is v1 work |
-| `POST /api/screen` p95 < 300 ms, full universe, 10 filters | `glint smoke --perf` on the release build: p50 53.2 ms, **p95 53.7 ms**, 40 runs, 10 filters with near misses (company page p95 9.8 ms, budget 150) | ✅ |
+| Core-metric coverage ≥ 90% (non-financial US-GAAP 10-K filers, last 15 months); real figure recorded | `glint financials --coverage`, default universe domestic non-financials (n = 3,415; the default universe already leaves out annual reports older than 15 months): **83.8%** at TTM/MRQ, 84.6% at the latest FY (83.6% on 2026-10-30; the same on the 2026-11-23 build). Gaps by reason: MISSING_INPUT 14,333, INSUFFICIENT_HISTORY 3,647, NOT_APPLICABLE_SECTOR 2,822 | ❌ below target; recorded, and v0.1.0 ships with it (user decision 2026-11-23: the spec calls this "a target to measure; the real figure gets recorded"); raising it is v1 work |
+| `POST /api/screen` p95 < 300 ms, full universe, 10 filters | `glint smoke --perf` on the release build: p50 57.4 ms, **p95 82.5 ms**, 40 runs, 10 filters with near misses (company page p95 10.6 ms, budget 150). Measured with other sessions loading the machine; 53.7 ms on the 2026-11-23 build | ✅ |
 | 30 golden values hand-checked against filings, passing in tests | `engine/tests/golden/golden_values.csv`, `tests/golden/test_golden_filings.py`: **30 of 30** filled and passing (10 companies × revenue, net income, total assets: MSFT, JPM, MU, SBUX, O, KHC, GOOGL, RIVN, BRK.B, TSM), each equal to Glint's value. How they were read, as `verified_by` records it: all 30 read from the filing by Claude (claude.ai) and confirmed by the user ("claude-chat, confirmed by Ishar"), not read by the user alone; the four older rows no person had checked (WAT, AVEX, DUOL, POWI) were rechecked the same way. The CSV's 70 rows: 36 verified by the user, 34 by claude-chat with the user's confirmation; `lookup --pending` and `--recheck` list nothing | ✅ (with the reading method stated) |
-| 12 presets working, each with its definition and source | `glint smoke` 45/45 on the release build (every preset runs); each preset JSON has `summary`, `how_to_read`, `source` | ✅ |
-| Every null in the snapshot has a reason code (enforced by a test) | `tests/metrics/test_stage.py::test_every_null_has_exactly_one_reason` (fixture build); release build checked directly: 309,940 null cells across 71 metrics, **0** without a reason code, 0 with two. Not enforced at build time (known-limits) | ✅ |
+| 12 presets working, each with its definition and source | `glint smoke` 43/43 on the release build (every preset runs); each preset JSON has `summary`, `how_to_read`, `source` | ✅ |
+| Every null in the snapshot has a reason code (enforced by a test) | `tests/metrics/test_stage.py::test_every_null_has_exactly_one_reason` (fixture build); release build checked directly: 309,846 null cells across 71 metrics, **0** without a reason code, 0 with two, 0 with only an info note. Not enforced at build time (known-limits) | ✅ |
 | Used for one real Nexus idea-generation session; what was missing logged | ⟨v1 priority list below⟩ | ⟨⟩ |
 
 ## The numbers
 
-- **Universe:** 7,988 companies with a ticker; default universe 5,216 (4,128 domestic, 1,088
-  foreign). Left out: not on a default exchange 1,958, not an operating company 704 (fund 429,
-  SPAC 337, no listed common stock 24), no XBRL facts 110. By kind: operating 7,198. Exchanges
-  include TXSE (10, all in the default universe). Up-Cs in the default universe: 92 (44 more on
-  the review list).
+- **Universe:** 7,988 companies with a ticker; default universe 5,218 (4,130 domestic, 1,088
+  foreign). Left out: not on a default exchange 1,958, not an operating company 703, no XBRL
+  facts 109. By kind across all 7,988: operating 7,199, fund 429, SPAC 336, no listed common
+  stock 24. Exchanges include TXSE (10, all in the default universe). Up-Cs in the default
+  universe: 99 (67 more on the review list, `glint universe --up-c-candidates`).
 - **Coverage (core mean of 20 line items, default universe):** domestic non-financial 83.8%
-  (TTM/MRQ) / 84.6% (FY); financial 59.2% / 59.9%; foreign 82.0% / 81.8%. Lowest domestic
+  (TTM/MRQ) / 84.6% (FY); financial 59.1% / 59.8%; foreign 82.0% / 81.8%. Lowest domestic
   items at TTM/MRQ: inventory 54.8%, cost of revenue 61.2%, total debt 61.7%, receivables 64.8%,
   capex 73.0% (inventory and receivables are absent for many service businesses).
-- **P0 null rates, domestic non-financials (n = 3,414):** enterprise value 42.8% (48.0% on
-  2026-10-31), net debt 40.7%, debt/equity 47.6%, ROIC 65.7%, interest coverage 50.7%, P/E 50.7%
-  (mostly NEGATIVE_DENOMINATOR, losses), gross margin 37.9%, market cap 1.3%, price 0.1%.
-- **Refresh timings (release build):** 2,743 s in all, of which download_sec 2,367 s (the one-off
-  re-fetch of every cover page and the older 10-Ks after #55; later runs fetch only new
-  filings), financials 336 s, companies 30 s, metrics 8 s.
-- **Screen latency:** p95 53.7 ms (budget 300 ms); company page p95 9.8 ms (budget 150 ms).
+- **P0 null rates, domestic non-financials (n = 3,415):** enterprise value 42.7% (48.0% on
+  2026-10-31), net debt 40.7%, debt/equity 47.5%, ROIC 65.8%, interest coverage 50.7%, P/E 50.8%
+  (mostly NEGATIVE_DENOMINATOR, losses), gross margin 38.0%, market cap 1.2%, price 0.1%.
+- **Refresh timings:** full refresh 651 s (download_sec 196 s, extract_facts 187 s, financials
+  221 s, companies 34 s, metrics 10 s); `--no-download` rebuild 273 s. The 2026-11-23 build took
+  2,743 s, nearly all the one-off re-fetch of every cover page and the older 10-Ks after #55.
+- **Screen latency:** p95 82.5 ms (budget 300 ms); company page p95 10.6 ms (budget 150 ms).
+- **Changes since the 2026-11-23 build:** sector overrides (MELI, EBAY, ETSY to Consumer
+  Discretionary; NUTX to Health Care; PYPL to Technology; #79, #86); Strive and Great Elm priced
+  at their common stock (#84: ASST $7.76B → $1.31B at the time; #87: GEG $765M → $64M);
+  share-count history ends at the headline count (#85: last point equals the headline for all
+  4,788 companies with one).
 
 ## Verification
 

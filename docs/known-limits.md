@@ -9,7 +9,7 @@ nothing here is an estimate.
 - **Enterprise value and other debt-based metrics are null for many companies** (EV, net debt,
   net debt/EBITDA, D/E, ROIC, EV multiples). Most nulls are MISSING_INPUT on total debt:
   the filer's debt isn't tagged in a way Glint can add up without guessing. Share of domestic
-  non-financials with EV: 57.2% on the release build (EV null 42.8%, n = 3,414; 48.0% null on 2026-10-31). Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
+  non-financials with EV: 57.3% on the release build (EV null 42.7%, n = 3,415; 48.0% null on 2026-10-31). Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
   - **Debt reported only as components** (notes, convertibles, credit lines) with no total isn't
     summed, because components often overlap (WT-03.md 2026-10-29).
   - **Debt a 10-Q carries only as custom or dimensional facts** (companyfacts drops them) is
@@ -23,7 +23,7 @@ nothing here is an estimate.
 - **Utilities, energy and health care** have no company in the golden set (no trimmed fixture);
   their numbers are covered by the pipeline and audit, not by hand-verified values (WT-11.md).
 
-## Outliers the audit shows on the release build (`glint audit`, build 20261123T210447Z)
+## Outliers the audit shows on the release build (`glint audit`, release build 20261124T155501Z; the same companies as on 20261123T210447Z)
 
 Each class is real data, kept as filed and flagged or listed by the audit; none is filled in.
 
@@ -80,9 +80,9 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
     none. Left for a person.
   - **ZEO**: its count (13.3M) is far below its 46.5M Class A.
 - **Primary ticker on a non-equity listing.** Glint prices a company at its most liquid SEC
-  ticker. Strive (ASST) was priced at its SATS preferred and is now fixed by hand
-  (`config/share_classes.yaml` `non_common_symbols`, #84: $7.76B → $1.31B). Great Elm (GEG,
-  priced at its GEGGL notes), CHS and NRUC (no common listing) are still affected. Detecting
+  ticker. Strive (ASST, at its SATS preferred) and Great Elm (GEG, at its GEGGL notes) are fixed
+  by hand (`config/share_classes.yaml` `non_common_symbols`; #84: $7.76B → $1.31B; #87: $765M →
+  $64M). CHS and NRUC (no common listing) are still affected. Detecting
   these symbols from the cover needs a new companies.parquet column, a contract change (v1;
   WT-01.md, WT-06.md 2026-11-24).
 - **Cover symbols on the exchange axis** (NC, RPC, TAP tag `dei:TradingSymbol` there) aren't
