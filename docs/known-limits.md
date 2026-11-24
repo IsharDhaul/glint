@@ -23,7 +23,7 @@ nothing here is an estimate.
 - **Utilities, energy and health care** have no company in the golden set (no trimmed fixture);
   their numbers are covered by the pipeline and audit, not by hand-verified values (WT-11.md).
 
-## Outliers the audit shows on the release build (`glint audit`, release build 20261124T155501Z; the same companies as on 20261123T210447Z)
+## Outliers the audit shows on the release build (`glint audit`, release build 20261124T170400Z; the same companies as on 20261123T210447Z)
 
 Each class is real data, kept as filed and flagged or listed by the audit; none is filled in.
 
