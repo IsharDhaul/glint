@@ -34,9 +34,9 @@ export function UnitInput({
   return (
     <span className="inline-flex flex-col">
       <label
-        className={`flex h-ctl items-center rounded border bg-bg px-2 focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${invalid ? "border-neg" : "border-line-strong"}`}
+        className={`flex h-ctl items-center rounded-control border bg-paper px-2 focus-within:border-forest focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-purple ${invalid ? "border-neg" : "border-line-strong"}`}
       >
-        {prefix && <span className="mr-0.5 text-sm text-muted">{prefix}</span>}
+        {prefix && <span className="mr-0.5 text-label text-muted">{prefix}</span>}
         <input
           aria-label={label}
           aria-invalid={invalid}
@@ -57,12 +57,12 @@ export function UnitInput({
               if (v !== null) onCommit(v);
             }
           }}
-          className={`num ${width} bg-transparent text-right text-sm outline-none placeholder:text-muted/60`}
+          className={`num ${width} bg-transparent text-right text-label outline-none placeholder:text-muted/60`}
         />
-        {suffix && <span className="ml-1 text-sm text-muted">{suffix}</span>}
+        {suffix && <span className="ml-1 text-label text-muted">{suffix}</span>}
       </label>
       {invalid && (
-        <span id={errId} role="status" className="mt-0.5 text-[11px] text-neg">
+        <span id={errId} role="status" className="mt-0.5 text-meta text-neg">
           Not a number
         </span>
       )}

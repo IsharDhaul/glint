@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const sieve = (page: Page) => page.getByRole("list", { name: /Sieve/ });
 
 async function addRoic(page: Page, threshold: string) {
-  await page.getByRole("button", { name: "+ Filter" }).click();
+  await page.getByRole("button", { name: "Add filter" }).click();
   await page.getByRole("combobox", { name: "Search metrics" }).fill("roic");
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "ROIC threshold" }).fill(threshold);
@@ -45,7 +45,7 @@ test("Back undoes a filter change and Forward redoes it", async ({ page }) => {
   // Back twice returns to the empty screen (the preset load was its own entry).
   await page.goBack();
   await page.goBack();
-  await expect(page.getByText(/No filters yet/)).toBeVisible();
+  await expect(page.getByText(/Add a filter to start narrowing/)).toBeVisible();
 });
 
 test("typing a threshold is one history entry, not one per keystroke", async ({ page }) => {
@@ -81,7 +81,7 @@ test("Share copies a clean link that opens the same screen", async ({ page, cont
 test("an unreadable share link is reported and left in the address bar (review fix)", async ({ page }) => {
   await page.goto("/?mock=ok&s=not-a-screen");
   await expect(page.getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
-  await expect(page.getByText(/No filters yet/)).toBeVisible();
+  await expect(page.getByText(/Add a filter to start narrowing/)).toBeVisible();
   await page.waitForTimeout(800); // past the URL debounce
   expect(new URL(page.url()).searchParams.get("s")).toBe("not-a-screen");
 });

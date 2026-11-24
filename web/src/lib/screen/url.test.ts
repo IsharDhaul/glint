@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { encodeScreen } from "./codec";
 import { emptyScreen } from "./defaults";
 import { addFilter, removeAt } from "./filters";
-import { sameScreen, screenFromParam, screenParam, shareUrl, stableJson, withScreenParam } from "./url";
+import { sameScreen, screenFromParam, screenParam, shareUrl, stableJson, uiFromSearch, withScreenParam, withUiParams } from "./url";
 
 const roic = { metric: "roic", cmp: "gte" as const, value: 0.15, missing: "fail" as const };
 
@@ -43,4 +43,17 @@ describe("URL codec for screens", () => {
     expect(shareUrl("https://glint.example", s)).toBe(`https://glint.example/?s=${encodeScreen(s)}`);
     expect(shareUrl("https://glint.example", emptyScreen())).toBe("https://glint.example/");
   });
+
+  it("selected ticker and open drawer ride in t and d, alongside s", () => {
+    expect(uiFromSearch("?s=abc&t=adbe&d=1")).toEqual({ ticker: "ADBE", drawer: true, pinned: [] });
+    expect(uiFromSearch("?d=1")).toEqual({ ticker: null, drawer: false, pinned: [] }); // no drawer without a ticker
+    expect(uiFromSearch("?c=adbe,msft,aapl,nvda").pinned).toEqual(["ADBE", "MSFT", "AAPL"]); // at most three
+    expect(withUiParams("?s=abc", { ticker: null, drawer: false, pinned: ["ADBE", "MSFT"] })).toBe("?s=abc&c=ADBE%2CMSFT");
+    expect(withUiParams("?s=abc&mock=ok", { ticker: "ADBE", drawer: true })).toBe("?s=abc&mock=ok&t=ADBE&d=1");
+    expect(withUiParams("?s=abc&t=ADBE&d=1", { ticker: "ADBE", drawer: false })).toBe("?s=abc&t=ADBE");
+    expect(withUiParams("?t=ADBE&d=1", { ticker: null, drawer: false })).toBe("");
+    const s = screenFromParam(null);
+    expect(shareUrl("https://glint.example", s, { ticker: "ADBE", drawer: true })).toBe("https://glint.example/?t=ADBE&d=1");
+  });
 });
+

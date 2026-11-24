@@ -52,6 +52,11 @@ export function formatUsd(v: number): string {
   return `${sign}$${fixed2.format(abs)}`;
 }
 
+/** A dollar amount in a sentence, trailing zeros dropped: $1M, $2B, $1.5B, $312M. */
+export function formatUsdShort(v: number): string {
+  return formatUsd(v).replace(/\.0+(?=[KMB]$)/, "").replace(/(\.\d*?)0+(?=[KMB]$)/, "$1");
+}
+
 /** 0.152 → "15.2%". */
 export function formatFrac(v: number): string {
   return signed(noNegZero(fixed1.format(v * 100))) + "%";
@@ -88,6 +93,44 @@ export function formatBool(v: boolean): string {
 const SCORE_MAX: Record<string, number> = { piotroski_f: 9 };
 // Score metrics that are plain counts ("2", not "2.00"); same caveat as SCORE_MAX.
 const COUNT_METRICS: ReadonlySet<string> = new Set(["flag_count"]);
+
+/**
+ * A gap between a value and a threshold, in the metric's own unit and without a sign (the words
+ * around it say which way): percents as percentage points ("7.5 pp"), multiples "0.4x", "$120M", "12 d".
+ */
+export function formatGap(unit: Unit, gap: number): string {
+  const g = Math.abs(gap);
+  // A real gap that rounds to zero still isn't zero: say "< 0.1".
+  if (unit === "frac" || unit === "pp") return g > 0 && g * 100 < 0.05 ? "< 0.1 pp" : `${fixed1.format(g * 100)} pp`;
+  if (unit === "x" && g > 0 && g < 0.05) return "< 0.1x";
+  return formatValue(unit, g);
+}
+
+/** A gap between two percentiles (fractions of the ranking): 0.03 → "3.0 pts". */
+export function formatPercentilePoints(gap: number): string {
+  return `${fixed1.format(Math.abs(gap) * 100)} pts`;
+}
+
+/** A share price: always two decimals ("$512.40", "$9.38", "$1,204.00"). */
+export function formatPrice(v: number): string {
+  return `${v < 0 ? MINUS : ""}$${fixed2.format(Math.abs(v))}`;
+}
+
+/** A percentile (0..1) in compact form: 0.873 → "p87". */
+export function formatPercentile(p: number): string {
+  return `p${countFmt.format(Math.round(Math.min(1, Math.max(0, p)) * 100))}`;
+}
+
+/**
+ * A percentile said with its direction, from the metric's `better`: higher-is-better p87 →
+ * "better than 87% of Technology"; lower-is-better p87 → "better than 13% of Technology";
+ * neutral p87 → "higher than 87% of Technology".
+ */
+export function describePercentile(p: number, better: "higher" | "lower" | "neutral", scope: string): string {
+  const pct = Math.round(Math.min(1, Math.max(0, p)) * 100);
+  if (better === "neutral") return `higher than ${countFmt.format(pct)}% of ${scope}`;
+  return `better than ${countFmt.format(better === "higher" ? pct : 100 - pct)}% of ${scope}`;
+}
 
 /** Format a metric's non-null value using its definition (unit, score scale, counts). */
 export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {

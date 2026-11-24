@@ -3,9 +3,9 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent hover:brightness-110 font-medium",
-  secondary: "border border-line-strong bg-surface-2 text-text hover:border-accent",
-  ghost: "text-muted hover:bg-surface-2 hover:text-text",
+  primary: "bg-forest text-on-forest hover:bg-forest/90 active:bg-ink font-medium",
+  secondary: "border border-line-strong bg-paper text-ink-soft hover:border-ink-soft active:bg-dune",
+  ghost: "text-ink-soft hover:bg-dune/50 active:bg-dune",
 };
 
 export function Button({
@@ -17,7 +17,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex h-ctl items-center gap-1.5 rounded px-3 text-sm transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-ctl items-center gap-1.5 rounded-control px-3 text-label transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -34,7 +34,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex size-ctl items-center justify-center rounded text-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text ${className}`}
+      className={`inline-flex size-ctl items-center justify-center rounded-control text-muted transition-colors duration-150 ease-out hover:bg-dune hover:text-ink-soft ${className}`}
       {...props}
     />
   );

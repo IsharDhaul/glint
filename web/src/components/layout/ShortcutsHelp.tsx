@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { onCommand } from "@/lib/commands";
 
-// SPEC §3.3 keyboard table, plus the extras the UI added. Shown with "?" or the header button.
+// The keyboard map (docs/ui-spec.md §6.3). Shown with "?" or from Settings.
 const SHORTCUTS: [string[], string][] = [
-  [["/"], "Search metrics (open the metric picker)"],
+  [["/", "⌘ K"], "Search companies, presets, filters and actions"],
   [["f"], "Add a filter"],
-  [["j", "k"], "Move between result rows"],
-  [["↑", "↓"], "Move between result rows (when a row has focus)"],
-  [["Home", "End"], "First / last result row"],
-  [["Enter"], "Open the company drawer for the focused row"],
-  [["Esc"], "Close the drawer, picker or menu"],
+  [["j", "k"], "Next / previous result (also in the drawer)"],
+  [["↑", "↓"], "Next / previous result when a row has focus"],
+  [["Home", "End"], "First / last result"],
+  [["Enter"], "Open the drawer for the focused row"],
+  [["o"], "Open the full company page for the focused row"],
+  [["x"], "Pin or unpin the focused row or open company for comparison (up to 3)"],
+  [["c"], "Compare the pinned companies"],
+  [["Esc"], "Close the drawer, palette, picker, menu or sheet"],
   [["?"], "Show this list"],
 ];
 
@@ -18,7 +23,7 @@ function typingIn(el: EventTarget | null): boolean {
   return el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
 }
 
-/** Keyboard shortcuts dialog: "?" anywhere (not while typing), or the header button. */
+/** Keyboard shortcuts dialog: "?" anywhere (not while typing), or Settings → Keyboard shortcuts. */
 export function ShortcutsHelp() {
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -37,7 +42,15 @@ export function ShortcutsHelp() {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const off = onCommand((c) => {
+      if (c.kind !== "show-shortcuts") return;
+      opener.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      off();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -47,19 +60,9 @@ export function ShortcutsHelp() {
 
   return (
     <>
-      <button
-        type="button"
-        aria-keyshortcuts="?"
-        onClick={(e) => {
-          opener.current = e.currentTarget;
-          setOpen(true);
-        }}
-        className="inline-flex h-7 items-center rounded border border-line-strong px-2 text-xs text-muted hover:text-text"
-      >
-        <span aria-hidden>⌨ </span>Shortcuts
-      </button>
-      {open && (
-        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-bg/60 p-4 pt-[15vh]" onMouseDown={() => setOpen(false)}>
+      {open &&
+        createPortal(
+        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15dvh]" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
@@ -72,22 +75,22 @@ export function ShortcutsHelp() {
                 closeRef.current?.focus();
               }
             }}
-            className="w-full max-w-md rounded-lg border border-line-strong bg-surface p-panel shadow-2xl"
+            className="w-full max-w-md rounded-sheet bg-paper p-panel shadow-overlay"
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 id={titleId} className="text-sm font-semibold">
+              <h2 id={titleId} className="text-label font-semibold">
                 Keyboard shortcuts
               </h2>
-              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded px-2 py-0.5 text-sm text-muted hover:text-text">
-                Close <span className="text-xs">(Esc)</span>
+              <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded-control px-2 py-0.5 text-label text-muted hover:text-ink-soft">
+                Close <span className="text-meta">(Esc)</span>
               </button>
             </div>
-            <dl className="space-y-1.5 text-sm">
+            <dl className="space-y-1.5 text-label">
               {SHORTCUTS.map(([keys, what]) => (
                 <div key={what} className="flex items-center justify-between gap-4">
                   <dt className="flex gap-1">
                     {keys.map((k) => (
-                      <kbd key={k} className="min-w-6 rounded border border-line-strong bg-surface-2 px-1.5 text-center font-mono text-xs">
+                      <kbd key={k} className="min-w-6 rounded-control border border-line-strong bg-paper px-1.5 text-center font-code text-meta">
                         {k}
                       </kbd>
                     ))}
@@ -96,10 +99,11 @@ export function ShortcutsHelp() {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs text-muted">Shortcuts are off while you type in a field.</p>
+            <p className="mt-3 text-meta text-muted">Shortcuts are off while you type in a field.</p>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

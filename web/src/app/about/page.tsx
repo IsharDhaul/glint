@@ -1,3 +1,4 @@
+import { FadeScroller } from "@/components/ui/FadeScroller";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { type Block, CLOSING, INTRO, METHODOLOGY, SECTOR_OVERRIDES } from "@/content/methodology";
@@ -9,25 +10,26 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">About Glint</h1>
-        <p className="text-sm text-muted">
+        <h1 className="text-title font-semibold">About Glint</h1>
+        <p className="text-label text-muted">
           <Inline text={INTRO} />
         </p>
-        <nav aria-label="Sections" className="text-xs text-muted">
-          {METHODOLOGY.map((s, i) => (
-            <span key={s.id}>
-              {i > 0 && " · "}
-              <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-text">
-                {s.title}
-              </a>
-            </span>
-          ))}
+        <nav aria-label="Sections">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
+            {METHODOLOGY.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-ink-soft">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
       </header>
 
       {METHODOLOGY.map((s) => (
-        <section key={s.id} className="space-y-2 text-sm" aria-labelledby={s.id}>
-          <h2 id={s.id} className="scroll-mt-16 text-xs font-semibold tracking-widest text-muted uppercase">
+        <section key={s.id} className="space-y-2 text-label" aria-labelledby={s.id}>
+          <h2 id={s.id} className="scroll-mt-16 text-section font-semibold text-ink-soft">
             {s.title}
           </h2>
           {s.blocks.map((b, i) => (
@@ -37,7 +39,7 @@ export default function Page() {
         </section>
       ))}
 
-      <p className="border-t border-line pt-4 text-sm">
+      <p className="border-t border-line pt-4 text-label">
         <Inline text={CLOSING} />
       </p>
     </main>
@@ -50,7 +52,7 @@ function Overrides() {
     <ul className="list-disc space-y-1 pl-5">
       {SECTOR_OVERRIDES.map((o) => (
         <li key={o.ticker}>
-          <span className="font-mono">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
+          <span className="num font-semibold text-forest">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
         </li>
       ))}
     </ul>
@@ -85,8 +87,8 @@ function BlockView({ block }: { block: Block }) {
   }
   return (
     <div className="space-y-1">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-xs">
+      <FadeScroller>
+        <table className="w-full border-collapse text-meta">
           <thead>
             <tr className="border-b border-line-strong text-left text-muted">
               {block.head.map((h) => (
@@ -114,9 +116,9 @@ function BlockView({ block }: { block: Block }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </FadeScroller>
       {block.foot && (
-        <p className="text-xs text-muted">
+        <p className="text-meta text-muted">
           <Inline text={block.foot} />
         </p>
       )}
@@ -131,14 +133,14 @@ function Inline({ text }: { text: string }) {
   const parts: ReactNode[] = text.split(TOKEN).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="text-text">
+        <strong key={i} className="text-ink-soft">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith("`") && part.endsWith("`")) {
       return (
-        <code key={i} className="font-mono text-xs">
+        <code key={i} className="font-code text-meta">
           {part.slice(1, -1)}
         </code>
       );
@@ -146,7 +148,7 @@ function Inline({ text }: { text: string }) {
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (link?.[1] && link[2]) {
       return (
-        <Link key={i} href={link[2]} className="text-accent-2 underline underline-offset-2">
+        <Link key={i} href={link[2]} className="text-forest underline underline-offset-2">
           {link[1]}
         </Link>
       );

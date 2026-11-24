@@ -78,6 +78,27 @@ slower. Run `uv run glint serve --no-reload` in `engine/`. Then, in `web/`, run 
 npm run start` with `NEXT_PUBLIC_GLINT_MOCK=0` and `NEXT_PUBLIC_GLINT_API_URL` set, and finally
 `GLINT_E2E_PERF=1 npx playwright test -c e2e/real`.
 
+## Keyboard
+
+Press `?` in the app for the same list. Single-letter keys do nothing while you type in a field.
+
+| Key | What it does |
+|---|---|
+| `/` or `⌘ K` (`Ctrl K`) | Search companies, presets, filters and actions |
+| `f` | Add a filter |
+| `j` / `k` | Next / previous result (also inside the drawer) |
+| `↑` / `↓` | Next / previous result when a row has focus |
+| `Home` / `End` | First / last result |
+| `Enter` | Open the drawer for the focused row |
+| `o` | Open the full company page for the focused row |
+| `x` | Pin or unpin the focused row or the open company for comparison (up to 3) |
+| `c` | Compare the pinned companies |
+| `Esc` | Close the drawer, palette, picker, menu or sheet |
+| `?` | Show the shortcut list |
+
+On a histogram's threshold handle: `←` / `→` (or `↓` / `↑`) step one bin, with `Shift` ten bins;
+`Home` / `End` jump to the lowest / highest value.
+
 ## Layout
 
 - `engine/`: Python package `glint` (CLI: `uv run glint --help`)

@@ -1,10 +1,15 @@
 "use client";
 
+import { useScrollEdges } from "@/lib/useScrollEdges";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { IconSwap } from "@/components/ui/IconSwap";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Badge } from "@/components/ui/Chip";
+import { memo } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { MetricValue } from "@/components/ui/MetricValue";
+import { displayName } from "@/lib/names";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue } from "@/lib/format";
@@ -17,6 +22,8 @@ import { columnDef, type ColumnDef } from "./columns";
 const features = tableFeatures({});
 const helper = createColumnHelper<typeof features, ResultRow>();
 const noRows: ResultRow[] = [];
+const EMPTY: ReadonlySet<string> = new Set();
+const EMPTY_LIST: readonly string[] = [];
 
 type Meta = { def: ColumnDef; kind: "index" | "ticker" | "value" | "flags" | "coverage" };
 
@@ -25,7 +32,7 @@ type Meta = { def: ColumnDef; kind: "index" | "ticker" | "value" | "flags" | "co
  * "—" / "n/m" with reasons, flag and coverage badges. Click or Enter opens the drawer; j/k and
  * ↑/↓ move between rows.
  */
-export function ResultsTable({
+export const ResultsTable = memo(function ResultsTable({
   rows,
   total,
   screen,
@@ -34,10 +41,16 @@ export function ResultsTable({
   selected,
   freshTickers,
   onOpen,
+  onOpenPage,
   onSort,
   actions,
   badges,
   pending = false,
+  screened = EMPTY,
+  pinned = EMPTY_LIST,
+  onPin,
+  percentile,
+  compact = false,
 }: {
   rows: ResultRow[];
   total: number;
@@ -49,31 +62,47 @@ export function ResultsTable({
   /** Tickers that newly entered since the last run: one glint each. */
   freshTickers: ReadonlySet<string>;
   onOpen: (ticker: string) => void;
+  /** "o" on a row: the full company page. */
+  onOpenPage?: (ticker: string) => void;
   onSort: (column: string, numeric: boolean) => void;
   actions?: ReactNode;
   /** Badge columns the response carries (only live metrics are requested). */
   badges: string[];
   /** An edit hasn't settled or its request is in flight: the rows are the previous result. */
   pending?: boolean;
+  /** Metric ids the screen filters or ranks on: those columns are crisp, the rest soft. */
+  screened?: ReadonlySet<string>;
+  /** Tickers pinned for comparison. */
+  pinned?: readonly string[];
+  /** "x" on a row: pin or unpin it. */
+  onPin?: (ticker: string) => void;
+  /** Sector percentile (0..1) of a company's value, for the hover tick; null when there is none. */
+  percentile?: (metric: string, cik: string) => number | null;
+  /** Phones: no rank or badge columns (the caller passes ticker, name, score and one metric). */
+  compact?: boolean;
 }) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  // Touch screens keep a "hover" after a tap, which would leave one row's tick showing.
+  const canHover = useMediaQuery("(hover: hover)", true);
   const sort = effectiveSort(screen);
 
   const tableColumns = useMemo(() => {
     const meta = (def: ColumnDef, kind: Meta["kind"]): Meta => ({ def, kind });
     return helper.columns([
-      helper.display({ id: "#", header: "#", meta: meta({ id: "#", label: "#", unit: "score", numeric: true, definition: null }, "index") }),
+      ...(compact ? [] : [helper.display({ id: "#", header: "#", meta: meta({ id: "#", label: "#", unit: "score", numeric: true, definition: null }, "index") })]),
       ...columns.map((id) =>
         helper.accessor((r) => r.values[id], { id, header: columnDef(id, metrics).label, meta: meta(columnDef(id, metrics), id === "ticker" ? "ticker" : "value") }),
       ),
-      ...(badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "⚑", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
-      ...(badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
+      ...(!compact && badges.includes("flag_count") ? [helper.accessor((r) => r.values.flag_count, { id: "flag_count", header: "Flags", meta: meta(columnDef("flag_count", metrics), "flags") })] : []),
+      ...(!compact && badges.includes("data_coverage") ? [helper.accessor((r) => r.values.data_coverage, { id: "data_coverage", header: "Cov.", meta: meta(columnDef("data_coverage", metrics), "coverage") })] : []),
     ]);
-  }, [columns, metrics, badges]);
+  }, [columns, metrics, badges, compact]);
 
   const table = useTable({ features, columns: tableColumns, data: rows.length ? rows : noRows, getRowId: (r) => r.cik });
   const tableRows = table.getRowModel().rows;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollEdges(scrollRef); // fades the trailing edge while columns are hidden to the right
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual is designed for this; the compiler just skips memoizing here.
   const virtualizer = useVirtualizer({
     count: tableRows.length,
@@ -109,18 +138,20 @@ export function ResultsTable({
   };
 
   const colCount = table.getAllLeafColumns().length;
+  // Swipe left on a row opens its drawer (phones; a tap does too).
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <section aria-labelledby="results-h" className="space-y-2">
       <div className="flex items-center gap-2">
-        <h2 id="results-h" className="text-xs font-semibold tracking-widest text-muted uppercase">
+        <h2 id="results-h" className="text-section font-semibold text-ink-soft">
           Results
         </h2>
-        <p className="num text-xs text-muted" aria-live="polite">
-          {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} companies`}
+        <p className="num text-meta text-muted" aria-live="polite">
+          {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} ${total === 1 ? "company" : "companies"}`}
         </p>
         {pending && (
-          <span role="status" data-testid="results-pending" className="text-xs text-accent-2">
+          <span role="status" data-testid="results-pending" className="text-meta text-forest">
             Updating…
           </span>
         )}
@@ -128,11 +159,11 @@ export function ResultsTable({
       </div>
       <div
         ref={scrollRef}
-        className={`max-h-[70vh] overflow-auto rounded border border-line transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
-        <table className="w-full border-collapse text-sm" aria-rowcount={tableRows.length + 1}>
-          <thead className="sticky top-0 z-20 bg-surface-2 text-left text-xs text-muted">
+        <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>
+          <thead className="sticky top-0 z-20 bg-dune text-left text-meta text-muted">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="h-row">
                 {group.headers.map((h) => {
@@ -146,19 +177,17 @@ export function ResultsTable({
                       scope="col"
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
                       className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
-                        kind === "ticker" ? "sticky left-0 z-10 bg-surface-2" : ""
+                        kind === "ticker" ? "sticky-col sticky left-0 z-10 bg-dune" : ""
                       }`}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
-                          className={`inline-flex items-center gap-1 rounded-sm hover:text-text ${sorted ? "text-text" : ""}`}
+                          className={`inline-flex items-center gap-1 rounded-control hover:text-ink-soft ${sorted ? "text-ink-soft" : ""}`}
                         >
-                          <HeaderLabel def={def} text={kind === "flags" ? "⚑" : kind === "coverage" ? "Cov." : def.label} srText={label} />
-                          <span aria-hidden className="w-2">
-                            {sorted === "asc" ? "↑" : sorted === "desc" ? "↓" : ""}
-                          </span>
+                          <HeaderLabel def={def} text={kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label} srText={label} />
+                          <IconSwap name={sorted === "asc" ? "arrow-up" : sorted === "desc" ? "arrow-down" : null} names={["arrow-up", "arrow-down"]} weight={500} />
                         </button>
                       ) : (
                         def.label
@@ -194,6 +223,8 @@ export function ResultsTable({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") onOpen(r.ticker);
+                    else if (e.key === "o" && onOpenPage) onOpenPage(r.ticker);
+                    else if (e.key === "x" && onPin) onPin(r.ticker);
                     else if (e.key === "j" || e.key === "ArrowDown") moveTo(item.index + 1);
                     else if (e.key === "k" || e.key === "ArrowUp") moveTo(item.index - 1);
                     else if (e.key === "Home") moveTo(0);
@@ -201,8 +232,20 @@ export function ResultsTable({
                     else return;
                     e.preventDefault();
                   }}
-                  className={`group h-row cursor-pointer border-t border-line hover:bg-surface-2 focus-visible:bg-surface-2 aria-selected:bg-accent/10 ${
-                    freshTickers.has(r.ticker) ? "glint-new" : ""
+                  onTouchStart={(e) => {
+                    const t = e.touches[0];
+                    touch.current = t ? { x: t.clientX, y: t.clientY } : null;
+                  }}
+                  onTouchEnd={(e) => {
+                    const t = e.changedTouches[0];
+                    const start = touch.current;
+                    touch.current = null;
+                    if (t && start && start.x - t.clientX > 48 && Math.abs(t.clientY - start.y) < 32) onOpen(r.ticker);
+                  }}
+                  onMouseEnter={() => setHovered(r.cik)}
+                  onMouseLeave={() => setHovered((h) => (h === r.cik ? null : h))}
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune aria-selected:bg-dune aria-selected:shadow-[inset_3px_0_0_var(--purple)] ${
+                    freshTickers.has(r.ticker) ? "entered" : ""
                   }`}
                 >
                   {row.getAllCells().map((cell) => {
@@ -218,17 +261,26 @@ export function ResultsTable({
                         );
                       case "ticker":
                         return (
-                          <th key={cell.id} scope="row" className="sticky left-0 z-10 bg-bg px-cell text-left font-mono font-medium text-accent group-hover:bg-surface-2 group-focus-visible:bg-surface-2">
+                          <th
+                            key={cell.id}
+                            scope="row"
+                            className="sticky-col num sticky left-0 z-10 bg-paper px-cell text-left font-semibold whitespace-nowrap text-forest group-hover:bg-row-hover group-focus-visible:bg-dune group-aria-selected:bg-dune"
+                          >
                             {r.ticker}
+                            {pinned.includes(r.ticker) && (
+                              <span className="ml-1 text-meta text-forest" title="Pinned for comparison">
+                                <Icon name="pin" label="pinned" />
+                              </span>
+                            )}
                           </th>
                         );
                       case "flags":
                         return (
                           <td key={cell.id} className="px-cell text-right">
                             {typeof v === "number" ? (
-                              <Badge tone={v > 0 ? "warn" : "neutral"} title={`${formatCount(v)} active flags: open the row to read them`}>
+                              <span className={`num ${v > 0 ? "text-caution" : "text-muted"}`} title={`${formatCount(v)} active flags: open the row to read them`}>
                                 {formatCount(v)}
-                              </Badge>
+                              </span>
                             ) : (
                               <NullValue note={note} />
                             )}
@@ -238,21 +290,37 @@ export function ResultsTable({
                         return (
                           <td key={cell.id} className="px-cell text-right">
                             {typeof v === "number" ? (
-                              <Badge title={`Coverage: ${def.definition ?? ""}`}>{formatValue("frac", v)}</Badge>
+                              <span className="num" title={`Coverage: ${def.definition ?? ""}`}>{formatValue("frac", v)}</span>
                             ) : (
                               <NullValue note={note} />
                             )}
                           </td>
                         );
-                      default:
+                      default: {
+                        const id = cell.column.id;
+                        const crisp = screened.has(id) || id === "rank_score" || id === "market_cap";
+                        if (id === "name") {
+                          return (
+                            <td key={cell.id} className={`${compact ? "max-w-[9rem]" : "max-w-64"} truncate px-cell whitespace-nowrap font-words text-ink-soft`} title={r.name}>
+                              {displayName(r.name)}
+                            </td>
+                          );
+                        }
+                        const p = canHover && def.numeric && screened.has(id) && hovered === r.cik && percentile ? percentile(id, r.cik) : null;
                         return (
                           <td
                             key={cell.id}
-                            className={`px-cell whitespace-nowrap ${def.numeric ? "num text-right" : cell.column.id === "name" ? "max-w-64 truncate" : "text-muted"}`}
+                            className={`relative px-cell whitespace-nowrap ${def.numeric ? `num text-right ${crisp ? "font-medium text-ink" : "text-ink-soft"}` : "font-words text-ink-soft"}`}
                           >
-                            <MetricValue def={def} value={v} note={note} />
+                            <MetricValue def={def} value={v} note={note} slot={def.numeric} />
+                            {p !== null && (
+                              <span aria-hidden className="absolute right-cell bottom-1 left-cell h-0.5 rounded-full bg-line" title={`Sector percentile p${Math.round(p * 100)}`}>
+                                <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-forest" style={{ left: `${p * 100}%` }} />
+                              </span>
+                            )}
                           </td>
                         );
+                      }
                     }
                   })}
                 </tr>
@@ -268,7 +336,7 @@ export function ResultsTable({
       </div>
     </section>
   );
-}
+});
 
 /** Header text; when it's an abbreviation or icon, screen readers get the full label instead. */
 function HeaderLabel({ def, text, srText }: { def: ColumnDef; text: string; srText: string }) {
@@ -282,8 +350,9 @@ function HeaderLabel({ def, text, srText }: { def: ColumnDef; text: string; srTe
       </>
     );
   if (!def.definition) return <span>{body}</span>;
+  const legend = def.numeric ? " — means the filings don't have a value; n/m means it isn't meaningful here (for example, a ratio with a negative denominator)." : "";
   return (
-    <Tooltip tip={`${def.label}: ${def.definition}`} side="bottom">
+    <Tooltip tip={`${def.label}: ${def.definition}${legend}`} side="bottom">
       {body}
     </Tooltip>
   );

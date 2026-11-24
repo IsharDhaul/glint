@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { decodeSnapshot, type Store } from "@/lib/data/snapshot";
 import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen, Sector } from "@/lib/screen/types";
 import { api, ApiError, unwrap } from "./client";
@@ -22,6 +23,7 @@ export const queryKeys = {
   search: (q: string) => ["search", q] as const,
   company: (ticker: string, screen: string | null) => ["company", ticker, screen] as const,
   history: (ticker: string, metric: string) => ["history", ticker, metric] as const,
+  snapshot: ["snapshot"] as const,
 };
 
 export function useMeta() {
@@ -133,3 +135,28 @@ export function fallbackFilename(name: string, today = new Date()): string {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "screen";
   return `glint-${slug}-${today.toISOString().slice(0, 10)}.csv`;
 }
+
+/**
+ * The build's metric values as columns, for the live preview (docs/interaction-architecture.md).
+ * Fetched once per build (both requests carry ?build= so the browser can cache them for good).
+ * Until it arrives, or if it fails, the screener runs on /api/screen alone.
+ */
+export function useSnapshot() {
+  return useQuery<Store>({
+    queryKey: queryKeys.snapshot,
+    queryFn: async () => {
+      const meta = await unwrap(api.GET("/api/snapshot/meta"));
+      const build = meta.build_id ?? undefined;
+      const res = await api.GET("/api/snapshot/values", { params: { query: { build } }, parseAs: "arrayBuffer" });
+      if (!res.response.ok || !(res.data instanceof ArrayBuffer)) {
+        throw new ApiError("http", res.response.status, null, `Snapshot values: ${res.response.status}`);
+      }
+      const served = res.response.headers.get("X-Glint-Build");
+      if (served && build && served !== build) throw new ApiError("http", 409, null, "The build changed while loading; reload to pick up the new one.");
+      return decodeSnapshot(meta, res.data);
+    },
+    ...STATIC,
+    retry: 1,
+  });
+}
+

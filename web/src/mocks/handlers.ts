@@ -6,6 +6,7 @@ import { MOCK_DATA } from "./data";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
+import { mockSnapshot } from "./store";
 
 type S = components["schemas"];
 
@@ -94,6 +95,16 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json(mockSearch(data, new URL(request.url).searchParams.get("q") ?? ""));
   }),
 
+  http.get("*/api/snapshot/meta", async () => (await gate()) ?? HttpResponse.json(mockSnapshot(data).meta)),
+
+  http.get("*/api/snapshot/values", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    return new HttpResponse(mockSnapshot(data).body, {
+      headers: { "Content-Type": "application/octet-stream", "X-Glint-Build": buildId ?? "" },
+    });
+  }),
+
   http.get("*/api/companies/:ticker/history", async ({ params, request }) => {
     const blocked = await gate();
     if (blocked) return blocked;
@@ -101,7 +112,7 @@ export const handlers: HttpHandler[] = [
     const metric = new URL(request.url).searchParams.get("metric") ?? "";
     const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
     if (!row) return error(404, "UNKNOWN_TICKER", `No company "${ticker}".`);
-    return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(row, metric) });
+    return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(data, row.cik, metric) });
   }),
 
   http.get("*/api/companies/:ticker", async ({ params, request }) => {

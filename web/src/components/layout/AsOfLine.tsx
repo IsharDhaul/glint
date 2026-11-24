@@ -10,17 +10,17 @@ export function AsOfLine() {
   if (meta.error) {
     const kind = meta.error instanceof ApiError ? meta.error.kind : "http";
     return (
-      <p className="text-[11px] text-warn" role="status">
-        {kind === "no_build" ? "No build yet: run glint refresh." : kind === "network" ? "API unreachable: data freshness unknown." : "Couldn't load build info."}
+      <p className="text-meta text-caution" role="status">
+        {kind === "no_build" ? "No build yet: run glint refresh." : kind === "network" ? "Can't reach the API, so data freshness is unknown." : "Build info didn't load. Reload to try again."}
       </p>
     );
   }
-  if (!meta.data) return <p className="text-[11px] text-muted">Loading build info…</p>;
+  if (!meta.data) return <p className="text-meta text-muted">Loading build info…</p>;
   const m = meta.data;
   return (
-    <p className="text-[11px] text-muted">
-      Fundamentals: SEC bulk file of {formatDateTimeEt(m.as_of.fundamentals)} · Prices: close of {formatDate(m.as_of.prices)} · Build{" "}
-      <span className="font-mono">{m.build_id ?? "—"}</span>, {formatDateTimeEt(m.built_at)}
+    <p className="text-meta text-muted">
+      Filings as of {formatDateTimeEt(m.as_of.fundamentals)}. Prices at the close of {formatDate(m.as_of.prices)}. Build{" "}
+      <span className="font-code">{m.build_id ?? "—"}</span>, built {formatDateTimeEt(m.built_at)}.
     </p>
   );
 }

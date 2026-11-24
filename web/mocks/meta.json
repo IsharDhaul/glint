@@ -8,17 +8,17 @@
     "prices": "2026-01-01"
   },
   "universe_counts": {
-    "companies": 6000,
+    "companies": 300,
     "by_kind": {
-      "synthetic": 6000
+      "synthetic": 300
     },
     "by_exchange": {
-      "NYSE": 2178,
-      "Nasdaq": 3491,
-      "NYSE American": 331
+      "NYSE": 116,
+      "Nasdaq": 172,
+      "NYSE American": 12
     },
-    "foreign_filers": 300,
-    "stale": 187
+    "foreign_filers": 26,
+    "stale": 8
   },
   "source_timestamps": {},
   "last_run": null,

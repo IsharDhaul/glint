@@ -5,19 +5,36 @@ import { expect, test } from "@playwright/test";
 // Mock mode serves config/presets/*.json, so the gallery shows one card per file.
 const PRESET_COUNT = readdirSync(new URL("../../config/presets/", import.meta.url)).filter((f) => f.endsWith(".json")).length;
 
-test("presets gallery: a card per preset, and Open loads it in the screener", async ({ page }) => {
+test("presets gallery: a card per preset with a live count; the whole card opens it", async ({ page }) => {
   await page.goto("/presets?mock=ok");
   const cards = page.getByRole("article");
   await expect(cards).toHaveCount(PRESET_COUNT);
+  // Red-flag screens sit in their own group.
+  await expect(page.getByRole("region", { name: "Risk checks" }).getByRole("article")).toHaveCount(2);
   const qc = cards.filter({ has: page.getByRole("heading", { name: "Quality compounders" }) });
   await expect(qc).toContainText("ROIC ≥ 15.0%");
   await expect(qc).toContainText("Source:");
-  await qc.getByText("How to read it").click();
+  await expect(qc).toContainText(/\d+ compan(y matches|ies match) in this build/);
+  await qc.getByRole("button", { name: "Read more" }).click();
+  await expect(qc.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
   await expect(qc).toContainText("misses");
-  await qc.getByRole("link", { name: /Open Quality compounders/ }).click();
+  await expect(page).toHaveURL(/\/presets/); // Read more doesn't open the card
+  // A click anywhere on the card (here, its summary) opens the screen.
+  // force: the stretched link covers the text, so the real click lands on the link.
+  const summary = qc.getByText("High returns on capital");
+  await summary.evaluate((el) => el.scrollIntoView({ block: "center" })); // clear of the sticky banner
+  await summary.click({ force: true });
   await expect(page).toHaveURL(/\/\?s=/);
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Gross margin ≥ 40.0%");
+});
+
+test("a preset card's count matches the screener's", async ({ page }) => {
+  await page.goto("/presets?mock=ok");
+  const qc = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Quality compounders" }) });
+  const n = ((await qc.getByText(/in this build/).innerText()).match(/^([\d,]+)/) ?? [])[1];
+  await qc.getByRole("link", { name: /Open Quality compounders/ }).click();
+  await expect(page.getByRole("region", { name: "Results" }).getByText(new RegExp(`^${n} compan`))).toBeVisible();
 });
 
 test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
@@ -35,6 +52,22 @@ test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
 
   await page.goto("/metrics?mock=ok#gross_margin");
   await expect(page.locator("#gross_margin")).toBeInViewport();
+  // An entry: what it tells you, the formula in mono, when it misleads; no reason codes.
+  const fcf = page.getByRole("article", { name: "FCF yield" });
+  await expect(fcf).toContainText("When it misleads");
+  await expect(fcf.locator(".font-code").first()).toHaveText("fcf_ttm / market_cap");
+  for (const t of await page.getByRole("article").allTextContents()) expect(t).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b|metric_history|§/);
+  // Inputs that are metrics link to their entries.
+  await fcf.getByRole("link", { name: "Market cap" }).click();
+  await expect(page).toHaveURL(/#market_cap$/);
+  await expect(page.locator("#market_cap")).toBeInViewport();
+});
+
+test("metric names on the company page link to their dictionary entries", async ({ page }) => {
+  await page.goto("/company/SYN0186?mock=ok");
+  await page.getByRole("region", { name: "All metrics" }).getByRole("link", { name: "ROIC", exact: true }).click();
+  await expect(page).toHaveURL(/\/metrics#roic$/);
+  await expect(page.locator("#roic")).toBeInViewport();
 });
 
 test("about page states the principles and the disclaimer", async ({ page }) => {

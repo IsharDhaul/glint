@@ -16,33 +16,33 @@ test.describe("states (SPEC §3.3)", () => {
     await expect(page.getByRole("status", { name: "Loading results" })).toHaveCount(0);
   });
 
-  test("API down mid-session: banner, last results kept and greyed out", async ({ page }) => {
+  test("API down mid-session: banner, preview results greyed out", async ({ page }) => {
     // No ?mock= in the URL: the scenario then comes from sessionStorage, which the test flips.
     await page.goto("/");
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
     await openPreset(page);
-    const first = (await rows(page).first().getByRole("rowheader").textContent()) ?? "";
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "down"));
     await page.getByRole("button", { name: "Remove filter: FCF margin" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "API unreachable" })).toContainText("Showing the last results");
-    await expect(rows(page).first()).toContainText(first);
+    // The live preview keeps answering from this build's data, but nothing on screen is confirmed:
+    // it says so, and the results are greyed out.
+    await expect(page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" })).toContainText("a preview from this build's data");
+    await expect(rows(page).first()).toContainText(/SYN/);
     await expect(page.locator("div.opacity-50").filter({ has: page.getByRole("table") })).toBeVisible();
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
   });
 
   test("API down from the start: banner without promising old results", async ({ page }) => {
     await page.goto("/?mock=down");
-    const banner = page.getByRole("alert").filter({ hasText: "API unreachable" });
+    const banner = page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" });
     await expect(banner).toBeVisible();
     await expect(banner).not.toContainText("last results");
     await page.goto("/?mock=ok");
   });
 
-  test("empty result: sieve, binding filter to loosen, near misses", async ({ page }) => {
+  test("empty result: says what happened and what to do, with near misses", async ({ page }) => {
     await page.goto("/?mock=empty");
     await openPreset(page);
-    await expect(page.getByText("No companies pass.")).toBeVisible();
-    await expect(page.getByText(/Loosen the binding filter:/)).toBeVisible();
+    await expect(page.getByText(/^No company passes (all \d+ filters|the filter)\./)).toBeVisible();
     await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
     await page.goto("/?mock=ok");
   });
@@ -75,7 +75,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await page.keyboard.press("j");
     await expect(rows(page).nth(1)).toBeFocused();
 
-    await page.getByRole("button", { name: "+ Filter" }).click();
+    await page.getByRole("button", { name: "Add filter" }).click();
     await page.getByRole("combobox", { name: "Search metrics" }).fill("roic");
     await page.keyboard.press("Enter");
     const input = page.getByRole("textbox", { name: "ROIC threshold" });
@@ -86,22 +86,25 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await expect(input).toBeFocused();
   });
 
-  test("focus rings are the accent colour", async ({ page }) => {
+  test("focus rings are purple, with a paper gap", async ({ page }) => {
     await page.goto("/?mock=ok");
     await expect(rows(page).first()).toBeVisible();
-    const button = page.getByRole("button", { name: "+ Filter" });
+    const button = page.getByRole("button", { name: "Add filter" });
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
+    // --focus-ring: 2px paper, then 2px purple outside it. Compare with --purple as the browser
+    // resolves it (the CSS build may serve OKLCH as Lab).
     const ring = () =>
       button.evaluate((el) => {
-        const s = getComputedStyle(el);
-        const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-        const accent = `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
-        return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor === accent ? "accent" : s.outlineColor}`;
+        const probe = document.createElement("span");
+        probe.style.color = "var(--purple)";
+        document.body.append(probe);
+        const purple = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(el).boxShadow.includes(purple) ? "purple" : getComputedStyle(el).boxShadow;
       });
-    // transition-colors also fades outline-color in, so wait for it to settle.
-    await expect.poll(ring).toBe("solid 2px accent");
+    await expect.poll(ring).toBe("purple");
   });
 
   test("reduced motion turns off animation and transitions", async ({ page }) => {
@@ -128,7 +131,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     for (const path of ["/", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
       await page.goto(`${path}?mock=ok`);
       const banner = page.getByTestId("synthetic-banner");
-      await expect(banner, path).toHaveText("SYNTHETIC DATA: NOT REAL COMPANIES");
+      await expect(banner, path).toHaveText("Synthetic data: these are not real companies");
       await expect(banner.getByRole("button")).toHaveCount(0);
     }
   });

@@ -20,6 +20,24 @@ export function allowedComparators(unit: Unit): Comparator[] {
   return ["in", "eq", "neq", "not_null", "is_null"];
 }
 
+/** The comparator picker's options in words (the row's button keeps the symbol). */
+export const CMP_WORDS: Record<Comparator, string> = {
+  gte: "At least (≥)",
+  gt: "More than (>)",
+  lte: "At most (≤)",
+  lt: "Less than (<)",
+  between: "Between",
+  eq: "Is",
+  neq: "Is not",
+  in: "Is one of",
+  is_null: "Is missing",
+  not_null: "Has a value",
+  pct_rank_gte: "Percentile at least",
+  pct_rank_lte: "Percentile at most",
+  vs_sector_median_gte: "Relative to sector median, at least",
+  vs_sector_median_lte: "Relative to sector median, at most",
+};
+
 export const CMP_LABEL: Record<Comparator, string> = {
   gte: "≥",
   gt: ">",

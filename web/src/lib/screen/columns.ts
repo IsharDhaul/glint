@@ -18,7 +18,15 @@ export function userColumns(screen: Screen): string[] {
  * set of metric ids `/api/metrics` returned (it lists live metrics only).
  */
 export function withBadgeColumns(screen: Screen, live: { has(id: string): boolean }): Screen {
-  return { ...screen, columns: [...userColumns(screen), ...BADGE_COLUMNS.filter((c) => live.has(c))] };
+  return { ...screen, columns: [...withScore(screen, userColumns(screen)), ...BADGE_COLUMNS.filter((c) => live.has(c))] };
+}
+
+/** On a ranked screen the Score column is always shown, right after the name (or the ticker). */
+function withScore(screen: Screen, cols: string[]): string[] {
+  if (!screen.rank || screen.rank.factors.length === 0) return cols;
+  const rest = cols.filter((c) => c !== "rank_score");
+  const at = rest.indexOf("name") >= 0 ? rest.indexOf("name") + 1 : 1;
+  return [...rest.slice(0, at), "rank_score", ...rest.slice(at)];
 }
 
 /** Badge columns a response actually carries (absent ones aren't drawn, rather than shown as "—"). */
@@ -36,6 +44,13 @@ export function responseColumns(res: { results: { values: Record<string, unknown
   const first = res.results[0];
   if (!first) return userColumns(screen);
   return userColumns({ ...screen, columns: Object.keys(first.values) });
+}
+
+/** Show a metric's column (added after the last one) unless it's already there or isn't a metric column. */
+export function withMetricColumn(screen: Screen, metric: string, isMetric: boolean): Screen {
+  const cols = userColumns(screen);
+  if (!isMetric || cols.includes(metric)) return screen;
+  return { ...screen, columns: [...cols, metric] };
 }
 
 export function setColumns(screen: Screen, columns: string[]): Screen {

@@ -1,20 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { IconSwap } from "@/components/ui/IconSwap";
+import { useId, useState, memo } from "react";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { Menu } from "@/components/ui/Menu";
-import { Tooltip } from "@/components/ui/Tooltip";
 import type { components } from "@/lib/api/types";
-import { formatCount } from "@/lib/format";
-import { universeChips } from "@/lib/screen/universe";
+import { UniverseControl } from "./UniverseControl";
 import type { Screen } from "@/lib/screen/types";
 
 type Universe = components["schemas"]["Universe"];
 type PresetSummary = components["schemas"]["PresetSummary"];
 
-export function Toolbar({
-  screen,
+export const Toolbar = memo(function Toolbar({
+  name,
+  universe,
   onUniverse,
   presets,
   onPreset,
@@ -22,27 +21,40 @@ export function Toolbar({
   excluded,
   onExport,
   onShare,
+  compact = false,
+  universeOpen = false,
+  onUniverseOpen = () => {},
 }: {
-  screen: Screen;
+  name: string;
+  universe: Screen["universe"];
   onUniverse: (patch: Partial<Universe>) => void;
   presets: PresetSummary[];
   onPreset: (id: string) => void;
   buildCount: number | null;
   /** Companies outside the universe: the funnel's universe step `removed`. */
   excluded: number | null;
-  onExport: () => Promise<void>;
+  onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
+  /** Phones: CSV and Share move into a menu. */
+  compact?: boolean;
+  /** The universe panel, controlled so the sieve's universe tray can open it. */
+  universeOpen?: boolean;
+  onUniverseOpen?: (open: boolean) => void;
 }) {
+  const titleId = useId();
   const [busy, setBusy] = useState<"export" | "share" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [done, setDone] = useState<"export" | "share" | null>(null);
 
-  const run = async (kind: "export" | "share", fn: () => Promise<void>, done: string) => {
+  const run = async (kind: "export" | "share", fn: () => Promise<string | void>, done: string) => {
     setBusy(kind);
     try {
-      await fn();
-      setNotice(done);
+      const said = await fn();
+      setNotice(typeof said === "string" ? said : done);
+      setDone(kind);
+      setTimeout(() => setDone((d) => (d === kind ? null : d)), 1500);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Something went wrong.");
+      setNotice(e instanceof Error ? e.message : kind === "share" ? "Couldn't copy the link. Copy it from the address bar." : "Couldn't download the CSV. Try again.");
     } finally {
       setBusy(null);
       setTimeout(() => setNotice(null), 2500);
@@ -50,47 +62,49 @@ export function Toolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-2">
-      <h1 className="mr-1 truncate text-sm font-semibold" title={screen.name}>
-        {screen.name}
+    // A region named by the screen, so the title and universe sit in a landmark (main starts below).
+    <section aria-labelledby={titleId} className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
+      <h1 id={titleId} className={`mr-1 truncate text-section font-semibold text-ink ${compact ? "min-w-0 flex-1" : ""}`} title={name}>
+        {name}
       </h1>
-      <ul id="universe-chips" tabIndex={-1} aria-label="Universe" className="flex flex-wrap items-center gap-1 rounded">
-        {universeChips(screen.universe).map((c) => (
-          <li key={`${c.key}-${c.label}`}>
-            <Chip
-              onRemove={c.clear ? () => onUniverse(c.clear as Partial<Universe>) : undefined}
-              removeLabel={`Remove universe rule: ${c.label}`}
-            >
-              {c.label}
-            </Chip>
-          </li>
-        ))}
-        {excluded !== null && (
-          <li>
-            <Tooltip
-              side="bottom"
-              tip={`${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`}
-            >
-              <Chip tone="warn">{formatCount(excluded)} excluded</Chip>
-            </Tooltip>
-          </li>
-        )}
-      </ul>
+      {/* Phones: the title and actions share the first row, the universe takes the second. */}
+      <div className={compact ? "order-last basis-full" : "contents"}>
+        <UniverseControl
+          universe={universe}
+          onUniverse={onUniverse}
+          excluded={excluded}
+          buildCount={buildCount}
+          open={universeOpen}
+          onOpenChange={onUniverseOpen}
+        />
+      </div>
       <div className="ml-auto flex items-center gap-1">
-        <span aria-live="polite" className="mr-1 text-xs text-muted">
+        <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}
         </span>
         <Menu
           label="Presets"
           items={presets.map((p) => ({ id: p.id, label: p.name, hint: p.summary, onSelect: () => onPreset(p.id) }))}
         />
-        <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
-          <span aria-hidden>⤓</span> CSV
-        </Button>
-        <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
-          <span aria-hidden>🔗</span> Share
-        </Button>
+        {compact ? (
+          <Menu
+            label="More"
+            items={[
+              { id: "share", label: "Copy share link", onSelect: () => void run("share", onShare, "Link copied.") },
+              { id: "export", label: "Download CSV", onSelect: () => void run("export", onExport, "CSV downloaded.") },
+            ]}
+          />
+        ) : (
+          <>
+            <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
+              <IconSwap name={done === "export" ? "check" : "download"} names={["download", "check"]} /> CSV
+            </Button>
+            <Button onClick={() => run("share", onShare, "Link copied.")} disabled={busy !== null} aria-label="Copy share link">
+              <IconSwap name={done === "share" ? "check" : "link"} names={["link", "check"]} /> Share
+            </Button>
+          </>
+        )}
       </div>
-    </div>
+    </section>
   );
-}
+});

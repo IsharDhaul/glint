@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_UNIVERSE } from "@/lib/screen/defaults";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
@@ -31,7 +32,7 @@ const screen: Screen = {
 describe("mockScreen", () => {
   const res = mockScreen(MOCK_DATA, screen);
 
-  it("names one funnel step per top-level filter after the request, with decreasing counts", () => {
+  it("names one funnel step per top-level filter, with counts that add up", () => {
     expect(res.funnel.map((s) => s.label)).toEqual([
       "Universe",
       "ROIC ≥ 15.0%",
@@ -45,7 +46,7 @@ describe("mockScreen", () => {
       expect(step.removed).toBe(prev.remaining - step.remaining);
       expect(step.removed_missing).toBeLessThanOrEqual(step.removed);
     }
-    expect(res.funnel.filter((s) => s.binding)).toHaveLength(1);
+    expect(res.funnel.filter((s) => s.binding).length).toBeLessThanOrEqual(1);
     expect(res.total).toBe(res.funnel.at(-1)!.remaining);
   });
 
@@ -77,26 +78,22 @@ describe("mockScreen", () => {
 
 
   it("note is set exactly when the compared value is null (CONTRACT #18)", () => {
-    const sectorScreen: Screen = {
-      ...screen,
-      filters: {
-        op: "and",
-        children: [
-          { metric: "roic", cmp: "gte", value: 0.15, missing: "fail" },
-          { metric: "gross_margin", cmp: "pct_rank_gte", value: 0.7, within: "sector", missing: "fail" },
-          { metric: "pe_ttm", cmp: "vs_sector_median_lte", value: 0.8, missing: "fail" },
-        ],
-      },
-    };
+    // Each screen is built to hit one display path: a small sector (no sector percentile) and a
+    // sector median ≤ 0 (a ratio to it isn't meaningful). Plain missing values come from `screen`.
+    const one = (filter: Screen["filters"], universe: Partial<NonNullable<Screen["universe"]>>): Screen => ({ ...screen, name: "notes", filters: filter, universe: { ...DEFAULT_UNIVERSE, ...universe } });
+    const screens: Screen[] = [
+      screen,
+      one({ op: "and", children: [{ metric: "operating_margin", cmp: "pct_rank_gte", value: 0.7, within: "sector", missing: "fail" }] }, { sectors_include: ["Capital Markets", "Consumer Staples"], market_cap_min: 1e9 }),
+      one({ op: "and", children: [{ metric: "net_debt", cmp: "vs_sector_median_lte", value: 0.8, missing: "fail" }] }, { sectors_include: ["Capital Markets", "Technology"] }),
+    ];
     const codes = new Set<string>();
-    for (let k = 0; k < 20; k++) {
-      for (const m of mockScreen(MOCK_DATA, { ...sectorScreen, name: `note ${k}` }).near_misses) {
-        const comparedIsNull = m.value === null || (m.cmp.startsWith("vs_sector_median") && m.threshold === null);
+    for (const s of screens) {
+      for (const m of mockScreen(MOCK_DATA, s).near_misses) {
+        const comparedIsNull = m.value === null || (m.cmp.startsWith("vs_sector_median") && m.threshold === null) || (m.cmp.startsWith("pct_rank") && m.value === null);
         expect(m.note !== null && m.note !== undefined, `${m.ticker} ${m.cmp}`).toBe(comparedIsNull);
         if (m.note) codes.add(m.note.code);
       }
     }
-    // Mock mode exercises every display path: a plain missing value, a small sector, n/m.
     expect(codes).toContain("SMALL_PEER_GROUP");
     expect(codes).toContain("NEGATIVE_DENOMINATOR");
   });

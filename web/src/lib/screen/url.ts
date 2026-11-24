@@ -39,8 +39,46 @@ export function withScreenParam(search: string, s: string | null): string {
   return q ? `?${q}` : "";
 }
 
-/** A shareable absolute URL for a screen on the screener (no transient params like ?mock=). */
-export function shareUrl(origin: string, screen: Screen): string {
+/**
+ * The non-screen UI state that rides in the URL: the selected ticker, whether its drawer is open,
+ * and the companies pinned for comparison (at most MAX_PINNED).
+ */
+export type UiParams = { ticker: string | null; drawer: boolean; pinned?: string[] };
+
+export const MAX_PINNED = 3;
+
+/** `t` and `d` from a query string. A drawer can't be open without a ticker. */
+export function uiFromSearch(search: string): UiParams {
+  const params = new URLSearchParams(search);
+  const ticker = params.get("t")?.trim().toUpperCase() || null;
+  const pinned = (params.get("c") ?? "")
+    .split(",")
+    .map((t) => t.trim().toUpperCase())
+    .filter(Boolean)
+    .slice(0, MAX_PINNED);
+  return { ticker, drawer: ticker !== null && params.get("d") === "1", pinned };
+}
+
+/** The query string with `t` and `d` set (or removed), keeping every other parameter. */
+export function withUiParams(search: string, ui: UiParams): string {
+  const params = new URLSearchParams(search);
+  if (ui.ticker) params.set("t", ui.ticker);
+  else params.delete("t");
+  if (ui.ticker && ui.drawer) params.set("d", "1");
+  else params.delete("d");
+  if (ui.pinned !== undefined) {
+    if (ui.pinned.length > 0) params.set("c", ui.pinned.slice(0, MAX_PINNED).join(","));
+    else params.delete("c");
+  }
+  const q = params.toString();
+  return q ? `?${q}` : "";
+}
+
+/**
+ * A shareable absolute URL for a screen on the screener, with the selected ticker and open drawer
+ * when given (never transient params like ?mock=).
+ */
+export function shareUrl(origin: string, screen: Screen, ui: UiParams = { ticker: null, drawer: false }): string {
   const s = screenParam(screen);
-  return `${origin}/${s ? `?s=${s}` : ""}`;
+  return `${origin}/${withUiParams(s ? `?s=${s}` : "", ui)}`;
 }

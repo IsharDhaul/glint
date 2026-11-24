@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import lz from "lz-string";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/?mock=ok");
@@ -48,9 +49,10 @@ test("keyboard: j/k move between rows, Enter opens the drawer", async ({ page })
 });
 
 test("virtualised rows: End reaches the last row", async ({ page }) => {
-  await page.getByRole("button", { name: "Presets" }).click();
-  await page.getByRole("menuitem", { name: /Dilution watch/ }).click();
-  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText(" OR ");
+  // A broad screen, so there are more rows than fit on screen.
+  const broad = { dsl_version: 1, name: "Broad", filters: { op: "and", children: [{ metric: "revenue_ttm", cmp: "not_null" }] }, limit: 100, near_misses: false };
+  await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(broad))}`);
+  await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Revenue");
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
   const rows = page.locator("tbody tr[data-index]");
   await rows.first().focus();
@@ -67,4 +69,35 @@ test("text columns sort A→Z first, numbers biggest first (review fix)", async 
   await expect(page.getByRole("columnheader", { name: "Name" })).toHaveAttribute("aria-sort", "ascending");
   await page.getByRole("button", { name: "Market cap" }).click();
   await expect(page.getByRole("columnheader", { name: "Market cap" })).toHaveAttribute("aria-sort", "descending");
+});
+
+test("no 100-row cap: every passing company is in the table", async ({ page }) => {
+  // The default screen has no filters: the whole universe passes, more than the API's 100.
+  const heading = page.getByText(/^\d[\d,]* companies$/);
+  const n = Number((await heading.innerText()).replace(/\D/g, ""));
+  expect(n).toBeGreaterThan(100);
+  await expect(page.getByText(/Showing the first/)).toHaveCount(0);
+  const rows = page.locator("tbody tr[data-index]");
+  await rows.first().focus();
+  await page.keyboard.press("End");
+  await expect(page.locator(`tbody tr[data-index="${n - 1}"]`)).toBeFocused();
+});
+
+test("ranked screens show Score after the name; screened columns are crisp", async ({ page }) => {
+  await page.getByRole("button", { name: "Presets" }).click();
+  await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
+  const headers = page.getByRole("columnheader");
+  await expect(headers.nth(2)).toContainText("Name");
+  await expect(headers.nth(3)).toContainText("Score");
+});
+
+test("x pins a row for comparison (in the URL); names are readable", async ({ page }) => {
+  const first = page.locator("tbody tr[data-index]").first();
+  await first.focus();
+  await page.keyboard.press("x");
+  const ticker = ((await first.getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
+  await expect(page).toHaveURL(new RegExp(`[?&]c=${ticker}`));
+  await expect(first.getByRole("img", { name: "pinned" })).toBeVisible();
+  await page.keyboard.press("x");
+  await expect(page).not.toHaveURL(/[?&]c=/);
 });

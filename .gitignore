@@ -1,5 +1,6 @@
 # Data (raw lives outside the repo; builds and user DB are per checkout)
 data/
+!web/src/lib/data/
 *.duckdb
 *.duckdb.wal
 

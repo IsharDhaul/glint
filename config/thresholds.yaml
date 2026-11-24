@@ -7,45 +7,59 @@ float_tolerance: 1.0e-9
 # Flags (SPEC §2.10): questions, not verdicts. `{x}` is filled from the evidence; `{key}` (with an
 # optional format spec, e.g. `{sbc_to_revenue_gte:.0%}`) from the flag's own keys, so the
 # wording follows the threshold (flags/engine.py `render_question`).
+# severity: `caution` is about the business (dilution, coverage, cash); `info` is about reading
+# the data (a stale or restated filing, a changed fiscal year, a share count that lags the price).
 flags:
   dilution:
+    severity: caution
     share_count_change_yoy_gte: 0.05
     question: "Share count is up {x} in a year. What's driving the dilution?"
   earnings_without_cash:
+    severity: caution
     consecutive_fys: 2
     question: "Profits are reported but operating cash flow is negative. Why is cash lagging earnings?"
   receivables_outpacing:
+    severity: caution
     dso_change_yoy_gte: 0.20
     revenue_growth_yoy_lt: 0.10
     question: "Customers are taking longer to pay. Is revenue quality changing?"
   inventory_build:
+    severity: caution
     inventory_minus_revenue_growth_gte: 0.20
     question: "Inventory is growing much faster than sales. Is demand slowing?"
   goodwill_heavy:
+    severity: caution
     goodwill_to_assets_gte: 0.50
     question: "Goodwill and intangibles are {goodwill_to_assets_gte:.0%} or more of assets. How were the acquisitions priced?"
   thin_coverage:
+    severity: caution
     interest_coverage_lt: 2.0
     question: "EBIT covers interest less than {interest_coverage_lt:g} times. How exposed is it to rates or a downturn?"
   stale_filing:  # threshold: freshness.stale_annual_report_months (one number for the flag and the
     # universe's stale exclusion; flags/engine.py passes it in as `annual_report_age_months_gt`)
+    severity: info
     question: "The latest annual report is over {annual_report_age_months_gt} months old. Is the company late or delisting?"
   late_filer:  # read by universe/submissions.py (nt_filing_12m); the flag reads that boolean
+    severity: caution
     lookback_months: 12
     forms: ["NT 10-K", "NT 10-Q"]
     question: "The company filed a late-filing notice in the last {lookback_months} months. What delayed it?"
   negative_equity:
+    severity: caution
     equity_lte: 0
     question: "Equity is negative. Is that buybacks or accumulated losses? (P/B and ROE are n/m.)"
   heavy_sbc:
+    severity: caution
     sbc_to_revenue_gte: 0.15
     question: "Stock comp is {sbc_to_revenue_gte:.0%} or more of revenue. What are FCF and margins after SBC?"
   restated:  # P1
+    severity: info
     change_gt: 0.01
     lookback_fys: 2  # the latest two fiscal years
     items: [revenue, operating_income, net_income, cfo, total_assets, equity]
     question: "Prior figures were revised. What changed?"
   fy_change:  # read by universe/submissions.py (fy_end_changed); the flag reads that boolean
+    severity: info
     lookback_years: 2
     # Two annual reports whose period-end month-day differ by more than this are a change:
     # 52/53-week years move the period end by up to ~7 days.
@@ -57,6 +71,7 @@ flags:
   # them isn't tested. Market cap here is the metric's value (already split-adjusted for splits
   # the price data knows about).
   market_cap_implausible:
+    severity: info
     adv_sessions: 20
     market_cap_to_adv_lt: 1.0
     question: "Market cap is only {x} of the average day's trading over the last {adv_sessions} sessions. Is the share count out of date? Check recent 8-Ks and the latest 10-Q cover for a reverse split or new shares."

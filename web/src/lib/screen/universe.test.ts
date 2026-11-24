@@ -28,13 +28,15 @@ describe("defaults mirror the contract", () => {
 describe("universeChips", () => {
   it("default universe", () => {
     expect(universeChips(undefined).map((c) => c.label)).toEqual([
-      "US",
-      "US exchanges",
-      "ex-SPACs/funds/shells/no-common",
-      "≥ $1.00M/day",
-      "ex-stale",
-      "ex-no XBRL",
+      "US companies that file with the SEC",
+      "Listed on NYSE, Nasdaq, NYSE American or TXSE",
+      "Operating companies only",
+      "Trades at least $1M a day",
+      "Only companies with a recent annual report",
+      "Only companies with XBRL financials",
     ]);
+    // Locked rules say why.
+    for (const c of universeChips(undefined).filter((x) => x.clear === null)) expect(c.lockReason).toBeTruthy();
   });
 
   it("narrowed universe shows every rule, each with a way back", () => {
@@ -50,18 +52,19 @@ describe("universeChips", () => {
       max_days_since_filing: 450,
     });
     expect(chips.map((c) => c.label)).toEqual([
-      "US",
-      "NYSE + Nasdaq",
-      "ex-SPACs/funds/shells/no-common",
-      "ex-Banks, Utilities",
-      "$300M–$2.00B",
-      "≥ $1.00M/day",
-      "ex-foreign filers",
-      "ex-stale",
-      "ex-no XBRL",
-      "filed ≤ 450 d ago",
+      "US companies that file with the SEC",
+      "Listed on NYSE or Nasdaq",
+      "Operating companies only",
+      "Leaves out Banks and Utilities",
+      "Market cap $300M to $2B",
+      "Trades at least $1M a day",
+      "No foreign private issuers",
+      "Only companies with a recent annual report",
+      "Only companies with XBRL financials",
+      "Filed in the last 450 days",
     ]);
-    expect(chips.find((c) => c.label === "$300M–$2.00B")?.clear).toEqual({ market_cap_min: null, market_cap_max: null });
-    expect(chips.find((c) => c.label === "US")?.clear).toBeNull();
+    expect(chips.find((c) => c.label === "Market cap $300M to $2B")?.clear).toEqual({ market_cap_min: null, market_cap_max: null });
+    expect(chips.find((c) => c.key === "scope")?.clear).toBeNull();
+    expect(chips.find((c) => c.key === "exchanges")?.clear).toEqual({ exchanges: ["NYSE", "Nasdaq", "NYSE American", "TXSE"] });
   });
 });

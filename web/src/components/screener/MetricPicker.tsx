@@ -1,7 +1,8 @@
 "use client";
 
+import { Formula } from "@/components/ui/Formula";
+import { metricHref, splitDefinition } from "@/lib/metricText";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Badge } from "@/components/ui/Chip";
 import type { components } from "@/lib/api/types";
 import { FILTER_FIELDS } from "@/lib/screen/filters";
 import { BASIS_LABEL, BETTER_LABEL, CATEGORY_LABEL, CATEGORY_ORDER, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
@@ -67,16 +68,16 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
   };
 
   return (
-    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-bg/60 p-4 pt-[12vh]" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-ink/20 p-4 pt-[12dvh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex max-h-[70vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-line-strong bg-surface shadow-2xl"
+        className="flex max-h-[70dvh] w-full max-w-3xl flex-col overflow-hidden rounded-sheet border border-line-strong bg-paper shadow-overlay"
       >
         <div className="border-b border-line p-panel">
-          <h2 id={titleId} className="mb-2 text-xs font-semibold tracking-widest text-muted uppercase">
+          <h2 id={titleId} className="mb-2 text-section font-semibold text-ink-soft">
             {title}
           </h2>
           <input
@@ -93,18 +94,18 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
               setActive(0);
             }}
             onKeyDown={onKey}
-            className="h-ctl w-full rounded border border-line-strong bg-bg px-2.5 text-sm focus:border-accent"
+            className="h-ctl w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-forest"
           />
         </div>
         <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_18rem]">
           <ul id={listId} role="listbox" aria-label="Metrics" className="min-h-0 overflow-y-auto p-1">
-            {options.length === 0 && <li className="p-3 text-sm text-muted">No metric matches “{q}”.</li>}
+            {options.length === 0 && <li className="p-3 text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin” or “yield”.</li>}
             {options.map((o, i) => {
               const header = i === 0 || options[i - 1]?.group !== o.group ? CATEGORY_LABEL[o.group] : null;
               return (
                 <li key={o.id} role="presentation">
                   {header && (
-                    <div role="presentation" className="px-2 pt-2 pb-1 text-[10px] font-semibold tracking-widest text-muted uppercase">
+                    <div role="presentation" className="px-2 pt-2 pb-1 text-meta font-medium text-muted">
                       {header}
                     </div>
                   )}
@@ -115,16 +116,16 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
                     aria-selected={i === active}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => onPick(o.id)}
-                    className="flex cursor-pointer items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm aria-selected:bg-surface-2"
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-control px-2 py-1.5 text-label aria-selected:bg-dune"
                   >
                     <span>{o.name}</span>
-                    <span className="font-mono text-[10px] text-muted">{o.id}</span>
+                    <span className="font-code text-meta text-muted">{o.id}</span>
                   </div>
                 </li>
               );
             })}
           </ul>
-          <aside aria-live="polite" className="hidden border-l border-line p-panel text-sm md:block">
+          <aside aria-live="polite" className="hidden border-l border-line p-panel text-label md:block">
             {current && <Preview option={current} />}
           </aside>
         </div>
@@ -140,24 +141,24 @@ function Preview({ option }: { option: Option }) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <p className="font-medium">{d.name}</p>
-        {d.status !== "live" && (
-          <Badge tone="warn" title="Not computed in real builds yet; mock mode shows synthetic values">
-            planned
-          </Badge>
-        )}
       </div>
-      <p className="text-muted">{d.definition}</p>
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
+      {d.tells_you && <p className="text-ink-soft">{d.tells_you}</p>}
+      <Formula formula={splitDefinition(d.definition).formula} className="block text-meta text-ink-soft" />
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
         <dt className="text-muted">Unit</dt>
         <dd>{UNIT_LABEL[d.unit]}</dd>
         <dt className="text-muted">Basis</dt>
         <dd>{BASIS_LABEL[d.basis]}</dd>
-        <dt className="text-muted">Better</dt>
+        <dt className="text-muted">Direction</dt>
         <dd>{BETTER_LABEL[d.better]}</dd>
-        <dt className="text-muted">Tier</dt>
+        <dt className="text-muted">Source</dt>
         <dd>{TIER_LABEL[d.tier]}</dd>
       </dl>
-      {d.inputs.length > 0 && <p className="font-mono text-[10px] break-words text-muted">inputs: {d.inputs.join(", ")}</p>}
+      <a href={metricHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+        Full entry in the metric dictionary
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {d.inputs.length > 0 && <p className="text-meta break-words text-muted">Inputs: <span className="font-code">{d.inputs.join(", ")}</span></p>}
     </div>
   );
 }

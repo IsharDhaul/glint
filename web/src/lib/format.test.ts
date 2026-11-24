@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatBool,
+  formatUsdShort,
   formatCount,
   formatDate,
   formatDateTimeEt,
@@ -13,8 +14,25 @@ import {
   formatScore,
   formatUsd,
   formatValue,
+  formatGap,
+  formatPrice,
+  formatPercentile,
+  describePercentile,
   type Unit,
 } from "./format";
+
+describe("prices and percentiles", () => {
+  it("prices always have two decimals", () => {
+    expect(formatPrice(512.4)).toBe("$512.40");
+    expect(formatPrice(1204)).toBe("$1,204.00");
+  });
+  it("percentiles read p87, and say their direction", () => {
+    expect(formatPercentile(0.873)).toBe("p87");
+    expect(describePercentile(0.87, "higher", "Technology")).toBe("better than 87% of Technology");
+    expect(describePercentile(0.87, "lower", "Technology")).toBe("better than 13% of Technology");
+    expect(describePercentile(0.87, "neutral", "Technology")).toBe("higher than 87% of Technology");
+  });
+});
 
 const M = "−";
 
@@ -169,5 +187,25 @@ describe("dates", () => {
     expect(formatDateTimeEt("2026-07-02T07:00:00Z")).toBe("2026-07-02 03:00 ET");
     expect(formatDateTimeEt("2026-01-02T03:30:00Z")).toBe("2026-01-01 22:30 ET");
     expect(formatDateTimeEt(undefined)).toBe("—");
+  });
+});
+
+describe("formatGap", () => {
+  it("never shows a real gap as zero", () => {
+    expect(formatGap("frac", 0.0002)).toBe("< 0.1 pp");
+    expect(formatGap("frac", 0.075)).toBe("7.5 pp");
+    expect(formatGap("x", 0.02)).toBe("< 0.1x");
+    expect(formatGap("x", 0.4)).toBe("0.4x");
+  });
+});
+
+
+describe("formatUsdShort", () => {
+  it("drops trailing zeros for sentences", () => {
+    expect(formatUsdShort(1e6)).toBe("$1M");
+    expect(formatUsdShort(2e9)).toBe("$2B");
+    expect(formatUsdShort(1.5e9)).toBe("$1.5B");
+    expect(formatUsdShort(312e6)).toBe("$312M");
+    expect(formatUsdShort(300e6)).toBe("$300M");
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Unit } from "./format";
-import { inputAffix, inputText, parseInput, toDisplay, toStorage } from "./units";
+import { inputAffix, inputText, parseInput, toDisplay, toStorage, roundForInput } from "./units";
 
 describe("toStorage / toDisplay", () => {
   it("percent units convert ×100 exactly once", () => {
@@ -110,3 +110,14 @@ describe("inputAffix", () => {
     expect(inputAffix("score")).toEqual({});
   });
 });
+
+describe("roundForInput", () => {
+  it("rounds a dragged threshold to a typeable step in each unit", () => {
+    expect(roundForInput("frac", 0.152349)).toBe(0.152);
+    expect(roundForInput("x", 2.04)).toBe(2);
+    expect(roundForInput("days", 89.6)).toBe(90);
+    expect(roundForInput("usd", 1_234_567_890)).toBe(1_230_000_000);
+    expect(roundForInput("score", 0.4567)).toBe(0.46);
+  });
+});
+
