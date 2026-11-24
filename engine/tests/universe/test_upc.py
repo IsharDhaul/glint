@@ -14,6 +14,7 @@ from glint.universe.upc import (
     common_classes,
     confirmed_up_c,
     detect_up_c,
+    listed_class_symbols,
     review_candidate,
 )
 
@@ -177,12 +178,51 @@ def test_review_candidate_skips_detected_confirmed_and_two_listed_classes() -> N
     assert review_candidate(goog, RULE, None) is None  # GOOGL and GOOG both listed
 
 
+VGAS = ("vgas-20260930-cover.xml", "0001841425", "0001628280-26-072226")
+
+
+def test_a_warrant_symbol_is_not_a_listed_class() -> None:
+    """Verde Clean Fuels' cover (10-Q accn 0001628280-26-072226) tags VGAS on its Class A
+    member and VGASW on `WarrantsEachWholeWarrant...Member`: one listed class, not two."""
+    vgas = real(*VGAS)
+    assert set(vgas.symbols.values()) == {"VGAS", "VGASW"}
+    assert listed_class_symbols(vgas, RULE) == {"VGAS"}
+    assert len(listed_class_symbols(real("goog-20260930-cover.xml", "0001652044", "x"), RULE)) == 2
+
+
+def test_vgas_like_cover_is_now_a_review_candidate() -> None:
+    """VGAS itself is confirmed (#78), so the same cover under an unlisted CIK stands in for the
+    next one: Class A 22,049,621 + Class C 22,500,000, no NCI %, a warrant symbol beside VGAS."""
+    _, _, accn = VGAS
+    assert review_candidate(real(*VGAS), RULE, None) is None  # confirmed
+    note = review_candidate(real(VGAS[0], "0000000002", accn), RULE, 22_070_453)
+    assert note is not None and "CommonClassC 50.5%" in note and "of 44,549,621" in note
+
+
+@pytest.mark.parametrize("word", ["Warrant", "RIGHTS", "preferred", "Depositary", "Notes"])
+def test_non_equity_words_match_the_local_name_case_insensitively(word: str) -> None:
+    c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
+    c.symbols.update({"us-gaap:CommonClassAMember": "XYZ", f"xyz:Series{word}Member": "XYZW"})
+    assert listed_class_symbols(c, RULE) == {"XYZ"}
+    assert review_candidate(c, RULE, None) is not None
+
+
+def test_two_listed_classes_next_to_a_warrant_are_still_skipped() -> None:
+    c = cover({"us-gaap:CommonClassAMember": 60e6, "us-gaap:CommonClassBMember": 40e6}, [])
+    c.symbols.update({
+        "us-gaap:CommonClassAMember": "XYZ.A", "us-gaap:CommonClassBMember": "XYZ.B",
+        "xyz:WarrantsMember": "XYZWS",
+    })  # fmt: skip
+    assert listed_class_symbols(c, RULE) == {"XYZ.A", "XYZ.B"}
+    assert review_candidate(c, RULE, None) is None
+
+
 def test_a_cik_in_both_lists_is_rejected() -> None:
     dup = {"cik": "0000000009", "ticker": "X", "source": "s", "quote": "q"}
     with pytest.raises(ValidationError, match="more than once"):
         UpCRule(
             nci_tolerance=0.01, min_class_share=0.04, candidate_min_ratio=1.05,
-            total_member_tolerance=0.005,
+            total_member_tolerance=0.005, non_equity_symbol_words=("Warrant",),
             confirmed=(UpCConfirm(**dup, keyed_by="k"),), excluded=(dup,),  # pyright: ignore[reportArgumentType]
         )  # fmt: skip
 

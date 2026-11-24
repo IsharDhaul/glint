@@ -210,11 +210,17 @@ no_common_equity:
 # total_member_tolerance: with 3+ cover class members, one whose shares equal the sum of all the
 #   others within this fraction is their total, not another class (GCT, KNSA tag a
 #   CommonStockMember = the sum of their class members; ZETA a CommonClassAAndCommonClassB).
+# non_equity_symbol_words: `--up-c-candidates` drops a cover whose classes trade under 2+
+#   symbols (separately listed classes), but a cover also tags symbols on warrants, rights,
+#   preferred, depositary shares and notes. A symbol counts only if its class member's local name
+#   (after the prefix, e.g. WarrantsEachWholeWarrant...Member) contains none of these words,
+#   matched case-insensitively. From VGAS (#78): its warrant symbol VGASW hid it from the list.
 up_c:
   nci_tolerance: 0.01
   min_class_share: 0.04
   candidate_min_ratio: 1.05
   total_member_tolerance: 0.005
+  non_equity_symbol_words: [Warrant, Right, Preferred, Depositary, Note, Debenture]
   confirmed:
     - cik: "0001823945"
       ticker: OWL
@@ -541,6 +547,16 @@ up_c:
       keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
       classes: [SUN, CommonClassDUnits]
       structure: "unlisted economically equivalent units (not an Up-C)"
+    # 2026-11-23: found once `--up-c-candidates` stopped counting warrant/right/note symbols as
+    # listed classes (WT-01 follow-up). ANNA: Class C 25,994,400 on the 10-Q cover (accn
+    # 0001845123-26-000005) = Nautilus's 25,994,400 Class C HoldCo Units; the units redeem for
+    # Class A at "the one-to-one exchange ratio applicable to the exercise of the HoldCo Holder
+    # Redemption Right" (same 10-K).
+    - cik: "0001845123"
+      ticker: ANNA
+      source: "10-K FY2025, accn 0001213900-26-036606"
+      quote: "Nautilus Resources LLC received 25,994,400 Class C HoldCo Units, together with 25,994,400 shares of Class C Common Stock, which carry voting rights but no economic interest in AleAnna, Inc."
+      keyed_by: "Claude for Ishar Dhaul, 2026-11-23"
   excluded:
     - cik: "0001883685"
       ticker: DKNG
@@ -585,3 +601,44 @@ up_c:
       ticker: ESRT
       source: "10-K FY2025, accn 0001541401-26-000008"
       quote: "Each outstanding share of Class B common stock, when accompanied by 49 operating partnership units, entitles the holder thereof to 50 votes on all matters on which Class A common securityholders are entitled to vote, including the election of directors."
+    # 2026-11-23: found once `--up-c-candidates` stopped counting warrant/right/note symbols as
+    # listed classes (WT-01 follow-up); summing the cover would be wrong for each.
+    # SF: the cover tags its 5.20% senior notes ($225,000,000 principal) as a class member.
+    - cik: "0000720672"
+      ticker: SF
+      source: "10-K FY2025, accn 0001193125-26-067130"
+      quote: "5.20% Senior Notes due 2047 ( SFB ) New York Stock Exchange $ 225,000,000"
+    # AENT: all 60,000,000 Class E shares are contingent merger consideration held in escrow.
+    - cik: "0001823584"
+      ticker: AENT
+      source: "10-K for the fiscal year ended 2026-06-30, accn 0001493152-26-042141"
+      quote: "The 60 million contingent Class E shares are set aside in an escrow account as additional consideration contingent on triggering events occurring within 10 years after the Merger"
+    # FBYD: an Up-C (Class B moves "only if such holder also simultaneously transfers an equal
+    # number of such holder’s Falcon’s Opco Units", Ex 4.4), but the cover's 72,169,750 Class B
+    # include 24,375,000 unearned escrowed earnout shares: the 10-Q (accn 0001193125-26-456950)
+    # balance sheet has 47,794,750 Class B outstanding. A cover sum would overstate by 20%.
+    - cik: "0001937987"
+      ticker: FBYD
+      source: "10-K FY2025, accn 0001193125-26-131874"
+      quote: "a total of 1,000,000 earnout shares denominated as Class A common stock and 39,000,000 earnout shares denominated as Class B common stock and 39,000,000 earnout units are outstanding, each of which will be earned, released and delivered upon satisfaction of, or forfeited and canceled upon the failure of, certain milestones"
+    # RUM: Class C is economic through its tandem ExchangeCo Share ("exchangeable at any time by
+    # the holder on a one-to-one basis into Class A Common Stock"), but Class D (95,791,120,
+    # Mr. Pavlovski's high-vote class) has no economics and no paired unit, and 76,412,604
+    # earnout shares sit in escrow (10-Q accn 0001213900-26-118479).
+    - cik: "0001830081"
+      ticker: RUM
+      source: "10-K FY2025, accn 0001213900-26-024099"
+      quote: "The holders of shares of Class D Common Stock are not entitled to receive dividends and other distributions declared or paid by the Company."
+    # USDE: Class B is issued alongside Class A (one of each per SC Assets share, ENA
+    # contribution and RSU), not paired with units: like XXI.
+    - cik: "0002080215"
+      ticker: USDE
+      source: "10-Q for the period ended 2026-09-30, accn 0001213900-26-120713"
+      quote: "Holders of shares of Class B common stock are entitled to one vote per share held and are not entitled to participate in dividends or receipt of any of the Company’s assets in the event of any dissolution, liquidation or winding up."
+    # ZEO: an Up-C (Class B OpCo units exchange 1:1 with their Class V), but Class V 17,080,000
+    # = 15,580,000 exchangeable units + 1,500,000 paired with the Sponsor's convertible OpCo
+    # preferred units (10-Q accn 0001213900-26-120848), so the sum counts preferred: like ANDG.
+    - cik: "0001865506"
+      ticker: ZEO
+      source: "10-K FY2025, accn 0001213900-26-037791"
+      quote: "Sponsor – convertible OpCo preferred units and paired Class V shares 1,500,000"
