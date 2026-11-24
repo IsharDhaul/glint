@@ -649,7 +649,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "mixed",
-      "definition": "nopat_ttm / average invested capital. NOPAT = EBIT × (1 − t); t = income_tax / pretax_income clamped to [0, 35%]; if pretax income ≤ 0, t = 21% with note ASSUMED_TAX_RATE. Invested capital = total_debt + equity + minority_interest − cash − st_investments, averaged over MRQ and the balance sheet about a year earlier (untagged minority interest and short-term investments count as none); null (NEGATIVE_DENOMINATOR) if the average ≤ 0.",
+      "definition": "nopat_ttm / average invested capital. NOPAT = EBIT × (1 − t); t = income_tax / pretax_income clamped to [0, 35%]; if pretax income ≤ 0, t = 21% with note ASSUMED_TAX_RATE. Invested capital = total_debt + equity + minority_interest − cash − st_investments, averaged over MRQ and the balance sheet about a year earlier (on the fiscal-year history: that fiscal year end and the one before) (untagged minority interest and short-term investments count as none); null (NEGATIVE_DENOMINATOR) if the average ≤ 0.",
       "inputs": [
         "operating_income",
         "income_tax",
@@ -952,7 +952,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "q",
-      "definition": "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio).",
+      "definition": "diluted_shares (latest discrete quarter) / same quarter 1 year ago − 1; on the fiscal-year history, the full-year diluted weighted average / the prior fiscal year's − 1. The earlier count is adjusted for splits between the two counts that the company's own filings confirm (a later filing restated a share count by the split's ratio).",
       "inputs": [
         "diluted_shares"
       ],
