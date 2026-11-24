@@ -45,6 +45,11 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   them, they're left out and the cell's ⓘ says so (`INPUT_EXCLUDES`) (WT-03.md, WT-06.md
   2026-11-22).
 - **Financing obligations** (e.g. sale-leasebacks presented with leases) are not added.
+- **Cash can include restricted cash, with no note saying so** (v1; WT-11.md 2026-11-24, user
+  decision). Where a filer tags only `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents`
+  (604 default-universe companies on the release build, SBUX among them), that is Glint's cash,
+  so net debt, EV and cash/market cap count restricted cash. `concepts.yaml` marks the tag
+  "flag it", but no cell note is shown yet.
 - **EPS growth does not subtract preferred dividends** (no preferred-dividend line item yet;
   WT-06.md 2026-10-30).
 - **Cost of revenue excluding D&A** is used as a last resort, so those filers' gross margin reads
