@@ -69,6 +69,9 @@ class UpCRule(BaseModel):
     candidate_min_ratio: float = Field(gt=0)
     # a cover member within this fraction of the sum of 2+ other members is their total
     total_member_tolerance: float = Field(ge=0, lt=1)
+    # review list only: a cover symbol on a member whose local name has one of these words
+    # (case-insensitive) isn't a listed class (VGAS's warrant VGASW)
+    non_equity_symbol_words: tuple[str, ...] = Field(min_length=1)
     confirmed: tuple[UpCConfirm, ...] = ()
     excluded: tuple[UpCExclude, ...] = ()
 
@@ -218,6 +221,18 @@ def confirmed_up_c(cover: Cover, entry: UpCConfirm) -> UpC | None:
     return UpC(total, as_of, cover.accn, cover.filed, evidence)
 
 
+def listed_class_symbols(cover: Cover, rule: UpCRule) -> set[str]:
+    """The cover's trading symbols, less those on a member whose local name contains one of
+    `rule.non_equity_symbol_words` (case-insensitive): a warrant, right, preferred, depositary
+    share or note symbol is not a listed common class. An undimensioned symbol always counts."""
+    words = [w.lower() for w in rule.non_equity_symbol_words]
+    return {
+        sym
+        for member, sym in cover.symbols.items()
+        if sym and not any(w in member.split(":")[-1].lower() for w in words)
+    }
+
+
 def review_candidate(cover: Cover, rule: UpCRule, glint_shares: float | None) -> str | None:
     """A multi-class cover the Up-C logic leaves alone that a person should look at: 2+ common
     classes of at least `min_class_share` each, at most one of them listed, and neither detected,
@@ -226,7 +241,8 @@ def review_candidate(cover: Cover, rule: UpCRule, glint_shares: float | None) ->
     read, not a rule. `glint_shares` is Glint's latest `shares_outstanding` (None: no count):
     when the cover total is under `candidate_min_ratio` × that count, Glint's count already
     includes the other classes, so summing the cover would change nothing worth reviewing.
-    Returns what the cover shows, or None."""
+    Symbols on warrants and other non-equity members don't count as listed classes
+    (`listed_class_symbols`). Returns what the cover shows, or None."""
     if rule.is_excluded(cover.cik) or rule.confirmed_entry(cover.cik) is not None:
         return None
     classes = common_classes(cover, rule.total_member_tolerance)
@@ -235,7 +251,7 @@ def review_candidate(cover: Cover, rule: UpCRule, glint_shares: float | None) ->
         return None
     if glint_shares is not None and total < rule.candidate_min_ratio * glint_shares:
         return None
-    if len({s for s in cover.symbols.values() if s}) > 1 or detect_up_c(cover, rule) is not None:
+    if len(listed_class_symbols(cover, rule)) > 1 or detect_up_c(cover, rule) is not None:
         return None
     shares = ", ".join(f"{_label(m)} {v / total:.1%}" for m, v in classes.items())
     nci = sorted({n.value for n in cover.nci if 0 < n.value < 1})
