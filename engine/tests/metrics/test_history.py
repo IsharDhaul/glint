@@ -79,6 +79,24 @@ def test_applicability_and_no_null_rows(hist: pl.DataFrame) -> None:
     assert hist["value"].null_count() == 0
 
 
+def test_share_count_point_without_a_flow_row() -> None:
+    """The latest diluted count's date has no TTM row (here a 16-week quarter ends 2026-09-05):
+    the series still ends there, as the snapshot's share_count_change_yoy does."""
+    q_end, ago = D(2026, 9, 5), D(2025, 9, 6)
+    rows: list[tuple[object, ...]] = [
+        ("A", "revenue", "ttm", E0, 1000),
+        ("A", "diluted_shares", "q", E0, 104),
+        ("A", "diluted_shares", "q", E1, 100),
+        ("A", "diluted_shares", "q", q_end, 99),
+        ("A", "diluted_shares", "q", ago, 110),
+    ]
+    h = build_history(companies([{"cik": "A"}]), fin(rows), Params(), window=45)
+    assert point(h, "A", "share_count_change_yoy", "ttm", q_end) == pytest.approx(-0.1)
+    assert point(h, "A", "share_count_change_yoy", "ttm", E0) == pytest.approx(0.04)
+    assert point(h, "A", "revenue_ttm", "ttm", q_end) is None  # no flow at that date: no point
+    assert h.filter(pl.col("metric_id") == "revenue_ttm").height == 1
+
+
 def test_cap_currency_and_eligibility() -> None:
     fy_end = D(2025, 12, 31)
     rows: list[tuple[object, ...]] = []
