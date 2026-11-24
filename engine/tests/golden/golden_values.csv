@@ -51,15 +51,15 @@ MU,total_assets,fy,2026-09-03,195888000000,USD,0000723125-26-000023,"10-K FY2026
 SBUX,revenue,fy,2025-09-28,37184400000,USD,0000829224-25-000114,"10-K FY2025, Consolidated Statements of Earnings (R3.htm): Revenues (the filing's label), FY2025 ($ millions, 37,184.4)","claude-chat, confirmed by Ishar",2026-11-24
 SBUX,net_income,fy,2025-09-28,1856400000,USD,0000829224-25-000114,"10-K FY2025, Consolidated Statements of Earnings (R3.htm): Net earnings attributable to Starbucks, FY2025 ($ millions, 1,856.4; not the 1,856.7 including noncontrolling interests)","claude-chat, confirmed by Ishar",2026-11-24
 SBUX,total_assets,fy,2025-09-28,32019700000,USD,,"10-K FY2025 (0000829224-25-000114), Consolidated Balance Sheets (R7.htm): Total assets, September 28 2025 ($ millions, 32,019.7). Glint takes the same figure from the September 28 2025 comparative column of the Q3 FY2026 10-Q (0000829224-26-000130), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
-O,revenue,fy,2025-12-31,,USD,,,,
-O,net_income,fy,2025-12-31,,USD,,,,
-O,total_assets,fy,2025-12-31,,USD,,,,
+O,revenue,fy,2025-12-31,5749377000,USD,0000726728-26-000011,"10-K FY2025, Consolidated Statements of Income and Comprehensive Income (R5.htm): Total revenue, 2025 ($ thousands, 5,749,377)","claude-chat, confirmed by Ishar",2026-11-24
+O,net_income,fy,2025-12-31,1058590000,USD,0000726728-26-000011,"10-K FY2025, Consolidated Statements of Income and Comprehensive Income (R5.htm): Net income available to common stockholders, 2025 ($ thousands, 1,058,590; not the 1,069,783 including noncontrolling interests)","claude-chat, confirmed by Ishar",2026-11-24
+O,total_assets,fy,2025-12-31,72795612000,USD,,"10-K FY2025 (0000726728-26-000011), Consolidated Balance Sheets (R3.htm): Total assets, December 31 2025 ($ thousands, 72,795,612). Glint takes the same figure from the December 31 2025 comparative column of the Q2 2026 10-Q (0000726728-26-000048), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
 KHC,revenue,fy,2025-12-27,24942000000,USD,0001637459-26-000009,"10-K FY2025, Consolidated Statements of Income (R3.htm): Net sales (the filing's label), FY ended December 27 2025 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
 KHC,net_income,fy,2025-12-27,-5846000000,USD,0001637459-26-000009,"10-K FY2025, Consolidated Statements of Income (R3.htm): net loss attributable to common shareholders, FY2025 ($ millions, −5,846; not the −5,848 including noncontrolling interest)","claude-chat, confirmed by Ishar",2026-11-24
 KHC,total_assets,fy,2025-12-27,81786000000,USD,,"10-K FY2025 (0001637459-26-000009), Consolidated Balance Sheets (R5.htm): Total assets, December 27 2025 ($ millions). Glint takes the same figure from the December 27 2025 comparative column of the Q2 2026 10-Q (0001637459-26-000054), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
-GOOGL,revenue,fy,2025-12-31,,USD,,,,
-GOOGL,net_income,fy,2025-12-31,,USD,,,,
-GOOGL,total_assets,fy,2025-12-31,,USD,,,,
+GOOGL,revenue,fy,2025-12-31,402836000000,USD,0001652044-26-000018,"10-K FY2025, Consolidated Statements of Income (R5.htm): Revenues, 2025 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
+GOOGL,net_income,fy,2025-12-31,132170000000,USD,0001652044-26-000018,"10-K FY2025, Consolidated Statements of Income (R5.htm): Net income, 2025 ($ millions)","claude-chat, confirmed by Ishar",2026-11-24
+GOOGL,total_assets,fy,2025-12-31,595281000000,USD,,"10-K FY2025 (0001652044-26-000018), Consolidated Balance Sheets (R3.htm): Total assets, December 31 2025 ($ millions). Glint takes the same figure from the December 31 2025 comparative column of the Q3 2026 10-Q (0001652044-26-000084), the latest filing to report it","claude-chat, confirmed by Ishar",2026-11-24
 RIVN,revenue,fy,2025-12-31,,USD,,,,
 RIVN,net_income,fy,2025-12-31,,USD,,,,
 RIVN,total_assets,fy,2025-12-31,,USD,,,,
