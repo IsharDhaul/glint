@@ -41,6 +41,24 @@ export const SECTOR_OVERRIDES: {
     reason:
       "Registered under SIC 7389 (business services, a catch-all), but operates 26 hospital facilities, including micro-hospitals and specialty hospitals, plus physician networks (10-K for FY2025). Hospitals sit in Health Care.",
   },
+  {
+    ticker: "EBAY",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 7389 (business services, a catch-all), but the 10-K calls it \"a global commerce leader and third-party marketplace\" (10-K for FY2025). Online retail sits in Consumer Discretionary.",
+  },
+  {
+    ticker: "ETSY",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 7389 (business services, a catch-all), but it operates \"two-sided online marketplaces that connect millions of creative entrepreneurs with buyers around the world\" (10-K for FY2025). Online retail sits in Consumer Discretionary.",
+  },
+  {
+    ticker: "PYPL",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (business services, a catch-all), but its \"products are designed to enable digital payments\" (10-K for FY2025). Digital payments platforms sit in Technology.",
+  },
 ];
 
 export const METHODOLOGY: MethodologySection[] = [

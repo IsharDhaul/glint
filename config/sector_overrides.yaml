@@ -31,3 +31,23 @@ overrides:
       SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
       0001628280-26-015168) describes 26 hospital facilities "including micro-hospitals, specialty
       hospitals" and physician networks. Hospitals sit in Health Care, as HCA and THC (SIC 8062) do.
+  - ticker: EBAY
+    sector: Consumer Discretionary
+    reason: >-
+      SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
+      0001065088-26-000027) calls it "a global commerce leader and third-party marketplace".
+      Online retail sits in Consumer Discretionary, as AMZN (SIC 5961) and MELI do.
+  - ticker: ETSY
+    sector: Consumer Discretionary
+    reason: >-
+      SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
+      0001370637-26-000019) says it operates "two-sided online marketplaces that connect millions
+      of creative entrepreneurs with buyers around the world". Online retail sits in Consumer
+      Discretionary, as AMZN (SIC 5961) and MELI do.
+  - ticker: PYPL
+    sector: Technology
+    reason: >-
+      SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
+      0001633917-26-000024) says "Our products are designed to enable digital payments". Digital
+      payments platforms sit in Technology, as XYZ (Block, SIC 7372) and TOST (SIC 7374) do; not
+      Banks, whose bank-specific rules would mark its metrics not meaningful.
