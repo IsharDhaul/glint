@@ -19,3 +19,15 @@ overrides:
       0001254699-26-000018) still reports 1 share and no EPS, so the no_common_equity rule matches
       it. Remove once a 10-Q reports QVC Group's real share count.
     review_by: 2026-11-30
+  - ticker: MELI
+    sector: Consumer Discretionary
+    reason: >-
+      SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
+      0001099590-26-000006) calls it "the leading online commerce and fintech ecosystem in Latin
+      America". Online retail sits in Consumer Discretionary, as AMZN (SIC 5961) does.
+  - ticker: NUTX
+    sector: Health Care
+    reason: >-
+      SIC 7389 (business services, a catch-all), but its 10-K for FY2025 (accn
+      0001628280-26-015168) describes 26 hospital facilities "including micro-hospitals, specialty
+      hospitals" and physician networks. Hospitals sit in Health Care, as HCA and THC (SIC 8062) do.
