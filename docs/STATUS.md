@@ -64,6 +64,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #83 | WT-01 | ✅ | 2026-11-24 | decisions line: share-basis items recorded, not changed (RANI, ESRT/NMRK/TAP, FCNCA, PARA, RPC, exchange-axis symbols, primary ticker on a non-equity listing: ASST, GEG) |
 | #84 | WT-06 | ✅ | 2026-11-24 | fix: Strive (ASST) priced at its common stock, not the SATS preferred (`non_common_symbols`); $7.76B → $1.31B |
 | #87 | WT-06 | ✅ | 2026-11-24 | fix: Great Elm (GEG) priced at its common stock, not the GEGGL notes (`non_common_symbols`); $763.5M → $66.3M |
-| #88 | WT-03, WT-06 | 🟦 | | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
+| #88 | WT-03, WT-06 | ✅ | 2026-11-24 | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)

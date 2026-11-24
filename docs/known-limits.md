@@ -45,6 +45,28 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   them, they're left out and the cell's ⓘ says so (`INPUT_EXCLUDES`) (WT-03.md, WT-06.md
   2026-11-22).
 - **Financing obligations** (e.g. sale-leasebacks presented with leases) are not added.
+- **IFRS bonds are added to debt only where the filing makes them a separate line** (v1; WT-03.md
+  2026-11-24, #88). Non-current bonds and notes are used where `LongtermBorrowings` isn't tagged,
+  and summed with it only per company from the balance sheet (TSMC so far). Adding them for
+  every filer would double count, because many include the bonds in borrowings. For the 58 other
+  default-universe IFRS filers that tagged bonds or notes since 2025, debt may be understated;
+  each needs its own balance-sheet check:
+  - **Borrowings and bonds the same figure** (the same line tagged twice; nothing missing): WPP,
+    RTO, WIT, OTLY.
+  - **Borrowings larger than bonds, inclusion not settled** (plainly included for NVO, NGG and
+    TLX): NVO, NGG, ASX, TX, AGRO, PBA, KEN, BIOX, RNW, TLX.
+  - **Bonds larger than borrowings** (separate lines, so debt is understated): NMG, HITI.
+  - **Only an all-bonds total (`BondsIssued` / `NotesAndDebenturesIssued`, usually a breakdown of
+    borrowings in the debt note) or only current notes:** DEO, NWG, SNN, RIO, TIGO, GDXU, ICL, SAP,
+    PDS, SMFG, DNN, SLF, GGAL, EQNR, LYG, BBD, NAK, BTE, USAS, BTI, TAK, BIPI, BSBR, EVGN, CMBT,
+    SPRC, VBNK, NXE, FNUC, VMAR, ELVA, GRAB, QUCY, LCFY, ALVO, HLN, LZM, COOT, TURB, ISOU, KYIV,
+    BGSI. Where borrowings are tagged (DEO, RIO, SAP, EQNR, BTI, TAK, HLN…) they likely already
+    include the bonds; where none are (NAK, TURB, SPRC, NXE, QUCY, LCFY and the banks), the
+    debt is missing.
+  - IFRS current bonds and notes are not read on their own: short-term borrowings often already
+    include them.
+  - IFRS short-term investments count the amortised-cost and FVOCI lines only per company
+    (TSMC); for banks the amortised-cost line is loans.
 - **Cash can include restricted cash, with no note saying so** (v1; WT-11.md 2026-11-24, user
   decision). Where a filer tags only `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents`
   (604 default-universe companies on the release build, SBUX among them), that is Glint's cash,
