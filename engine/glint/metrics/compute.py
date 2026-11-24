@@ -19,8 +19,9 @@ from glint.metrics.foreign import with_foreign_price_ok
 from glint.metrics.inputs import build_inputs, join_prices
 from glint.metrics.params import Params
 from glint.metrics.prices import add_split_ratios
-from glint.metrics.primary import finalize_primary, with_listing_kind
+from glint.metrics.primary import NonCommon, finalize_primary, with_listing_kind
 from glint.metrics.share_classes import ShareClassEntry, with_share_classes
+from glint.universe.listed_classes import load_non_common_symbols
 
 CATEGORY_MODULES = defs.__all__  # importing `defs` registers every metric function
 
@@ -43,10 +44,13 @@ def prepare(
     as_of_prices: date | None,
     share_classes: Mapping[str, ShareClassEntry],
     split_confirm_tolerance: float,
+    non_common: NonCommon | None = None,
 ) -> pl.DataFrame:
     """The inputs frame with prices for the final primary ticker, split ratios and eligibility.
-    `split_confirm_tolerance` (`Params`): see `prices.confirmed_splits`."""
-    companies = finalize_primary(companies, stats)
+    `split_confirm_tolerance` (`Params`): see `prices.confirmed_splits`. `non_common`: symbols
+    that are never the primary ticker, `config/share_classes.yaml` `non_common_symbols` if None."""
+    non_common = load_non_common_symbols() if non_common is None else non_common
+    companies = finalize_primary(companies, stats, non_common)
     frame = join_prices(build_inputs(companies, fin, concepts), stats)
     frame = frame.with_columns(
         pl.lit(as_of_fundamentals, pl.Date).alias("as_of_fundamentals"),
@@ -55,7 +59,7 @@ def prepare(
     splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
     frame = add_split_ratios(frame, splits, fin, split_confirm_tolerance)
     frame = with_foreign_price_ok(frame)
-    frame = with_listing_kind(frame)
+    frame = with_listing_kind(frame, non_common)
     return with_share_classes(frame, share_classes, stats, splits)
 
 

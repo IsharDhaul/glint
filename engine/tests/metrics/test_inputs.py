@@ -1,12 +1,16 @@
 """Inputs frame: one TTM end and one MRQ date per company, year-ago lookups, FY ladder."""
 
 from datetime import date
+from pathlib import Path
 
 import polars as pl
+import pytest
+from pydantic import ValidationError
 
 from glint.financials.concepts import load_concepts
 from glint.metrics.inputs import build_inputs, period_ends, shift_years
-from glint.metrics.primary import finalize_primary
+from glint.metrics.primary import finalize_primary, listing_kind
+from glint.universe.listed_classes import load_non_common_symbols
 from tests.metrics.helpers import companies, fin
 
 D = date
@@ -96,3 +100,38 @@ def test_primary_ticker_is_most_liquid_common_class() -> None:
     assert out["primary_ticker"].to_list() == ["GOOG", "ABLV", "BRK.B", "NEW"]
     # the warrant never wins; a tie keeps the provisional class; no prices keeps it too
     assert out["primary_ticker_provisional"].to_list() == ["GOOGL", "ABLV", "BRK.B", "NEW"]
+
+
+def test_configured_non_common_symbol_is_never_primary() -> None:
+    # Strive's 10-Q cover lists SATS as "15.00% Series A Perpetual SATS Preferred Stock"; it
+    # trades more than the common (ASST), and has no suffix that marks it as a preferred
+    cs = companies([
+        {"cik": "0001920406", "tickers": ["ASST", "SATS", "SATA"], "primary_ticker": "SATS",
+         "exchange": "Nasdaq"},
+        {"cik": "5", "tickers": ["SATS"], "primary_ticker": "SATS", "exchange": "Nasdaq"},
+        {"cik": "6", "tickers": ["ONLY", "PREF"], "primary_ticker": "PREF", "exchange": "NYSE"},
+    ])  # fmt: skip
+    stats = pl.DataFrame({
+        "ticker": ["ASST", "SATS", "SATA"], "avg_dollar_volume_3m": [2.3e8, 7.2e8, 5e7],
+    })  # fmt: skip
+    non_common = {"0001920406": frozenset({"SATS", "SATA"}), "6": frozenset({"PREF"})}
+    out = finalize_primary(cs, stats, non_common)
+    # another company's SATS is unaffected; an unpriced common replaces a non-common provisional
+    assert out["primary_ticker"].to_list() == ["ASST", "SATS", "ONLY"]
+    assert (
+        out["primary_ticker"].to_list() != finalize_primary(cs, stats)["primary_ticker"].to_list()
+    )
+    assert listing_kind("SATS", ["ASST", "SATS"], "Nasdaq", frozenset({"SATS"})) == "other"
+    assert listing_kind("SATS", ["ASST", "SATS"], "Nasdaq") == "common"
+
+
+def test_non_common_symbols_config_quotes_the_symbol(tmp_path: Path) -> None:
+    assert load_non_common_symbols()["0001920406"] == frozenset({"SATS"})
+    bad = tmp_path / "share_classes.yaml"
+    bad.write_text(
+        "non_common_symbols:\n"
+        "  - {cik: '0001920406', ticker: ASST, symbol: SATS, accn: '0001628280-26-071332',\n"
+        "     source: s, quote: 'Class A common stock, $0.001 par value per share', checked_by: c}\n"
+    )
+    with pytest.raises(ValidationError, match="must differ and appear in the quote"):
+        load_non_common_symbols(bad)

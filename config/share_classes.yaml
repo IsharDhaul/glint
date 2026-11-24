@@ -2385,6 +2385,20 @@ cover_symbols:
       "us-gaap:CommonClassAMember": RPC
     checked_by: "Claude (feat-cover-symbols), 2026-11-23"
 
+# Symbols a cover lists that are not common stock (preferred, notes) but carry no suffix Glint can
+# read (SATS, not SATS.P): never the primary ticker (metrics/primary.py), so the company is
+# priced at its common stock. Quote: the cover's "Title of each class / Trading Symbol" row, verbatim.
+non_common_symbols:
+  - cik: "0001920406"
+    ticker: ASST
+    symbol: SATS
+    accn: "0001628280-26-071332"
+    source: "Strive, Inc. 10-Q for the quarter ended 2026-09-30, cover page (Section 12(b) securities)"
+    quote: >-
+      15.00% Series A Perpetual SATS Preferred Stock, $0.001 par value per share | SATS |
+      The Nasdaq Stock Market LLC
+    checked_by: "Claude (fix-primary-non-common), 2026-11-24"
+
 # Registrants whose cover lists symbols on StatementClassOfStockAxis members that aren't classes of
 # one common equity: never summed into a market cap (universe/listed_classes.py). Evidence: the
 # latest cached 10-Q cover (dei facts by class) and what its members are.
