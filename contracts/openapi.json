@@ -3103,6 +3103,9 @@
               }
             ]
           },
+          "universe_rules": {
+            "$ref": "#/components/schemas/UniverseRules"
+          },
           "source_timestamps": {
             "additionalProperties": {
               "anyOf": [
@@ -3145,6 +3148,7 @@
           "built_at",
           "as_of",
           "universe_counts",
+          "universe_rules",
           "source_timestamps",
           "last_run",
           "warnings"
@@ -3547,9 +3551,21 @@
             "type": "string",
             "title": "Summary"
           },
+          "kind": {
+            "$ref": "#/components/schemas/PresetKind",
+            "description": "Set explicitly in every preset file"
+          },
           "how_to_read": {
             "type": "string",
             "title": "How To Read"
+          },
+          "misses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Misses",
+            "description": "What this screen misses: one short plain-language line per known blind spot; empty when the preset states none"
           },
           "source": {
             "type": "string",
@@ -3565,12 +3581,21 @@
           "id",
           "name",
           "summary",
+          "kind",
           "how_to_read",
           "source",
           "screen"
         ],
         "title": "Preset",
         "description": "Also the shape of `config/presets/<id>.json` (with `id` = file stem)."
+      },
+      "PresetKind": {
+        "type": "string",
+        "enum": [
+          "screen",
+          "red_flags"
+        ],
+        "title": "PresetKind"
       },
       "PresetListResponse": {
         "properties": {
@@ -3641,6 +3666,10 @@
           "summary": {
             "type": "string",
             "title": "Summary"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PresetKind",
+            "description": "Set explicitly in every preset file"
           }
         },
         "additionalProperties": false,
@@ -3648,7 +3677,8 @@
         "required": [
           "id",
           "name",
-          "summary"
+          "summary",
+          "kind"
         ],
         "title": "PresetSummary"
       },
@@ -4454,6 +4484,15 @@
           "dir": {
             "$ref": "#/components/schemas/SortDir",
             "default": "desc"
+          },
+          "then": {
+            "items": {
+              "$ref": "#/components/schemas/SortKey"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Then",
+            "description": "Tie-breakers after `by`, in order; ticker ascending always breaks what's left. Nulls sort last for every key."
           }
         },
         "additionalProperties": false,
@@ -4470,6 +4509,24 @@
           "desc"
         ],
         "title": "SortDir"
+      },
+      "SortKey": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "dir": {
+            "$ref": "#/components/schemas/SortDir",
+            "default": "desc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "by"
+        ],
+        "title": "SortKey"
       },
       "SourceFiling": {
         "properties": {
@@ -4669,6 +4726,22 @@
           "stale"
         ],
         "title": "UniverseCounts"
+      },
+      "UniverseRules": {
+        "properties": {
+          "stale_annual_report_months": {
+            "type": "integer",
+            "title": "Stale Annual Report Months",
+            "description": "A company is stale (left out by default) when its latest annual report is older than this many months (`freshness.stale_annual_report_months`)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stale_annual_report_months"
+        ],
+        "title": "UniverseRules",
+        "description": "Universe rules from `config/thresholds.yaml`, so the UI states them without hard-coding\na number (principle 8)."
       },
       "Watchlist": {
         "properties": {

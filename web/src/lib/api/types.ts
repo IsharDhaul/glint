@@ -775,6 +775,7 @@ export interface components {
             built_at: string | null;
             as_of: components["schemas"]["AsOf"];
             universe_counts: components["schemas"]["UniverseCounts"] | null;
+            universe_rules: components["schemas"]["UniverseRules"];
             /** Source Timestamps */
             source_timestamps: {
                 [key: string]: string | null;
@@ -914,12 +915,24 @@ export interface components {
             name: string;
             /** Summary */
             summary: string;
+            /** @description Set explicitly in every preset file */
+            kind: components["schemas"]["PresetKind"];
             /** How To Read */
             how_to_read: string;
+            /**
+             * Misses
+             * @description What this screen misses: one short plain-language line per known blind spot; empty when the preset states none
+             */
+            misses?: string[];
             /** Source */
             source: string;
             screen: components["schemas"]["Screen"];
         };
+        /**
+         * PresetKind
+         * @enum {string}
+         */
+        PresetKind: "screen" | "red_flags";
         /** PresetListResponse */
         PresetListResponse: {
             /**
@@ -947,6 +960,8 @@ export interface components {
             name: string;
             /** Summary */
             summary: string;
+            /** @description Set explicitly in every preset file */
+            kind: components["schemas"]["PresetKind"];
         };
         /**
          * Priority
@@ -1266,12 +1281,24 @@ export interface components {
             by: string;
             /** @default desc */
             dir: components["schemas"]["SortDir"];
+            /**
+             * Then
+             * @description Tie-breakers after `by`, in order; ticker ascending always breaks what's left. Nulls sort last for every key.
+             */
+            then?: components["schemas"]["SortKey"][];
         };
         /**
          * SortDir
          * @enum {string}
          */
         SortDir: "asc" | "desc";
+        /** SortKey */
+        SortKey: {
+            /** By */
+            by: string;
+            /** @default desc */
+            dir: components["schemas"]["SortDir"];
+        };
         /** SourceFiling */
         SourceFiling: {
             /** Accn */
@@ -1352,6 +1379,18 @@ export interface components {
             foreign_filers: number;
             /** Stale */
             stale: number;
+        };
+        /**
+         * UniverseRules
+         * @description Universe rules from `config/thresholds.yaml`, so the UI states them without hard-coding
+         *     a number (principle 8).
+         */
+        UniverseRules: {
+            /**
+             * Stale Annual Report Months
+             * @description A company is stale (left out by default) when its latest annual report is older than this many months (`freshness.stale_annual_report_months`)
+             */
+            stale_annual_report_months: number;
         };
         /**
          * Watchlist

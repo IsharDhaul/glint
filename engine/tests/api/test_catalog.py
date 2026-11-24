@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from glint.contracts.enums import Sector
 from glint.contracts.metrics import MetricRegistry
+from glint.metrics.params import load_params
 from tests.api.conftest import SMALL_N
 
 
@@ -17,6 +18,8 @@ def test_meta_on_synthetic_build(client: TestClient) -> None:
     assert body["as_of"] == {"fundamentals": "2026-01-02T08:00:00Z", "prices": "2026-01-01"}
     assert any("Synthetic data" in w for w in body["warnings"])
     assert body["last_run"] is None  # synthetic builds have no pipeline run
+    stale = load_params().stale_annual_report_months  # config/thresholds.yaml
+    assert body["universe_rules"] == {"stale_annual_report_months": stale}
 
 
 def test_metrics_lists_live_registry(client: TestClient, live_registry: MetricRegistry) -> None:
@@ -38,10 +41,15 @@ def test_presets_list_and_detail(client: TestClient) -> None:
     ids = [p["id"] for p in listing]
     assert {"magic-formula", "quality-compounders", "dilution-watch"} <= set(ids)
     assert all(p["name"] and p["summary"] for p in listing)
+    kinds = {p["id"]: p["kind"] for p in listing}
+    assert kinds["dilution-watch"] == "red_flags" and kinds["magic-formula"] == "screen"
     detail = client.get("/api/presets/magic-formula").json()
     assert detail["build_id"] == "syn-small"
     assert detail["preset"]["id"] == "magic-formula"
+    assert detail["preset"]["kind"] == "screen"
     assert detail["preset"]["screen"]["rank"]["method"] == "rank_sum"
+    misses = detail["preset"]["misses"]
+    assert misses and all(isinstance(m, str) for m in misses)
 
 
 def test_unknown_preset_is_404(client: TestClient) -> None:

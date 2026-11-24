@@ -103,3 +103,16 @@ def test_validator_catches_drift(client: TestClient) -> None:
         mutate(bad)
         with pytest.raises(SchemaError):
             validate(bad, schema, SPEC)
+
+
+def test_validator_enforces_max_items(client: TestClient) -> None:
+    body = client.get("/api/presets/magic-formula").json()
+    schema = response_schema(SPEC, "GET", "/api/presets/magic-formula", 200)
+    assert schema is not None
+    validate(body, schema, SPEC)
+    sort = body["preset"]["screen"]["sort"]
+    sort["then"] = [{"by": "roic"}] * 3  # Sort.then: at most 2
+    with pytest.raises(SchemaError, match="more than 2"):
+        validate(sort, {"$ref": "#/components/schemas/Sort"}, SPEC)
+    with pytest.raises(SchemaError):
+        validate(body, schema, SPEC)

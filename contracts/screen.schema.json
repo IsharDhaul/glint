@@ -246,6 +246,15 @@
         "dir": {
           "$ref": "#/$defs/SortDir",
           "default": "desc"
+        },
+        "then": {
+          "description": "Tie-breakers after `by`, in order; ticker ascending always breaks what's left. Nulls sort last for every key.",
+          "items": {
+            "$ref": "#/$defs/SortKey"
+          },
+          "maxItems": 2,
+          "title": "Then",
+          "type": "array"
         }
       },
       "required": [
@@ -261,6 +270,24 @@
       ],
       "title": "SortDir",
       "type": "string"
+    },
+    "SortKey": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "title": "By",
+          "type": "string"
+        },
+        "dir": {
+          "$ref": "#/$defs/SortDir",
+          "default": "desc"
+        }
+      },
+      "required": [
+        "by"
+      ],
+      "title": "SortKey",
+      "type": "object"
     },
     "Universe": {
       "additionalProperties": false,

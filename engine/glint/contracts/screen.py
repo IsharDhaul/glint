@@ -32,6 +32,7 @@ from glint.contracts.metrics import MetricRegistry
 DSL_VERSION = 1
 MAX_GROUP_DEPTH = 3
 MAX_LIMIT = 1000
+MAX_SORT_THEN = 2  # secondary sort keys after the primary one
 
 
 class Comparator(StrEnum):
@@ -223,9 +224,29 @@ class Rank(_Strict):
     min_factor_coverage: float = Field(default=0.7, gt=0, le=1)
 
 
-class Sort(_Strict):
+class SortKey(_Strict):
     by: str
     dir: SortDir = SortDir.DESC
+
+
+class Sort(SortKey):
+    then: list[SortKey] = Field(
+        default_factory=list[SortKey],
+        max_length=MAX_SORT_THEN,
+        description="Tie-breakers after `by`, in order; ticker ascending always breaks what's "
+        "left. Nulls sort last for every key.",
+    )
+
+    def all_keys(self) -> list[SortKey]:
+        """`by` first, then each `then` key."""
+        return [SortKey(by=self.by, dir=self.dir), *self.then]
+
+    @model_validator(mode="after")
+    def _unique_keys(self) -> Self:
+        bys = [k.by for k in self.all_keys()]
+        if len(set(bys)) != len(bys):
+            raise ValueError("sort keys must be unique")
+        return self
 
 
 DEFAULT_COLUMNS = ["ticker", "name", "sector", "market_cap"]
@@ -356,10 +377,11 @@ def validate_against_registry(screen: Screen, registry: MetricRegistry) -> list[
     for i, col in enumerate(screen.columns):
         if col not in SPECIAL_COLUMNS:
             _check_metric(col, ["columns", i], registry, issues)
-    if screen.sort is None:
-        pass
-    elif screen.sort.by not in SPECIAL_COLUMNS:
-        _check_metric(screen.sort.by, ["sort", "by"], registry, issues)
-    elif screen.rank is None:
-        issues.append(ScreenIssue(path=["sort", "by"], message="rank_score needs a rank block"))
+    if screen.sort is not None:
+        for i, key in enumerate(screen.sort.all_keys()):
+            path: list[str | int] = ["sort", "by"] if i == 0 else ["sort", "then", i - 1, "by"]
+            if key.by not in SPECIAL_COLUMNS:
+                _check_metric(key.by, path, registry, issues)
+            elif screen.rank is None:
+                issues.append(ScreenIssue(path=path, message="rank_score needs a rank block"))
     return issues

@@ -20,6 +20,9 @@
     "foreign_filers": 26,
     "stale": 8
   },
+  "universe_rules": {
+    "stale_annual_report_months": 15
+  },
   "source_timestamps": {},
   "last_run": null,
   "warnings": [

@@ -331,7 +331,7 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 
 ## 2.8 Presets
 
-Every preset is a JSON file in `config/presets/` with `name`, `summary`, `how_to_read`, `source`, `screen`. **Presets may use only P0 metrics**, so all 12 work in the MVP. Thresholds are starting points. WT-10 checks each one on real data, so it returns a workable list: not 0 names, not 2,000.
+Every preset is a JSON file in `config/presets/` with `name`, `summary`, `kind` (`screen` or `red_flags`), `how_to_read`, `misses` (optional), `source`, `screen`. **Presets may use only P0 metrics**, so all 12 work in the MVP. Thresholds are starting points. WT-10 checks each one on real data, so it returns a workable list: not 0 names, not 2,000.
 
 | id | Preset | Core logic (starting thresholds) | Source / lineage |
 |---|---|---|---|
@@ -348,7 +348,7 @@ Every preset is a JSON file in `config/presets/` with `name`, `summary`, `how_to
 | `dilution-watch` | Dilution watch (red flags) | `share_count_change_yoy` ≥ 10% OR `sbc_to_revenue` ≥ 15% | Risk screen, not a buy list |
 | `accruals-risk` | Accruals risk (red flags) | `accruals_ratio` in the top 10% of the universe AND `cash_conversion` < 0.5 | Sloan (1996), *The Accounting Review* |
 
-Presets never claim returns. `how_to_read` explains what the screen looks for and what it misses.
+Presets never claim returns. `how_to_read` explains what the screen looks for; `misses` lists what it misses, one line per blind spot.
 
 ## 2.9 Company drawer (quick view)
 
@@ -881,6 +881,7 @@ glint/
 - Groups nest at most 3 deep.
 - Weights must be > 0.
 - `limit` must be ≤ 1000.
+- `sort.then` adds up to 2 tie-breaking `{by, dir}` keys after `sort.by`; keys are unique, nulls sort last for each, and ticker ascending breaks what's left.
 - **All percentages are fractions.**
 
 ## 5.5 API
@@ -888,7 +889,7 @@ glint/
 | Method | Path | Returns | Notes |
 |---|---|---|---|
 | GET | `/api/health` | `{status, build_id}` | |
-| GET | `/api/meta` | As-of stamps, build id, universe counts, source timestamps, last run status | Drives the header |
+| GET | `/api/meta` | As-of stamps, build id, universe counts, universe rules (stale threshold), source timestamps, last run status | Drives the header |
 | GET | `/api/metrics` | Registry (live metrics with definitions) | |
 | GET | `/api/sectors` | Sectors with counts | |
 | GET | `/api/presets`, `/api/presets/{id}` | Preset list and detail | |

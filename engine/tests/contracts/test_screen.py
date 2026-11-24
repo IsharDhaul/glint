@@ -235,6 +235,44 @@ def test_registry_rules() -> None:
     assert ("sort", "by") in issues
 
 
+def test_sort_then_is_additive() -> None:
+    old = Screen.model_validate(screen_with(sort={"by": "roic", "dir": "asc"}))
+    assert old.sort is not None and old.sort.then == []  # saved screens without `then` parse
+    s = Screen.model_validate(
+        screen_with(sort={"by": "roic", "then": [{"by": "sector", "dir": "asc"}, {"by": "name"}]})
+    )
+    assert s.sort is not None
+    assert [(k.by, k.dir.value) for k in s.sort.all_keys()] == [
+        ("roic", "desc"),
+        ("sector", "asc"),
+        ("name", "desc"),
+    ]
+    assert Screen.model_validate_json(s.model_dump_json()) == s
+
+
+@pytest.mark.parametrize(
+    ("then", "match"),
+    [
+        ([{"by": "sector"}, {"by": "name"}, {"by": "ticker"}], "at most 2"),
+        ([{"by": "roic"}], "sort keys must be unique"),
+        ([{"by": "sector", "then": "name"}], "Extra inputs"),
+    ],
+)
+def test_sort_then_shape_rules(then: list[dict[str, Any]], match: str) -> None:
+    with pytest.raises(ValidationError, match=match):
+        Screen.model_validate(screen_with(sort={"by": "roic", "then": then}))
+
+
+def test_sort_then_keys_are_checked_against_the_registry() -> None:
+    s = Screen.model_validate(
+        screen_with(sort={"by": "roic", "then": [{"by": "altman_z"}, {"by": "rank_score"}]})
+    )
+    issues = {tuple(i.path): i.message for i in validate_against_registry(s, REGISTRY)}
+    assert ("sort", "by") not in issues
+    assert "not live" in issues[("sort", "then", 0, "by")]
+    assert "needs a rank block" in issues[("sort", "then", 1, "by")]
+
+
 def test_treat_all_as_live() -> None:
     reg = MetricRegistry(list(REGISTRY), treat_all_as_live=True)
     s = Screen.model_validate(screen_with({"metric": "altman_z", "cmp": "gte", "value": 3}))

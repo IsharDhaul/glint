@@ -301,6 +301,38 @@ def test_columns_notes_sort_and_limit(
     assert [x.ticker for x in limited.results] == sorted(x.ticker for x in limited.results)
 
 
+def test_secondary_sort_keys_break_ties_in_order(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    sort = {"by": "sector", "dir": "asc", "then": [{"by": "roic", "dir": "desc"}]}
+    s = screen(columns=["ticker", "sector", "roic"], sort=sort, limit=1000)
+    r = _run(con, s, live_registry)
+    assert r.total == len(r.results)
+
+    def key(x: Any) -> tuple[Any, ...]:
+        roic = x.values["roic"]
+        # sector asc; within it roic desc with nulls last; then ticker asc
+        return (x.values["sector"], roic is None, -(roic or 0.0), x.ticker)
+
+    assert [x.ticker for x in r.results] == [x.ticker for x in sorted(r.results, key=key)]
+    sectors = [x.values["sector"] for x in r.results]
+    assert len(set(sectors)) > 1  # the secondary key really is exercised within ties
+
+
+def test_rank_score_as_a_secondary_key(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    rank = {"factors": [{"metric": "roic", "weight": 1}]}
+    cols = ["ticker", "sector", "rank_score"]
+    sort = {"by": "sector", "dir": "asc", "then": [{"by": "rank_score", "dir": "desc"}]}
+    r = _run(con, screen(rank=rank, columns=cols, sort=sort, limit=1000), live_registry)
+
+    def key(x: Any) -> tuple[Any, ...]:
+        return (x.values["sector"], x.rank is None, x.rank or 0, x.ticker)  # best rank first
+
+    assert [x.ticker for x in r.results] == [x.ticker for x in sorted(r.results, key=key)]
+
+
 def test_rank_score_keeps_its_column_position(
     con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
 ) -> None:

@@ -55,7 +55,8 @@ def _presets() -> dict[str, Preset]:
 @router.get("/api/presets")
 def presets(builds: Builds) -> PresetListResponse:
     summaries = [
-        PresetSummary(id=p.id, name=p.name, summary=p.summary) for p in _presets().values()
+        PresetSummary(id=p.id, name=p.name, summary=p.summary, kind=p.kind)
+        for p in _presets().values()
     ]
     return PresetListResponse(build_id=builds.build_id(), presets=summaries)
 

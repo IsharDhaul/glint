@@ -30,6 +30,7 @@ from glint.contracts.screen import (
     RankMethod,
     Screen,
     SortDir,
+    SortKey,
 )
 from glint.screen.compile import CompiledScreen, Leaf, compile_screen
 from glint.screen.config import ScreenConfig, load_screen_config
@@ -308,23 +309,32 @@ def _rank_positions(
 
 
 def _sort_rows(screen: Screen, passing: list[Row], positions: dict[str, int] | None) -> list[Row]:
-    by_ticker = sorted(passing, key=lambda r: r["ticker"])
+    """`sort.by`, then each `sort.then` key, then ticker ascending. Nulls go last for every key.
+    `rank_score` sorts by rank position (desc = best first); unranked rows count as null.
+    Omitted sort: rank_score desc when ranked, else ticker asc."""
+    rows = sorted(passing, key=lambda r: r["ticker"])
     sort = screen.sort
-    if sort is None or sort.by == RANK_SCORE:
+    if sort is None:
         if positions is None:
-            return by_ticker
-        best_first = sort is None or sort.dir is SortDir.DESC
-        ranked = sorted(
-            (r for r in by_ticker if r["cik"] in positions), key=lambda r: positions[r["cik"]]
-        )
-        if not best_first:
-            ranked.reverse()
-        return ranked + [r for r in by_ticker if r["cik"] not in positions]
-    present = [r for r in by_ticker if r[sort.by] is not None]
-    # Stable sorts: sort by value within the ticker order; nulls always last.
-    # (`reverse=True` keeps equal values in their original, ticker-ascending order.)
-    present.sort(key=lambda r: r[sort.by], reverse=sort.dir is SortDir.DESC)
-    return present + [r for r in by_ticker if r[sort.by] is None]
+            return rows
+        keys = [SortKey(by=RANK_SCORE, dir=SortDir.DESC)]
+    else:
+        keys = sort.all_keys()
+
+    def value(r: Row, by: str) -> Any:
+        if by == RANK_SCORE:
+            pos = (positions or {}).get(r["cik"])
+            return None if pos is None else -pos  # higher = better, as for desc metrics
+        return r[by]
+
+    # Stable sorts from the last key to the first, each within the order the later keys left.
+    # (`reverse=True` keeps equal values in their existing order.)
+    for key in reversed(keys):
+        pairs = [(value(r, key.by), r) for r in rows]
+        present = [(v, r) for v, r in pairs if v is not None]
+        present.sort(key=lambda p: p[0], reverse=key.dir is SortDir.DESC)
+        rows = [r for _, r in present] + [r for v, r in pairs if v is None]
+    return rows
 
 
 def _notes(
