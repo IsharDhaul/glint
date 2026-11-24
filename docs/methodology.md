@@ -90,6 +90,9 @@ In a screen, a missing or n/m value fails its filter unless the filter says "mis
   - `QVCG`: kind operating (temporary, review by 2026-11-30). QVC, Inc. (wholly owned) became the listed QVC Group, Inc. on 2026-08-04, and its latest 10-Q still reports 1 share and no EPS, which would otherwise mark it as having no listed common stock.
   - `MELI`: sector Consumer Discretionary. Registered under SIC 7389 (business services, a catch-all), but the 10-K calls it "the leading online commerce and fintech ecosystem in Latin America" (10-K for FY2025, accn 0001099590-26-000006).
   - `NUTX`: sector Health Care. Registered under SIC 7389 (business services, a catch-all), but operates 26 hospital facilities, including micro-hospitals and specialty hospitals, plus physician networks (10-K for FY2025, accn 0001628280-26-015168).
+  - `EBAY`: sector Consumer Discretionary. Registered under SIC 7389 (business services, a catch-all), but the 10-K calls it "a global commerce leader and third-party marketplace" (10-K for FY2025, accn 0001065088-26-000027).
+  - `ETSY`: sector Consumer Discretionary. Registered under SIC 7389 (business services, a catch-all), but it operates "two-sided online marketplaces that connect millions of creative entrepreneurs with buyers around the world" (10-K for FY2025, accn 0001370637-26-000019).
+  - `PYPL`: sector Technology. Registered under SIC 7389 (business services, a catch-all), but its "products are designed to enable digital payments" (10-K for FY2025, accn 0001633917-26-000024).
 
 ## Foreign filer limits
 

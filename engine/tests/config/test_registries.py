@@ -99,7 +99,7 @@ def test_thresholds_cover_every_flag() -> None:
 
 def test_empty_override_files_parse() -> None:
     overrides = load("sector_overrides.yaml")["overrides"]
-    assert [o["ticker"] for o in overrides] == ["QVCG", "MELI", "NUTX"]  # QVCG: see review_by
+    assert [o["ticker"] for o in overrides] == ["QVCG", "MELI", "NUTX", "EBAY", "ETSY", "PYPL"]
     assert all(o["reason"] for o in overrides)
     share_classes = load("share_classes.yaml")
     ciks = [c["cik"] for c in share_classes["companies"]]
