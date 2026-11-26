@@ -6,8 +6,9 @@ investment advice.
 
 Release build: `20261124T170400Z`. SEC bulk files are of 2026-11-24 and prices run to 2026-11-23,
 the last completed session. The build is a `--no-download` rebuild on main with #84–#88, after
-the full refresh `20261124T152302Z` (same raw data); both are reported in `data/reports/`. Values marked ⟨…⟩ are still to
-come; none is an estimate.
+the full refresh `20261124T152302Z` (same raw data); both are reported in `data/reports/`. Main
+also has #89, merged after the build: the universe panel names the stale-report window from
+`/api/meta` ("in the last 15 months"). It changes wording only, not numbers.
 
 ## §1.7 success criteria
 
@@ -21,7 +22,7 @@ come; none is an estimate.
 | 30 golden values hand-checked against filings, passing in tests | `engine/tests/golden/golden_values.csv`, `tests/golden/test_golden_filings.py`: **30 of 30** filled and passing (10 companies × revenue, net income, total assets: MSFT, JPM, MU, SBUX, O, KHC, GOOGL, RIVN, BRK.B, TSM), each equal to Glint's value. How they were read, as `verified_by` records it: all 30 read from the filing by Claude (claude.ai) and confirmed by the user ("claude-chat, confirmed by Ishar"), not read by the user alone; the four older rows no person had checked (WAT, AVEX, DUOL, POWI) were rechecked the same way. The CSV's 70 rows: 36 verified by the user, 34 by claude-chat with the user's confirmation; `lookup --pending` and `--recheck` list nothing | ✅ (with the reading method stated) |
 | 12 presets working, each with its definition and source | `glint smoke --perf` 45/45 on the release build (43 smoke checks plus 2 timing checks; every preset runs); each preset JSON has `summary`, `how_to_read`, `source` | ✅ |
 | Every null in the snapshot has a reason code (enforced by a test) | `tests/metrics/test_stage.py::test_every_null_has_exactly_one_reason` (fixture build); release build checked directly: 309,816 null cells across 71 metrics, **0** without a reason code, 0 with two, 0 with only an info note. Not enforced at build time (known-limits) | ✅ |
-| Used for one real Nexus idea-generation session; what was missing logged | ⟨v1 priority list below⟩ | ⟨⟩ |
+| Used for one real Nexus idea-generation session; what was missing logged | Deferred for the 27 Nov internship submission; to be run with Nexus members after. Until then the v1 priority list below is built from `docs/known-limits.md` (user decision 2026-11-26) | ⏸ deferred to v0.1.1 |
 
 ## The numbers
 
@@ -70,6 +71,28 @@ come; none is an estimate.
 
 See `docs/known-limits.md`.
 
-## v1 priority list (from real use)
+## v1 priority list
 
-⟨from the Nexus session⟩
+Built from `docs/known-limits.md`, not from real use: the Nexus session is deferred to v0.1.1 and
+will reorder this list. Ordered by impact: how many companies a limit touches and how far it moves
+a number.
+
+1. **Restricted cash noted on the cell.** 604 default-universe companies (SBUX among them) tag only
+   cash including restricted cash, so their net debt, EV and cash/market cap count it with no
+   note. Show the note `concepts.yaml` already asks for.
+2. **A freshness limit on share-count change.** `share_count_change_yoy` uses the latest diluted
+   count however old it is: about 170 companies use a count more than a year older than their TTM
+   end (REG's is from 2020).
+3. **IFRS bonds for the 58 filers.** Debt may be understated for 58 default-universe IFRS filers
+   that tagged bonds or notes since 2025: NMG and HITI, where bonds exceed borrowings; NAK, TURB,
+   SPRC, NXE, QUCY, LCFY and the banks, which tag no borrowings. Each needs its own balance-sheet
+   check, as TSMC had in #88.
+4. **CHS and NRUC priced at a non-common listing.** Neither has a common listing, and Glint
+   prices a company at its most liquid SEC ticker, which for them is a preferred or note. Detecting these symbols from the
+   cover needs a new companies.parquet column (a contract change); ASST and GEG were fixed by hand
+   (#84, #87).
+5. **GOOGL D&A is depreciation only.** GOOGL tags no amortization line, so its D&A, and with it
+   EBITDA and net debt/EBITDA, leave amortization out (spot-check SC14, `tests/golden/spot_checks.csv`).
+   Check which other filers do the same.
+6. **Shift-click secondary sort.** The API supports `sort.then` (#80); the UI isn't wired to it
+   yet. This is a convenience, and it changes no number.
