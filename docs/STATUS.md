@@ -13,7 +13,7 @@
 | 08 | api | 2 | ✅ | #14 | 2026-10-29 | 2026-10-30 | 1 | needed CONTRACT #13 (nullable SourceFiling.form); search real-name cases repeat in WT-09 |
 | 09 | integration | 3 | ✅ | #31 | 2026-10-31 | 2026-10-31 | 1 | smoke 36/36 (--perf) on a real build; §5.10 all met on real data (apply-filter after 350 → 250 ms debounce + "Updating…" state; scroll at MAX_LIMIT 1,000 rows, agreed); warm refresh 9.6 min (financials 9.3, WT-03 hand-off); fresh-clone README run passed; review: 7 findings fixed; hand-offs: core settings path resolution (WT-00/§8.6), SEV null-reason precedence (WT-06), WAT share scale + EV/net-debt null rates (WT-03), mock CSV omits rank (web) |
 | 10 | presets-methodology | 3 | ✅ | #30 | 2026-10-31 | 2026-11-02 | | 12 presets tuned on real build 20261031T142930Z (before/after in decisions/WT-10.md); methodology page (/about), `tells_you`/`misleads` for all 71 metrics, docs/metric-examples.md; used CONTRACT #28; hand-off: 21 net-nets with impossible market caps (→ #34/#37 market_cap_implausible) |
-| 11 | verify-release | 3 | ⬜ | |  | | | |
+| 11 | verify-release | 3 | 🟦 | #75 | 2026-11-23 | | | golden 70/70 verified, spot-checks 20/20 agree; coverage 83.8% (< 90%, recorded, user decision); Nexus session deferred to v0.1.1 (user decision 2026-11-26) |
 | 12 | saved-screens | 4 | ⬜ | |  | | | |
 | 13 | nl-screens | 4 | ⬜ | |  | | | |
 | 14 | history-pit | 4 | ⬜ | |  | | | |
@@ -54,7 +54,7 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #68 | WT-01 | ✅ | 2026-11-23 | Up-C confirms from the filings: MDLN, CNM, TPG (Class B paired 1:1 with exchangeable units); BLK (common + Subco units exchangeable 1:1; not a classic Up-C) and SUN (common + Class D, never Class C) via `classes`; Up-Cs 88 → 93 |
 | #70 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +43 (90): WMG; MA, UHS, LEVI, ECHO, CRCL from #62's rejects via their Description of Securities/charter exhibits; 38 more from the triage CSV; UNF, RBCAA, ATRO, BRC, MCHB, AOS rejected for different economics; GCMG, NMRK for the Up-C owner |
 | #71 | WT-03 | ✅ | 2026-11-23 | financials stage 456 → 261 s (median, whole universe), output byte-identical: tuple facts and periods, one dedupe per item, GC paused while loading |
-| #72 | WT-01, WT-06 | 🟦 | | review fixes (principle 8): late-filer / FY-change rules from thresholds.yaml; flag questions built from their thresholds; one stale number |
+| #72 | WT-01, WT-06 | ✅ | 2026-11-23 | review fixes (principle 8): late-filer / FY-change rules from thresholds.yaml; flag questions built from their thresholds; one stale number |
 | #73 | WT-01 | ✅ | 2026-11-23 | GCMG confirmed as an Up-C (Class C paired 1:1 with GCMH Common Units exchangeable one-to-one): market cap $2.585B → $2.559B; Up-Cs 94 |
 | #74 | WT-01, WT-06 | ✅ | 2026-11-23 | `unlisted_economic` +44 (134), rows 111–175 of the triage CSV: ADT and FFAI get a market cap; APC +278% (Class B now counted); MCS, HOV, MBIO, AENT rejected for different economics; IIIV, MBUU, FNKO, FOA, VGAS, PRPL, RANI, ESRT for the Up-C owner; RPC, NC need code (no tagged symbol) |
 | #77 | WT-06 | ✅ | 2026-11-23 | market-cap split window starts at the count's share basis (cover date, or the filing date for a statement count, SAB Topic 4C): ENHA $8.1M → $81.3M, PARA ×10; no other company |
@@ -64,6 +64,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #83 | WT-01 | ✅ | 2026-11-24 | decisions line: share-basis items recorded, not changed (RANI, ESRT/NMRK/TAP, FCNCA, PARA, RPC, exchange-axis symbols, primary ticker on a non-equity listing: ASST, GEG) |
 | #84 | WT-06 | ✅ | 2026-11-24 | fix: Strive (ASST) priced at its common stock, not the SATS preferred (`non_common_symbols`); $7.76B → $1.31B |
 | #87 | WT-06 | ✅ | 2026-11-24 | fix: Great Elm (GEG) priced at its common stock, not the GEGGL notes (`non_common_symbols`); $763.5M → $66.3M |
-| #88 | WT-03, WT-06 | 🟦 | | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
+| #88 | WT-03, WT-06 | ✅ | 2026-11-24 | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
