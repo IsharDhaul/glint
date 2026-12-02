@@ -18,6 +18,7 @@
 | 13 | nl-screens | 4 | ⬜ | |  | | | |
 | 14 | history-pit | 4 | ⬜ | |  | | | |
 | 15 | deploy-schedule | 4 | ⬜ | |  | | | |
+| 18 | foundation-v2 | 5 | 🟨 | | 2026-12-02 | | 1 | PLAN.md §5.2; contracts and stubs only |
 
 ## Follow-ups after WT-09
 

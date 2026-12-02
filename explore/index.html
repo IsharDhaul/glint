@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glint: thinking it through</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --ground:#E8DCC4; --paper:#F6F1E7; --dune:#DDCFB2; --ink:#16261C; --soft:#344238; --muted:#5A5E4F; --forest:#1F3D2B; --line:#D2C4A6; --strong:#7A6D50;
+  --hand:#8B5CF6; --hand-ink:#5B2ED1; --hand-wash:#EEE6FB; --pos:#17508E; --neg:#9C3118; --caution:#734600; --caution-wash:#F1E2C2 }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth; scroll-padding-top:64px }
+body { margin:0; background:var(--ground); color:var(--soft); font:400 15px/24px "Atkinson Hyperlegible Next", system-ui, sans-serif; -webkit-font-smoothing:antialiased }
+.num, td.n { font-family:"IBM Plex Sans"; font-variant-numeric:tabular-nums }
+code, .mono { font:12.5px "IBM Plex Mono", ui-monospace, monospace; background:var(--dune); padding:1px 4px; border-radius:2px; color:var(--ink) }
+a { color:var(--forest) }
+.band { position:sticky; top:0; z-index:10; background:var(--forest); color:var(--ground); height:48px; display:flex; align-items:center; gap:22px; padding:0 24px; font-size:14px }
+.band b { font-size:17px; margin-right:8px }
+.band a { color:#B6B49E; text-decoration:none } .band a:hover, .band a.on { color:var(--ground) }
+.band .right { margin-left:auto; color:#B6B49E; font-size:13px }
+.wrap { max-width:1180px; margin:0 auto; padding:0 24px }
+header.hero { padding:56px 0 28px }
+header.hero h1 { font:700 44px/52px inherit; color:var(--ink); margin:0 0 14px; letter-spacing:-.015em; max-width:22ch }
+header.hero p { max-width:68ch; margin:0 0 10px; font-size:17px; line-height:27px }
+.pipeline { display:flex; gap:0; margin:28px 0 8px; border:1px solid var(--line); border-radius:6px; background:var(--paper); overflow:hidden }
+.pipeline div { flex:1; padding:14px 16px; border-left:1px solid var(--line); position:relative }
+.pipeline div:first-child { border-left:0 }
+.pipeline b { display:block; color:var(--ink); font-size:15px }
+.pipeline span { font-size:13px; color:var(--muted) }
+.pipeline .far { background:repeating-linear-gradient(135deg, transparent 0 6px, rgb(125 115 92 / .10) 6px 8px) }
+section { padding:40px 0 12px; border-top:1px solid var(--line) }
+section > .wrap > h2 { font:700 28px/36px inherit; color:var(--ink); margin:0 0 6px; display:flex; gap:14px; align-items:baseline }
+section > .wrap > h2 .step { font:600 15px "IBM Plex Sans"; color:var(--hand-ink); border:1.5px solid var(--hand); border-radius:50%; width:30px; height:30px; display:inline-grid; place-items:center; flex:none; transform:translateY(-3px) }
+.lede { max-width:72ch; margin:0 0 22px; font-size:16px; line-height:26px }
+h3 { font:600 18px/26px inherit; color:var(--ink); margin:26px 0 8px }
+.two { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:24px; align-items:start }
+.two.even { grid-template-columns:1fr 1fr }
+.stack > .card { margin-top:16px }
+.stack > .notes.card ul { columns:2; column-gap:32px }
+.diagram svg { height:auto }
+.card { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:18px 20px }
+.notes { font-size:14px; line-height:22px }
+.notes p { margin:0 0 10px }
+.notes ul { margin:0; padding-left:18px } .notes li { margin:0 0 8px }
+.diagram { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:16px; overflow-x:auto }
+.diagram .mermaid { display:flex; justify-content:center }
+table { border-collapse:collapse; width:100%; font-size:14px; line-height:20px }
+th { text-align:left; font-weight:500; font-size:12.5px; color:var(--muted); border-bottom:1px solid var(--strong); padding:7px 8px; vertical-align:bottom }
+td { border-bottom:1px solid var(--line); padding:8px; vertical-align:top }
+td.n, th.n { text-align:right }
+tr:last-child td { border-bottom:0 }
+.free { color:var(--forest); font-weight:600 } .paid { color:var(--caution); font-weight:600 } .cant { color:var(--neg); font-weight:600 }
+.have { font-size:11.5px; padding:0 6px; border-radius:3px; background:var(--dune); color:var(--ink); white-space:nowrap }
+.push { border-left:3px solid var(--hand); background:var(--hand-wash); padding:12px 16px; border-radius:0 6px 6px 0; margin:14px 0 }
+.push b:first-child { color:var(--hand-ink) }
+.callout { border-left:3px solid var(--caution); background:var(--caution-wash); padding:12px 16px; border-radius:0 6px 6px 0; margin:14px 0 }
+/* annotated screenshots */
+.shot { position:relative; border:1px solid var(--strong); border-radius:4px; overflow:hidden; background:var(--paper) }
+.shot img { display:block; width:100% }
+.shot.tall { max-height:720px; overflow-y:auto }
+.pin { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--hand); color:#fff; font:600 13px/26px "IBM Plex Sans"; text-align:center; box-shadow:0 0 0 3px rgb(255 255 255 / .85), 0 2px 8px rgb(0 0 0 / .25); cursor:default }
+.pin.keep { background:var(--forest) }
+.pin:hover, .pin.hl { transform:scale(1.15); background:var(--hand-ink) } .pin.keep:hover, .pin.keep.hl { background:#0f2418 }
+ol.pins { list-style:none; margin:0; padding:0; counter-reset:p }
+ol.pins li { display:grid; grid-template-columns:26px 1fr; gap:10px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:14px; line-height:21px; border-radius:3px }
+ol.pins li:last-child { border-bottom:0 }
+ol.pins li i { width:22px; height:22px; border-radius:50%; background:var(--hand); color:#fff; font:600 12px/22px "IBM Plex Sans"; text-align:center; font-style:normal; margin-top:1px }
+ol.pins li.keep i { background:var(--forest) }
+ol.pins li.hl { background:var(--hand-wash) }
+.tabs { display:flex; gap:6px; margin:0 0 10px; flex-wrap:wrap }
+.tabs button { font:inherit; font-size:14px; background:var(--paper); border:1px solid var(--line); color:var(--soft); border-radius:4px; padding:5px 12px; cursor:pointer }
+.tabs button[aria-pressed="true"] { border-color:var(--forest); background:var(--forest); color:var(--ground) }
+.pane { display:none } .pane.on { display:block }
+/* tokens */
+.swatches { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px }
+.sw { border-radius:4px; overflow:hidden; border:1px solid var(--line); font-size:11.5px; line-height:15px; background:var(--paper) }
+.sw div { height:46px }
+.sw span { display:block; padding:5px 6px; color:var(--ink) } .sw em { display:block; padding:0 6px 5px; font:11px "IBM Plex Sans"; color:var(--muted); font-style:normal }
+.typescale div { display:grid; grid-template-columns:170px 1fr; gap:14px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line) }
+.typescale small { font:12px "IBM Plex Sans"; color:var(--muted) }
+iframe.mock { width:100%; border:1px solid var(--strong); border-radius:6px; background:var(--ground); display:block }
+.side { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.side figure { margin:0 } .side figcaption { font-size:13px; color:var(--muted); margin-top:6px }
+.states { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+.state { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:14px; font-size:13px; line-height:19px; min-height:150px }
+.state b { color:var(--ink); display:block; margin-bottom:6px }
+.skel { height:10px; border-radius:2px; margin:7px 0; background:linear-gradient(90deg, var(--dune), #ECE3D0, var(--dune)); background-size:200% 100%; animation:sh 1.3s linear infinite }
+@keyframes sh { to { background-position:-200% 0 } }
+.btn { display:inline-block; font:inherit; font-size:13px; background:var(--forest); color:var(--ground); border:0; border-radius:3px; padding:4px 10px; margin-top:8px }
+.checklist li { margin-bottom:6px }
+.costs td:first-child { width:38% }
+footer { padding:40px 0 80px; color:var(--muted); font-size:13px }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; scroll-behavior:auto !important } }
+@media (max-width: 900px) { .two, .two.even, .side, .states { grid-template-columns:1fr } .swatches { grid-template-columns:repeat(4,1fr) } .band a { display:none } header.hero h1 { font-size:34px; line-height:40px } .pipeline { flex-direction:column } .pipeline div { border-left:0; border-top:1px solid var(--line) } }
+</style>
+</head>
+<body>
+<nav class="band" aria-label="Sections">
+  <b>Glint</b>
+  <a href="#answers">Round 1</a><a href="#now">1 Now</a><a href="#big">2 Big picture</a><a href="#fund">3 Agent fund</a><a href="#data">4 Data</a><a href="#ui">5 UI</a><a href="#order">6 Order</a><a href="#push">Pushback</a>
+  <span class="right">Thinking session · 2 Dec 2026 · nothing built</span>
+</nav>
+
+<div class="wrap">
+<header class="hero">
+  <h1>From a screener that finds companies to a paper fund that has to defend every trade</h1>
+  <p>This page is the thinking, not the plan. Each section is one step of your brief, shown as a picture first with short notes beside it. Where I'd push back, it says so in a purple box.</p>
+  <p>Everything is grounded in the code as it is today: I read both repos and Taproot, ran Glint on your 24 Nov build (7,988 companies), and pulled real figures for the mockups.</p>
+  <div class="pipeline" aria-label="The funnel">
+    <div><b>Screen</b><span>Exists. 71 metrics, 12 presets</span></div>
+    <div><b>Research</b><span>New. Taproot's ideas, Glint's engine</span></div>
+    <div><b>Stress read</b><span>New. Needs transcripts</span></div>
+    <div><b>Pitch</b><span>New. Export of the report</span></div>
+    <div><b>Debate</b><span>New. Agents under a mandate</span></div>
+    <div><b>Paper fund</b><span>New. Ledger, NAV, risk</span></div>
+    <div class="far"><b>Algo, real money</b><span>Far future. Seams only</span></div>
+  </div>
+</header>
+</div>
+
+<!-- ROUND 1 -->
+<section id="answers"><div class="wrap">
+  <h2>Your round-1 answers, and the three you asked me to explain</h2>
+  <div class="push" style="margin-top:4px"><b>Round 2, decided 2 Dec.</b> Principle 5 rewrite, <code>owner_id</code> from day one and a long-only v1 fund: agreed. Night is the default look. No transcript purchase: the stress detector is built and tested against fictitious transcripts, code only. A paid, multi-user version is a possibility if Glint goes public, so it shapes the architecture now but nothing is built for it yet. Still open: the LLM spending cap.</div>
+  <p class="lede">Decided: build on <code>IsharDhaul/glint</code> and keep <code>glintv0.1.0</code> frozen. Taproot's ideas come over, its code doesn't. US SEC filers, end-of-day decisions. Forest and sand stay. The rest needed explaining.</p>
+
+  <h3>Agents making calls: what changes, and what doesn't</h3>
+  <div class="two">
+    <div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph R["Research layer: you read it"]
+    direction TB
+    r1["Figures and filing quotes"] --> r2["Questions, not verdicts<br/>(Glint principle 5 stays)"]
+  end
+  subgraph F["Fund layer: the agents act"]
+    direction TB
+    f1["Analyst proposes: long ADBE 4%"] --> f2["Limit checker (code) passes or resizes"]
+    f2 --> f3["PM decides for the paper fund"]
+    f3 --> f4["Ledger: who, why, risk view, outcome"]
+  end
+  R -- "report is the agents' only evidence" --> F
+  classDef layer fill:#F6F1E7,stroke:#1F3D2B
+    </pre></div>
+    <div class="notes card">
+      <p><b>Yes, agents make calls.</b> But a call is a <i>decision about the paper fund's money</i>, made in the open, not advice to you. That framing matters in two ways.</p>
+      <ul>
+        <li><b>Honesty.</b> The research page still describes and asks. The fund page shows a decision, its reasons and how it turned out. You can see whether the agents are any good, because their record is kept.</li>
+        <li><b>Later, with other users.</b> "Here is what our paper fund did, and why" is a very different thing from "you should buy ADBE". Personalised buy/sell advice to other people is where regulation starts. Keeping calls inside the fund keeps that door shut until you choose to open it. I'm not a lawyer; this is the shape of the issue, not legal advice.</li>
+        <li><b>What I'd write instead of principle 5:</b> "Research asks questions. The fund makes calls, inside a written mandate, and every call is logged with its outcome."</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Does the LLM cost money while we're building? Yes, but little, and it can be capped</h3>
+  <div class="two">
+    <div class="card"><table class="costs">
+      <thead><tr><th>One full cycle on one ticker</th><th>Model</th><th class="n">Tokens in / out</th><th class="n">Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Research narrative over 10-K excerpts and figures</td><td>Sonnet 5.5</td><td class="n">50k / 3k</td><td class="n">$0.13</td></tr>
+        <tr><td>Stress read: classify ~15 Q&amp;A pairs</td><td>Haiku 5.5</td><td class="n">20k / 2k</td><td class="n">&lt;$0.01</td></tr>
+        <tr><td>Pitch: thesis, variant view, risks</td><td>Sonnet 5.5</td><td class="n">15k / 3k</td><td class="n">$0.06</td></tr>
+        <tr><td>Debate: five turns</td><td>Sonnet 5.5</td><td class="n">60k / 3k</td><td class="n">$0.15</td></tr>
+        <tr><td><b>Per ticker</b></td><td></td><td></td><td class="n"><b>≈ $0.35</b></td></tr>
+      </tbody></table>
+      <p class="notes" style="margin:10px 0 0">At list prices of $2 / $10 per million tokens (Sonnet 5.5) and $0.10 / $0.50 (Haiku 5.5). Overnight runs can use the Batch API at half price.</p>
+    </div>
+    <div class="notes card">
+      <p><b>Tests cost nothing.</b> Like Taproot, every test replays recorded model answers, so <code>make check</code> never calls the API.</p>
+      <p><b>Real runs while building:</b> 10–15 tickers a day comes to roughly $50–150 a month. An autonomous fund looking at 10 names a day is about $100 a month.</p>
+      <p><b>Guard rails:</b> a monthly spend cap in the Anthropic Console, a per-run budget in code, and a cache keyed by (filing, model, figures) so a report is never paid for twice. The API is billed separately from a Claude.ai plan. Decision deferred to round 2 as you asked.</p>
+    </div>
+  </div>
+
+  <h3>Paying for data: what it would mean</h3>
+  <div class="two">
+    <div class="card"><table>
+      <thead><tr><th>If we stay free</th><th>If we pay</th></tr></thead>
+      <tbody>
+        <tr><td>Fundamentals from SEC filings: already complete and the best source anyway</td><td>No change. Paid fundamentals would break "compute it yourself".</td></tr>
+        <tr><td>End-of-day prices from Massive's free plan (5 calls a minute) or Alpaca's free plan</td><td>Massive Starter is <span class="num">$29</span>/month: faster backfills, same end-of-day logic. Not needed yet.</td></tr>
+        <tr><td><b>No earnings-call Q&amp;A.</b> 8-K exhibits sometimes carry prepared remarks, never the analyst questions. The stress detector can't be built properly.</td><td>FMP Ultimate (<span class="num">$139</span>/month, or <span class="num">$99</span> a month billed annually; FMP lists a student discount) is the only FMP plan with transcripts, back 10+ years. API Ninjas and EarningsCall.biz are alternatives; Quartr has audio but sells on quotes only.</td></tr>
+      </tbody></table></div>
+    <div class="notes card">
+      <p><b>My recommendation:</b> don't pay yet. Build the stress detector's code against a small set of transcripts you collect by hand, then buy <i>one month</i> of a transcript plan to backfill a few years for the names you care about and run the validation study (section 4). Keep paying only if the signal survives that study.</p>
+      <p><b>Audio:</b> leave it. The only systematic audio sources are enterprise products, and the research on vocal stress is thinner than on the words.</p>
+    </div>
+  </div>
+
+  <h3>Two calls I made for you</h3>
+  <div class="two even">
+    <div class="notes card"><p><b>Accounts: data model now, login later.</b> Every row you own (screens, watchlists, reports, the fund) gets an <code>owner_id</code> from day one, with one local user. It costs almost nothing now and saves a migration later. Login, hosting and per-user API keys wait until you share it.</p></div>
+    <div class="notes card"><p><b>Fund v1 is long plus cash; pitches can be long or short.</b> We can't get stock-borrow availability or fees for free, so paper shorts would look cheaper and easier than real ones. Shorts join the fund in v2 with a stated borrow-cost assumption.</p></div>
+  </div>
+</div></section>
+
+<!-- 1 NOW -->
+<section id="now"><div class="wrap">
+  <h2><span class="step">1</span>Where Glint is now</h2>
+  <p class="lede">The engine is the asset. It's rigorous, tested and principled, and it already does what a hedge fund's data desk would do. The UI sits on good plumbing but reads like a filing.</p>
+  <div class="stack">
+    <div class="diagram"><pre class="mermaid">
+flowchart LR
+  sec[("SEC bulk files<br/>companyfacts + submissions")]:::data
+  cov[("10-K / 10-Q cover pages")]:::data
+  mas[("Massive EOD bars<br/>free: 5 calls/min")]:::data
+  yah[("Yahoo chart fallback")]:::data
+  subgraph eng["Python engine: uv, polars, DuckDB"]
+    ing["ingest sec"] --> uni["universe<br/>7,988 companies, Up-Cs, share classes"]
+    uni --> fin["financials<br/>TTM · MRQ · FY"]
+    pr["ingest prices"] --> met
+    fin --> met["71 metrics<br/>null + reason code"]
+    met --> flg["flags as questions"]
+    flg --> bld[("build-then-swap<br/>builds/*.duckdb")]
+  end
+  sec --> ing
+  cov --> ing
+  mas --> pr
+  yah -.-> pr
+  bld --> api["FastAPI, read-only"]
+  api --> web["Next.js 16 UI<br/>URL state, TanStack"]
+  api --> snap["in-browser snapshot<br/>3 ms screens, parity-tested"]
+  snap --> web
+  api -.-> stub["saved screens · watchlists · NL screens<br/>return 501: not built"]:::gap
+  classDef data fill:#E8DCC4,stroke:#7A6D50,color:#16261C
+  classDef gap fill:#F1E2C2,stroke:#734600,color:#734600,stroke-dasharray:4 3
+    </pre></div>
+    <div class="notes card">
+      <p><b>Solid</b></p>
+      <ul>
+        <li>v0.1.0 tagged; 1,240 engine tests, 353 web tests, 82 Playwright tests, axe-clean.</li>
+        <li>Every metric carries its formula, tags and period; every null carries a reason.</li>
+        <li>⌘K palette, j/k keys, pin-to-compare and shareable URLs already exist.</li>
+      </ul>
+      <p style="margin-top:12px"><b>Half-built or missing</b></p>
+      <ul>
+        <li>Saved screens, watchlists and natural-language screens are placeholders (WT-12, WT-13).</li>
+        <li>No point-in-time history (WT-14), so no honest backtest yet.</li>
+        <li>No LLM code at all. <code>ANTHROPIC_API_KEY</code> and <code>TAPROOT_URL</code> are reserved in <code>.env.example</code>.</li>
+        <li>Debt-based metrics (EV, ROIC…) are missing for about 43% of domestic non-financials, and the UI doesn't make that obvious enough.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>UI audit on the real build</h3>
+  <div class="tabs" role="group" aria-label="Screens">
+    <button aria-pressed="true" data-pane="a1">Screener</button><button aria-pressed="false" data-pane="a2">Company page</button><button aria-pressed="false" data-pane="a3">Zero results</button><button aria-pressed="false" data-pane="a4">Palette</button><button aria-pressed="false" data-pane="a5">Phone</button>
+  </div>
+  <div class="pane on" id="a1"><div class="two">
+    <div class="shot"><img src="img/audit-screen.jpg" alt="Glint screener running the Quality compounders preset on the 24 Nov build">
+      <span class="pin" style="left:98.5%;top:25%">1</span><span class="pin" style="left:70%;top:44%">2</span><span class="pin" style="left:8%;top:31%">3</span><span class="pin" style="left:48.6%;top:41%">4</span><span class="pin" style="left:54%;top:48%">5</span><span class="pin" style="left:39%;top:94%">6</span><span class="pin" style="left:13%;top:52%">7</span><span class="pin" style="left:22%;top:6.7%">8</span><span class="pin keep" style="left:47%;top:28%">K</span></div>
+    <ol class="pins">
+      <li><i>1</i><span>The sieve runs off the right edge at five filters: the most distinctive element is clipped.</span></li>
+      <li><i>2</i><span>An ⓘ on most cells; hover tooltips stack up and get clipped under the header.</span></li>
+      <li><i>3</i><span>Filter names cut off: "Revenue CAGR …", "Net debt / EBIT…".</span></li>
+      <li><i>4</i><span>Score 0.96 with no explanation next to it.</span></li>
+      <li><i>5</i><span>Expedia, and Agilent elsewhere, classed as Industrials. A data question, not UI.</span></li>
+      <li><i>6</i><span>"Southern Copper Corp/": SEC suffixes leak through.</span></li>
+      <li><i>7</i><span>"Ranked by" takes a boxed panel for two lines of text.</span></li>
+      <li><i>8</i><span>Atkinson's slashed zeros make dates look like code. Set dates and figures in Plex.</span></li>
+      <li class="keep"><i>K</i><span>Keep: "removes the most: 2,696 have no ROIC". Honest about missing data, right where you look.</span></li>
+    </ol>
+  </div></div>
+  <div class="pane" id="a2"><div class="two">
+    <div class="shot tall"><img src="img/audit-company.jpg" alt="Full Apple company page, about 5,000 pixels long">
+      <span class="pin" style="left:22%;top:4.4%">1</span><span class="pin" style="left:65%;top:7.6%">2</span><span class="pin" style="left:20%;top:17.6%">3</span><span class="pin" style="left:50%;top:35%">4</span><span class="pin" style="left:20%;top:80%">5</span><span class="pin keep" style="left:70%;top:41%">K</span></div>
+    <ol class="pins">
+      <li><i>1</i><span>No price chart anywhere in the app.</span></li>
+      <li><i>2</i><span>The first screen holds five rows of metrics and lots of empty space.</span></li>
+      <li><i>3</i><span>Internal names as titles (<code>piotroski_f.asset_turnover_up</code>) over "Not enough history to draw", repeated nine times.</span></li>
+      <li><i>4</i><span>All 71 metrics at once: no hierarchy, no story.</span></li>
+      <li><i>5</i><span>About 60 accession numbers in a list. Provenance belongs on hover and in a Sources tab.</span></li>
+      <li class="keep"><i>K</i><span>Keep: sector median and percentile tick on every metric. It becomes the "business quality" panel in the mockup.</span></li>
+    </ol>
+  </div></div>
+  <div class="pane" id="a3"><div class="two">
+    <div class="shot"><img src="img/audit-empty.jpg" alt="Screener with a 900% gross margin threshold and zero results">
+      <span class="pin" style="left:46%;top:36%">1</span><span class="pin" style="left:95%;top:78%">2</span><span class="pin keep" style="left:34%;top:45%">K</span></div>
+    <ol class="pins">
+      <li><i>1</i><span>An internal validation message leaks out: <code>filters.children.1: gross_margin is a fraction…</code>, and it suggests 0.09 when 900% was typed.</span></li>
+      <li><i>2</i><span>"Include (1)…(9)" counts are cumulative, which nobody will guess.</span></li>
+      <li class="keep"><i>K</i><span>Keep: "Lower Gross margin to 95.4%" as one button. That's the right voice for every empty state.</span></li>
+    </ol>
+  </div></div>
+  <div class="pane" id="a4"><div class="two">
+    <div class="shot"><img src="img/audit-palette.jpg" alt="Command palette searching app">
+      <span class="pin" style="left:40%;top:30%">1</span><span class="pin keep" style="left:48%;top:83%">K</span></div>
+    <ol class="pins">
+      <li><i>1</i><span>Raw SEC casing ("APPLIED MATERIALS INC /DE") while the table shows "Applied Materials".</span></li>
+      <li class="keep"><i>K</i><span>Keep: grouped results and the key hints at the bottom.</span></li>
+    </ol>
+  </div></div>
+  <div class="pane" id="a5"><div class="two">
+    <div class="shot" style="max-width:300px"><img src="img/audit-mobile.jpg" alt="Phone layout of the screener">
+      <span class="pin" style="left:50%;top:8%">1</span><span class="pin" style="left:50%;top:30%">2</span></div>
+    <ol class="pins">
+      <li><i>1</i><span>The build line takes two lines of a phone screen before anything useful.</span></li>
+      <li><i>2</i><span>Three rows of controls before the first result. Works, but it's plain.</span></li>
+    </ol>
+  </div></div>
+</div></section>
+
+<!-- 2 BIG PICTURE -->
+<section id="big"><div class="wrap">
+  <h2><span class="step">2</span>The big picture</h2>
+  <p class="lede">One rule shapes the whole system: <b>the LLM writes words and picks assumptions; code computes every number and enforces every limit.</b> Purple boxes are LLM calls. Every one passes through the grounding check before anyone sees it.</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart TB
+  subgraph IN["Data in"]
+    direction LR
+    sec[("SEC XBRL + filing text")]:::data
+    px[("Daily closes")]:::data
+    tr[("Call transcripts · paid")]:::paid
+  end
+  subgraph SCREEN["1 · Screen"]
+    scr["Screener<br/>71 metrics, presets"]:::code
+  end
+  subgraph RES["2 · Research"]
+    direction LR
+    txt["10-K text extraction<br/>(Taproot idea)"]:::code
+    val["Valuation in code<br/>comps + DCF"]:::code
+    nar["Narrative"]:::llm
+  end
+  subgraph STR["3 · Stress read"]
+    direction LR
+    lex["Word counts, tone shift<br/>vs own history"]:::code
+    eva["Evasion classifier<br/>per Q&A pair"]:::llm
+  end
+  subgraph PIT["4 · Pitch"]
+    direction LR
+    pw["Thesis, variant view, risks"]:::llm
+    deck["Deck render<br/>PPTX + PDF"]:::code
+  end
+  subgraph FUND["5 · Debate and fund"]
+    direction LR
+    ag["Analyst · Risk · PM turns"]:::llm
+    lim["Limit checker"]:::code
+    oms["Paper broker + ledger"]:::code
+    nav["NAV, risk, vs SPY"]:::code
+  end
+  gr{{"Grounding check<br/>schema · numbers verbatim · no made-up tickers"}}:::code
+  sec --> scr & txt & val
+  px --> scr & val & nav
+  tr --> lex & eva
+  scr --> val
+  txt --> nar
+  val --> nar
+  nar --> gr
+  eva --> gr
+  gr --> pw
+  pw --> deck
+  gr --> ag
+  lex --> ag
+  ag --> lim --> oms --> nav
+  nav -. "outcomes feed back" .-> ag
+  classDef data fill:#E8DCC4,stroke:#7A6D50,color:#16261C
+  classDef paid fill:#F1E2C2,stroke:#734600,color:#734600,stroke-dasharray:4 3
+  classDef llm fill:#EEE6FB,stroke:#8B5CF6,color:#3B1F8F
+  classDef code fill:#F6F1E7,stroke:#1F3D2B,color:#16261C
+  </pre></div>
+  <div class="two even" style="margin-top:16px">
+    <div class="notes card"><p><b>From Taproot, as ideas</b></p><ul>
+      <li><b>The grounding contract</b> (<code>runGrounded</code>): schema-checked output, every number must appear word for word in the inputs, verdict phrases rejected in research, one retry, then fall back to the plain view.</li>
+      <li><b>10-K text extraction</b>: sections, risk headings, customer concentration, dated expiries. Rewritten in Python inside Glint's engine.</li>
+      <li><b>One digest feeds every export</b>, so the deck, the PDF and the page can't disagree.</li></ul></div>
+    <div class="notes card"><p><b>Not from Taproot</b></p><ul>
+      <li>Its numbers layer. Taproot computes one company at a time from the live SEC API; Glint already does it better for every company at once.</li>
+      <li>Its valuation (no DCF, multiples only), which gets rebuilt as code with assumptions you can drag.</li>
+      <li>Its "cozy bar" scenes. Glint keeps forest and sand.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 3 FUND -->
+<section id="fund"><div class="wrap">
+  <h2><span class="step">3</span>The agent fund: one trade's life</h2>
+  <p class="lede">Every arrow into the ledger is a row you can read later. The limit checker is code: an agent can argue for a size, but it can't argue past a limit.</p>
+  <div class="stack">
+    <div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant S as Screener
+  participant AN as Analyst agent
+  participant RS as Research
+  participant RK as Risk agent
+  participant L as Limits (code)
+  participant PM as PM agent
+  participant H as You
+  participant B as Paper broker
+  participant LOG as Ledger
+  S->>AN: Passes screen
+  AN->>RS: Ask for report
+  RS-->>AN: Sourced figures + excerpts
+  AN->>LOG: PROPOSED
+  AN->>L: Test the size
+  L-->>LOG: CHECKED + max size
+  RK->>LOG: REVIEWED
+  PM->>LOG: RECOMMENDED
+  alt Human approves
+    PM->>H: Ask for a decision
+    H-->>LOG: APPROVED / REJECTED + reason
+  else Autonomous
+    PM->>L: Final check
+    L-->>LOG: PASSED or BLOCKED
+  end
+  opt Approved
+    PM->>B: Order at next close
+    B-->>LOG: FILLED
+  end
+  Note over LOG: 30 and 90 days later
+  LOG->>AN: OUTCOME vs SPY + triggers
+    </pre></div>
+    <div class="notes card">
+      <p><b>The mandate, written once, enforced by code</b></p>
+      <table><tbody>
+        <tr><td>Single name</td><td class="n">≤ 15% of NAV</td></tr>
+        <tr><td>Sector</td><td class="n">≤ 35%</td></tr>
+        <tr><td>Cash</td><td class="n">≥ 5%</td></tr>
+        <tr><td>Order size</td><td class="n">≤ 1% of 3-month avg daily $ volume</td></tr>
+        <tr><td>Daily turnover</td><td class="n">≤ 20% of NAV</td></tr>
+        <tr><td>Drawdown brake</td><td class="n">−15% → human mode</td></tr>
+      </tbody></table>
+      <p style="margin-top:12px"><b>Every ledger row stores</b> the agent, the model and its version, a hash of the prompt, the inputs' build id and filing accessions, the output and the grounding result. Any decision can be replayed and explained.</p>
+      <p><b>Fills</b> happen at the next close, because end-of-day is all the data supports. A fill at a price nobody could have traded at would flatter the fund.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 DATA -->
+<section id="data"><div class="wrap">
+  <h2><span class="step">4</span>The data</h2>
+  <p class="lede">Two kinds of record: <b>facts</b> (from filings and prices, with source and timestamp) and <b>decisions</b> (from agents and you, with reasons). Facts live in the rebuilt builds; decisions live in a separate user database that a rebuild never touches, as Glint already does for saved screens.</p>
+  <div class="stack">
+    <div class="diagram"><pre class="mermaid">
+erDiagram
+  COMPANY ||--o{ FACT : has
+  BUILD ||--o{ FACT : produced
+  COMPANY ||--o{ RESEARCH_REPORT : about
+  RESEARCH_REPORT ||--o{ CLAIM : contains
+  CLAIM }o--|| FACT : "number from"
+  COMPANY ||--o{ EARNINGS_CALL : held
+  EARNINGS_CALL ||--o{ STRESS_READ : scored
+  STRESS_READ ||--o{ EVIDENCE_QUOTE : shows
+  RESEARCH_REPORT ||--o{ PITCH : becomes
+  PITCH ||--o{ PROPOSAL : "sized into"
+  MANDATE ||--o{ PROPOSAL : governs
+  PROPOSAL ||--o{ AGENT_TURN : "debated in"
+  PROPOSAL ||--o{ LIMIT_CHECK : "tested by"
+  PROPOSAL ||--o| DECISION : ends
+  DECISION ||--o| ORDER : places
+  ORDER ||--o{ FILL : "filled by"
+  PORTFOLIO ||--o{ POSITION : holds
+  FILL }o--|| POSITION : moves
+  PORTFOLIO ||--o{ NAV_SNAPSHOT : "valued daily"
+  DECISION ||--o{ OUTCOME_REVIEW : "30 and 90 days"
+  FACT {
+    string metric
+    float value "null + reason code"
+    string accession
+    date period_end
+    date filed "point in time"
+  }
+  AGENT_TURN {
+    string agent
+    string model
+    string prompt_hash
+    text body
+    bool grounded
+  }
+  DECISION {
+    string mode "human or auto"
+    string actor
+    text reason
+    string owner_id
+  }
+    </pre></div>
+    <div class="notes card">
+      <p><b><code>filed</code> is the field that matters.</b> Knowing when each fact became public is what makes backtests honest later (no using a 10-K before it was filed). Glint's builds already keep it: <code>financials</code> stores <code>filed</code>, <code>first_filed_value</code> and <code>first_filed_date</code>. What's missing is computing metrics as of a past date, and delisted companies: WT-14's job.</p>
+      <p><b><code>owner_id</code></b> on every user-owned row, from day one.</p>
+      <p><b>Agent turns are append-only.</b> Corrections are new rows, never edits, so the audit trail can't be rewritten.</p>
+    </div>
+  </div>
+
+  <h3>Where each kind of data comes from</h3>
+  <div class="card"><table>
+    <thead><tr><th>Data</th><th>Source</th><th>Cost</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Fundamentals (XBRL)</td><td>SEC bulk files</td><td class="free">Free</td><td><span class="have">In Glint</span></td><td>Tier 1. Max 8 requests a second with a contact User-Agent.</td></tr>
+      <tr><td>10-K / 10-Q / 8-K text</td><td>SEC EDGAR</td><td class="free">Free</td><td>Port from Taproot</td><td>Business, risk factors, MD&amp;A for research; 8-K exhibits for earnings releases.</td></tr>
+      <tr><td>Daily prices</td><td>Massive Basic</td><td class="free">Free</td><td><span class="have">In Glint</span></td><td>5 calls a minute, end of day. Starter plan is $29/month if backfills get painful.</td></tr>
+      <tr><td>Live quotes</td><td>Alpaca Basic</td><td class="free">Free</td><td>Optional</td><td>Real-time from IEX only, one exchange. Full market (SIP) is $99/month on Algo Trader Plus.</td></tr>
+      <tr><td>Paper trading</td><td>Alpaca paper API</td><td class="free">Free</td><td>Later</td><td>Free and open globally, no brokerage account needed. Same API as live trading, which makes it the natural second broker after Glint's own simulator.</td></tr>
+      <tr><td>Call transcripts</td><td>FMP Ultimate · API Ninjas · EarningsCall.biz</td><td class="paid">$99–139/mo (FMP)</td><td>Fictitious for now</td><td>The only blocker for the stress detector. FMP lists 10+ years of transcripts.</td></tr>
+      <tr><td>Call audio</td><td>Quartr API</td><td class="paid">Quote only</td><td>Skip</td><td>Enterprise sales. Not worth it before the text signal is proven.</td></tr>
+      <tr><td>LLM</td><td>Claude API</td><td class="paid">≈ $0.35 per ticker cycle</td><td>New</td><td>Sonnet 5.5 for reasoning, Haiku 5.5 for classification; batch for overnight runs.</td></tr>
+      <tr><td>Stock borrow, short fees</td><td>Prime brokers</td><td class="cant">Can't get</td><td>—</td><td>Why fund v1 is long-only.</td></tr>
+      <tr><td>Analyst estimates history</td><td>Paid vendors</td><td class="cant">Not affordable cleanly</td><td>—</td><td>Not needed: Glint reasons from filings, not consensus.</td></tr>
+      <tr><td>Delisted companies' prices</td><td>To check</td><td class="cant">Unknown</td><td>—</td><td>Needed for a survivorship-free backtest. To confirm before WT-14.</td></tr>
+    </tbody></table></div>
+
+  <h3>The stress detector, honestly</h3>
+  <div class="two">
+    <div class="card"><table>
+      <thead><tr><th>Signal</th><th>How it's measured</th><th>How sure we can be</th></tr></thead>
+      <tbody>
+        <tr><td>Hedging and uncertainty words</td><td>Word lists per 1,000 words, Q&amp;A vs prepared remarks</td><td class="free">Measurable, transparent</td></tr>
+        <tr><td>Change vs the company's own past calls</td><td>Percentile against its last 4–8 calls</td><td class="free">Measurable; the most useful framing</td></tr>
+        <tr><td>Questions not answered</td><td>LLM labels each Q&amp;A pair: answered, partial, deflected; quotes the span</td><td class="paid">Needs a hand-labelled check set</td></tr>
+        <tr><td>Tone shift into Q&amp;A</td><td>Sentiment of prepared remarks vs answers</td><td class="paid">Noisy</td></tr>
+        <tr><td>Vocal stress</td><td>Audio features</td><td class="cant">No affordable data; weak evidence</td></tr>
+      </tbody></table></div>
+    <div class="notes card">
+      <p><b>How we'd check it predicts anything:</b> score past calls using only what was known on the call date. Then test whether high-stress calls are followed by worse returns over the next 1, 5 and 60 days, or by guidance cuts and misses at the next filing, against a sector-matched baseline. Hold out the most recent year.</p>
+      <p><b>The bar:</b> if it doesn't beat "no signal" out of sample, it stays a reading aid for humans and the agents never see a score.</p>
+      <p>Academic work on deceptive or evasive answers in earnings calls supports trying; it doesn't promise a tradeable edge.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 UI -->
+<section id="ui"><div class="wrap">
+  <h2><span class="step">5</span>The UI direction</h2>
+  <p class="lede">Forest and sand stay, as you asked. Two directions within them: <b>Assay</b> (light, paper on sand) and <b>Night</b> (dark: deep forest ground, sand ink). Same tokens, same type, same purple for your hand. Click around the mockups below; every number on them is from your build, except where a yellow label says otherwise.</p>
+
+  <h3>Restyle or rebuild? Rebuild the front end, keep the plumbing</h3>
+  <div class="two">
+    <div class="card"><table>
+      <thead><tr><th>Keep as is</th><th>Rebuild</th></tr></thead>
+      <tbody>
+        <tr><td>URL state, in-browser snapshot engine and its parity test</td><td>Design tokens: a dark theme was never planned, so every colour moves to semantic tokens</td></tr>
+        <tr><td>API client, generated types, TanStack Query/Table/Virtual</td><td>App shell: left rail for Screens · Research · Calls · Pitches · Fund</td></tr>
+        <tr><td>Formatting, units and fuzzy-search libraries with their tests</td><td>Component kit: panels, tables, charts, popovers, states</td></tr>
+        <tr><td>Playwright and axe checks</td><td>Company page, redesigned around a chart and a story (it's a new product surface anyway)</td></tr>
+      </tbody></table></div>
+    <div class="notes card"><p>A fresh repo would throw away about 350 web tests and the 3 ms screening engine to change how things look. Rebuilding inside <code>web/</code>, screen by screen behind the same URLs, keeps everything that works and lets each screen ship on its own.</p></div>
+  </div>
+
+  <h3>Design system</h3>
+  <div class="two">
+    <div class="card">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Assay</div>
+      <div class="swatches">
+        <div class="sw"><div style="background:#E8DCC4"></div><span>Sand</span><em>ground</em></div>
+        <div class="sw"><div style="background:#F6F1E7"></div><span>Paper</span><em>surfaces</em></div>
+        <div class="sw"><div style="background:#1F3D2B"></div><span>Forest</span><em>brand, kept</em></div>
+        <div class="sw"><div style="background:#16261C"></div><span>Ink</span><em>crisp figures</em></div>
+        <div class="sw"><div style="background:#8B5CF6"></div><span>Purple</span><em>your hand</em></div>
+        <div class="sw"><div style="background:#17508E"></div><span>Up</span><em>+ and ▲</em></div>
+        <div class="sw"><div style="background:#9C3118"></div><span>Down</span><em>− and ▼</em></div>
+        <div class="sw"><div style="background:#734600"></div><span>Caution</span><em>stale, flags</em></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin:12px 0 6px">Night</div>
+      <div class="swatches">
+        <div class="sw"><div style="background:#0E1A13"></div><span>Forest night</span><em>ground</em></div>
+        <div class="sw"><div style="background:#14231A"></div><span>Canopy</span><em>surfaces</em></div>
+        <div class="sw"><div style="background:#D9CBAA"></div><span>Sand</span><em>brand, kept</em></div>
+        <div class="sw"><div style="background:#EFE6D2"></div><span>Bone</span><em>crisp figures</em></div>
+        <div class="sw"><div style="background:#A78BFA"></div><span>Purple</span><em>your hand</em></div>
+        <div class="sw"><div style="background:#7DB0EA"></div><span>Up</span><em>+ and ▲</em></div>
+        <div class="sw"><div style="background:#E58A6F"></div><span>Down</span><em>− and ▼</em></div>
+        <div class="sw"><div style="background:#D9A441"></div><span>Caution</span><em>stale, flags</em></div>
+      </div>
+      <p class="notes" style="margin:12px 0 0">Up is blue, not green, so it never fights the forest brand and stays readable for red-green colour blindness. Every value also carries a sign and an arrow.</p>
+    </div>
+    <div class="card typescale">
+      <div><small>Page title · Atkinson 600 · 24/32</small><span style="font:600 24px/32px inherit;color:var(--ink)">Paper fund</span></div>
+      <div><small>Section · Atkinson 600 · 16/24</small><span style="font-weight:600;color:var(--ink)">Mandate checks</span></div>
+      <div><small>Body · Atkinson 400 · 14/20</small><span style="font-size:14px">Beyond the limits, ADBE moves with ADSK.</span></div>
+      <div><small>Hero figure · Plex 600 · 28/34</small><span class="num" style="font:600 28px/34px 'IBM Plex Sans';color:var(--ink)">$223.98</span></div>
+      <div><small>Table figure · Plex 400 · 13/20</small><span class="num" style="font-size:13px">63.5%  ·  −0.1x  ·  $84.7B</span></div>
+      <div><small>Provenance · Plex Mono · 12</small><span class="mono">0000796343-26-000156</span></div>
+      <p class="notes" style="margin:10px 0 0">Spacing on a 4px grid; radius 2/4/6/8 by size; one shadow, for things that float.</p>
+    </div>
+  </div>
+
+  <h3>The mockups: two directions side by side</h3>
+  <div class="side">
+    <figure><iframe class="mock" src="mockups/app.html?theme=assay&screen=dashboard" height="560" title="Dashboard in the Assay direction" loading="lazy"></iframe><figcaption>Assay: paper on sand. The default for reading and research.</figcaption></figure>
+    <figure><iframe class="mock" src="mockups/app.html?theme=night&screen=dashboard" height="560" title="Dashboard in the Night direction" loading="lazy"></iframe><figcaption>Night: the same system on deep forest. For long sessions and the agent room.</figcaption></figure>
+  </div>
+  <p class="notes"><b>Decided: Night is the default.</b> Assay stays in the token set as the light option, which costs almost nothing once the tokens exist.</p>
+
+  <h3>Click through the four key screens</h3>
+  <div class="tabs" role="group" aria-label="Mockup screen">
+    <button aria-pressed="true" data-mock="dashboard">Dashboard</button><button aria-pressed="false" data-mock="ticker">Ticker page</button><button aria-pressed="false" data-mock="debate">Agent room</button><button aria-pressed="false" data-mock="fund">Portfolio</button>
+    <a href="mockups/app.html" target="_blank" style="margin-left:auto;font-size:14px;align-self:center">Open full size</a>
+  </div>
+  <iframe class="mock" id="mockMain" src="mockups/app.html?theme=assay&screen=dashboard" height="820" title="Glint mockup"></iframe>
+  <div class="two even" style="margin-top:14px">
+    <div class="notes card"><p><b>Try these</b></p><ul>
+      <li>Press <b>⌘K</b> or <b>/</b> for the palette, and <b>1–4</b> to switch screens.</li>
+      <li>Hover any underlined ticker for a preview.</li>
+      <li>On the ticker page, drag across the chart to measure a move, toggle "vs SPY", then open Valuation and drag the DCF sliders.</li>
+      <li>In the agent room, let the debate play, then approve to see the fill. Switch to Autonomous and replay.</li>
+      <li>Drag dashboard panels by ⠿ to rearrange them. Click ledger rows on the Portfolio screen.</li></ul></div>
+    <div class="notes card"><p><b>What's real</b></p><ul>
+      <li>Every metric, percentile, screen count and filing date: build 20261124T145132Z.</li>
+      <li>Every price: your daily closes to 23 Nov.</li>
+      <li>The fund: hypothetical positions bought on 1 Jun 2026 at real closes. It's down more than SPY, which is the point: the dashboard has to look good when the fund doesn't.</li>
+      <li>Agent text and the earnings call are written by hand and labelled.</li></ul></div>
+  </div>
+
+  <h3>Interaction, motion and the fun layer</h3>
+  <div class="two even">
+    <div class="notes card"><ul>
+      <li><b>Motion means something changed:</b> a count ticks when your edit changes it; a panel slides when you open it; nothing moves by itself.</li>
+      <li><b>No fake ticking.</b> Prices are end of day. Numbers update when a new build or close lands, with a brief purple underline. Live ticking only if we add Alpaca's IEX feed, and then labelled "IEX last trade".</li>
+      <li><b>Keyboard first:</b> ⌘K everywhere, j/k in every list, a "?" sheet, single keys only outside text fields.</li>
+      <li><b>Drag to rearrange</b> dashboard panels, saved per user.</li></ul></div>
+    <div class="notes card"><ul>
+      <li><b>Watching the debate</b>: turns stream in, the conviction marker moves, and the limit checker can visibly overrule an agent. That's the drama, and it's real.</li>
+      <li><b>The fill</b>: one stamp, under a second, with the actual close and share count.</li>
+      <li><b>Milestones</b> that measure skill, not luck: "first 90-day review", "beat SPY over a full quarter", "a thesis exit that worked". Never confetti for a green day.</li></ul></div>
+  </div>
+
+  <h3>Charts: Lightweight Charts for time series, visx for everything else</h3>
+  <div class="two even">
+    <div class="notes card"><p><b>TradingView Lightweight Charts</b> for price, NAV and comparisons. It's canvas-based, fast with years of daily bars, and has crosshair scrubbing, multiple panes and comparison series built in. Apache-2.0, with one condition: show TradingView's attribution, which the chart can do itself.</p></div>
+    <div class="notes card"><p><b>visx</b> (D3 primitives as React components) for the sieve, histograms, percentile ticks, the conviction meter and small multiples, where we need full control of every mark. Recharts goes: it's fine for generic charts and fights us on everything custom.</p></div>
+  </div>
+
+  <h3>Every state, designed</h3>
+  <div class="states">
+    <div class="state"><b>Loading</b>Skeletons in the shape of what's coming; the as-of line shows first.<div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:45%"></div></div>
+    <div class="state"><b>Empty</b>"No pitches yet. Pick a company from your screen to research first."<br><span class="btn">Open the screen</span></div>
+    <div class="state"><b>Error, scoped</b>"Prices didn't load, so valuation is hidden. Fundamentals are unaffected." One failing source never blanks the page.</div>
+    <div class="state"><b>First run</b>Three steps: run a preset, open one company, start the paper fund with $1M and a default mandate you can edit.</div>
+  </div>
+</div></section>
+
+<!-- 6 ORDER -->
+<section id="order"><div class="wrap">
+  <h2><span class="step">6</span>The order of work</h2>
+  <p class="lede">What unlocks what, not when. Solid lines mean "must come before", dotted lines "better before". Colours match the big picture: purple involves an LLM, sand-edged boxes are code, dashed boxes are far future or wait on a decision. Foundations, research and the fund can be built side by side.</p>
+  <div class="diagram"><pre class="mermaid">
+flowchart LR
+  C["User DB + saved screens<br/>owner_id on every row"]:::code
+  B["Point-in-time facts<br/>(filed date on every fact)"]:::code
+  DS["Design tokens + app shell"]:::ui
+  D["Grounding contract"]:::llm
+  E["10-K text extraction"]:::code
+  F["Valuation in code<br/>comps + DCF"]:::code
+  G["Research report"]:::llm
+  H["Pitch deck export"]:::llm
+  I["Transcript source<br/>(your decision)"]:::paid
+  J["Stress detector v1"]:::llm
+  K["Validation study"]:::code
+  M["Mandate + limit checker"]:::code
+  L["Paper broker, ledger, NAV"]:::code
+  N["Agent room<br/>human approves"]:::llm
+  O["Autonomous mode"]:::llm
+  P["Backtest engine"]:::far
+  Q["Signal interface"]:::far
+  R["Broker interface<br/>sim → Alpaca paper → live"]:::far
+  S["Real-money gate"]:::far
+  D --> G
+  E --> G
+  F --> G
+  G --> H
+  I --> J --> K
+  K -. "only if it predicts" .-> N
+  G --> N
+  M --> N
+  L --> N
+  C --> L
+  N -- "≥ 3 months of logged outcomes" --> O
+  B --> P --> Q
+  Q -.-> O
+  L --> R
+  O --> S
+  P --> S
+  R --> S
+  DS -.-> G
+  DS -.-> N
+  classDef code fill:#F6F1E7,stroke:#1F3D2B,color:#16261C
+  classDef llm fill:#EEE6FB,stroke:#8B5CF6,color:#3B1F8F
+  classDef ui fill:#DDCFB2,stroke:#1F3D2B,color:#16261C
+  classDef paid fill:#F1E2C2,stroke:#734600,color:#734600,stroke-dasharray:4 3
+  classDef far fill:#E8DCC4,stroke:#7A6D50,color:#5A5E4F,stroke-dasharray:3 3
+  </pre></div>
+  <div class="two even" style="margin-top:16px">
+    <div class="notes card"><p><b>What the earlier modules must leave room for (trading algorithm)</b></p><ul>
+      <li><b>Point-in-time facts</b>: every fact keyed by the date it was filed, so a backtest only sees what was public.</li>
+      <li><b>A signal interface</b>: anything that scores tickers on a date (a preset's rank, the stress read, an agent's conviction) has the same shape, so the backtester can replay any of them.</li>
+      <li><b>A broker interface</b>: the paper broker, Alpaca paper and a live broker share one <code>submit / positions / fills</code> API. The fund never knows which one it's talking to.</li>
+      <li><b>Clock injection</b>: nothing calls "today" directly, so the same code runs live or in replay.</li></ul></div>
+    <div class="notes card"><p><b>What would have to be true before real money</b></p><ul class="checklist">
+      <li>At least a year of paper record with outcomes, and a backtest that agrees with it.</li>
+      <li>Kill switches: one button and one automatic trigger (drawdown, error rate, data staleness) that flatten or freeze.</li>
+      <li>Limits enforced twice: in Glint and at the broker.</li>
+      <li>Secrets in a vault, not <code>.env</code>; the broker key can trade but never withdraw.</li>
+      <li>Every live order needs a human approval at first, then size-gated.</li>
+      <li>Legal: trading your own money is one thing; managing anyone else's, or advising them, is regulated in the US and UK. Get advice before either.</li>
+      <li>Tax records exported from the ledger.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- PUSHBACK -->
+<section id="push"><div class="wrap">
+  <h2>Where I'd push back</h2>
+  <div class="push"><b>Hard limits are code, not a risk agent.</b> An LLM risk manager can be talked round by a persuasive analyst; a function can't. The risk agent explains and suggests; the limit checker decides. The agent room shows this happening.</div>
+  <div class="push"><b>Agents choose assumptions; code does the arithmetic.</b> A DCF typed by a model will be wrong in ways nobody notices. The agent picks growth and discount rate, says why, and the valuation engine computes. Same for position sizing.</div>
+  <div class="push"><b>Autonomous mode is earned, not toggled.</b> It unlocks after at least three months of human-approved decisions with logged outcomes, and it drops back to human mode by itself at a −15% drawdown.</div>
+  <div class="push"><b>The stress detector is a reading aid until it's proven.</b> Build the evidence view first (highlighted quotes, change vs the company's own history). The score feeds agents only after it passes the validation study.</div>
+  <div class="push"><b>"Live-updating numbers that tick" would break Glint's own rule against fabrication.</b> The data is end of day. Motion should show real change, so numbers move when a close lands, not every second.</div>
+  <div class="push"><b>The pitch deck isn't a separate engine.</b> It's an export of the research digest (Taproot's pattern), so the deck can never disagree with the report.</div>
+  <div class="push"><b>Fix data trust before adding agents.</b> Agents will reason from whatever the screen gives them. ROIC missing for 2,696 of 3,592 removed companies, Expedia in Industrials and 400% ROICs need visible handling first, or the agents will build theses on them.</div>
+
+  <h3>Before I write anything down, I need from you</h3>
+  <div class="card notes"><ul>
+    <li>Agree or disagree with the rewritten principle 5 and the two calls I made (owner_id now, long-only v1).</li>
+    <li>Assay, Night, or both as a toggle.</li>
+    <li>Round 2: the LLM budget cap, and whether to buy one month of transcripts later.</li>
+    <li>Anything above you'd cut, reorder or push back on.</li></ul></div>
+</div></section>
+
+<footer><div class="wrap">Glint thinking session, 2 Dec 2026. Mockup data from build 20261124T145132Z and daily closes to 23 Nov 2026. Vendor prices checked 2 Dec 2026 on the vendors' own pages. Nothing on this page is investment advice.</div></footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad:true, securityLevel:"loose", theme:"base", fontFamily:"Atkinson Hyperlegible Next, system-ui, sans-serif",
+  themeVariables:{ primaryColor:"#F6F1E7", primaryBorderColor:"#1F3D2B", primaryTextColor:"#16261C", lineColor:"#7A6D50", secondaryColor:"#E8DCC4", tertiaryColor:"#F6F1E7",
+    clusterBkg:"#EFE7D6", clusterBorder:"#D2C4A6", noteBkgColor:"#F1E2C2", noteBorderColor:"#734600", actorBkg:"#F6F1E7", actorBorder:"#1F3D2B",
+    signalColor:"#344238", signalTextColor:"#16261C", labelBoxBkgColor:"#EEE6FB", labelBoxBorderColor:"#8B5CF6", fontSize:"14px", edgeLabelBackground:"#F6F1E7" },
+  flowchart:{ curve:"basis", padding:12, useMaxWidth:true }, sequence:{ mirrorActors:false, actorMargin:16, width:116, boxMargin:6, messageFontSize:14, actorFontSize:13, useMaxWidth:true }, er:{ fontSize:13, useMaxWidth:true } });
+// audit tabs
+document.querySelectorAll("[data-pane]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-pane]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  document.querySelectorAll("#now .pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.pane)); });
+// pin <-> note highlight
+document.querySelectorAll("#now .pane").forEach(p => { const pins = [...p.querySelectorAll(".pin")], items = [...p.querySelectorAll("ol.pins li")];
+  pins.forEach((pin,i) => { const on = v => { pin.classList.toggle("hl", v); items[i] && items[i].classList.toggle("hl", v); };
+    pin.onmouseenter = () => on(true); pin.onmouseleave = () => on(false); if (items[i]) { items[i].onmouseenter = () => on(true); items[i].onmouseleave = () => on(false); } }); });
+// mockup tabs
+document.querySelectorAll("[data-mock]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-mock]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  document.getElementById("mockMain").src = `mockups/app.html?theme=assay&screen=${b.dataset.mock}`; });
+// active section in band
+const links = [...document.querySelectorAll(".band a")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin:"-40% 0px -55% 0px" });
+document.querySelectorAll("section[id]").forEach(s => io.observe(s));
+</script>
+</body>
+</html>
