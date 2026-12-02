@@ -16,6 +16,12 @@ Glint is a fundamentals-first stock screener for US-listed companies.
 
 Every number has a visible definition and links back to the SEC filing it came from.
 
+**After v0.1.0 (PLAN.md):** the screener becomes the top of a funnel. A candidate gets a sourced **research report**, then a **pitch**, then a **debate** between AI agents (analyst, risk manager, portfolio manager) about a trade for a fictional $1,000,000 **paper fund**, governed by a written mandate that code enforces. Every decision is logged with its reasons and reviewed against its outcome.
+
+```
+screen ─▶ research report ─▶ pitch ─▶ agent debate ─▶ paper position ─▶ outcome review
+```
+
 ## 1.2 Why build it
 
 Existing free screeners (Finviz, Yahoo, TradingView, broker tools) are fast, but they share four problems:
@@ -40,11 +46,12 @@ Existing free screeners (Finviz, Yahoo, TradingView, broker tools) are fast, but
 
 ## 1.4 What Glint is *not*
 
-- **Not a buy/sell tool.** It raises flags as questions, never verdicts. The footer on every page reads: *"Educational tool. Not investment advice."*
+- **Not a buy/sell tool.** Research raises flags as questions, never verdicts. The paper fund's agents do make calls, but only with paper money, inside the mandate, with every decision logged (PLAN.md D3). The footer on every page reads: *"Educational tool. Not investment advice."*
+- **Never real money.** Nothing in Glint can place a real order (principle 14).
 - **Not real-time.** Data is end-of-day. Fundamentals arrive as filings get filed.
 - **Not global.** The universe is US-listed SEC filers. Foreign companies filing 20-F/40-F are included, with the limits listed in §4.3.
 - **Not a backtester (yet).** Doing it honestly needs point-in-time data and delisted companies (§2.15). Glint starts archiving snapshots on day one so that's possible later.
-- **Not Taproot.** Taproot explains one company in depth. Glint finds candidates across thousands. They are separate repos and products. Glint copies Taproot's *conventions*, not its code.
+- **Taproot's ideas, not its code.** Taproot explains one company in depth. Glint now does its own research reports, built fresh from Taproot's ideas (the grounding check, filing-text extraction, one digest feeding every export). No Taproot code or database is shared.
 
 ## 1.5 Principles (non-negotiable)
 
@@ -54,17 +61,22 @@ These go into `CLAUDE.md` word for word. Every worktree must respect them.
 2. **State your definition.** Every metric carries its formula, inputs (XBRL tags), period basis (TTM/FY/MRQ) and unit. The UI shows them.
 3. **Never fabricate.** A missing value is `null` with a **reason code**: "—" in the UI means *missing*, "n/m" means *not meaningful*. No estimates, no fills, no silent zeros.
 4. **Compute it yourself.** Glint never imports vendor-computed ratios.
-5. **Questions, not verdicts.** Flags are phrased as questions with the evidence attached.
+5. **Research asks questions; the fund makes calls.** Flags, research pages and reports describe and ask, with the evidence attached. Only the paper fund's agents decide, inside a written mandate, and every decision is logged with its reasons and its outcome.
 6. **Universe honesty.** Glint always shows what's excluded and why. It never implies the screen covers companies it doesn't.
 7. **Comparability before cleverness.** If two companies' numbers aren't comparable (sector, currency, accounting standard), Glint says so instead of ranking them side by side.
 8. **Thresholds live in config, never in code.** That covers `config/thresholds.yaml`, `config/metrics.yaml` and `config/presets/`.
-9. **Never lose user data.** Pipeline rebuilds can't touch saved screens or watchlists, which live in a separate database file.
+9. **Never lose user data.** Pipeline rebuilds can't touch anything in the user database, which lives in a separate database file.
+10. **Code computes; the model writes.** Every number comes from a filing, a price or a calculation in code. A model writes prose, and it chooses assumptions, sizes and conviction within ranges set in config. Those choices are labelled as choices, never shown as facts. Any number in a model's prose must appear in its inputs or in its own structured answer. Otherwise the answer is retried once and then replaced by the plain view.
+11. **Limits are code.** The mandate is enforced by a pure function, at proposal time and again at decision time. No agent, prompt or setting overrides it.
+12. **The ledger is append-only.** Fund records are never updated or deleted; corrections are new rows. Every decision stores the agent, model, prompt version, inputs (build id, accessions) and grounding result.
+13. **Fiction is labelled and stays fictional.** Fictional transcripts are about fictional companies, are labelled wherever they appear, and can never be attached to a real company. Illustrative content anywhere in the UI is labelled.
+14. **Paper only.** Nothing in Glint can move real money. A broker other than the paper broker needs the real-money gate in PLAN.md §9.4.
 
 ## 1.6 Glint and Taproot
 
-- **Separate repos:** `~/Claude/Glint` and `~/Claude/Taproot`. No shared code and no shared database.
-- **Shared conventions:** the `preferences.md` you made from Taproot is the baseline: docs at the root, the decisions log, a CLI per feature, fixture-based tests, the SEC gateway pattern and the data principles.
-- **Optional link later (v2, P2):** an "Open in Taproot" button that deep-links a ticker, configured by `TAPROOT_URL` in `.env`. Glint must work perfectly without it.
+- **Ideas move, code doesn't (PLAN.md D2).** Glint takes three of Taproot's ideas and writes them fresh: the grounding check on model answers (`engine/glint/llm/`, WT-21), filing-text extraction (`engine/glint/filingtext/`, WT-24), and one research digest that the page, the deck and the agents all read (`engine/glint/research/`, WT-29).
+- **Separate repos, no shared database.** Taproot's conventions (docs at the root, the decisions log, a CLI per feature, fixture-based tests, the SEC gateway pattern, the data principles) remain Glint's baseline.
+- **No "Open in Taproot" link.** F25 is dropped and `TAPROOT_URL` is retired: research lives in Glint.
 
 ## 1.7 Success criteria for the MVP (v0.1)
 
@@ -122,9 +134,34 @@ Priority: **P0** = MVP must-have · **P1** = v1 · **P2** = v2 · **R** = resear
 | F22 | Metric history charts and snapshot browser | P1 | 14 |
 | F23 | Natural-language screens (Claude → Screen JSON, user confirms) | P2 | 13 |
 | F24 | Hosting for Nexus, with auth and a scheduled refresh | P2 | 15 |
-| F25 | "Open in Taproot" link | P2 | 12 (small add-on) |
+| F25 | ~~"Open in Taproot" link~~ (dropped: research lives in Glint, PLAN.md D2) | — | — |
 | F26 | Insider buying signals (Form 4) | R | later |
 | F27 | Point-in-time backtesting | R | 14 (spike only) |
+
+**After v0.1.0 (PLAN.md §5; one feature per worktree).** F26 and F27 keep their numbers, so new features start at F28.
+
+| # | Feature | Wave | Worktree |
+|---|---|---|---|
+| F28 | Foundation v2: contracts, stubs, `user.sqlite`, config skeletons | 5 | 18 |
+| F29 | Data trust: sector review, EXTREME_VALUE, display names, coverage, plain screen warnings | 6 | 19 |
+| F30 | Daily bars and splits in every build | 6 | 20 |
+| F31 | LLM gateway: grounding, budget, metering, cache, replay tests, jobs | 6 | 21 |
+| F32 | Fund mandate and the limit checker | 6 | 22 |
+| F33 | Design system: Night and Assay, the shell, the kit, chart wrappers | 6 | 23 |
+| F34 | Filing text: sections and excerpts with offsets | 7 | 24 |
+| F35 | Valuation: comps, DCF, reverse DCF | 7 | 25 |
+| F36 | Paper fund core: clock, broker, ledger, NAV, risk, outcome reviews | 7 | 26 |
+| F37 | Screener and company page on the new shell | 7 | 27 |
+| F38 | Fictional earnings calls and stress features | 7 | 28 |
+| F39 | Research reports where every number is a sourced claim | 8 | 29 |
+| F40 | Earnings-call question classifier and its evaluation | 8 | 30 |
+| F41 | Research and calls UI | 8 | 31 |
+| F42 | Pitches with PPTX and print exports | 9 | 32 |
+| F43 | Agent room: analyst, risk and PM debate under the mandate | 9 | 33 |
+| F44 | Dashboard, fund page, ledger and agent room UI | 9 | 34 |
+| F45 | Autonomous mode, earned through the gate (PLAN.md D8) | 10 | 35 |
+
+F19 (saved screens) is now WT-12 rescoped onto `user.sqlite` (wave 6). F22–F24 and F27 stay with WT-13 to WT-15, which are deferred (PLAN.md §9.2).
 
 ## 2.3 Universe
 
@@ -360,7 +397,7 @@ It opens from any result row:
 - **Flags:** shown as questions, with evidence.
 - **Sources:** the accession numbers of the filings used, linked to `https://www.sec.gov/Archives/edgar/data/<cik>/<accession-no-dashes>/`.
 - **Why it passed:** each filter, with the company's value and its sector percentile.
-- **P2:** an "Open in Taproot" link, if `TAPROOT_URL` is set.
+- ~~**P2:** an "Open in Taproot" link~~ (dropped with F25: research lives in Glint).
 
 ## 2.10 Flags (questions, not verdicts)
 
@@ -509,6 +546,8 @@ Tables use tabular numerals.
 **Mock mode** (UI development, WT-05): a fixed amber banner reading "SYNTHETIC DATA: NOT REAL COMPANIES" on every page. All mock tickers start with `SYN`.
 
 ## 3.4 Visual direction (proposal, to be finalized in WT-05 → `docs/DESIGN.md`)
+
+> **Superseded after v0.1.0 (PLAN.md D11, §4.9).** Forest and sand stay. **Night** (dark) is the default theme and **Assay** (light) the other, both from one OKLCH token set with contrast tested in both. Words in Atkinson Hyperlegible Next, numbers and dates in IBM Plex Sans with tabular figures, Plex Mono only for accessions and ids. Up is blue, down is vermilion, caution is ochre, purple marks the user's hand. `docs/DESIGN.md` (rewritten in WT-23) is the source of truth; the table below is the v0.1 proposal, kept for history.
 
 **Concept: "the sluice."** The market is a riverbed. Filters are sieve trays, and what survives catches the light. The sieve bar is drawn as stacked trays that narrow at each step, with counts on each tray. Results that newly entered since your last run get a single soft glint shimmer (once only, and never with reduced motion).
 
@@ -683,23 +722,22 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 
 - **Raw data** lives in `GLINT_RAW_DIR` (default `~/GlintData/raw`), outside the repo, shared by every worktree.
 - **Builds** live per checkout in `GLINT_DB_DIR` (default `./data`).
-- **User data** is `data/user.duckdb`, which the pipeline never touches.
+- **User data** is `data/user.sqlite` in WAL mode (PLAN.md D16), which the pipeline never touches. The API and the scheduled fund run both write to it; SQLite handles that, DuckDB's single writer doesn't. Migrations are numbered and forward-only (`engine/glint/user/migrations/`), and `glint user backup` makes a dated copy.
 
 | Table | Key | Columns (main) |
 |---|---|---|
-| `companies` | cik | name, tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell/no_common_equity), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed, is_up_c, up_c_evidence, finance_lease_status, finance_lease_evidence |
+| `companies` | cik | name, display_name (schema 5; filled by WT-19), tickers[], primary_ticker, exchange, sic, sic_description, sector, state_of_inc, fiscal_year_end, filer_category, kind (operating/spac/fund/shell/no_common_equity), is_foreign_filer, taxonomy, reporting_currency, last_annual_date, last_quarterly_date, nt_filing_12m, fy_end_changed, is_up_c, up_c_evidence, finance_lease_status, finance_lease_evidence |
 | `facts_raw` (parquet) | — | cik, taxonomy, tag, unit, start, end, val, accn, fy, fp, form, filed, frame |
 | `financials` | cik, line_item, basis, period_end | period_start, value, unit, source_tag, source_accn, filed, first_filed_value, first_filed_date, derived |
-| `prices_daily` (parquet) | ticker, date | open, high, low, close, volume, vwap |
+| `prices_daily` (parquet in raw; a build table from schema 5, D17) | ticker, date | open, high, low, close, volume, vwap |
+| `price_splits` (build table from schema 5) | ticker, execution_date | split_from, split_to |
 | `price_stats` | ticker, as_of | close, return_1m…12m, momentum_12_1, high_52w, pct_from_52w_high, volatility_1y, avg_dollar_volume_3m, history_days |
 | `metrics_snapshot` | cik | as_of_fundamentals, as_of_prices, ticker, name, sector, kind, + one column per metric id |
 | `metric_notes` | cik, metric_id | code, message |
 | `metric_history` | cik, metric_id, basis, period_end | value |
 | `flags` | cik, flag_id | question, evidence (json) |
 | `pipeline_runs` | run_id | started, finished, status, stage_durations (json), counts (json), source_timestamps (json), warnings (json) |
-| `user.saved_screens` (v1) | id | name, screen_json, created, updated |
-| `user.screen_runs` (v1) | screen_id, build_id | tickers[], counts |
-| `user.watchlists` (v1) | id, ticker | added_at, note |
+| `user.sqlite` | — | Every table in PLAN.md §4.4: owners and migrations; saved screens, runs, watchlists, layouts (WT-12); `llm_calls`, `jobs` (WT-21); research reports and claims (WT-29); valuations; stress reads; pitches; the fund's mandates, proposals, agent turns, limit checks, decisions, orders, fills, NAV snapshots, outcome reviews and ledger events. Every table but `owners` and `schema_migrations` has `owner_id NOT NULL`; the insert-only ones reject UPDATE and DELETE by trigger. DDL: `engine/glint/user/migrations/0001_initial.sql`; row models: `engine/glint/contracts/user.py` |
 
 **Schema versioning:** `contracts/db.py` holds `DB_SCHEMA_VERSION`. A build records it. If the API finds a mismatch, it refuses to serve the build and says "rebuild".
 
@@ -721,6 +759,7 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 - SEC data is public. Respect the fair-access policy: User-Agent, rate limits, and bulk files over per-company scraping.
 - **Massive and Yahoo data is licensed for *your* use.** Before sharing Glint with Nexus members or hosting it (WT-15), read the provider's terms on display and redistribution. Upgrade or switch provider if you need to.
 - Don't commit price data or bulk SEC files to git. Small trimmed fixtures are fine.
+- **A public or paid Glint (PLAN.md §9.3, D14).** Massive's individual plans cover one person's own use; showing price data to other people needs a Business subscription, and any other price vendor needs a commercial licence too. SEC data stays free to build on. Charts use TradingView's Lightweight Charts with its attribution on. Going public also needs login, payments, per-owner model budgets, Postgres in place of SQLite (the schema is written for it), hosting, and legal advice on paid access to an AI paper fund. Check all of it before anything is shared.
 
 ---
 
@@ -745,7 +784,9 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 | UI | **Next.js (App Router) + React + TypeScript strict** (`noUncheckedIndexedAccess`), **Tailwind** with tokens | Your proven web stack from Taproot. |
 | UI data | **openapi-typescript** + **openapi-fetch**, **TanStack Query**, **TanStack Table + Virtual**, **Recharts**, **lz-string** | Types are generated from the API contract, so they never drift. Virtualized tables handle thousands of rows. |
 | UI tests | **Vitest**, **Playwright** | Unit plus end-to-end. |
-| LLM (v2) | **anthropic** SDK, with the model set by an env var | NL screens only. |
+| LLM | **anthropic** SDK through one gateway (`engine/glint/llm/`); reasoning and fast model roles set by env vars | Research narratives, pitches, agent turns, the call classifier, later NL screens. Budget and grounding enforced in code (PLAN.md §4.5). |
+| Exports | **python-pptx** (decks), **selectolax** (filing HTML) | Pitch decks; filing text. |
+| Charts (after v0.1.0) | **Lightweight Charts** (time series, with TradingView's attribution) and **visx** (custom marks) | Recharts goes once nothing uses it (PLAN.md D12). |
 
 **Alternatives I rejected:**
 
@@ -791,7 +832,16 @@ glint/
 │   │   ├── pipeline/             # WT-07
 │   │   ├── api/                  # WT-08 (routers pre-wired in WT-00)
 │   │   ├── fixtures/             # WT-00 (real trimmed fixtures + synthetic generator)
-│   │   └── smoke/                # WT-09
+│   │   ├── smoke/                # WT-09
+│   │   ├── user/                 # user.sqlite: db + migrations (WT-18), repositories (WT-12)
+│   │   ├── llm/  jobs/           # the only path to a model; background jobs (WT-21)
+│   │   ├── filingtext/           # WT-24
+│   │   ├── valuation/            # WT-25
+│   │   ├── research/             # WT-29
+│   │   ├── calls/                # WT-28 (classifier: WT-30)
+│   │   ├── pitch/                # WT-32
+│   │   ├── fund/                 # mandate + limits (WT-22), the rest (WT-26)
+│   │   └── agents/               # WT-33 (autonomy: WT-35)
 │   └── tests/
 │       ├── fixtures/sec/*.json   # real, trimmed, committed
 │       ├── golden/golden_values.csv
@@ -812,7 +862,7 @@ glint/
 │   ├── STATUS.md                 # worktree tracker (Part 8.9)
 │   ├── decisions/                # one file per worktree: WT-00.md … + CONTRACTS.md
 │   └── worktrees/                # WT-00-foundation.md … (Part 9 briefs)
-└── data/                         # gitignored: builds/, current.json, user.duckdb
+└── data/                         # gitignored: builds/, current.json, user.sqlite
 ```
 
 ## 5.3 Contracts (what parallel work depends on)
@@ -827,6 +877,10 @@ glint/
 | Enums: `LineItem`, `Sector`, `Kind`, `NoteCode`, `Unit`, `Basis`, `Tier` | `contracts/enums.py` | everyone |
 | DB DDL plus `DB_SCHEMA_VERSION` | `contracts/db.py` | 01, 02, 03, 06, 07, 08 |
 | Stage interface (`Stage`, `StageResult`, `BuildContext`) | `contracts/pipeline.py` | 01, 02, 03, 06, 07 |
+| User database row models plus `USER_SCHEMA_VERSION` (DDL in `engine/glint/user/migrations/`) | `contracts/user.py` | 12, 21–35 |
+| Bodies for the PLAN.md §4.7 endpoints | `contracts/{me,llm,valuation,research,calls,pitch,fund,room}.py` | 12, 20–35 |
+| Signal, Broker and Clock protocols (PLAN.md §9.1) | `contracts/protocols.py` | 14, 26, 33 |
+| Config models for `config/{llm,mandate,valuation,stress,agents}.yaml` and `config/lexicons/` | `contracts/config.py` | 21, 22, 25, 28, 33 |
 
 `make contracts` regenerates the JSON Schema, the OpenAPI and the TypeScript types. CI fails if regenerating produces a diff.
 
@@ -901,6 +955,18 @@ glint/
 | GET | `/api/companies/{ticker}/history?metric=` | Series | |
 | (v1) | `/api/screens…`, `/api/watchlists…` | CRUD, runs, diffs | WT-12 |
 | (v2) | `POST /api/nl-screen` | Draft Screen JSON plus explanation | WT-13 |
+| GET, GET\|PUT | `/api/me`, `/api/me/settings`, `/api/me/layout` | Owner, theme, dashboard layout | WT-12 |
+| GET | `/api/usage` | Month-to-date model spend against the budget | WT-21 |
+| GET | `/api/jobs/{id}` | Status of a background job | WT-21 |
+| GET | `/api/prices/{ticker}?from=&to=` | Daily bars and splits from the build | WT-20 |
+| GET, POST | `/api/valuation/{ticker}/comps`, `/api/valuation/{ticker}/dcf` | Comps; DCF on given assumptions | WT-25 |
+| GET\|POST, GET | `/api/research/{ticker}`, `/api/research/reports/{id}` | Latest report; generate one (a job); a stored version | WT-29 |
+| GET | `/api/calls`, `/api/calls/{id}`, `/api/calls/{id}/stress` | Fictional calls and their stress reads (`fictional: true`) | WT-28 |
+| POST, GET | `/api/pitches`, `/api/pitches/{id}`, `/api/pitches/{id}/deck.pptx` | Pitch from a report; export | WT-32 |
+| GET, GET\|PUT, POST | `/api/fund`, `/positions`, `/nav`, `/ledger`; `/api/fund/mandate`; `/api/fund/init` | The paper fund | WT-26 (mandate: WT-22) |
+| POST, GET, PUT | `/api/room/proposals`, `/api/room/debates[/{id}]`, `/api/room/debates/{id}/events` (SSE), `/api/room/decisions/{id}`, `/api/room/mode` | The agent room | WT-33 (mode: WT-35) |
+
+Every endpoint added after v0.1.0 started as a 501 stub naming its worktree (WT-18).
 
 **Error model:**
 
@@ -920,7 +986,7 @@ GLINT_SEC_MAX_RPS=8                   # stay under SEC's 10 req/s ceiling
 
 # Data locations
 GLINT_RAW_DIR=~/GlintData/raw         # shared by all worktrees (downloads, prices, snapshots)
-GLINT_DB_DIR=./data                   # per checkout (builds, current.json, user.duckdb)
+GLINT_DB_DIR=./data                   # per checkout (builds, current.json, user.sqlite)
 
 # Prices
 GLINT_PRICE_PROVIDER=massive          # massive | yfinance
@@ -932,11 +998,17 @@ GLINT_API_PORT=8000
 NEXT_PUBLIC_GLINT_API_URL=http://localhost:8000
 NEXT_PUBLIC_GLINT_MOCK=0              # 1 = synthetic data with banner
 
-# v2 only
+# Models (optional; without a key the model sections show the plain view and say why)
 ANTHROPIC_API_KEY=
-GLINT_LLM_MODEL=
-TAPROOT_URL=
+GLINT_LLM_MODEL=claude-sonnet-5-5     # reasoning role
+GLINT_LLM_FAST_MODEL=claude-haiku-5-5 # classification role
+GLINT_LLM_MONTHLY_BUDGET_USD=50       # refused before sending once reached
+GLINT_LLM_RUN_BUDGET_USD=1.00         # per run (PLAN.md D22)
+GLINT_LLM_CACHE_DIR=~/GlintData/llm-cache
+GLINT_LLM_MODE=live                   # live | record | replay (tests always replay)
 ```
+
+`TAPROOT_URL` is retired (F25 dropped).
 
 The app must run in a degraded mode when optional keys are missing, and it must say why.
 
@@ -996,12 +1068,22 @@ Sizes: **S** is about one focused Claude Code session plus review. **M** is 2–
 | **M2 Engine and shell** | WT-04 (M), WT-05 (L) | Screens run end to end in the UI on synthetic data (mock mode). |
 | **M3 Real metrics and API** | WT-06 (L), WT-07 (M), WT-08 (M) | `glint refresh` builds a real snapshot, and the API serves it. |
 | **M4 MVP v0.1** | WT-09 (M), WT-10 (S–M), WT-11 (M) | All §1.7 criteria are met. Tag `v0.1.0`. |
-| **M5 v1** | WT-12 (M), WT-14 (M), F20/F21 follow-ups | Saved screens, diffs and history are in use. |
-| **M6 v2** | WT-13 (M), WT-15 (M) | NL screens, and a hosted version only if Nexus needs it. |
+| ~~M5 v1~~ | ~~WT-12 (M), WT-14 (M), F20/F21 follow-ups~~ | Replaced: see below. |
+| ~~M6 v2~~ | ~~WT-13 (M), WT-15 (M)~~ | Replaced: see below. |
 
 **Critical path:** WT-00 → WT-03 → WT-06 → WT-07 → WT-09 → WT-11. Put your attention there first. Everything else fits around it.
 
-**Rule:** don't start Wave 4 until you've used v0.1 for real for 2 weeks. That's how you'll know which v1 features actually matter.
+**After v0.1.0 (PLAN.md §6).** M5 and M6 above are replaced by:
+
+| Milestone | Worktrees | You can… |
+|---|---|---|
+| **M5 Foundation v2** | 18 | Run `glint --help` and see the whole plan as stubs |
+| **M6 Trustworthy base** | 19, 20, 12, 21, 22, 23 | Use today's screener on the new Night shell; every build carries prices; the model gateway and its budget work (`glint llm usage`) |
+| **M7 Research, pitches, call reader** | 24, 25, 27, 28, 29, 30, 31, 32 | Save screens, get a sourced report, drag the DCF, export a pitch deck, read fictional calls. Tag `v0.2.0` |
+| **M8 Paper fund, you approve** | 26, 33, 34 | Watch agents debate, approve or reject, see fills, NAV against SPY and the ledger. Tag `v0.3.0` |
+| **M9 Autonomous, earned** | 35 | Let the agents run the paper fund, with kill switches. Tag `v0.4.0` |
+
+The two-week rule for Wave 4 is gone (PLAN.md D19): v0.1.0 was tagged on 26 Nov and the direction is set. WT-13, WT-14 and WT-15 are deferred (PLAN.md §9.2).
 
 ---
 
