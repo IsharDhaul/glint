@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition
 
-DB_SCHEMA_VERSION = 4
+DB_SCHEMA_VERSION = 5  # 5: companies.display_name, prices_daily, price_splits (WT-18)
 
 # --- Build database (data/builds/<build_id>.duckdb) -------------------------------------------
 
@@ -27,6 +27,7 @@ COMPANIES = """
 CREATE TABLE IF NOT EXISTS companies (
     cik VARCHAR PRIMARY KEY,               -- 10-digit, zero-padded
     name VARCHAR NOT NULL,
+    display_name VARCHAR,                  -- cleaned name for search, reports, agents (WT-19)
     tickers VARCHAR[] NOT NULL,
     primary_ticker VARCHAR,
     exchange VARCHAR,
@@ -121,6 +122,31 @@ CREATE TABLE IF NOT EXISTS flags (
     PRIMARY KEY (cik, flag_id)
 )"""
 
+PRICES_DAILY = """
+CREATE TABLE IF NOT EXISTS prices_daily (
+    ticker VARCHAR NOT NULL,
+    date DATE NOT NULL,
+    open DOUBLE,
+    high DOUBLE,
+    low DOUBLE,
+    close DOUBLE NOT NULL,
+    volume DOUBLE,
+    vwap DOUBLE,
+    PRIMARY KEY (ticker, date)
+)"""
+"""Daily bars copied from the raw price store into the build (D17, filled by WT-20), so charts,
+comparisons and the fund's NAV read the same build as every other number. Unadjusted closes;
+`price_splits` says how to adjust them."""
+
+PRICE_SPLITS = """
+CREATE TABLE IF NOT EXISTS price_splits (
+    ticker VARCHAR NOT NULL,
+    execution_date DATE NOT NULL,          -- takes effect at the open of this session
+    split_from DOUBLE NOT NULL,            -- a 4-for-1 split is split_from=1, split_to=4
+    split_to DOUBLE NOT NULL,
+    PRIMARY KEY (ticker, execution_date)   -- same-day legs netted on copy (store.net_same_day)
+)"""
+
 PIPELINE_RUNS = """
 CREATE TABLE IF NOT EXISTS pipeline_runs (
     run_id VARCHAR PRIMARY KEY,
@@ -167,6 +193,8 @@ BUILD_TABLES: dict[str, str] = {
     "metric_notes": METRIC_NOTES,
     "metric_history": METRIC_HISTORY,
     "flags": FLAGS,
+    "prices_daily": PRICES_DAILY,
+    "price_splits": PRICE_SPLITS,
     "pipeline_runs": PIPELINE_RUNS,
 }
 """Every build table except `metrics_snapshot`, whose DDL depends on the registry."""
@@ -200,40 +228,9 @@ PRICES_DAILY_COLUMNS: dict[str, str] = {
     "vwap": "DOUBLE",
 }
 
-# --- User database (data/user.duckdb, v1; the pipeline never opens it) -----------------------
-
-USER_SAVED_SCREENS = """
-CREATE TABLE IF NOT EXISTS saved_screens (
-    id VARCHAR PRIMARY KEY,
-    name VARCHAR NOT NULL,
-    screen_json JSON NOT NULL,
-    created TIMESTAMPTZ NOT NULL,
-    updated TIMESTAMPTZ NOT NULL
-)"""
-
-USER_SCREEN_RUNS = """
-CREATE TABLE IF NOT EXISTS screen_runs (
-    screen_id VARCHAR NOT NULL,
-    build_id VARCHAR NOT NULL,
-    tickers VARCHAR[] NOT NULL,
-    counts JSON NOT NULL,
-    PRIMARY KEY (screen_id, build_id)
-)"""
-
-USER_WATCHLISTS = """
-CREATE TABLE IF NOT EXISTS watchlists (
-    id VARCHAR NOT NULL,
-    ticker VARCHAR NOT NULL,
-    added_at TIMESTAMPTZ NOT NULL,
-    note VARCHAR,
-    PRIMARY KEY (id, ticker)
-)"""
-
-USER_TABLES: dict[str, str] = {
-    "saved_screens": USER_SAVED_SCREENS,
-    "screen_runs": USER_SCREEN_RUNS,
-    "watchlists": USER_WATCHLISTS,
-}
+# --- User database --------------------------------------------------------------------------
+# data/user.sqlite (D16). Its DDL is the numbered migrations in engine/glint/user/migrations/; the
+# row models and USER_SCHEMA_VERSION are in glint.contracts.user. The pipeline never opens it.
 
 
 # --- Build pointer (data/current.json) ---------------------------------------------------------

@@ -18,6 +18,7 @@ export const NOTE_DISPLAY: Record<NoteCode, { shown: "missing" | "n/m" | "info";
   DERIVED_INPUT: { shown: "info", label: "Uses a derived input" },
   ASSUMED_TAX_RATE: { shown: "info", label: "Uses the statutory tax rate" },
   INPUT_EXCLUDES: { shown: "info", label: "An input leaves out an item the filing doesn't place" },
+  EXTREME_VALUE: { shown: "info", label: "Outside the usual range: check the inputs" },
 };
 
 export const MISSING_GLYPH = "—";

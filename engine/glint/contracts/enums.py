@@ -114,6 +114,7 @@ class NoteCode(StrEnum):
     DERIVED_INPUT = "DERIVED_INPUT"
     ASSUMED_TAX_RATE = "ASSUMED_TAX_RATE"
     INPUT_EXCLUDES = "INPUT_EXCLUDES"  # a real value whose input leaves out a known item
+    EXTREME_VALUE = "EXTREME_VALUE"  # a real value outside its plausibility bounds (WT-19)
 
 
 class NoteDisplay(StrEnum):
@@ -134,11 +135,17 @@ NOTE_DISPLAY: dict[NoteCode, NoteDisplay] = {
     NoteCode.DERIVED_INPUT: NoteDisplay.VALUE_WITH_INFO,
     NoteCode.ASSUMED_TAX_RATE: NoteDisplay.VALUE_WITH_INFO,
     NoteCode.INPUT_EXCLUDES: NoteDisplay.VALUE_WITH_INFO,
+    NoteCode.EXTREME_VALUE: NoteDisplay.VALUE_WITH_INFO,
 }
 
 # Codes that annotate a present value rather than explain a null.
 NON_NULL_NOTE_CODES = frozenset(
-    {NoteCode.DERIVED_INPUT, NoteCode.ASSUMED_TAX_RATE, NoteCode.INPUT_EXCLUDES}
+    {
+        NoteCode.DERIVED_INPUT,
+        NoteCode.ASSUMED_TAX_RATE,
+        NoteCode.INPUT_EXCLUDES,
+        NoteCode.EXTREME_VALUE,
+    }
 )
 
 
@@ -246,3 +253,181 @@ class ApplicabilityScope(StrEnum):
     REITS = "reits"
     UTILITIES = "utilities"
     FOREIGN_FILERS = "foreign_filers"
+
+
+# --- After v0.1.0 (PLAN.md, WT-18): research, calls, the paper fund ------------------------------
+
+
+class Theme(StrEnum):
+    """The two themes (PLAN.md D11). Night is the default."""
+
+    NIGHT = "night"
+    ASSAY = "assay"
+
+
+class ModelRole(StrEnum):
+    """Which configured model a call uses (PLAN.md §4.5)."""
+
+    REASONING = "reasoning"  # GLINT_LLM_MODEL
+    FAST = "fast"  # GLINT_LLM_FAST_MODEL
+
+
+class LlmSurface(StrEnum):
+    """Where a model's answer appears; it sets the grounding rules (PLAN.md §4.5)."""
+
+    RESEARCH = "research"  # verdict phrases rejected
+    FUND = "fund"  # pitches and agent turns: verdicts allowed
+    TOOL = "tool"  # no company numbers sent at all
+
+
+class LlmMode(StrEnum):
+    """GLINT_LLM_MODE. Tests always replay; a missing recording fails."""
+
+    LIVE = "live"
+    RECORD = "record"
+    REPLAY = "replay"
+
+
+class JobStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class ReportMode(StrEnum):
+    """A research report with a narrative, or the plain view (no model, or budget spent)."""
+
+    FULL = "full"
+    PLAIN = "plain"
+
+
+class ClaimSource(StrEnum):
+    """Where a claim's figure comes from. Every number in a report resolves to one claim."""
+
+    METRIC = "metric"
+    LINE_ITEM = "line_item"
+    PRICE = "price"
+    VALUATION = "valuation"
+    FILING_TEXT = "filing_text"
+
+
+class ValuationKind(StrEnum):
+    COMPS = "comps"
+    DCF = "dcf"
+    REVERSE_DCF = "reverse_dcf"
+
+
+class AssumptionSetter(StrEnum):
+    """Who chose a valuation's assumptions. Choices are labelled as choices (principle 10)."""
+
+    DEFAULT = "default"  # config/valuation.yaml
+    PERSON = "person"
+    AGENT = "agent"
+
+
+class Direction(StrEnum):
+    """A pitch's side. Fund v1 holds longs only (PLAN.md D5)."""
+
+    LONG = "long"
+    SHORT = "short"
+
+
+class TradeAction(StrEnum):
+    """What a proposal asks the fund to do with a name."""
+
+    BUY = "buy"
+    ADD = "add"
+    TRIM = "trim"
+    SELL = "sell"
+
+
+class OrderSide(StrEnum):
+    BUY = "buy"
+    SELL = "sell"
+
+
+class FundMode(StrEnum):
+    """Human approves every decision; autonomous is earned (PLAN.md D8)."""
+
+    HUMAN = "human"
+    AUTONOMOUS = "autonomous"
+
+
+class AgentRole(StrEnum):
+    ANALYST = "analyst"
+    RISK = "risk"
+    PM = "pm"
+
+
+class LimitStage(StrEnum):
+    """When the limit checker runs: at proposal, after a revision, and at decision time."""
+
+    PROPOSAL = "proposal"
+    REVISION = "revision"
+    DECISION = "decision"
+
+
+class LimitId(StrEnum):
+    """The mandate's hard limits (PLAN.md §4.8, WT-22)."""
+
+    SINGLE_NAME = "single_name"
+    SECTOR = "sector"
+    CASH_FLOOR = "cash_floor"
+    ORDER_VS_ADV = "order_vs_adv"
+    DAILY_TURNOVER = "daily_turnover"
+    NO_SHORTS = "no_shorts"
+    STALE_PRICE = "stale_price"
+    DRAWDOWN_BRAKE = "drawdown_brake"
+
+
+class DecisionOutcome(StrEnum):
+    APPROVE = "approve"
+    RESIZE = "resize"
+    REJECT = "reject"
+
+
+class DebateStatus(StrEnum):
+    RUNNING = "running"
+    AWAITING_DECISION = "awaiting_decision"
+    DECIDED = "decided"
+    BLOCKED = "blocked"  # the limit checker allowed no size
+    WITHHELD = "withheld"  # a turn failed grounding twice; the debate stopped
+
+
+class LedgerEventType(StrEnum):
+    """Every fund event, in order, hash-chained (principle 12, WT-26)."""
+
+    FUND_INIT = "fund_init"
+    MANDATE_VERSION = "mandate_version"
+    PROPOSAL = "proposal"
+    LIMIT_CHECK = "limit_check"
+    DECISION = "decision"
+    ORDER = "order"
+    FILL = "fill"
+    ORDER_REJECTED = "order_rejected"
+    SPLIT_ADJUSTMENT = "split_adjustment"
+    TICKER_FROZEN = "ticker_frozen"
+    NAV = "nav"
+    OUTCOME_REVIEW = "outcome_review"
+    MODE_CHANGE = "mode_change"
+    KILL_SWITCH = "kill_switch"
+
+
+class CallSection(StrEnum):
+    PREPARED = "prepared"
+    QA = "qa"
+
+
+class ParticipantSide(StrEnum):
+    MANAGEMENT = "management"
+    ANALYST = "analyst"
+    OPERATOR = "operator"
+
+
+class AnswerLabel(StrEnum):
+    """The call classifier's label for one analyst question (WT-30)."""
+
+    ANSWERED = "answered"
+    PARTLY_ANSWERED = "partly_answered"
+    DEFLECTED = "deflected"
