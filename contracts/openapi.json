@@ -2000,10 +2000,2655 @@
           }
         }
       }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/settings": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_me_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeSettingsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Put Settings",
+        "operationId": "put_settings_api_me_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeSettingsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/layout": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Layout",
+        "operationId": "get_layout_api_me_layout_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Put Layout",
+        "operationId": "put_layout_api_me_layout_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Layout"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usage": {
+      "get": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Get Usage",
+        "operationId": "get_usage_api_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Get Job",
+        "operationId": "get_job_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prices/{ticker}": {
+      "get": {
+        "tags": [
+          "prices"
+        ],
+        "summary": "Get Prices",
+        "operationId": "get_prices_api_prices__ticker__get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valuation/{ticker}/comps": {
+      "get": {
+        "tags": [
+          "valuation"
+        ],
+        "summary": "Get Comps",
+        "operationId": "get_comps_api_valuation__ticker__comps_get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valuation/{ticker}/dcf": {
+      "post": {
+        "tags": [
+          "valuation"
+        ],
+        "summary": "Post Dcf",
+        "operationId": "post_dcf_api_valuation__ticker__dcf_post",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DcfRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DcfResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/research/reports/{report_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Report",
+        "operationId": "get_report_api_research_reports__report_id__get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/research/{ticker}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Latest Report",
+        "operationId": "get_latest_report_api_research__ticker__get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Generate Report",
+        "operationId": "generate_report_api_research__ticker__post",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchJobResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calls": {
+      "get": {
+        "tags": [
+          "calls"
+        ],
+        "summary": "List Calls",
+        "operationId": "list_calls_api_calls_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calls/{call_id}": {
+      "get": {
+        "tags": [
+          "calls"
+        ],
+        "summary": "Get Call",
+        "operationId": "get_call_api_calls__call_id__get",
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calls/{call_id}/stress": {
+      "get": {
+        "tags": [
+          "calls"
+        ],
+        "summary": "Get Stress",
+        "operationId": "get_stress_api_calls__call_id__stress_get",
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pitches": {
+      "post": {
+        "tags": [
+          "pitches"
+        ],
+        "summary": "Create Pitch",
+        "operationId": "create_pitch_api_pitches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PitchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PitchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pitches/{pitch_id}": {
+      "get": {
+        "tags": [
+          "pitches"
+        ],
+        "summary": "Get Pitch",
+        "operationId": "get_pitch_api_pitches__pitch_id__get",
+        "parameters": [
+          {
+            "name": "pitch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pitch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PitchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pitches/{pitch_id}/deck.pptx": {
+      "get": {
+        "tags": [
+          "pitches"
+        ],
+        "summary": "Get Deck",
+        "operationId": "get_deck_api_pitches__pitch_id__deck_pptx_get",
+        "parameters": [
+          {
+            "name": "pitch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pitch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deck (Assay theme)",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation": {}
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Fund",
+        "operationId": "get_fund_api_fund_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund/init": {
+      "post": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Init Fund",
+        "operationId": "init_fund_api_fund_init_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundInitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund/positions": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Positions",
+        "operationId": "get_positions_api_fund_positions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund/nav": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Nav",
+        "operationId": "get_nav_api_fund_nav_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NavResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund/ledger": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Ledger",
+        "operationId": "get_ledger_api_fund_ledger_get",
+        "parameters": [
+          {
+            "name": "tail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tail"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fund/mandate": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Mandate",
+        "operationId": "get_mandate_api_fund_mandate_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MandateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Put Mandate",
+        "description": "A change is a new version; nothing is edited in place.",
+        "operationId": "put_mandate_api_fund_mandate_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandateLimits"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MandateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/proposals": {
+      "post": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Create Proposal",
+        "operationId": "create_proposal_api_room_proposals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/debates": {
+      "get": {
+        "tags": [
+          "room"
+        ],
+        "summary": "List Debates",
+        "operationId": "list_debates_api_room_debates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebateListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/debates/{debate_id}": {
+      "get": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Get Debate",
+        "operationId": "get_debate_api_room_debates__debate_id__get",
+        "parameters": [
+          {
+            "name": "debate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Debate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/debates/{debate_id}/events": {
+      "get": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Debate Events",
+        "operationId": "debate_events_api_room_debates__debate_id__events_get",
+        "parameters": [
+          {
+            "name": "debate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Debate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-sent events, one RoomEvent per finished turn (D21)",
+            "content": {
+              "text/event-stream": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomEvent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/decisions/{debate_id}": {
+      "post": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_room_decisions__debate_id__post",
+        "parameters": [
+          {
+            "name": "debate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Debate Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/room/mode": {
+      "put": {
+        "tags": [
+          "room"
+        ],
+        "summary": "Put Mode",
+        "operationId": "put_mode_api_room_mode_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AgentRole": {
+        "type": "string",
+        "enum": [
+          "analyst",
+          "risk",
+          "pm"
+        ],
+        "title": "AgentRole"
+      },
+      "AgentTurn": {
+        "properties": {
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/AgentRole"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output",
+            "description": "Null when withheld"
+          },
+          "grounded": {
+            "type": "boolean",
+            "title": "Grounded"
+          },
+          "withheld": {
+            "type": "boolean",
+            "title": "Withheld"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "agent",
+          "model",
+          "prompt_version",
+          "output",
+          "grounded",
+          "withheld",
+          "created_at"
+        ],
+        "title": "AgentTurn"
+      },
+      "AnswerLabel": {
+        "type": "string",
+        "enum": [
+          "answered",
+          "partly_answered",
+          "deflected"
+        ],
+        "title": "AnswerLabel",
+        "description": "The call classifier's label for one analyst question (WT-30)."
+      },
       "Applicability": {
         "properties": {
           "not_meaningful": {
@@ -2079,6 +4724,16 @@
         ],
         "title": "AsOf"
       },
+      "AssumptionSetter": {
+        "type": "string",
+        "enum": [
+          "default",
+          "person",
+          "agent"
+        ],
+        "title": "AssumptionSetter",
+        "description": "Who chose a valuation's assumptions. Choices are labelled as choices (principle 10)."
+      },
       "Basis": {
         "type": "string",
         "enum": [
@@ -2101,6 +4756,174 @@
         ],
         "title": "Better",
         "description": "Direction used by percentile ranking: ↑ higher, ↓ lower, · neutral."
+      },
+      "Call": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "e.g. fict-03-2026q3"
+          },
+          "company_id": {
+            "type": "string",
+            "title": "Company Id",
+            "description": "e.g. fict-03; never a CIK"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "quarter": {
+            "type": "string",
+            "title": "Quarter",
+            "description": "e.g. 2026Q3"
+          },
+          "call_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Call Date"
+          },
+          "fictional": {
+            "type": "boolean",
+            "const": true,
+            "title": "Fictional",
+            "default": true
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "company_name",
+          "quarter",
+          "call_date",
+          "participants",
+          "segments"
+        ],
+        "title": "Call"
+      },
+      "CallListResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/CallSummary"
+            },
+            "type": "array",
+            "title": "Calls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "calls"
+        ],
+        "title": "CallListResponse"
+      },
+      "CallResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "call": {
+            "$ref": "#/components/schemas/Call"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "call"
+        ],
+        "title": "CallResponse"
+      },
+      "CallSection": {
+        "type": "string",
+        "enum": [
+          "prepared",
+          "qa"
+        ],
+        "title": "CallSection"
+      },
+      "CallSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "e.g. fict-03-2026q3"
+          },
+          "company_id": {
+            "type": "string",
+            "title": "Company Id",
+            "description": "e.g. fict-03; never a CIK"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name"
+          },
+          "quarter": {
+            "type": "string",
+            "title": "Quarter",
+            "description": "e.g. 2026Q3"
+          },
+          "call_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Call Date"
+          },
+          "fictional": {
+            "type": "boolean",
+            "const": true,
+            "title": "Fictional",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "company_id",
+          "company_name",
+          "quarter",
+          "call_date"
+        ],
+        "title": "CallSummary"
       },
       "Category": {
         "type": "string",
@@ -2134,6 +4957,109 @@
           "message"
         ],
         "title": "CellNote"
+      },
+      "Claim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "source_kind": {
+            "$ref": "#/components/schemas/ClaimSource"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Basis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession"
+          },
+          "filed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "value",
+          "unit",
+          "source_kind",
+          "source_id",
+          "basis",
+          "period_end",
+          "accession",
+          "filed",
+          "build_id"
+        ],
+        "title": "Claim"
+      },
+      "ClaimSource": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "line_item",
+          "price",
+          "valuation",
+          "filing_text"
+        ],
+        "title": "ClaimSource",
+        "description": "Where a claim's figure comes from. Every number in a report resolves to one claim."
       },
       "CompanyHeader": {
         "properties": {
@@ -2395,6 +5321,195 @@
         ],
         "title": "Comparator"
       },
+      "CompsMetric": {
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "title": "Metric Id"
+          },
+          "company_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Value"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile",
+            "description": "Company's percentile among peers, 0–1"
+          },
+          "peer_count": {
+            "type": "integer",
+            "title": "Peer Count"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric_id",
+          "company_value",
+          "median",
+          "percentile",
+          "peer_count"
+        ],
+        "title": "CompsMetric"
+      },
+      "CompsPeer": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "excluded_from_medians": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded From Medians",
+            "description": "Metric ids left out (EXTREME_VALUE)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "cik",
+          "display_name",
+          "values"
+        ],
+        "title": "CompsPeer"
+      },
+      "CompsResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "peer_rule": {
+            "type": "string",
+            "title": "Peer Rule",
+            "description": "How peers were chosen, in words"
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SMALL_PEER_GROUP when it fell back"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/CompsPeer"
+            },
+            "type": "array",
+            "title": "Peers"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/CompsMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ValuationInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "ticker",
+          "peer_rule",
+          "fallback",
+          "peers",
+          "metrics",
+          "inputs"
+        ],
+        "title": "CompsResponse"
+      },
       "Condition": {
         "properties": {
           "metric": {
@@ -2459,6 +5574,470 @@
           "cmp"
         ],
         "title": "Condition"
+      },
+      "DcfAssumptions": {
+        "properties": {
+          "growth": {
+            "type": "number",
+            "title": "Growth"
+          },
+          "discount_rate": {
+            "type": "number",
+            "title": "Discount Rate"
+          },
+          "terminal_growth": {
+            "type": "number",
+            "title": "Terminal Growth"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years",
+            "description": "Explicit years; config default if null"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "growth",
+          "discount_rate",
+          "terminal_growth"
+        ],
+        "title": "DcfAssumptions",
+        "description": "Fractions. Allowed ranges come from config/valuation.yaml."
+      },
+      "DcfRequest": {
+        "properties": {
+          "assumptions": {
+            "$ref": "#/components/schemas/DcfAssumptions"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/AssumptionSetter",
+            "default": "person"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assumptions"
+        ],
+        "title": "DcfRequest"
+      },
+      "DcfResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/DcfAssumptions"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/AssumptionSetter"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DcfResult"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ValuationInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "ticker",
+          "assumptions",
+          "set_by",
+          "result",
+          "inputs"
+        ],
+        "title": "DcfResponse"
+      },
+      "DcfResult": {
+        "properties": {
+          "value_per_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Per Share"
+          },
+          "terminal_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Share",
+            "description": "Terminal value's share of the total"
+          },
+          "implied_growth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implied Growth",
+            "description": "Reverse DCF: growth today's price implies"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "n/m with a reason, e.g. negative free cash flow"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value_per_share",
+          "terminal_share",
+          "implied_growth",
+          "note"
+        ],
+        "title": "DcfResult"
+      },
+      "Debate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The proposal id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DebateStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/Proposal"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTurn"
+            },
+            "type": "array",
+            "title": "Turns"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/LimitCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "status",
+          "created_at",
+          "proposal",
+          "turns",
+          "checks",
+          "decision"
+        ],
+        "title": "Debate"
+      },
+      "DebateListResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "debates": {
+            "items": {
+              "$ref": "#/components/schemas/DebateSummary"
+            },
+            "type": "array",
+            "title": "Debates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "debates"
+        ],
+        "title": "DebateListResponse"
+      },
+      "DebateResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "debate": {
+            "$ref": "#/components/schemas/Debate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "debate"
+        ],
+        "title": "DebateResponse"
+      },
+      "DebateStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "awaiting_decision",
+          "decided",
+          "blocked",
+          "withheld"
+        ],
+        "title": "DebateStatus"
+      },
+      "DebateSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The proposal id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DebateStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "status",
+          "created_at"
+        ],
+        "title": "DebateSummary"
+      },
+      "Decision": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/FundMode"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "exit_triggers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exit Triggers"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "actor",
+          "outcome",
+          "size",
+          "reason",
+          "exit_triggers",
+          "created_at"
+        ],
+        "title": "Decision"
+      },
+      "DecisionOutcome": {
+        "type": "string",
+        "enum": [
+          "approve",
+          "resize",
+          "reject"
+        ],
+        "title": "DecisionOutcome"
+      },
+      "DecisionRequest": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Outcome"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "Up to the checked maximum"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "DecisionRequest"
+      },
+      "DecisionResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "debate": {
+            "$ref": "#/components/schemas/Debate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "debate"
+        ],
+        "title": "DecisionResponse"
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "long",
+          "short"
+        ],
+        "title": "Direction",
+        "description": "A pitch's side. Fund v1 holds longs only (PLAN.md D5)."
       },
       "DistributionResponse": {
         "properties": {
@@ -2598,6 +6177,42 @@
           "message"
         ],
         "title": "ErrorResponse"
+      },
+      "EvidenceSpan": {
+        "properties": {
+          "segment_order": {
+            "type": "integer",
+            "title": "Segment Order"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start",
+            "description": "Character offset in the segment's text"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Verbatim; equals segment.text[start:end]"
+          },
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_order",
+          "start",
+          "end",
+          "text",
+          "feature"
+        ],
+        "title": "EvidenceSpan"
       },
       "Exchange": {
         "type": "string",
@@ -2753,6 +6368,216 @@
         "title": "FlagSeverity",
         "description": "How to read a flag (`config/thresholds.yaml` `flags.<id>.severity`)."
       },
+      "Fund": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "inception": {
+            "type": "string",
+            "format": "date",
+            "title": "Inception"
+          },
+          "starting_capital": {
+            "type": "number",
+            "title": "Starting Capital"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/FundMode"
+          },
+          "mandate_version": {
+            "type": "integer",
+            "title": "Mandate Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "inception",
+          "starting_capital",
+          "mode",
+          "mandate_version"
+        ],
+        "title": "Fund"
+      },
+      "FundInitRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "starting_capital": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starting Capital",
+            "description": "Config default"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "FundInitRequest"
+      },
+      "FundMode": {
+        "type": "string",
+        "enum": [
+          "human",
+          "autonomous"
+        ],
+        "title": "FundMode",
+        "description": "Human approves every decision; autonomous is earned (PLAN.md D8)."
+      },
+      "FundResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "fund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fund"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until `POST /api/fund/init`"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "fund",
+          "summary"
+        ],
+        "title": "FundResponse"
+      },
+      "FundSummary": {
+        "properties": {
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session"
+          },
+          "nav": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav"
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash"
+          },
+          "drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawdown"
+          },
+          "return_since_inception": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Since Inception"
+          },
+          "spy_return_since_inception": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spy Return Since Inception"
+          },
+          "price_return_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Price Return Only",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session",
+          "nav",
+          "cash",
+          "drawdown",
+          "return_since_inception",
+          "spy_return_since_inception"
+        ],
+        "title": "FundSummary"
+      },
       "FunnelStep": {
         "properties": {
           "index": {
@@ -2817,6 +6642,44 @@
           "binding"
         ],
         "title": "FunnelStep"
+      },
+      "GroundingResult": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "attempts": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Attempts",
+            "description": "One retry carrying the reason, then fallback"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Why an attempt failed: an invented number, ticker…"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback",
+            "description": "True: the plain view was shown instead of the answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passed",
+          "attempts",
+          "reasons",
+          "fallback"
+        ],
+        "title": "GroundingResult",
+        "description": "The grounding check on one model answer (principle 10)."
       },
       "Group": {
         "properties": {
@@ -2973,6 +6836,133 @@
         ],
         "title": "HistoryResponse"
       },
+      "Job": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "ref_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Kind"
+          },
+          "ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "ref_kind",
+          "ref_id",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "Job"
+      },
+      "JobResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "job"
+        ],
+        "title": "JobResponse"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "done",
+          "failed"
+        ],
+        "title": "JobStatus"
+      },
       "Kind": {
         "type": "string",
         "enum": [
@@ -3030,6 +7020,353 @@
         ],
         "title": "LastRun"
       },
+      "Layout": {
+        "properties": {
+          "page": {
+            "type": "string",
+            "title": "Page",
+            "default": "dashboard"
+          },
+          "panels": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutPanel"
+            },
+            "type": "array",
+            "title": "Panels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "panels"
+        ],
+        "title": "Layout"
+      },
+      "LayoutPanel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Panel kind, e.g. nav, funnel, watchlist"
+          },
+          "x": {
+            "type": "integer",
+            "exclusiveMaximum": 12.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "w": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "W"
+          },
+          "h": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "H"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "title": "LayoutPanel",
+        "description": "One dashboard panel on a 12-column grid."
+      },
+      "LayoutResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Layout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the owner saves one: use the default"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "layout"
+        ],
+        "title": "LayoutResponse"
+      },
+      "LedgerEvent": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/LedgerEventType"
+          },
+          "ref_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Kind"
+          },
+          "ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Id"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "prev_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "event_type",
+          "ref_kind",
+          "ref_id",
+          "session",
+          "payload",
+          "prev_hash",
+          "hash",
+          "created_at"
+        ],
+        "title": "LedgerEvent"
+      },
+      "LedgerEventType": {
+        "type": "string",
+        "enum": [
+          "fund_init",
+          "mandate_version",
+          "proposal",
+          "limit_check",
+          "decision",
+          "order",
+          "fill",
+          "order_rejected",
+          "split_adjustment",
+          "ticker_frozen",
+          "nav",
+          "outcome_review",
+          "mode_change",
+          "kill_switch"
+        ],
+        "title": "LedgerEventType",
+        "description": "Every fund event, in order, hash-chained (principle 12, WT-26)."
+      },
+      "LedgerResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "chain_verified": {
+            "type": "boolean",
+            "title": "Chain Verified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "events",
+          "chain_verified"
+        ],
+        "title": "LedgerResponse"
+      },
+      "LimitCheck": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/LimitStage"
+          },
+          "mandate_version": {
+            "type": "integer",
+            "title": "Mandate Version"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LimitResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "max_size": {
+            "type": "number",
+            "title": "Max Size"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "mandate_version",
+          "results",
+          "passed",
+          "max_size"
+        ],
+        "title": "LimitCheck"
+      },
+      "LimitId": {
+        "type": "string",
+        "enum": [
+          "single_name",
+          "sector",
+          "cash_floor",
+          "order_vs_adv",
+          "daily_turnover",
+          "no_shorts",
+          "stale_price",
+          "drawdown_brake"
+        ],
+        "title": "LimitId",
+        "description": "The mandate's hard limits (PLAN.md §4.8, WT-22)."
+      },
+      "LimitResult": {
+        "properties": {
+          "limit": {
+            "$ref": "#/components/schemas/LimitId"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "sentence": {
+            "type": "string",
+            "title": "Sentence",
+            "description": "e.g. \"Technology would be 37.7% against a 35% limit.\""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "limit",
+          "value",
+          "threshold",
+          "passed",
+          "sentence"
+        ],
+        "title": "LimitResult"
+      },
+      "LimitStage": {
+        "type": "string",
+        "enum": [
+          "proposal",
+          "revision",
+          "decision"
+        ],
+        "title": "LimitStage",
+        "description": "When the limit checker runs: at proposal, after a revision, and at decision time."
+      },
       "LogicOp": {
         "type": "string",
         "enum": [
@@ -3037,6 +7374,142 @@
           "or"
         ],
         "title": "LogicOp"
+      },
+      "Mandate": {
+        "properties": {
+          "fund_id": {
+            "type": "string",
+            "title": "Fund Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/MandateLimits"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fund_id",
+          "version",
+          "limits",
+          "created_at"
+        ],
+        "title": "Mandate"
+      },
+      "MandateLimits": {
+        "properties": {
+          "single_name_max": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Single Name Max",
+            "description": "Largest weight in one name"
+          },
+          "sector_max": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Sector Max",
+            "description": "Largest weight in one Glint sector"
+          },
+          "cash_floor": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cash Floor",
+            "description": "Smallest cash weight"
+          },
+          "order_max_adv_fraction": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Order Max Adv Fraction",
+            "description": "Order ≤ this share of 3-month average daily dollar volume"
+          },
+          "daily_turnover_max": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Daily Turnover Max",
+            "description": "Traded value / NAV in a session"
+          },
+          "allow_shorts": {
+            "type": "boolean",
+            "title": "Allow Shorts"
+          },
+          "stale_price_max_sessions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stale Price Max Sessions",
+            "description": "No trading on older closes"
+          },
+          "drawdown_brake": {
+            "type": "number",
+            "exclusiveMaximum": 0.0,
+            "exclusiveMinimum": -1.0,
+            "title": "Drawdown Brake",
+            "description": "No new positions at or below this"
+          },
+          "slippage_bps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Slippage Bps"
+          },
+          "commission_per_order": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Commission Per Order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "single_name_max",
+          "sector_max",
+          "cash_floor",
+          "order_max_adv_fraction",
+          "daily_turnover_max",
+          "allow_shorts",
+          "stale_price_max_sessions",
+          "drawdown_brake",
+          "slippage_bps",
+          "commission_per_order"
+        ],
+        "title": "MandateLimits",
+        "description": "The hard limits. Fractions are fractions; a change is a new mandate version."
+      },
+      "MandateResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "mandate": {
+            "$ref": "#/components/schemas/Mandate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "mandate"
+        ],
+        "title": "MandateResponse"
       },
       "MatchType": {
         "type": "string",
@@ -3047,6 +7520,69 @@
           "fuzzy"
         ],
         "title": "MatchType"
+      },
+      "MeResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "owner"
+        ],
+        "title": "MeResponse"
+      },
+      "MeSettings": {
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "night"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MeSettings"
+      },
+      "MeSettingsResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/MeSettings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "settings"
+        ],
+        "title": "MeSettingsResponse"
       },
       "MetaResponse": {
         "properties": {
@@ -3343,6 +7879,146 @@
         ],
         "title": "MissingPolicy"
       },
+      "ModeRequest": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/FundMode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "ModeRequest"
+      },
+      "ModeResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/FundMode"
+          },
+          "gate_met": {
+            "type": "boolean",
+            "title": "Gate Met",
+            "description": "Autonomous needs the gate in config/agents.yaml (D8)"
+          },
+          "gate_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "mode",
+          "gate_met",
+          "gate_reason"
+        ],
+        "title": "ModeResponse"
+      },
+      "NavPoint": {
+        "properties": {
+          "session": {
+            "type": "string",
+            "format": "date",
+            "title": "Session"
+          },
+          "nav": {
+            "type": "number",
+            "title": "Nav"
+          },
+          "cash": {
+            "type": "number",
+            "title": "Cash"
+          },
+          "positions_value": {
+            "type": "number",
+            "title": "Positions Value"
+          },
+          "spy_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spy Close"
+          },
+          "drawdown": {
+            "type": "number",
+            "title": "Drawdown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session",
+          "nav",
+          "cash",
+          "positions_value",
+          "spy_close",
+          "drawdown"
+        ],
+        "title": "NavPoint"
+      },
+      "NavResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/NavPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "price_return_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Price Return Only",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "points"
+        ],
+        "title": "NavResponse"
+      },
       "NearMiss": {
         "properties": {
           "cik": {
@@ -3552,6 +8228,387 @@
         "title": "NoteCode",
         "description": "Null reason codes (§2.4), one per null cell, stored in `metric_notes`."
       },
+      "Owner": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_local": {
+            "type": "boolean",
+            "title": "Is Local"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_local",
+          "created_at"
+        ],
+        "title": "Owner"
+      },
+      "Participant": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "side": {
+            "$ref": "#/components/schemas/ParticipantSide"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "side"
+        ],
+        "title": "Participant"
+      },
+      "ParticipantSide": {
+        "type": "string",
+        "enum": [
+          "management",
+          "analyst",
+          "operator"
+        ],
+        "title": "ParticipantSide"
+      },
+      "Pitch": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "report_id": {
+            "type": "string",
+            "title": "Report Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PitchSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "sizing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchSizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "report_id",
+          "ticker",
+          "direction",
+          "sections",
+          "sizing",
+          "prompt_version",
+          "created_at"
+        ],
+        "title": "Pitch"
+      },
+      "PitchRequest": {
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "title": "Report Id"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_id",
+          "direction"
+        ],
+        "title": "PitchRequest"
+      },
+      "PitchResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "pitch": {
+            "$ref": "#/components/schemas/Pitch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "pitch"
+        ],
+        "title": "PitchResponse"
+      },
+      "PitchSection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "thesis, variant_view, valuation, catalysts, risks, change_our_mind, sizing"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "Prose; null (marked empty) without a model"
+          },
+          "claim_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Claim Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "text",
+          "claim_ids"
+        ],
+        "title": "PitchSection"
+      },
+      "PitchSizing": {
+        "properties": {
+          "max_size": {
+            "type": "number",
+            "title": "Max Size",
+            "description": "Largest weight passing every limit (fraction of NAV)"
+          },
+          "mandate_version": {
+            "type": "integer",
+            "title": "Mandate Version"
+          },
+          "fund_can_act": {
+            "type": "boolean",
+            "title": "Fund Can Act",
+            "description": "False for shorts in fund v1 (PLAN.md D5)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_size",
+          "mandate_version",
+          "fund_can_act"
+        ],
+        "title": "PitchSizing"
+      },
+      "Position": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sector"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "cost_basis": {
+            "type": "number",
+            "title": "Cost Basis"
+          },
+          "close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close"
+          },
+          "close_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Date"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen",
+            "description": "Stopped trading: held at its last close and flagged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "cik",
+          "sector",
+          "quantity",
+          "cost_basis",
+          "close",
+          "close_date",
+          "value",
+          "weight",
+          "frozen"
+        ],
+        "title": "Position"
+      },
+      "PositionsResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "cash": {
+            "type": "number",
+            "title": "Cash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "session",
+          "positions",
+          "cash"
+        ],
+        "title": "PositionsResponse"
+      },
       "Preset": {
         "properties": {
           "id": {
@@ -3697,6 +8754,174 @@
         ],
         "title": "PresetSummary"
       },
+      "PriceBar": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "vwap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vwap"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "vwap"
+        ],
+        "title": "PriceBar"
+      },
+      "PriceSplit": {
+        "properties": {
+          "execution_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Execution Date"
+          },
+          "split_from": {
+            "type": "number",
+            "title": "Split From"
+          },
+          "split_to": {
+            "type": "number",
+            "title": "Split To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "execution_date",
+          "split_from",
+          "split_to"
+        ],
+        "title": "PriceSplit"
+      },
+      "PricesResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of",
+            "description": "Last session in the build"
+          },
+          "adjusted": {
+            "type": "boolean",
+            "title": "Adjusted",
+            "description": "Bars are unadjusted; splits say how",
+            "default": false
+          },
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/PriceBar"
+            },
+            "type": "array",
+            "title": "Bars"
+          },
+          "splits": {
+            "items": {
+              "$ref": "#/components/schemas/PriceSplit"
+            },
+            "type": "array",
+            "title": "Splits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "ticker",
+          "as_of",
+          "bars",
+          "splits"
+        ],
+        "title": "PricesResponse"
+      },
       "Priority": {
         "type": "string",
         "enum": [
@@ -3704,6 +8929,140 @@
           "P1"
         ],
         "title": "Priority"
+      },
+      "Proposal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "fund_id": {
+            "type": "string",
+            "title": "Fund Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "action": {
+            "$ref": "#/components/schemas/TradeAction"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "size": {
+            "type": "number",
+            "title": "Size"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "pitch_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pitch Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "fund_id",
+          "ticker",
+          "cik",
+          "action",
+          "direction",
+          "size",
+          "report_id",
+          "pitch_id",
+          "created_at"
+        ],
+        "title": "Proposal"
+      },
+      "ProposalRequest": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "action": {
+            "$ref": "#/components/schemas/TradeAction",
+            "default": "buy"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction",
+            "default": "long"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker"
+        ],
+        "title": "ProposalRequest",
+        "description": "Start a debate on a name by hand (the runner proposes from saved screens)."
+      },
+      "QuestionLabel": {
+        "properties": {
+          "question_order": {
+            "type": "integer",
+            "title": "Question Order"
+          },
+          "answer_order": {
+            "type": "integer",
+            "title": "Answer Order"
+          },
+          "label": {
+            "$ref": "#/components/schemas/AnswerLabel"
+          },
+          "span": {
+            "$ref": "#/components/schemas/EvidenceSpan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_order",
+          "answer_order",
+          "label",
+          "span"
+        ],
+        "title": "QuestionLabel",
+        "description": "One analyst question, classified (WT-30)."
       },
       "Rank": {
         "properties": {
@@ -3745,6 +9104,227 @@
           "rank_sum"
         ],
         "title": "RankMethod"
+      },
+      "ReportMode": {
+        "type": "string",
+        "enum": [
+          "full",
+          "plain"
+        ],
+        "title": "ReportMode",
+        "description": "A research report with a narrative, or the plain view (no model, or budget spent)."
+      },
+      "ReportSection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "business, industry, numbers, valuation, bull, bear, risks, catalysts"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "Narrative; null in the plain view"
+          },
+          "claim_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Claim Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "text",
+          "claim_ids"
+        ],
+        "title": "ReportSection"
+      },
+      "ResearchJobResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "job"
+        ],
+        "title": "ResearchJobResponse"
+      },
+      "ResearchReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "accessions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accessions"
+          },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ReportMode"
+          },
+          "plain_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plain Reason",
+            "description": "Why there's no narrative, when mode is plain"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "grounding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GroundingResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ticker",
+          "cik",
+          "build_id",
+          "accessions",
+          "prompt_version",
+          "mode",
+          "plain_reason",
+          "sections",
+          "claims",
+          "grounding",
+          "created_at"
+        ],
+        "title": "ResearchReport"
+      },
+      "ResearchRequest": {
+        "properties": {
+          "no_llm": {
+            "type": "boolean",
+            "title": "No Llm",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResearchRequest"
+      },
+      "ResearchResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no report exists yet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "report"
+        ],
+        "title": "ResearchResponse"
       },
       "ResultRow": {
         "properties": {
@@ -3843,6 +9423,72 @@
           "notes"
         ],
         "title": "ResultRow"
+      },
+      "RoomEvent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "turn",
+              "check",
+              "decision",
+              "status"
+            ],
+            "title": "Kind"
+          },
+          "debate_id": {
+            "type": "string",
+            "title": "Debate Id"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentTurn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LimitCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DebateStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "debate_id"
+        ],
+        "title": "RoomEvent",
+        "description": "One SSE event per finished turn, check or decision; a turn only after grounding (D21)."
       },
       "RunStatus": {
         "type": "string",
@@ -4316,6 +9962,34 @@
         ],
         "title": "SectorsResponse"
       },
+      "Segment": {
+        "properties": {
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "section": {
+            "$ref": "#/components/schemas/CallSection"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "section",
+          "speaker",
+          "text"
+        ],
+        "title": "Segment"
+      },
       "SnapshotMeta": {
         "properties": {
           "build_id": {
@@ -4581,6 +10255,177 @@
         ],
         "title": "SourceFiling"
       },
+      "StressFeature": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rate_per_1000": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Per 1000"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile",
+            "description": "Against the company's earlier calls, 0–1"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "e.g. not enough history (fewer than 4 calls)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "section",
+          "rate_per_1000",
+          "percentile",
+          "note"
+        ],
+        "title": "StressFeature"
+      },
+      "StressRead": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "detector_version": {
+            "type": "string",
+            "title": "Detector Version"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/StressFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSpan"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionLabel"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "non_answer_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Non Answer Rate",
+            "description": "Null until WT-30's classifier runs"
+          },
+          "history_calls": {
+            "type": "integer",
+            "title": "History Calls"
+          },
+          "agent_visible": {
+            "type": "boolean",
+            "const": false,
+            "title": "Agent Visible",
+            "description": "Agents never see a stress score (PLAN.md D9)",
+            "default": false
+          },
+          "fictional": {
+            "type": "boolean",
+            "const": true,
+            "title": "Fictional",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "call_id",
+          "detector_version",
+          "features",
+          "evidence",
+          "non_answer_rate",
+          "history_calls"
+        ],
+        "title": "StressRead"
+      },
+      "StressResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "read": {
+            "$ref": "#/components/schemas/StressRead"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "read"
+        ],
+        "title": "StressResponse"
+      },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "night",
+          "assay"
+        ],
+        "title": "Theme",
+        "description": "The two themes (PLAN.md D11). Night is the default."
+      },
       "Tier": {
         "type": "string",
         "enum": [
@@ -4588,6 +10433,17 @@
           "price"
         ],
         "title": "Tier"
+      },
+      "TradeAction": {
+        "type": "string",
+        "enum": [
+          "buy",
+          "add",
+          "trim",
+          "sell"
+        ],
+        "title": "TradeAction",
+        "description": "What a proposal asks the fund to do with a name."
       },
       "Unit": {
         "type": "string",
@@ -4757,6 +10613,177 @@
         ],
         "title": "UniverseRules",
         "description": "Universe rules from `config/thresholds.yaml`, so the UI states them without hard-coding\na number (principle 8)."
+      },
+      "UsageByPurpose": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "purpose",
+          "calls",
+          "cost_usd"
+        ],
+        "title": "UsageByPurpose"
+      },
+      "UsageResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "First day of the month counted"
+          },
+          "spent_usd": {
+            "type": "number",
+            "title": "Spent Usd"
+          },
+          "monthly_budget_usd": {
+            "type": "number",
+            "title": "Monthly Budget Usd"
+          },
+          "run_budget_usd": {
+            "type": "number",
+            "title": "Run Budget Usd"
+          },
+          "warn_fraction": {
+            "type": "number",
+            "title": "Warn Fraction",
+            "description": "Warn at this share of the monthly budget"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "cache_hits": {
+            "type": "integer",
+            "title": "Cache Hits"
+          },
+          "by_purpose": {
+            "items": {
+              "$ref": "#/components/schemas/UsageByPurpose"
+            },
+            "type": "array",
+            "title": "By Purpose"
+          },
+          "model_available": {
+            "type": "boolean",
+            "title": "Model Available",
+            "description": "False without ANTHROPIC_API_KEY"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "month",
+          "spent_usd",
+          "monthly_budget_usd",
+          "run_budget_usd",
+          "warn_fraction",
+          "calls",
+          "cache_hits",
+          "by_purpose",
+          "model_available"
+        ],
+        "title": "UsageResponse"
+      },
+      "ValuationInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "e.g. fcf_ttm, diluted_shares, net_debt, price"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Line item, metric id or price field"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "source",
+          "period_end",
+          "accession"
+        ],
+        "title": "ValuationInput",
+        "description": "One input with its source, so every output lists where its numbers came from."
       },
       "Watchlist": {
         "properties": {

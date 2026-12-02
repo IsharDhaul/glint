@@ -408,10 +408,530 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Me */
+        get: operations["get_me_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_me_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_me_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Layout */
+        get: operations["get_layout_api_me_layout_get"];
+        /** Put Layout */
+        put: operations["put_layout_api_me_layout_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_api_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job */
+        get: operations["get_job_api_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prices/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prices */
+        get: operations["get_prices_api_prices__ticker__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valuation/{ticker}/comps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Comps */
+        get: operations["get_comps_api_valuation__ticker__comps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valuation/{ticker}/dcf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Dcf */
+        post: operations["post_dcf_api_valuation__ticker__dcf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/research/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_research_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/research/{ticker}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Latest Report */
+        get: operations["get_latest_report_api_research__ticker__get"];
+        put?: never;
+        /** Generate Report */
+        post: operations["generate_report_api_research__ticker__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Calls */
+        get: operations["list_calls_api_calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calls/{call_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Call */
+        get: operations["get_call_api_calls__call_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calls/{call_id}/stress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Stress */
+        get: operations["get_stress_api_calls__call_id__stress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pitches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Pitch */
+        post: operations["create_pitch_api_pitches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pitches/{pitch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pitch */
+        get: operations["get_pitch_api_pitches__pitch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pitches/{pitch_id}/deck.pptx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Deck */
+        get: operations["get_deck_api_pitches__pitch_id__deck_pptx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fund */
+        get: operations["get_fund_api_fund_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund/init": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Init Fund */
+        post: operations["init_fund_api_fund_init_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Positions */
+        get: operations["get_positions_api_fund_positions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund/nav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Nav */
+        get: operations["get_nav_api_fund_nav_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ledger */
+        get: operations["get_ledger_api_fund_ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fund/mandate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mandate */
+        get: operations["get_mandate_api_fund_mandate_get"];
+        /**
+         * Put Mandate
+         * @description A change is a new version; nothing is edited in place.
+         */
+        put: operations["put_mandate_api_fund_mandate_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Proposal */
+        post: operations["create_proposal_api_room_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/debates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Debates */
+        get: operations["list_debates_api_room_debates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/debates/{debate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Debate */
+        get: operations["get_debate_api_room_debates__debate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/debates/{debate_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Debate Events */
+        get: operations["debate_events_api_room_debates__debate_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/decisions/{debate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_room_decisions__debate_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/room/mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Mode */
+        put: operations["put_mode_api_room_mode_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AgentRole
+         * @enum {string}
+         */
+        AgentRole: "analyst" | "risk" | "pm";
+        /** AgentTurn */
+        AgentTurn: {
+            /** Order */
+            order: number;
+            agent: components["schemas"]["AgentRole"];
+            /** Model */
+            model: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Output
+             * @description Null when withheld
+             */
+            output: {
+                [key: string]: unknown;
+            } | null;
+            /** Grounded */
+            grounded: boolean;
+            /** Withheld */
+            withheld: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AnswerLabel
+         * @description The call classifier's label for one analyst question (WT-30).
+         * @enum {string}
+         */
+        AnswerLabel: "answered" | "partly_answered" | "deflected";
         /**
          * Applicability
          * @description Where a metric is not meaningful (§4.5). Anything not listed is `ok`.
@@ -444,6 +964,12 @@ export interface components {
             prices: string | null;
         };
         /**
+         * AssumptionSetter
+         * @description Who chose a valuation's assumptions. Choices are labelled as choices (principle 10).
+         * @enum {string}
+         */
+        AssumptionSetter: "default" | "person" | "agent";
+        /**
          * Basis
          * @enum {string}
          */
@@ -454,6 +980,96 @@ export interface components {
          * @enum {string}
          */
         Better: "higher" | "lower" | "neutral";
+        /** Call */
+        Call: {
+            /**
+             * Id
+             * @description e.g. fict-03-2026q3
+             */
+            id: string;
+            /**
+             * Company Id
+             * @description e.g. fict-03; never a CIK
+             */
+            company_id: string;
+            /** Company Name */
+            company_name: string;
+            /**
+             * Quarter
+             * @description e.g. 2026Q3
+             */
+            quarter: string;
+            /**
+             * Call Date
+             * Format: date
+             */
+            call_date: string;
+            /**
+             * Fictional
+             * @default true
+             * @constant
+             */
+            fictional: true;
+            /** Participants */
+            participants: components["schemas"]["Participant"][];
+            /** Segments */
+            segments: components["schemas"]["Segment"][];
+        };
+        /** CallListResponse */
+        CallListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Calls */
+            calls: components["schemas"]["CallSummary"][];
+        };
+        /** CallResponse */
+        CallResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            call: components["schemas"]["Call"];
+        };
+        /**
+         * CallSection
+         * @enum {string}
+         */
+        CallSection: "prepared" | "qa";
+        /** CallSummary */
+        CallSummary: {
+            /**
+             * Id
+             * @description e.g. fict-03-2026q3
+             */
+            id: string;
+            /**
+             * Company Id
+             * @description e.g. fict-03; never a CIK
+             */
+            company_id: string;
+            /** Company Name */
+            company_name: string;
+            /**
+             * Quarter
+             * @description e.g. 2026Q3
+             */
+            quarter: string;
+            /**
+             * Call Date
+             * Format: date
+             */
+            call_date: string;
+            /**
+             * Fictional
+             * @default true
+             * @constant
+             */
+            fictional: true;
+        };
         /**
          * Category
          * @enum {string}
@@ -465,6 +1081,34 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** Claim */
+        Claim: {
+            /** Id */
+            id: string;
+            /** Key */
+            key: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["Unit"];
+            source_kind: components["schemas"]["ClaimSource"];
+            /** Source Id */
+            source_id: string;
+            basis: components["schemas"]["Basis"] | null;
+            /** Period End */
+            period_end: string | null;
+            /** Accession */
+            accession: string | null;
+            /** Filed */
+            filed: string | null;
+            /** Build Id */
+            build_id: string;
+        };
+        /**
+         * ClaimSource
+         * @description Where a claim's figure comes from. Every number in a report resolves to one claim.
+         * @enum {string}
+         */
+        ClaimSource: "metric" | "line_item" | "price" | "valuation" | "filing_text";
         /** CompanyHeader */
         CompanyHeader: {
             /** Cik */
@@ -534,6 +1178,64 @@ export interface components {
          * @enum {string}
          */
         Comparator: "gt" | "gte" | "lt" | "lte" | "between" | "eq" | "neq" | "in" | "is_null" | "not_null" | "pct_rank_gte" | "pct_rank_lte" | "vs_sector_median_gte" | "vs_sector_median_lte";
+        /** CompsMetric */
+        CompsMetric: {
+            /** Metric Id */
+            metric_id: string;
+            /** Company Value */
+            company_value: number | null;
+            /** Median */
+            median: number | null;
+            /**
+             * Percentile
+             * @description Company's percentile among peers, 0–1
+             */
+            percentile: number | null;
+            /** Peer Count */
+            peer_count: number;
+            note?: components["schemas"]["CellNote"] | null;
+        };
+        /** CompsPeer */
+        CompsPeer: {
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string;
+            /** Display Name */
+            display_name: string | null;
+            /** Values */
+            values: {
+                [key: string]: number | null;
+            };
+            /**
+             * Excluded From Medians
+             * @description Metric ids left out (EXTREME_VALUE)
+             */
+            excluded_from_medians?: string[];
+        };
+        /** CompsResponse */
+        CompsResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Peer Rule
+             * @description How peers were chosen, in words
+             */
+            peer_rule: string;
+            /** @description SMALL_PEER_GROUP when it fell back */
+            fallback: components["schemas"]["CellNote"] | null;
+            /** Peers */
+            peers: components["schemas"]["CompsPeer"][];
+            /** Metrics */
+            metrics: components["schemas"]["CompsMetric"][];
+            /** Inputs */
+            inputs: components["schemas"]["ValuationInput"][];
+        };
         /** Condition */
         Condition: {
             /** Metric */
@@ -545,6 +1247,176 @@ export interface components {
             /** @default fail */
             missing: components["schemas"]["MissingPolicy"];
         };
+        /**
+         * DcfAssumptions
+         * @description Fractions. Allowed ranges come from config/valuation.yaml.
+         */
+        DcfAssumptions: {
+            /** Growth */
+            growth: number;
+            /** Discount Rate */
+            discount_rate: number;
+            /** Terminal Growth */
+            terminal_growth: number;
+            /**
+             * Years
+             * @description Explicit years; config default if null
+             */
+            years?: number | null;
+        };
+        /** DcfRequest */
+        DcfRequest: {
+            assumptions: components["schemas"]["DcfAssumptions"];
+            /** @default person */
+            set_by: components["schemas"]["AssumptionSetter"];
+        };
+        /** DcfResponse */
+        DcfResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Ticker */
+            ticker: string;
+            assumptions: components["schemas"]["DcfAssumptions"];
+            set_by: components["schemas"]["AssumptionSetter"];
+            result: components["schemas"]["DcfResult"];
+            /** Inputs */
+            inputs: components["schemas"]["ValuationInput"][];
+        };
+        /** DcfResult */
+        DcfResult: {
+            /** Value Per Share */
+            value_per_share: number | null;
+            /**
+             * Terminal Share
+             * @description Terminal value's share of the total
+             */
+            terminal_share: number | null;
+            /**
+             * Implied Growth
+             * @description Reverse DCF: growth today's price implies
+             */
+            implied_growth: number | null;
+            /** @description n/m with a reason, e.g. negative free cash flow */
+            note: components["schemas"]["CellNote"] | null;
+        };
+        /** Debate */
+        Debate: {
+            /**
+             * Id
+             * @description The proposal id
+             */
+            id: string;
+            /** Ticker */
+            ticker: string;
+            status: components["schemas"]["DebateStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            proposal: components["schemas"]["Proposal"];
+            /** Turns */
+            turns: components["schemas"]["AgentTurn"][];
+            /** Checks */
+            checks: components["schemas"]["LimitCheck"][];
+            decision: components["schemas"]["Decision"] | null;
+        };
+        /** DebateListResponse */
+        DebateListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Debates */
+            debates: components["schemas"]["DebateSummary"][];
+        };
+        /** DebateResponse */
+        DebateResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            debate: components["schemas"]["Debate"];
+        };
+        /**
+         * DebateStatus
+         * @enum {string}
+         */
+        DebateStatus: "running" | "awaiting_decision" | "decided" | "blocked" | "withheld";
+        /** DebateSummary */
+        DebateSummary: {
+            /**
+             * Id
+             * @description The proposal id
+             */
+            id: string;
+            /** Ticker */
+            ticker: string;
+            status: components["schemas"]["DebateStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Decision */
+        Decision: {
+            mode: components["schemas"]["FundMode"];
+            /** Actor */
+            actor: string;
+            outcome: components["schemas"]["DecisionOutcome"];
+            /** Size */
+            size: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Exit Triggers */
+            exit_triggers: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * DecisionOutcome
+         * @enum {string}
+         */
+        DecisionOutcome: "approve" | "resize" | "reject";
+        /** DecisionRequest */
+        DecisionRequest: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "approve" | "reject";
+            /**
+             * Size
+             * @description Up to the checked maximum
+             */
+            size?: number | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** DecisionResponse */
+        DecisionResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            debate: components["schemas"]["Debate"];
+        };
+        /**
+         * Direction
+         * @description A pitch's side. Fund v1 holds longs only (PLAN.md D5).
+         * @enum {string}
+         */
+        Direction: "long" | "short";
         /** DistributionResponse */
         DistributionResponse: {
             /**
@@ -590,6 +1462,25 @@ export interface components {
              * @description Field path for INVALID_SCREEN
              */
             path?: (string | number)[] | null;
+        };
+        /** EvidenceSpan */
+        EvidenceSpan: {
+            /** Segment Order */
+            segment_order: number;
+            /**
+             * Start
+             * @description Character offset in the segment's text
+             */
+            start: number;
+            /** End */
+            end: number;
+            /**
+             * Text
+             * @description Verbatim; equals segment.text[start:end]
+             */
+            text: string;
+            /** Feature */
+            feature: string;
         };
         /**
          * Exchange
@@ -640,6 +1531,71 @@ export interface components {
          * @enum {string}
          */
         FlagSeverity: "caution" | "info";
+        /** Fund */
+        Fund: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Inception
+             * Format: date
+             */
+            inception: string;
+            /** Starting Capital */
+            starting_capital: number;
+            mode: components["schemas"]["FundMode"];
+            /** Mandate Version */
+            mandate_version: number;
+        };
+        /** FundInitRequest */
+        FundInitRequest: {
+            /** Name */
+            name: string;
+            /**
+             * Starting Capital
+             * @description Config default
+             */
+            starting_capital?: number | null;
+        };
+        /**
+         * FundMode
+         * @description Human approves every decision; autonomous is earned (PLAN.md D8).
+         * @enum {string}
+         */
+        FundMode: "human" | "autonomous";
+        /** FundResponse */
+        FundResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** @description Null until `POST /api/fund/init` */
+            fund: components["schemas"]["Fund"] | null;
+            summary: components["schemas"]["FundSummary"] | null;
+        };
+        /** FundSummary */
+        FundSummary: {
+            /** Session */
+            session: string | null;
+            /** Nav */
+            nav: number | null;
+            /** Cash */
+            cash: number | null;
+            /** Drawdown */
+            drawdown: number | null;
+            /** Return Since Inception */
+            return_since_inception: number | null;
+            /** Spy Return Since Inception */
+            spy_return_since_inception: number | null;
+            /**
+             * Price Return Only
+             * @default true
+             * @constant
+             */
+            price_return_only: true;
+        };
         /** FunnelStep */
         FunnelStep: {
             /**
@@ -668,6 +1624,29 @@ export interface components {
              * @description The step with the largest `removed`
              */
             binding: boolean;
+        };
+        /**
+         * GroundingResult
+         * @description The grounding check on one model answer (principle 10).
+         */
+        GroundingResult: {
+            /** Passed */
+            passed: boolean;
+            /**
+             * Attempts
+             * @description One retry carrying the reason, then fallback
+             */
+            attempts: number;
+            /**
+             * Reasons
+             * @description Why an attempt failed: an invented number, ticker…
+             */
+            reasons: string[];
+            /**
+             * Fallback
+             * @description True: the plain view was shown instead of the answer
+             */
+            fallback: boolean;
         };
         /** Group */
         Group: {
@@ -727,6 +1706,43 @@ export interface components {
             /** Points */
             points: components["schemas"]["HistoryPoint"][];
         };
+        /** Job */
+        Job: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            status: components["schemas"]["JobStatus"];
+            /** Ref Kind */
+            ref_kind: string | null;
+            /** Ref Id */
+            ref_id: string | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+        };
+        /** JobResponse */
+        JobResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            job: components["schemas"]["Job"];
+        };
+        /**
+         * JobStatus
+         * @enum {string}
+         */
+        JobStatus: "queued" | "running" | "done" | "failed";
         /**
          * Kind
          * @enum {string}
@@ -747,16 +1763,229 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** Layout */
+        Layout: {
+            /**
+             * Page
+             * @default dashboard
+             */
+            page: string;
+            /** Panels */
+            panels: components["schemas"]["LayoutPanel"][];
+        };
+        /**
+         * LayoutPanel
+         * @description One dashboard panel on a 12-column grid.
+         */
+        LayoutPanel: {
+            /**
+             * Id
+             * @description Panel kind, e.g. nav, funnel, watchlist
+             */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** W */
+            w: number;
+            /** H */
+            h: number;
+        };
+        /** LayoutResponse */
+        LayoutResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** @description Null until the owner saves one: use the default */
+            layout: components["schemas"]["Layout"] | null;
+        };
+        /** LedgerEvent */
+        LedgerEvent: {
+            /** Seq */
+            seq: number;
+            event_type: components["schemas"]["LedgerEventType"];
+            /** Ref Kind */
+            ref_kind: string | null;
+            /** Ref Id */
+            ref_id: string | null;
+            /** Session */
+            session: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Prev Hash */
+            prev_hash: string | null;
+            /** Hash */
+            hash: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * LedgerEventType
+         * @description Every fund event, in order, hash-chained (principle 12, WT-26).
+         * @enum {string}
+         */
+        LedgerEventType: "fund_init" | "mandate_version" | "proposal" | "limit_check" | "decision" | "order" | "fill" | "order_rejected" | "split_adjustment" | "ticker_frozen" | "nav" | "outcome_review" | "mode_change" | "kill_switch";
+        /** LedgerResponse */
+        LedgerResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Events */
+            events: components["schemas"]["LedgerEvent"][];
+            /** Chain Verified */
+            chain_verified: boolean;
+        };
+        /** LimitCheck */
+        LimitCheck: {
+            stage: components["schemas"]["LimitStage"];
+            /** Mandate Version */
+            mandate_version: number;
+            /** Results */
+            results: components["schemas"]["LimitResult"][];
+            /** Passed */
+            passed: boolean;
+            /** Max Size */
+            max_size: number;
+        };
+        /**
+         * LimitId
+         * @description The mandate's hard limits (PLAN.md §4.8, WT-22).
+         * @enum {string}
+         */
+        LimitId: "single_name" | "sector" | "cash_floor" | "order_vs_adv" | "daily_turnover" | "no_shorts" | "stale_price" | "drawdown_brake";
+        /** LimitResult */
+        LimitResult: {
+            limit: components["schemas"]["LimitId"];
+            /** Value */
+            value: number | null;
+            /** Threshold */
+            threshold: number | null;
+            /** Passed */
+            passed: boolean;
+            /**
+             * Sentence
+             * @description e.g. "Technology would be 37.7% against a 35% limit."
+             */
+            sentence: string;
+        };
+        /**
+         * LimitStage
+         * @description When the limit checker runs: at proposal, after a revision, and at decision time.
+         * @enum {string}
+         */
+        LimitStage: "proposal" | "revision" | "decision";
         /**
          * LogicOp
          * @enum {string}
          */
         LogicOp: "and" | "or";
+        /** Mandate */
+        Mandate: {
+            /** Fund Id */
+            fund_id: string;
+            /** Version */
+            version: number;
+            limits: components["schemas"]["MandateLimits"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * MandateLimits
+         * @description The hard limits. Fractions are fractions; a change is a new mandate version.
+         */
+        MandateLimits: {
+            /**
+             * Single Name Max
+             * @description Largest weight in one name
+             */
+            single_name_max: number;
+            /**
+             * Sector Max
+             * @description Largest weight in one Glint sector
+             */
+            sector_max: number;
+            /**
+             * Cash Floor
+             * @description Smallest cash weight
+             */
+            cash_floor: number;
+            /**
+             * Order Max Adv Fraction
+             * @description Order ≤ this share of 3-month average daily dollar volume
+             */
+            order_max_adv_fraction: number;
+            /**
+             * Daily Turnover Max
+             * @description Traded value / NAV in a session
+             */
+            daily_turnover_max: number;
+            /** Allow Shorts */
+            allow_shorts: boolean;
+            /**
+             * Stale Price Max Sessions
+             * @description No trading on older closes
+             */
+            stale_price_max_sessions: number;
+            /**
+             * Drawdown Brake
+             * @description No new positions at or below this
+             */
+            drawdown_brake: number;
+            /** Slippage Bps */
+            slippage_bps: number;
+            /** Commission Per Order */
+            commission_per_order: number;
+        };
+        /** MandateResponse */
+        MandateResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            mandate: components["schemas"]["Mandate"];
+        };
         /**
          * MatchType
          * @enum {string}
          */
         MatchType: "exact" | "ticker_prefix" | "name_prefix" | "fuzzy";
+        /** MeResponse */
+        MeResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            owner: components["schemas"]["Owner"];
+        };
+        /** MeSettings */
+        MeSettings: {
+            /** @default night */
+            theme: components["schemas"]["Theme"];
+        };
+        /** MeSettingsResponse */
+        MeSettingsResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            settings: components["schemas"]["MeSettings"];
+        };
         /** MetaResponse */
         MetaResponse: {
             /**
@@ -851,6 +2080,60 @@ export interface components {
          * @enum {string}
          */
         MissingPolicy: "fail" | "pass";
+        /** ModeRequest */
+        ModeRequest: {
+            mode: components["schemas"]["FundMode"];
+        };
+        /** ModeResponse */
+        ModeResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            mode: components["schemas"]["FundMode"];
+            /**
+             * Gate Met
+             * @description Autonomous needs the gate in config/agents.yaml (D8)
+             */
+            gate_met: boolean;
+            /** Gate Reason */
+            gate_reason: string | null;
+        };
+        /** NavPoint */
+        NavPoint: {
+            /**
+             * Session
+             * Format: date
+             */
+            session: string;
+            /** Nav */
+            nav: number;
+            /** Cash */
+            cash: number;
+            /** Positions Value */
+            positions_value: number;
+            /** Spy Close */
+            spy_close: number | null;
+            /** Drawdown */
+            drawdown: number;
+        };
+        /** NavResponse */
+        NavResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Points */
+            points: components["schemas"]["NavPoint"][];
+            /**
+             * Price Return Only
+             * @default true
+             * @constant
+             */
+            price_return_only: true;
+        };
         /** NearMiss */
         NearMiss: {
             /** Cik */
@@ -909,6 +2192,139 @@ export interface components {
          * @enum {string}
          */
         NoteCode: "MISSING_INPUT" | "NEGATIVE_DENOMINATOR" | "NOT_APPLICABLE_SECTOR" | "FOREIGN_PRICE_BASIS" | "INSUFFICIENT_HISTORY" | "STALE_DATA" | "NO_INTEREST_EXPENSE" | "SMALL_PEER_GROUP" | "DERIVED_INPUT" | "ASSUMED_TAX_RATE" | "INPUT_EXCLUDES" | "EXTREME_VALUE";
+        /** Owner */
+        Owner: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Is Local */
+            is_local: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Participant */
+        Participant: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            side: components["schemas"]["ParticipantSide"];
+        };
+        /**
+         * ParticipantSide
+         * @enum {string}
+         */
+        ParticipantSide: "management" | "analyst" | "operator";
+        /** Pitch */
+        Pitch: {
+            /** Id */
+            id: string;
+            /** Report Id */
+            report_id: string;
+            /** Ticker */
+            ticker: string;
+            direction: components["schemas"]["Direction"];
+            /** Sections */
+            sections: components["schemas"]["PitchSection"][];
+            sizing: components["schemas"]["PitchSizing"] | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** PitchRequest */
+        PitchRequest: {
+            /** Report Id */
+            report_id: string;
+            direction: components["schemas"]["Direction"];
+        };
+        /** PitchResponse */
+        PitchResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            pitch: components["schemas"]["Pitch"];
+        };
+        /** PitchSection */
+        PitchSection: {
+            /**
+             * Key
+             * @description thesis, variant_view, valuation, catalysts, risks, change_our_mind, sizing
+             */
+            key: string;
+            /** Title */
+            title: string;
+            /**
+             * Text
+             * @description Prose; null (marked empty) without a model
+             */
+            text: string | null;
+            /** Claim Ids */
+            claim_ids: string[];
+        };
+        /** PitchSizing */
+        PitchSizing: {
+            /**
+             * Max Size
+             * @description Largest weight passing every limit (fraction of NAV)
+             */
+            max_size: number;
+            /** Mandate Version */
+            mandate_version: number;
+            /**
+             * Fund Can Act
+             * @description False for shorts in fund v1 (PLAN.md D5)
+             */
+            fund_can_act: boolean;
+        };
+        /** Position */
+        Position: {
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string;
+            sector: components["schemas"]["Sector"] | null;
+            /** Quantity */
+            quantity: number;
+            /** Cost Basis */
+            cost_basis: number;
+            /** Close */
+            close: number | null;
+            /** Close Date */
+            close_date: string | null;
+            /** Value */
+            value: number | null;
+            /** Weight */
+            weight: number | null;
+            /**
+             * Frozen
+             * @description Stopped trading: held at its last close and flagged
+             */
+            frozen: boolean;
+        };
+        /** PositionsResponse */
+        PositionsResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Session */
+            session: string | null;
+            /** Positions */
+            positions: components["schemas"]["Position"][];
+            /** Cash */
+            cash: number;
+        };
         /**
          * Preset
          * @description Also the shape of `config/presets/<id>.json` (with `id` = file stem).
@@ -968,11 +2384,118 @@ export interface components {
             /** @description Set explicitly in every preset file */
             kind: components["schemas"]["PresetKind"];
         };
+        /** PriceBar */
+        PriceBar: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Open */
+            open: number | null;
+            /** High */
+            high: number | null;
+            /** Low */
+            low: number | null;
+            /** Close */
+            close: number;
+            /** Volume */
+            volume: number | null;
+            /** Vwap */
+            vwap: number | null;
+        };
+        /** PriceSplit */
+        PriceSplit: {
+            /**
+             * Execution Date
+             * Format: date
+             */
+            execution_date: string;
+            /** Split From */
+            split_from: number;
+            /** Split To */
+            split_to: number;
+        };
+        /** PricesResponse */
+        PricesResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Ticker */
+            ticker: string;
+            /**
+             * As Of
+             * @description Last session in the build
+             */
+            as_of: string | null;
+            /**
+             * Adjusted
+             * @description Bars are unadjusted; splits say how
+             * @default false
+             */
+            adjusted: boolean;
+            /** Bars */
+            bars: components["schemas"]["PriceBar"][];
+            /** Splits */
+            splits: components["schemas"]["PriceSplit"][];
+        };
         /**
          * Priority
          * @enum {string}
          */
         Priority: "P0" | "P1";
+        /** Proposal */
+        Proposal: {
+            /** Id */
+            id: string;
+            /** Fund Id */
+            fund_id: string;
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string;
+            action: components["schemas"]["TradeAction"];
+            direction: components["schemas"]["Direction"];
+            /** Size */
+            size: number;
+            /** Report Id */
+            report_id: string | null;
+            /** Pitch Id */
+            pitch_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ProposalRequest
+         * @description Start a debate on a name by hand (the runner proposes from saved screens).
+         */
+        ProposalRequest: {
+            /** Ticker */
+            ticker: string;
+            /** @default buy */
+            action: components["schemas"]["TradeAction"];
+            /** @default long */
+            direction: components["schemas"]["Direction"];
+            /** Report Id */
+            report_id?: string | null;
+        };
+        /**
+         * QuestionLabel
+         * @description One analyst question, classified (WT-30).
+         */
+        QuestionLabel: {
+            /** Question Order */
+            question_order: number;
+            /** Answer Order */
+            answer_order: number;
+            label: components["schemas"]["AnswerLabel"];
+            span: components["schemas"]["EvidenceSpan"];
+        };
         /** Rank */
         Rank: {
             /** @default percentile_composite */
@@ -992,6 +2515,87 @@ export interface components {
          * @enum {string}
          */
         RankMethod: "percentile_composite" | "rank_sum";
+        /**
+         * ReportMode
+         * @description A research report with a narrative, or the plain view (no model, or budget spent).
+         * @enum {string}
+         */
+        ReportMode: "full" | "plain";
+        /** ReportSection */
+        ReportSection: {
+            /**
+             * Key
+             * @description business, industry, numbers, valuation, bull, bear, risks, catalysts
+             */
+            key: string;
+            /** Title */
+            title: string;
+            /**
+             * Text
+             * @description Narrative; null in the plain view
+             */
+            text: string | null;
+            /** Claim Ids */
+            claim_ids: string[];
+        };
+        /** ResearchJobResponse */
+        ResearchJobResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            job: components["schemas"]["Job"];
+        };
+        /** ResearchReport */
+        ResearchReport: {
+            /** Id */
+            id: string;
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string;
+            /** Build Id */
+            build_id: string;
+            /** Accessions */
+            accessions: string[];
+            /** Prompt Version */
+            prompt_version: string | null;
+            mode: components["schemas"]["ReportMode"];
+            /**
+             * Plain Reason
+             * @description Why there's no narrative, when mode is plain
+             */
+            plain_reason: string | null;
+            /** Sections */
+            sections: components["schemas"]["ReportSection"][];
+            /** Claims */
+            claims: components["schemas"]["Claim"][];
+            grounding: components["schemas"]["GroundingResult"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ResearchRequest */
+        ResearchRequest: {
+            /**
+             * No Llm
+             * @default false
+             */
+            no_llm: boolean;
+        };
+        /** ResearchResponse */
+        ResearchResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** @description Null when no report exists yet */
+            report: components["schemas"]["ResearchReport"] | null;
+        };
         /** ResultRow */
         ResultRow: {
             /** Cik */
@@ -1023,6 +2627,23 @@ export interface components {
             notes: {
                 [key: string]: components["schemas"]["CellNote"];
             };
+        };
+        /**
+         * RoomEvent
+         * @description One SSE event per finished turn, check or decision; a turn only after grounding (D21).
+         */
+        RoomEvent: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "turn" | "check" | "decision" | "status";
+            /** Debate Id */
+            debate_id: string;
+            turn?: components["schemas"]["AgentTurn"] | null;
+            check?: components["schemas"]["LimitCheck"] | null;
+            decision?: components["schemas"]["Decision"] | null;
+            status?: components["schemas"]["DebateStatus"] | null;
         };
         /**
          * RunStatus
@@ -1208,6 +2829,16 @@ export interface components {
             /** Sectors */
             sectors: components["schemas"]["SectorCount"][];
         };
+        /** Segment */
+        Segment: {
+            /** Order */
+            order: number;
+            section: components["schemas"]["CallSection"];
+            /** Speaker */
+            speaker: string;
+            /** Text */
+            text: string;
+        };
         /**
          * SnapshotMeta
          * @description How to read `/api/snapshot/values` for the same build: the build's metric values as
@@ -1321,11 +2952,83 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** StressFeature */
+        StressFeature: {
+            /** Name */
+            name: string;
+            section: components["schemas"]["CallSection"] | null;
+            /** Rate Per 1000 */
+            rate_per_1000: number | null;
+            /**
+             * Percentile
+             * @description Against the company's earlier calls, 0–1
+             */
+            percentile: number | null;
+            /**
+             * Note
+             * @description e.g. not enough history (fewer than 4 calls)
+             */
+            note: string | null;
+        };
+        /** StressRead */
+        StressRead: {
+            /** Call Id */
+            call_id: string;
+            /** Detector Version */
+            detector_version: string;
+            /** Features */
+            features: components["schemas"]["StressFeature"][];
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceSpan"][];
+            /** Questions */
+            questions?: components["schemas"]["QuestionLabel"][];
+            /**
+             * Non Answer Rate
+             * @description Null until WT-30's classifier runs
+             */
+            non_answer_rate: number | null;
+            /** History Calls */
+            history_calls: number;
+            /**
+             * Agent Visible
+             * @description Agents never see a stress score (PLAN.md D9)
+             * @default false
+             * @constant
+             */
+            agent_visible: false;
+            /**
+             * Fictional
+             * @default true
+             * @constant
+             */
+            fictional: true;
+        };
+        /** StressResponse */
+        StressResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            read: components["schemas"]["StressRead"];
+        };
+        /**
+         * Theme
+         * @description The two themes (PLAN.md D11). Night is the default.
+         * @enum {string}
+         */
+        Theme: "night" | "assay";
         /**
          * Tier
          * @enum {string}
          */
         Tier: "sec" | "price";
+        /**
+         * TradeAction
+         * @description What a proposal asks the fund to do with a name.
+         * @enum {string}
+         */
+        TradeAction: "buy" | "add" | "trim" | "sell";
         /**
          * Unit
          * @enum {string}
@@ -1396,6 +3099,75 @@ export interface components {
              * @description A company is stale (left out by default) when its latest annual report is older than this many months (`freshness.stale_annual_report_months`)
              */
             stale_annual_report_months: number;
+        };
+        /** UsageByPurpose */
+        UsageByPurpose: {
+            /** Purpose */
+            purpose: string;
+            /** Calls */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+        };
+        /** UsageResponse */
+        UsageResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /**
+             * Month
+             * Format: date
+             * @description First day of the month counted
+             */
+            month: string;
+            /** Spent Usd */
+            spent_usd: number;
+            /** Monthly Budget Usd */
+            monthly_budget_usd: number;
+            /** Run Budget Usd */
+            run_budget_usd: number;
+            /**
+             * Warn Fraction
+             * @description Warn at this share of the monthly budget
+             */
+            warn_fraction: number;
+            /** Calls */
+            calls: number;
+            /** Cache Hits */
+            cache_hits: number;
+            /** By Purpose */
+            by_purpose: components["schemas"]["UsageByPurpose"][];
+            /**
+             * Model Available
+             * @description False without ANTHROPIC_API_KEY
+             */
+            model_available: boolean;
+        };
+        /**
+         * ValuationInput
+         * @description One input with its source, so every output lists where its numbers came from.
+         */
+        ValuationInput: {
+            /**
+             * Name
+             * @description e.g. fcf_ttm, diluted_shares, net_debt, price
+             */
+            name: string;
+            /** Value */
+            value: number | null;
+            unit: components["schemas"]["Unit"];
+            /**
+             * Source
+             * @description Line item, metric id or price field
+             */
+            source: string;
+            /** Period End */
+            period_end: string | null;
+            /** Accession */
+            accession: string | null;
+            note?: components["schemas"]["CellNote"] | null;
         };
         /**
          * Watchlist
@@ -3029,6 +4801,2160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NlScreenResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_me_api_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_settings_api_me_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeSettingsResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_settings_api_me_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeSettingsResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_layout_api_me_layout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_layout_api_me_layout_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Layout"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_usage_api_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_job_api_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_prices_api_prices__ticker__get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricesResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_comps_api_valuation__ticker__comps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompsResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    post_dcf_api_valuation__ticker__dcf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DcfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DcfResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_report_api_research_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_latest_report_api_research__ticker__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    generate_report_api_research__ticker__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchJobResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_calls_api_calls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_call_api_calls__call_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_stress_api_calls__call_id__stress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StressResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_pitch_api_pitches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitchResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_pitch_api_pitches__pitch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pitch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitchResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_deck_api_pitches__pitch_id__deck_pptx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pitch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The deck (Assay theme) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": unknown;
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_fund_api_fund_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    init_fund_api_fund_init_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundInitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_positions_api_fund_positions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionsResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_nav_api_fund_nav_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NavResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ledger_api_fund_ledger_get: {
+        parameters: {
+            query?: {
+                tail?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_mandate_api_fund_mandate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MandateResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_mandate_api_fund_mandate_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MandateLimits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MandateResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_proposal_api_room_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebateResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_debates_api_room_debates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebateListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_debate_api_room_debates__debate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebateResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    debate_events_api_room_debates__debate_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events, one RoomEvent per finished turn (D21) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                    "application/json": components["schemas"]["RoomEvent"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_api_room_decisions__debate_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                debate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_mode_api_room_mode_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */

@@ -1,5 +1,5 @@
-"""FastAPI app factory. Every §5.5 router is registered here (WT-00); WT-08/12/13 fill the router
-modules and never edit the router list."""
+"""FastAPI app factory. Every §5.5 router is registered here (WT-00), and every PLAN.md §4.7 router
+(WT-18); the owning worktrees fill the router modules and never edit the router list."""
 
 import time
 from collections.abc import AsyncGenerator, Awaitable, Callable
@@ -12,7 +12,27 @@ import glint
 from glint.api.build import BuildManager
 from glint.api.deps import response_build_id
 from glint.api.errors import install_error_handlers
-from glint.api.routers import catalog, companies, health, meta, nl, saved, screen
+from glint.api.routers import (
+    calls,
+    catalog,
+    companies,
+    fund,
+    health,
+    jobs,
+    mandate,
+    me,
+    meta,
+    mode,
+    nl,
+    pitches,
+    prices,
+    research,
+    room,
+    saved,
+    screen,
+    usage,
+    valuation,
+)
 from glint.contracts.api import ErrorResponse
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
@@ -58,6 +78,11 @@ def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None 
     app.state.user_db = user_db or UserDatabase(Paths.from_settings().user_db)
     install_error_handlers(app)
     for module in (health, meta, catalog, screen, companies, saved, nl):
+        app.include_router(module.router, responses=ERROR_RESPONSES)
+    # Waves 5–10 (PLAN.md §4.7): 501 stubs from WT-18, each naming the worktree that builds it.
+    for module in (me, usage, jobs, prices, valuation, research, calls, pitches, fund, mandate):
+        app.include_router(module.router, responses=ERROR_RESPONSES)
+    for module in (room, mode):
         app.include_router(module.router, responses=ERROR_RESPONSES)
 
     @app.middleware("http")
