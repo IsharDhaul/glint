@@ -1,0 +1,10 @@
+# Earnings-call stress features (PLAN.md §4.6, §4.8, WT-28). Skeleton from WT-18.
+# A reading aid only: agents never see a stress score until a study on real transcripts says it
+# predicts something (D9).
+version: 1
+
+min_history_calls: 4      # fewer earlier calls: "not enough history"
+agent_visible: false      # must stay false (a test checks it)
+
+# Feature name -> on/off. WT-28 defines the features.
+features: {}

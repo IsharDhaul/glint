@@ -1,0 +1,5 @@
+# Glint's own hedging word list (PLAN.md §4.8, WT-28). Skeleton from WT-18: WT-28 writes the words.
+# Our own list, not a third-party one: check the licence before adopting any published lexicon.
+version: 1
+name: hedging
+words: []

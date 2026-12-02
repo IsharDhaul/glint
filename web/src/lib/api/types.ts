@@ -1936,9 +1936,9 @@ export interface components {
             allow_shorts: boolean;
             /**
              * Stale Price Max Sessions
-             * @description No trading on older closes
+             * @description No trading on a close older than this many sessions; null: not set yet
              */
-            stale_price_max_sessions: number;
+            stale_price_max_sessions: number | null;
             /**
              * Drawdown Brake
              * @description No new positions at or below this

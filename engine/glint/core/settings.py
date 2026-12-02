@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -98,21 +98,32 @@ class Settings(BaseSettings):
 
     api_port: int = Field(default=8000, alias="GLINT_API_PORT")
 
+    # Models (PLAN.md §4.5). Unset values fall back to config/llm.yaml, where every default and
+    # threshold lives (principle 8); these only override it. TAPROOT_URL is retired (F25).
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     llm_model: str | None = Field(default=None, alias="GLINT_LLM_MODEL")
-    taproot_url: str | None = Field(
-        default=None, validation_alias=AliasChoices("TAPROOT_URL", "taproot_url")
+    llm_fast_model: str | None = Field(default=None, alias="GLINT_LLM_FAST_MODEL")
+    llm_monthly_budget_usd: float | None = Field(
+        default=None, gt=0, alias="GLINT_LLM_MONTHLY_BUDGET_USD"
     )
+    llm_run_budget_usd: float | None = Field(default=None, gt=0, alias="GLINT_LLM_RUN_BUDGET_USD")
+    llm_cache_dir: Path = Field(default=Path("~/GlintData/llm-cache"), alias="GLINT_LLM_CACHE_DIR")
+    llm_mode: Literal["live", "record", "replay"] = Field(default="live", alias="GLINT_LLM_MODE")
 
-    @field_validator("raw_dir", "db_dir", mode="after")
+    @field_validator("raw_dir", "db_dir", "llm_cache_dir", mode="after")
     @classmethod
     def _resolve_dir(cls, value: Path) -> Path:
         return _resolve(value)
 
-    @field_validator("massive_api_key", "anthropic_api_key", "llm_model", "taproot_url")
+    @field_validator("massive_api_key", "anthropic_api_key", "llm_model", "llm_fast_model")
     @classmethod
     def _blank_is_none(cls, value: str | None) -> str | None:
         return value or None
+
+    @field_validator("llm_monthly_budget_usd", "llm_run_budget_usd", mode="before")
+    @classmethod
+    def _blank_number_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @property
     def sec_contact_configured(self) -> bool:

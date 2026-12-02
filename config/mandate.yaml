@@ -1,0 +1,18 @@
+# The paper fund's default mandate (PLAN.md §4.8). Skeleton from WT-18; WT-22 owns the values.
+# A fund copies this at init as mandate version 1; a change is a new version (principle 11).
+# Fractions are fractions. null: not set yet (the owning worktree sets it before using it).
+version: 1
+
+starting_capital: 1000000         # USD, paper only (principle 14)
+
+mandate:
+  single_name_max: 0.15
+  sector_max: 0.35
+  cash_floor: 0.05
+  order_max_adv_fraction: 0.01    # of 3-month average daily dollar volume
+  daily_turnover_max: 0.20
+  allow_shorts: false             # fund v1 holds longs and cash (D5)
+  stale_price_max_sessions: null  # WT-22 sets the stale-price limit
+  drawdown_brake: -0.15           # from the peak: switches the fund to human mode (D8)
+  slippage_bps: 5
+  commission_per_order: 0

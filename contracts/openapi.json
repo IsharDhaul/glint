@@ -7445,10 +7445,17 @@
             "title": "Allow Shorts"
           },
           "stale_price_max_sessions": {
-            "type": "integer",
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Stale Price Max Sessions",
-            "description": "No trading on older closes"
+            "description": "No trading on a close older than this many sessions; null: not set yet"
           },
           "drawdown_brake": {
             "type": "number",

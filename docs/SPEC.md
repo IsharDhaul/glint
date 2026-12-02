@@ -998,13 +998,15 @@ GLINT_API_PORT=8000
 NEXT_PUBLIC_GLINT_API_URL=http://localhost:8000
 NEXT_PUBLIC_GLINT_MOCK=0              # 1 = synthetic data with banner
 
-# Models (optional; without a key the model sections show the plain view and say why)
+# Models (optional). Without a key, the model sections show the plain view and say why.
+# Unset values fall back to config/llm.yaml (roles claude-sonnet-5-5 / claude-haiku-5-5,
+# budget $50 a month and $1.00 a run); set these only to override it.
 ANTHROPIC_API_KEY=
-GLINT_LLM_MODEL=claude-sonnet-5-5     # reasoning role
-GLINT_LLM_FAST_MODEL=claude-haiku-5-5 # classification role
-GLINT_LLM_MONTHLY_BUDGET_USD=50       # refused before sending once reached
-GLINT_LLM_RUN_BUDGET_USD=1.00         # per run (PLAN.md D22)
-GLINT_LLM_CACHE_DIR=~/GlintData/llm-cache
+GLINT_LLM_MODEL=                      # reasoning role
+GLINT_LLM_FAST_MODEL=                 # classification role
+GLINT_LLM_MONTHLY_BUDGET_USD=         # also set the same hard limit in the Anthropic Console
+GLINT_LLM_RUN_BUDGET_USD=
+GLINT_LLM_CACHE_DIR=~/GlintData/llm-cache   # safe to delete; refilling costs money
 GLINT_LLM_MODE=live                   # live | record | replay (tests always replay)
 ```
 

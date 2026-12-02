@@ -28,7 +28,9 @@ class MandateLimits(_Model):
     )
     daily_turnover_max: float = Field(gt=0, le=1, description="Traded value / NAV in a session")
     allow_shorts: bool
-    stale_price_max_sessions: int = Field(ge=0, description="No trading on older closes")
+    stale_price_max_sessions: int | None = Field(
+        ge=0, description="No trading on a close older than this many sessions; null: not set yet"
+    )
     drawdown_brake: float = Field(lt=0, gt=-1, description="No new positions at or below this")
     slippage_bps: float = Field(ge=0)
     commission_per_order: float = Field(ge=0)
