@@ -41,8 +41,8 @@ class Paths:
 
     @property
     def user_db(self) -> Path:
-        """Saved screens and watchlists. The pipeline never opens this file."""
-        return self.db_dir / "user.duckdb"
+        """What the user or the agents create (SQLite, WAL; D16). The pipeline never opens it."""
+        return self.db_dir / "user.sqlite"
 
     def build_db(self, build_id: str) -> Path:
         return self.builds_dir / f"{build_id}.duckdb"

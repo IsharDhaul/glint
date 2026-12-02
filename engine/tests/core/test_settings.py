@@ -40,5 +40,5 @@ def test_paths(settings: Settings) -> None:
     p = Paths.from_settings(settings)
     assert p.raw_lock == settings.raw_dir / "raw.lock"
     assert p.current_pointer == settings.db_dir / "current.json"
-    assert p.user_db == settings.db_dir / "user.duckdb"
+    assert p.user_db == settings.db_dir / "user.sqlite"
     assert p.build_db("20261028T000000Z") == settings.db_dir / "builds" / "20261028T000000Z.duckdb"
