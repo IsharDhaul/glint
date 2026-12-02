@@ -83,6 +83,74 @@ Wave 4    WT-12 saved    WT-13 nl-screens    WT-14 history-pit    WT-15 deploy
 | C | WT-06 ★, WT-07 ★, WT-08 |
 | D | WT-09 ★ + WT-10, then WT-11 ★ |
 
+### Waves 5–10 (PLAN.md, agreed 2 Dec 2026)
+
+After v0.1.0 the plan is `PLAN.md`; each worktree's brief is `docs/worktrees/WT-NN-<name>.md`. The Wave 4 rule ("use v0.1 for 2 weeks first") is replaced (D19). WT-13, WT-14 and WT-15 are deferred (PLAN.md §9.2); WT-16 (foreign filers) and WT-17 (restatements) stay reserved.
+
+```
+Wave 5    WT-18 foundation-v2             (everything below needs it)
+
+Wave 6    WT-21 llm-gateway ★     WT-20 prices-in-build ★     WT-22 mandate-limits
+          WT-19 data-trust        WT-12 saved-screens         WT-23 design-system
+
+Wave 7    WT-24 filing-text
+          WT-25 valuation               ◀ 19
+          WT-26 fund-core ★             ◀ 20, 22
+          WT-27 screener-company-ui     ◀ 12, 19, 20, 23
+          WT-28 fictional-calls
+
+Wave 8    WT-29 research ★              ◀ 19, 21, 24, 25
+          WT-30 call-classifier         ◀ 21, 28
+          WT-31 research-calls-ui       ◀ 27, 29, 30
+
+Wave 9    WT-32 pitch                   ◀ 22, 29
+          WT-33 agent-room ★            ◀ 21, 22, 26, 29
+          WT-34 fund-ui ★               ◀ 23, 26, 33
+
+Wave 10   WT-35 autonomous              ◀ 33, 34, and the gate (D8)
+```
+
+**Critical path:** WT-18 → WT-21 → WT-29 → WT-33 → WT-34 → WT-35, with WT-20 → WT-26 → WT-33 alongside.
+
+| WT | Name | Wave | Needs merged first | Size |
+|---|---|---|---|---|
+| 18 | foundation-v2 | 5 | v0.1.0 | L |
+| 19 | data-trust | 6 | 18 | M |
+| 20 | prices-in-build ★ | 6 | 18 | S–M |
+| 12 | saved-screens (rescoped) | 6 | 18 | M |
+| 21 | llm-gateway ★ | 6 | 18 | M |
+| 22 | mandate-limits | 6 | 18 | S |
+| 23 | design-system | 6 | 18 | L |
+| 24 | filing-text | 7 | 18 | M |
+| 25 | valuation | 7 | 18, 19 | M |
+| 26 | fund-core ★ | 7 | 20, 22 | L |
+| 27 | screener-company-ui | 7 | 12, 19, 20, 23 | L |
+| 28 | fictional-calls | 7 | 18 | M |
+| 29 | research ★ | 8 | 19, 21, 24, 25 | L |
+| 30 | call-classifier | 8 | 21, 28 | M |
+| 31 | research-calls-ui | 8 | 27, 29, 30 | M |
+| 32 | pitch | 9 | 22, 29 | M |
+| 33 | agent-room ★ | 9 | 21, 22, 26, 29 | L |
+| 34 | fund-ui ★ | 9 | 23, 26, 33 | L |
+| 35 | autonomous | 10 | 33, 34, and the gate (D8) | M |
+
+**Suggested rounds (max 3 active):**
+
+| Round | Worktrees |
+|---|---|
+| E | WT-18 alone |
+| F | WT-21 ★, WT-20 ★, WT-23 |
+| G | WT-22, WT-19, WT-12 |
+| H | WT-26 ★, WT-24, WT-25 |
+| I | WT-29 ★, WT-27, WT-28 |
+| J | WT-30, WT-32, then WT-31 once WT-30 merges |
+| K | WT-33 ★, then WT-34 ★ |
+| L | WT-35, once the gate is met |
+
+**Web worktrees in parallel (PLAN.md §4.9).** WT-23 adds every web dependency the later web worktrees need and registers every route and nav entry as a stub. After that, two web worktrees may run together if they own different paths and neither touches `web/package.json`.
+
+**Mocks.** A worktree that adds an endpoint extends `glint fixtures synthetic` to write its mock JSON into `web/mocks/`. The web worktree that uses it adds the MSW handler.
+
 ## 8.4 Ownership map and hotspots
 
 | Path | Owner | Others may… |
@@ -100,13 +168,32 @@ Wave 4    WT-12 saved    WT-13 nl-screens    WT-14 history-pit    WT-15 deploy
 | `config/presets/*.json`, `docs/methodology.md`, `web/src/content/` | WT-10 | WT-04 commits 3 starter presets |
 | `engine/tests/golden/`, `docs/release-notes.md`, `docs/known-limits.md` | WT-11 | Any worktree may *add* golden rows for its own items |
 | `engine/glint/fixtures/`, `engine/tests/fixtures/` | WT-00 | Add new fixture tickers via `glint fixtures` only |
+| `engine/glint/user/db.py`, `engine/glint/user/migrations/`, `engine/glint/api/owner.py`, `contracts/{user,me,llm,prices,valuation,research,calls,pitch,fund,room,protocols,config}.py` | WT-18, then the §8.6 protocol | Read; add a numbered migration only through §8.6 |
+| `engine/glint/user/` (the rest), `user/cli.py`, `api/routers/{saved,me}.py` | WT-12 | Read |
+| `config/sector_overrides.yaml`, plausibility bounds in `config/thresholds.yaml`, `engine/glint/universe/names.py`, the EXTREME_VALUE rule in `metrics/`, `screen/validate.py` messages, coverage in `quality/` | WT-19 (while open) | Read |
+| The prices step in `pipeline/`, `api/routers/prices.py`, `config/prices.yaml` | WT-20 | Read |
+| `engine/glint/llm/`, `engine/glint/jobs/`, `api/routers/{usage,jobs}.py`, values in `config/llm.yaml`, `engine/tests/{llm,fixtures/llm}/` | WT-21 | Read. Only `llm/` imports `anthropic` |
+| `fund/mandate.py`, `fund/limits.py`, `api/routers/mandate.py`, values in `config/mandate.yaml` | WT-22 | Read |
+| `web/src/app/layout.tsx`, `globals.css`, `web/src/components/{ui,layout,charts}/`, `web/src/lib/tokens*`, `web/package.json`, `docs/DESIGN.md` | WT-23 | — |
+| `engine/glint/filingtext/` | WT-24 | Read |
+| `engine/glint/valuation/`, `api/routers/valuation.py`, values in `config/valuation.yaml` | WT-25 | Read |
+| `engine/glint/fund/` (except mandate and limits), `api/routers/fund.py` | WT-26 | WT-35 adds kill switches, agreed with WT-26 |
+| `web/src/app/{screener,saved}/`, company frame + Overview + Sources, `web/src/components/{screener,company}/` | WT-27 | WT-31 adds the narrative block and the other tabs |
+| `engine/glint/calls/` (except `classifier.py`, `eval_cli.py`), `api/routers/calls.py`, `config/stress.yaml`, `config/lexicons/` | WT-28 | Read |
+| `engine/glint/research/`, `api/routers/research.py` | WT-29 | Read |
+| `calls/classifier.py`, `calls/eval_cli.py`, `evals/calls/`, `docs/research/` | WT-30 | Read |
+| `web/src/components/{research,calls}/`, `web/src/app/calls/` | WT-31 | — |
+| `engine/glint/pitch/`, `api/routers/pitches.py`, `web/src/app/pitches/` | WT-32 | Read |
+| `engine/glint/agents/` (except `autonomy.py`), `api/routers/room.py`, `evals/agents/`, values in `config/agents.yaml` | WT-33 | Read |
+| `web/src/app/{fund,room,settings}/`, `web/src/components/{dashboard,fund,room}/`, `web/src/app/page.tsx` (dashboard) | WT-34 | WT-35 adds the mode controls |
+| `agents/autonomy.py`, `api/routers/mode.py`, `scripts/launchd/` (fund run) | WT-35 | Read |
 
 **Hotspots and how to avoid conflicts:**
 
 | File | Rule |
 |---|---|
-| `engine/glint/cli.py` | WT-00 pre-registers every sub-app (`ingest`, `universe`, `financials`, `price`, `metrics`, `screen`, `refresh`, `serve`, `audit`, `smoke`, `fixtures`), each pointing at a stub module. Worktrees fill in **their own module**, never `cli.py`. |
-| `engine/glint/api/app.py` | WT-00 pre-registers all routers as 501 stubs. WT-08 fills them. |
+| `engine/glint/cli.py` | WT-00 pre-registers every sub-app (`ingest`, `universe`, `financials`, `price`, `metrics`, `screen`, `refresh`, `serve`, `audit`, `smoke`, `fixtures`), each pointing at a stub module; WT-18 adds `user`, `llm`, `text`, `valuation`, `research`, `calls`, `pitch`, `fund`. Worktrees fill in **their own module**, never `cli.py`. A sub-app shared by two worktrees imports the second one's module (`fund run` → `agents/cli.py`; `calls eval` → `calls/eval_cli.py`). |
+| `engine/glint/api/app.py` | WT-00 pre-registers all routers as 501 stubs; WT-18 adds one router module per PLAN.md §4.7 owner. The owning worktree fills them. |
 | `engine/pyproject.toml`, `uv.lock` | WT-00 pre-adds every known dependency. If you must add one, note it in the PR. On a rebase conflict, take `main`'s version, then run `uv add <dep>`, which re-locks. |
 | `web/package.json`, lockfile | Only one web worktree at a time. |
 | `CLAUDE.md` commands table | WT-00 lists every planned command marked *(planned)*. A worktree changes only its own rows to live. |

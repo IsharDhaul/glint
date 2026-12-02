@@ -441,7 +441,7 @@ Example: "profitable small-cap semis with net cash and rising margins" → Claud
 
 ## 2.14 Saved screens, watchlists, diffs (v1, WT-12)
 
-- Saved screens and watchlists live in `data/user.duckdb`, which the pipeline never touches.
+- Saved screens and watchlists live in `data/user.sqlite` (D16), which the pipeline never touches.
 - **Run history:** each saved screen keeps its results per build.
 - **Diff:** "since last run: +4 entered, −2 left". Each change shows *which* filter changed state.
 - **Watchlist view:** your tickers with their flags and the metric changes since you added them.
@@ -1105,7 +1105,7 @@ The two-week rule for Wave 4 is gone (PLAN.md D19): v0.1.0 was tagged on 26 Nov 
 | R8 | **Survivorship and look-ahead misread as performance** | "This screen beat the market" | Medium | High | No backtests in the MVP, disclaimers, and snapshot archiving | Any returns claim in the UI or presets is a bug |
 | R9 | **Performance and memory** on the full companyfacts file | Extraction takes over 1 hour or the Mac swaps | Medium | Medium | Stream from the zip, whitelist tags, write Parquet in batches, measure | Above 2× the budget → profile before adding features |
 | R10 | **Stale data you don't notice** | Screens on last month's prices | Medium | Medium | As-of stamps everywhere, the STALE badge, and the run report in the header | Build older than 3 days → banner |
-| R11 | **Lost user data** on a rebuild | Saved screens vanish | Low | High | `user.duckdb` is separate and the pipeline never opens it in write mode. A test enforces this. | — |
+| R11 | **Lost user data** on a rebuild | Saved screens vanish | Low | High | `user.sqlite` (was `user.duckdb` in v0.1) is separate and the pipeline never opens it. A test enforces this, and WT-12 adds a byte-identical check. | — |
 | R12 | **SEC throttling or blocking** | 403s from sec.gov | Low | Medium | The gateway with a User-Agent at ≤ 8 req/s, and bulk files rather than per-company calls | Any 403 → stop and check the User-Agent and rate |
 | R13 | **Your time**: term, trips, applications | Weeks with no progress, and lost context | High | Medium | Every worktree is mergeable on its own, `docs/STATUS.md` holds where you were, and briefs are self-contained | — |
 | R14 | **Ticker mapping errors** (BRK.B vs BRK-B, share classes) | Missing or duplicated companies | Medium | Medium | Canonical symbol rules, a share-class config, and an unmatched-ticker report | Unmatched NYSE/Nasdaq tickers above 5% |

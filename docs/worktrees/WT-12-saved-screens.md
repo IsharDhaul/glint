@@ -1,49 +1,50 @@
 # WT-12 · saved-screens
 
+> **Rescoped by PLAN.md (2 Dec 2026).** The v0.1 brief (`user.duckdb`, web UI) is replaced by this one: `user.sqlite` with owner ids, no web work.
+
 | Wave | Size | Needs merged | Worktree | Branch | Ports |
 |---|---|---|---|---|---|
-| 4 | M | WT-11 | `wt12-saved-screens` | `worktree-wt12-saved-screens` | api 8012 / web 3012 |
+| 6 | M | WT-18 | `wt12-saved-screens` | `worktree-wt12-saved-screens` | api 8012 / web 3012 |
 
-**Goal.** Saved screens, run history, "new entrants and leavers since last run", and watchlists, all in `data/user.duckdb`, which pipeline rebuilds never touch.
+**Goal.** The original WT-12 (saved screens, run history, entered and left since the last run, watchlists, JSON import and export), on `data/user.sqlite` with owner ids, plus dashboard layouts, owner settings and backup. **No web work:** the UI comes in WT-27.
 
-**Owns.** `engine/glint/user/` (new), `engine/glint/api/routers/user.py` (new router), `web/src/app/saved/`, related components, tests, `docs/decisions/WT-12.md`.
+**Owns.** `engine/glint/user/` except `db.py` and the applied migrations (you may add new numbered migrations through §8.6), `engine/glint/user/cli.py`, `engine/glint/api/routers/saved.py`, `engine/glint/api/routers/me.py`, tests, `docs/decisions/WT-12.md`.
 
-**Contract change needed first.** The v1 models for screens and watchlists already exist from WT-00. If they need changes, use the §8.6 protocol before starting.
+**Reads / must not touch.** `PLAN.md` (in full, especially §2 decisions, §3 principles, §4 architecture), `CLAUDE.md`, `docs/worktrees/README.md`. `engine/glint/user/db.py` and `migrations/0001_initial.sql` (WT-18: the tables exist already), `engine/glint/contracts/user.py`, `engine/glint/contracts/api.py` (saved-screen and watchlist bodies), `engine/glint/contracts/me.py`, `engine/glint/api/owner.py`. Must not touch: `engine/glint/pipeline/`, any `web/` path, applied migrations.
+
+**Stubs waiting for you.** `glint user backup` (`user/cli.py`); `/api/screens…`, `/api/watchlists…` (`routers/saved.py`); `/api/me`, `/api/me/settings`, `/api/me/layout` (`routers/me.py`). WT-18 left stubs for this worktree: fill them in, never move them.
 
 **Steps**
 
-0. **Wiring (Wave 4 only, so no parallel conflict):** register a `user` sub-app in `cli.py` and the user router in `api/app.py`, one line each.
-1. **`user.duckdb` schema** (§4.7 user tables) with its own `USER_SCHEMA_VERSION` and **forward-only migrations**. Never drop user data. Migration tests run on a copy.
-2. **CRUD** for saved screens: save from the current URL state, rename, delete with confirmation, and duplicate.
-3. **Run history.** On each new build (or on demand), run every saved screen and store the tickers and counts per `build_id`.
-4. **Diff.** Entered and left since the previous run, each with *which filter changed state* and the before/after values.
-5. **Watchlists.** Add from the table or drawer. The watchlist view shows flags and metric changes since each ticker was added.
-6. **Import/export** of saved screens as JSON (for sharing with Nexus without hosting).
-7. **UI:** the `/saved` page, a "Save" button in the top bar, a diff badge ("+4 / −2") on saved screens, and watchlist stars.
+1. **First, the test:** a full refresh (synthetic) leaves `user.sqlite` byte-identical and never opens it. Write it before anything else.
+2. Repositories for `saved_screens`, `screen_runs`, `watchlists`, `watchlist_items` and `layouts`. Every query filters by `owner_id` from `CurrentOwner`.
+3. CRUD for saved screens (save, rename, delete, duplicate) and watchlists (add, remove, note).
+4. Run history: run every saved screen on a new build (or on demand) and store tickers and counts per `build_id`.
+5. Diff: entered and left since the previous run, each with the filter whose state changed and the before and after values.
+6. JSON import and export of saved screens.
+7. `/api/me`, `GET|PUT /api/me/settings` (theme in `owners.settings_json`), `GET|PUT /api/me/layout`.
+8. `glint user backup`: SQLite's backup API, a dated copy in `~/GlintData/backups/`.
 
-**Acceptance criteria**
+**Done when**
 
-- [ ] A full `glint refresh` leaves saved screens and watchlists untouched (test, plus a manual check).
+- [ ] A full `glint refresh` leaves `user.sqlite` untouched (test, written first, plus a manual check).
 - [ ] The diff names the filter responsible for each entry and exit.
-- [ ] Migration tests pass, and you can export and import a saved screen round-trip.
-- [ ] A backup command: `glint user backup` copies `user.duckdb` to `~/GlintData/backups/` with a date.
+- [ ] Export then import of a saved screen round-trips.
+- [ ] Every repository query filters by owner (test with two owners).
+- [ ] `glint user backup` writes a dated copy that opens and passes `PRAGMA integrity_check`.
+
+**Tests.** Repository tests on a temp `user.sqlite`; owner scoping with a second owner row; the refresh-never-touches test; API tests for every route.
+
+**Demo.** `glint user backup` · `curl -s localhost:8012/api/me` · `curl -s localhost:8012/api/screens`
+
+**Decisions to record** (`docs/decisions/WT-12.md`). How run history is triggered (on swap or on demand); the diff's shape; backup retention.
+
+**Gotchas.** `user.sqlite` is WAL: copy it with the backup API, never `cp`. Insert-only triggers don't apply to these tables, but never delete a user's data without a confirmation in the API contract.
 
 **Paste-in prompt**
 
 ```
 Follow the standard prompt in docs/worktrees/README.md §8.10 for WT-12 (saved-screens).
-Your brief: docs/worktrees/WT-12-saved-screens.md. Spec context: docs/SPEC.md §2.14, §4.7, §1.5 rule 9.
-User data must survive every rebuild and every migration. Write the "refresh doesn't touch user.duckdb" test first.
+Your brief: docs/worktrees/WT-12-saved-screens.md. Read PLAN.md in full first; this brief is PLAN.md §5.2 / §9.2.
+User data must survive every rebuild and every migration. Write the "refresh doesn't touch user.sqlite" test first.
 ```
-
----
-
-### Wave 4 gate (applies to WT-12…15): v1 and v2 worktrees
-
-> **Gate:** start Wave 4 only after `v0.1.0` is tagged **and** you've used it for 2 weeks. Re-prioritize these four briefs using WT-11's "what was missing" list. They're written to be independent, so do them in any order, no more than 2 at a time.
->
-> Two v1 features have no brief yet because their design depends on what you learn in the MVP:
-> - **F20** (foreign filers: FX conversion plus ADR ratios, owned by the financials and metrics areas)
-> - **F21** (restatement flag)
->
-> Write them after v0.1 using the WT-03/WT-06 brief format, as `wt16-foreign-filers` and `wt17-restatements`.

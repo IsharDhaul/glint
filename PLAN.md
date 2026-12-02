@@ -306,11 +306,11 @@ Sizes as SPEC Part 6: S is about one session plus review, M is 2–4, L is 5 or 
 
 **Goal.** Each build carries daily bars and splits, so the price chart, comparisons and the fund's NAV come from the same build as every other number.
 
-**Owns.** The prices step in `engine/glint/pipeline/` (WT-07's path), `engine/glint/api/routers/prices.py`, synthetic bars through `glint fixtures`, tests, `docs/decisions/WT-20.md`.
+**Owns.** The prices step in `engine/glint/pipeline/` (WT-07's path), `engine/glint/api/routers/prices.py`, synthetic bars through `glint fixtures`, `config/prices.yaml` (the benchmarks list; WT-18 moved it out of `thresholds.yaml`, which WT-19 edits in the same wave), tests, `docs/decisions/WT-20.md`.
 
 **Steps**
 
-1. Copy bars for every primary ticker, plus the benchmarks in config (`benchmarks: [SPY]`), from `~/GlintData/raw/prices/daily/` into `prices_daily`; splits into `price_splits`.
+1. Copy bars for every primary ticker, plus the benchmarks in `config/prices.yaml` (`benchmarks: [SPY]`), from `~/GlintData/raw/prices/daily/` into `prices_daily`; splits into `price_splits`.
 2. `GET /api/prices/{ticker}` returns bars, splits, `as_of` and `build_id`.
 3. Synthetic builds include bars, so charts work in mock mode.
 
