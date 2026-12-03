@@ -18,7 +18,7 @@
 | 13 | nl-screens | — | ⏸ | |  | | | Deferred until after M7 (PLAN.md §9.2); uses the WT-21 gateway (tool surface) |
 | 14 | history-pit | — | ⏸ | |  | | | Deferred, rescoped to point-in-time metrics + backtests (PLAN.md §9.2) |
 | 15 | deploy-schedule | — | ⏸ | |  | | | Deferred: becomes "go public", only if Glint is shared (PLAN.md §9.3) |
-| 18 | foundation-v2 | 5 | 🟨 | | 2026-12-02 | | 1 | PLAN.md §5.2; contracts and stubs only |
+| 18 | foundation-v2 | 5 | ✅ | #93 | 2026-12-02 | 2026-12-03 | 1 | PLAN.md §5.2; contracts and stubs only; DB_SCHEMA_VERSION 5 (rebuild after merge); unstated config values left null for their owning briefs |
 | 19 | data-trust | 6 | ⬜ | |  | | |  |
 | 20 | prices-in-build ★ | 6 | ⬜ | |  | | |  |
 | 21 | llm-gateway ★ | 6 | ⬜ | |  | | |  |
