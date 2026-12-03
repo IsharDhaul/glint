@@ -43,8 +43,10 @@ PLAN_COMMANDS: list[tuple[list[str], str]] = [
 def test_help_lists_every_plan_sub_app_with_its_worktree() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    # Rich wraps long help lines: join the table into one string, then read each row.
-    flat = re.sub(r"[│\s]+", " ", result.output)
+    # Rich colours output on CI (GITHUB_ACTIONS) and wraps long help lines: strip the
+    # escape codes, join the table into one string, then read each row.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    flat = re.sub(r"[│\s]+", " ", plain)
     names = "|".join(PLAN_SUB_APPS)
     for name, worktree in PLAN_SUB_APPS.items():
         row = re.search(rf" {name} (.*?)(?= (?:{names}) [A-Z]|╰)", flat)
