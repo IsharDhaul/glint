@@ -2,17 +2,23 @@
 
 Fundamentals-first US stock screener. Python engine (uv, DuckDB, polars, FastAPI) + Next.js UI.
 Full spec: docs/SPEC.md · Worktree rules: docs/worktrees/README.md · Status: docs/STATUS.md
+**Start here:** PLAN.md is the working plan after v0.1.0 (waves 5–10: research, pitches, a paper fund run by agents); each worktree's brief is in docs/worktrees/.
 
 ## Principles (never break)
 1. **If a number matters, it comes from the source document.** SEC XBRL filings are tier 1. Market prices are a labelled tier 2. AI never supplies numbers.
 2. **State your definition.** Every metric carries its formula, inputs (XBRL tags), period basis (TTM/FY/MRQ) and unit. The UI shows them.
 3. **Never fabricate.** A missing value is `null` with a **reason code**: "—" in the UI means *missing*, "n/m" means *not meaningful*. No estimates, no fills, no silent zeros.
 4. **Compute it yourself.** Glint never imports vendor-computed ratios.
-5. **Questions, not verdicts.** Flags are phrased as questions with the evidence attached.
+5. **Research asks questions; the fund makes calls.** Flags, research pages and reports describe and ask, with the evidence attached. Only the paper fund's agents decide, inside a written mandate, and every decision is logged with its reasons and its outcome.
 6. **Universe honesty.** Glint always shows what's excluded and why. It never implies the screen covers companies it doesn't.
 7. **Comparability before cleverness.** If two companies' numbers aren't comparable (sector, currency, accounting standard), Glint says so instead of ranking them side by side.
 8. **Thresholds live in config, never in code.** That covers `config/thresholds.yaml`, `config/metrics.yaml` and `config/presets/`.
-9. **Never lose user data.** Pipeline rebuilds can't touch saved screens or watchlists, which live in a separate database file.
+9. **Never lose user data.** Pipeline rebuilds can't touch anything in the user database, which lives in a separate database file.
+10. **Code computes; the model writes.** Every number comes from a filing, a price or a calculation in code. A model writes prose, and it chooses assumptions, sizes and conviction within ranges set in config. Those choices are labelled as choices, never shown as facts. Any number in a model's prose must appear in its inputs or in its own structured answer. Otherwise the answer is retried once and then replaced by the plain view.
+11. **Limits are code.** The mandate is enforced by a pure function, at proposal time and again at decision time. No agent, prompt or setting overrides it.
+12. **The ledger is append-only.** Fund records are never updated or deleted; corrections are new rows. Every decision stores the agent, model, prompt version, inputs (build id, accessions) and grounding result.
+13. **Fiction is labelled and stays fictional.** Fictional transcripts are about fictional companies, are labelled wherever they appear, and can never be attached to a real company. Illustrative content anywhere in the UI is labelled.
+14. **Paper only.** Nothing in Glint can move real money. A broker other than the paper broker needs the real-money gate in PLAN.md §9.4.
 Educational tool. Not investment advice.
 
 ## Commands
@@ -44,6 +50,17 @@ Educational tool. Not investment advice.
 | make schedule-install / schedule-remove | optional launchd job: glint refresh at 09:15 London | live |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
 | glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases on the current build; exit 1 on failure | live |
+| glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | (planned WT-12) |
+| glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | (planned WT-21) |
+| glint text TICKER | filing-text sections and excerpts (10-K/10-Q/20-F/40-F) | (planned WT-24) |
+| glint valuation TICKER [--dcf growth= discount= terminal=] | comps, DCF and reverse DCF from the build | (planned WT-25) |
+| glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | (planned WT-29) |
+| glint calls synth [--seed 7] / glint calls read CALL_ID | fictional transcripts / a stress read | (planned WT-28) |
+| glint calls eval | question-classifier precision and recall on fictional calls (costs money) | (planned WT-30) |
+| glint pitch TICKER [--long\|--short] [--pptx FILE] | a pitch from the research report, with exports | (planned WT-32) |
+| glint fund init [--capital N] / nav / ledger [--tail N] / replay | the paper fund: start it, NAV, ledger, replay | (planned WT-26) |
+| glint fund run | one agent-room run over the fund's saved screens | (planned WT-33) |
+| make eval-agents | agent eval set (manual, costs money) | (planned WT-33) |
 
 ## Conventions
 - Percentages are fractions everywhere (0.15). pp stored as fractions. Multiples are x.
@@ -61,6 +78,8 @@ Educational tool. Not investment advice.
 - Capex/dividends/buybacks are positive outflows in XBRL.
 - `Liabilities` often untagged; `LongTermDebt` may include the current portion.
 - DuckDB: one writer per file; API is read-only; builds swap via data/current.json.
+- User data is data/user.sqlite (WAL, forward-only migrations in engine/glint/user/migrations/); every user row has owner_id; insert-only tables reject UPDATE/DELETE by trigger.
+- Only engine/glint/llm/ imports the Anthropic SDK; tests replay recordings (a missing recording fails).
 - Free Massive plan: 5 calls/min, end-of-day, never "today".
 - Tests: build Settings with `tests.conftest.make_settings(...)` (ignores env and .env); use the `db_dir` fixture for code that reads global settings.
 - Web pins TypeScript 5.x: openapi-typescript and typescript-eslint don't support TS 7 yet.

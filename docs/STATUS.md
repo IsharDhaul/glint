@@ -14,10 +14,28 @@
 | 09 | integration | 3 | ✅ | #31 | 2026-10-31 | 2026-10-31 | 1 | smoke 36/36 (--perf) on a real build; §5.10 all met on real data (apply-filter after 350 → 250 ms debounce + "Updating…" state; scroll at MAX_LIMIT 1,000 rows, agreed); warm refresh 9.6 min (financials 9.3, WT-03 hand-off); fresh-clone README run passed; review: 7 findings fixed; hand-offs: core settings path resolution (WT-00/§8.6), SEV null-reason precedence (WT-06), WAT share scale + EV/net-debt null rates (WT-03), mock CSV omits rank (web) |
 | 10 | presets-methodology | 3 | ✅ | #30 | 2026-10-31 | 2026-11-02 | | 12 presets tuned on real build 20261031T142930Z (before/after in decisions/WT-10.md); methodology page (/about), `tells_you`/`misleads` for all 71 metrics, docs/metric-examples.md; used CONTRACT #28; hand-off: 21 net-nets with impossible market caps (→ #34/#37 market_cap_implausible) |
 | 11 | verify-release | 3 | ✅ | #75 | 2026-11-23 | 2026-11-26 | | v0.1.0 tagged on c3f5db1; golden 70/70 verified, spot-checks 20/20 agree; coverage 83.8% (< 90%, recorded, user decision); Nexus session deferred to v0.1.1 (user decision 2026-11-26) |
-| 12 | saved-screens | 4 | ⬜ | |  | | | |
-| 13 | nl-screens | 4 | ⬜ | |  | | | |
-| 14 | history-pit | 4 | ⬜ | |  | | | |
-| 15 | deploy-schedule | 4 | ⬜ | |  | | | |
+| 12 | saved-screens | 6 | ⬜ | |  | | | Rescoped (PLAN.md): user.sqlite with owner ids, /api/me, backup; no web work |
+| 13 | nl-screens | — | ⏸ | |  | | | Deferred until after M7 (PLAN.md §9.2); uses the WT-21 gateway (tool surface) |
+| 14 | history-pit | — | ⏸ | |  | | | Deferred, rescoped to point-in-time metrics + backtests (PLAN.md §9.2) |
+| 15 | deploy-schedule | — | ⏸ | |  | | | Deferred: becomes "go public", only if Glint is shared (PLAN.md §9.3) |
+| 18 | foundation-v2 | 5 | ✅ | #93 | 2026-12-02 | 2026-12-03 | 1 | PLAN.md §5.2; contracts and stubs only; DB_SCHEMA_VERSION 5 (rebuild after merge); unstated config values left null for their owning briefs |
+| 19 | data-trust | 6 | ⬜ | |  | | |  |
+| 20 | prices-in-build ★ | 6 | ⬜ | |  | | |  |
+| 21 | llm-gateway ★ | 6 | ⬜ | |  | | |  |
+| 22 | mandate-limits | 6 | ⬜ | |  | | |  |
+| 23 | design-system | 6 | ⬜ | |  | | |  |
+| 24 | filing-text | 7 | ⬜ | |  | | |  |
+| 25 | valuation | 7 | ⬜ | |  | | |  |
+| 26 | fund-core ★ | 7 | ⬜ | |  | | |  |
+| 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
+| 28 | fictional-calls | 7 | ⬜ | |  | | |  |
+| 29 | research ★ | 8 | ⬜ | |  | | |  |
+| 30 | call-classifier | 8 | ⬜ | |  | | |  |
+| 31 | research-calls-ui | 8 | ⬜ | |  | | |  |
+| 32 | pitch | 9 | ⬜ | |  | | |  |
+| 33 | agent-room ★ | 9 | ⬜ | |  | | |  |
+| 34 | fund-ui ★ | 9 | ⬜ | |  | | |  |
+| 35 | autonomous | 10 | ⬜ | |  | | | Gate first (D8) |
 
 ## Follow-ups after WT-09
 
@@ -66,4 +84,4 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #87 | WT-06 | ✅ | 2026-11-24 | fix: Great Elm (GEG) priced at its common stock, not the GEGGL notes (`non_common_symbols`); $763.5M → $66.3M |
 | #88 | WT-03, WT-06 | ✅ | 2026-11-24 | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
 
-Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what)
+Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what) · ⏸ deferred (PLAN.md §9.2)

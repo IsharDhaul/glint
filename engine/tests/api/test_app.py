@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
+from tests.api.test_plan_stubs import PLAN_STUBS
 
 MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/metrics", None),
@@ -110,6 +111,7 @@ def test_every_openapi_path_is_covered() -> None:
         .replace("/watchlists/w1", "/watchlists/{watchlist_id}")
         for _, url, _ in MVP_REQUESTS + STUB_REQUESTS + BUILDLESS_REQUESTS
     }
+    covered |= {path for _, path, *_ in PLAN_STUBS}  # PLAN.md §4.7 stubs (WT-18)
     assert paths == covered
 
 

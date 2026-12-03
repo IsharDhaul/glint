@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="assay">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glint mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+:root, [data-theme="assay"] {
+  --ground:#E8DCC4; --paper:#F6F1E7; --dune:#DDCFB2; --band:#1F3D2B; --band-ink:#E8DCC4; --band-soft:#B6B49E;
+  --ink:#16261C; --ink-soft:#344238; --muted:#5A5E4F; --line:#D2C4A6; --line-strong:#7A6D50;
+  --brand:#1F3D2B; --kept:#1F3D2B; --hand:#8B5CF6; --hand-ink:#5B2ED1; --hand-wash:rgb(139 92 246 / .12);
+  --pos:#17508E; --neg:#9C3118; --caution:#734600; --caution-wash:#F1E2C2; --nodata:#7D735C;
+  --shadow:0 8px 24px rgb(22 38 28 / .18); --chart-a:#1F3D2B; --chart-b:#8A7A55; --chart-c:#17508E;
+}
+[data-theme="night"] {
+  --ground:#0E1A13; --paper:#14231A; --dune:#1B2D22; --band:#0A140E; --band-ink:#EFE6D2; --band-soft:#8F937F;
+  --ink:#EFE6D2; --ink-soft:#C9BFA8; --muted:#8F937F; --line:#24382B; --line-strong:#4B5D4F;
+  --brand:#D9CBAA; --kept:#D9CBAA; --hand:#A78BFA; --hand-ink:#C4B5FD; --hand-wash:rgb(167 139 250 / .14);
+  --pos:#7DB0EA; --neg:#E58A6F; --caution:#D9A441; --caution-wash:#2A2615; --nodata:#6E6A58;
+  --shadow:0 10px 30px rgb(0 0 0 / .45); --chart-a:#D9CBAA; --chart-b:#6F8B78; --chart-c:#7DB0EA;
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--ground); color:var(--ink-soft); font:400 14px/20px "Atkinson Hyperlegible Next", system-ui, sans-serif; -webkit-font-smoothing:antialiased }
+.num { font-family:"IBM Plex Sans", system-ui, sans-serif; font-variant-numeric:tabular-nums }
+.mono { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:12px }
+button { font:inherit; color:inherit; cursor:pointer }
+:focus-visible { outline:2px solid var(--hand); outline-offset:2px }
+.app { display:grid; grid-template-columns:208px 1fr; grid-template-rows:48px 1fr; height:100vh }
+/* top band */
+.band { grid-column:1/-1; background:var(--band); color:var(--band-ink); display:flex; align-items:center; gap:16px; padding:0 16px }
+.wordmark { font-weight:700; font-size:17px; letter-spacing:-.01em; display:flex; align-items:center; gap:8px }
+.wordmark i { width:14px; height:14px; border:2px solid var(--band-ink); border-radius:2px; display:inline-block; position:relative }
+.wordmark i::after { content:""; position:absolute; left:2px; right:2px; bottom:2px; height:4px; background:var(--band-ink) }
+.paper-tag { font-size:12px; color:var(--band-soft); border:1px solid color-mix(in oklab, var(--band-soft) 50%, transparent); padding:1px 8px; border-radius:999px }
+.search { margin-left:auto; display:flex; align-items:center; gap:10px; width:340px; height:32px; padding:0 10px; border-radius:4px;
+  background:color-mix(in oklab, var(--band-ink) 10%, transparent); color:var(--band-soft); border:1px solid color-mix(in oklab, var(--band-ink) 18%, transparent) }
+.search kbd { margin-left:auto }
+kbd { font:500 11px "IBM Plex Sans"; border:1px solid currentColor; border-radius:3px; padding:0 4px; opacity:.8 }
+.seg { display:flex; border:1px solid color-mix(in oklab, var(--band-ink) 25%, transparent); border-radius:4px; overflow:hidden }
+.seg button { background:none; border:0; padding:4px 10px; color:var(--band-soft); font-size:12px }
+.seg button[aria-pressed="true"] { background:var(--band-ink); color:var(--band) }
+/* rail */
+.rail { background:var(--paper); border-right:1px solid var(--line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; overflow:auto }
+.rail a { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:4px; color:var(--ink-soft); text-decoration:none; position:relative }
+.rail a:hover { background:var(--dune) }
+.rail a[aria-current="page"] { color:var(--ink); font-weight:600; background:var(--dune) }
+.rail a[aria-current="page"]::before { content:""; position:absolute; left:-8px; top:6px; bottom:6px; width:3px; background:var(--hand); border-radius:0 2px 2px 0 }
+.rail a kbd { margin-left:auto; color:var(--muted); border-color:var(--line) }
+.rail h4 { margin:14px 10px 4px; font:500 12px/16px inherit; color:var(--muted) }
+.rail .asof { margin-top:auto; padding:10px; font-size:12px; line-height:16px; color:var(--muted); border-top:1px solid var(--line) }
+main { overflow:auto; padding:20px 24px 48px }
+.screen { display:none; max-width:1280px }
+.screen.on { display:block }
+h1 { font:600 24px/32px inherit; color:var(--ink); margin:0 }
+h2 { font:600 16px/24px inherit; color:var(--ink); margin:0 }
+.sub { color:var(--muted); font-size:13px }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:16px }
+.panel > header { display:flex; align-items:baseline; gap:10px; margin-bottom:12px }
+.panel > header .grab { margin-left:auto; cursor:grab; color:var(--muted); user-select:none; padding:0 4px }
+.grid { display:grid; gap:16px }
+.pos { color:var(--pos) } .neg { color:var(--neg) }
+.crisp { color:var(--ink); font-weight:600 }
+.illus { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:var(--caution); background:var(--caution-wash); padding:2px 8px; border-radius:3px }
+.real { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:var(--muted) }
+.real::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--kept) }
+.tkr { font:600 13px "IBM Plex Sans"; color:var(--brand); cursor:default; border-bottom:1px dotted color-mix(in oklab, var(--brand) 40%, transparent) }
+/* kpis */
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid var(--line); border-radius:6px; background:var(--paper) }
+.kpi { padding:12px 16px; border-left:1px solid var(--line) } .kpi:first-child { border-left:0 }
+.kpi b { display:block; font:600 20px/28px "IBM Plex Sans"; color:var(--ink); font-variant-numeric:tabular-nums }
+.kpi > span { font-size:12px; color:var(--muted) }
+/* chart */
+.chart { position:relative; user-select:none; touch-action:none }
+.chart svg { display:block; width:100%; overflow:visible }
+.chart .tip { position:absolute; top:4px; pointer-events:none; background:var(--paper); border:1px solid var(--line-strong); border-radius:4px; padding:4px 8px; font:12px/16px "IBM Plex Sans"; color:var(--ink); white-space:nowrap; box-shadow:var(--shadow); opacity:0; transition:opacity .1s }
+.chart:hover .tip { opacity:1 }
+.legend { display:flex; gap:14px; font-size:12px; color:var(--muted); align-items:center }
+.legend i { display:inline-block; width:14px; height:2px; vertical-align:middle; margin-right:5px }
+.ranges { display:flex; gap:2px; margin-left:auto }
+.ranges button, .chip { background:none; border:1px solid transparent; border-radius:3px; padding:2px 8px; font-size:12px; color:var(--muted) }
+.ranges button[aria-pressed="true"], .chip[aria-pressed="true"] { border-color:var(--line-strong); color:var(--ink); background:var(--dune) }
+/* funnel */
+.funnel { display:grid; grid-template-columns:repeat(5,1fr); gap:0 }
+.stage { padding:4px 14px 4px 0; position:relative }
+.stage + .stage { padding-left:14px; border-left:1px dashed var(--line-strong) }
+.stage b { font:600 22px/30px "IBM Plex Sans"; color:var(--ink) }
+.stage small { display:block; font-size:12px; color:var(--muted) }
+.tray { height:8px; background:var(--dune); border-radius:1px; margin:8px 0 4px; overflow:hidden }
+.tray i { display:block; height:100%; background:var(--kept) }
+/* tables */
+table { border-collapse:collapse; width:100% }
+th { font:500 12px/16px inherit; color:var(--muted); text-align:left; padding:6px 8px; border-bottom:1px solid var(--line) }
+td { padding:7px 8px; border-bottom:1px solid var(--line); font-size:13px }
+td.n, th.n { text-align:right; font-family:"IBM Plex Sans"; font-variant-numeric:tabular-nums }
+tr:last-child td { border-bottom:0 }
+tbody tr:hover { background:color-mix(in oklab, var(--dune) 60%, transparent) }
+.feed li { list-style:none; display:grid; grid-template-columns:62px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13px }
+.feed { margin:0; padding:0 } .feed li:last-child { border:0 }
+.feed time { color:var(--muted); font:12px "IBM Plex Sans" }
+.who { font-weight:600; color:var(--ink) }
+/* ticker page */
+.thead { display:flex; align-items:flex-end; gap:28px; flex-wrap:wrap; margin-bottom:14px }
+.thead .big { font:600 28px/34px "IBM Plex Sans"; color:var(--ink) }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 14px }
+.tabs button { background:none; border:0; border-bottom:2px solid transparent; padding:8px 10px; color:var(--muted) }
+.tabs button[aria-selected="true"] { color:var(--ink); border-color:var(--hand); font-weight:600 }
+.tab { display:none } .tab.on { display:block }
+.mrow { display:grid; grid-template-columns:1fr 80px 200px; align-items:center; gap:12px; padding:7px 0; border-bottom:1px solid var(--line) }
+.pct { position:relative; height:12px }
+.pct::before { content:""; position:absolute; left:0; right:0; top:5px; height:2px; background:var(--line) }
+.pct i { position:absolute; top:1px; width:2px; height:10px; background:var(--muted) }
+.pct b { position:absolute; top:0; width:10px; height:12px; margin-left:-5px; border-radius:50%; background:var(--kept); border:2px solid var(--paper) }
+.pct-l { font:11px "IBM Plex Sans"; color:var(--muted); text-align:right }
+.slider { display:grid; grid-template-columns:170px 1fr 64px; gap:12px; align-items:center; padding:6px 0 }
+input[type=range] { accent-color:var(--hand); width:100% }
+.verdictbox { border-left:3px solid var(--hand); padding:10px 14px; background:var(--hand-wash); border-radius:0 4px 4px 0 }
+.quote { padding:8px 12px; border-left:3px solid var(--line-strong); margin:8px 0; font-size:13px }
+mark.hedge { background:color-mix(in oklab, var(--caution) 22%, transparent); color:inherit; border-radius:2px; padding:0 2px }
+mark.dodge { background:color-mix(in oklab, var(--neg) 18%, transparent); color:inherit; border-radius:2px; padding:0 2px }
+/* debate */
+.room { display:grid; grid-template-columns:1fr 340px; gap:16px }
+.turn { display:grid; grid-template-columns:36px 1fr; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); animation:in .25s ease-out }
+@keyframes in { from { opacity:0; transform:translateY(4px) } }
+.av { width:32px; height:32px; border-radius:6px; display:grid; place-items:center; font:600 12px "IBM Plex Sans"; color:var(--paper); background:var(--ink-soft) }
+.av.analyst { background:var(--pos) } .av.risk { background:var(--caution) } .av.pm { background:var(--brand); color:var(--paper) } .av.code { background:var(--paper); color:var(--ink); border:1px solid var(--line-strong) }
+.turn .meta { font-size:12px; color:var(--muted) }
+.turn p { margin:4px 0 0; color:var(--ink-soft) }
+.cite { font:11px "IBM Plex Sans"; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 4px; margin-left:4px; white-space:nowrap }
+.typing { color:var(--muted); font-size:13px; padding:10px 0 }
+.typing span { animation:blink 1s infinite } .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink { 50% { opacity:.2 } }
+.check { display:grid; grid-template-columns:18px 1fr auto; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; align-items:center }
+.check .ok { color:var(--pos) } .check .no { color:var(--neg) }
+.meter { height:10px; border-radius:5px; background:linear-gradient(90deg, var(--neg), var(--line) 50%, var(--pos)); position:relative; margin:10px 0 4px }
+.meter b { position:absolute; top:-4px; width:4px; height:18px; background:var(--ink); border-radius:2px; transition:left .6s cubic-bezier(.2,.8,.2,1) }
+.btn { border:1px solid var(--line-strong); background:var(--paper); color:var(--ink); border-radius:4px; padding:6px 14px }
+.btn.primary { background:var(--brand); color:var(--paper); border-color:var(--brand) }
+[data-theme="night"] .btn.primary { color:#14231A }
+.btn:disabled { opacity:.45; cursor:not-allowed }
+.stamp { position:fixed; inset:0; display:grid; place-items:center; pointer-events:none; z-index:50 }
+.stamp div { border:3px solid var(--brand); color:var(--brand); background:var(--paper); padding:14px 26px; border-radius:6px; font:600 22px/28px "IBM Plex Sans"; box-shadow:var(--shadow);
+  animation:stamp .9s cubic-bezier(.2,1.4,.4,1) forwards }
+@keyframes stamp { 0% { transform:scale(1.6) rotate(-6deg); opacity:0 } 25% { transform:scale(1) rotate(-3deg); opacity:1 } 80% { opacity:1 } 100% { opacity:0; transform:scale(1) rotate(-3deg) } }
+/* ledger */
+.ledger tr.open + tr.detail td { display:table-cell }
+.ledger tr.detail td { display:none; background:color-mix(in oklab, var(--dune) 45%, transparent); font-size:13px }
+.ledger tbody tr.row { cursor:pointer }
+.tag { font-size:11px; padding:1px 6px; border-radius:3px; border:1px solid var(--line-strong); color:var(--ink-soft) }
+.tag.buy { color:var(--pos); border-color:currentColor } .tag.sell { color:var(--neg); border-color:currentColor }
+.bars div { display:grid; grid-template-columns:150px 1fr 54px; gap:10px; align-items:center; font-size:13px; padding:4px 0 }
+.bars span.b { height:10px; background:var(--dune); border-radius:2px; position:relative; overflow:hidden }
+.bars span.b i { position:absolute; inset:0 auto 0 0; background:var(--kept) }
+.bars span.b em { position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--neg) }
+/* palette + preview */
+.scrim { position:fixed; inset:0; background:rgb(14 26 19 / .35); display:none; z-index:40 }
+.scrim.on { display:block }
+.pal { position:fixed; top:12vh; left:50%; transform:translateX(-50%); width:560px; background:var(--paper); border:1px solid var(--line-strong); border-radius:8px; box-shadow:var(--shadow); z-index:41; display:none }
+.pal.on { display:block; animation:pop .14s ease-out }
+@keyframes pop { from { opacity:0; transform:translateX(-50%) scale(.98) } }
+.pal input { width:100%; border:0; border-bottom:1px solid var(--line); background:none; padding:14px 16px; font:15px inherit; color:var(--ink); outline:none }
+.pal ul { list-style:none; margin:0; padding:6px; max-height:340px; overflow:auto }
+.pal li { display:flex; gap:12px; padding:8px 10px; border-radius:4px; align-items:center }
+.pal li[aria-selected="true"] { background:var(--hand-wash); box-shadow:inset 3px 0 0 var(--hand) }
+.pal li small { margin-left:auto; color:var(--muted) }
+.pal footer { border-top:1px solid var(--line); padding:8px 14px; font-size:12px; color:var(--muted) }
+.preview { position:fixed; z-index:45; width:260px; background:var(--paper); border:1px solid var(--line-strong); border-radius:6px; box-shadow:var(--shadow); padding:12px; display:none; font-size:12px }
+.preview.on { display:block }
+.preview .r { display:flex; justify-content:space-between; padding:2px 0 }
+.skel { background:linear-gradient(90deg, var(--dune), color-mix(in oklab, var(--dune) 50%, var(--paper)), var(--dune)); background-size:200% 100%; animation:sh 1.2s infinite linear; border-radius:3px; height:12px; margin:6px 0 }
+@keyframes sh { to { background-position:-200% 0 } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important } }
+@media (max-width: 900px) { .app { grid-template-columns:1fr } .rail { display:none } .kpis { grid-template-columns:repeat(2,1fr) } .room { grid-template-columns:1fr } .search { width:auto } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="band">
+    <span class="wordmark"><i></i>Glint</span>
+    <span class="paper-tag">Paper fund · no real money</span>
+    <button class="search" id="openPal" aria-label="Search (⌘K)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>Search tickers, screens, actions<kbd>⌘K</kbd></button>
+    <div class="seg" role="group" aria-label="Direction">
+      <button data-theme-btn="assay" aria-pressed="true">Assay</button>
+      <button data-theme-btn="night" aria-pressed="false">Night</button>
+    </div>
+  </div>
+  <nav class="rail" aria-label="Main">
+    <a href="#dashboard" data-nav="dashboard">Dashboard <kbd>1</kbd></a>
+    <a href="#screener" data-nav="dashboard" onclick="go('dashboard');return false" style="display:none"></a>
+    <a href="#ticker" data-nav="ticker">ADBE · Research <kbd>2</kbd></a>
+    <a href="#debate" data-nav="debate">Agent room <kbd>3</kbd></a>
+    <a href="#fund" data-nav="fund">Paper fund <kbd>4</kbd></a>
+    <h4>Pipeline</h4>
+    <a href="#dashboard" data-nav="dashboard" tabindex="-1">Screens</a>
+    <a href="#ticker" data-nav="ticker" tabindex="-1">Research reports</a>
+    <a href="#ticker" data-nav="ticker" tabindex="-1">Earnings calls</a>
+    <a href="#debate" data-nav="debate" tabindex="-1">Pitches</a>
+    <div class="asof" id="asof"></div>
+  </nav>
+  <main id="main">
+    <!-- DASHBOARD -->
+    <section class="screen" id="s-dashboard" aria-label="Dashboard">
+      <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:14px">
+        <h1>Good afternoon</h1><span class="sub" id="dashSub"></span>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid" id="widgets" style="grid-template-columns:2fr 1fr;margin-top:16px">
+        <div class="panel" draggable="true" data-w="nav">
+          <header><h2>Paper fund vs SPY</h2><span class="real">Real closes, hypothetical positions</span><span class="grab" title="Drag to rearrange">⠿</span></header>
+          <div class="chart" id="navChart"></div>
+        </div>
+        <div class="panel" draggable="true" data-w="feed">
+          <header><h2>Agent activity</h2><span class="illus">Illustrative</span><span class="grab">⠿</span></header>
+          <ul class="feed" id="feed"></ul>
+        </div>
+        <div class="panel" draggable="true" data-w="funnel" style="grid-column:1/-1">
+          <header><h2>From screen to position</h2><span class="sub">Quality compounders · counts from build</span><span class="grab">⠿</span></header>
+          <div class="funnel" id="funnel"></div>
+        </div>
+        <div class="panel" draggable="true" data-w="results">
+          <header><h2>Screen leaders</h2><span class="real">Build data</span><span class="grab">⠿</span></header>
+          <table id="results"></table>
+        </div>
+        <div class="panel" draggable="true" data-w="watch">
+          <header><h2>Watchlist</h2><span class="real">Last 40 closes</span><span class="grab">⠿</span></header>
+          <table id="watch"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <section class="screen" id="s-ticker" aria-label="ADBE research">
+      <div class="thead" id="thead"></div>
+      <div class="panel">
+        <header><div class="legend" id="pxLegend"></div>
+          <div class="ranges" id="cmp"><button class="chip" data-cmp="SPY" aria-pressed="false">vs SPY</button><button class="chip" data-cmp="ADSK" aria-pressed="false">vs ADSK</button></div>
+          <div class="ranges" id="rng"><button data-r="21">1M</button><button data-r="63">3M</button><button data-r="126" aria-pressed="true">6M</button><button data-r="999">1Y</button></div>
+        </header>
+        <div class="chart" id="pxChart"></div>
+        <div class="sub" style="margin-top:6px">Pins mark filings Glint read. Drag across the chart to scrub; press a range or a comparison to change it.</div>
+      </div>
+      <div class="tabs" role="tablist" id="ttabs">
+        <button role="tab" aria-selected="true" data-tab="ov">Overview</button>
+        <button role="tab" aria-selected="false" data-tab="val">Valuation</button>
+        <button role="tab" aria-selected="false" data-tab="call">Earnings calls</button>
+        <button role="tab" aria-selected="false" data-tab="src">Sources</button>
+      </div>
+      <div class="tab on" id="t-ov">
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="panel"><header><h2>Business quality</h2><span class="sub">Dot = ADBE, tick = Technology median</span></header><div id="mq"></div></div>
+          <div class="panel"><header><h2>Research brief</h2><span class="illus">Agent draft, grounded</span></header>
+            <div class="verdictbox" id="brief"></div>
+            <p class="sub" style="margin-top:10px">Every number in an agent's text must appear in the figures beside it or the filing excerpt, or the draft is rejected and retried once. Taproot's rule, moved into Glint.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tab" id="t-val">
+        <div class="grid" style="grid-template-columns:1.1fr 1fr">
+          <div class="panel"><header><h2>Simple DCF</h2><span class="sub">Inputs from the build; assumptions are yours</span></header>
+            <div id="dcf"></div></div>
+          <div class="panel"><header><h2>What the price implies</h2></header><div class="chart" id="dcfChart"></div><div id="dcfOut" style="margin-top:10px"></div></div>
+        </div>
+      </div>
+      <div class="tab" id="t-call">
+        <div class="panel"><header><h2>Stress read</h2><span class="illus">Fictional sample call · no transcript source yet</span></header>
+          <div class="grid" style="grid-template-columns:260px 1fr">
+            <div>
+              <div class="sub">Q&amp;A vs prepared remarks</div>
+              <div class="chart" id="stressChart"></div>
+              <table style="margin-top:8px"><tbody>
+                <tr><td>Hedging words / 1k</td><td class="n">14.2 <span class="neg">▲ 5.1</span></td></tr>
+                <tr><td>Uncertainty words / 1k</td><td class="n">9.8 <span class="neg">▲ 2.4</span></td></tr>
+                <tr><td>Questions not answered</td><td class="n">3 of 11</td></tr>
+                <tr><td>vs own last 4 calls</td><td class="n">p91</td></tr>
+              </tbody></table>
+            </div>
+            <div>
+              <div class="quote"><b>Analyst A:</b> Can you size the churn in the small-business tier this quarter?</div>
+              <div class="quote"><b>CFO (fictional):</b> <mark class="hedge">We think</mark> it's <mark class="hedge">broadly</mark> in line with what we've seen, and <mark class="dodge">what I'd point you to is the strength in enterprise</mark>, which <mark class="hedge">could potentially</mark> offset it over time.</div>
+              <p class="sub">Flagged: question not answered (pivot to another segment), 3 hedges in 31 words. Shown as a question for the reader: "Why wasn't the churn number given?"</p>
+              <div class="quote"><b>Analyst B:</b> Is the margin guide assuming the price increase sticks?</div>
+              <div class="quote"><b>CEO (fictional):</b> Yes. The guide assumes the new pricing on renewals from Q2, and we disclosed the renewal mix in the deck.</div>
+              <p class="sub">Not flagged: direct answer, specific.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab" id="t-src"><div class="panel"><header><h2>Filings behind these numbers</h2><span class="real">From build</span></header><table id="srcs"></table></div></div>
+    </section>
+
+    <!-- DEBATE -->
+    <section class="screen" id="s-debate" aria-label="Agent room">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <h1>Proposal: add to ADBE</h1>
+        <span class="illus">Agent words are illustrative; figures and limit checks are computed</span>
+        <div class="ranges" style="margin-left:auto" id="mode"><button class="chip" data-mode="human" aria-pressed="true">Human approves</button><button class="chip" data-mode="auto" aria-pressed="false">Autonomous</button></div>
+        <button class="btn" id="replay">Replay</button>
+      </div>
+      <div class="room">
+        <div class="panel"><div id="turns"></div><div class="typing" id="typing" hidden><span>●</span><span>●</span><span>●</span> <em id="typingWho"></em></div></div>
+        <div class="grid" style="align-content:start">
+          <div class="panel"><header><h2>Conviction</h2></header>
+            <div class="meter"><b id="needle" style="left:50%"></b></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Reject</span><span>Hold</span><span>Approve</span></div>
+          </div>
+          <div class="panel"><header><h2>Mandate checks</h2><span class="sub">Code, not an agent</span></header><div id="checks"></div></div>
+          <div class="panel" id="decision"><header><h2>Decision</h2></header><p class="sub" id="decText">Waiting for the PM.</p>
+            <div style="display:flex;gap:8px"><button class="btn primary" id="approve" disabled>Approve 2.5%</button><button class="btn" id="reject" disabled>Reject</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUND -->
+    <section class="screen" id="s-fund" aria-label="Paper fund">
+      <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:14px"><h1>Paper fund</h1><span class="sub" id="fundSub"></span></div>
+      <div class="kpis" id="kpis2"></div>
+      <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:16px">
+        <div class="panel"><header><h2>Positions</h2><span class="real">Real closes</span></header><table id="positions"></table></div>
+        <div class="panel"><header><h2>Exposure</h2><span class="sub">Red line = mandate limit</span></header><div class="bars" id="expo"></div>
+          <h2 style="margin-top:16px">Drawdown</h2><div class="chart" id="ddChart"></div></div>
+        <div class="panel" style="grid-column:1/-1"><header><h2>Decision ledger</h2><span class="sub">Every trade: who proposed it, why, what risk said, and what happened. Click a row.</span></header><table class="ledger" id="ledger"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="pal" id="pal" role="dialog" aria-label="Command palette"><input id="palIn" placeholder="Search tickers, screens, actions" autocomplete="off"><ul id="palList" role="listbox"></ul><footer>↑↓ to move · Enter to open · Esc to close</footer></div>
+<div class="preview" id="preview"></div>
+<div class="stamp" id="stamp" hidden><div id="stampText"></div></div>
+
+<script>
+const G = window.GLINT, P = G.portfolio, M = G.metrics;
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f = {
+  pct: (x, d=1) => x == null ? "—" : `${x < 0 ? "−" : ""}${Math.abs(x*100).toFixed(d)}%`,
+  spct: (x, d=1) => x == null ? "—" : `${x < 0 ? "−" : "+"}${Math.abs(x*100).toFixed(d)}%`,
+  usd: (x, d=2) => x == null ? "—" : `${x < 0 ? "−" : ""}$${Math.abs(x).toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d})}`,
+  big: x => { if (x == null) return "—"; const a = Math.abs(x), s = x < 0 ? "−" : ""; return a >= 1e12 ? `${s}$${(a/1e12).toFixed(2)}T` : a >= 1e9 ? `${s}$${(a/1e9).toFixed(a >= 1e11 ? 0 : 1)}B` : a >= 1e6 ? `${s}$${(a/1e6).toFixed(a >= 1e8 ? 0 : 2)}M` : a >= 1e4 ? `${s}$${Math.round(a/1e3)}K` : `${s}$${Math.round(a).toLocaleString()}`; },
+  x: (x, d=1) => x == null ? "—" : `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}x`,
+  date: s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}),
+  dshort: s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short"}),
+};
+const sign = x => x >= 0 ? "pos" : "neg";
+const sectorOf = {ADBE:"Technology", MU:"Technology", ADSK:"Technology", KGC:"Materials", UBER:"Industrials", MELI:"Consumer Discretionary", EXPE:"Industrials"};
+const nameOf = {ADBE:"Adobe", MU:"Micron Technology", ADSK:"Autodesk", KGC:"Kinross Gold", UBER:"Uber Technologies", MELI:"Mercadolibre", EXPE:"Expedia", SPY:"SPDR S&P 500 ETF"};
+G.screen.results.forEach(r => nameOf[r.ticker] ??= r.name);
+
+/* ---------- line chart ---------- */
+function lineChart(el, sets, {h=220, fmt=v=>v.toFixed(2), pct=false, markers=[], area=true, zero=null}={}) {
+  const W = el.clientWidth || 800, pad = {l:4, r:52, t:10, b:22};
+  const dates = sets[0].data.map(d => d[0]);
+  const all = sets.flatMap(s => s.data.map(d => d[1]));
+  let lo = Math.min(...all), hi = Math.max(...all); if (zero != null) { lo = Math.min(lo, zero); hi = Math.max(hi, zero); }
+  const span = hi - lo || 1; lo -= span*.06; hi += span*.06;
+  const X = i => pad.l + i/(dates.length-1)*(W-pad.l-pad.r), Y = v => pad.t + (1-(v-lo)/(hi-lo))*(h-pad.t-pad.b);
+  const ticks = 4, grid = Array.from({length:ticks+1}, (_, i) => lo + (hi-lo)*i/ticks);
+  const path = s => s.data.map((d,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(d[1]).toFixed(1)}`).join("");
+  const main = sets[0];
+  let svg = `<svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${main.label} chart">`;
+  svg += grid.map(g => `<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="${css('--line')}" stroke-width="1"/><text x="${W-pad.r+6}" y="${Y(g)+4}" font-size="11" fill="${css('--muted')}" font-family="IBM Plex Sans">${fmt(g)}</text>`).join("");
+  if (zero != null) svg += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(zero)}" y2="${Y(zero)}" stroke="${css('--line-strong')}" stroke-dasharray="3 3"/>`;
+  [0, Math.floor(dates.length/2), dates.length-1].forEach(i => svg += `<text x="${X(i)}" y="${h-4}" font-size="11" fill="${css('--muted')}" text-anchor="${i===0?"start":i===dates.length-1?"end":"middle"}" font-family="IBM Plex Sans">${f.dshort(dates[i])}</text>`);
+  if (area) svg += `<path d="${path(main)}L${X(dates.length-1)},${h-pad.b}L${X(0)},${h-pad.b}Z" fill="${main.color}" opacity=".08"/>`;
+  sets.slice().reverse().forEach(s => svg += `<path d="${path(s)}" fill="none" stroke="${s.color}" stroke-width="${s===main?2:1.5}" ${s.dash?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`);
+  markers.forEach(m => { const i = dates.findIndex(d => d >= m.date); if (i < 0) return;
+    svg += `<g><line x1="${X(i)}" x2="${X(i)}" y1="${pad.t}" y2="${h-pad.b}" stroke="${css('--hand')}" stroke-width="1" opacity=".45"/><circle cx="${X(i)}" cy="${pad.t+4}" r="7" fill="${css('--paper')}" stroke="${css('--hand')}"/><text x="${X(i)}" y="${pad.t+7.5}" font-size="9" text-anchor="middle" fill="${css('--hand-ink')}" font-family="IBM Plex Sans" font-weight="600">${m.label}</text><title>${m.title}</title></g>`; });
+  svg += `<line class="xh" y1="${pad.t}" y2="${h-pad.b}" stroke="${css('--ink')}" stroke-width="1" opacity="0"/>`;
+  sets.forEach((s,k) => svg += `<circle class="dot${k}" r="3.5" fill="${s.color}" stroke="${css('--paper')}" stroke-width="2" opacity="0"/>`);
+  svg += `</svg><div class="tip"></div>`;
+  el.innerHTML = svg;
+  const sv = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = sv.querySelector(".xh");
+  let anchor = null;
+  const at = e => { const r = sv.getBoundingClientRect(); const x = (e.clientX - r.left) * W / r.width;
+    return Math.max(0, Math.min(dates.length-1, Math.round((x-pad.l)/(W-pad.l-pad.r)*(dates.length-1)))); };
+  const show = i => {
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("opacity", ".35");
+    sets.forEach((s,k) => { const c = sv.querySelector(".dot"+k); c.setAttribute("cx", X(i)); c.setAttribute("cy", Y(s.data[i][1])); c.setAttribute("opacity", 1); });
+    let html = `<div style="color:${css('--muted')}">${f.date(dates[i])}</div>` + sets.map(s => `<div><span style="color:${s.color}">●</span> ${s.label} <b>${fmt(s.data[i][1])}</b></div>`).join("");
+    if (anchor != null && anchor !== i) { const a = main.data[anchor][1], b = main.data[i][1]; const ch = pct ? (b - a) : (b/a - 1);
+      html += `<div style="border-top:1px solid ${css('--line')};margin-top:3px;padding-top:3px">${f.dshort(dates[Math.min(anchor,i)])} → ${f.dshort(dates[Math.max(anchor,i)])}: <b class="${sign(i>anchor?ch:-ch)}">${f.spct(i>anchor?ch:-ch)}</b></div>`; }
+    tip.innerHTML = html; const r = sv.getBoundingClientRect(); const px = X(i) * r.width / W;
+    tip.style.left = Math.min(Math.max(0, px + 12), r.width - tip.offsetWidth) + "px";
+  };
+  sv.addEventListener("pointermove", e => show(at(e)));
+  sv.addEventListener("pointerdown", e => { anchor = at(e); sv.setPointerCapture(e.pointerId); show(anchor); });
+  sv.addEventListener("pointerup", () => { setTimeout(() => anchor = null, 1600); });
+  sv.addEventListener("pointerleave", () => { xh.setAttribute("opacity", 0); sets.forEach((s,k) => sv.querySelector(".dot"+k).setAttribute("opacity", 0)); });
+}
+function spark(vals, w=90, h=24) {
+  const lo = Math.min(...vals), hi = Math.max(...vals), c = vals.at(-1) >= vals[0] ? css('--pos') : css('--neg');
+  const d = vals.map((v,i) => `${i?"L":"M"}${(i/(vals.length-1)*w).toFixed(1)},${(h-2-(v-lo)/(hi-lo||1)*(h-4)).toFixed(1)}`).join("");
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
+}
+const tk = t => `<span class="tkr" data-t="${t}" tabindex="0">${t}</span>`;
+
+/* ---------- dashboard ---------- */
+const last = P.nav.at(-1)[1];
+function kpis(el) {
+  el.innerHTML = [
+    [f.usd(last, 0), "Net asset value"],
+    [`<span class="${sign(P.ret)}">${f.spct(P.ret)}</span>`, `Since ${f.dshort(P.start)}`],
+    [`<span class="${sign(P.ret-P.bret)}">${f.spct(P.ret-P.bret)}</span>`, `vs SPY (${f.spct(P.bret)})`],
+    [`<span class="neg">${f.pct(P.mdd)}</span>`, "Max drawdown"],
+    [`${f.pct(P.vol)} <span style="font-size:14px;color:var(--muted)">β ${P.beta.toFixed(2)}</span>`, "Volatility, annualised"],
+  ].map(([v,l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+function dashboard() {
+  $("#dashSub").textContent = `Paper fund, ${P.positions.length} positions. Filings to ${f.date(G.build.fundamentals.slice(0,10))}, prices to ${f.date(P.end)}.`;
+  kpis($("#kpis"));
+  lineChart($("#navChart"), [{label:"Fund", color:css('--chart-a'), data:P.nav}, {label:"SPY", color:css('--chart-b'), data:P.bench, dash:true}], {fmt:v => f.big(v), h:230, markers:[{date:"2026-09-15", label:"T", title:"Trimmed MU by a third"}]});
+  const fs = G.screen.funnel;
+  const stages = [
+    {n:fs[0].remaining, l:"In the universe", s:`${fs[0].removed.toLocaleString()} outside it`, w:1},
+    {n:G.screen.total, l:"Pass the screen", s:`${fs.length-1} filters; ROIC removes the most`, w:G.screen.total/fs[0].remaining},
+    {n:6, l:"Researched", s:"Report + valuation", w:6/fs[0].remaining, ill:1},
+    {n:3, l:"Pitched", s:"2 long, 1 short", w:3/fs[0].remaining, ill:1},
+    {n:P.positions.length, l:"Held", s:"Paper", w:P.positions.length/fs[0].remaining},
+  ];
+  $("#funnel").innerHTML = stages.map(s => `<div class="stage"><b>${s.n.toLocaleString()}</b><div class="tray"><i style="width:${Math.max(s.w*100, .8)}%"></i></div><small>${s.l}${s.ill ? ' <span class="illus" style="padding:0 4px">illus.</span>' : ''}</small><small>${s.s}</small></div>`).join("");
+  $("#results").innerHTML = `<thead><tr><th>#</th><th>Ticker</th><th class="n">ROIC</th><th class="n">FCF margin</th><th class="n">Rank score</th></tr></thead><tbody>` +
+    G.screen.results.slice(0,8).map((r,i) => `<tr><td class="num" style="color:var(--muted)">${i+1}</td><td>${tk(r.ticker)} <span class="sub">${r.name}</span></td><td class="n">${f.pct(r.roic)}</td><td class="n">${f.pct(r.fcfm)}</td><td class="n">${(r.score*100).toFixed(0)}<span class="sub">/100</span></td></tr>`).join("") + `</tbody>`;
+  $("#watch").innerHTML = `<tbody>` + ["ADBE","MU","KGC","UBER","EXPE"].map(t => { const s = G.series[t].slice(-40).map(b => b[4]); const ch = s.at(-1)/s[0]-1;
+    return `<tr><td>${tk(t)}</td><td>${spark(s)}</td><td class="n">${f.usd(s.at(-1))}</td><td class="n ${sign(ch)}">${f.spct(ch)}</td></tr>`; }).join("") + `</tbody>`;
+  const feed = [
+    ["09:15", "Pipeline", `rebuilt the screen on build ${G.build.id}; 2 names entered, 1 left.`],
+    ["09:22", "Analyst", "drafted a research report on EXPE; held back: sector looks misclassified (Industrials)."],
+    ["09:40", "Risk", "checked the book against the mandate: ADBE and Technology both have less than 5 points of room left."],
+    ["10:05", "Analyst", "proposed adding to ADBE. Waiting for the room."],
+    ["10:06", "PM", "opened the debate. You approve the outcome."],
+  ];
+  $("#feed").innerHTML = feed.map(([t,w,x]) => `<li><time>${t}</time><span><span class="who">${w}</span> ${x}</span></li>`).join("");
+  // drag to rearrange
+  let dragged = null;
+  $$("#widgets .panel").forEach(p => {
+    p.addEventListener("dragstart", () => { dragged = p; p.style.opacity = .5; });
+    p.addEventListener("dragend", () => { dragged.style.opacity = 1; dragged = null; });
+    p.addEventListener("dragover", e => { e.preventDefault(); if (dragged && dragged !== p) { const r = p.getBoundingClientRect(); p.parentNode.insertBefore(dragged, e.clientY < r.top + r.height/2 ? p : p.nextSibling); } });
+  });
+}
+
+/* ---------- ticker ---------- */
+const PX = G.series.ADBE, lastPx = PX.at(-1);
+let range = 126, cmp = null;
+function ticker() {
+  const prev = PX.at(-2)[4], ch = lastPx[4]/prev - 1, c = G.company;
+  $("#thead").innerHTML = `<div><div style="display:flex;align-items:baseline;gap:10px"><h1 style="font-family:'IBM Plex Sans';color:var(--brand)">ADBE</h1><h1>Adobe</h1></div>
+    <div class="sub">${c.sector}, ${c.exchange}. Fiscal year ends late Nov. Latest 10-Q filed ${f.date(c.last_quarterly_date)}.</div></div>
+    <div><div class="big">${f.usd(lastPx[4])}</div><div class="sub">Close ${f.dshort(lastPx[0])} · <span class="${sign(ch)}">${ch>=0?"▲":"▼"} ${f.spct(ch,2)}</span></div></div>
+    <div><div class="big" style="font-size:20px">${f.big(M.market_cap)}</div><div class="sub">Market cap</div></div>
+    <div><div class="big" style="font-size:20px">${f.x(M.pe_ttm)}</div><div class="sub">P/E (TTM) at the build's ${f.dshort(G.build.prices)} price</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="go('debate')">Open in agent room</button><button class="btn primary">Generate pitch deck</button></div>`;
+  drawPx();
+  $$("#rng button").forEach(b => b.onclick = () => { range = +b.dataset.r; $$("#rng button").forEach(x => x.setAttribute("aria-pressed", x===b)); drawPx(); });
+  $$("#cmp button").forEach(b => b.onclick = () => { cmp = cmp === b.dataset.cmp ? null : b.dataset.cmp; $$("#cmp button").forEach(x => x.setAttribute("aria-pressed", x.dataset.cmp===cmp)); drawPx(); });
+  const rows = [["roic","ROIC",f.pct],["gross_margin","Gross margin",f.pct],["operating_margin","Operating margin",f.pct],["fcf_margin","FCF margin",f.pct],["revenue_cagr_3y","Revenue CAGR (3y)",f.pct],["fcf_yield","FCF yield",f.pct],["pe_ttm","P/E (TTM)",f.x],["net_debt_to_ebitda","Net debt / EBITDA",f.x]];
+  $("#mq").innerHTML = rows.filter(([k]) => G.pct[k]).map(([k,l,fm]) => { const p = G.pct[k]; const all = G.pct[k];
+    return `<div class="mrow"><span>${l}</span><span class="num crisp" style="text-align:right">${fm(p.value)}</span><span><div class="pct"><i style="left:50%"></i><b style="left:${(p.pct*100).toFixed(0)}%"></b></div><div class="pct-l">p${Math.round(p.pct*100)} of ${p.n.toLocaleString()} · median ${fm(p.median)}</div></span></div>`; }).join("");
+  const r6 = PX.at(-1)[4] / PX.at(-127)[4] - 1;
+  $("#brief").innerHTML = `<p style="margin:0 0 8px"><b>What the filings show.</b> ROIC of ${f.pct(M.roic)} and an FCF margin of ${f.pct(M.fcf_margin)} put Adobe near the top of Technology on quality (p${Math.round(G.pct.roic.pct*100)}, p${Math.round(G.pct.fcf_margin.pct*100)}). Revenue has compounded ${f.pct(M.revenue_cagr_3y)} a year over three years.</p>
+    <p style="margin:0"><b>What the price asks.</b> The stock moved ${f.spct(r6)} over six months, and a P/E of ${f.x(M.pe_ttm)} sits at p${Math.round(G.pct.pe_ttm.pct*100)} of the sector. Is the market pricing a slowdown the filings don't show yet?</p>`;
+  $("#srcs").innerHTML = `<thead><tr><th>Accession</th><th>Filed</th><th></th></tr></thead><tbody>` + G.sources.map(s => `<tr><td class="mono">${s.accn}</td><td class="num">${f.date(s.filed)}</td><td><a href="${s.url}" target="_blank" rel="noopener" style="color:var(--brand)">Open on EDGAR</a></td></tr>`).join("") + `</tbody>`;
+  dcf();
+  stress();
+}
+function drawPx() {
+  const n = Math.min(range, PX.length), slice = PX.slice(-n);
+  const markers = G.sources.filter(s => s.filed >= slice[0][0]).map(s => ({date:s.filed, label:"F", title:`Filing ${s.accn}, ${f.date(s.filed)}`}));
+  let sets, fmt, opts;
+  if (cmp) { const base = slice[0][4], o = G.series[cmp].slice(-n), ob = o[0][4];
+    sets = [{label:"ADBE", color:css('--chart-a'), data:slice.map(b => [b[0], b[4]/base-1])}, {label:cmp, color:css('--chart-c'), data:o.map(b => [b[0], b[4]/ob-1]), dash:true}];
+    fmt = v => f.spct(v); opts = {pct:true, zero:0};
+  } else { sets = [{label:"ADBE", color:css('--chart-a'), data:slice.map(b => [b[0], b[4]])}]; fmt = v => f.usd(v); opts = {}; }
+  $("#pxLegend").innerHTML = sets.map(s => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("") + `<span>${cmp ? "Rebased to the first day" : "Daily close"}</span>`;
+  lineChart($("#pxChart"), sets, {h:260, fmt, markers, ...opts});
+}
+function dcf() {
+  const fcf0 = M.fcf_yield * M.market_cap, shares = M.market_cap / M.price, netDebt = (M.net_debt ?? 0);
+  const st = {g:8, years:5, wacc:9, tg:3};
+  const rows = [["g","FCF growth, years 1–5",0,25,"%"],["wacc","Discount rate",6,14,"%"],["tg","Terminal growth",0,5,"%"]];
+  $("#dcf").innerHTML = `<table><tbody>
+      <tr><td>Free cash flow (TTM)</td><td class="n crisp">${f.big(fcf0)}</td><td class="sub">FCF yield × market cap</td></tr>
+      <tr><td>Diluted shares</td><td class="n">${(shares/1e6).toFixed(0)}M</td><td class="sub">Market cap ÷ price</td></tr>
+      <tr><td>Net debt</td><td class="n">${f.big(netDebt)}</td><td class="sub">MRQ</td></tr></tbody></table>
+    <div style="margin-top:10px">${rows.map(([k,l,lo,hi]) => `<div class="slider"><label for="d-${k}">${l}</label><input type="range" id="d-${k}" min="${lo}" max="${hi}" step="0.5" value="${st[k]}"><span class="num crisp" id="v-${k}">${st[k]}%</span></div>`).join("")}</div>`;
+  const calc = () => {
+    rows.forEach(([k]) => { st[k] = +$("#d-"+k).value; $("#v-"+k).textContent = st[k].toFixed(1) + "%"; });
+    const g = st.g/100, r = st.wacc/100, tg = Math.min(st.tg/100, r - .005);
+    let pv = 0, cf = fcf0; const flows = [];
+    for (let y=1; y<=5; y++) { cf *= 1+g; const d = cf/(1+r)**y; pv += d; flows.push(d); }
+    const tv = cf*(1+tg)/(r-tg)/(1+r)**5; const eq = pv + tv - netDebt; const ps = eq/shares; const up = ps/M.price - 1;
+    // implied growth: solve g that makes value = price
+    let lo2 = -.2, hi2 = .6; for (let k=0; k<50; k++) { const mid = (lo2+hi2)/2; let c = fcf0, p = 0; for (let y=1;y<=5;y++){c*=1+mid;p+=c/(1+r)**y;} const v = (p + c*(1+tg)/(r-tg)/(1+r)**5 - netDebt)/shares; v > M.price ? hi2 = mid : lo2 = mid; }
+    $("#dcfOut").innerHTML = `<div style="display:flex;gap:28px"><div><div class="big num crisp" style="font-size:24px">${f.usd(ps)}</div><div class="sub">Value per share on your inputs</div></div><div><div class="num ${sign(up)}" style="font:600 24px 'IBM Plex Sans'">${f.spct(up)}</div><div class="sub">vs ${f.usd(M.price)}</div></div></div>
+      <p class="sub" style="margin-bottom:0">At a ${st.wacc.toFixed(1)}% discount rate, today's price implies FCF growth of about <b class="crisp">${f.pct(lo2)}</b> a year for five years. Terminal value is ${f.pct(tv/(pv+tv),0)} of the total.</p>`;
+    const W = $("#dcfChart").clientWidth || 400, H = 120, mx = Math.max(...flows, tv/6);
+    $("#dcfChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Discounted cash flows">${flows.map((v,i) => `<rect x="${i*(W/7)+4}" y="${H-18-(v/mx)*(H-30)}" width="${W/7-10}" height="${(v/mx)*(H-30)}" fill="${css('--kept')}"/><text x="${i*(W/7)+W/14}" y="${H-4}" font-size="11" text-anchor="middle" fill="${css('--muted')}">Y${i+1}</text>`).join("")}
+      <rect x="${5*(W/7)+4}" y="${H-18-Math.min(1,(tv/6)/mx)*(H-30)}" width="${2*W/7-10}" height="${Math.min(1,(tv/6)/mx)*(H-30)}" fill="none" stroke="${css('--kept')}" stroke-dasharray="4 3"/><text x="${6*(W/7)}" y="${H-4}" font-size="11" text-anchor="middle" fill="${css('--muted')}">Terminal (÷6)</text></svg>`;
+  };
+  rows.forEach(([k]) => $("#d-"+k).oninput = calc); calc();
+}
+function stress() {
+  const q = [["Q1",6.1,9.0],["Q2",6.8,8.7],["Q3",7.4,9.6],["Q4",8.9,9.1],["Now",14.2,9.1]];
+  const W = 250, H = 120, mx = 16;
+  $("#stressChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Hedging per thousand words by call">${q.map(([l,qa,pr],i) => { const x = i*(W/5)+6, bw = (W/5-14)/2;
+    return `<rect x="${x}" y="${H-18-pr/mx*(H-26)}" width="${bw}" height="${pr/mx*(H-26)}" fill="${css('--line-strong')}"/><rect x="${x+bw+2}" y="${H-18-qa/mx*(H-26)}" width="${bw}" height="${qa/mx*(H-26)}" fill="${i===4?css('--neg'):css('--caution')}"/><text x="${x+bw}" y="${H-4}" font-size="11" text-anchor="middle" fill="${css('--muted')}">${l}</text>`; }).join("")}</svg>
+    <div class="legend"><span><i style="background:${css('--line-strong')};height:8px"></i>Prepared</span><span><i style="background:${css('--caution')};height:8px"></i>Q&amp;A</span></div>`;
+}
+
+/* ---------- debate ---------- */
+function positionsNow() {
+  const nav = last; return P.positions.map(p => ({...p, w:p.mv/nav, sector:sectorOf[p.ticker]}));
+}
+const LIMITS = {name:.15, sector:.35, cash:.05, adv:.01};
+function checks(addPct) {
+  const pos = positionsNow(), adbe = pos.find(p => p.ticker==="ADBE"), tech = pos.filter(p => p.sector==="Technology").reduce((a,p) => a+p.w, 0);
+  const cashW = P.cash/last; const order = addPct*last; const adv = M.avg_dollar_volume_3m;
+  return [
+    ["Single name ≤ 15% of NAV", adbe.w + addPct, LIMITS.name, true],
+    ["Sector ≤ 35% of NAV (Technology)", tech + addPct, LIMITS.sector, true],
+    ["Cash after trade ≥ 5%", cashW - addPct, LIMITS.cash, false],
+    ["Order ≤ 1% of 3-month avg daily $ volume", order/adv, LIMITS.adv, true],
+  ].map(([l,v,lim,max]) => ({l, v, lim, ok: max ? v <= lim + 1e-9 : v >= lim - 1e-9}));
+}
+function renderChecks(addPct) {
+  $("#checks").innerHTML = `<div class="sub" style="margin-bottom:6px">Size tested: ${f.pct(addPct)} of NAV (${f.usd(addPct*last,0)})</div>` + checks(addPct).map(c => `<div class="check"><span class="${c.ok?"ok":"no"}">${c.ok?"✓":"✕"}</span><span>${c.l}</span><span class="num ${c.ok?"":"neg"}">${c.l.includes("volume") ? f.pct(c.v,3) : f.pct(c.v)}</span></div>`).join("");
+}
+function maxSize() { let s = .04; while (s > 0 && checks(s).some(c => !c.ok)) s = +(s - .0025).toFixed(4); return s; }
+let mode = "human", timer = [];
+function debate() {
+  timer.forEach(clearTimeout); timer = [];
+  $("#turns").innerHTML = ""; $("#needle").style.left = "50%"; $("#approve").disabled = $("#reject").disabled = true; $("#decText").textContent = "Waiting for the PM.";
+  const pos = positionsNow(), adbe = pos.find(p => p.ticker==="ADBE"), tech = pos.filter(p => p.sector==="Technology").reduce((a,p)=>a+p.w,0);
+  const ok = maxSize(); renderChecks(.04); const fails = checks(.04).filter(c => !c.ok);
+  $("#approve").textContent = `Approve ${f.pct(ok)}`;
+  const r6 = PX.at(-1)[4]/PX.at(-127)[4]-1;
+  const turns = [
+    ["analyst","AN","Analyst", `Proposing to add 4.0% of NAV to ADBE. It ranks #${G.screen.results.findIndex(r=>r.ticker==="ADBE")+1} of ${G.screen.total} on Quality compounders. ROIC ${f.pct(M.roic)}<span class="cite">build</span>, FCF margin ${f.pct(M.fcf_margin)}<span class="cite">10-Q ${f.dshort(G.company.last_quarterly_date)}</span>, P/E ${f.x(M.pe_ttm)} at p${Math.round(G.pct.pe_ttm.pct*100)} of Technology. The variant view: the price fell ${f.pct(Math.abs(r6))} in six months while FCF margin held.`, 62],
+    ["code", fails.length ? "✕" : "✓", "Mandate check", fails.length ? `4.0% fails: ${fails.map(c => `${c.l.split(" ≤")[0].split(" (")[0].toLowerCase()} would be ${f.pct(c.v)} against ${f.pct(c.lim,0)}`).join("; ")}. Largest size that passes every check: ${f.pct(ok)}.` : `4.0% passes every check.`, 50],
+    ["risk","RK","Risk", `Beyond the limits: ADBE is already ${f.pct(adbe.w)} of NAV, Technology is ${f.pct(tech)}, and ADBE moves with ADSK, which we also hold. No earnings-call stress read is available because we have no transcript source. I'd accept ${f.pct(ok)}, not more.`, 46],
+    ["analyst","AN","Analyst", `Accepted. The thesis doesn't need size to be right. Exit trigger: FCF margin under 30% in a filed 10-Q, or the thesis review at 90 days.`, 58],
+    ["pm","PM","Portfolio manager", `Recommending ${f.pct(ok)} at the next close. Logged reasons: quality p${Math.round(G.pct.roic.pct*100)}, valuation at p${Math.round(G.pct.pe_ttm.pct*100)}, sized down by the sector limit. ${mode==="human" ? "Your call." : "Autonomous mode: executing within limits."}`, 70],
+  ];
+  let t = 400;
+  turns.forEach(([cls,ab,who,txt,conv], i) => {
+    timer.push(setTimeout(() => { $("#typing").hidden = false; $("#typingWho").textContent = `${who} is writing`; }, t));
+    t += 900 + txt.length*6;
+    timer.push(setTimeout(() => {
+      $("#typing").hidden = true;
+      $("#turns").insertAdjacentHTML("beforeend", `<div class="turn"><div class="av ${cls}">${ab}</div><div><div class="meta"><b style="color:var(--ink)">${who}</b> · ${["Proposed","Checked","Reviewed","Revised","Decided"][i]}</div><p>${txt}</p></div></div>`);
+      $("#needle").style.left = conv + "%";
+      if (cls === "code") renderChecks(ok);
+      if (i === turns.length-1) { $("#decText").innerHTML = `PM recommends <b class="crisp">buy ${f.pct(ok)} of NAV</b> at the next close (${f.usd(ok*last,0)}). Every turn above goes into the ledger.`;
+        if (mode === "human") { $("#approve").disabled = $("#reject").disabled = false; } else timer.push(setTimeout(() => fill(ok), 700)); }
+    }, t));
+  });
+}
+function fill(sz) {
+  $("#stampText").innerHTML = `Filled · ADBE · ${f.pct(sz)} of NAV<br><span style="font-size:14px;font-weight:400">${Math.floor(sz*last/lastPx[4])} shares at ${f.usd(lastPx[4])}, close ${f.dshort(lastPx[0])}</span>`;
+  $("#stamp").hidden = false; setTimeout(() => $("#stamp").hidden = true, 1000);
+  $("#approve").disabled = $("#reject").disabled = true; $("#decText").innerHTML = `<span class="pos">Approved and filled.</span> Written to the ledger with all five turns.`;
+}
+$("#approve").onclick = () => fill(maxSize());
+$("#reject").onclick = () => { $("#decText").innerHTML = `<span class="neg">Rejected.</span> Logged with your reason, so the agents see it next time.`; $("#approve").disabled = $("#reject").disabled = true; };
+$("#replay").onclick = debate;
+$$("#mode button").forEach(b => b.onclick = () => { mode = b.dataset.mode; $$("#mode button").forEach(x => x.setAttribute("aria-pressed", x===b)); debate(); });
+
+/* ---------- fund ---------- */
+function fund() {
+  $("#fundSub").textContent = `Started ${f.date(P.start)} with ${f.usd(P.capital,0)}. Positions are hypothetical; every price is a real close.`;
+  kpis($("#kpis2"));
+  const pos = positionsNow();
+  $("#positions").innerHTML = `<thead><tr><th>Ticker</th><th class="n">Weight</th><th class="n">Shares</th><th class="n">Cost</th><th class="n">Last</th><th class="n">P&amp;L</th><th>40 days</th></tr></thead><tbody>` +
+    pos.map(p => `<tr><td>${tk(p.ticker)} <span class="sub">${nameOf[p.ticker]}</span></td><td class="n">${f.pct(p.w)}</td><td class="n">${p.shares.toLocaleString()}</td><td class="n">${f.usd(p.cost)}</td><td class="n crisp">${f.usd(p.last)}</td><td class="n ${sign(p.pnl)}">${f.usd(p.pnl,0)}</td><td>${spark(p.spark)}</td></tr>`).join("") +
+    `<tr><td>Cash</td><td class="n">${f.pct(P.cash/last)}</td><td></td><td></td><td class="n">${f.usd(P.cash,0)}</td><td></td><td></td></tr></tbody>`;
+  const sec = {}; pos.forEach(p => sec[p.sector] = (sec[p.sector]||0) + p.w);
+  $("#expo").innerHTML = Object.entries(sec).sort((a,b) => b[1]-a[1]).map(([s,w]) => `<div><span>${s}</span><span class="b"><i style="width:${w/.5*100}%"></i><em style="left:${.35/.5*100}%"></em></span><span class="num">${f.pct(w)}</span></div>`).join("") + `<div class="sub" style="display:block">Scale 0–50% of NAV</div>`;
+  let pk = 0; const dd = P.nav.map(([d,v]) => { pk = Math.max(pk, v); return [d, v/pk-1]; });
+  lineChart($("#ddChart"), [{label:"Drawdown", color:css('--neg'), data:dd}], {h:120, fmt:v => f.pct(v,0), pct:true, zero:0});
+  const why = {ADBE:"Quality p95 on ROIC; P/E in the sector's bottom fifth.", MU:"Highest revenue CAGR in the screen; cyclical, so sized at 12% with a 90-day review.", KGC:"Gold miner passing a quality screen is rare; checked that margins aren't a one-quarter spike.", UBER:"Turned FCF-positive; check the Industrials label before sizing up.", ADSK:"Overlaps ADBE (design software); held at 10% so the pair stays under 25%.", MELI:"Growth outlier; smallest size because it reports in several currencies."};
+  const rows = P.trades.map(t => {
+    const p = pos.find(x => x.ticker===t.ticker); const out = t.side==="BUY" ? (p.last/t.price-1) : (lastPx && (G.series.MU.at(-1)[4]/t.price-1));
+    return {t, why: t.side==="SELL" ? "Risk asked to cut MU by a third to keep it clear of the 15% single-name limit; analyst agreed." : why[t.ticker], risk: t.side==="SELL" ? "Recommended trimming a third." : "All mandate checks passed.", out, outText: t.side==="SELL" ? `MU moved ${f.spct(out)} since the trim` : `${f.spct(out)} since entry`};
+  });
+  $("#ledger").innerHTML = `<thead><tr><th>Date</th><th>Action</th><th>Ticker</th><th class="n">Qty</th><th class="n">Price</th><th>Proposed by</th><th>Risk said</th><th class="n">Outcome so far</th></tr></thead><tbody>` +
+    rows.map(r => `<tr class="row" tabindex="0"><td class="num">${f.date(r.t.date)}</td><td><span class="tag ${r.t.side.toLowerCase()}">${r.t.side}</span></td><td>${tk(r.t.ticker)}</td><td class="n">${r.t.qty.toLocaleString()}</td><td class="n">${f.usd(r.t.price)}</td><td>${r.t.side==="SELL"?"Risk":"Analyst"}</td><td>${r.t.side==="SELL"?"Trim":"Pass"}</td><td class="n ${sign(r.out)}">${f.spct(r.out)}</td></tr>
+      <tr class="detail"><td colspan="8"><b>Why:</b> ${r.why} <b>Risk:</b> ${r.risk} <b>Approved by:</b> you, in human mode. <b>Outcome:</b> ${r.outText}. <span class="illus" style="margin-left:6px">Reasons illustrative</span></td></tr>`).join("") + `</tbody>`;
+  $$("#ledger tr.row").forEach(r => { const tog = () => r.classList.toggle("open"); r.onclick = tog; r.onkeydown = e => { if (e.key==="Enter") tog(); }; });
+}
+
+/* ---------- nav, theme, palette, preview ---------- */
+const screens = ["dashboard","ticker","debate","fund"];
+const drawn = {};
+function go(s) {
+  screens.forEach(x => $("#s-"+x).classList.toggle("on", x===s));
+  $$(".rail a[data-nav]").forEach(a => a.removeAttribute("aria-current"));
+  const first = $(`.rail a[data-nav="${s}"]`); first && first.setAttribute("aria-current","page");
+  if (!drawn[s]) { ({dashboard, ticker, debate, fund})[s](); drawn[s] = 1; }
+  else if (s === "debate") {}
+  history.replaceState(null, "", "#" + s); $("#main").scrollTop = 0;
+}
+$$(".rail a[data-nav]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.nav); });
+$$("[data-theme-btn]").forEach(b => b.onclick = () => setTheme(b.dataset.themeBtn));
+function setTheme(t) { document.documentElement.dataset.theme = t; $$("[data-theme-btn]").forEach(x => x.setAttribute("aria-pressed", x.dataset.themeBtn===t)); Object.keys(drawn).forEach(k => delete drawn[k]); const cur = screens.find(s => $("#s-"+s).classList.contains("on")); if (cur) go(cur); }
+$$("#ttabs button").forEach(b => b.onclick = () => { $$("#ttabs button").forEach(x => x.setAttribute("aria-selected", x===b)); $$("#s-ticker .tab").forEach(t => t.classList.toggle("on", t.id === "t-"+b.dataset.tab)); if (b.dataset.tab==="val") dcf(); });
+$("#asof").innerHTML = `Filings to ${f.date(G.build.fundamentals.slice(0,10))}<br>Closes to ${f.date(P.end)}<br>Build ${G.build.id.slice(0,8)}`;
+
+const cmds = [
+  ...["ADBE","MU","KGC","UBER","ADSK","MELI","EXPE"].map(t => ({l:`${t}  ${nameOf[t]}`, k:"Company", run:() => go("ticker")})),
+  {l:"Open the paper fund", k:"Go to", run:() => go("fund")},
+  {l:"Open the agent room", k:"Go to", run:() => go("debate")},
+  {l:"Run preset: Quality compounders", k:"Screen", run:() => go("dashboard")},
+  {l:"Generate pitch deck for ADBE", k:"Action", run:() => go("ticker")},
+  {l:"Switch to Night", k:"Theme", run:() => setTheme("night")},
+  {l:"Switch to Assay", k:"Theme", run:() => setTheme("assay")},
+];
+let sel = 0, shown = cmds;
+function openPal() { $("#pal").classList.add("on"); $("#scrim").classList.add("on"); $("#palIn").value = ""; filt(); $("#palIn").focus(); }
+function closePal() { $("#pal").classList.remove("on"); $("#scrim").classList.remove("on"); }
+function filt() { const q = $("#palIn").value.toLowerCase(); shown = cmds.filter(c => c.l.toLowerCase().includes(q)); sel = 0; drawPal(); }
+function drawPal() { $("#palList").innerHTML = shown.map((c,i) => `<li role="option" aria-selected="${i===sel}" data-i="${i}">${c.l}<small>${c.k}</small></li>`).join("") || `<li>No matches. Try a ticker or "fund".</li>`;
+  $$("#palList li[data-i]").forEach(li => li.onclick = () => { shown[+li.dataset.i].run(); closePal(); }); }
+$("#palIn").oninput = filt;
+$("#palIn").onkeydown = e => { if (e.key==="ArrowDown") { sel = Math.min(sel+1, shown.length-1); drawPal(); e.preventDefault(); } if (e.key==="ArrowUp") { sel = Math.max(sel-1, 0); drawPal(); e.preventDefault(); } if (e.key==="Enter" && shown[sel]) { shown[sel].run(); closePal(); } };
+$("#openPal").onclick = openPal; $("#scrim").onclick = closePal;
+document.addEventListener("keydown", e => {
+  if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k") { e.preventDefault(); openPal(); return; }
+  if (e.key==="Escape") { closePal(); return; }
+  if (e.target.matches("input")) return;
+  if (e.key==="/") { e.preventDefault(); openPal(); }
+  const i = "1234".indexOf(e.key); if (i >= 0) go(screens[i]);
+});
+// hover preview on tickers
+let hv;
+document.addEventListener("mouseover", e => { const t = e.target.closest(".tkr"); if (!t) return; clearTimeout(hv); hv = setTimeout(() => {
+  const s = G.series[t.dataset.t], r = G.screen.results.find(x => x.ticker===t.dataset.t), pv = $("#preview");
+  if (!s) return; const c = s.slice(-63).map(b => b[4]), ch = c.at(-1)/c[0]-1;
+  pv.innerHTML = `<div style="display:flex;justify-content:space-between"><b class="tkr" style="border:0">${t.dataset.t}</b><span class="num crisp">${f.usd(c.at(-1))}</span></div><div class="sub">${nameOf[t.dataset.t]||""}</div>${spark(c, 236, 48)}<div class="r"><span>3 months</span><span class="num ${sign(ch)}">${f.spct(ch)}</span></div>` +
+    (r ? `<div class="r"><span>ROIC</span><span class="num">${f.pct(r.roic)}</span></div><div class="r"><span>FCF margin</span><span class="num">${f.pct(r.fcfm)}</span></div>` : "") + `<div class="sub" style="margin-top:4px">Press o to open</div>`;
+  const b = t.getBoundingClientRect(); pv.style.left = Math.min(b.left, innerWidth-280) + "px"; pv.style.top = (b.bottom + 6) + "px"; pv.classList.add("on"); }, 250); });
+document.addEventListener("mouseout", e => { if (e.target.closest(".tkr")) { clearTimeout(hv); $("#preview").classList.remove("on"); } });
+
+const params = new URLSearchParams(location.search);
+if (params.get("theme")) setTheme(params.get("theme"));
+go(params.get("screen") || location.hash.slice(1) || "dashboard");
+if (params.get("chrome") === "0") { document.querySelector(".rail").style.display = "none"; document.querySelector(".app").style.gridTemplateColumns = "1fr"; }
+</script>
+</body>
+</html>

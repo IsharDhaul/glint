@@ -1,0 +1,73 @@
+"""Each config file added after v0.1.0 loads into its model (WT-18 skeletons)."""
+
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from glint.contracts.config import (
+    LlmBudget,
+    Range,
+    load_agents,
+    load_lexicons,
+    load_llm,
+    load_mandate,
+    load_stress,
+    load_valuation,
+)
+from glint.contracts.enums import ModelRole
+from glint.contracts.metrics import load_registry
+
+
+def test_llm_config_loads_with_every_role_priced() -> None:
+    cfg = load_llm()
+    assert cfg.models[ModelRole.REASONING] == "claude-sonnet-5-5"
+    assert cfg.models[ModelRole.FAST] == "claude-haiku-5-5"
+    assert cfg.budget.monthly_usd == 50 and cfg.budget.run_usd == 1.00
+    assert cfg.retry.max_attempts == 2
+
+
+def test_mandate_config_loads_with_the_plan_defaults() -> None:
+    cfg = load_mandate()
+    assert cfg.starting_capital == 1_000_000
+    m = cfg.mandate
+    assert (m.single_name_max, m.sector_max, m.cash_floor) == (0.15, 0.35, 0.05)
+    assert (m.order_max_adv_fraction, m.daily_turnover_max) == (0.01, 0.20)
+    assert m.allow_shorts is False
+    assert m.drawdown_brake == -0.15
+    assert (m.slippage_bps, m.commission_per_order) == (5, 0)
+
+
+def test_valuation_config_loads_and_names_registry_metrics() -> None:
+    cfg = load_valuation()
+    registry = load_registry()
+    assert all(m in registry for m in cfg.peers.metrics)
+
+
+def test_stress_config_keeps_scores_from_agents(tmp_path: Path) -> None:
+    cfg = load_stress()
+    assert cfg.agent_visible is False
+    assert cfg.min_history_calls == 4
+    bad = tmp_path / "stress.yaml"
+    bad.write_text("version: 1\nmin_history_calls: 4\nagent_visible: true\nfeatures: {}\n")
+    with pytest.raises(ValidationError):
+        load_stress(bad)
+
+
+def test_agents_config_loads_with_the_gate() -> None:
+    cfg = load_agents()
+    assert cfg.review_horizons_days == [30, 90]
+    gate = cfg.autonomy_gate
+    assert (gate.min_days_since_first_decision, gate.min_reviewed_decisions) == (90, 20)
+    assert cfg.debate.max_revisions == 1
+
+
+def test_lexicons_load_by_name() -> None:
+    assert set(load_lexicons()) == {"hedging", "uncertainty"}
+
+
+def test_range_and_budget_reject_nonsense() -> None:
+    with pytest.raises(ValidationError):
+        Range(default=0.2, min=0.0, max=0.1)
+    with pytest.raises(ValidationError):
+        LlmBudget(monthly_usd=1, run_usd=2, warn_fraction=0.8)

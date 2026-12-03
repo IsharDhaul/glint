@@ -1,45 +1,44 @@
 # WT-14 · history-pit
 
+> **Deferred by PLAN.md §9.2 (2 Dec 2026).** Kept for reference; revisit at the milestone named below.
+
 | Wave | Size | Needs merged | Worktree | Branch | Ports |
 |---|---|---|---|---|---|
-| 4 | M | WT-11 | `wt14-history-pit` | `worktree-wt14-history-pit` | api 8014 / web 3014 |
+| deferred | M | WT-26, M8 | `wt14-history-pit` | `worktree-wt14-history-pit` | api 8014 / web 3014 |
 
-**Goal.** Make history useful (metric charts, plus "what did this screen return on date X" from archived snapshots) and decide, with evidence, whether a credible backtest is possible.
+**Goal.** **Rescoped (PLAN.md §9.2).** Compute metrics as of past dates from `financials.first_filed_value` / `first_filed_date` and the snapshot archive; research delisted companies. Required before any backtest result appears in the UI. Then a backtest engine and `Signal` implementations (`engine/glint/contracts/protocols.py`). The paper fund's own record is not a backtest.
 
-**Owns.** `engine/glint/history/` (new), the history router, history UI components, `docs/research/point-in-time.md`, `docs/decisions/WT-14.md`.
+**Owns.** `engine/glint/history/` (new), `engine/glint/backtest/` (new), their CLI and router (added through §8.6), tests, `docs/decisions/WT-14.md`.
+
+**Reads / must not touch.** `PLAN.md` (in full, especially §2 decisions, §3 principles, §4 architecture), `CLAUDE.md`, `docs/worktrees/README.md`. `engine/glint/contracts/protocols.py` (`Signal`, `Clock`), `financials` first-filed columns, `~/GlintData/raw/snapshots/`. Must not touch: the fund's ledger.
+
+**Stubs waiting for you.** None yet: register the CLI sub-app and router through the contract protocol.
 
 **Steps**
 
-1. **Metric history charts** in the drawer and company page, for FY and TTM, with period labels and source tooltips.
-2. **Snapshot browser.** Pick an archived date and run any screen against *that* snapshot. The UI says plainly which build and date it's using.
-3. **Research spike** (a document, not a feature): could Glint rebuild point-in-time fundamentals from the `filed` dates in companyfacts?
-   - What it would take to include delisted companies: a CIK history, a ticker history, a price source covering delisted names.
-   - Cost, effort and the biases that would remain.
-   - Conclusion: build, defer, or never.
-4. **No performance numbers anywhere in the UI** from this work unless the research doc concludes "build" and you approve a separate brief.
+1. As-of financials: for a date, the latest value whose `first_filed_date` (or `filed`) is on or before it.
+2. Metrics as of a date from those financials and the prices then.
+3. Delisted companies: which CIKs left the universe and when, from the snapshot archive.
+4. A backtest engine over `Signal.score(as_of, universe)` with the replay clock.
 
-**Acceptance criteria**
+**Done when**
 
-- [ ] Running a screen on an archived date works and is clearly labelled.
-- [ ] The research doc exists, with a recommendation and the evidence behind it.
-- [ ] A grep test confirms no returns or performance language was added to the UI.
+- [ ] A metric computed as of a past date uses no value filed after that date (property test).
+- [ ] A backtest includes companies that later delisted (test).
+- [ ] No backtest result is shown in the UI before both of the above pass.
+
+**Tests.** Fixture filings with restatements; a planted look-ahead value must be ignored.
+
+**Demo.** (defined when the worktree starts)
+
+**Decisions to record** (`docs/decisions/WT-14.md`). Which date counts as public (filed vs accepted); survivorship handling.
+
+**Gotchas.** Point-in-time is half there: three snapshot dates exist (from 30 Oct). Don't promise more history than the archive holds.
 
 **Paste-in prompt**
 
 ```
 Follow the standard prompt in docs/worktrees/README.md §8.10 for WT-14 (history-pit).
-Your brief: docs/worktrees/WT-14-history-pit.md. Spec context: docs/SPEC.md §2.15, §4.3 rule 3, §1.5.
-Step 3 is research: write docs/research/point-in-time.md and stop for my decision before building anything backtest-shaped.
+Your brief: docs/worktrees/WT-14-history-pit.md. Read PLAN.md in full first; this brief is PLAN.md §5.2 / §9.2.
+Deferred. Point-in-time first; no backtest result reaches the UI until the look-ahead tests pass.
 ```
-
----
-
-### Wave 4 gate (applies to WT-12…15): v1 and v2 worktrees
-
-> **Gate:** start Wave 4 only after `v0.1.0` is tagged **and** you've used it for 2 weeks. Re-prioritize these four briefs using WT-11's "what was missing" list. They're written to be independent, so do them in any order, no more than 2 at a time.
->
-> Two v1 features have no brief yet because their design depends on what you learn in the MVP:
-> - **F20** (foreign filers: FX conversion plus ADR ratios, owned by the financials and metrics areas)
-> - **F21** (restatement flag)
->
-> Write them after v0.1 using the WT-03/WT-06 brief format, as `wt16-foreign-filers` and `wt17-restatements`.

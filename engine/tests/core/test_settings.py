@@ -40,5 +40,22 @@ def test_paths(settings: Settings) -> None:
     p = Paths.from_settings(settings)
     assert p.raw_lock == settings.raw_dir / "raw.lock"
     assert p.current_pointer == settings.db_dir / "current.json"
-    assert p.user_db == settings.db_dir / "user.duckdb"
+    assert p.user_db == settings.db_dir / "user.sqlite"
     assert p.build_db("20261028T000000Z") == settings.db_dir / "builds" / "20261028T000000Z.duckdb"
+
+
+def test_llm_settings_only_override_config() -> None:
+    """Blank model and budget variables mean "use config/llm.yaml" (principle 8)."""
+    s = make(llm_model="", llm_fast_model="", llm_monthly_budget_usd="", llm_run_budget_usd=" ")
+    assert (s.llm_model, s.llm_fast_model) == (None, None)
+    assert (s.llm_monthly_budget_usd, s.llm_run_budget_usd) == (None, None)
+    assert s.llm_mode == "live"
+    assert s.llm_cache_dir == Path.home() / "GlintData" / "llm-cache"
+    assert make(llm_monthly_budget_usd="25").llm_monthly_budget_usd == 25
+
+
+def test_blank_llm_cache_dir_and_mode_are_the_defaults() -> None:
+    """A blank cache dir must never resolve to the repo root ("safe to delete")."""
+    s = make(llm_cache_dir="", llm_mode="")
+    assert s.llm_cache_dir == Path.home() / "GlintData" / "llm-cache"
+    assert s.llm_mode == "live"

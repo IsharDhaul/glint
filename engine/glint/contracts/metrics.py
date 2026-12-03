@@ -54,6 +54,15 @@ class MetricDefinition(BaseModel):
         default=None, description="What the metric tells you, in plain words (optional)"
     )
     misleads: str | None = Field(default=None, description="When the metric can mislead (optional)")
+    coverage: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        description=(
+            "Share of the default universe with a value in the served build (fraction); "
+            "computed per build, never set in config. Null until WT-19 fills it"
+        ),
+    )
 
     @field_validator("id")
     @classmethod

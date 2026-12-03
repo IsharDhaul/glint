@@ -224,6 +224,11 @@ export const METHODOLOGY: MethodologySection[] = [
             "`INPUT_EXCLUDES`",
             "The value is real, but an input leaves out an item Glint can't place from the filing (for example a finance lease when the filing doesn't say which balance-sheet line holds it). The note says what and how much.",
           ],
+          [
+            "value ⓘ",
+            "`EXTREME_VALUE`",
+            "The value is real, but it's outside the usual range for this metric, so check the inputs. Glint never changes the value.",
+          ],
         ],
       },
       {

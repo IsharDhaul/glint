@@ -1,49 +1,42 @@
 # WT-15 · deploy-schedule
 
+> **Deferred by PLAN.md §9.2 (2 Dec 2026).** Kept for reference; revisit at the milestone named below.
+
 | Wave | Size | Needs merged | Worktree | Branch | Ports |
 |---|---|---|---|---|---|
-| 4 | M | WT-11 | `wt15-deploy-schedule` | `worktree-wt15-deploy-schedule` | — |
+| deferred | L | a decision to share Glint | `wt15-deploy-schedule` | `worktree-wt15-deploy-schedule` | api 8015 / web 3015 |
 
-**Goal.** Decide how Glint runs day to day (local and scheduled, or hosted for Nexus), then implement that choice safely.
+**Goal.** **Rescoped into the "go public" worktree (PLAN.md §9.2, §9.3), only if Glint is shared:** accounts, payments, Postgres in place of SQLite, a business price-data licence, per-owner model budgets, hosting and legal review.
 
-**Owns.** `deploy/` (new), `scripts/launchd/` (finalize), CI deploy workflow (new file), `docs/deploy.md`, `docs/decisions/WT-15.md`.
+**Owns.** Defined when the worktree starts.
+
+**Reads / must not touch.** `PLAN.md` (in full, especially §2 decisions, §3 principles, §4 architecture), `CLAUDE.md`, `docs/worktrees/README.md`. PLAN.md §9.3 and D14; SPEC §4.9.
+
+**Stubs waiting for you.** None.
 
 **Steps**
 
-1. **Decision doc first.** Compare:
-   - **(a)** local with launchd (free, private, only you)
-   - **(b)** API and DuckDB on a small VM or app host with a persistent volume, plus the web on a static/edge host
-   - **(c)** a read-only static export of the latest snapshot (cheapest way to share)
+1. Check the price-data licence first (Massive Business, or another vendor's commercial licence).
+2. Login and owners: `owner_id` already exists on every user row (D4).
+3. Postgres in place of SQLite: the schema was written for it.
+4. Per-owner budgets in place of the single cap; payments; hosting; legal advice on paid access to an AI paper fund (D3's line).
 
-   Cover cost per month, upkeep, auth needs, and **data licensing**: can you show price-derived data to other Nexus members under your price provider's plan? Read the terms and quote them.
-2. **Implement the chosen option.**
-   - If hosted: auth (at least a shared password, or proper accounts for Nexus), HTTPS, the refresh job scheduled on the host, backups of `user.duckdb`, and log retention.
-   - If local: install the launchd job, with log rotation and a failure notification (macOS notification).
-3. **Runbook:** how to deploy, roll back, rotate keys and restore user data.
+**Done when**
 
-**Acceptance criteria**
+- [ ] Defined when the worktree starts.
 
-- [ ] You approve the decision doc before implementation.
-- [ ] Licensing is checked and quoted, and the choice complies.
-- [ ] Scheduled refreshes run for 7 days without manual help (logs attached).
-- [ ] A restore from backup is tested.
+**Tests.** Defined when the worktree starts.
+
+**Demo.** —
+
+**Decisions to record** (`docs/decisions/WT-15.md`). Everything; this worktree starts with a written plan.
+
+**Gotchas.** Showing price data to other people needs a business data licence. Nothing is shared before that.
 
 **Paste-in prompt**
 
 ```
 Follow the standard prompt in docs/worktrees/README.md §8.10 for WT-15 (deploy-schedule).
-Your brief: docs/worktrees/WT-15-deploy-schedule.md. Spec context: docs/SPEC.md §4.8, §4.9, §1.5 rule 9.
-Step 1 is a decision doc — research current hosting prices and the price provider's display/redistribution terms, cite sources, and stop for my decision.
+Your brief: docs/worktrees/WT-15-deploy-schedule.md. Read PLAN.md in full first; this brief is PLAN.md §5.2 / §9.2.
+Deferred until Ishar decides to share Glint. Start by writing the plan, not code.
 ```
-
----
-
-### Wave 4 gate (applies to WT-12…15): v1 and v2 worktrees
-
-> **Gate:** start Wave 4 only after `v0.1.0` is tagged **and** you've used it for 2 weeks. Re-prioritize these four briefs using WT-11's "what was missing" list. They're written to be independent, so do them in any order, no more than 2 at a time.
->
-> Two v1 features have no brief yet because their design depends on what you learn in the MVP:
-> - **F20** (foreign filers: FX conversion plus ADR ratios, owned by the financials and metrics areas)
-> - **F21** (restatement flag)
->
-> Write them after v0.1 using the WT-03/WT-06 brief format, as `wt16-foreign-filers` and `wt17-restatements`.

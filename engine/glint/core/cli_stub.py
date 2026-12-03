@@ -27,3 +27,17 @@ def stub_app(worktree: str, help_text: str) -> typer.Typer:
         raise typer.Exit(STUB_EXIT_CODE)
 
     return app
+
+
+def stub_command(app: typer.Typer, name: str, worktree: str, help_text: str) -> None:
+    """Register `name` on `app` as a command that accepts any arguments, says who builds it, and
+    exits with code 2. For sub-apps whose commands belong to different worktrees."""
+
+    @app.command(
+        name,
+        help=f"{help_text} (planned: {worktree})",
+        context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    )
+    def _stub(ctx: typer.Context) -> None:  # pyright: ignore[reportUnusedFunction]
+        typer.echo(f"{ctx.command_path}: not implemented yet ({worktree})")
+        raise typer.Exit(STUB_EXIT_CODE)

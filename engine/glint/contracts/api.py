@@ -33,6 +33,7 @@ class ErrorCode(StrEnum):
     NOT_FOUND = "NOT_FOUND"  # 404 (no such route)
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"  # 405
     NO_BUILD = "NO_BUILD"  # 503
+    USER_DB_UNAVAILABLE = "USER_DB_UNAVAILABLE"  # 503: user.sqlite can't be opened or migrated
     SCHEMA_MISMATCH = "SCHEMA_MISMATCH"  # 503
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"  # 501
     INTERNAL = "INTERNAL"  # 500
