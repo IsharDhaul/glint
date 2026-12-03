@@ -12,6 +12,7 @@ CREATE TABLE owners (
     settings_json TEXT NOT NULL DEFAULT '{}',   -- theme etc. (WT-12, /api/me/settings)
     created_at TEXT NOT NULL
 );
+CREATE UNIQUE INDEX owners_one_local ON owners (is_local) WHERE is_local = 1;
 
 -- schema_migrations is created by the runner before any migration (glint.user.db).
 
@@ -329,6 +330,8 @@ CREATE TABLE ledger_events (                     -- insert-only
 );
 
 -- --- Insert-only (principle 12). Corrections are new rows. ----------------------------------
+-- INSERT OR REPLACE deletes the clashing row without firing DELETE triggers unless
+-- recursive_triggers is on, so glint.user.db.connect() turns it on for every connection.
 
 CREATE TRIGGER research_reports_no_update BEFORE UPDATE ON research_reports
 BEGIN SELECT RAISE(ABORT, 'research_reports is insert-only'); END;

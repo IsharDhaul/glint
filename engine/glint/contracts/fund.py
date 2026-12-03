@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glint.contracts.api import ApiResponse
+from glint.contracts.api import ApiResponse, CellNote
 from glint.contracts.enums import FundMode, LedgerEventType, LimitId, OrderSide, Sector
 
 
@@ -42,6 +42,7 @@ class LimitResult(_Model):
     threshold: float | None
     passed: bool
     sentence: str = Field(description='e.g. "Technology would be 37.7% against a 35% limit."')
+    note: CellNote | None = Field(default=None, description="Why value is null, when it is")
 
 
 class Mandate(_Model):
@@ -77,6 +78,9 @@ class FundSummary(_Model):
     return_since_inception: float | None
     spy_return_since_inception: float | None
     price_return_only: Literal[True] = True
+    notes: dict[str, CellNote] = Field(
+        default_factory=dict[str, CellNote], description="Field name -> why it is null"
+    )
 
 
 class FundResponse(ApiResponse):
@@ -95,6 +99,9 @@ class Position(_Model):
     value: float | None
     weight: float | None
     frozen: bool = Field(description="Stopped trading: held at its last close and flagged")
+    notes: dict[str, CellNote] = Field(
+        default_factory=dict[str, CellNote], description="Field name -> why it is null"
+    )
 
 
 class PositionsResponse(ApiResponse):
@@ -110,6 +117,9 @@ class NavPoint(_Model):
     positions_value: float
     spy_close: float | None
     drawdown: float
+    notes: dict[str, CellNote] = Field(
+        default_factory=dict[str, CellNote], description="Field name -> why it is null"
+    )
 
 
 class NavResponse(ApiResponse):

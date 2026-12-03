@@ -6119,6 +6119,7 @@
           "NOT_FOUND",
           "METHOD_NOT_ALLOWED",
           "NO_BUILD",
+          "USER_DB_UNAVAILABLE",
           "SCHEMA_MISMATCH",
           "NOT_IMPLEMENTED",
           "INTERNAL"
@@ -6564,6 +6565,14 @@
             "const": true,
             "title": "Price Return Only",
             "default": true
+          },
+          "notes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CellNote"
+            },
+            "type": "object",
+            "title": "Notes",
+            "description": "Field name -> why it is null"
           }
         },
         "additionalProperties": false,
@@ -7344,6 +7353,17 @@
             "type": "string",
             "title": "Sentence",
             "description": "e.g. \"Technology would be 37.7% against a 35% limit.\""
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why value is null, when it is"
           }
         },
         "additionalProperties": false,
@@ -7976,6 +7996,14 @@
           "drawdown": {
             "type": "number",
             "title": "Drawdown"
+          },
+          "notes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CellNote"
+            },
+            "type": "object",
+            "title": "Notes",
+            "description": "Field name -> why it is null"
           }
         },
         "additionalProperties": false,
@@ -8550,6 +8578,14 @@
             "type": "boolean",
             "title": "Frozen",
             "description": "Stopped trading: held at its last close and flagged"
+          },
+          "notes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CellNote"
+            },
+            "type": "object",
+            "title": "Notes",
+            "description": "Field name -> why it is null"
           }
         },
         "additionalProperties": false,
@@ -10304,14 +10340,13 @@
           "note": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/CellNote"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Note",
-            "description": "e.g. not enough history (fewer than 4 calls)"
+            "description": "Why rate or percentile is null, e.g. INSUFFICIENT_HISTORY (< 4 calls)"
           }
         },
         "additionalProperties": false,

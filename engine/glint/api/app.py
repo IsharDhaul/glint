@@ -1,6 +1,7 @@
 """FastAPI app factory. Every §5.5 router is registered here (WT-00), and every PLAN.md §4.7 router
 (WT-18); the owning worktrees fill the router modules and never edit the router list."""
 
+import sqlite3
 import time
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -36,7 +37,7 @@ from glint.api.routers import (
 from glint.contracts.api import ErrorResponse
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
-from glint.user.db import UserDatabase
+from glint.user.db import UserDatabase, UserDbError
 
 log = get_logger("glint.api.request")
 
@@ -59,8 +60,14 @@ ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
 def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        owner = app.state.user_db.ensure()  # the first start creates user.sqlite and its owner
-        log_event(log, "user_db", path=str(app.state.user_db.path), owner=owner.id)
+        # The first start creates user.sqlite and its owner. If it can't (newer schema, locked,
+        # corrupt), the read-only screener still starts; user routes answer 503.
+        db: UserDatabase = app.state.user_db
+        try:
+            owner = db.ensure()
+            log_event(log, "user_db", path=str(db.path), owner=owner.id)
+        except (UserDbError, sqlite3.Error) as exc:
+            log_event(log, "user_db_unavailable", path=str(db.path), error=str(exc))
         yield
 
     app = FastAPI(

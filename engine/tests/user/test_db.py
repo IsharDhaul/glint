@@ -9,6 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
+from glint.api.errors import ApiError
+from glint.api.owner import current_owner
 from glint.contracts.user import INSERT_ONLY_TABLES, OWNERLESS_TABLES, USER_SCHEMA_VERSION
 from glint.user.db import (
     MIGRATIONS_DIR,
@@ -150,3 +152,64 @@ def test_first_api_start_creates_user_sqlite_with_one_owner(db_dir: Path) -> Non
 
 def test_migrations_live_with_the_runner() -> None:
     assert (MIGRATIONS_DIR / "0001_initial.sql").is_file()
+
+
+@pytest.mark.parametrize("table", INSERT_ONLY_TABLES)
+def test_insert_or_replace_cannot_rewrite_an_insert_only_row(
+    con: sqlite3.Connection, table: str
+) -> None:
+    """REPLACE deletes the clashing row; recursive_triggers makes that hit the DELETE trigger."""
+    con.execute("PRAGMA foreign_keys = OFF")
+    _insert_dummy(con, table)
+    cols = [r[1] for r in con.execute(f"PRAGMA table_info({table})")]
+    marks = ", ".join("?" for _ in cols)
+    values = ["1" for _ in cols]
+    with pytest.raises(sqlite3.IntegrityError, match="insert-only"):
+        con.execute(f"INSERT OR REPLACE INTO {table} ({', '.join(cols)}) VALUES ({marks})", values)
+    assert con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 1
+
+
+def test_only_one_local_owner_can_exist(con: sqlite3.Connection) -> None:
+    local_owner(con)
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute(
+            "INSERT INTO owners (id, name, is_local, settings_json, created_at)"
+            " VALUES ('x', 'second', 1, '{}', 'now')"
+        )
+
+
+def test_statement_splitting_keeps_comments_strings_and_trigger_bodies(tmp_path: Path) -> None:
+    folder = tmp_path / "m"
+    folder.mkdir()
+    (folder / "0001_x.sql").write_text(
+        "-- leading comment\n"
+        "CREATE TABLE t (owner_id TEXT NOT NULL, note TEXT DEFAULT 'a; b');  -- trailing\n"
+        "\n"
+        "CREATE TRIGGER t_no_delete BEFORE DELETE ON t\n"
+        "BEGIN SELECT RAISE(ABORT, 't; is insert-only'); END;\n"
+    )
+    c = connect(tmp_path / "u.sqlite")
+    assert migrate(c, folder, target=1) == [1]
+    c.execute("INSERT INTO t (owner_id) VALUES ('o')")
+    assert c.execute("SELECT note FROM t").fetchone()[0] == "a; b"
+    with pytest.raises(sqlite3.IntegrityError, match="t; is insert-only"):
+        c.execute("DELETE FROM t")
+
+
+def test_api_starts_when_user_sqlite_is_newer_than_the_code(db_dir: Path) -> None:
+    """The read-only screener keeps working; user routes answer 503 USER_DB_UNAVAILABLE."""
+    db_dir.mkdir(parents=True)
+    c = connect(db_dir / "user.sqlite")
+    migrate(c)
+    c.execute(
+        "INSERT INTO schema_migrations VALUES (?, 'from_the_future', '2027-01-01')",
+        (USER_SCHEMA_VERSION + 1,),
+    )
+    c.close()
+    app = create_app()
+    with TestClient(app) as client:
+        assert client.get("/api/health").status_code == 200
+    with pytest.raises(ApiError, match="never downgraded") as info:
+        current_owner(app.state.user_db)
+    assert info.value.status == 503
+    assert info.value.code == "USER_DB_UNAVAILABLE"

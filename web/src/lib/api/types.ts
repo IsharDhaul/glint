@@ -1446,7 +1446,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "INTERNAL";
+        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "USER_DB_UNAVAILABLE" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "INTERNAL";
         /** ErrorResponse */
         ErrorResponse: {
             /**
@@ -1595,6 +1595,13 @@ export interface components {
              * @constant
              */
             price_return_only: true;
+            /**
+             * Notes
+             * @description Field name -> why it is null
+             */
+            notes?: {
+                [key: string]: components["schemas"]["CellNote"];
+            };
         };
         /** FunnelStep */
         FunnelStep: {
@@ -1877,6 +1884,8 @@ export interface components {
              * @description e.g. "Technology would be 37.7% against a 35% limit."
              */
             sentence: string;
+            /** @description Why value is null, when it is */
+            note?: components["schemas"]["CellNote"] | null;
         };
         /**
          * LimitStage
@@ -2117,6 +2126,13 @@ export interface components {
             spy_close: number | null;
             /** Drawdown */
             drawdown: number;
+            /**
+             * Notes
+             * @description Field name -> why it is null
+             */
+            notes?: {
+                [key: string]: components["schemas"]["CellNote"];
+            };
         };
         /** NavResponse */
         NavResponse: {
@@ -2310,6 +2326,13 @@ export interface components {
              * @description Stopped trading: held at its last close and flagged
              */
             frozen: boolean;
+            /**
+             * Notes
+             * @description Field name -> why it is null
+             */
+            notes?: {
+                [key: string]: components["schemas"]["CellNote"];
+            };
         };
         /** PositionsResponse */
         PositionsResponse: {
@@ -2964,11 +2987,8 @@ export interface components {
              * @description Against the company's earlier calls, 0–1
              */
             percentile: number | null;
-            /**
-             * Note
-             * @description e.g. not enough history (fewer than 4 calls)
-             */
-            note: string | null;
+            /** @description Why rate or percentile is null, e.g. INSUFFICIENT_HISTORY (< 4 calls) */
+            note: components["schemas"]["CellNote"] | null;
         };
         /** StressRead */
         StressRead: {

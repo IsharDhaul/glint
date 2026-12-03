@@ -7,6 +7,8 @@ uses them belong to WT-12 and later worktrees. A refresh never imports this modu
   and recorded in `schema_migrations`. Applied files are never edited; a change is a new file.
 - A database newer than this code's `USER_SCHEMA_VERSION` is refused, never downgraded.
 - The first open creates the one local owner (D4). There is no login until Glint is shared.
+- Each migration runs inside `BEGIN IMMEDIATE`, where `PRAGMA foreign_keys` has no effect: a
+  migration that rebuilds a table must not rely on switching foreign keys off.
 """
 
 import re
@@ -73,6 +75,8 @@ def connect(path: Path) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
     con.execute("PRAGMA foreign_keys = ON")
+    # REPLACE's implicit delete must fire the insert-only DELETE triggers (principle 12).
+    con.execute("PRAGMA recursive_triggers = ON")
     mode = con.execute("PRAGMA journal_mode = WAL").fetchone()[0]
     if str(mode).lower() != "wal":
         con.close()

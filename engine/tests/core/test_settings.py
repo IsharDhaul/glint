@@ -52,3 +52,10 @@ def test_llm_settings_only_override_config() -> None:
     assert s.llm_mode == "live"
     assert s.llm_cache_dir == Path.home() / "GlintData" / "llm-cache"
     assert make(llm_monthly_budget_usd="25").llm_monthly_budget_usd == 25
+
+
+def test_blank_llm_cache_dir_and_mode_are_the_defaults() -> None:
+    """A blank cache dir must never resolve to the repo root ("safe to delete")."""
+    s = make(llm_cache_dir="", llm_mode="")
+    assert s.llm_cache_dir == Path.home() / "GlintData" / "llm-cache"
+    assert s.llm_mode == "live"

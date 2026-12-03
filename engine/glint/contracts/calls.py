@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glint.contracts.api import ApiResponse
+from glint.contracts.api import ApiResponse, CellNote
 from glint.contracts.enums import AnswerLabel, CallSection, ParticipantSide
 
 FICTIONAL_ID_PREFIX = "fict-"
@@ -67,7 +67,9 @@ class StressFeature(_Model):
     section: CallSection | None
     rate_per_1000: float | None
     percentile: float | None = Field(description="Against the company's earlier calls, 0–1")
-    note: str | None = Field(description="e.g. not enough history (fewer than 4 calls)")
+    note: CellNote | None = Field(
+        description="Why rate or percentile is null, e.g. INSUFFICIENT_HISTORY (< 4 calls)"
+    )
 
 
 class QuestionLabel(_Model):
