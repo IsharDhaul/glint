@@ -9,18 +9,6 @@ from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
 
-_MANDATE: dict[str, object] = {
-    "single_name_max": 0.15,
-    "sector_max": 0.35,
-    "cash_floor": 0.05,
-    "order_max_adv_fraction": 0.01,
-    "daily_turnover_max": 0.2,
-    "allow_shorts": False,
-    "stale_price_max_sessions": 3,
-    "drawdown_brake": -0.15,
-    "slippage_bps": 5,
-    "commission_per_order": 0,
-}
 _DCF: dict[str, object] = {
     "assumptions": {"growth": 0.08, "discount_rate": 0.09, "terminal_growth": 0.03}
 }
@@ -50,8 +38,6 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
     ("GET", "/api/fund/positions", "/api/fund/positions", None, "WT-26"),
     ("GET", "/api/fund/nav", "/api/fund/nav", None, "WT-26"),
     ("GET", "/api/fund/ledger", "/api/fund/ledger?tail=20", None, "WT-26"),
-    ("GET", "/api/fund/mandate", "/api/fund/mandate", None, "WT-22"),
-    ("PUT", "/api/fund/mandate", "/api/fund/mandate", _MANDATE, "WT-22"),
     ("POST", "/api/room/proposals", "/api/room/proposals", {"ticker": "ADBE"}, "WT-33"),
     ("GET", "/api/room/debates", "/api/room/debates", None, "WT-33"),
     ("GET", "/api/room/debates/{debate_id}", "/api/room/debates/d1", None, "WT-33"),

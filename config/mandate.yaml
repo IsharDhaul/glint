@@ -12,7 +12,7 @@ mandate:
   order_max_adv_fraction: 0.01    # of 3-month average daily dollar volume
   daily_turnover_max: 0.20
   allow_shorts: false             # fund v1 holds longs and cash (D5)
-  stale_price_max_sessions: null  # WT-22 sets the stale-price limit
+  stale_price_max_sessions: 1     # latest close at most 1 session behind (docs/decisions/WT-22.md)
   drawdown_brake: -0.15           # from the peak: switches the fund to human mode (D8)
   slippage_bps: 5
   commission_per_order: 0
