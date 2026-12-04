@@ -3935,6 +3935,7 @@
           "fund"
         ],
         "summary": "Get Mandate",
+        "description": "The fund's current mandate. 404 NOT_FOUND before the fund is started.",
         "operationId": "get_mandate_api_fund_mandate_get",
         "responses": {
           "200": {

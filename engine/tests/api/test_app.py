@@ -114,6 +114,7 @@ def test_every_openapi_path_is_covered() -> None:
         for _, url, _ in MVP_REQUESTS + STUB_REQUESTS + BUILDLESS_REQUESTS
     }
     covered |= {path for _, path, *_ in PLAN_STUBS}  # PLAN.md §4.7 stubs (WT-18)
+    covered |= {"/api/fund/mandate"}  # WT-22: tests/fund/test_limits_mandate.py
     assert paths == covered
 
 

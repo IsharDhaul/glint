@@ -781,7 +781,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Mandate */
+        /**
+         * Get Mandate
+         * @description The fund's current mandate. 404 NOT_FOUND before the fund is started.
+         */
         get: operations["get_mandate_api_fund_mandate_get"];
         /**
          * Put Mandate
