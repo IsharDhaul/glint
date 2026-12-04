@@ -6,7 +6,9 @@ from pathlib import Path
 import duckdb
 from fastapi.testclient import TestClient
 
+from glint.contracts.metrics import MetricRegistry
 from glint.contracts.prices import PricesResponse
+from tests.api.conftest import ClientFor, write_test_build
 
 
 def test_bars_splits_as_of_and_build_id(client: TestClient, small_data_dir: Path) -> None:
@@ -67,3 +69,30 @@ def test_unknown_ticker_404_and_bad_window_422(client: TestClient) -> None:
 def test_window_with_no_sessions_is_empty_not_filled(client: TestClient) -> None:
     body = client.get("/api/prices/SYN0001?from=2026-06-01").json()
     assert body["bars"] == [] and body["as_of"] == "2026-01-01"
+
+
+def test_share_classes_punctuation_and_a_company_without_bars(
+    tmp_path: Path, live_registry: MetricRegistry, client_for: ClientFor
+) -> None:
+    """SYN0003 gains a second class, `BRK.B`, with bars of its own (twice SYN0003's closes);
+    SYN0002 has no bars at all."""
+    data = tmp_path / "data"
+    db = write_test_build(data, "syn-classes", live_registry, n=10)
+    with duckdb.connect(str(db)) as con:
+        con.execute(
+            "UPDATE companies SET tickers = ['SYN0003', 'BRK.B'] WHERE primary_ticker = 'SYN0003'"
+        )
+        con.execute(
+            "INSERT INTO prices_daily SELECT 'BRK.B', date, open * 2, high * 2, low * 2, close * 2,"
+            " volume, vwap * 2 FROM prices_daily WHERE ticker = 'SYN0003'"
+        )
+        con.execute("DELETE FROM prices_daily WHERE ticker = 'SYN0002'")
+    client = client_for(data)
+    primary = client.get("/api/prices/SYN0003").json()
+    for asked in ("BRKB", "brk.b", "BRK.B"):
+        other = client.get(f"/api/prices/{asked}").json()
+        assert other["ticker"] == "BRK.B", asked
+        assert [b["close"] for b in other["bars"]] == [2 * b["close"] for b in primary["bars"]]
+    r = client.get("/api/prices/SYN0002")
+    assert r.status_code == 200
+    assert r.json()["bars"] == [] and r.json()["as_of"] == "2026-01-01"  # missing, not filled

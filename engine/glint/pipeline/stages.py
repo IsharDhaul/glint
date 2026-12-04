@@ -52,6 +52,7 @@ from glint.ingest.prices.provider import PriceProvider
 from glint.ingest.prices.splits import adjust_for_splits
 from glint.ingest.prices.stats import DEFAULT_WINDOWS, price_stats
 from glint.ingest.prices.store import PriceStore
+from glint.ingest.prices.ticker_changes import effective_changes
 from glint.ingest.sec.download import (
     COMPANYFACTS,
     MANIFEST,
@@ -542,7 +543,11 @@ class PriceBars(BaseStage):
                 StageStatus.WARN,
                 warnings=["no price as-of date (price_stats is empty): the build has no bars"],
             )
-        copy = bars_for_build(PriceStore(ctx.paths), [*listed, *config.benchmarks], as_of)
+        # Ticker changes as of the build's own as-of, not the newest date on disk: a partial run
+        # on an older build must not relabel a company to a symbol its `companies` row lacks.
+        store = PriceStore(ctx.paths)
+        store = PriceStore(ctx.paths, effective_changes(store.ticker_changes, as_of))
+        copy = bars_for_build(store, [*listed, *config.benchmarks], as_of)
         with connect_build(ctx) as con:
             insert_frame(con, "prices_daily", copy.bars)
             insert_frame(con, "price_splits", copy.splits)

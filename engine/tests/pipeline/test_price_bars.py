@@ -102,10 +102,11 @@ def build_ctx(
 
 
 def run_stage(ctx: BuildContext, store: PriceStore, monkeypatch: pytest.MonkeyPatch) -> StageResult:
-    """Run the real stage against `store` (its own ticker changes, not config's)."""
+    """Run the real stage against `store`'s files, with `store`'s ticker changes (not config's)
+    unless the stage narrows them, as it does to the build's as-of."""
 
-    def same_store(_paths: Paths) -> PriceStore:
-        return store
+    def same_store(paths: Paths, ticker_changes: list[TickerChange] | None = None) -> PriceStore:
+        return PriceStore(paths, store.ticker_changes if ticker_changes is None else ticker_changes)
 
     monkeypatch.setattr("glint.pipeline.stages.PriceStore", same_store)
     return PriceBars().run(ctx)
@@ -219,3 +220,41 @@ def test_bars_for_build_reads_only_what_it_is_asked_for(raw: tuple[Paths, list[d
     assert copy.without_bars == ["MISSING"]
     assert sorted(set(copy.bars["ticker"])) == ["ADBE", "SPY"]
     assert set(copy.splits["ticker"]) == {"ADBE"}
+
+
+def test_partial_run_on_an_older_build_keeps_its_symbols(
+    settings: Settings, raw: tuple[Paths, list[date]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--only price_bars` on a build whose as-of (6 Nov) predates TCBI's rename to TXCP
+    (9 Nov), with the rename already on disk: the build still says TCBI, so the bars stay TCBI."""
+    paths, days = raw
+    store = PriceStore(paths, ticker_changes=RENAME)
+    old = date(2026, 11, 6)
+    ctx = build_ctx(settings, paths, as_of=old, build_id="20261107T091500Z")
+    with connect_build(ctx) as con:
+        con.execute(
+            "UPDATE companies SET tickers = ['TCBI'], primary_ticker = 'TCBI'"
+            " WHERE cik = '0001077428'"
+        )
+    assert run_stage(ctx, store, monkeypatch).status is StageStatus.OK
+    rows = read(ctx.build_db, "SELECT ticker, count(*) AS n, max(date) AS last FROM prices_daily"
+                " WHERE ticker IN ('TCBI', 'TXCP') GROUP BY ticker")  # fmt: skip
+    assert rows.rows() == [("TCBI", len([d for d in days if d <= old]), old)]
+    splits = read(ctx.build_db, "SELECT ticker FROM price_splits WHERE ticker LIKE 'T%'")
+    assert splits["ticker"].to_list() == ["TCBI"]
+
+
+def test_runner_plans_price_bars_with_its_inputs(settings: Settings) -> None:
+    from glint.contracts.pipeline import BuildOptions  # noqa: PLC0415
+    from glint.core.errors import GlintError  # noqa: PLC0415
+    from glint.pipeline.runner import Runner  # noqa: PLC0415
+    from glint.pipeline.stages import default_stages  # noqa: PLC0415
+
+    runner = Runner(settings, default_stages())
+    runs, partial = runner.plan(BuildOptions(), only=["price_bars"])
+    assert partial and [r.name for r in runs if r.selected] == ["price_bars", "publish"]
+    # Rerunning price_stats changes the as-of the bars are cut at, so price_bars must come too.
+    with pytest.raises(GlintError, match="price_bars"):
+        runner.plan(BuildOptions(), only=["price_stats"])
+    runs, _ = runner.plan(BuildOptions(), only=["metrics"])  # metrics doesn't read the bars
+    assert [r.name for r in runs if r.selected] == ["metrics", "publish"]
