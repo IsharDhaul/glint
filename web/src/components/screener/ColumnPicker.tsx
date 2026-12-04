@@ -68,7 +68,7 @@ export function ColumnPicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label hover:border-forest"
+        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label hover:border-brand"
       >
         Columns <Icon name="chevron-down" />
       </button>
@@ -112,7 +112,7 @@ export function ColumnPicker({
               placeholder="Add a column…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="mb-1 h-ctl w-full rounded-in-sheet border border-line-strong bg-paper px-2 text-label focus:border-forest"
+              className="mb-1 h-ctl w-full rounded-in-sheet border border-line-strong bg-paper px-2 text-label focus:border-brand"
             />
             <ul aria-label="Available columns">
               {available.map((id, i) => {

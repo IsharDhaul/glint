@@ -32,7 +32,7 @@ export function Chip({
         aria-pressed={pressed ?? false}
         onClick={onToggle}
         className={`${base} truncate transition-colors duration-150 ease-out ${
-          pressed ? "border-forest bg-forest text-on-forest" : "border-line-strong bg-paper text-ink-soft hover:border-ink-soft active:bg-dune"
+          pressed ? "border-brand bg-brand text-on-brand" : "border-line-strong bg-paper text-ink-soft hover:border-ink-soft active:bg-dune"
         }`}
       >
         {children}

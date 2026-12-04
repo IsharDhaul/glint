@@ -138,7 +138,7 @@ export function CompanyView({
                 <li key={s.accn} className="flex flex-wrap items-baseline gap-x-3">
                   <span className="w-14 text-muted">{s.form ?? <Tooltip tip="The build doesn't record this filing's form type.">—</Tooltip>}</span>
                   {href ? (
-                    <a href={href} target="_blank" rel="noreferrer noopener" className="font-code text-meta text-forest underline underline-offset-2">
+                    <a href={href} target="_blank" rel="noreferrer noopener" className="font-code text-meta text-brand underline underline-offset-2">
                       {s.accn}
                       <span className="sr-only"> (opens SEC EDGAR in a new tab)</span>
                     </a>
@@ -168,7 +168,7 @@ function Header({ data, defs, screen }: { data: Company; defs: Map<string, Metri
     <header className="space-y-3">
       <div className="space-y-1">
         <h1 className="text-title font-semibold text-ink">
-          <span className="num text-forest">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
+          <span className="num text-brand">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
         </h1>
         <p className="text-label text-ink-soft">{[c.sector, c.exchange].filter(Boolean).join(", ")}</p>
       </div>
@@ -287,7 +287,7 @@ function ScreenCheckSection({
         <SectionHeading className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</SectionHeading>
       ) : (
       <div className="space-y-0.5">
-        <SectionHeading className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-forest" : "text-neg") : ""}`}>{title}</SectionHeading>
+        <SectionHeading className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-brand" : "text-neg") : ""}`}>{title}</SectionHeading>
         {!check.inUniverse ? (
           <p className="text-meta text-muted">Outside this screen&apos;s universe, so its filters weren&apos;t checked.</p>
         ) : failedNames.length > 0 ? (
@@ -326,7 +326,7 @@ function WhyPassed({
         const def = metric ? (defs.get(metric) ?? { id: metric, unit: "text" as const }) : null;
         return (
           <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
-            <span className={`${anyFailed ? "w-16" : "w-4"} shrink-0 text-meta font-semibold ${o.passed ? "text-forest" : "text-neg"}`}>
+            <span className={`${anyFailed ? "w-16" : "w-4"} shrink-0 text-meta font-semibold ${o.passed ? "text-brand" : "text-neg"}`}>
               <Icon name={o.passed ? "check" : "cross"} weight={600} className="mr-1" />
               {o.passed ? <span className="sr-only">Passed</span> : "Failed"}
             </span>
@@ -415,7 +415,7 @@ function MetricsByCategory({
                 const st = stats?.(m.id) ?? null;
                 const hot = screened?.has(m.id) ?? false;
                 return (
-                  <div key={m.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-cell py-1 ${hot ? "shadow-[inset_2px_0_0_var(--forest)]" : ""}`}>
+                  <div key={m.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-cell py-1 ${hot ? "shadow-[inset_2px_0_0_var(--brand)]" : ""}`}>
                     <dt className="min-w-0 text-label text-ink-soft">
                       <Tooltip tip={<MetricTip def={m} extra={m.tier === "price" ? `price as of ${formatDate(data.as_of.prices)}` : "SEC filings"} />} side="bottom">
                         {(described) => (

@@ -34,7 +34,7 @@ export function UnitInput({
   return (
     <span className="inline-flex flex-col">
       <label
-        className={`flex h-ctl items-center rounded-control border bg-paper px-2 focus-within:border-forest focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-purple ${invalid ? "border-neg" : "border-line-strong"}`}
+        className={`flex h-ctl items-center rounded-control border bg-paper px-2 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-hand ${invalid ? "border-neg" : "border-line-strong"}`}
       >
         {prefix && <span className="mr-0.5 text-label text-muted">{prefix}</span>}
         <input

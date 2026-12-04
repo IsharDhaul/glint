@@ -71,9 +71,9 @@ const COLUMNS: { key: ColKey; unit: Unit; label: string; screened: boolean }[] =
 ];
 
 const SWATCHES: [string, string][] = [
-  ["sand", "bg-sand"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
-  ["muted", "bg-muted"], ["forest", "bg-forest"], ["sand-soft", "bg-sand-soft"], ["purple", "bg-purple"],
-  ["purple-ink", "bg-purple-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
+  ["ground", "bg-ground"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
+  ["muted", "bg-muted"], ["brand", "bg-brand"], ["band", "bg-band"], ["band-soft", "bg-band-soft"], ["hand", "bg-hand"],
+  ["hand-ink", "bg-hand-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
   ["line", "bg-line"], ["line-strong", "bg-line-strong"],
 ];
 
@@ -141,7 +141,7 @@ export function KitchenSink() {
           </div>
           <div className="space-y-2">
             <p className="num text-figure font-semibold text-ink">$512.40 and $221B</p>
-            <p className="num text-cell font-semibold text-forest">ADBE SYNA SYNB</p>
+            <p className="num text-cell font-semibold text-brand">ADBE SYNA SYNB</p>
             <p className="num text-cell text-ink-soft">{[1104, 287, 164, 58].map(formatCount).join("  ")}</p>
             <p className="font-code text-meta text-muted">roic = nopat_ttm / avg(invested_capital)</p>
             <p className="text-label">Look-alikes: Il1 O0 rn m</p>
@@ -204,7 +204,7 @@ export function KitchenSink() {
             ROIC misses, 3
           </Chip>
           <Tooltip tip="Tooltips open on hover and on keyboard focus.">
-            <span className="text-label text-forest underline decoration-dotted underline-offset-2">Focus me</span>
+            <span className="text-label text-brand underline decoration-dotted underline-offset-2">Focus me</span>
           </Tooltip>
         </div>
       </Section>
@@ -256,7 +256,7 @@ export function KitchenSink() {
                   onKeyDown={(e) => e.key === "Enter" && setDrawerRow(r)}
                   className={`group h-row cursor-pointer border-t border-line hover:bg-dune/50 focus-visible:bg-dune ${r.entered ? "entered" : ""}`}
                 >
-                  <th scope="row" className="sticky left-0 bg-paper px-cell text-left font-semibold text-forest group-hover:bg-dune">
+                  <th scope="row" className="sticky left-0 bg-paper px-cell text-left font-semibold text-brand group-hover:bg-dune">
                     {r.ticker}
                   </th>
                   <td className="max-w-56 truncate px-cell font-words text-ink-soft">{r.name}</td>
@@ -299,7 +299,7 @@ export function KitchenSink() {
         title={
           drawerRow && (
             <>
-              <span className="num font-semibold text-forest">{drawerRow.ticker}</span> <span className="text-ink">{drawerRow.name}</span>
+              <span className="num font-semibold text-brand">{drawerRow.ticker}</span> <span className="text-ink">{drawerRow.name}</span>
             </>
           )
         }

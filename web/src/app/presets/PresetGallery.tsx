@@ -155,7 +155,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
           <ul className="space-y-0.5 text-label text-ink-soft">
             {filters.map((f, i) => (
               <li key={i} className="flex gap-1.5">
-                <span aria-hidden className="mt-2 inline-block size-1 shrink-0 rounded-full bg-forest" />
+                <span aria-hidden className="mt-2 inline-block size-1 shrink-0 rounded-full bg-brand" />
                 <span>{describeNode(f, defs)}</span>
               </li>
             ))}
@@ -180,7 +180,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
           onClick={() => setMore((m) => !m)}
           aria-expanded={more}
           aria-controls={`${id}-read`}
-          className="relative z-10 rounded-control text-label text-forest underline underline-offset-2"
+          className="relative z-10 rounded-control text-label text-brand underline underline-offset-2"
         >
           {more ? "Show less" : "Read more"}
         </button>
@@ -197,7 +197,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
       </div>
 
       <p className="mt-auto text-meta text-muted">Source: {preset.source}</p>
-      <span aria-hidden className="inline-flex items-center gap-1 text-label font-medium text-forest">
+      <span aria-hidden className="inline-flex items-center gap-1 text-label font-medium text-brand">
         Open in the screener
         <Icon name="chevron-right" className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
       </span>

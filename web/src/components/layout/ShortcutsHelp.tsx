@@ -62,7 +62,7 @@ export function ShortcutsHelp() {
     <>
       {open &&
         createPortal(
-        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/30 p-4 pt-[15dvh]" onMouseDown={() => setOpen(false)}>
+        <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[15dvh]" onMouseDown={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"

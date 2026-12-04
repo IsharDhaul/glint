@@ -48,7 +48,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-      <Link href={screen ? `/?s=${sParam}` : "/"} className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+      <Link href={screen ? `/?s=${sParam}` : "/"} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
         <Icon name="chevron-right" className="rotate-180" />
         Back to {screen ? screen.name : "the screener"}
       </Link>

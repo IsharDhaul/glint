@@ -110,15 +110,15 @@ function Stage({
       aria-describedby={tipId}
       aria-expanded={isUniverse ? undefined : selected}
       className={`group relative flex w-full max-w-64 flex-col gap-1.5 rounded-panel bg-paper px-3 py-2 text-left transition-colors duration-150 ease-out enabled:hover:bg-dune/50 ${
-        selected ? "shadow-[inset_0_-2px_0_var(--purple)]" : ""
+        selected ? "shadow-[inset_0_-2px_0_var(--hand)]" : ""
       }`}
     >
       <span className="truncate text-label text-ink-soft">{label}</span>
-      <span className={`num text-figure font-semibold text-ink decoration-purple decoration-2 underline-offset-4 ${changed ? "underline" : ""}`}>{formatCount(shown)}</span>
+      <span className={`num text-figure font-semibold text-ink decoration-hand decoration-2 underline-offset-4 ${changed ? "underline" : ""}`}>{formatCount(shown)}</span>
       {/* The bar is the universe; segments are linear, so trays compare against one frame. */}
       <span aria-hidden className="relative flex h-2.5 w-full overflow-hidden rounded-control shadow-[inset_0_0_0_1px_var(--line)]">
         <span
-          className={`h-full bg-forest transition-[width] duration-200 ease-out ${fill ? "origin-left animate-[sieve-fill_400ms_var(--ease-out)_both]" : ""}`}
+          className={`h-full bg-brand transition-[width] duration-200 ease-out ${fill ? "origin-left animate-[sieve-fill_400ms_var(--ease-out)_both]" : ""}`}
           style={{ width: pct(step.remaining), animationDelay: `${delay}ms` }}
         />
         {!isUniverse && <span className="h-full bg-line-strong/30 transition-[width] duration-200 ease-out" style={{ width: pct(failed) }} />}

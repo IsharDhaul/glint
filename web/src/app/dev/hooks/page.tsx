@@ -10,7 +10,7 @@ function Row({ name, q, summary }: { name: string; q: { isPending: boolean; erro
   const err = q.error instanceof ApiError ? `${q.error.kind}: ${q.error.message}` : q.error ? String(q.error) : null;
   return (
     <tr className="h-row border-t border-line" data-testid={`hook-${name}`}>
-      <th scope="row" className="px-cell text-left num font-semibold text-forest">
+      <th scope="row" className="px-cell text-left num font-semibold text-brand">
         {name}
       </th>
       <td className="px-cell">

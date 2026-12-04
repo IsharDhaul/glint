@@ -23,8 +23,8 @@ export function AppHeader() {
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <header className="sticky top-banner z-20">
-      <div className="flex items-center gap-x-6 bg-forest px-4 py-2">
-        <Link href="/" className="text-section font-semibold text-on-forest">
+      <div className="flex items-center gap-x-6 bg-brand px-4 py-2">
+        <Link href="/" className="text-section font-semibold text-on-brand">
           Glint
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -36,7 +36,7 @@ export function AppHeader() {
                 href={n.href}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-control border-b-2 px-2 py-1 text-label transition-colors duration-150 ease-out ${
-                  active ? "border-on-forest text-on-forest" : "border-transparent text-sand-soft hover:text-on-forest"
+                  active ? "border-on-brand text-on-brand" : "border-transparent text-band-soft hover:text-on-brand"
                 }`}
               >
                 {n.label}
@@ -64,7 +64,7 @@ export function AppHeader() {
           <ShortcutsHelp />
         </div>
       </div>
-      <div className="border-b border-line bg-sand px-4 py-1">
+      <div className="border-b border-line bg-ground px-4 py-1">
         <AsOfLine />
       </div>
     </header>

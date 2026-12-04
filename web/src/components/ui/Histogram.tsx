@@ -88,7 +88,7 @@ export const Histogram = memo(function Histogram({
     return (
       <div key={key} aria-hidden className="flex h-full flex-1 items-end" title={title}>
         <div className="flex w-full" style={{ height: `${h}%` }}>
-          <div className="h-full bg-forest" style={{ width: `${kept * 100}%` }} />
+          <div className="h-full bg-brand" style={{ width: `${kept * 100}%` }} />
           <div className="h-full flex-1 bg-line-strong/40" />
         </div>
       </div>
@@ -105,7 +105,7 @@ export const Histogram = memo(function Histogram({
         <div ref={track} className="relative flex h-full flex-[10] items-end gap-px">
           {bins.map((b, k) => bar(b.count, keptShare(b.lo, b.hi), `b${k}`, titles[k] as string))}
           {Array.isArray(threshold) &&
-            threshold.map((t, k) => <span key={k} aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-purple" style={{ left: `${pct(t)}%` }} />)}
+            threshold.map((t, k) => <span key={k} aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-hand" style={{ left: `${pct(t)}%` }} />)}
           {single !== null && (
             <div
               role="slider"
@@ -128,8 +128,8 @@ export const Histogram = memo(function Histogram({
               className={`absolute inset-y-0 flex w-6 -translate-x-1/2 justify-center ${onThreshold ? "cursor-ew-resize touch-none" : ""}`}
               style={{ left: `${pct(single)}%` }}
             >
-              <span aria-hidden className="h-full w-0.5 bg-purple" />
-              <span aria-hidden className="absolute -top-1.5 size-3 rounded-full bg-purple shadow-[0_0_0_2px_var(--paper)]" />
+              <span aria-hidden className="h-full w-0.5 bg-hand" />
+              <span aria-hidden className="absolute -top-1.5 size-3 rounded-full bg-hand shadow-[0_0_0_2px_var(--paper)]" />
             </div>
           )}
         </div>

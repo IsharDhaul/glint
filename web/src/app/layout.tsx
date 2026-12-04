@@ -26,7 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-density="compact"
-      // PREFS_SCRIPT rewrites data-density before hydration.
+      data-theme="night"
+      // PREFS_SCRIPT rewrites data-density and data-theme before hydration.
       suppressHydrationWarning
     >
       <head>

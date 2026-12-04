@@ -100,7 +100,7 @@ export function FilterPanel({
               const step = steps[i] ?? null;
               const lit = highlight === i;
               return (
-                <li key={i} id={`filter-${i}`} tabIndex={-1} className={`scroll-mt-32 transition-shadow duration-200 ${lit ? "shadow-[inset_3px_0_0_var(--purple)]" : ""}`}>
+                <li key={i} id={`filter-${i}`} tabIndex={-1} className={`scroll-mt-32 transition-shadow duration-200 ${lit ? "shadow-[inset_3px_0_0_var(--hand)]" : ""}`}>
                   {isGroup(node) ? (
                     <div className="py-1">
                       <div className="flex min-h-ctl items-center gap-1.5">
