@@ -15,11 +15,6 @@ _DCF: dict[str, object] = {
 
 PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
     # (method, OpenAPI path, request URL, body, worktree)
-    ("GET", "/api/me", "/api/me", None, "WT-12"),
-    ("GET", "/api/me/settings", "/api/me/settings", None, "WT-12"),
-    ("PUT", "/api/me/settings", "/api/me/settings", {"theme": "assay"}, "WT-12"),
-    ("GET", "/api/me/layout", "/api/me/layout", None, "WT-12"),
-    ("PUT", "/api/me/layout", "/api/me/layout", {"panels": []}, "WT-12"),
     ("GET", "/api/usage", "/api/usage", None, "WT-21"),
     ("GET", "/api/jobs/{job_id}", "/api/jobs/j1", None, "WT-21"),
     ("GET", "/api/valuation/{ticker}/comps", "/api/valuation/ADBE/comps", None, "WT-25"),

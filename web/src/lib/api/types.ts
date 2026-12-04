@@ -543,7 +543,10 @@ export interface paths {
         };
         /** Get Layout */
         get: operations["get_layout_api_me_layout_get"];
-        /** Put Layout */
+        /**
+         * Put Layout
+         * @description 422 INVALID_REQUEST when a panel runs off the grid or two panels share an id.
+         */
         put: operations["put_layout_api_me_layout_put"];
         post?: never;
         delete?: never;
@@ -6128,7 +6131,9 @@ export interface operations {
     };
     get_layout_api_me_layout_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

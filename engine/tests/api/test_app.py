@@ -55,6 +55,9 @@ BUILDLESS_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/meta", None),
     ("GET", "/api/presets", None),
     ("GET", "/api/presets/magic-formula", None),
+    ("GET", "/api/me", None),  # WT-12: user.sqlite only, no build needed
+    ("GET", "/api/me/settings", None),
+    ("GET", "/api/me/layout", None),
 ]
 """Routes that answer 200 with or without a build."""
 
