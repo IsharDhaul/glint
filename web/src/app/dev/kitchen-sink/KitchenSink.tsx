@@ -11,7 +11,8 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
-import { ChartSamples } from "./Charts";
+import { PriceChart } from "@/components/charts/PriceChart";
+import { ChartSamples, ONE } from "./Charts";
 import { KitBothThemes } from "./Kit";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
@@ -125,6 +126,13 @@ export function KitchenSink() {
         <div className="grid gap-4 xl:grid-cols-2">
           <ChartSamples theme="night" />
           <ChartSamples theme="assay" />
+        </div>
+      </Section>
+
+      <Section title="Price chart in the page theme">
+        <p className="text-meta text-muted">Follows the band&apos;s theme switch: the chart repaints in place. Illustrative: sample closes, not a real price.</p>
+        <div data-page-chart="">
+          <PriceChart label="SYN0001 sample closes in the page theme" series={ONE} />
         </div>
       </Section>
 

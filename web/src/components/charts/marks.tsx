@@ -11,6 +11,7 @@ import { scaleLinear } from "@visx/scale";
 import { Bar, Line, LinePath } from "@visx/shape";
 import { useId } from "react";
 import { formatCount, formatPercentile, formatValue } from "@/lib/format";
+import { NullValue } from "@/components/ui/NullValue";
 import { cssVar } from "@/lib/tokens";
 
 /** The no-data hatch: nodata at 45°, never colour alone. */
@@ -81,7 +82,10 @@ export function Histogram({
   const max = Math.max(1, ...bins.map((b) => b.count));
   const x = scaleLinear({ domain: [lo, hi], range: [0, Math.max(width, 1)] });
   const y = scaleLinear({ domain: [0, max], range: [height, 0] });
-  const kept = threshold === undefined ? null : bins.reduce((n, b) => n + (keep === "above" ? (b.x0 >= threshold ? b.count : 0) : b.x1 <= threshold ? b.count : 0), 0);
+  // Bins wholly on the kept side are counted. A bin the threshold splits could go either way, so
+  // the caption gives a range instead of guessing how its companies divide.
+  const kept = threshold === undefined ? null : bins.reduce((n, b) => n + ((keep === "above" ? b.x0 >= threshold : b.x1 <= threshold) ? b.count : 0), 0);
+  const straddling = threshold === undefined ? 0 : bins.reduce((n, b) => n + (b.x0 < threshold && b.x1 > threshold ? b.count : 0), 0);
   return (
     <figure ref={parentRef as never} className="m-0">
       <svg role="img" aria-label={label} width={width} height={height + 2} className="block overflow-visible">
@@ -107,7 +111,7 @@ export function Histogram({
         <span className="num">{formatValue(unit, lo)}</span>
         {kept !== null && threshold !== undefined && (
           <span>
-            <span className="num">{formatCount(kept)}</span> {keep === "above" ? "at or above" : "at or below"} <span className="num">{formatValue(unit, threshold)}</span>
+            <span className="num">{straddling > 0 ? `${formatCount(kept)}–${formatCount(kept + straddling)}` : formatCount(kept)}</span> {keep === "above" ? "at or above" : "at or below"} <span className="num">{formatValue(unit, threshold)}</span>
           </span>
         )}
         <span className="num">{formatValue(unit, hi)}</span>
@@ -175,7 +179,7 @@ export function Meter({ value, label = "Conviction", note = "The agents' opinion
 
 /** A small line: blue when the last value is at or above the first, vermilion when below. */
 export function Sparkline({ values, label, width = 90, height = 24 }: { values: number[]; label: string; width?: number; height?: number }) {
-  if (values.length < 2) return <span className="text-meta text-muted">—</span>;
+  if (values.length < 2) return <NullValue note={null} fallbackReason="Fewer than two values, so there is no line to draw." />;
   const first = values[0] as number;
   const last = values.at(-1) as number;
   const up = last >= first;

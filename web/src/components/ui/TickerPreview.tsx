@@ -5,10 +5,9 @@ import type { ReactNode } from "react";
 import { useCompany } from "@/lib/api/hooks";
 import { formatDate, formatPrice, formatUsdShort } from "@/lib/format";
 import { displayName } from "@/lib/names";
-import { NullValue } from "./NullValue";
+import { MISSING_GLYPH, NOTE_DISPLAY, NOT_MEANINGFUL_GLYPH, type CellNote } from "@/lib/notes";
 import { Popover } from "./Popover";
 import { Skeleton } from "./Skeleton";
-import { ErrorState } from "./States";
 import { DateText } from "./Type";
 
 /**
@@ -35,6 +34,24 @@ export function TickerPreview({ ticker, children, className = "" }: { ticker: st
   );
 }
 
+/**
+ * A missing value inside the preview: the glyph and its reason in words, inline (principle 3).
+ * A tooltip can't hold another focusable tooltip, so NullValue's hover tip isn't used here.
+ */
+function Missing({ note, reason }: { note?: CellNote | null; reason: string }) {
+  const display = note ? NOTE_DISPLAY[note.code] : null;
+  return (
+    <span className="font-normal text-muted">
+      {display?.shown === "n/m" ? NOT_MEANINGFUL_GLYPH : MISSING_GLYPH} ({display?.label ?? reason})
+    </span>
+  );
+}
+
+/** A build date, or the missing mark with its reason. */
+function AsOf({ iso, reason }: { iso: string | null | undefined; reason: string }) {
+  return iso ? <DateText iso={iso}>{formatDate(iso)}</DateText> : <Missing reason={reason} />;
+}
+
 function PreviewBody({ ticker }: { ticker: string }) {
   const q = useCompany(ticker);
   if (q.isPending)
@@ -45,7 +62,8 @@ function PreviewBody({ ticker }: { ticker: string }) {
         <Skeleton shape="line" />
       </div>
     );
-  if (q.isError || !q.data) return <ErrorState source="Company data" compact onRetry={() => void q.refetch()} />;
+  // A tooltip can't hold controls or an alert: say what failed and where to go instead.
+  if (q.isError || !q.data) return <p className="w-60 text-ink-soft">Company data didn&apos;t load. Open the company page to try again.</p>;
   const { company, metrics, as_of } = q.data;
   const price = metrics.price;
   const cap = metrics.market_cap;
@@ -58,16 +76,16 @@ function PreviewBody({ ticker }: { ticker: string }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
         <dt>Price</dt>
         <dd className="num text-right font-semibold text-ink">
-          {typeof price?.value === "number" ? formatPrice(price.value) : <NullValue note={price?.note} fallbackReason="No price in this build." />}
+          {typeof price?.value === "number" ? formatPrice(price.value) : <Missing note={price?.note} reason="no price in this build" />}
         </dd>
         <dt>Market cap</dt>
         <dd className="num text-right font-semibold text-ink">
-          {typeof cap?.value === "number" ? formatUsdShort(cap.value) : <NullValue note={cap?.note} fallbackReason="No market cap in this build." />}
+          {typeof cap?.value === "number" ? formatUsdShort(cap.value) : <Missing note={cap?.note} reason="no market cap in this build" />}
         </dd>
       </dl>
       <p className="border-t border-line pt-1.5 text-muted">
-        Close of <DateText iso={as_of.prices}>{formatDate(as_of.prices)}</DateText>; shares from filings as of{" "}
-        <DateText iso={as_of.fundamentals}>{formatDate(as_of.fundamentals)}</DateText>.
+        Close of <AsOf iso={as_of.prices} reason="no price date in this build" />; shares from filings as of{" "}
+        <AsOf iso={as_of.fundamentals} reason="no filings date in this build" />.
       </p>
     </div>
   );

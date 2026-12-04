@@ -53,9 +53,10 @@ export function AppHeader() {
             <ThemeToggle />
           </div>
           <SettingsMenu />
-          <div className="xl:hidden">
+          {/* Below xl the rail is hidden, so the Menu is the page's navigation landmark. */}
+          <nav aria-label="Site menu" className="xl:hidden">
             <Menu label="Menu" variant="band" items={items} />
-          </div>
+          </nav>
           <ShortcutsHelp />
         </div>
       </div>

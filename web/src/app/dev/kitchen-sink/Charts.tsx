@@ -25,7 +25,7 @@ function sampleCloses(start: number, scale: number, shift: number): { time: stri
 }
 const SUBJECT: PriceSeries = { id: "SYN0001", label: "SYN0001 (sample)", points: sampleCloses(27.94, 1, 0) };
 const BENCH: PriceSeries = { id: "SYNIDX", label: "Sample index", points: sampleCloses(512.3, 0.5, 7) };
-const ONE: PriceSeries[] = [SUBJECT];
+export const ONE: PriceSeries[] = [SUBJECT];
 const TWO: PriceSeries[] = [SUBJECT, BENCH];
 const PINS = [
   { time: "2026-07-30", label: "Q" },

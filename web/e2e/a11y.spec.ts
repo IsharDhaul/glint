@@ -72,6 +72,17 @@ for (const theme of THEMES) {
         await scan(page, `${theme} command palette`);
       });
 
+      test("kit overlays: a click popover and a ticker preview open", async ({ page }) => {
+        await page.goto("/dev/kitchen-sink?mock=ok");
+        await page.locator('[data-kit-column="assay"]').getByRole("button", { name: "Click popover" }).click();
+        await expect(page.getByRole("dialog", { name: "Sample popover" })).toBeVisible();
+        await scan(page, `${theme} click popover`);
+        await page.keyboard.press("Escape");
+        await page.locator('[data-kit-column="night"]').getByRole("link", { name: "SYN0001" }).focus();
+        await expect(page.getByRole("tooltip")).toContainText("Market cap");
+        await scan(page, `${theme} ticker preview`);
+      });
+
       for (const path of PAGES) {
         test(`page ${path}`, async ({ page }) => {
           await page.goto(`${path}?mock=ok`);

@@ -72,3 +72,40 @@ test.describe("reduced motion", () => {
     expect(anim).toBe("none");
   });
 });
+
+test("a click popover is named, takes focus, and gives it back on Esc", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  const trigger = column(page, "night").getByRole("button", { name: "Click popover" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Sample popover" });
+  await expect(dialog).toBeVisible();
+  // Focus moves into the popover, and Tab reaches the control inside it.
+  await expect.poll(() => dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  const link = dialog.getByRole("link", { name: /A control inside/ });
+  if (!(await link.evaluate((el) => el === document.activeElement))) await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("the preview gives a missing value its reason, inline", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  // SYN0003 has no meaningful market cap in the mock build.
+  await column(page, "night").getByRole("link", { name: "SYN0003" }).focus();
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toContainText("Synthetic Co 0003");
+  await expect(tip.getByText(/^n\/m \(.+\)$|^— \(.+\)$/)).toBeVisible();
+  // Read-only: nothing in it can take focus.
+  expect(await tip.locator("a, button, [tabindex]").count()).toBe(0);
+});
+
+test("the preview says when company data didn't load, without controls", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=down");
+  await column(page, "night").getByRole("link", { name: "SYN0001" }).focus();
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toContainText("Company data didn't load. Open the company page to try again.");
+  await expect(tip.getByRole("button")).toHaveCount(0);
+  await expect(tip.getByRole("alert")).toHaveCount(0);
+});

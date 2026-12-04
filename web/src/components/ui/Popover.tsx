@@ -3,6 +3,7 @@
 import {
   autoUpdate,
   flip,
+  FloatingFocusManager,
   FloatingPortal,
   offset,
   safePolygon,
@@ -33,7 +34,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Close whichever popover is open (a route change, a drag starting). */
+/** Close whichever popover is open (DragGrid calls it when a drag starts). */
 export function closePopovers(): void {
   setOpenId(null);
 }
@@ -51,12 +52,15 @@ export function Popover({
   children,
   mode = "hover",
   placement = "bottom-start",
+  label,
   className = "",
 }: {
   trigger: (props: PopoverTriggerProps) => ReactNode;
   children: ReactNode | (() => ReactNode);
   mode?: "hover" | "click";
   placement?: Placement;
+  /** The dialog's accessible name; required in click mode, where the content is a dialog. */
+  label?: string;
   className?: string;
 }) {
   const id = useId();
@@ -93,16 +97,21 @@ export function Popover({
       {trigger({ ...getReferenceProps(), ref: setReference } as PopoverTriggerProps)}
       {open && (
         <FloatingPortal>
-          <div
-            ref={setFloating}
-            style={floatingStyles}
-            data-theme={theme}
-            data-popover=""
-            {...getFloatingProps()}
-            className={`z-50 w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-panel border border-line-strong bg-paper p-3 text-meta text-ink-soft shadow-overlay motion-safe:animate-[panel-in_var(--dur-quick)_var(--ease-out)] ${className}`}
-          >
-            {typeof children === "function" ? children() : children}
-          </div>
+          {/* Click popovers may hold controls: focus moves in, Tab stays near the trigger, and Esc
+              or closing returns focus to it. Hover popovers are read-only and never take focus. */}
+          <FloatingFocusManager context={context} disabled={mode === "hover"} modal={false} returnFocus>
+            <div
+              aria-label={mode === "click" ? label : undefined}
+              ref={setFloating}
+              style={floatingStyles}
+              data-theme={theme}
+              data-popover=""
+              {...getFloatingProps()}
+              className={`z-50 w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-panel border border-line-strong bg-paper p-3 text-meta text-ink-soft shadow-overlay motion-safe:animate-[panel-in_var(--dur-quick)_var(--ease-out)] ${className}`}
+            >
+              {typeof children === "function" ? children() : children}
+            </div>
+          </FloatingFocusManager>
         </FloatingPortal>
       )}
     </>

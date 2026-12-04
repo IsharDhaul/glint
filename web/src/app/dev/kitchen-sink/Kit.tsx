@@ -57,6 +57,7 @@ function KitColumn({ theme }: { theme: Theme }) {
         </div>
       </Panel>
 
+      <Provenance kind="illustrative" detail="Sample figures for the KPI strip" />
       <KpiStrip
         items={[
           { label: "Sample value", value: formatValue("usd", 1_012_430) },
@@ -115,6 +116,7 @@ function KitColumn({ theme }: { theme: Theme }) {
         <div className="flex flex-wrap gap-2">
           <Popover
             mode="click"
+            label="Sample popover"
             trigger={(p) => (
               <button {...(p as object)} type="button" className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft">
                 Click popover
@@ -122,6 +124,9 @@ function KitColumn({ theme }: { theme: Theme }) {
             )}
           >
             <p className="text-label text-ink">Opening another closes this one.</p>
+            <a href="/metrics" className="mt-1 inline-block text-label text-brand underline underline-offset-2">
+              A control inside: the metric dictionary
+            </a>
           </Popover>
           <Popover
             trigger={(p) => (
@@ -130,7 +135,7 @@ function KitColumn({ theme }: { theme: Theme }) {
               </span>
             )}
           >
-            Source: <Id>0000320193-24-000123</Id>, filed <DateText iso="2024-11-01">1 Nov 2024</DateText>.
+            Illustrative source: <Id>0000000000-26-000001</Id>, filed <DateText iso="2026-01-02">2 Jan 2026</DateText> (a sample, not a real filing).
           </Popover>
         </div>
       </Panel>

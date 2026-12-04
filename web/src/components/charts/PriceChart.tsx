@@ -16,18 +16,23 @@ export type PriceSeries = { id: string; label: string; color?: "chart-a" | "char
 export type PriceMarker = { time: string; label: string };
 
 const COLORS = ["chart-a", "chart-b", "chart-c", "muted", "ink", "line", "line-strong", "hand"] as const;
-type Colors = Record<(typeof COLORS)[number], string>;
+
+/** The default for `markers`: one array, so leaving the prop out doesn't recreate the chart. */
+const NO_MARKERS: PriceMarker[] = [];
 
 const withAlpha = (rgba: string, a: number) => rgba.replace(/[\d.]+\)$/, `${a})`);
 
 /**
  * `series[0]` is the subject (an area); the rest are comparisons (dashed lines). With `percent`,
  * every series is drawn as % change from the first visible close, which is how two prices compare.
+ *
+ * The chart is rebuilt when `series`, `markers` or `percent` change identity, so keep them stable
+ * (module constants, query data or useMemo); a theme change only repaints.
  */
 export function PriceChart({
   label,
   series,
-  markers = [],
+  markers = NO_MARKERS,
   percent = false,
   height = 260,
 }: {
@@ -47,9 +52,12 @@ export function PriceChart({
   const ready = colors !== null;
 
   // Paint with the current theme's colours; runs after creation and whenever the theme changes.
-  const paint = useStableCallback((c: Colors) => {
+  // Reading `colors` here (a stable callback sees the latest render) means a theme change that
+  // lands while the library is still loading is painted too.
+  const paint = useStableCallback(() => {
     const ch = chart.current;
-    if (!ch) return;
+    const c = colors;
+    if (!ch || !c) return;
     const tone = (i: number) => c[series[i]?.color ?? (i === 0 ? "chart-a" : i === 1 ? "chart-c" : "chart-b")];
     ch.applyOptions({
       layout: { textColor: c.muted },
@@ -59,6 +67,8 @@ export function PriceChart({
     area.current?.applyOptions({ lineColor: tone(0), topColor: withAlpha(tone(0), 0.16), bottomColor: withAlpha(tone(0), 0) });
     lines.current.forEach((l, i) => l.applyOptions({ color: tone(i + 1) }));
     pins.current?.setMarkers(markers.map((m) => ({ time: m.time as Time, position: "aboveBar", shape: "circle", color: c.hand, text: m.label })));
+    const el = box.current;
+    if (el) el.dataset.paintedTheme = el.closest("[data-theme]")?.getAttribute("data-theme") ?? "night";
   });
 
   // Create once colours are known, and again when the data changes.
@@ -91,7 +101,7 @@ export function PriceChart({
       chart.current = c;
       // The logo is a link with no text: give it a name for screen readers.
       el.querySelector<HTMLAnchorElement>('a[href*="tradingview"]')?.setAttribute("aria-label", "Charting by TradingView");
-      if (colors) paint(colors);
+      paint();
       el.dataset.ready = "true";
     });
     return () => {
@@ -103,12 +113,11 @@ export function PriceChart({
       pins.current = null;
       delete el.dataset.ready;
     };
-    // `colors` only gates the first draw; theme changes repaint below without recreating.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [series, markers, percent, ready]);
+    // `colors` only gates the first draw (`ready`); theme changes repaint below without recreating.
+  }, [series, markers, percent, ready, paint]);
 
   useEffect(() => {
-    if (colors) paint(colors);
+    paint();
   }, [colors, paint]);
 
   const main = series[0]?.points ?? [];

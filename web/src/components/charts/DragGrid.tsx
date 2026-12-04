@@ -10,7 +10,6 @@ import {
   type Announcements,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { restrictToWindowEdges } from "@dnd-kit/modifiers";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useId, type ReactNode } from "react";
@@ -73,7 +72,6 @@ export function DragGrid({ items, order, onReorder, label }: { items: GridItem[]
       id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToWindowEdges]}
       onDragStart={closePopovers}
       onDragEnd={onDragEnd}
       accessibility={{

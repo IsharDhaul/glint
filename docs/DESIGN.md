@@ -124,8 +124,8 @@ Density is `data-density="compact" | "comfortable"` on `<html>`, persisted in lo
 | `Panel`, `KpiStrip` | Paper on ground; a header with title, a provenance label or note, actions and a drag-handle slot. The panel is a region named by its title. |
 | `Table`, `Th`, `Td`, `Tr` | New tables: Plex tabular figures, muted sentence-case headers on dune, numbers right-aligned (`num`), `crisp` for the screen's own values. |
 | `Tabs` | WAI-ARIA tabs, controlled (so the tab can live in the URL); ←/→/Home/End; the purple underline marks the selected tab. |
-| `Popover` | **One at a time**, through a shared store; Floating UI flips and shifts it to stay on screen. `mode="hover"` (opens on hover after 300 ms and on focus, role tooltip) or `"click"` (role dialog). `closePopovers()` clears it. |
-| `TickerPreview` | A ticker link with a hover/focus preview: display name, sector, price and market cap with their dates. The company is fetched when the preview opens. |
+| `Popover` | **One at a time**, through a shared store; Floating UI flips and shifts it to stay on screen. `mode="hover"` opens on hover (after 300 ms) and on focus, role tooltip, read-only: no controls, no alerts. `mode="click"` is a named dialog (`label`): focus moves in, Esc returns it to the trigger. `closePopovers()` clears it. |
+| `TickerPreview` | A ticker link with a hover/focus preview: display name, sector, price and market cap with their dates. A missing value shows its glyph and reason inline; a failed fetch says so in words. The company is fetched when the preview opens. |
 | `Skeleton`, `TableSkeleton` | Shaped like what's coming; the loading container carries `role="status"`, `aria-busy` and a name. |
 | `EmptyState`, `ErrorState` | Empty says what isn't here and offers the next action; error names the source that failed ("Prices didn't load.") and retries only that. |
 | `Provenance` | **Real** (brand dot), **Illustrative** (caution on the wash), **Fictional** (the banner's hatched ochre). On every panel whose content isn't plainly from the build. |
@@ -150,7 +150,7 @@ Density is `data-density="compact" | "comfortable"` on `<html>`, persisted in lo
 
 ## Web dependencies (added by WT-23 for the later web worktrees)
 
-`lightweight-charts`, `@visx/{scale,shape,group,pattern,responsive,axis,event,curve}`, `@dnd-kit/{core,sortable,utilities,modifiers}`, `@floating-ui/react`. Only one web worktree at a time may change `web/package.json` (PLAN.md §4.9); each addition and its reason are in `docs/decisions/WT-23.md`. Recharts stays until nothing uses it (D12).
+`lightweight-charts`, `@visx/{scale,shape,group,pattern,responsive,axis,event,curve}`, `@dnd-kit/{core,sortable,utilities}`, `@floating-ui/react`. Only one web worktree at a time may change `web/package.json` (PLAN.md §4.9); each addition and its reason are in `docs/decisions/WT-23.md`. Recharts stays until nothing uses it (D12).
 
 ## Accessibility
 

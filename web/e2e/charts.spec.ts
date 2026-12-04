@@ -28,15 +28,17 @@ for (const theme of ["night", "assay"] as const) {
 
 test("the chart repaints, not redraws, when the page theme changes", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("glint.theme", "night"));
-  await page.goto("/presets?mock=ok");
-  // A chart under <html>'s theme: the kitchen sink's columns pin theirs, so use a page-themed one.
   await page.goto("/dev/kitchen-sink?mock=ok");
-  const chart = column(page, "night").locator("[data-price-chart]");
+  // The page-themed chart (no markers passed: the default must not rebuild it on each render).
+  const chart = page.locator("[data-page-chart] [data-price-chart]");
   await expect(chart).toHaveAttribute("data-ready", "true");
-  const canvases = await chart.locator("canvas").count();
+  await expect(chart).toHaveAttribute("data-painted-theme", "night");
+  // Tag the live canvas: a rebuild would replace it with an untagged one.
+  await chart.locator("canvas").first().evaluate((el) => el.setAttribute("data-original", "1"));
   await page.getByRole("radiogroup", { name: "Theme" }).getByRole("radio", { name: "Assay" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "assay");
-  await expect(chart.locator("canvas")).toHaveCount(canvases);
+  await expect(chart).toHaveAttribute("data-painted-theme", "assay");
+  await expect(chart.locator("canvas[data-original]")).toHaveCount(1);
 });
 
 test("marks carry text alternatives from their inputs", async ({ page }) => {
@@ -45,7 +47,8 @@ test("marks carry text alternatives from their inputs", async ({ page }) => {
   await expect(c.getByRole("list", { name: "Sample sieve" }).getByRole("listitem")).toHaveCount(3);
   await expect(c.getByRole("listitem", { name: /^ROIC ≥ 15\.0%: 1,104 kept, 931 failed, 2,777 had no data\.$/ })).toBeVisible();
   await expect(c.getByRole("img", { name: "Sample ROIC distribution with a threshold at 15%" })).toBeVisible();
-  await expect(c.getByText("at or above")).toBeVisible();
+  // Bins from 15% up: 40 + 28 + 19 + 12 + 7 + 4 (no bin straddles the threshold here).
+  await expect(c.getByText("110 at or above 15.0%")).toBeVisible();
   await expect(c.getByRole("img", { name: "Sample ROIC: p87 in its sector" })).toBeVisible();
   await expect(c.getByRole("img", { name: /^SYN0002 sample closes: down \d+\.\d% over 7 points\.$/ })).toBeVisible();
   const meter = c.getByRole("meter", { name: "Conviction" });
@@ -61,10 +64,16 @@ test("panels rearrange from the keyboard, with announcements", async ({ page }) 
   expect(await firstTitle()).toBe("Sieve");
   const handle = grid.getByRole("button", { name: "Move Sieve" });
   await handle.focus();
+  // Each grid has its own live region; only the one being used announces anything.
+  const live = page.locator('[id^="DndLiveRegion"]').filter({ hasText: /Sieve/ });
   await page.keyboard.press("Space");
   await expect(handle).toHaveAttribute("aria-pressed", "true");
+  // Wait for each announcement before the next key: dnd-kit measures the drop targets first.
+  await expect(live).toContainText("Sieve is over position 1 of 3.");
   await page.keyboard.press("ArrowRight");
+  await expect(live).toContainText("Sieve is over position 2 of 3.");
   await page.keyboard.press("Space");
+  await expect(live).toContainText("Dropped Sieve at position 2 of 3.");
   await expect(handle).not.toHaveAttribute("aria-pressed", "true");
   // The instructions screen readers hear on focus.
   await expect(page.getByText(/To move a panel, press Space/).first()).toBeAttached();

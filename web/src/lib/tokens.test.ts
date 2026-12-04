@@ -80,6 +80,19 @@ describe.each(THEMES)("%s theme", (theme) => {
     expect(ratio(theme, "caution", "caution-wash")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("text stays ≥ 4.5:1 on the washes the UI uses: hand/10, brand/10 and row-hover", () => {
+    const paper = toLinear(token(theme, "paper"));
+    const wash = (name: string, a: number) => over({ ...token(theme, name), alpha: a }, paper);
+    // row-hover is color-mix(in oklch, dune 50%, paper): the midpoint in L, C and H.
+    const d = token(theme, "dune");
+    const p = token(theme, "paper");
+    const rowHover = toLinear({ L: (d.L + p.L) / 2, C: (d.C + p.C) / 2, H: (d.H + p.H) / 2, alpha: 1 });
+    const on = (fg: string, bg: Lin) => contrast(over(token(theme, fg), bg), bg);
+    for (const fg of ["hand-ink", "ink-soft", "ink"]) expect(on(fg, wash("hand", 0.1)), `${fg} on hand/10`).toBeGreaterThanOrEqual(4.5);
+    expect(on("brand", wash("brand", 0.1)), "brand on brand/10").toBeGreaterThanOrEqual(4.5);
+    for (const fg of ["muted", "ink-soft", "brand"]) expect(on(fg, rowHover), `${fg} on row-hover`).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("up, down and caution share one lightness, so none reads heavier", () => {
     const Ls = ["pos", "neg", "caution"].map((n) => token(theme, n).L);
     expect(Math.max(...Ls) - Math.min(...Ls)).toBeLessThanOrEqual(0.005);

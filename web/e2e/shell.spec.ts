@@ -103,6 +103,8 @@ test("tablets get the rail's entries from the band's Menu", async ({ page }) => 
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto("/presets?mock=ok");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  // The Menu is the navigation landmark while the rail is hidden.
+  await expect(page.getByRole("navigation", { name: "Site menu" })).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   for (const name of ["Screener", "Research", "Calls", "Pitches", "Fund", "Agent room", "Saved", "Presets", "Metrics", "About", "Settings"])
     await expect(page.getByRole("menuitem", { name: new RegExp(`^${name}`) })).toBeVisible();
