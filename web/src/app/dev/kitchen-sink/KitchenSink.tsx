@@ -11,6 +11,9 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
+import { PriceChart } from "@/components/charts/PriceChart";
+import { ChartSamples, ONE } from "./Charts";
+import { KitBothThemes } from "./Kit";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
@@ -71,9 +74,9 @@ const COLUMNS: { key: ColKey; unit: Unit; label: string; screened: boolean }[] =
 ];
 
 const SWATCHES: [string, string][] = [
-  ["sand", "bg-sand"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
-  ["muted", "bg-muted"], ["forest", "bg-forest"], ["sand-soft", "bg-sand-soft"], ["purple", "bg-purple"],
-  ["purple-ink", "bg-purple-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
+  ["ground", "bg-ground"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
+  ["muted", "bg-muted"], ["brand", "bg-brand"], ["band", "bg-band"], ["band-soft", "bg-band-soft"], ["hand", "bg-hand"],
+  ["hand-ink", "bg-hand-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
   ["line", "bg-line"], ["line-strong", "bg-line-strong"],
 ];
 
@@ -115,6 +118,24 @@ export function KitchenSink() {
         <p className="max-w-prose text-prose">Every value here is a hand-written sample, drawn with the same tokens and formatters as the app.</p>
       </div>
 
+      <Section title="Kit in both themes">
+        <KitBothThemes />
+      </Section>
+
+      <Section title="Charts in both themes">
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartSamples theme="night" />
+          <ChartSamples theme="assay" />
+        </div>
+      </Section>
+
+      <Section title="Price chart in the page theme">
+        <p className="text-meta text-muted">Follows the band&apos;s theme switch: the chart repaints in place. Illustrative: sample closes, not a real price.</p>
+        <div data-page-chart="">
+          <PriceChart label="SYN0001 sample closes in the page theme" series={ONE} />
+        </div>
+      </Section>
+
       <Section title="Colour tokens">
         <p className="text-meta text-muted">Values as the browser computed them. The stylesheet declares OKLCH; the CSS build may serve it as Lab, which renders the same.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
@@ -141,7 +162,7 @@ export function KitchenSink() {
           </div>
           <div className="space-y-2">
             <p className="num text-figure font-semibold text-ink">$512.40 and $221B</p>
-            <p className="num text-cell font-semibold text-forest">ADBE SYNA SYNB</p>
+            <p className="num text-cell font-semibold text-brand">ADBE SYNA SYNB</p>
             <p className="num text-cell text-ink-soft">{[1104, 287, 164, 58].map(formatCount).join("  ")}</p>
             <p className="font-code text-meta text-muted">roic = nopat_ttm / avg(invested_capital)</p>
             <p className="text-label">Look-alikes: Il1 O0 rn m</p>
@@ -204,7 +225,7 @@ export function KitchenSink() {
             ROIC misses, 3
           </Chip>
           <Tooltip tip="Tooltips open on hover and on keyboard focus.">
-            <span className="text-label text-forest underline decoration-dotted underline-offset-2">Focus me</span>
+            <span className="text-label text-brand underline decoration-dotted underline-offset-2">Focus me</span>
           </Tooltip>
         </div>
       </Section>
@@ -256,7 +277,7 @@ export function KitchenSink() {
                   onKeyDown={(e) => e.key === "Enter" && setDrawerRow(r)}
                   className={`group h-row cursor-pointer border-t border-line hover:bg-dune/50 focus-visible:bg-dune ${r.entered ? "entered" : ""}`}
                 >
-                  <th scope="row" className="sticky left-0 bg-paper px-cell text-left font-semibold text-forest group-hover:bg-dune">
+                  <th scope="row" className="sticky left-0 bg-paper px-cell text-left font-semibold text-brand group-hover:bg-dune">
                     {r.ticker}
                   </th>
                   <td className="max-w-56 truncate px-cell font-words text-ink-soft">{r.name}</td>
@@ -299,7 +320,7 @@ export function KitchenSink() {
         title={
           drawerRow && (
             <>
-              <span className="num font-semibold text-forest">{drawerRow.ticker}</span> <span className="text-ink">{drawerRow.name}</span>
+              <span className="num font-semibold text-brand">{drawerRow.ticker}</span> <span className="text-ink">{drawerRow.name}</span>
             </>
           )
         }

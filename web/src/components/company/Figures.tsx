@@ -38,7 +38,7 @@ export function Figures({ data, defs, screen }: { data: CompanyData; defs: Map<s
           {!check.inUniverse ? (
             <span className="text-ink-soft">Outside this screen&apos;s universe.</span>
           ) : check.failed.length === 0 ? (
-            <span className="text-forest">
+            <span className="text-brand">
               <Icon name="check" weight={600} className="mr-1" />
               Passes all {formatCount(check.filters.length)}
             </span>

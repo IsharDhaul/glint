@@ -52,7 +52,7 @@ function Overrides() {
     <ul className="list-disc space-y-1 pl-5">
       {SECTOR_OVERRIDES.map((o) => (
         <li key={o.ticker}>
-          <span className="num font-semibold text-forest">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
+          <span className="num font-semibold text-brand">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
         </li>
       ))}
     </ul>
@@ -148,7 +148,7 @@ function Inline({ text }: { text: string }) {
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (link?.[1] && link[2]) {
       return (
-        <Link key={i} href={link[2]} className="text-forest underline underline-offset-2">
+        <Link key={i} href={link[2]} className="text-brand underline underline-offset-2">
           {link[1]}
         </Link>
       );

@@ -9,6 +9,7 @@ import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import { InlineScript } from "@/components/InlineScript";
 import { AppFooter, AppHeader } from "@/components/layout/AppHeader";
+import { Rail } from "@/components/layout/Rail";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 import { SyntheticBuildBanner } from "@/components/SyntheticBuildBanner";
 import { isMockMode } from "@/lib/api/config";
@@ -18,7 +19,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Glint",
-  description: "Fundamentals-first US stock screener. Educational tool. Not investment advice.",
+  description: "Fundamentals-first US stock screener and a paper fund. Educational tool. Not investment advice.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -26,7 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-density="compact"
-      // PREFS_SCRIPT rewrites data-density before hydration.
+      data-theme="night"
+      // PREFS_SCRIPT rewrites data-density and data-theme before hydration.
       suppressHydrationWarning
     >
       <head>
@@ -37,8 +39,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           {!isMockMode() && <SyntheticBuildBanner />}
           <AppHeader />
-          <div className="flex-1">{children}</div>
-          <AppFooter />
+          <div className="flex flex-1">
+            <Rail />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <div className="flex-1">{children}</div>
+              <AppFooter />
+            </div>
+          </div>
         </Providers>
       </body>
     </html>

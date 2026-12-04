@@ -1,47 +1,96 @@
 @import "tailwindcss";
 
-/* Design tokens. Source of truth: the Visual standard in docs/glint-ui-upgrade.md, implemented
-   per docs/ui-spec.md §1. Components use token classes only (no-raw-style.test.ts). One theme:
-   light. Every text token meets 4.5:1 on sand, paper and dune (ratios in docs/design-direction.md). */
+/* Design tokens: two themes from one set of roles (PLAN.md D11, §4.9). Night is the default;
+   Assay is the light theme. Values come from explore/mockups/app.html, converted to OKLCH and
+   nudged only where a contrast rule failed (each nudge is in docs/decisions/WT-23.md).
+   Components use token classes only (no-raw-style.test.ts); tokens.test.ts checks every rule
+   for both themes. A [data-theme] attribute on any element re-themes everything inside it
+   (the kitchen sink shows both side by side). */
 
-:root {
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+
+  /* surfaces: forest's hue (~157), stepped in lightness */
+  --ground: oklch(20.4% 0.022 158.1);
+  --paper: oklch(23.9% 0.027 157.3);
+  --dune: oklch(27.8% 0.031 156.8);
+  /* the top band: darker than the ground */
+  --band: oklch(17.9% 0.019 157.4);
+  --band-ink: oklch(92.7% 0.028 86.6);
+  --band-soft: oklch(65.4% 0.029 116.4);
+  /* text tiers: sand's hue, stepped in lightness; muted leans olive */
+  --ink: oklch(92.7% 0.028 86.6);
+  --ink-soft: oklch(80.7% 0.033 87.3);
+  --muted: oklch(65.4% 0.029 116.4);
+  /* brand (tickers, kept, primary buttons) and the user's hand (focus, selection, edits) */
+  --brand: oklch(84.5% 0.047 87.8);
+  --on-brand: oklch(23.9% 0.027 157.3);
+  --hand: oklch(70.9% 0.159 293.5);
+  --hand-ink: oklch(81.1% 0.101 293.6);
+  /* data: up, down and caution share one lightness, so none reads heavier than another */
+  --pos: oklch(74% 0.1 252.3);
+  --neg: oklch(74% 0.118 37.3);
+  --caution: oklch(74% 0.13 79.8);
+  --caution-wash: oklch(26.8% 0.029 96.5);
+  --nodata: oklch(58% 0.028 96.9);
+  /* lines: ink with alpha, so they blend into ground, paper and dune alike */
+  --line: oklch(92.7% 0.028 86.6 / 0.1);
+  --line-strong: oklch(92.7% 0.028 86.6 / 0.4);
+  /* a chart series beyond brand and pos */
+  --chart-b: oklch(60.9% 0.043 155.3);
+  /* synthetic banner and the Fictional label: ochre with dark text in both themes */
+  --banner: oklch(75.1% 0.13 79.8);
+  --on-banner: oklch(25.1% 0.029 156.2);
+  /* overlays */
+  --scrim: oklch(10% 0.01 157 / 0.6);
+  --shadow-overlay: 0 10px 30px oklch(0% 0 0 / 0.45);
+  --shadow-edge: oklch(0% 0 0 / 0.5);
+}
+
+[data-theme="assay"] {
   color-scheme: light;
 
-  /* Colours are OKLCH (perceptual: equal L looks equally light). The three anchors are the
-     user's: forest #1F3D2B, sand #E8DCC4, purple #8B5CF6. Contrast is checked by tokens.test.ts. */
-
-  /* surfaces: sand's hue (84.6), stepped in lightness */
-  --sand: oklch(89.8% 0.035 84.6);
+  /* The user's three anchors are exact: forest #1F3D2B, sand #E8DCC4, purple #8B5CF6. */
+  --ground: oklch(89.8% 0.035 84.6);
   --paper: oklch(95.9% 0.014 84.6);
   --dune: oklch(85.8% 0.042 85.3);
-  /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
-  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
-  /* text tiers: forest's hue (156), stepped in lightness; muted leans olive */
+  --band: oklch(33.1% 0.049 156.2);
+  --band-ink: oklch(89.8% 0.035 84.6);
+  --band-soft: oklch(76.6% 0.031 102.8);
   --ink: oklch(25.1% 0.029 156.2);
   --ink-soft: oklch(36.3% 0.025 156.2);
   --muted: oklch(43.4% 0.023 120.3);
-  /* brand and interaction */
-  --forest: oklch(33.1% 0.049 156.2);
-  --on-forest: var(--paper);
-  --sand-soft: oklch(76.6% 0.031 102.8);
-  --purple: oklch(60.6% 0.219 292.7);
-  --purple-ink: oklch(47.1% 0.228 286.4);
-  /* data: up, down and caution share one lightness (45%), so none reads heavier than another */
+  --brand: oklch(33.1% 0.049 156.2);
+  --on-brand: oklch(95.9% 0.014 84.6);
+  --hand: oklch(60.6% 0.219 292.7);
+  --hand-ink: oklch(47.1% 0.228 286.4);
   --pos: oklch(45% 0.118 253.9);
   --neg: oklch(45% 0.147 34.3);
   --caution: oklch(45% 0.095 68.7);
+  --caution-wash: oklch(91.7% 0.045 85.9);
   --nodata: oklch(55.8% 0.036 87.3);
-  /* lines: ink with alpha, so they blend into sand, paper and dune alike */
   --line: oklch(25.1% 0.029 156.2 / 0.12);
-  --line-strong: oklch(25.1% 0.029 156.2 / 0.62); /* control borders: ≥ 3:1 on every surface */
-  /* synthetic banner */
+  --line-strong: oklch(25.1% 0.029 156.2 / 0.62);
+  --chart-b: oklch(54% 0.056 87.2);
   --banner: oklch(75.1% 0.13 79.8);
-  --on-banner: var(--ink);
-
-  /* the one elevation, and focus */
+  --on-banner: oklch(25.1% 0.029 156.2);
+  --scrim: oklch(25.1% 0.029 156.2 / 0.3);
   --shadow-overlay: 0 8px 24px oklch(25.1% 0.029 156.2 / 0.18);
-  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--purple);
+  --shadow-edge: oklch(25.1% 0.029 156.2 / 0.3);
+}
 
+/* Derived from the theme tokens, so they follow whichever theme is in force. */
+:root,
+[data-theme] {
+  /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
+  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
+  --chart-a: var(--brand);
+  --chart-c: var(--pos);
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--hand);
+}
+
+:root {
   /* motion */
   --dur-quick: 120ms;
   --dur-sheet: 160ms;
@@ -53,6 +102,8 @@
 
   --banner-h: 0px;
   --touch: 44px;
+  /* the app rail (wide screens only) */
+  --rail-w: 13rem;
 }
 
 /* The sticky app header (band + as-of line; the as-of line wraps on phones). The filter bar sticks
@@ -102,26 +153,33 @@ html {
 }
 
 @theme inline {
-  --color-sand: var(--sand);
+  --color-ground: var(--ground);
   --color-paper: var(--paper);
   --color-dune: var(--dune);
   --color-row-hover: var(--row-hover);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-band-soft: var(--band-soft);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
-  --color-forest: var(--forest);
-  --color-on-forest: var(--on-forest);
-  --color-sand-soft: var(--sand-soft);
-  --color-purple: var(--purple);
-  --color-purple-ink: var(--purple-ink);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-hand: var(--hand);
+  --color-hand-ink: var(--hand-ink);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
   --color-caution: var(--caution);
+  --color-caution-wash: var(--caution-wash);
   --color-nodata: var(--nodata);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-chart-a: var(--chart-a);
+  --color-chart-b: var(--chart-b);
+  --color-chart-c: var(--chart-c);
   --color-banner: var(--banner);
   --color-on-banner: var(--on-banner);
+  --color-scrim: var(--scrim);
 
   --spacing-banner: var(--banner-h);
   --spacing-row: var(--row-h);
@@ -129,8 +187,9 @@ html {
   --spacing-cell: var(--cell-x);
   --spacing-panel: var(--panel-pad);
   --spacing-touch: var(--touch);
+  --spacing-rail: var(--rail-w);
 
-  /* Words: Atkinson Hyperlegible Next. Numbers: IBM Plex Sans. Code: IBM Plex Mono. */
+  /* Words: Atkinson Hyperlegible Next. Numbers and dates: IBM Plex Sans. Ids: IBM Plex Mono. */
   --font-words: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --font-numbers: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-code: "IBM Plex Mono", ui-monospace, monospace;
@@ -172,7 +231,7 @@ html {
   @keyframes changed {
     0%,
     70% {
-      box-shadow: inset 3px 0 0 var(--purple);
+      box-shadow: inset 3px 0 0 var(--hand);
     }
     100% {
       box-shadow: inset 3px 0 0 transparent;
@@ -182,15 +241,22 @@ html {
 
 @layer base {
   body {
-    background: var(--sand);
+    background: var(--ground);
     color: var(--ink-soft);
     font-family: var(--font-words);
     font-weight: 400;
   }
 
+  /* A themed region (the kitchen sink's side-by-side columns) paints its own ground and text. */
+  [data-theme] {
+    background: var(--ground);
+    color: var(--ink-soft);
+  }
+
   /* Every number: IBM Plex Sans with tabular figures. */
   .num,
   table,
+  time,
   input[inputmode="decimal"] {
     font-family: var(--font-numbers);
     font-variant-numeric: tabular-nums;
@@ -234,7 +300,7 @@ html {
 
 /* A table's sticky first column casts a soft edge once the table scrolls sideways. */
 [data-fade-start] .sticky-col {
-  box-shadow: 6px 0 8px -6px oklch(25.1% 0.029 156.2 / 0.3);
+  box-shadow: 6px 0 8px -6px var(--shadow-edge);
 }
 
 /* No-data bars: the nodata tone, always hatched (never colour alone). */
@@ -242,12 +308,12 @@ html {
   background-image: repeating-linear-gradient(135deg, var(--nodata) 0 2px, transparent 2px 5px);
 }
 
-/* The synthetic banner: ochre with a light hatch, unmistakable for app chrome. */
+/* The synthetic banner and the Fictional label: ochre with a light hatch, unmistakable for chrome. */
 .banner-hatch {
   background-color: var(--banner);
   background-image: repeating-linear-gradient(
     135deg,
-    color-mix(in oklch, var(--ink) 12%, transparent) 0 2px,
+    color-mix(in oklch, var(--on-banner) 12%, transparent) 0 2px,
     transparent 2px 9px
   );
 }
@@ -255,6 +321,43 @@ html {
 /* A row that entered the results because of the user's edit: a purple bar that fades. */
 .entered {
   animation: var(--animate-changed);
+}
+
+/* Skeletons: a slow sheen across dune, shaped like what's coming (components/ui/Skeleton). */
+@keyframes sheen {
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg in oklch, var(--dune), var(--row-hover), var(--dune));
+  background-size: 200% 100%;
+  animation: sheen 1.2s linear infinite;
+}
+
+/* A panel slides in when the user opens it; a fill gets one stamp. Both answer a change. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes stamp {
+  0% {
+    transform: scale(1.4) rotate(-6deg);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -267,6 +370,6 @@ html {
   }
   /* Same information, no motion: the bar shows statically. */
   .entered {
-    box-shadow: inset 3px 0 0 var(--purple);
+    box-shadow: inset 3px 0 0 var(--hand);
   }
 }

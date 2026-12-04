@@ -55,6 +55,13 @@ function typingIn(el: EventTarget | null): boolean {
   return el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
 }
 
+const OPEN_PALETTE_EVENT = "glint:open-palette";
+
+/** Opens the palette from anywhere (the rail's Research entry). */
+export function openPalette(): void {
+  window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+}
+
 /** Header trigger plus the palette dialog. One instance, in AppHeader. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -70,8 +77,16 @@ export function CommandPalette() {
       opener.current = document.activeElement as HTMLElement | null;
       setOpen(true);
     };
+    const onOpen = () => {
+      opener.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
+    };
   }, []);
 
   const close = () => {
@@ -88,13 +103,13 @@ export function CommandPalette() {
           opener.current = e.currentTarget;
           setOpen(true);
         }}
-        className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-sand-soft/60 px-3 text-label text-on-forest hover:border-on-forest sm:w-72"
+        className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-band-soft/60 px-3 text-label text-band-ink hover:border-band-ink sm:w-72"
       >
         <Icon name="search" />
         <span className="hidden truncate sm:inline">Search ticker or company</span>
         <span className="sr-only sm:hidden">Search</span>
-        <kbd aria-hidden className="ml-auto hidden rounded-control border border-sand-soft/50 px-1.5 text-meta sm:inline">
-          /
+        <kbd aria-hidden className="ml-auto hidden rounded-control border border-band-soft/50 px-1.5 text-meta sm:inline">
+          ⌘K
         </kbd>
       </button>
       {/* Portal: the header is a sticky stacking context, so the overlay must live on <body>. */}
@@ -234,7 +249,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const searchFailed = q.trim() !== "" && search.isError;
 
   return (
-    <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-ink/20 sm:p-4 sm:pt-[15dvh]" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-50 flex items-start justify-center bg-scrim sm:p-4 sm:pt-[15dvh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -285,7 +300,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
                     onMouseMove={() => setActive(flat.indexOf(it))}
                     onClick={(e) => choose(it, e.metaKey || e.ctrlKey)}
                     className={`flex min-h-10 cursor-pointer items-baseline gap-3 rounded-in-sheet px-2 py-1.5 ${
-                      isActive ? "bg-purple/10 shadow-[inset_3px_0_0_var(--purple)]" : ""
+                      isActive ? "bg-hand/10 shadow-[inset_3px_0_0_var(--hand)]" : ""
                     }`}
                   >
                     <ItemView it={it} active={isActive} />
@@ -309,21 +324,23 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
 }
 
 function ItemView({ it, active }: { it: Item; active: boolean }) {
-  const main = active ? "text-purple-ink" : "text-ink-soft";
+  const main = active ? "text-hand-ink" : "text-ink-soft";
+  // The active row's purple wash lowers muted below 4.5:1 in Night, so its meta steps up a tier.
+  const sub = active ? "text-ink-soft" : "text-muted";
   switch (it.kind) {
     case "company":
       return (
         <>
-          <span className="num w-16 shrink-0 text-label font-semibold text-forest">{it.ticker}</span>
+          <span className="num w-16 shrink-0 text-label font-semibold text-brand">{it.ticker}</span>
           <span className={`min-w-0 flex-1 truncate text-label ${main}`}>{it.name}</span>
-          <span className="hidden shrink-0 text-meta text-muted sm:inline">{it.sector}</span>
+          <span className={`hidden shrink-0 text-meta sm:inline ${sub}`}>{it.sector}</span>
         </>
       );
     case "preset":
       return (
         <>
           <span className={`text-label ${main}`}>Apply preset: {it.name}</span>
-          <span className="hidden min-w-0 flex-1 truncate text-meta text-muted sm:inline">{it.summary}</span>
+          <span className={`hidden min-w-0 flex-1 truncate text-meta sm:inline ${sub}`}>{it.summary}</span>
         </>
       );
     case "filter":

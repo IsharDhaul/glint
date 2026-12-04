@@ -192,7 +192,7 @@ export function CompareSheet({
   };
 
   return createPortal(
-    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-end justify-center bg-ink/30" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-end justify-center bg-scrim" onMouseDown={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -235,7 +235,7 @@ export function CompareSheet({
                 {pinned.map((p) => (
                   <th key={p.ticker} scope="col" className="min-w-36 px-3 py-2 text-left font-normal sm:min-w-44">
                     <div className="flex items-start justify-between gap-1">
-                      <button type="button" onClick={() => onOpenCompany(p.ticker)} className="num text-section font-semibold text-forest underline-offset-2 hover:underline">
+                      <button type="button" onClick={() => onOpenCompany(p.ticker)} className="num text-section font-semibold text-brand underline-offset-2 hover:underline">
                         {p.ticker}
                       </button>
                       <IconButton label={`Unpin ${p.ticker}`} onClick={() => onUnpin(p.ticker)}>
@@ -264,7 +264,7 @@ export function CompareSheet({
                   if (!o || o.get("universe") === false) return <span className="text-label text-ink-soft">Outside the screen&apos;s universe</span>;
                   const failed = rows.filter((r) => r.path !== null && o.get(r.path) === false).length;
                   return failed === 0 ? (
-                    <span className="inline-flex items-center gap-1 text-label text-ink-soft"><Icon name="check" className="text-forest" />Passes all {formatCount(filters)}</span>
+                    <span className="inline-flex items-center gap-1 text-label text-ink-soft"><Icon name="check" className="text-brand" />Passes all {formatCount(filters)}</span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-label text-ink-soft"><Icon name="cross" className="text-neg" />Fails {formatCount(failed)} of {formatCount(filters)}</span>
                   );
@@ -287,7 +287,7 @@ export function CompareSheet({
                         <td key={p.ticker} className="px-3 py-2">
                           <div className="flex items-center gap-1.5">
                             {passed !== undefined && (
-                              <span className={passed ? "text-forest" : "text-neg"}>
+                              <span className={passed ? "text-brand" : "text-neg"}>
                                 <Icon name={passed ? "check" : "cross"} />
                                 <span className="sr-only">{passed ? "Passed" : "Failed"}</span>
                               </span>

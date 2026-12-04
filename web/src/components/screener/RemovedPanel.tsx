@@ -108,7 +108,7 @@ export const RemovedPanel = memo(function RemovedPanel({
             const count = relaxed ? preview(relaxed) : null;
             return (
               <li key={r.row} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-1.5 sm:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7rem_auto]">
-                <span className="num text-label font-semibold text-forest">{r.ticker}</span>
+                <span className="num text-label font-semibold text-brand">{r.ticker}</span>
                 <span className="truncate text-label text-ink-soft">{r.name}</span>
                 <span className="num text-right text-cell text-ink">
                   {r.value === null ? (

@@ -186,14 +186,14 @@ function FilterRowView({
             <Histogram dist={dist} threshold={Array.isArray(cond.value) ? (cond.value as [number, number]) : null} cmp={cond.cmp} unit={unit} label={`${name} distribution in the universe`} />
           )}
           {def && (
-            <Link href={metricHref(def.id)} className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+            <Link href={metricHref(def.id)} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
               <Icon name="info" />
               How {name} is computed
             </Link>
           )}
           {kind !== "none" && (
             <label className="flex items-center gap-2 text-label text-ink-soft">
-              <input type="checkbox" checked={cond.missing === "pass"} onChange={(e) => set({ missing: e.target.checked ? "pass" : "fail" })} className="accent-forest" />
+              <input type="checkbox" checked={cond.missing === "pass"} onChange={(e) => set({ missing: e.target.checked ? "pass" : "fail" })} className="accent-brand" />
               Missing values pass
               {!inGroup && step && cond.missing !== "pass" && step.removed_missing > 0 && (
                 <span className="num text-meta text-muted">(+{formatCount(step.removed_missing)})</span>
@@ -283,7 +283,7 @@ export function ValueFields({
               {sectors.map((s) => {
                 const on = chosen.includes(s);
                 return (
-                  <label key={s} className={`cursor-pointer rounded-full border px-2 py-0.5 text-meta ${on ? "border-forest bg-forest/10 text-forest" : "border-line-strong text-muted"}`}>
+                  <label key={s} className={`cursor-pointer rounded-full border px-2 py-0.5 text-meta ${on ? "border-brand bg-brand/10 text-brand" : "border-line-strong text-muted"}`}>
                     <input
                       type="checkbox"
                       className="sr-only"

@@ -24,7 +24,7 @@ export function StatusBanner({
       <div role="alert" className="space-y-1 rounded-panel border-l-2 border-caution bg-paper p-panel">
         <p className="text-prose text-ink">No build yet.</p>
         <p className="text-label text-ink-soft">
-          Run <code className="font-code text-forest">glint refresh</code> first, then reload.
+          Run <code className="font-code text-brand">glint refresh</code> first, then reload.
         </p>
       </div>
     );
@@ -54,7 +54,7 @@ function describeFailure(error: unknown, kind: "network" | "no_build" | "http"):
       title: "Can't reach the Glint API",
       next: (
         <>
-          Check that the API is running (<code className="font-code text-forest">make dev-api</code>), then reload.
+          Check that the API is running (<code className="font-code text-brand">make dev-api</code>), then reload.
         </>
       ),
     };

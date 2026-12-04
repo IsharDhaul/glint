@@ -32,7 +32,7 @@ export function InfoMark({ note }: { note: CellNote }) {
         </>
       }
     >
-      <span role="img" aria-label="Note" className="ml-0.5 text-meta text-forest">
+      <span role="img" aria-label="Note" className="ml-0.5 text-meta text-brand">
         <Icon name="info" />
       </span>
     </Tooltip>

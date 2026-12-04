@@ -78,7 +78,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
       onStep={order.length > 1 ? step : undefined}
       title={
         <>
-          <span className="num text-title font-semibold text-forest">{ticker}</span>{" "}
+          <span className="num text-title font-semibold text-brand">{ticker}</span>{" "}
           <span className="text-section text-ink">{data ? displayName(data.company.name) : null}</span>
         </>
       }
@@ -87,11 +87,11 @@ export const CompanyDrawer = memo(function CompanyDrawer({
         ticker && (
           <>
             {onPin && (
-              <IconButton label={isPinned ? `Unpin ${ticker}` : `Pin ${ticker} for comparison (x)`} onClick={() => onPin(ticker)} className={isPinned ? "text-forest" : ""}>
+              <IconButton label={isPinned ? `Unpin ${ticker}` : `Pin ${ticker} for comparison (x)`} onClick={() => onPin(ticker)} className={isPinned ? "text-brand" : ""}>
                 <Icon name="pin" weight={isPinned ? 600 : 400} />
               </IconButton>
             )}
-            <Link href={pageHref} className="inline-flex h-ctl items-center rounded-control px-2 text-label text-forest underline underline-offset-2">
+            <Link href={pageHref} className="inline-flex h-ctl items-center rounded-control px-2 text-label text-brand underline underline-offset-2">
               Full page
             </Link>
           </>

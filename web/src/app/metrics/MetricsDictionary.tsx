@@ -70,7 +70,7 @@ export function MetricsDictionary() {
           placeholder="Search by name, id, formula or input…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="h-ctl w-72 max-w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-forest"
+          className="h-ctl w-72 max-w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-brand"
         />
         <p className="num text-meta text-muted" aria-live="polite">
           {formatCount(shown.length)} of {formatCount(all.length)}
@@ -135,7 +135,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
     });
   };
   return (
-    <article id={m.id} aria-labelledby={`${m.id}-h`} className={`space-y-3 rounded-panel bg-paper p-panel ${targeted ? "shadow-[inset_2px_0_0_var(--purple)]" : ""}`}>
+    <article id={m.id} aria-labelledby={`${m.id}-h`} className={`space-y-3 rounded-panel bg-paper p-panel ${targeted ? "shadow-[inset_2px_0_0_var(--hand)]" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id={`${m.id}-h`} className="text-section font-semibold text-ink">
@@ -162,7 +162,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
 
       <div className="space-y-1">
         <h3 className="text-label font-medium text-muted">Formula</h3>
-        <Formula formula={formula} className="block rounded-panel bg-sand/60 px-3 py-2 text-cell break-words text-ink-soft" />
+        <Formula formula={formula} className="block rounded-panel bg-ground/60 px-3 py-2 text-cell break-words text-ink-soft" />
         {rules && <p className="max-w-prose text-label text-ink-soft">{rules}</p>}
       </div>
 
@@ -194,7 +194,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
             <span key={i}>
               {k > 0 && ", "}
               {names.has(i) && i !== m.id ? (
-                <a href={`#${i}`} className="text-forest underline underline-offset-2">
+                <a href={`#${i}`} className="text-brand underline underline-offset-2">
                   {names.get(i)}
                 </a>
               ) : (

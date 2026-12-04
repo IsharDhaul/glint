@@ -151,7 +151,7 @@ export const ResultsTable = memo(function ResultsTable({
           {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} ${total === 1 ? "company" : "companies"}`}
         </p>
         {pending && (
-          <span role="status" data-testid="results-pending" className="text-meta text-forest">
+          <span role="status" data-testid="results-pending" className="text-meta text-brand">
             Updating…
           </span>
         )}
@@ -244,7 +244,7 @@ export const ResultsTable = memo(function ResultsTable({
                   }}
                   onMouseEnter={() => setHovered(r.cik)}
                   onMouseLeave={() => setHovered((h) => (h === r.cik ? null : h))}
-                  className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune aria-selected:bg-dune aria-selected:shadow-[inset_3px_0_0_var(--purple)] ${
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune aria-selected:bg-dune aria-selected:shadow-[inset_3px_0_0_var(--hand)] ${
                     freshTickers.has(r.ticker) ? "entered" : ""
                   }`}
                 >
@@ -264,11 +264,11 @@ export const ResultsTable = memo(function ResultsTable({
                           <th
                             key={cell.id}
                             scope="row"
-                            className="sticky-col num sticky left-0 z-10 bg-paper px-cell text-left font-semibold whitespace-nowrap text-forest group-hover:bg-row-hover group-focus-visible:bg-dune group-aria-selected:bg-dune"
+                            className="sticky-col num sticky left-0 z-10 bg-paper px-cell text-left font-semibold whitespace-nowrap text-brand group-hover:bg-row-hover group-focus-visible:bg-dune group-aria-selected:bg-dune"
                           >
                             {r.ticker}
                             {pinned.includes(r.ticker) && (
-                              <span className="ml-1 text-meta text-forest" title="Pinned for comparison">
+                              <span className="ml-1 text-meta text-brand" title="Pinned for comparison">
                                 <Icon name="pin" label="pinned" />
                               </span>
                             )}
@@ -315,7 +315,7 @@ export const ResultsTable = memo(function ResultsTable({
                             <MetricValue def={def} value={v} note={note} slot={def.numeric} />
                             {p !== null && (
                               <span aria-hidden className="absolute right-cell bottom-1 left-cell h-0.5 rounded-full bg-line" title={`Sector percentile p${Math.round(p * 100)}`}>
-                                <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-forest" style={{ left: `${p * 100}%` }} />
+                                <span className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand" style={{ left: `${p * 100}%` }} />
                               </span>
                             )}
                           </td>

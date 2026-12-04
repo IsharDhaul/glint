@@ -74,7 +74,7 @@ export function Menu({
         }}
         className={
           variant === "band"
-            ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-label text-sand-soft transition-colors duration-150 ease-out hover:text-on-forest"
+            ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-label text-band-soft transition-colors duration-150 ease-out hover:text-band-ink"
             : "inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft transition-colors duration-150 ease-out hover:border-ink-soft"
         }
       >
@@ -104,7 +104,7 @@ export function Menu({
               className="flex w-full items-start gap-2 rounded-in-sheet px-2.5 py-1.5 text-left text-label text-ink-soft hover:bg-dune/50 focus:bg-dune/50"
             >
               {item.checked !== undefined && (
-                <span aria-hidden className="w-3 shrink-0 text-forest">
+                <span aria-hidden className="w-3 shrink-0 text-brand">
                   {item.checked ? <Icon name="check" /> : null}
                 </span>
               )}

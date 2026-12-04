@@ -68,7 +68,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
         <span className="text-label font-semibold text-ink-soft">{def.name}</span>
         <span aria-hidden className="flex items-center gap-3 text-meta text-muted">
           <span className="inline-flex items-center gap-1">
-            <span className="inline-block size-1.5 rounded-full bg-forest" />
+            <span className="inline-block size-1.5 rounded-full bg-brand" />
             FY
           </span>
           <span className="inline-flex items-center gap-1">
@@ -93,7 +93,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
                 <ReferenceArea key={i} x1={g.x1} x2={g.x2} fill={`url(#${patternId})`} fillOpacity={1} ifOverflow="extendDomain" />
               ))}
               <Line data={ttm} dataKey="value" name="TTM" stroke="var(--ink-soft)" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
-              <Line data={fy} dataKey="value" name="FY" stroke="var(--forest)" strokeWidth={1.75} dot={{ r: 2, fill: "var(--forest)", strokeWidth: 0 }} connectNulls={false} isAnimationActive={false} />
+              <Line data={fy} dataKey="value" name="FY" stroke="var(--brand)" strokeWidth={1.75} dot={{ r: 2, fill: "var(--brand)", strokeWidth: 0 }} connectNulls={false} isAnimationActive={false} />
               <Tooltip
                 cursor={{ stroke: "var(--line-strong)" }}
                 content={({ active, payload }) => {

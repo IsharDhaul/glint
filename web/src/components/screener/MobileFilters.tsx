@@ -13,7 +13,7 @@ import { formatCount } from "@/lib/format";
  */
 export function FiltersBar({ filters, results, onOpen, summary }: { filters: number; results: number | null; onOpen: () => void; summary?: ReactNode }) {
   return (
-    <div className="sticky top-[calc(var(--banner-h)+var(--header-h))] z-10 -mx-4 border-b border-line bg-sand/95 px-4 py-2 backdrop-blur-sm">
+    <div className="sticky top-[calc(var(--banner-h)+var(--header-h))] z-10 -mx-4 border-b border-line bg-ground/95 px-4 py-2 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <p className="num text-label text-ink-soft" aria-live="polite">
           {formatCount(filters)} {filters === 1 ? "filter" : "filters"}
@@ -95,7 +95,7 @@ export function FiltersSheet({
       ? "inset-x-0 bottom-0 h-[90dvh] rounded-t-sheet"
       : "top-banner bottom-0 left-0 w-[24rem] max-w-[90vw] rounded-r-sheet";
   return createPortal(
-    <div className="fixed inset-x-0 top-banner bottom-0 z-30 bg-ink/30" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-30 bg-scrim" onMouseDown={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -103,7 +103,7 @@ export function FiltersSheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()}
-        className={`fixed flex flex-col bg-sand shadow-overlay focus:outline-none ${placement}`}
+        className={`fixed flex flex-col bg-ground shadow-overlay focus:outline-none ${placement}`}
       >
         <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
           <h2 id={titleId} className="text-section font-semibold text-ink">

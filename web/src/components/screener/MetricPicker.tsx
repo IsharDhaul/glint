@@ -68,7 +68,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
   };
 
   return (
-    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-ink/20 p-4 pt-[12dvh]" onMouseDown={onClose}>
+    <div className="fixed inset-x-0 top-banner bottom-0 z-40 flex items-start justify-center bg-scrim p-4 pt-[12dvh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -94,7 +94,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
               setActive(0);
             }}
             onKeyDown={onKey}
-            className="h-ctl w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-forest"
+            className="h-ctl w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-brand"
           />
         </div>
         <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_18rem]">
@@ -154,7 +154,7 @@ function Preview({ option }: { option: Option }) {
         <dt className="text-muted">Source</dt>
         <dd>{TIER_LABEL[d.tier]}</dd>
       </dl>
-      <a href={metricHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-label text-forest underline underline-offset-2">
+      <a href={metricHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
         Full entry in the metric dictionary
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
