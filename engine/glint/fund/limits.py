@@ -125,9 +125,10 @@ def average_daily_dollar_volume(bars: Sequence[tuple[float, float]]) -> float | 
 
 
 def sessions_old(calendar: Sequence[date], close_date: date, session: date) -> int | None:
-    """Sessions in the calendar after `close_date`, up to and including `session`. None if the
-    session isn't in the calendar or the close is dated after it."""
-    if session not in calendar or close_date > session:
+    """Sessions in the calendar after `close_date`, up to and including `session`. None unless
+    both are sessions in the calendar and the close isn't after the session: a calendar that
+    doesn't reach back to the close can't say how old it is."""
+    if session not in calendar or close_date not in calendar or close_date > session:
         return None
     return sum(1 for d in calendar if close_date < d <= session)
 
@@ -160,11 +161,15 @@ def order_quantity(book: Book, ticker: str, close: float, size: float) -> float:
 
 def _shares(target: float, nav: float, held: float, price: float) -> float:
     """Shares that move the name to `target` of `nav`. An order worth less than `NO_ORDER` of
-    NAV is float noise from converting the current weight back to shares: it is no order."""
+    NAV is float noise from converting the current weight back to shares: it is no order.
+    A long target never sells more shares than are held."""
     delta = target * nav - held * price
     if abs(delta) <= NO_ORDER * nav:
         return 0.0
-    return delta / price
+    if target == 0:
+        return -held  # an exit sells exactly what is held: float division could sell more
+    q = delta / price
+    return max(q, -held) if target > 0 else q  # a long target never sells past zero
 
 
 def _held(book: Book, ticker: str) -> float:
@@ -250,6 +255,10 @@ def _over(a: float, b: float) -> bool:
     return a > b
 
 
+def _at_or_over(a: float, b: float) -> bool:
+    return a >= b
+
+
 def _under(a: float, b: float) -> bool:
     return a < b
 
@@ -275,6 +284,8 @@ def _single_name(c: _Ctx, st: _State | None) -> LimitResult:
     lim, t = c.limits.single_name_max, c.trade.ticker
     if st is None:
         return _no_price(LimitId.SINGLE_NAME, lim, f"{t}'s weight can't be measured")
+    if st.nav_after <= 0:
+        return _no_nav(LimitId.SINGLE_NAME, lim)
     v = st.name_after
     shown = _pct_against(v, lim, _over)
     if v <= lim:
@@ -331,6 +342,8 @@ def _sector(c: _Ctx, st: _State | None) -> LimitResult:
             sentence=f"Sector exposure can't be measured: no Glint sector for {names}.",
             note=_missing(f"No Glint sector for {names}"),
         )
+    if st.nav_after <= 0:
+        return _no_nav(LimitId.SECTOR, lim)
     sector = c.trade.sector
     assert sector is not None
     v = st.sector_after
@@ -354,6 +367,20 @@ def _cash_floor(c: _Ctx, st: _State | None) -> LimitResult:
     floor = c.limits.cash_floor
     if st is None:
         return _no_price(LimitId.CASH_FLOOR, floor, "cash after the trade can't be measured")
+    if st.nav_after <= 0 or st.cash_after < 0:
+        return LimitResult(
+            limit=LimitId.CASH_FLOOR,
+            value=None,
+            threshold=floor,
+            passed=False,
+            sentence=(
+                f"Cash would be negative ({st.cash_after:,.2f}) after the trade's cost: "
+                "the fund can't pay for it."
+            ),
+            note=CellNote(
+                code=NoteCode.NEGATIVE_DENOMINATOR, message="Cash or NAV below zero after the trade"
+            ),
+        )
     v = st.cash_after / st.nav_after
     shown = _pct_against(v, floor, _under)
     base = f"Cash would be {shown} against a {_limit_pct(floor)} floor."
@@ -429,7 +456,7 @@ def _daily_turnover(c: _Ctx, st: _State | None) -> LimitResult:
 
 
 def _no_shorts(c: _Ctx) -> LimitResult:
-    signed = c.trade.size if c.trade.direction is Direction.LONG else -c.trade.size
+    signed = (c.trade.size if c.trade.direction is Direction.LONG else -c.trade.size) + 0.0
     short = c.trade.direction is Direction.SHORT or signed < 0
     # Fund v1 holds longs and cash (D5): `allow_shorts` is refused by the mandate's validation,
     # and a short fails here whatever the mandate says.
@@ -504,7 +531,8 @@ def _drawdown(c: _Ctx, st: _State | None) -> LimitResult:
     dd = c.drawdown
     if dd is None:
         return _no_price(LimitId.DRAWDOWN_BRAKE, brake, "NAV can't be measured")
-    below = "The fund is at its peak" if dd == 0 else f"The fund is {_pct(abs(dd))} below its peak"
+    shown = _pct_against(abs(dd), abs(brake), _at_or_over)
+    below = "The fund is at its peak" if dd == 0 else f"The fund is {shown} below its peak"
     on = dd <= brake
     buying = st is not None and st.q > 0
     if not on:
@@ -529,6 +557,19 @@ def _drawdown(c: _Ctx, st: _State | None) -> LimitResult:
         threshold=brake,
         passed=True,
         sentence=f"{below}, past the {_limit_pct(-brake)} drawdown brake; selling is allowed.",
+    )
+
+
+def _no_nav(limit: LimitId, threshold: float) -> LimitResult:
+    return LimitResult(
+        limit=limit,
+        value=None,
+        threshold=threshold,
+        passed=False,
+        sentence="The trade's cost would leave the fund with no NAV, so no weight can be measured.",
+        note=CellNote(
+            code=NoteCode.NEGATIVE_DENOMINATOR, message="NAV at or below zero after the trade"
+        ),
     )
 
 
@@ -564,6 +605,10 @@ def _validate(book: Book, trade: ProposedTrade) -> None:
             raise LimitInputError(f"{h.ticker}: quantity must be > 0 in a long-only book")
         if not (math.isfinite(h.close) and h.close > 0):
             raise LimitInputError(f"{h.ticker}: close must be > 0")
+        if h.ticker == trade.ticker and h.sector != trade.sector:
+            raise LimitInputError(
+                f"{trade.ticker}: the proposal says {trade.sector}, the book says {h.sector}"
+            )
 
 
 def _results(c: _Ctx, st: _State | None) -> list[LimitResult]:
@@ -669,11 +714,14 @@ def _largest_passing(
             else:
                 bad = mid
         best = ok
-        best = (
-            math.floor(best / SIZE_STEP) * SIZE_STEP
-            if up
-            else math.ceil(best / SIZE_STEP) * SIZE_STEP
-        )
+        if up:
+            best = math.floor(best / SIZE_STEP) * SIZE_STEP
+            if best > ok:  # float division can land a grid step past the boundary
+                best -= SIZE_STEP
+        else:
+            best = math.ceil(best / SIZE_STEP) * SIZE_STEP
+            if best < ok:
+                best += SIZE_STEP
         if (up and best <= current) or (not up and best >= current):
             return current
     if not all_pass(best):

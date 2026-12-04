@@ -12,6 +12,7 @@ can switch a limit off: a mandate can be changed, but only into another complete
 `check` then enforces (principle 11).
 """
 
+import math
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -38,6 +39,13 @@ class NoFundError(MandateError):
 def problems(limits: MandateLimits) -> list[str]:
     """Why these limits can't govern the fund, in plain words. Empty when they can."""
     found: list[str] = []
+    for name, value in limits.model_dump().items():
+        if isinstance(value, float) and not math.isfinite(value):
+            found.append(f"{name} must be a finite number")
+    if limits.order_max_adv_fraction > 1:
+        found.append("order_max_adv_fraction above 1 (a whole day's volume) is no limit")
+    if limits.slippage_bps >= 10_000:
+        found.append("slippage_bps must be below 10,000 (100%)")
     if limits.stale_price_max_sessions is None:
         found.append("the stale-price limit (stale_price_max_sessions) is not set")
     if limits.allow_shorts:

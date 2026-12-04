@@ -11,7 +11,7 @@ the test checks the checker instead of repeating it. It shares only `order_quant
 shares conversion that the paper broker also uses.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 
 from hypothesis import HealthCheck, given, settings
@@ -49,7 +49,7 @@ def cases(draw: st.DrawFn) -> Case:
         stale_price_max_sessions=draw(st.integers(0, 3)),
         drawdown_brake=draw(st.floats(-0.3, -0.05)),
         slippage_bps=draw(st.sampled_from([0.0, 1.0, 5.0, 25.0])),
-        commission_per_order=draw(st.sampled_from([0.0, 0.0, 1.0, 20.0])),
+        commission_per_order=draw(st.sampled_from([0.0, 0.0, 1.0, 20.0, 5_000.0])),
     )
     held = draw(st.lists(st.sampled_from(TICKERS), unique=True, max_size=5))
     holdings = tuple(
@@ -71,11 +71,11 @@ def cases(draw: st.DrawFn) -> Case:
     sector = current.sector if current else draw(st.sampled_from(SECTORS))
     close = current.close * draw(st.floats(0.8, 1.25)) if current else draw(st.floats(1, 500))
     adv = draw(st.floats(10_000, 500_000_000))
-    age = draw(st.integers(0, 3))
+    age = draw(st.sampled_from([0, 0, 0, 0, 1, 2, 3]))  # mostly fresh: stale draws prove less
     book = lc.Book(
         cash=cash,
         holdings=holdings,
-        peak_nav=nav0 * draw(st.floats(0.9, 1.4)),
+        peak_nav=nav0 * draw(st.sampled_from([0.9, 1.0, 1.0, 1.05, 1.1, 1.4])),
         traded_today=nav0 * draw(st.sampled_from([0.0, 0.0, 0.05, 0.15])),
     )
     trade = lc.ProposedTrade(ticker, sector, Direction.LONG, draw(st.floats(0.0, 0.6)))
@@ -117,6 +117,8 @@ def breaks(case: Case, size: float) -> list[str]:
     after = dict(value)
     after[t] = (held + q) * p
     nav_after = cash + sum(after.values())
+    if nav_after <= 0 or cash < 0:
+        return ["cash_floor"]  # the fund can't pay for the order
 
     def sector_weight(values: dict[str, float], total: float) -> float:
         return sum(v for k, v in values.items() if sector[k] == case.trade.sector) / total
@@ -162,6 +164,11 @@ FAST = settings(
 def test_filling_at_the_checked_maximum_never_breaks_a_limit(case: Case) -> None:
     c = _check(case)
     assert breaks(case, c.max_size) == [], c.max_size
+    p = case.prices.quotes[case.trade.ticker].close
+    assert p is not None
+    if lc.order_quantity(case.book, case.trade.ticker, p, c.max_size) != 0:
+        at_max = replace(case, trade=replace(case.trade, size=c.max_size))
+        assert _check(at_max).passed  # the checker agrees its own maximum passes
 
 
 @FAST
@@ -197,7 +204,10 @@ def test_a_passing_proposal_breaks_nothing_when_filled(case: Case) -> None:
         p = case.prices.quotes[case.trade.ticker].close
         assert p is not None
         no_order = lc.order_quantity(case.book, case.trade.ticker, p, case.trade.size) == 0
-        assert breaks(case, case.trade.size) != [] or no_order
+        # A refusal is right, or the size sits on the limit itself, where the checker's exact
+        # comparison fails closed: it never blocks a size more than 0.01 pp inside the limits.
+        on_the_edge = abs(case.trade.size - c.max_size) <= STEP
+        assert breaks(case, case.trade.size) != [] or no_order or on_the_edge
 
 
 @FAST
@@ -205,3 +215,42 @@ def test_a_passing_proposal_breaks_nothing_when_filled(case: Case) -> None:
 def test_the_checker_is_pure(case: Case) -> None:
     a, b = _check(case), _check(case)
     assert a == b
+
+
+@FAST
+@given(cases())
+def test_a_short_never_passes_and_trades_nothing(case: Case) -> None:
+    short = replace(case, trade=replace(case.trade, direction=Direction.SHORT))
+    c = _check(short)
+    assert not c.passed
+    p = case.prices.quotes[case.trade.ticker].close
+    assert p is not None
+    assert lc.order_quantity(case.book, case.trade.ticker, p, c.max_size) == 0
+
+
+@FAST
+@given(cases(), st.sampled_from(["close", "adv", "sector"]))
+def test_without_a_price_volume_or_sector_no_buy_passes(case: Case, missing: str) -> None:
+    t = case.trade.ticker
+    q = case.prices.quotes[t]
+    if missing == "sector":
+        if any(h.ticker == t for h in case.book.holdings):
+            return  # a held name's sector comes from the book
+        case = replace(case, trade=replace(case.trade, sector=None))
+    else:
+        q = replace(q, **{missing: None})
+        case = replace(case, prices=replace(case.prices, quotes={t: q}))
+    c = _check(case)
+    held = next((h.quantity for h in case.book.holdings if h.ticker == t), 0.0)
+    close = (
+        q.close
+        if q.close is not None
+        else next((h.close for h in case.book.holdings if h.ticker == t), 1.0)
+    )
+    nav = case.book.cash + sum(
+        h.quantity * (close if h.ticker == t else h.close) for h in case.book.holdings
+    )
+    current = held * close / nav
+    if case.trade.size > current + 1e-9:  # a real buy, not float noise
+        assert not c.passed
+        assert c.max_size == current

@@ -270,3 +270,55 @@ def test_inputs_record_is_json_ready() -> None:
     assert orjson.loads(orjson.dumps(data))["proposal"] == {
         "ticker": "CCC", "sector": "Technology", "direction": "long", "size": 0.05,
     }  # fmt: skip
+
+
+# --- Review fixes: ways around the limits that must stay closed -----------------------------
+
+
+def test_a_proposal_whose_sector_disagrees_with_the_book_is_refused() -> None:
+    # AAA is Technology in the book; calling it Energy would dodge the 35% sector limit.
+    with pytest.raises(lc.LimitInputError, match="the book says"):
+        run(0.14, "AAA", sector=ENERGY, p=prices("AAA"))
+
+
+def test_a_calendar_that_does_not_reach_the_close_fails_closed() -> None:
+    old = lc.Quote(close=100.0, close_date=date(2026, 9, 1), adv=100_000_000)
+    short_cal = lc.Prices(session=SESSION, calendar=(SESSION,), quotes={"CCC": old})
+    r = result(run(0.01, sector=ENERGY, p=short_cal), LimitId.STALE_PRICE)
+    assert not r.passed and r.note is not None and r.note.code is NoteCode.STALE_DATA
+    weekend = lc.Quote(close=100.0, close_date=date(2026, 12, 6), adv=1e8)
+    cal = (*CAL, date(2026, 12, 7))
+    off = lc.Prices(session=cal[-1], calendar=cal, quotes={"CCC": weekend})
+    assert not result(run(0.01, sector=ENERGY, p=off), LimitId.STALE_PRICE).passed
+
+
+def test_a_cost_the_fund_cannot_pay_fails_instead_of_flipping_signs() -> None:
+    b = lc.Book(cash=1_000, holdings=(lc.Holding("EEE", ENERGY, 90, 100.0),), peak_nav=10_000)
+    c = run(0.10, sector=ENERGY, b=b, m=mandate(commission_per_order=5_000))
+    cash = result(c, LimitId.CASH_FLOOR)
+    assert not cash.passed and cash.value is None
+    assert cash.sentence.startswith("Cash would be negative")
+    assert not c.passed and c.max_size == 0.0
+
+
+def test_a_drawdown_breach_never_reads_like_a_pass() -> None:
+    near = result(
+        run(0.01, sector=ENERGY, b=book(peak=1_000_000 / (1 - 0.14996))), LimitId.DRAWDOWN_BRAKE
+    )
+    assert near.passed
+    assert near.sentence == "The fund is 14.996% below its peak; the drawdown brake is at 15%."
+    past = result(
+        run(0.01, sector=ENERGY, b=book(peak=1_000_000 / (1 - 0.15004))), LimitId.DRAWDOWN_BRAKE
+    )
+    assert not past.passed and "past the 15% drawdown brake" in past.sentence
+
+
+def test_a_zero_short_has_no_negative_zero() -> None:
+    r = result(run(0.0, direction=Direction.SHORT), LimitId.NO_SHORTS)
+    assert not r.passed and str(r.value) == "0.0"
+
+
+def test_selling_everything_sells_exactly_what_is_held() -> None:
+    held = 14566.55491513544
+    b = lc.Book(cash=4.0, holdings=(lc.Holding("EEE", ENERGY, held, 1.0),), peak_nav=20_000)
+    assert lc.order_quantity(b, "EEE", 1.125, 0.0) == -held

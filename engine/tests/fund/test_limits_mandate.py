@@ -5,6 +5,7 @@
 import sqlite3
 from pathlib import Path
 
+import orjson
 import pytest
 from fastapi.testclient import TestClient
 
@@ -216,3 +217,35 @@ def test_limits_model_is_the_contract() -> None:
     # The API body is the contract model itself: no extra knob can ride along.
     with pytest.raises(ValueError):
         MandateLimits.model_validate(_limits_body(override=True))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"order_max_adv_fraction": float("inf")},
+        {"order_max_adv_fraction": 1e9},
+        {"slippage_bps": float("inf")},
+        {"slippage_bps": 10_000},
+        {"commission_per_order": float("inf")},
+    ],
+)
+def test_non_finite_or_meaningless_limits_are_refused(change: dict[str, object]) -> None:
+    with pytest.raises(store.MandateError):
+        store.validate_limits(store.default_limits().model_copy(update=change))
+
+
+def test_api_refuses_an_infinite_limit_and_the_mandate_stays_readable(
+    api: tuple[TestClient, UserDatabase],
+) -> None:
+    client, db = api
+    owner = db.ensure()
+    con = db.connect()
+    store.initial_version(con, owner.id, _add_fund(con, owner.id))
+    con.close()
+    raw = orjson.dumps(_limits_body()).decode()
+    raw = raw.replace('"order_max_adv_fraction":0.01', '"order_max_adv_fraction":1e999')
+    assert "1e999" in raw
+    r = client.put("/api/fund/mandate", content=raw, headers={"content-type": "application/json"})
+    assert r.status_code == 422, r.text
+    got = client.get("/api/fund/mandate")
+    assert got.status_code == 200 and got.json()["mandate"]["version"] == 1
