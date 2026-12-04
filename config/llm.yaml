@@ -9,21 +9,24 @@ models:
 
 # List prices in USD per million tokens, with the date they were checked (PLAN.md §8, sources
 # there). null: not checked yet; the gateway refuses to estimate a call it can't price.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-04 (first-party
+# Claude API, global routing). cache_write is the 5-minute write, the only TTL the gateway uses.
+# Sonnet 5.5 cache hits are 0.05x input (footnote on that page); Haiku 5.5 uses the usual 0.1x.
 prices:
   claude-sonnet-5-5:
     input_per_mtok: 2.00
     output_per_mtok: 10.00
-    cache_read_per_mtok: null
-    cache_write_per_mtok: null
-    max_prompt_tokens: null
-    checked: 2026-12-02
+    cache_read_per_mtok: 0.10
+    cache_write_per_mtok: 2.50
+    max_prompt_tokens: null       # one price across the 1M context
+    checked: 2026-12-04
   claude-haiku-5-5:
     input_per_mtok: 0.10
     output_per_mtok: 0.50
-    cache_read_per_mtok: null
-    cache_write_per_mtok: null
-    max_prompt_tokens: 100000     # the listed price covers prompts up to this size
-    checked: 2026-12-02
+    cache_read_per_mtok: 0.01
+    cache_write_per_mtok: 0.125
+    max_prompt_tokens: 100000     # above this, Haiku 5.5 costs more; the gateway refuses
+    checked: 2026-12-04
 
 budget:
   monthly_usd: 50.00              # also set as the hard limit in the Anthropic Console (D10)

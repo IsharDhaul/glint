@@ -10,6 +10,7 @@ from glint.contracts.enums import LlmSurface, ModelRole
 from glint.llm.client import Completion, Gateway, PlainReason, build_request
 from glint.llm.config import GatewayConfig
 from glint.llm.transport import MissingRecordingError, ModelCallError, RawResponse, Request
+from glint.user.db import UserDatabase
 from tests.llm.conftest import PROMPT, PURPOSE, Note, Planter
 
 INPUTS = {"company": "Example Corp", "revenue": "$1.24B"}
@@ -91,17 +92,17 @@ def test_refusal_is_the_plain_view_without_retry(gateway: Gateway, plant: Plante
     assert result.plain_reason is PlainReason.REFUSAL
 
 
-def test_no_key_is_the_plain_view(cfg: GatewayConfig) -> None:
-    result = ask(Gateway(cfg, None))
+def test_no_key_is_the_plain_view(cfg: GatewayConfig, user_db: UserDatabase) -> None:
+    result = ask(Gateway(cfg, None, user_db))
     assert result.plain_reason is PlainReason.NO_API_KEY and result.call_id is None
 
 
-def test_api_error_is_the_plain_view(cfg: GatewayConfig) -> None:
+def test_api_error_is_the_plain_view(cfg: GatewayConfig, user_db: UserDatabase) -> None:
     class Failing:
         def send(self, request: Request) -> RawResponse:
             raise ModelCallError("API 529: overloaded")
 
-    result = ask(Gateway(cfg, Failing()))
+    result = ask(Gateway(cfg, Failing(), user_db))
     assert result.plain_reason is PlainReason.MODEL_ERROR
 
 

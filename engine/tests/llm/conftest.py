@@ -7,6 +7,7 @@ recordings come from `glint llm record <suite>` and say "recorded live" in their
 
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,8 +20,10 @@ from glint.llm.client import Gateway, build_request
 from glint.llm.config import GatewayConfig
 from glint.llm.prompts import Prompt
 from glint.llm.transport import RawResponse, ReplayTransport, Usage, write_recording
+from glint.user.db import UserDatabase
 from tests.conftest import make_settings
 
+NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
 PURPOSE = "test_note"
 PROMPT = Prompt(name="test_note", version="1", system="Write one note about the inputs.")
 
@@ -59,8 +62,15 @@ def cfg(tmp_path: Path) -> GatewayConfig:
 
 
 @pytest.fixture
-def gateway(cfg: GatewayConfig, recordings: Path) -> Gateway:
-    return Gateway(cfg, ReplayTransport(recordings))
+def user_db(tmp_path: Path) -> UserDatabase:
+    db = UserDatabase(tmp_path / "data" / "user.sqlite")
+    db.ensure()
+    return db
+
+
+@pytest.fixture
+def gateway(cfg: GatewayConfig, recordings: Path, user_db: UserDatabase) -> Gateway:
+    return Gateway(cfg, ReplayTransport(recordings), user_db, clock=lambda: NOW)
 
 
 Planter = Callable[..., Path]
