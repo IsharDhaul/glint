@@ -44,6 +44,7 @@ from glint.llm.budget import (
     month_to_date,
     run_spent,
 )
+from glint.llm.cache import AnswerCache, cache_key
 from glint.llm.config import GatewayConfig
 from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
 from glint.llm.metering import record_call
@@ -201,6 +202,7 @@ class _Call:
     run_id: str | None
     ref_kind: str | None
     ref_id: str | None
+    cache_key: str
 
     def request(self, feedback: tuple[str, str] | None = None) -> Request:
         return build_request(
@@ -223,6 +225,7 @@ class _Tally:
     attempts: int = 0
     latency_s: float = 0.0
     warned: bool = False
+    cache_hit: bool = False
     reasons: list[str] = field(default_factory=list[str])
 
 
@@ -235,11 +238,13 @@ class Gateway:
         transport: Transport | None,
         user_db: UserDatabase,
         *,
+        cache: AnswerCache | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.cfg = cfg
         self.transport = transport
         self.user_db = user_db
+        self.cache = cache
         self.clock = clock
 
     def complete[T: BaseModel](
@@ -281,9 +286,19 @@ class Gateway:
             run_id=run_id,
             ref_kind=ref_kind,
             ref_id=ref_id,
+            cache_key=cache_key(
+                model=self.cfg.model_for(model_role),
+                prompt=prompt,
+                schema=output_schema(schema),
+                inputs=inputs,
+                context=context,
+            ),
         )
         rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
         tally = _Tally()
+        hit = self._from_cache(call, schema, rules, tally)
+        if hit is not None:
+            return hit
         if self.transport is None:
             return self._finish(
                 call, tally, None, PlainReason.NO_API_KEY, message="no ANTHROPIC_API_KEY"
@@ -329,6 +344,7 @@ class Gateway:
             answer, why = parse_answer(raw, schema)
             failed = check(answer, source, rules) if answer is not None else [str(why)]
             if answer is not None and not failed:
+                self._to_cache(call, answer, tally.attempts)
                 return self._finish(call, tally, answer, None, grounding=_grounding(tally, answer))
             tally.reasons.extend(failed)
             feedback = (raw.text, "\n".join(f"- {r}" for r in failed))
@@ -336,6 +352,39 @@ class Gateway:
         message = "; ".join(tally.reasons)
         return self._finish(
             call, tally, None, PlainReason.GROUNDING_FAILED, grounding=grounding, message=message
+        )
+
+    def _from_cache[T: BaseModel](
+        self, call: _Call, schema: type[T], rules: GroundingRules, tally: _Tally
+    ) -> Completion[T] | None:
+        """A stored answer that still passes today's checks, for $0; else None (a miss)."""
+        if self.cache is None or self.cfg.mode is LlmMode.RECORD:
+            return None  # recording must reach the model, or replay would have nothing
+        cached = self.cache.get(call.cache_key)
+        if cached is None:
+            return None
+        try:
+            answer = schema.model_validate_json(cached.answer_json)
+        except ValidationError:
+            return None
+        if check(answer, source_text(call.inputs, call.context), rules):
+            return None
+        tally.cache_hit = True
+        grounding = GroundingResult(
+            passed=True, attempts=min(max(cached.attempts, 1), 2), reasons=[], fallback=False
+        )
+        return self._finish(call, tally, answer, None, grounding=grounding)
+
+    def _to_cache(self, call: _Call, answer: BaseModel, attempts: int) -> None:
+        if self.cache is None:
+            return
+        self.cache.put(
+            call.cache_key,
+            answer_json=answer.model_dump_json(),
+            attempts=attempts,
+            model=call.model,
+            prompt=call.prompt,
+            created_at=self.clock(),
         )
 
     def _finish[T: BaseModel](
@@ -350,7 +399,8 @@ class Gateway:
     ) -> Completion[T]:
         if reason is not None:
             log_event(log, "llm_plain", purpose=call.purpose, reason=reason.value, detail=message)
-        call_id = self._meter(call, tally, grounding) if tally.attempts else None
+        sent = tally.attempts or tally.cache_hit
+        call_id = self._meter(call, tally, grounding) if sent else None
         return Completion(
             answer=answer,
             plain_reason=reason,
@@ -360,7 +410,7 @@ class Gateway:
             prompt_version=call.prompt.version,
             usage=tally.usage,
             cost_usd=tally.cost,
-            cache_hit=False,
+            cache_hit=tally.cache_hit,
             call_id=call_id,
             budget_warning=tally.warned,
             messages=[message] if message else [],
@@ -382,7 +432,7 @@ class Gateway:
             cache_read_tokens=tally.usage.cache_read_tokens,
             cache_write_tokens=tally.usage.cache_write_tokens,
             cost_usd=tally.cost,
-            cache_hit=False,
+            cache_hit=tally.cache_hit,
             grounded=None if grounding is None else grounding.passed,
             attempts=tally.attempts,
             latency_ms=round(tally.latency_s * 1000),

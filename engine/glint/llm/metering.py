@@ -30,11 +30,9 @@ def record_call(con: sqlite3.Connection, row: LlmCallRow) -> None:
 
 
 def read_calls(con: sqlite3.Connection, owner_id: str) -> list[LlmCallRow]:
-    """Every call for an owner, oldest first (tests and `glint llm usage --calls`)."""
-    rows = con.execute(
-        f"SELECT {', '.join(_COLUMNS)} FROM llm_calls WHERE owner_id = ? ORDER BY created_at, id",
-        (owner_id,),
-    ).fetchall()
+    """Every call for an owner, in the order written."""
+    sql = f"SELECT {', '.join(_COLUMNS)} FROM llm_calls WHERE owner_id = ?"
+    rows = con.execute(f"{sql} ORDER BY created_at, rowid", (owner_id,)).fetchall()
     return [
         LlmCallRow.model_validate(
             {
