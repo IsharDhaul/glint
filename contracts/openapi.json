@@ -1265,12 +1265,164 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SavedScreen"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/screens/export": {
+      "get": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Export Screens",
+        "operationId": "export_screens_api_screens_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScreensExportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/screens/import": {
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Import Screens",
+        "operationId": "import_screens_api_screens_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedScreensExport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScreenListResponse"
                 }
               }
             }
@@ -1499,6 +1651,96 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Rename Screen",
+        "operationId": "rename_screen_api_screens__screen_id__patch",
+        "parameters": [
+          {
+            "name": "screen_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Screen Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedScreenRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScreen"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "v1"
@@ -1514,11 +1756,266 @@
               "type": "string",
               "title": "Screen Id"
             }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The exact name of what is being deleted",
+              "title": "Confirm"
+            },
+            "description": "The exact name of what is being deleted"
           }
         ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/screens/{screen_id}/duplicate": {
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Duplicate Screen",
+        "operationId": "duplicate_screen_api_screens__screen_id__duplicate_post",
+        "parameters": [
+          {
+            "name": "screen_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Screen Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedScreen"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/screens/{screen_id}/runs": {
+      "get": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "List Screen Runs",
+        "operationId": "list_screen_runs_api_screens__screen_id__runs_get",
+        "parameters": [
+          {
+            "name": "screen_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Screen Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenRunListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Run Screen",
+        "operationId": "run_screen_api_screens__screen_id__runs_post",
+        "parameters": [
+          {
+            "name": "screen_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Screen Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenRunResponse"
+                }
+              }
+            }
           },
           "404": {
             "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
@@ -1655,6 +2152,156 @@
         }
       }
     },
+    "/api/watchlists": {
+      "get": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "List Watchlists",
+        "operationId": "list_watchlists_api_watchlists_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Create Watchlist",
+        "operationId": "create_watchlist_api_watchlists_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/watchlists/{watchlist_id}": {
       "get": {
         "tags": [
@@ -1683,6 +2330,180 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Rename Watchlist",
+        "operationId": "rename_watchlist_api_watchlists__watchlist_id__patch",
+        "parameters": [
+          {
+            "name": "watchlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watchlist Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Delete Watchlist",
+        "operationId": "delete_watchlist_api_watchlists__watchlist_id__delete",
+        "parameters": [
+          {
+            "name": "watchlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watchlist Id"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The exact name of what is being deleted",
+              "title": "Confirm"
+            },
+            "description": "The exact name of what is being deleted"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "404": {
             "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
@@ -1830,6 +2651,105 @@
       }
     },
     "/api/watchlists/{watchlist_id}/items/{ticker}": {
+      "patch": {
+        "tags": [
+          "v1"
+        ],
+        "summary": "Note Watchlist Item",
+        "operationId": "note_watchlist_item_api_watchlists__watchlist_id__items__ticker__patch",
+        "parameters": [
+          {
+            "name": "watchlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Watchlist Id"
+            }
+          },
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistItemNote"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "v1"
@@ -6031,6 +6951,67 @@
         ],
         "title": "DecisionResponse"
       },
+      "DiffCause": {
+        "type": "string",
+        "enum": [
+          "filters",
+          "universe",
+          "screen_edited",
+          "not_recorded"
+        ],
+        "title": "DiffCause",
+        "description": "Why a company entered or left a saved screen between two runs (WT-12)."
+      },
+      "DiffEntry": {
+        "properties": {
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cause": {
+            "$ref": "#/components/schemas/DiffCause"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FilterChange"
+            },
+            "type": "array",
+            "title": "Changes",
+            "description": "Non-empty when cause is `filters`"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Plain words for `universe` / `screen_edited`"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cik",
+          "ticker",
+          "name",
+          "cause",
+          "changes"
+        ],
+        "title": "DiffEntry",
+        "description": "v1 (WT-12): one company that entered or left."
+      },
       "Direction": {
         "type": "string",
         "enum": [
@@ -6123,6 +7104,9 @@
           "USER_DB_UNAVAILABLE",
           "SCHEMA_MISMATCH",
           "NOT_IMPLEMENTED",
+          "UNKNOWN_SCREEN",
+          "UNKNOWN_WATCHLIST",
+          "CONFIRMATION_REQUIRED",
           "INTERNAL"
         ],
         "title": "ErrorCode"
@@ -6248,6 +7232,70 @@
         ],
         "title": "Factor"
       },
+      "FilterChange": {
+        "properties": {
+          "filter_path": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Filter Path"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric",
+            "description": "The condition that decides it (for a group: the deciding one)"
+          },
+          "cmp": {
+            "$ref": "#/components/schemas/Comparator"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the company wasn't in that run's universe"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilterSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the company isn't in this run's universe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filter_path",
+          "label",
+          "metric",
+          "cmp",
+          "before",
+          "after"
+        ],
+        "title": "FilterChange",
+        "description": "v1 (WT-12): a top-level filter whose state differs between the two runs."
+      },
       "FilterOutcome": {
         "properties": {
           "filter_path": {
@@ -6311,6 +7359,88 @@
           "sector_percentile"
         ],
         "title": "FilterOutcome"
+      },
+      "FilterSide": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "The compared value (raw, percentile or ratio)"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `value` is null"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passed",
+          "value",
+          "threshold"
+        ],
+        "title": "FilterSide",
+        "description": "v1 (WT-12): one filter's state for one company in one run."
       },
       "FlagId": {
         "type": "string",
@@ -9548,6 +10678,8 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
             "title": "Name"
           },
           "screen": {
@@ -9566,6 +10698,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated"
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreenRunSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest run; null if never run"
           }
         },
         "additionalProperties": false,
@@ -9575,7 +10718,8 @@
           "screen",
           "id",
           "created",
-          "updated"
+          "updated",
+          "last_run"
         ],
         "title": "SavedScreen",
         "description": "v1 (WT-12)."
@@ -9584,6 +10728,8 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
             "title": "Name"
           },
           "screen": {
@@ -9628,6 +10774,93 @@
           "screens"
         ],
         "title": "SavedScreenListResponse",
+        "description": "v1 (WT-12)."
+      },
+      "SavedScreenRename": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SavedScreenRename",
+        "description": "v1 (WT-12): PATCH /api/screens/{id}."
+      },
+      "SavedScreensExport": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "glint.saved-screens",
+            "title": "Format",
+            "default": "glint.saved-screens"
+          },
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "exported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exported At"
+          },
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/SavedScreenIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Screens"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "screens"
+        ],
+        "title": "SavedScreensExport",
+        "description": "v1 (WT-12): GET /api/screens/export and the body of POST /api/screens/import. Ids,\ntimestamps and runs stay behind: an import always creates new screens."
+      },
+      "SavedScreensExportResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "export": {
+            "$ref": "#/components/schemas/SavedScreensExport"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "export"
+        ],
+        "title": "SavedScreensExportResponse",
         "description": "v1 (WT-12)."
       },
       "Screen": {
@@ -9782,32 +11015,27 @@
                 "type": "null"
               }
             ],
-            "title": "Previous Build Id"
+            "title": "Previous Build Id",
+            "description": "Null on the first run: nothing to compare"
+          },
+          "comparable": {
+            "type": "boolean",
+            "title": "Comparable",
+            "description": "False when the screen was edited between the runs"
           },
           "entered": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/DiffEntry"
             },
             "type": "array",
             "title": "Entered"
           },
           "left": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/DiffEntry"
             },
             "type": "array",
             "title": "Left"
-          },
-          "changed_filters": {
-            "additionalProperties": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "type": "object",
-            "title": "Changed Filters",
-            "description": "ticker -> filter labels that changed state"
           }
         },
         "additionalProperties": false,
@@ -9816,12 +11044,12 @@
           "screen_id",
           "build_id",
           "previous_build_id",
+          "comparable",
           "entered",
-          "left",
-          "changed_filters"
+          "left"
         ],
         "title": "ScreenRunDiff",
-        "description": "v1 (WT-12): \"since last run: +4 entered, −2 left\"."
+        "description": "v1 (WT-12): \"since last run: +4 entered, −2 left\", each with the filter responsible."
       },
       "ScreenRunDiffResponse": {
         "properties": {
@@ -9849,6 +11077,115 @@
         ],
         "title": "ScreenRunDiffResponse",
         "description": "v1 (WT-12)."
+      },
+      "ScreenRunListResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "screen_id": {
+            "type": "string",
+            "title": "Screen Id"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenRunSummary"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "screen_id",
+          "runs"
+        ],
+        "title": "ScreenRunListResponse",
+        "description": "v1 (WT-12): GET /api/screens/{id}/runs, newest first."
+      },
+      "ScreenRunResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "run": {
+            "$ref": "#/components/schemas/ScreenRunSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "run"
+        ],
+        "title": "ScreenRunResponse",
+        "description": "v1 (WT-12): POST /api/screens/{id}/runs runs it on the current build (idempotent per\nbuild: a second call on the same build returns the stored run unless the screen changed)."
+      },
+      "ScreenRunSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Run At"
+          },
+          "universe_count": {
+            "type": "integer",
+            "title": "Universe Count"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Companies passing every filter (not just the first page)"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tickers",
+            "description": "Every passing ticker, sorted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "build_id",
+          "run_at",
+          "universe_count",
+          "total",
+          "tickers"
+        ],
+        "title": "ScreenRunSummary",
+        "description": "v1 (WT-12): one stored run of a saved screen on one build."
       },
       "SearchHit": {
         "properties": {
@@ -10834,6 +12171,15 @@
             "type": "string",
             "title": "Id"
           },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/WatchlistItem"
@@ -10846,21 +12192,43 @@
         "type": "object",
         "required": [
           "id",
+          "name",
+          "created",
           "items"
         ],
         "title": "Watchlist",
         "description": "v1 (WT-12)."
       },
+      "WatchlistIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "WatchlistIn",
+        "description": "v1 (WT-12): POST /api/watchlists and PATCH /api/watchlists/{id}."
+      },
       "WatchlistItem": {
         "properties": {
           "ticker": {
             "type": "string",
+            "maxLength": 12,
+            "minLength": 1,
             "title": "Ticker"
           },
           "note": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               {
                 "type": "null"
@@ -10887,12 +12255,15 @@
         "properties": {
           "ticker": {
             "type": "string",
+            "maxLength": 12,
+            "minLength": 1,
             "title": "Ticker"
           },
           "note": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               {
                 "type": "null"
@@ -10907,6 +12278,60 @@
           "ticker"
         ],
         "title": "WatchlistItemIn",
+        "description": "v1 (WT-12)."
+      },
+      "WatchlistItemNote": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "WatchlistItemNote",
+        "description": "v1 (WT-12): PATCH /api/watchlists/{id}/items/{ticker}."
+      },
+      "WatchlistListResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "watchlists": {
+            "items": {
+              "$ref": "#/components/schemas/Watchlist"
+            },
+            "type": "array",
+            "title": "Watchlists"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "watchlists"
+        ],
+        "title": "WatchlistListResponse",
         "description": "v1 (WT-12)."
       },
       "WatchlistResponse": {

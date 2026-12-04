@@ -26,12 +26,23 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
 STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/screens", None),
     ("POST", "/api/screens", {"name": "x", "screen": {}}),
+    ("GET", "/api/screens/export", None),
+    ("POST", "/api/screens/import", {"screens": [{"name": "x", "screen": {}}]}),
     ("GET", "/api/screens/s1", None),
     ("PUT", "/api/screens/s1", {"name": "x", "screen": {}}),
-    ("DELETE", "/api/screens/s1", None),
+    ("PATCH", "/api/screens/s1", {"name": "y"}),
+    ("DELETE", "/api/screens/s1?confirm=x", None),
+    ("POST", "/api/screens/s1/duplicate", None),
+    ("GET", "/api/screens/s1/runs", None),
+    ("POST", "/api/screens/s1/runs", None),
     ("GET", "/api/screens/s1/diff", None),
+    ("GET", "/api/watchlists", None),
+    ("POST", "/api/watchlists", {"name": "x"}),
     ("GET", "/api/watchlists/w1", None),
+    ("PATCH", "/api/watchlists/w1", {"name": "y"}),
+    ("DELETE", "/api/watchlists/w1?confirm=x", None),
     ("POST", "/api/watchlists/w1/items", {"ticker": "AAPL"}),
+    ("PATCH", "/api/watchlists/w1/items/AAPL", {"note": "watch margins"}),
     ("DELETE", "/api/watchlists/w1/items/AAPL", None),
     ("POST", "/api/nl-screen", {"prompt": "profitable small caps"}),
 ]
@@ -98,6 +109,14 @@ def test_stub_routes_return_501_error_model(
         "path": None,
     }
     assert "WT-" in r.json()["message"]
+
+
+@pytest.mark.parametrize("url", ["/api/screens/s1", "/api/watchlists/w1"])
+def test_deleting_a_screen_or_watchlist_needs_confirm(bare_client: TestClient, url: str) -> None:
+    """Never delete a user's data without a confirmation in the API contract (WT-12)."""
+    r = bare_client.delete(url)
+    assert r.status_code == 422, r.text
+    assert r.json()["path"] == ["query", "confirm"]
 
 
 def test_every_openapi_path_is_covered() -> None:

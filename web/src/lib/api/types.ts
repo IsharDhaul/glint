@@ -304,6 +304,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/screens/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Screens */
+        get: operations["export_screens_api_screens_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/screens/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Screens */
+        post: operations["import_screens_api_screens_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screens/{screen_id}": {
         parameters: {
             query?: never;
@@ -318,6 +352,42 @@ export interface paths {
         post?: never;
         /** Delete Screen */
         delete: operations["delete_screen_api_screens__screen_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Screen */
+        patch: operations["rename_screen_api_screens__screen_id__patch"];
+        trace?: never;
+    };
+    "/api/screens/{screen_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate Screen */
+        post: operations["duplicate_screen_api_screens__screen_id__duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/screens/{screen_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Screen Runs */
+        get: operations["list_screen_runs_api_screens__screen_id__runs_get"];
+        put?: never;
+        /** Run Screen */
+        post: operations["run_screen_api_screens__screen_id__runs_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -340,6 +410,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/watchlists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Watchlists */
+        get: operations["list_watchlists_api_watchlists_get"];
+        put?: never;
+        /** Create Watchlist */
+        post: operations["create_watchlist_api_watchlists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/watchlists/{watchlist_id}": {
         parameters: {
             query?: never;
@@ -351,10 +439,12 @@ export interface paths {
         get: operations["get_watchlist_api_watchlists__watchlist_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Watchlist */
+        delete: operations["delete_watchlist_api_watchlists__watchlist_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Rename Watchlist */
+        patch: operations["rename_watchlist_api_watchlists__watchlist_id__patch"];
         trace?: never;
     };
     "/api/watchlists/{watchlist_id}/items": {
@@ -388,7 +478,8 @@ export interface paths {
         delete: operations["remove_watchlist_item_api_watchlists__watchlist_id__items__ticker__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Note Watchlist Item */
+        patch: operations["note_watchlist_item_api_watchlists__watchlist_id__items__ticker__patch"];
         trace?: never;
     };
     "/api/nl-screen": {
@@ -1418,6 +1509,35 @@ export interface components {
             debate: components["schemas"]["Debate"];
         };
         /**
+         * DiffCause
+         * @description Why a company entered or left a saved screen between two runs (WT-12).
+         * @enum {string}
+         */
+        DiffCause: "filters" | "universe" | "screen_edited" | "not_recorded";
+        /**
+         * DiffEntry
+         * @description v1 (WT-12): one company that entered or left.
+         */
+        DiffEntry: {
+            /** Cik */
+            cik: string;
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            cause: components["schemas"]["DiffCause"];
+            /**
+             * Changes
+             * @description Non-empty when cause is `filters`
+             */
+            changes: components["schemas"]["FilterChange"][];
+            /**
+             * Note
+             * @description Plain words for `universe` / `screen_edited`
+             */
+            note?: string | null;
+        };
+        /**
          * Direction
          * @description A pitch's side. Fund v1 holds longs only (PLAN.md D5).
          * @enum {string}
@@ -1452,7 +1572,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "USER_DB_UNAVAILABLE" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "INTERNAL";
+        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "USER_DB_UNAVAILABLE" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "UNKNOWN_SCREEN" | "UNKNOWN_WATCHLIST" | "CONFIRMATION_REQUIRED" | "INTERNAL";
         /** ErrorResponse */
         ErrorResponse: {
             /**
@@ -1500,6 +1620,26 @@ export interface components {
             /** Weight */
             weight: number;
         };
+        /**
+         * FilterChange
+         * @description v1 (WT-12): a top-level filter whose state differs between the two runs.
+         */
+        FilterChange: {
+            /** Filter Path */
+            filter_path: (string | number)[];
+            /** Label */
+            label: string;
+            /**
+             * Metric
+             * @description The condition that decides it (for a group: the deciding one)
+             */
+            metric: string;
+            cmp: components["schemas"]["Comparator"];
+            /** @description Null when the company wasn't in that run's universe */
+            before: components["schemas"]["FilterSide"] | null;
+            /** @description Null when the company isn't in this run's universe */
+            after: components["schemas"]["FilterSide"] | null;
+        };
         /** FilterOutcome */
         FilterOutcome: {
             /** Filter Path */
@@ -1512,6 +1652,23 @@ export interface components {
             value: number | boolean | string | null;
             /** Sector Percentile */
             sector_percentile: number | null;
+        };
+        /**
+         * FilterSide
+         * @description v1 (WT-12): one filter's state for one company in one run.
+         */
+        FilterSide: {
+            /** Passed */
+            passed: boolean;
+            /**
+             * Value
+             * @description The compared value (raw, percentile or ratio)
+             */
+            value: number | boolean | string | null;
+            /** Threshold */
+            threshold: number | boolean | string | (number | boolean | string | null)[] | null;
+            /** @description Why `value` is null */
+            note?: components["schemas"]["CellNote"] | null;
         };
         /**
          * FlagId
@@ -2699,6 +2856,8 @@ export interface components {
              * Format: date-time
              */
             updated: string;
+            /** @description Latest run; null if never run */
+            last_run: components["schemas"]["ScreenRunSummary"] | null;
         };
         /**
          * SavedScreenIn
@@ -2721,6 +2880,49 @@ export interface components {
             build_id: string | null;
             /** Screens */
             screens: components["schemas"]["SavedScreen"][];
+        };
+        /**
+         * SavedScreenRename
+         * @description v1 (WT-12): PATCH /api/screens/{id}.
+         */
+        SavedScreenRename: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * SavedScreensExport
+         * @description v1 (WT-12): GET /api/screens/export and the body of POST /api/screens/import. Ids,
+         *     timestamps and runs stay behind: an import always creates new screens.
+         */
+        SavedScreensExport: {
+            /**
+             * Format
+             * @default glint.saved-screens
+             * @constant
+             */
+            format: "glint.saved-screens";
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            /** Exported At */
+            exported_at?: string | null;
+            /** Screens */
+            screens: components["schemas"]["SavedScreenIn"][];
+        };
+        /**
+         * SavedScreensExportResponse
+         * @description v1 (WT-12).
+         */
+        SavedScreensExportResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            export: components["schemas"]["SavedScreensExport"];
         };
         /** Screen */
         Screen: {
@@ -2776,26 +2978,27 @@ export interface components {
         };
         /**
          * ScreenRunDiff
-         * @description v1 (WT-12): "since last run: +4 entered, −2 left".
+         * @description v1 (WT-12): "since last run: +4 entered, −2 left", each with the filter responsible.
          */
         ScreenRunDiff: {
             /** Screen Id */
             screen_id: string;
             /** Build Id */
             build_id: string;
-            /** Previous Build Id */
-            previous_build_id: string | null;
-            /** Entered */
-            entered: string[];
-            /** Left */
-            left: string[];
             /**
-             * Changed Filters
-             * @description ticker -> filter labels that changed state
+             * Previous Build Id
+             * @description Null on the first run: nothing to compare
              */
-            changed_filters: {
-                [key: string]: string[];
-            };
+            previous_build_id: string | null;
+            /**
+             * Comparable
+             * @description False when the screen was edited between the runs
+             */
+            comparable: boolean;
+            /** Entered */
+            entered: components["schemas"]["DiffEntry"][];
+            /** Left */
+            left: components["schemas"]["DiffEntry"][];
         };
         /**
          * ScreenRunDiffResponse
@@ -2808,6 +3011,61 @@ export interface components {
              */
             build_id: string | null;
             diff: components["schemas"]["ScreenRunDiff"];
+        };
+        /**
+         * ScreenRunListResponse
+         * @description v1 (WT-12): GET /api/screens/{id}/runs, newest first.
+         */
+        ScreenRunListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Screen Id */
+            screen_id: string;
+            /** Runs */
+            runs: components["schemas"]["ScreenRunSummary"][];
+        };
+        /**
+         * ScreenRunResponse
+         * @description v1 (WT-12): POST /api/screens/{id}/runs runs it on the current build (idempotent per
+         *     build: a second call on the same build returns the stored run unless the screen changed).
+         */
+        ScreenRunResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            run: components["schemas"]["ScreenRunSummary"];
+        };
+        /**
+         * ScreenRunSummary
+         * @description v1 (WT-12): one stored run of a saved screen on one build.
+         */
+        ScreenRunSummary: {
+            /** Id */
+            id: string;
+            /** Build Id */
+            build_id: string;
+            /**
+             * Run At
+             * Format: date-time
+             */
+            run_at: string;
+            /** Universe Count */
+            universe_count: number;
+            /**
+             * Total
+             * @description Companies passing every filter (not just the first page)
+             */
+            total: number;
+            /**
+             * Tickers
+             * @description Every passing ticker, sorted
+             */
+            tickers: string[];
         };
         /** SearchHit */
         SearchHit: {
@@ -3202,8 +3460,23 @@ export interface components {
         Watchlist: {
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
             /** Items */
             items: components["schemas"]["WatchlistItem"][];
+        };
+        /**
+         * WatchlistIn
+         * @description v1 (WT-12): POST /api/watchlists and PATCH /api/watchlists/{id}.
+         */
+        WatchlistIn: {
+            /** Name */
+            name: string;
         };
         /**
          * WatchlistItem
@@ -3229,6 +3502,27 @@ export interface components {
             ticker: string;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * WatchlistItemNote
+         * @description v1 (WT-12): PATCH /api/watchlists/{id}/items/{ticker}.
+         */
+        WatchlistItemNote: {
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * WatchlistListResponse
+         * @description v1 (WT-12).
+         */
+        WatchlistListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Watchlists */
+            watchlists: components["schemas"]["Watchlist"][];
         };
         /**
          * WatchlistResponse
@@ -4276,12 +4570,146 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["SavedScreen"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_screens_api_screens_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedScreensExportResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_screens_api_screens_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedScreensExport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedScreenListResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
@@ -4471,7 +4899,10 @@ export interface operations {
     };
     delete_screen_api_screens__screen_id__delete: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description The exact name of what is being deleted */
+                confirm: string;
+            };
             header?: never;
             path: {
                 screen_id: string;
@@ -4486,6 +4917,278 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rename_screen_api_screens__screen_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                screen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedScreenRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedScreen"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    duplicate_screen_api_screens__screen_id__duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                screen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedScreen"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_screen_runs_api_screens__screen_id__runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                screen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenRunListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_screen_api_screens__screen_id__runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                screen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenRunResponse"];
+                };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
             404: {
@@ -4601,6 +5304,140 @@ export interface operations {
             };
         };
     };
+    list_watchlists_api_watchlists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_watchlist_api_watchlists_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchlistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_watchlist_api_watchlists__watchlist_id__get: {
         parameters: {
             query?: never;
@@ -4611,6 +5448,145 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_watchlist_api_watchlists__watchlist_id__delete: {
+        parameters: {
+            query: {
+                /** @description The exact name of what is being deleted */
+                confirm: string;
+            };
+            header?: never;
+            path: {
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rename_watchlist_api_watchlists__watchlist_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchlist_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchlistIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -4750,6 +5726,78 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    note_watchlist_item_api_watchlists__watchlist_id__items__ticker__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchlist_id: string;
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchlistItemNote"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

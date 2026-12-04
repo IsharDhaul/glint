@@ -150,6 +150,36 @@ def test_first_api_start_creates_user_sqlite_with_one_owner(db_dir: Path) -> Non
         assert version == USER_SCHEMA_VERSION
 
 
+def test_v1_screen_runs_survive_the_v2_migration(tmp_path: Path) -> None:
+    """0002 adds the run-detail columns; a run stored at v1 keeps every value (WT-12)."""
+    c = connect(tmp_path / "user.sqlite")
+    assert migrate(c, target=1) == [1]
+    owner = local_owner(c)
+    c.execute(
+        "INSERT INTO saved_screens VALUES ('s1', ?, 'Quality', '{}', '2026-12-01', '2026-12-01')",
+        (owner.id,),
+    )
+    c.execute(
+        "INSERT INTO screen_runs VALUES"
+        " ('r1', ?, 's1', 'b1', '[\"AAPL\"]', '{\"total\": 1}', '2026-12-01T09:15:00Z')",
+        (owner.id,),
+    )
+    assert migrate(c) == list(range(2, USER_SCHEMA_VERSION + 1))
+    row = c.execute("SELECT * FROM screen_runs").fetchone()
+    assert dict(row) == {
+        "id": "r1",
+        "owner_id": owner.id,
+        "screen_id": "s1",
+        "build_id": "b1",
+        "tickers_json": '["AAPL"]',
+        "counts_json": '{"total": 1}',
+        "run_at": "2026-12-01T09:15:00Z",
+        "screen_hash": "",
+        "detail_json": None,
+        "diff_json": None,
+    }
+
+
 def test_migrations_live_with_the_runner() -> None:
     assert (MIGRATIONS_DIR / "0001_initial.sql").is_file()
 
