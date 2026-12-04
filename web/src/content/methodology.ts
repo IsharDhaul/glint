@@ -59,6 +59,324 @@ export const SECTOR_OVERRIDES: {
     reason:
       "Registered under SIC 7389 (business services, a catch-all), but its \"products are designed to enable digital payments\" (10-K for FY2025). Digital payments platforms sit in Technology.",
   },
+  {
+    ticker: "EXPE",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 4700 (Transportation Services), but its 10-K says \"Expedia Group, Inc. is the global travel marketplace\" (10-K for the year to 2025-12-31). Online travel sits with hotels (MAR, HLT; SIC 7011) in Consumer Discretionary, not with freight (XPO, SIC 4700).",
+  },
+  {
+    ticker: "BKNG",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 4700 (Transportation Services), but its 10-K says \"seamlessly connecting them with our travel service provider partners\" (10-K for the year to 2025-12-31). Online travel sits with hotels (MAR, HLT; SIC 7011) in Consumer Discretionary, as EXPE does.",
+  },
+  {
+    ticker: "ABNB",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 7340 (Services-To Dwellings & Other Buildings), but its 10-K says \"We operate a global marketplace connecting guests with stays, experiences, and services\" (10-K for the year to 2025-12-31). Lodging sits with hotels (MAR, HLT; SIC 7011) in Consumer Discretionary; SIC 7340 is building services.",
+  },
+  {
+    ticker: "RCL",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 4400 (Water Transportation), but its 10-K says \"We are a vacation industry leader, owning and operating three global cruise vacation brands\" (10-K for the year to 2025-12-31). Cruises are leisure travel, with hotels (MAR, HLT; SIC 7011) in Consumer Discretionary, not freight shipping.",
+  },
+  {
+    ticker: "CCL",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 4400 (Water Transportation), but its 10-K says \"We are the largest global cruise company, and among the largest leisure travel companies\" (10-K for the year to 2025-11-30). Cruises are leisure travel, with hotels (MAR, HLT; SIC 7011) in Consumer Discretionary, as RCL is.",
+  },
+  {
+    ticker: "NKE",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 3021 (Rubber & Plastics Footwear), but its 10-K says \"Our principal business activity is the design, development and worldwide marketing and selling of athletic footwear, apparel, equipment, accessories and services\" (10-K for the year to 2026-05-31). Branded apparel sits with RL (SIC 2320) in Consumer Discretionary; SIC 3021 puts it with rubber and plastics makers.",
+  },
+  {
+    ticker: "TPR",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 3100 (Leather & Leather Products), but its 10-K says \"is a global house of iconic accessories and lifestyle brands\" (10-K for the year to 2026-06-27). Branded fashion sits with RL (SIC 2320) in Consumer Discretionary; SIC 3100 puts it with leather makers.",
+  },
+  {
+    ticker: "SN",
+    sector: "Consumer Discretionary",
+    reason:
+      "Registered under SIC 3630 (Household Appliances), but its 10-K says \"the sale of the Company’s small household appliances, which are sold under two brands, Shark and Ninja\" (10-K for the year to 2025-12-31). Consumer household products sit in Consumer Discretionary (SIC 3600s household appliances are mapped with industrial electrical equipment).",
+  },
+  {
+    ticker: "A",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 3826 (Laboratory Analytical Instruments), but its 10-K says \"is a global leader in life sciences, diagnostics and applied markets\" (10-K for the year to 2025-10-31). Life-science and diagnostics tools sit with IDXX (SIC 2835) and the labs (LH, DGX; SIC 8071) in Health Care.",
+  },
+  {
+    ticker: "TMO",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 3829 (Measuring & Controlling Devices, NEC), but its 10-K says \"We serve customers working in pharmaceutical and biotech companies, hospitals and clinical diagnostic labs\" (10-K for the year to 2025-12-31). Life-science tools and services sit in Health Care, as A does.",
+  },
+  {
+    ticker: "DHR",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 3823 (Industrial Instruments For Measurement, Display, and Control), but its 10-K says \"leadership positions in the biotechnology, life sciences and diagnostics sectors\" (10-K for the year to 2025-12-31). Life-science and diagnostics tools sit in Health Care, as A and TMO do.",
+  },
+  {
+    ticker: "ILMN",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 3826 (Laboratory Analytical Instruments), but its 10-K says \"We are a global leader in sequencing- and array-based solutions for genetic and genomic analysis\" (10-K for the year to 2025-12-28). Genomic analysis for research and clinical use sits in Health Care, as A and TMO do.",
+  },
+  {
+    ticker: "IQV",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 8731 (Services-Commercial Physical & Biological Research), but its 10-K says \"IQVIA is a leading global provider of clinical research services, commercial insights and healthcare intelligence to the life sciences and healthcare industries\" (10-K for the year to 2025-12-31). Clinical research services sit in Health Care; SIC 8731 is mapped to engineering services.",
+  },
+  {
+    ticker: "INCY",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 8731 (Services-Commercial Physical & Biological Research), but its 10-K says \"Incyte is a global biopharmaceutical company engaged in the discovery, development and commercialization of proprietary therapeutics\" (10-K for the year to 2025-12-31). A biopharma company sits with the drug makers (SIC 2834–2836) in Health Care.",
+  },
+  {
+    ticker: "MCK",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 5122 (Wholesale-Drugs, Proprietaries & Druggists' Sundries), but its 10-K says \"We are a diversified healthcare services leader\" (10-K for the year to 2026-03-31). Drug distribution sits in Health Care, next to CVS; SIC 5122 is mapped to wholesale.",
+  },
+  {
+    ticker: "COR",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 5122 (Wholesale-Drugs, Proprietaries & Druggists' Sundries), but its 10-K says \"Cencora is one of the largest global pharmaceutical sourcing and distribution services companies\" (10-K for the year to 2026-09-30). Drug distribution sits in Health Care, as MCK does.",
+  },
+  {
+    ticker: "CAH",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 5122 (Wholesale-Drugs, Proprietaries & Druggists' Sundries), but its 10-K says \"is a global healthcare services and products company\" (10-K for the year to 2026-06-30). Drug and medical-product distribution sits in Health Care, as MCK does.",
+  },
+  {
+    ticker: "CVS",
+    sector: "Health Care",
+    reason:
+      "Registered under SIC 5912 (Retail-Drug Stores and Proprietary Stores), but its 10-K says \"is a leading health solutions company\" (10-K for the year to 2025-12-31). Its health-benefits and pharmacy-benefits businesses sit with the health plans (UNH, CI) and HCA in Health Care, not retail.",
+  },
+  {
+    ticker: "LRCX",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 3559 (Special Industry Machinery, NEC), but its 10-K says \"We are a global supplier of innovative wafer fabrication equipment and services to the semiconductor industry\" (10-K for the year to 2026-06-28). Semiconductor equipment sits with AMAT (SIC 3674) in Technology.",
+  },
+  {
+    ticker: "KLAC",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 3827 (Optical Instruments & Lenses), but its 10-K says \"are suppliers of industry-leading equipment and services that enable innovation throughout the electronics industry\" (10-K for the year to 2026-06-30). Semiconductor equipment sits with AMAT (SIC 3674) in Technology.",
+  },
+  {
+    ticker: "TER",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 3825 (Instruments For Meas & Testing of  Electricity & Elec Signals), but its 10-K says \"We are a leading global provider of automated test equipment and robotics products\" (10-K for the year to 2025-12-31). Semiconductor test equipment sits with AMAT (SIC 3674) in Technology.",
+  },
+  {
+    ticker: "MA",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"Mastercard is a technology company in the global payments industry\" (10-K for the year to 2025-12-31). Payment networks sit with PYPL (override), XYZ (SIC 7372) and TOST (SIC 7374) in Technology.",
+  },
+  {
+    ticker: "V",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"Visa is one of the world’s leaders in digital payments\" (10-K for the year to 2026-09-30). Payment networks sit in Technology, as MA and PYPL do.",
+  },
+  {
+    ticker: "FISV",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"is a leading global provider of payments and financial services technology solutions\" (10-K for the year to 2025-12-31). Payments technology sits in Technology, as MA and PYPL do.",
+  },
+  {
+    ticker: "GPN",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"We are a leading payments technology company delivering innovative software and services\" (10-K for the year to 2025-12-31). Payments technology sits in Technology, as MA and PYPL do.",
+  },
+  {
+    ticker: "CPAY",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"Corpay provides a broad suite of payment and spend management solutions\" (10-K for the year to 2025-12-31). Payments technology sits in Technology, as MA and PYPL do.",
+  },
+  {
+    ticker: "ACN",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"Accenture is a business reinvention and technology company\" (10-K for the year to 2026-08-31). IT services sit with CTSH (SIC 7371) in Technology.",
+  },
+  {
+    ticker: "BR",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 7389 (Services-Business Services, NEC), but its 10-K says \"is a global financial technology leader powering investing, corporate governance, and communications\" (10-K for the year to 2026-06-30). Financial technology services sit with CTSH (SIC 7371) and FISV in Technology.",
+  },
+  {
+    ticker: "PAYX",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 8700 (Services-Engineering, Accounting, Research, Management), but its 10-K says \"providing comprehensive technology and advisory solutions in human resources (“HR”), payroll processing\" (10-K for the year to 2026-05-31). Payroll and HR software sits with ADP (SIC 7374) and WDAY in Technology.",
+  },
+  {
+    ticker: "CDW",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 5961 (Retail-Catalog & Mail-Order Houses), but its 10-K says \"is a leading multi-brand provider of information technology (“IT”) solutions to business, government, education, and healthcare customers\" (10-K for the year to 2025-12-31). Business IT solutions sit in Technology; SIC 5961 puts it with consumer mail-order retail.",
+  },
+  {
+    ticker: "SNX",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 5045 (Wholesale-Computers & Peripheral Equipment & Software), but its 10-K says \"a leading global distributor and solutions aggregator for the information technology (\"IT\") ecosystem\" (10-K for the year to 2025-11-30). IT distribution sits in Technology with CDW, so the two peers are compared side by side.",
+  },
+  {
+    ticker: "COHR",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 3827 (Optical Instruments & Lenses), but its 10-K says \"develops, manufactures, and markets lasers, transceivers, and other optical and optoelectronic devices\" (10-K for the year to 2026-06-30). Optical components and transceivers sit with LITE (SIC 3669) in Technology.",
+  },
+  {
+    ticker: "TEL",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 5065 (Wholesale-Electronic Parts & Equipment, NEC), but its 10-K says \"our broad range of connectivity and sensor solutions enable the distribution of power, signal, and data\" (10-K for the year to 2026-09-25). Connectors and sensors sit with APH (SIC 3678) in Technology; it manufactures, it isn't a wholesaler (SIC 5065).",
+  },
+  {
+    ticker: "ROP",
+    sector: "Technology",
+    reason:
+      "Registered under SIC 3823 (Industrial Instruments For Measurement, Display, and Control), but its 10-K says \"We operate market leading businesses that design and develop vertical software and technology enabled products\" (10-K for the year to 2025-12-31). Vertical software sits with the software companies (SIC 7372) in Technology.",
+  },
+  {
+    ticker: "MMM",
+    sector: "Industrials",
+    reason:
+      "Registered under SIC 3841 (Surgical & Medical Instruments & Apparatus), but its 10-K says \"3M is a diversified technology company with a global presence\" (10-K for the year to 2025-12-31). Its businesses are Safety and Industrial, Transportation and Electronics, and Consumer, with no health-care segment since the Solventum spin-off; industrial conglomerates sit with HON and GE in Industrials.",
+  },
+  {
+    ticker: "HUBB",
+    sector: "Industrials",
+    reason:
+      "Registered under SIC 3670 (Electronic Components & Accessories), but its 10-K says \"Hubbell is a world-class manufacturer of electrical and utility solutions\" (10-K for the year to 2025-12-31). Electrical equipment sits with EMR and ETN (SIC 3590–3600) in Industrials.",
+  },
+  {
+    ticker: "HWM",
+    sector: "Industrials",
+    reason:
+      "Registered under SIC 3350 (Rolling Drawing & Extruding of  Nonferrous Metals), but its 10-K says \"Howmet is a leading global provider of advanced engineered solutions for the aerospace and transportation industries\" (10-K for the year to 2025-12-31). Aerospace components sit with TDG and RTX (SIC 3724–3728) in Industrials, not with metal producers.",
+  },
+  {
+    ticker: "CTAS",
+    sector: "Industrials",
+    reason:
+      "Registered under SIC 2320 (Men's & Boys' Furnishgs, Work Clothg, & Allied Garments), but its 10-K says \"helps more than one million businesses of all types and sizes\" (10-K for the year to 2026-05-31). Uniform rental and facility services for businesses sit in Industrials (business services); SIC 2320 puts it with apparel makers.",
+  },
+  {
+    ticker: "FAST",
+    sector: "Industrials",
+    reason:
+      "Registered under SIC 5200 (Retail-Building Materials, Hardware, Garden Supply), but its 10-K says \"We began with a marketing strategy of supplying threaded fasteners to customers through a branch network\" (10-K for the year to 2025-12-31). Industrial distribution sits with GWW (SIC 5000) in Industrials; SIC 5200 puts it with home-improvement retail.",
+  },
+  {
+    ticker: "SHW",
+    sector: "Materials",
+    reason:
+      "Registered under SIC 5200 (Retail-Building Materials, Hardware, Garden Supply), but its 10-K says \"is engaged in the development, manufacture, distribution and sale of paint, coatings and related products\" (10-K for the year to 2025-12-31). A paint and coatings maker sits with PPG (SIC 2851) in Materials; SIC 5200 is home-improvement retail.",
+  },
+  {
+    ticker: "AMCR",
+    sector: "Materials",
+    reason:
+      "Registered under SIC 3990 (Miscellaneous Manufacturing Industries), but its 10-K says \"we are the global leader in developing and producing responsible primary consumer packaging and dispensing solutions\" (10-K for the year to 2026-06-30). Packaging sits with PKG and SW (SIC 2650) in Materials.",
+  },
+  {
+    ticker: "ECL",
+    sector: "Materials",
+    reason:
+      "Registered under SIC 2840 (Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics), but its 10-K says \"we are a global leader in water, hygiene and infection prevention solutions and services\" (10-K for the year to 2025-12-31). Business-to-business chemical solutions sit in Materials; SIC 2840 puts it with consumer soaps and cosmetics.",
+  },
+  {
+    ticker: "KMB",
+    sector: "Consumer Staples",
+    reason:
+      "Registered under SIC 2670 (Converted Paper & Paperboard Prods (No Contaners/Boxes)), but its 10-K says \"We are a global company focused on delivering essential products and solutions that solve unmet consumer needs\" (10-K for the year to 2025-12-31). Consumer personal-care and tissue products sit with PG and CL (SIC 2840–2844) in Consumer Staples, not paper mills.",
+  },
+  {
+    ticker: "SYY",
+    sector: "Consumer Staples",
+    reason:
+      "Registered under SIC 5140 (Wholesale-Groceries & Related Products), but its 10-K says \"is the global leader in selling, marketing and distributing food and related products\" (10-K for the year to 2026-06-27). Food distribution sits with the food companies in Consumer Staples; SIC 5140 is mapped to wholesale.",
+  },
+  {
+    ticker: "USFD",
+    sector: "Consumer Staples",
+    reason:
+      "Registered under SIC 5140 (Wholesale-Groceries & Related Products), but its 10-K says \"we strive to inspire and empower chefs and foodservice operators\" (10-K for the year to 2025-12-27). Foodservice distribution sits in Consumer Staples, as SYY does.",
+  },
+  {
+    ticker: "ENB",
+    sector: "Utilities",
+    reason:
+      "Registered under SIC 4610 (Pipe Lines (No Natural Gas)), but its 10-K says \"Enbridge is a leading North American energy infrastructure company\" (10-K for the year to 2025-12-31). Pipelines sit with their peers WMB, KMI, EPD and ET (SIC 4922) in Utilities; SIC 4610 is mapped to transportation.",
+  },
+  {
+    ticker: "MPLX",
+    sector: "Utilities",
+    reason:
+      "Registered under SIC 4610 (Pipe Lines (No Natural Gas)), but its 10-K says \"owns and operates midstream energy infrastructure and logistics assets\" (10-K for the year to 2025-12-31). Pipelines sit with their peers WMB, KMI, EPD and ET (SIC 4922) in Utilities, as ENB does.",
+  },
+  {
+    ticker: "COIN",
+    sector: "Capital Markets",
+    reason:
+      "Registered under SIC 6199 (Finance Services), but its 10-K says \"we took a major step forward to becoming the Everything Exchange\" (10-K for the year to 2025-12-31). A trading platform sits with HOOD (SIC 6211) and the exchanges (SIC 6200) in Capital Markets, not Banks.",
+  },
+  {
+    ticker: "GLD",
+    kind: "fund",
+    reason:
+      "Registered under SIC 6221 (Commodity Contracts Brokers & Dealers), but its 10-K says \"The investment objective of the Trust is for the Shares to reflect the performance of the price of gold bullion\" (10-K for the year to 2026-09-30). A grantor trust holding gold, not an operating company: excluded from the default universe like other funds.",
+  },
+  {
+    ticker: "IAU",
+    kind: "fund",
+    reason:
+      "Registered under SIC 6221 (Commodity Contracts Brokers & Dealers), but its 10-K says \"The Trust seeks to reflect generally the performance of the price of gold\" (10-K for the year to 2025-12-31). A grantor trust holding gold, not an operating company: excluded like GLD.",
+  },
+  {
+    ticker: "GLDM",
+    kind: "fund",
+    reason:
+      "Registered under SIC 6221 (Commodity Contracts Brokers & Dealers), but its 10-K says \"to reflect the performance of the price of gold bullion, less GLDM’s expenses\" (10-K for the year to 2026-09-30). A trust holding gold, not an operating company: excluded like GLD.",
+  },
+  {
+    ticker: "SLV",
+    kind: "fund",
+    reason:
+      "Registered under SIC 6221 (Commodity Contracts Brokers & Dealers), but its 10-K says \"The Trust seeks to reflect generally the performance of the price of silver\" (10-K for the year to 2025-12-31). A grantor trust holding silver, not an operating company: excluded like GLD.",
+  },
+  {
+    ticker: "IBIT",
+    kind: "fund",
+    reason:
+      "Registered under SIC 6221 (Commodity Contracts Brokers & Dealers), but its 10-K says \"The Trust seeks to reflect generally the performance of the price of bitcoin\" (10-K for the year to 2025-12-31). A trust holding bitcoin, not an operating company: excluded like GLD.",
+  },
 ];
 
 export const METHODOLOGY: MethodologySection[] = [
