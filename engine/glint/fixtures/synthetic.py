@@ -56,6 +56,8 @@ from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
 from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
+from glint.metrics.params import load_params
+from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
 from glint.screen.config import load_screen_config
 
@@ -364,6 +366,25 @@ def _flags(v: dict[str, float | bool | None], c: Company) -> list[tuple[str, str
     return out
 
 
+def _extreme_notes(
+    values: dict[str, float | bool | None],
+    notes: dict[str, tuple[NoteCode, str]],
+    registry: MetricRegistry,
+) -> None:
+    """EXTREME_VALUE on values outside `config/thresholds.yaml` `plausibility`, with the same
+    rule and wording as a real build (metrics/plausibility.py, WT-19). Values never change."""
+    for b in load_params().plausibility:
+        m = registry.get(b.metric_id)
+        x = values.get(b.metric_id)
+        if m is None or isinstance(x, bool) or not is_outside(b, x):
+            continue
+        text = message(b, m.unit)
+        prev = notes.get(b.metric_id)
+        if prev is not None:
+            text += ALSO + prev[1]
+        notes[b.metric_id] = (NoteCode.EXTREME_VALUE, text)
+
+
 def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
     rng = random.Random(seed)
     companies = _companies(n, rng)
@@ -401,6 +422,7 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
                 NoteCode.DERIVED_INPUT,
                 "Gross profit = revenue − cost of revenue.",
             )
+        _extreme_notes(values, notes, registry)
         missing_core = sum(1 for code, _ in notes.values() if code is NoteCode.MISSING_INPUT)
         values["data_coverage"] = round(max(0.5, 1.0 - 0.05 * missing_core - rng.random() * 0.1), 2)
         flags = _flags({**raw, **values}, c)

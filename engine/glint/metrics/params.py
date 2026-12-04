@@ -3,13 +3,39 @@
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
+from glint.core.errors import ContractError
 from glint.core.settings import REPO_ROOT
 
 THRESHOLDS_PATH = REPO_ROOT / "config" / "thresholds.yaml"
+
+
+@dataclass(frozen=True)
+class Bound:
+    """A plausibility bound (WT-19, `metrics/plausibility.py`): None is an open side."""
+
+    metric_id: str
+    low: float | None
+    high: float | None
+
+
+def parse_bounds(doc: dict[str, Any] | None) -> tuple[Bound, ...]:
+    """thresholds.yaml `plausibility`: `metric_id: [low, high]`, null for an open side."""
+    out: list[Bound] = []
+    for metric_id, pair in (doc or {}).items():
+        sides: list[Any] = cast(list[Any], pair) if isinstance(pair, list) else []
+        if len(sides) != 2:
+            raise ContractError(f"plausibility.{metric_id}: expected [low, high], got {pair!r}")
+        low, high = (None if v is None else float(v) for v in sides)
+        if low is None and high is None:
+            raise ContractError(f"plausibility.{metric_id}: both sides are null")
+        if low is not None and high is not None and low >= high:
+            raise ContractError(f"plausibility.{metric_id}: low {low:g} is not below high {high:g}")
+        out.append(Bound(str(metric_id), low, high))
+    return tuple(out)
 
 
 @dataclass(frozen=True)
@@ -24,6 +50,7 @@ class Params:
     history_fy_points: int = 10
     history_ttm_points: int = 12
     split_confirm_tolerance: float = 0.02
+    plausibility: tuple[Bound, ...] = ()
 
 
 def params_from(doc: dict[str, Any]) -> Params:
@@ -40,6 +67,7 @@ def params_from(doc: dict[str, Any]) -> Params:
         history_fy_points=int(m["history_points"]["fy"]),
         history_ttm_points=int(m["history_points"]["ttm"]),
         split_confirm_tolerance=float(m["split_confirm_tolerance"]),
+        plausibility=parse_bounds(doc.get("plausibility")),
     )
 
 
