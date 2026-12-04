@@ -51,10 +51,8 @@ from glint.llm.metering import record_call
 from glint.llm.prompts import Prompt
 from glint.llm.transport import (
     ZERO_USAGE,
-    AnthropicTransport,
     ModelCallError,
     RawResponse,
-    ReplayTransport,
     Request,
     Transport,
     Usage,
@@ -172,17 +170,6 @@ def parse_answer[T: BaseModel](raw: RawResponse, schema: type[T]) -> tuple[T | N
         first = exc.errors()[0]
         where = ".".join(str(p) for p in first["loc"]) or "(root)"
         return None, f"the answer doesn't match the schema at {where}: {first['msg']}"
-
-
-def default_transport(cfg: GatewayConfig, suite_dir: Any = None) -> Transport | None:
-    """Live needs a key; replay needs a folder of recordings. None: no model is reachable."""
-    if cfg.mode is LlmMode.REPLAY:
-        if suite_dir is None:
-            raise ValueError("replay mode needs a recordings folder")
-        return ReplayTransport(suite_dir)
-    if cfg.api_key is None:
-        return None
-    return AnthropicTransport(cfg.api_key)
 
 
 @dataclass(frozen=True)

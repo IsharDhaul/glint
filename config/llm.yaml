@@ -73,4 +73,6 @@ verdict_phrases:
   - target price
 
 # Max output tokens per purpose. WT-21 and the worktrees that add purposes fill this in.
-max_tokens: {}
+# It caps thinking and the answer together, and the budget's estimate assumes all of it is used.
+max_tokens:
+  gateway_check: 2000             # the gateway's own smoke suite: two short sentences
