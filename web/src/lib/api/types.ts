@@ -502,7 +502,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Prices */
+        /**
+         * Get Prices
+         * @description Unadjusted daily bars between `from` and `to` (inclusive; either may be left out), and
+         *     every split the build has for the ticker, including ones outside the window, so bars can be
+         *     put on one basis. `as_of` is the build's last session. A known ticker without bars returns
+         *     an empty list: missing, never filled.
+         */
         get: operations["get_prices_api_prices__ticker__get"];
         put?: never;
         post?: never;

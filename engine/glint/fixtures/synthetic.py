@@ -49,21 +49,28 @@ from glint.contracts.enums import (
     Unit,
 )
 from glint.contracts.metrics import MetricDefinition, MetricRegistry, load_registry
+from glint.contracts.prices import PriceBar, PriceSplit, PricesResponse
 from glint.contracts.screen import Screen
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
+from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
+from glint.pipeline.price_bars import load_prices_config
 from glint.screen.config import load_screen_config
 
 log = get_logger(__name__)
 
 BUILD_ID = "synthetic"
 AS_OF = date(2026, 1, 2)  # fixed, so the build and mocks are reproducible
+PRICES_AS_OF = AS_OF - timedelta(days=1)  # build_meta.as_of_prices, the last synthetic bar
 TTM_END = date(2025, 9, 30)  # the latest quarter end before AS_OF, for note wording
 CIK_BASE = 9_000_000_000
 MOCKS_DIR = REPO_ROOT / "web" / "mocks"
 MOCK_COMPANIES = 300
+MOCK_PRICE_TICKERS = 25
+"""Companies whose bars ship in web/mocks/prices.json (plus the benchmarks): a year of bars for
+all 300 would add megabytes to the mock-mode bundle."""
 RANDOM_NULL_RATE = 0.02
 THRESHOLDS_PATH = REPO_ROOT / "config" / "thresholds.yaml"
 SECTORS_PATH = REPO_ROOT / "config" / "sectors.yaml"
@@ -460,7 +467,7 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
                 ["synthetic", "true"],
                 ["created_at", f"{AS_OF.isoformat()}T00:00:00+00:00"],
                 ["as_of_fundamentals", f"{AS_OF.isoformat()}T08:00:00+00:00"],
-                ["as_of_prices", (AS_OF - timedelta(days=1)).isoformat()],
+                ["as_of_prices", PRICES_AS_OF.isoformat()],
             ],
         )
         _write_table(con, "companies", pl.DataFrame([_company_record(c) for c in cs]), work)
@@ -468,7 +475,7 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
         snapshot: dict[str, list[Any]] = {
             "cik": [c.cik for c in cs],
             "as_of_fundamentals": [AS_OF] * len(cs),
-            "as_of_prices": [AS_OF - timedelta(days=1)] * len(cs),
+            "as_of_prices": [PRICES_AS_OF] * len(cs),
             "ticker": [c.ticker for c in cs],
             "name": [c.name for c in cs],
             "sector": [c.sector.value for c in cs],
@@ -503,6 +510,26 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
         ), work)  # fmt: skip
 
         _write_table(con, "metric_history", _history(build), work)
+
+        bars, splits = price_frames(build)
+        _write_table(con, "prices_daily", bars, work)
+        _write_table(con, "price_splits", splits, work)
+
+
+def _num(v: float | bool | None) -> float | None:
+    return None if v is None or isinstance(v, bool) else float(v)
+
+
+def price_frames(build: SyntheticBuild) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """prices_daily and price_splits: one synthetic series per company, tied to its price
+    metrics (`synthetic_prices`), plus the `config/prices.yaml` benchmarks."""
+    specs = [
+        SeriesSpec(c.ticker, c.seq, _num(v.get("price")), _num(v.get("return_12m")),
+                   _num(v.get("volatility_1y")), _num(v.get("avg_dollar_volume_3m")))
+        for c, v in zip(build.companies, build.values, strict=True)
+    ]  # fmt: skip
+    specs += [benchmark_spec(t) for t in load_prices_config().benchmarks]
+    return build_frames(specs, PRICES_AS_OF)
 
 
 HISTORY_SHAPE = (("fy", 10, 365), ("ttm", 12, 91))  # basis, points, days between points
@@ -660,10 +687,43 @@ def export_mocks(
         },
         "companies": profiles,
     })  # fmt: skip
+    _export_prices(build, out)
     periods = {basis: [d.isoformat() for d in ends] for basis, ends in _history_periods().items()}
     # Compact: ~1,200 series, and the file ships in the mock-mode bundle.
     (out / "history.json").write_bytes(
         orjson.dumps({"build_id": BUILD_ID, "periods": periods, "series": series}) + b"\n"
+    )
+
+
+def _export_prices(build: SyntheticBuild, out: Path) -> None:
+    """web/mocks/prices.json: `/api/prices/{ticker}` bodies (the whole window) for the first
+    MOCK_PRICE_TICKERS companies and the benchmarks, exactly as the synthetic build holds them
+    (each series depends on its own company alone). Other mock tickers have no entry: the mock
+    answers them with no bars, never invented ones."""
+    sub = SyntheticBuild(
+        build.companies[:MOCK_PRICE_TICKERS], build.values[:MOCK_PRICE_TICKERS],
+        build.notes[:MOCK_PRICE_TICKERS], build.flags[:MOCK_PRICE_TICKERS],
+    )  # fmt: skip
+    bars, splits = price_frames(sub)
+    bodies: dict[str, Any] = {}
+    for ticker in sorted(set(bars["ticker"].to_list())):
+        resp = PricesResponse(
+            build_id=BUILD_ID,
+            ticker=ticker,
+            as_of=PRICES_AS_OF,
+            bars=[
+                PriceBar.model_validate({k: v for k, v in r.items() if k != "ticker"})
+                for r in bars.filter(pl.col("ticker") == ticker).iter_rows(named=True)
+            ],
+            splits=[
+                PriceSplit.model_validate({k: v for k, v in r.items() if k != "ticker"})
+                for r in splits.filter(pl.col("ticker") == ticker).iter_rows(named=True)
+            ],
+        )
+        bodies[ticker] = resp.model_dump(mode="json")
+    # Compact, like history.json: it ships in the mock-mode bundle.
+    (out / "prices.json").write_bytes(
+        orjson.dumps({"build_id": BUILD_ID, "synthetic": True, "tickers": bodies}) + b"\n"
     )
 
 
