@@ -11,6 +11,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
+import { ChartSamples } from "./Charts";
 import { KitBothThemes } from "./Kit";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
@@ -118,6 +119,13 @@ export function KitchenSink() {
 
       <Section title="Kit in both themes">
         <KitBothThemes />
+      </Section>
+
+      <Section title="Charts in both themes">
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartSamples theme="night" />
+          <ChartSamples theme="assay" />
+        </div>
       </Section>
 
       <Section title="Colour tokens">
