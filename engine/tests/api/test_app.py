@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
+from glint.api.errors import PRESET_BODY_HINT
 from tests.api.test_plan_stubs import PLAN_STUBS
 
 MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
@@ -117,6 +118,24 @@ def test_deleting_a_screen_or_watchlist_needs_confirm(bare_client: TestClient, u
     r = bare_client.delete(url)
     assert r.status_code == 422, r.text
     assert r.json()["path"] == ["query", "confirm"]
+    assert r.json()["error"] == "INVALID_REQUEST"
+
+
+def test_saved_screen_body_errors_are_invalid_request_not_preset_hint(
+    bare_client: TestClient,
+) -> None:
+    """Only /api/screen and /api/screen/export take a Screen body; /api/screens is WT-12's."""
+    r = bare_client.post("/api/screens", json={"name": "", "screen": {}})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"] == "INVALID_REQUEST"
+    assert r.json()["message"] != PRESET_BODY_HINT
+
+
+def test_a_whole_preset_posted_to_screen_gets_the_hint(client: TestClient) -> None:
+    r = client.post("/api/screen", json={"id": "magic-formula", "screen": {"limit": 5000}})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"] == "INVALID_SCREEN"
+    assert r.json()["message"] == PRESET_BODY_HINT
 
 
 def test_every_openapi_path_is_covered() -> None:
