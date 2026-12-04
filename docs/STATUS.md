@@ -23,7 +23,7 @@
 | 20 | prices-in-build ★ | 6 | ✅ | #95 | 2026-12-04 | 2026-12-04 | 1 | price_bars stage: every listed ticker + SPY, 2.07 M bars, +3.0 s warm, ~81 MB per build; ADBE/SPY equal raw on all 318 sessions; /api/prices p95 9.5 ms on the real build; review: 1 bug fixed (partial run after a rename) |
 | 21 | llm-gateway ★ | 6 | ⬜ | |  | | |  |
 | 22 | mandate-limits | 6 | ⬜ | |  | | |  |
-| 23 | design-system | 6 | 🟨 | | 2026-12-04 | | | |
+| 23 | design-system | 6 | 🟦 | | 2026-12-04 | | 1 | Night (default) and Assay tokens, app shell with rail and stub routes, component kit, chart wrappers; every web dependency WT-27/31/32/34 need |
 | 24 | filing-text | 7 | ⬜ | |  | | |  |
 | 25 | valuation | 7 | ⬜ | |  | | |  |
 | 26 | fund-core ★ | 7 | ⬜ | |  | | |  |
