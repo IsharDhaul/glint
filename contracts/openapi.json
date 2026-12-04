@@ -2531,6 +2531,7 @@
           "prices"
         ],
         "summary": "Get Prices",
+        "description": "Unadjusted daily bars between `from` and `to` (inclusive; either may be left out), and\nevery split the build has for the ticker, including ones outside the window, so bars can be\nput on one basis. `as_of` is the build's last session. A known ticker without bars returns\nan empty list: missing, never filled.",
         "operationId": "get_prices_api_prices__ticker__get",
         "parameters": [
           {

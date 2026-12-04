@@ -1,0 +1,8 @@
+# Prices carried in every build (WT-20, PLAN.md D17). Loaded by glint.pipeline.price_bars.
+#
+# Every company's primary ticker is copied from GLINT_RAW_DIR/prices/daily/ into the build's
+# `prices_daily`, with its splits in `price_splits`. Benchmarks are copied too: they aren't
+# companies, so they're listed here. The fund compares itself against SPY on price return only
+# (D18), so SPY must be here.
+benchmarks:
+  - SPY

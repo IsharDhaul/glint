@@ -34,8 +34,6 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
     ("PUT", "/api/me/layout", "/api/me/layout", {"panels": []}, "WT-12"),
     ("GET", "/api/usage", "/api/usage", None, "WT-21"),
     ("GET", "/api/jobs/{job_id}", "/api/jobs/j1", None, "WT-21"),
-    ("GET", "/api/prices/{ticker}", "/api/prices/ADBE?from=2026-01-02&to=2026-12-01", None,
-     "WT-20"),
     ("GET", "/api/valuation/{ticker}/comps", "/api/valuation/ADBE/comps", None, "WT-25"),
     ("POST", "/api/valuation/{ticker}/dcf", "/api/valuation/ADBE/dcf", _DCF, "WT-25"),
     ("GET", "/api/research/{ticker}", "/api/research/ADBE", None, "WT-29"),

@@ -20,7 +20,7 @@
 | 15 | deploy-schedule | — | ⏸ | |  | | | Deferred: becomes "go public", only if Glint is shared (PLAN.md §9.3) |
 | 18 | foundation-v2 | 5 | ✅ | #93 | 2026-12-02 | 2026-12-03 | 1 | PLAN.md §5.2; contracts and stubs only; DB_SCHEMA_VERSION 5 (rebuild after merge); unstated config values left null for their owning briefs |
 | 19 | data-trust | 6 | ⬜ | |  | | |  |
-| 20 | prices-in-build ★ | 6 | ⬜ | |  | | |  |
+| 20 | prices-in-build ★ | 6 | ✅ | #95 | 2026-12-04 | 2026-12-04 | 1 | price_bars stage: every listed ticker + SPY, 2.07 M bars, +3.0 s warm, ~81 MB per build; ADBE/SPY equal raw on all 318 sessions; /api/prices p95 9.5 ms on the real build; review: 1 bug fixed (partial run after a rename) |
 | 21 | llm-gateway ★ | 6 | ⬜ | |  | | |  |
 | 22 | mandate-limits | 6 | ⬜ | |  | | |  |
 | 23 | design-system | 6 | ⬜ | |  | | |  |

@@ -24,7 +24,7 @@ from glint.pipeline.stages import (
 def test_order_matches_the_brief() -> None:
     assert STAGE_ORDER == (
         "download_sec", "extract_facts", "companies", "financials", "prices", "price_stats",
-        "metrics", "publish",
+        "price_bars", "metrics", "publish",
     )  # fmt: skip
 
 

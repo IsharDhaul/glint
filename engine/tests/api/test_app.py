@@ -19,6 +19,7 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/companies/AAPL/history?metric=roic", None),
     ("GET", "/api/snapshot/meta", None),
     ("GET", "/api/snapshot/values", None),
+    ("GET", "/api/prices/SPY?from=2026-01-02", None),  # PLAN.md §4.7, built in WT-20
 ]
 """§5.5 MVP routes that need a build: 503 NO_BUILD without one."""
 
@@ -106,6 +107,7 @@ def test_every_openapi_path_is_covered() -> None:
         .replace("magic-formula", "{preset_id}")
         .replace("/AAPL/history", "/{ticker}/history")
         .replace("/companies/AAPL", "/companies/{ticker}")
+        .replace("/prices/SPY", "/prices/{ticker}")
         .replace("/screens/s1", "/screens/{screen_id}")
         .replace("/watchlists/w1/items/AAPL", "/watchlists/{watchlist_id}/items/{ticker}")
         .replace("/watchlists/w1", "/watchlists/{watchlist_id}")

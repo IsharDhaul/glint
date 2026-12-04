@@ -1,7 +1,7 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 """Step 10: SPEC §5.10 budgets, end to end through the app (HTTP layer, validation, JSON) on
 the 6,000-row synthetic build: `/api/screen` with 10 filters + near misses p95 < 300 ms,
-`/api/companies/{t}` p95 < 150 ms. Marked `perf`: CI only, or `make perf` (see
+`/api/companies/{t}` p95 < 150 ms, `/api/prices/{t}` (a year of bars, WT-20) p95 < 150 ms. Marked `perf`: CI only, or `make perf` (see
 tests/screen/test_perf.py)."""
 
 import json
@@ -91,3 +91,21 @@ def test_company_with_why_passed_p95(
     # Why-passed runs the whole screen for one company, so it gets the screen budget; the plain
     # drawer keeps §5.10's 150 ms.
     assert p95 < SCREEN_P95_MS, f"/api/companies?screen= p50 {p50:.1f} ms, p95 {p95:.1f} ms"
+
+
+PRICES_P95_MS = 150.0  # WT-20: a year of bars
+
+
+@pytest.mark.slow
+@pytest.mark.perf
+def test_prices_year_p95(
+    perf_client: TestClient, record_property: Callable[[str, object], None]
+) -> None:
+    def call(i: int) -> None:
+        r = perf_client.get(f"/api/prices/SYN{1 + i * 137 % 6000:04d}")
+        assert r.status_code == 200 and len(r.json()["bars"]) == 253  # a year of sessions
+
+    p50, p95 = _p50_p95(call)
+    record_property("prices_p50_ms", round(p50, 1))
+    record_property("prices_p95_ms", round(p95, 1))
+    assert p95 < PRICES_P95_MS, f"/api/prices p50 {p50:.1f} ms, p95 {p95:.1f} ms"
