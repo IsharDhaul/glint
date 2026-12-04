@@ -1080,6 +1080,263 @@
         0.575
       ],
       "out": "p57"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "pNaN"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        "lower",
+        "Energy"
+      ],
+      "out": "better than NaN% of Energy"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        "higher",
+        "Energy"
+      ],
+      "out": "better than NaN% of Energy"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞T"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−$∞T"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "$NaN"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞T"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN%"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−∞ d"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        9
+      ],
+      "out": "NaN"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaNx"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−$∞"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "+NaN pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−∞ pp"
+    },
+    {
+      "fn": "formatPercentilePoints",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN pts"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        0.00001
+      ],
+      "out": "0.00001"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1e+21
+      ],
+      "out": "1e+21"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1e-7
+      ],
+      "out": "1e-7"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        123456789012345680000
+      ],
+      "out": "123456789012345680000"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        -0.000001
+      ],
+      "out": "-0.000001"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1.5e-10
+      ],
+      "out": "1.5e-10"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        10000000000000000
+      ],
+      "out": "10000000000000000"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        -2.5e+22
+      ],
+      "out": "-2.5e+22"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        0.1
+      ],
+      "out": "0.1"
     }
   ]
 }

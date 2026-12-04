@@ -76,6 +76,18 @@ class JobRunner:
         return job
 
     def _run(self, job_id: str, kind: str, fn: JobFn) -> None:
+        try:
+            self._run_and_record(job_id, kind, fn)
+        except Exception as exc:  # the bookkeeping itself failed (e.g. SQLite busy past timeout)
+            message = f"job bookkeeping failed: {type(exc).__name__}: {exc}"
+            log_event(log, "job_bookkeeping_failed", job=job_id, kind=kind, error=message)
+            try:
+                with closing(self.user_db.connect()) as con:
+                    mark_failed(con, job_id, self.clock(), message)
+            except Exception as again:
+                log_event(log, "job_unrecorded", job=job_id, kind=kind, error=str(again))
+
+    def _run_and_record(self, job_id: str, kind: str, fn: JobFn) -> None:
         with closing(self.user_db.connect()) as con:
             mark_running(con, job_id, self.clock())
         try:

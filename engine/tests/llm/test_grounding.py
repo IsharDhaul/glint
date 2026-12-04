@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from glint.contracts.config import load_llm
 from glint.contracts.enums import LlmSurface, ModelRole
 from glint.llm.client import Completion, Gateway, PlainReason, source_text
-from glint.llm.grounding import GroundingRules, check, figures
+from glint.llm.grounding import Figure, GroundingRules, check, figures
 from tests.llm.conftest import PROMPT, PURPOSE, Note, Planter
 
 INPUTS = {
@@ -49,6 +49,12 @@ def reasons(
         "My conviction is 0.4, which is my choice.",  # the answer's own number field
         "Peers include AAPL and MSFT.",  # resolves through the index
         "The fair value of derivatives and the buyback were disclosed by sell-side analysts.",
+        # Review fixes: ordinary prose that must not read as tickers or verdicts.
+        "ARR grew; XBRL tags and SG&A and R&D are disclosed, and the S&P index is a benchmark.",
+        "It refinanced expensive debt and moved to cheap labour markets.",
+        "Revenue was 1.24 billion dollars; ROIC was 15.2 percent.",
+        "Net debt stood at −$3.40B.",
+        "It filed in 2026.",  # a year from an input date
     ],
 )
 def test_grounded_prose_passes(note: str) -> None:
@@ -58,9 +64,20 @@ def test_grounded_prose_passes(note: str) -> None:
 @pytest.mark.parametrize(
     ("note", "expected"),
     [
-        ("Revenue was $1.31B.", "invented number 1.31 in note"),
-        ("Revenue was $1.2B.", "invented number 1.2 in note"),  # rounding is inventing
-        ("ROIC rose to 17%.", "invented number 17 in note"),
+        ("Revenue was $1.31B.", "invented number 1.31B in note"),
+        ("Revenue was $1.2B.", "invented number 1.2B in note"),  # rounding is inventing
+        ("ROIC rose to 17%.", "invented number 17% in note"),
+        # Review fixes: units, scales, signs, date parts, basis points, one-letter tickers.
+        ("Revenue was $15.2B.", "invented number 15.2B"),  # 15.2 is a %, not dollars
+        ("Revenue was $1.24M.", "invented number 1.24M"),  # wrong scale
+        ("ROIC was 15.2x.", "invented number 15.2x"),
+        ("Net debt was +$3.40B.", "invented number 3.40B"),  # explicit sign flip
+        ("Margins rose 2%.", "invented number 2%"),  # 2 only appears as a date's month
+        ("It grew 1 percent.", "invented number 1 percent"),  # 1 only as the date's day
+        ("The rate was cut 25bps.", "invented number 25bps"),
+        ("Unlike $F, it has no debt.", "unknown ticker F"),
+        ("Peers include (NYSE: T).", "unknown ticker T"),
+        ("Over the trailing 12 months.", "invented number 12"),
         ("Margins were 9.5% in 2027.", "invented number 9.5"),
         ("Filed on 2026-03-01.", "invented date 2026-03-01"),
         ("Unlike ZZQX, it has no debt.", "unknown ticker ZZQX in note"),
@@ -105,7 +122,16 @@ def test_ticker_fields_are_always_checked() -> None:
 
 def test_figures_skip_labels_and_keep_figures() -> None:
     text = "In Q3 FY2025 the 10-K said 1,204 staff, $1.24B, 14.2x, +2.3 pp and −3.1% on 2026-02-01."
-    assert figures(text) == ["2026-02-01", "1,204", "1.24", "14.2", "2.3", "3.1"]
+    found = figures(text)
+    assert found[0] == "2026-02-01"
+    got = [(f.text, f.sign, f.usd, f.scale, f.unit) for f in found[1:] if isinstance(f, Figure)]
+    assert got == [
+        ("1,204", None, None, None, None),
+        ("1.24B", None, True, "B", None),
+        ("14.2x", None, None, None, "x"),
+        ("2.3 pp", "+", None, None, "pp"),
+        ("3.1%", "-", None, None, "%"),
+    ]
 
 
 # --- through the gateway: rejected, retried once, then the plain view ------------------------
@@ -156,7 +182,7 @@ def test_planted_failures_retry_once_then_plain_view(
 def test_a_corrected_retry_is_grounded(gateway: Gateway, plant: Planter) -> None:
     bad = answer("Revenue was $1.31B.")
     plant(bad, inputs=INPUTS)
-    why = "- invented number 1.31 in note: not in the inputs or the answer's number fields"
+    why = "- invented number 1.31B in note: not in the inputs or the answer's number fields"
     plant(answer("Revenue was $1.24B."), inputs=INPUTS, retry_of=(bad, why))
     result = ask(gateway)
     assert result.ok and result.grounding is not None and result.grounding.attempts == 2

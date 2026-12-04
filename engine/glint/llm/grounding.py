@@ -7,16 +7,21 @@ The checks, over every string in the answer ("prose") and the answer's own field
 
 1. **Numbers.** Every figure in the prose must appear in the text the model was given (inputs and
    context, exactly as rendered into the prompt) or be the value of one of the answer's own number
-   fields (a conviction, a size: choices the caller labels as choices). Figures compare by their
-   digits, ignoring sign, grouping and trailing zeros: "−3.1%" in the inputs allows "fell 3.1%",
-   but "$1.2B" doesn't match "$1.24B" — the model may not round. Callers give the model figures
-   already formatted by `glint.llm.format`, so the prose can quote the page character for
-   character. ISO dates must appear whole. Numbers glued to letters ("Q3", "FY2025", "10-K", "1st")
-   are labels, not figures, and aren't checked.
-2. **Tickers.** Every all-caps token of 2–5 letters in the prose (optionally with a class, "BRK.B")
-   that isn't a word in the inputs and isn't a common acronym (`NOT_TICKERS`) must resolve through
-   the search index. Fields named `ticker` or `…_tickers` are always checked. Without an index,
-   such a token is rejected: it can't be shown to exist.
+   fields (a conviction, a size: choices the caller labels as choices). A figure is its digits plus
+   what the text says about them: "$", a scale (K/M/B/T, "billion"), a unit (%, pp, pts, bps, x,
+   d) and an explicit sign. The digits must match exactly ("$1.2B" doesn't match "$1.24B": the
+   model may not round), and whatever the prose states must agree with the source ("$15.2B"
+   doesn't match "15.2%", "+$3.40B" doesn't match "−$3.40B"). What the prose leaves out isn't
+   checked: "1.24 billion" matches "$1.24B", and "$3.40B" matches "−$3.40B" (an unsigned
+   restatement of a negative figure can't be told apart by its digits; see
+   docs/decisions/WT-21.md). ISO dates must appear whole; a date's year may appear alone.
+   Numbers glued to letters ("Q3", "FY2025", "Item 1A", "3rd") and form names ("10-K") are
+   labels, not figures.
+2. **Tickers.** Every all-caps token of 2–5 letters in the prose (optionally with a class, "BRK.B"),
+   and any single letter written "$F" or "NYSE: F", that isn't a word in the inputs and isn't a
+   common acronym (`NOT_TICKERS`) must resolve through the search index. Tokens joined by "&"
+   ("SG&A", "S&P") aren't tickers. Fields named `ticker` or `…_tickers` are always checked.
+   Without an index, such a token is rejected: it can't be shown to exist.
 3. **Verdicts.** On the research surface, none of the configured verdict phrases may appear
    (principle 5: research asks questions; the fund makes calls).
 """
@@ -35,13 +40,14 @@ TickerResolver = Callable[[str], bool]
 """True if a ticker exists, e.g. `lambda t: index.lookup(t) is not None` over the build's index."""
 
 # Common upper-case words in financial prose that are not tickers. A lexicon, not a threshold; a
-# token here is never looked up. (Single letters are never treated as tickers.)
+# token here is never looked up.
 NOT_TICKERS = frozenset(
     """
-    AI API ARPU ASC BPS CAGR CAPEX CEO CFO COO CTO CIK COGS CPI DCF EBIT EBITDA EBITDAR EDGAR EPS
-    ESG ETF EU EV FCF FDA FIFO FTC FX FY FYE GAAP GDP GMV HQ IFRS IPO IR IRR IT LIFO LLC LP LTM MD
-    MRQ NAV NII NIM NM NOI NOPAT NYSE NASDAQ OCF OEM OK OTC PE PP PPE QOQ RD ROA ROE ROIC ROI RPO
-    SAAS SBC SEC SGA SIC SKU SPAC TAM TTM UK UN US USA USD VAT VC VIE WACC YOY YTD
+    AI API ARPU ARR ASC AWS BPS CAC CAGR CAPEX CECL CEO CFO COO CTO CIK COGS COVID CPI CPU DCF DIO
+    DPO DSO DTA DTL EBIT EBITDA EBITDAR EBT EDGAR EPS ERP ESG ESPP ETF EU EV FCF FDA FIFO FTC FX FY
+    FYE GAAP GDP GMV GPU HQ IFRS IPO IR IRR IT LIBOR LIFO LLC LP LTM LTV MD MRQ NAV NII NIM NM NOI
+    NOL NOPAT NYSE NASDAQ OCF OEM OK OPEX OTC PE PP PPE PSU QOQ RD ROA ROCE ROE ROIC ROI RPO RSU
+    SAAS SBC SEC SGA SIC SKU SOFR SPAC TAM TTM UK UN US USA USD VAT VC VIE WACC XBRL YOY YTD
     AND OR NOT THE FOR WITH TO IN ON OF BY AT AS IS IT NO
     """.split()
 )
@@ -53,9 +59,27 @@ _NUMBER = re.compile(
     r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
     r"(?![\d,]*\.?\d)"
 )
-_UNIT_AFTER = re.compile(r"(?:[KMBT]|x|bn|mn|tn|m|k|b|pp|pts|d)(?![A-Za-z])")
+_PREFIX = re.compile(r"(?:(?<![A-Za-z0-9])(?P<sign>[−+\-]))?(?P<usd>\$)?$")
+_SCALE_AFTER = re.compile(
+    r"\s?(?P<word>thousand|million|billion|trillion)\b"
+    r"|(?P<abbr>bn|mn|tn|[KMBT]|[kmb])(?![A-Za-z])"
+)
+_UNIT_AFTER = re.compile(
+    r"(?P<x>x)(?![A-Za-z])"
+    r"|\s?(?P<unit>%|percentage points?|percent|pp|pts?|bps?|d)(?![A-Za-z])"
+)
 _ORDINAL_AFTER = re.compile(r"(?:st|nd|rd|th)(?![A-Za-z])")
-_TICKER = re.compile(r"(?<![A-Za-z0-9$.])\$?([A-Z]{2,5}(?:[.\-][A-Z])?)(?![A-Za-z0-9])")
+_SCALES = {
+    "thousand": "K", "million": "M", "billion": "B", "trillion": "T",
+    "k": "K", "m": "M", "b": "B", "t": "T", "bn": "B", "mn": "M", "tn": "T",
+}  # fmt: skip
+_UNITS = {
+    "%": "%", "percent": "%", "percentage point": "pp", "percentage points": "pp", "pp": "pp",
+    "pt": "pts", "pts": "pts", "bp": "bps", "bps": "bps", "d": "d",
+}  # fmt: skip
+_SIGNS = {"−": "-", "-": "-", "+": "+"}
+_TICKER = re.compile(r"(?<![A-Za-z0-9$.&])\$?([A-Z]{2,5}(?:[.\-][A-Z])?)(?![A-Za-z0-9&])")
+_ONE_LETTER_TICKER = re.compile(r"(?:\$|\b(?:NYSE|NASDAQ|Nasdaq):\s?)([A-Z])(?![A-Za-z0-9&])")
 _WORD = re.compile(r"[A-Za-z][A-Za-z0-9.\-]*")
 
 
@@ -70,6 +94,33 @@ class GroundingRules:
 class Field:
     path: str
     value: Any
+
+
+@dataclass(frozen=True)
+class Figure:
+    """A number as written: its digits (unsigned) and whatever the text says about them."""
+
+    text: str
+    value: Decimal
+    sign: str | None = None  # "-" or "+" when written
+    usd: bool | None = None  # True when "$" is written
+    scale: str | None = None  # K, M, B, T
+    unit: str | None = None  # %, pp, pts, bps, x, d
+
+    def matches(self, source: "Figure") -> bool:
+        """This prose figure agrees with a source figure on everything the prose states."""
+        if self.value != source.value:
+            return False
+        for mine, theirs in (
+            (self.usd, source.usd),
+            (self.scale, source.scale),
+            (self.unit, source.unit),
+        ):
+            if mine is not None and mine != theirs:
+                return False
+        if self.sign == "-" and source.sign != "-":
+            return False
+        return not (self.sign == "+" and source.sign == "-")
 
 
 def walk(value: object, path: str = "") -> Iterator[Field]:
@@ -91,44 +142,64 @@ def _canon(digits: str) -> Decimal | None:
         return None
 
 
-def _glued_to_label(text: str, end: int) -> bool:
-    """A number followed directly by letters that aren't a unit: "1A", "2Q", "3rd", "5yr"."""
-    if end >= len(text) or not text[end].isalpha():
-        return False
-    if _ORDINAL_AFTER.match(text, end):
-        return True
-    return _UNIT_AFTER.match(text, end) is None
+def _figure(text: str, m: re.Match[str]) -> Figure | None:
+    """The figure at a number match, or None when the number is a label ("1A", "3rd", "5yr")."""
+    value = _canon(m.group(1))
+    if value is None:
+        return None
+    pre = _PREFIX.search(text[max(0, m.start() - 2) : m.start()])
+    pos, scale, unit = m.end(), None, None
+    if (sc := _SCALE_AFTER.match(text, pos)) is not None:
+        scale = _SCALES[(sc.group("word") or sc.group("abbr")).lower()]
+        pos = sc.end()
+    if (u := _UNIT_AFTER.match(text, pos)) is not None:
+        unit = "x" if u.group("x") else _UNITS[u.group("unit").lower()]
+        pos = u.end()
+    if pos == m.end() and (
+        _ORDINAL_AFTER.match(text, pos) or (pos < len(text) and text[pos].isalpha())
+    ):
+        return None  # glued to letters that are neither a scale nor a unit
+    return Figure(
+        text=text[m.start() : pos].strip(),
+        value=value,
+        sign=_SIGNS.get(pre.group("sign") or "") if pre else None,
+        usd=True if pre is not None and pre.group("usd") else None,
+        scale=scale,
+        unit=unit,
+    )
 
 
-def figures(text: str) -> list[str]:
-    """The figure tokens in a text: ISO dates whole, then numbers that aren't labels."""
-    found = _ISO_DATE.findall(text)
+def figures(text: str) -> list[Figure | str]:
+    """The figures in a text: ISO dates whole (as strings), then numbers that aren't labels."""
+    found: list[Figure | str] = list(_ISO_DATE.findall(text))
     rest = _FORM_LABEL.sub(" ", _ISO_DATE.sub(" ", text))
     for m in _NUMBER.finditer(rest):
-        if _glued_to_label(rest, m.end()):
-            continue
-        found.append(m.group(1))
+        if (f := _figure(rest, m)) is not None:
+            found.append(f)
     return found
 
 
-def allowed_figures(source_text: str, numbers: list[float]) -> tuple[set[Decimal], set[str]]:
-    values: set[Decimal] = set()
+def allowed_figures(
+    source_text: str, numbers: list[float]
+) -> tuple[dict[Decimal, list[Figure]], set[str]]:
+    """Every figure the prose may use, by value, and every ISO date."""
+    by_value: dict[Decimal, list[Figure]] = {}
     dates: set[str] = set()
+
+    def add(f: Figure) -> None:
+        by_value.setdefault(f.value, []).append(f)
+
     for tok in figures(source_text):
-        if _ISO_DATE.fullmatch(tok):
+        if isinstance(tok, str):
             dates.add(tok)
-            # A year, month or day the inputs contain is allowed on its own ("in 2025").
-            for part in tok.split("-"):
-                if (c := _canon(part)) is not None:
-                    values.add(c)
-        elif (c := _canon(tok)) is not None:
-            values.add(c)
+            if (year := _canon(tok[:4])) is not None:  # "in 2025"; never a bare month or day
+                add(Figure(tok[:4], year))
+        else:
+            add(tok)
     for n in numbers:
         if (c := _canon(repr(float(n)))) is not None:
-            values.add(c)
-            if float(n).is_integer() and (ci := _canon(str(int(n)))) is not None:
-                values.add(ci)
-    return values, dates
+            add(Figure(repr(n), c, sign="-" if n < 0 else None))
+    return by_value, dates
 
 
 def _is_ticker_field(path: str) -> bool:
@@ -156,15 +227,15 @@ def check(answer: BaseModel, source_text: str, rules: GroundingRules) -> list[st
     ]
     reasons: list[str] = []
 
-    values, dates = allowed_figures(source_text, numbers)
+    by_value, dates = allowed_figures(source_text, numbers)
     for f in prose:
         for tok in figures(f.value):
-            if _ISO_DATE.fullmatch(tok):
+            if isinstance(tok, str):
                 if tok not in dates:
                     reasons.append(f"invented date {tok} in {f.path}: not in the inputs")
-            elif _canon(tok) not in values:
+            elif not any(tok.matches(src) for src in by_value.get(tok.value, [])):
                 reasons.append(
-                    f"invented number {tok} in {f.path}: not in the inputs or the answer's "
+                    f"invented number {tok.text} in {f.path}: not in the inputs or the answer's "
                     "number fields"
                 )
 
@@ -180,7 +251,8 @@ def check(answer: BaseModel, source_text: str, rules: GroundingRules) -> list[st
         if _is_ticker_field(f.path) and isinstance(f.value, str) and unknown(f.value):
             reasons.append(f"unknown ticker {f.value} in {f.path}: not in the inputs or the index")
     for f in prose:
-        for t in dict.fromkeys(_TICKER.findall(f.value)):
+        found = [*_TICKER.findall(f.value), *_ONE_LETTER_TICKER.findall(f.value)]
+        for t in dict.fromkeys(found):
             if t in NOT_TICKERS or t.replace("-", ".") in NOT_TICKERS:
                 continue
             if unknown(t):

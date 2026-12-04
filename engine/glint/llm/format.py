@@ -29,6 +29,10 @@ NOT_MEANINGFUL = "n/m"
 
 def _fixed(v: float, digits: int) -> str:
     """`Intl.NumberFormat("en-US", {min/maxFractionDigits: digits, useGrouping: true})`."""
+    if math.isnan(v):
+        return "NaN"
+    if math.isinf(v):
+        return "∞" if v > 0 else "-∞"
     q = Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
     return f"{q:,f}"
 
@@ -44,9 +48,9 @@ def _no_neg_zero(s: str) -> str:
     return s[1:] if _NEG_ZERO.match(s) else s
 
 
-def _js_round(x: float) -> int:
-    """`Math.round`: halves go up (towards +∞), so −2.5 → −2."""
-    return math.floor(x + 0.5)
+def _js_round(x: float) -> float:
+    """`Math.round`: halves go up (towards +∞), so −2.5 → −2; NaN and ±∞ pass through."""
+    return float(math.floor(x + 0.5)) if math.isfinite(x) else x
 
 
 def format_count(n: float) -> str:
@@ -142,7 +146,8 @@ def format_price(v: float) -> str:
 
 
 def _clamp01(p: float) -> float:
-    return min(1.0, max(0.0, p))
+    """`Math.min(1, Math.max(0, p))`: NaN stays NaN (Python's min/max would drop it)."""
+    return p if math.isnan(p) else min(1.0, max(0.0, p))
 
 
 def format_percentile(p: float) -> str:
@@ -198,8 +203,33 @@ def format_value(unit: Unit, v: float | bool | str, *, score_max: int | None = N
 
 
 def _js_string(v: float) -> str:
-    """`String(v)` for the numbers Glint sends: integers without ".0"."""
-    return str(int(v)) if float(v).is_integer() else repr(v)
+    """`String(v)`: JavaScript's Number-to-String, from the same shortest round-trip digits.
+
+    Plain digits while the decimal exponent n is in (−6, 21]; exponent form ("1e+21", "1e-7")
+    outside it. Python's `repr` switches at different points ("1e-05", "1e+16").
+    """
+    if math.isnan(v):
+        return "NaN"
+    if math.isinf(v):
+        return "Infinity" if v > 0 else "-Infinity"
+    if v == 0:
+        return "0"
+    sign = "-" if v < 0 else ""
+    t = Decimal(repr(abs(float(v)))).normalize().as_tuple()
+    digits = "".join(map(str, t.digits))
+    k = len(digits)
+    n = int(t.exponent) + k
+    if k <= n <= 21:
+        s = digits + "0" * (n - k)
+    elif 0 < n <= 21:
+        s = f"{digits[:n]}.{digits[n:]}"
+    elif -6 < n <= 0:
+        s = f"0.{'0' * -n}{digits}"
+    else:
+        e = n - 1
+        mantissa = digits[0] + (f".{digits[1:]}" if k > 1 else "")
+        s = f"{mantissa}e{'+' if e >= 0 else '-'}{abs(e)}"
+    return sign + s
 
 
 _BARE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

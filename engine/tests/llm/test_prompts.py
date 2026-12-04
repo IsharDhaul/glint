@@ -13,7 +13,7 @@ PACKAGE = Path(glint.__file__).parent
 def test_gateway_prompt_carries_the_rules_and_both_versions() -> None:
     p = load_prompt(PROMPTS_DIR / "gateway_check.md")
     assert p.name == "gateway_check"
-    assert p.version == "1+rules.1"
+    assert p.version == "1+rules.2"
     assert p.system.startswith("You are checking")
     assert "How Glint checks your answer" in p.system
 

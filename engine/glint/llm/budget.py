@@ -58,7 +58,13 @@ def estimate_input_tokens(request: Request) -> int:
 
 
 def estimate_cost(price: ModelPrice, request: Request) -> float | None:
-    """An upper bound on what `request` costs; None if the price doesn't cover it."""
+    """An upper bound on what `request` costs; None if the price doesn't cover it.
+
+    Unset cache prices count as uncovered: every request carries a cache breakpoint, so its
+    response may report cache tokens that couldn't be priced afterwards.
+    """
+    if price.cache_read_per_mtok is None or price.cache_write_per_mtok is None:
+        return None
     tokens_in = estimate_input_tokens(request)
     if price.max_prompt_tokens is not None and tokens_in > price.max_prompt_tokens:
         return None
@@ -111,7 +117,7 @@ def check_budget(
     model = request["model"]
     est = estimate_cost(price, request) if price is not None else None
     if est is None:
-        why = "no price" if price is None else "a prompt larger than its price covers"
+        why = "no price" if price is None else "no cache prices, or a prompt beyond its price"
         return BudgetCheck(
             Verdict.UNPRICED, None, month_usd, run_usd, False, f"{model}: {why} in config/llm.yaml"
         )

@@ -91,8 +91,12 @@ class Transport(Protocol):
 
 
 def canonical(obj: object) -> str:
-    """Deterministic JSON (sorted keys, no spaces): the bytes every hash is built from."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    """Deterministic JSON (sorted keys, no spaces): the bytes every hash is built from.
+
+    Non-JSON values (dates, Decimals) become `str(value)`, as `render_inputs` writes them into
+    the prompt, so the hash covers exactly what the model reads.
+    """
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
 
 
 def request_key(request: Request) -> str:

@@ -47,7 +47,7 @@ from glint.llm.budget import (
 from glint.llm.cache import AnswerCache, cache_key
 from glint.llm.config import GatewayConfig
 from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
-from glint.llm.metering import record_call
+from glint.llm.metering import record_call, update_call
 from glint.llm.prompts import Prompt
 from glint.llm.transport import (
     ZERO_USAGE,
@@ -214,6 +214,9 @@ class _Tally:
     warned: bool = False
     cache_hit: bool = False
     reasons: list[str] = field(default_factory=list[str])
+    row_id: str | None = None  # the call's llm_calls row, written when the first send is reserved
+    created_at: datetime | None = None
+    pending: float = 0.0  # the reserved estimate for a request whose actual cost isn't known yet
 
 
 class Gateway:
@@ -300,12 +303,30 @@ class Gateway:
         tally: _Tally,
         transport: Transport,
     ) -> Completion[T]:
+        try:
+            return self._attempts(call, schema, rules, tally, transport)
+        except BaseException:
+            # Something unexpected after a send (an SDK error we don't map, a failed recording
+            # write, a bug): the call's row keeps the reserved estimate as its cost, because what
+            # was billed is unknown, and the error goes on up.
+            if tally.row_id is not None:
+                self._settle(call, tally, None)
+            raise
+
+    def _attempts[T: BaseModel](
+        self,
+        call: _Call,
+        schema: type[T],
+        rules: GroundingRules,
+        tally: _Tally,
+        transport: Transport,
+    ) -> Completion[T]:
         source = source_text(call.inputs, call.context)
         price = self.cfg.prices.get(call.model)
         feedback: tuple[str, str] | None = None
         for attempt in range(1, self.cfg.max_attempts + 1):
             request = call.request(feedback)
-            budget = self._check_budget(price, request, call, spent=tally.cost)
+            budget = self._reserve(price, request, call, tally)
             tally.warned = tally.warned or budget.warn
             if budget.verdict is not Verdict.OK:
                 partial = _grounding(tally, None) if tally.attempts else None
@@ -320,12 +341,14 @@ class Gateway:
             try:
                 raw = transport.send(request)
             except ModelCallError as exc:
+                tally.pending = 0.0  # a failed request isn't billed
                 return self._finish(call, tally, None, PlainReason.MODEL_ERROR, message=str(exc))
             finally:
                 tally.latency_s += time.perf_counter() - started
             assert price is not None  # the budget check refuses an unpriced model
             tally.usage = tally.usage + raw.usage
             tally.cost += actual_cost(price, raw.usage)
+            tally.pending = 0.0
             if raw.stop_reason == "refusal":
                 return self._finish(call, tally, None, PlainReason.REFUSAL, message="refused")
             answer, why = parse_answer(raw, schema)
@@ -335,6 +358,7 @@ class Gateway:
                 return self._finish(call, tally, answer, None, grounding=_grounding(tally, answer))
             tally.reasons.extend(failed)
             feedback = (raw.text, "\n".join(f"- {r}" for r in failed))
+            self._settle(call, tally, None)  # the next reservation counts this attempt's cost
         grounding = _grounding(tally, None)
         message = "; ".join(tally.reasons)
         return self._finish(
@@ -386,8 +410,12 @@ class Gateway:
     ) -> Completion[T]:
         if reason is not None:
             log_event(log, "llm_plain", purpose=call.purpose, reason=reason.value, detail=message)
-        sent = tally.attempts or tally.cache_hit
-        call_id = self._meter(call, tally, grounding) if sent else None
+        if tally.row_id is not None:
+            self._settle(call, tally, grounding)
+        elif tally.cache_hit:
+            tally.row_id, tally.created_at = new_id(), self.clock()
+            with closing(self.user_db.connect()) as con:
+                record_call(con, self._row(call, tally, grounding))
         return Completion(
             answer=answer,
             plain_reason=reason,
@@ -398,15 +426,16 @@ class Gateway:
             usage=tally.usage,
             cost_usd=tally.cost,
             cache_hit=tally.cache_hit,
-            call_id=call_id,
+            call_id=tally.row_id,
             budget_warning=tally.warned,
             messages=[message] if message else [],
         )
 
-    def _meter(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> str:
-        """One `llm_calls` row for a call that sent something, whatever happened next."""
-        row = LlmCallRow(
-            id=new_id(),
+    def _row(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> LlmCallRow:
+        """The call's one `llm_calls` row as it stands: known cost plus any reservation."""
+        assert tally.row_id is not None and tally.created_at is not None
+        return LlmCallRow(
+            id=tally.row_id,
             owner_id=call.owner_id,
             purpose=call.purpose,
             surface=call.surface,
@@ -418,7 +447,7 @@ class Gateway:
             output_tokens=tally.usage.output_tokens,
             cache_read_tokens=tally.usage.cache_read_tokens,
             cache_write_tokens=tally.usage.cache_write_tokens,
-            cost_usd=tally.cost,
+            cost_usd=tally.cost + tally.pending,
             cache_hit=tally.cache_hit,
             grounded=None if grounding is None else grounding.passed,
             attempts=tally.attempts,
@@ -426,27 +455,50 @@ class Gateway:
             run_id=call.run_id,
             ref_kind=call.ref_kind,
             ref_id=call.ref_id,
-            created_at=self.clock(),
+            created_at=tally.created_at,
         )
-        with closing(self.user_db.connect()) as con:
-            record_call(con, row)
-        return row.id
 
-    def _check_budget(
-        self, price: ModelPrice | None, request: Request, call: _Call, *, spent: float
-    ) -> BudgetCheck:
+    def _settle(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> None:
         with closing(self.user_db.connect()) as con:
-            month = month_to_date(con, call.owner_id, self.clock())
-            run = run_spent(con, call.owner_id, call.run_id)
-        return check_budget(
-            price=price,
-            request=request,
-            month_usd=month + spent,
-            run_usd=run + spent,
-            monthly_cap=self.cfg.monthly_budget_usd,
-            run_cap=self.cfg.run_budget_usd,
-            warn_fraction=self.cfg.warn_fraction,
-        )
+            update_call(con, self._row(call, tally, grounding))
+
+    def _reserve(
+        self, price: ModelPrice | None, request: Request, call: _Call, tally: _Tally
+    ) -> BudgetCheck:
+        """Check the caps and, if the request may go, reserve its estimate, in one transaction.
+
+        The reservation is the call's own `llm_calls` row (written on the first send, its cost
+        raised by each estimate and settled to the actual cost after each response), so a call
+        running in another thread or process sees this one's spend before it is billed. Two calls
+        near the cap can't both pass on the same headroom.
+        """
+        with closing(self.user_db.connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                month = month_to_date(con, call.owner_id, self.clock())
+                run = run_spent(con, call.owner_id, call.run_id) if call.run_id else tally.cost
+                budget = check_budget(
+                    price=price,
+                    request=request,
+                    month_usd=month,
+                    run_usd=run,
+                    monthly_cap=self.cfg.monthly_budget_usd,
+                    run_cap=self.cfg.run_budget_usd,
+                    warn_fraction=self.cfg.warn_fraction,
+                )
+                if budget.verdict is Verdict.OK:
+                    assert budget.estimate_usd is not None
+                    tally.pending = budget.estimate_usd
+                    if tally.row_id is None:
+                        tally.row_id, tally.created_at = new_id(), self.clock()
+                        record_call(con, self._row(call, tally, None))
+                    else:
+                        update_call(con, self._row(call, tally, None))
+                con.execute("COMMIT")
+            except BaseException:
+                con.execute("ROLLBACK")
+                raise
+        return budget
 
     def _max_tokens(self, purpose: str) -> int:
         try:

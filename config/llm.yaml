@@ -40,7 +40,8 @@ retry:
 # Phrases rejected on the research surface (D3, principle 5): research describes and asks; only
 # the fund's agents judge. Matched case-insensitively as whole words; a space also matches a
 # hyphen ("under valued" catches "under-valued"). Kept to phrases that judge a stock, so plain
-# accounting terms ("fair value of derivatives", "buyback", "sell-side") still pass.
+# accounting terms ("fair value of derivatives", "buyback", "sell-side") and neutral uses of
+# cheap/expensive ("refinanced expensive debt", "cheap labour") still pass.
 verdict_phrases:
   - undervalued
   - overvalued
@@ -49,8 +50,17 @@ verdict_phrases:
   - undervaluation
   - overvaluation
   - mispriced
-  - cheap
-  - expensive
+  - looks cheap
+  - looks expensive
+  - stock is cheap
+  - stock is expensive
+  - shares are cheap
+  - shares are expensive
+  - trades cheap
+  - cheap stock
+  - expensive stock
+  - cheap valuation
+  - expensive valuation
   - bargain
   - attractively valued
   - attractive valuation
