@@ -14,7 +14,7 @@
 | 09 | integration | 3 | ✅ | #31 | 2026-10-31 | 2026-10-31 | 1 | smoke 36/36 (--perf) on a real build; §5.10 all met on real data (apply-filter after 350 → 250 ms debounce + "Updating…" state; scroll at MAX_LIMIT 1,000 rows, agreed); warm refresh 9.6 min (financials 9.3, WT-03 hand-off); fresh-clone README run passed; review: 7 findings fixed; hand-offs: core settings path resolution (WT-00/§8.6), SEV null-reason precedence (WT-06), WAT share scale + EV/net-debt null rates (WT-03), mock CSV omits rank (web) |
 | 10 | presets-methodology | 3 | ✅ | #30 | 2026-10-31 | 2026-11-02 | | 12 presets tuned on real build 20261031T142930Z (before/after in decisions/WT-10.md); methodology page (/about), `tells_you`/`misleads` for all 71 metrics, docs/metric-examples.md; used CONTRACT #28; hand-off: 21 net-nets with impossible market caps (→ #34/#37 market_cap_implausible) |
 | 11 | verify-release | 3 | ✅ | #75 | 2026-11-23 | 2026-11-26 | | v0.1.0 tagged on c3f5db1; golden 70/70 verified, spot-checks 20/20 agree; coverage 83.8% (< 90%, recorded, user decision); Nexus session deferred to v0.1.1 (user decision 2026-11-26) |
-| 12 | saved-screens | 6 | ⬜ | |  | | | Rescoped (PLAN.md): user.sqlite with owner ids, /api/me, backup; no web work |
+| 12 | saved-screens | 6 | 🟨 | | 2026-12-04 | | | Rescoped (PLAN.md): user.sqlite with owner ids, /api/me, backup; no web work |
 | 13 | nl-screens | — | ⏸ | |  | | | Deferred until after M7 (PLAN.md §9.2); uses the WT-21 gateway (tool surface) |
 | 14 | history-pit | — | ⏸ | |  | | | Deferred, rescoped to point-in-time metrics + backtests (PLAN.md §9.2) |
 | 15 | deploy-schedule | — | ⏸ | |  | | | Deferred: becomes "go public", only if Glint is shared (PLAN.md §9.3) |
