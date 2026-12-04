@@ -2,6 +2,7 @@
 
 import { ApiError } from "@/lib/api/client";
 import { useMeta } from "@/lib/api/hooks";
+import { DateText, Id } from "@/components/ui/Type";
 import { formatDate, formatDateTimeEt } from "@/lib/format";
 
 /** SPEC §2.11 freshness line, shown on every page. */
@@ -19,8 +20,9 @@ export function AsOfLine() {
   const m = meta.data;
   return (
     <p className="text-meta text-muted">
-      Filings as of {formatDateTimeEt(m.as_of.fundamentals)}. Prices at the close of {formatDate(m.as_of.prices)}. Build{" "}
-      <span className="font-code">{m.build_id ?? "—"}</span>, built {formatDateTimeEt(m.built_at)}.
+      Filings as of <DateText iso={m.as_of.fundamentals}>{formatDateTimeEt(m.as_of.fundamentals)}</DateText>. Prices at the close of{" "}
+      <DateText iso={m.as_of.prices}>{formatDate(m.as_of.prices)}</DateText>. Build <Id>{m.build_id ?? "—"}</Id>, built{" "}
+      <DateText iso={m.built_at}>{formatDateTimeEt(m.built_at)}</DateText>.
     </p>
   );
 }

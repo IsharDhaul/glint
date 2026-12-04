@@ -55,6 +55,13 @@ function typingIn(el: EventTarget | null): boolean {
   return el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
 }
 
+const OPEN_PALETTE_EVENT = "glint:open-palette";
+
+/** Opens the palette from anywhere (the rail's Research entry). */
+export function openPalette(): void {
+  window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+}
+
 /** Header trigger plus the palette dialog. One instance, in AppHeader. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -70,8 +77,16 @@ export function CommandPalette() {
       opener.current = document.activeElement as HTMLElement | null;
       setOpen(true);
     };
+    const onOpen = () => {
+      opener.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpen);
+    };
   }, []);
 
   const close = () => {
@@ -94,7 +109,7 @@ export function CommandPalette() {
         <span className="hidden truncate sm:inline">Search ticker or company</span>
         <span className="sr-only sm:hidden">Search</span>
         <kbd aria-hidden className="ml-auto hidden rounded-control border border-band-soft/50 px-1.5 text-meta sm:inline">
-          /
+          ⌘K
         </kbd>
       </button>
       {/* Portal: the header is a sticky stacking context, so the overlay must live on <body>. */}
@@ -310,20 +325,22 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
 
 function ItemView({ it, active }: { it: Item; active: boolean }) {
   const main = active ? "text-hand-ink" : "text-ink-soft";
+  // The active row's purple wash lowers muted below 4.5:1 in Night, so its meta steps up a tier.
+  const sub = active ? "text-ink-soft" : "text-muted";
   switch (it.kind) {
     case "company":
       return (
         <>
           <span className="num w-16 shrink-0 text-label font-semibold text-brand">{it.ticker}</span>
           <span className={`min-w-0 flex-1 truncate text-label ${main}`}>{it.name}</span>
-          <span className="hidden shrink-0 text-meta text-muted sm:inline">{it.sector}</span>
+          <span className={`hidden shrink-0 text-meta sm:inline ${sub}`}>{it.sector}</span>
         </>
       );
     case "preset":
       return (
         <>
           <span className={`text-label ${main}`}>Apply preset: {it.name}</span>
-          <span className="hidden min-w-0 flex-1 truncate text-meta text-muted sm:inline">{it.summary}</span>
+          <span className={`hidden min-w-0 flex-1 truncate text-meta sm:inline ${sub}`}>{it.summary}</span>
         </>
       );
     case "filter":

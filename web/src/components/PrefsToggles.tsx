@@ -3,9 +3,10 @@
 import { useSyncExternalStore } from "react";
 import { Menu } from "@/components/ui/Menu";
 import { sendCommand } from "@/lib/commands";
-import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
+import { applyPref, applyTheme, DENSITY_KEY, type Density } from "@/lib/prefs";
+import { DEFAULT_THEME, THEME_LABEL, THEMES, type Theme } from "@/lib/tokens";
 
-function useHtmlAttr<T extends string>(attr: "density", fallback: T): T {
+function useHtmlAttr<T extends string>(attr: "density" | "theme", fallback: T): T {
   return useSyncExternalStore(
     (notify) => {
       const obs = new MutationObserver(notify);
@@ -16,6 +17,8 @@ function useHtmlAttr<T extends string>(attr: "density", fallback: T): T {
     () => fallback,
   );
 }
+
+export const useTheme = () => useHtmlAttr<Theme>("theme", DEFAULT_THEME);
 
 function Segmented<T extends string>({
   label,
@@ -63,14 +66,22 @@ export function DensityToggle() {
   );
 }
 
-/** Settings on the header band: row density and the keyboard map (there is one theme). */
+/** Night or Assay, on the band (wide screens); phones switch it in the Settings menu. */
+export function ThemeToggle() {
+  const theme = useTheme();
+  return <Segmented label="Theme" value={theme} options={THEMES.map((t) => ({ value: t, label: THEME_LABEL[t] }))} onChange={applyTheme} />;
+}
+
+/** Settings on the header band: theme, row density and the keyboard map. */
 export function SettingsMenu() {
   const density = useHtmlAttr<Density>("density", "compact");
+  const theme = useTheme();
   return (
     <Menu
       label="Settings"
       variant="band"
       items={[
+        ...THEMES.map((t) => ({ id: t, label: `${THEME_LABEL[t]} theme`, checked: theme === t, onSelect: () => applyTheme(t) })),
         { id: "compact", label: "Compact rows", checked: density === "compact", onSelect: () => applyPref("density", "compact", DENSITY_KEY) },
         { id: "comfortable", label: "Comfortable rows", checked: density === "comfortable", onSelect: () => applyPref("density", "comfortable", DENSITY_KEY) },
         { id: "shortcuts", label: "Keyboard shortcuts", hint: "Press ? anywhere", onSelect: () => sendCommand({ kind: "show-shortcuts" }) },

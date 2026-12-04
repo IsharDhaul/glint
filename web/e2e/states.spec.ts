@@ -93,12 +93,12 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    // --focus-ring: 2px paper, then 2px purple outside it. Compare with --purple as the browser
+    // --focus-ring: 2px paper, then 2px purple outside it. Compare with --hand (the purple) as the browser
     // resolves it (the CSS build may serve OKLCH as Lab).
     const ring = () =>
       button.evaluate((el) => {
         const probe = document.createElement("span");
-        probe.style.color = "var(--purple)";
+        probe.style.color = "var(--hand)";
         document.body.append(probe);
         const purple = getComputedStyle(probe).color;
         probe.remove();

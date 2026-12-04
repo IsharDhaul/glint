@@ -13,9 +13,9 @@ export function Num({ children, crisp = false, className = "" }: { children: Rea
 }
 
 /** A date or time: a <time> element (Plex Sans, tabular) with its machine-readable value. */
-export function DateText({ iso, children, className = "" }: { iso: string; children: ReactNode; className?: string }) {
+export function DateText({ iso, children, className = "" }: { iso: string | null | undefined; children: ReactNode; className?: string }) {
   return (
-    <time dateTime={iso} className={className}>
+    <time dateTime={iso ?? undefined} className={className}>
       {children}
     </time>
   );

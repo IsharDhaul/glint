@@ -3,63 +3,58 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "@/components/ui/Menu";
-import { SettingsMenu } from "@/components/PrefsToggles";
-import { CommandPalette } from "./CommandPalette";
+import { SettingsMenu, ThemeToggle } from "@/components/PrefsToggles";
+import { CommandPalette, openPalette } from "./CommandPalette";
 import { AsOfLine } from "./AsOfLine";
+import { NAV_ALL } from "./nav";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 
-const NAV = [
-  { href: "/", label: "Screener" },
-  { href: "/presets", label: "Presets" },
-  { href: "/metrics", label: "Metrics" },
-  { href: "/about", label: "About" },
-];
+/** The wordmark's glyph: a tray with its kept share filled (the sieve, PLAN.md explore/). */
+function Glyph() {
+  return (
+    <span aria-hidden className="relative inline-block size-3.5 rounded-control border-2 border-band-ink">
+      <span className="absolute inset-x-0.5 bottom-0.5 h-1 bg-band-ink" />
+    </span>
+  );
+}
 
-/** The forest band: wordmark, navigation (inactive items soft), and settings. On phones the nav
- * folds into a menu so the band is one row (docs/ui-spec.md §2). */
+/** The top band: wordmark, the paper-only tag, ⌘K search, theme, settings and the shortcut sheet.
+ * Below xl the rail folds into the Menu here, so the band is one row at every width. */
 export function AppHeader() {
   const path = usePathname();
   const router = useRouter();
-  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const items = NAV_ALL.flatMap((n) => {
+    if (n.kind === "pending") return [];
+    const current = n.match(path);
+    return {
+      id: n.label,
+      label: current ? (
+        <span className="font-semibold">
+          {n.label}
+          <span className="sr-only">, current page</span>
+        </span>
+      ) : (
+        n.label
+      ),
+      onSelect: () => (n.kind === "link" ? router.push(n.href) : openPalette()),
+    };
+  });
   return (
     <header className="sticky top-banner z-20">
-      <div className="flex items-center gap-x-6 bg-brand px-4 py-2">
-        <Link href="/" className="text-section font-semibold text-on-brand">
+      <div className="flex h-12 items-center gap-x-4 bg-band px-4">
+        <Link href="/" className="inline-flex items-center gap-2 text-section font-semibold text-band-ink">
+          <Glyph />
           Glint
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {NAV.map((n) => {
-            const active = isActive(n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-control border-b-2 px-2 py-1 text-label transition-colors duration-150 ease-out ${
-                  active ? "border-on-brand text-on-brand" : "border-transparent text-band-soft hover:text-on-brand"
-                }`}
-              >
-                {n.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <span className="hidden rounded-full border border-band-soft/50 px-2 text-meta text-band-soft lg:inline">Paper only · no real money</span>
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
+          <div className="hidden md:block">
+            <ThemeToggle />
+          </div>
           <SettingsMenu />
-          <div className="md:hidden">
-            <Menu label="Menu" variant="band" items={NAV.map((n) => ({
-                id: n.href,
-                label: isActive(n.href) ? (
-                  <span className="font-semibold">
-                    {n.label}
-                    <span className="sr-only">, current page</span>
-                  </span>
-                ) : (
-                  n.label
-                ),
-                onSelect: () => router.push(n.href),
-              }))} />
+          <div className="xl:hidden">
+            <Menu label="Menu" variant="band" items={items} />
           </div>
           <ShortcutsHelp />
         </div>
