@@ -69,7 +69,9 @@ class SearchIndex:
     @classmethod
     def from_connection(cls, con: duckdb.DuckDBPyConnection) -> "SearchIndex":
         rows = con.execute(
-            "SELECT c.cik, c.name, c.tickers, c.primary_ticker, c.exchange, c.sector, c.kind, "
+            # The cleaned display name (WT-19), or the SEC name in a build made before it.
+            "SELECT c.cik, coalesce(c.display_name, c.name), c.tickers, c.primary_ticker, "
+            "       c.exchange, c.sector, c.kind, "
             "       s.market_cap "
             "FROM companies c LEFT JOIN metrics_snapshot s USING (cik)"
         ).fetchall()

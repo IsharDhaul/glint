@@ -60,6 +60,7 @@ from glint.metrics.params import load_params
 from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
 from glint.screen.config import load_screen_config
+from glint.universe.names import display_name
 
 log = get_logger(__name__)
 
@@ -449,6 +450,7 @@ def _company_record(c: Company) -> dict[str, Any]:
     return {
         "cik": c.cik,
         "name": c.name,
+        "display_name": display_name(c.name),
         "tickers": [c.ticker],
         "primary_ticker": c.ticker,
         "exchange": c.exchange.value,

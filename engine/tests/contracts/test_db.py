@@ -39,7 +39,7 @@ def test_finance_lease_columns_are_null_for_producers_that_omit_them() -> None:
 
 
 def test_display_name_is_null_for_producers_that_omit_it() -> None:
-    """WT-19 fills display_name; until then every producer leaves it out."""
+    """A producer that leaves display_name out gets null; readers fall back to name (WT-19)."""
     con = duckdb.connect()
     con.execute(BUILD_TABLES["companies"])
     con.execute(
