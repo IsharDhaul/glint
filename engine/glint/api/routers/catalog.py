@@ -20,6 +20,7 @@ from glint.contracts.api import (
     SnapshotMeta,
 )
 from glint.contracts.enums import Sector
+from glint.quality.coverage import registry_coverage
 from glint.screen.presets import load_presets
 
 router = APIRouter(tags=["catalog"])
@@ -28,7 +29,10 @@ router = APIRouter(tags=["catalog"])
 @router.get("/api/metrics")
 def metrics(build: CurrentBuild) -> MetricsResponse:
     """Live metrics only, in registry order (a synthetic build treats every metric as live)."""
-    return MetricsResponse(build_id=build.build_id, metrics=build.registry.live())
+    # `coverage`: the share of the default universe with a value in this build (WT-19).
+    registry = build.registry  # outside `cached`: its lock is not re-entrant
+    live = build.cached("coverage", lambda b: registry_coverage(b.cursor(), registry))
+    return MetricsResponse(build_id=build.build_id, metrics=live)
 
 
 def _sector_counts(build: Build) -> list[SectorCount]:

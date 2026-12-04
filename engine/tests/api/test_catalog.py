@@ -1,6 +1,9 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 """meta, metrics, sectors, presets."""
 
+from pathlib import Path
+
+import duckdb
 from fastapi.testclient import TestClient
 
 from glint.contracts.enums import Sector
@@ -28,6 +31,20 @@ def test_metrics_lists_live_registry(client: TestClient, live_registry: MetricRe
     assert [m["id"] for m in body["metrics"]] == [m.id for m in live_registry]
     roic = next(m for m in body["metrics"] if m["id"] == "roic")
     assert roic["definition"] and roic["inputs"] and roic["unit"] == "frac"
+
+
+def test_metrics_carry_coverage_from_the_build(client: TestClient, small_data_dir: Path) -> None:
+    """WT-19: every live metric has a coverage fraction; roic's matches the build file."""
+    metrics = client.get("/api/metrics").json()["metrics"]
+    assert all(m["coverage"] is not None and 0 <= m["coverage"] <= 1 for m in metrics)
+    con = duckdb.connect(str(small_data_dir / "builds" / "syn-small.duckdb"), read_only=True)
+    with_value, total = con.execute(
+        "SELECT count(roic), count(*) FROM metrics_snapshot WHERE has_facts"
+    ).fetchone() or (0, 0)
+    con.close()
+    roic = next(m for m in metrics if m["id"] == "roic")
+    assert 0 < roic["coverage"] < 1  # a synthetic build leaves some roic null, with reasons
+    assert roic["coverage"] == round(with_value / total, 4)
 
 
 def test_sectors_cover_every_sector_and_sum_to_the_snapshot(client: TestClient) -> None:
