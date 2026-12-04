@@ -61,13 +61,20 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
     ("PUT", "/api/room/mode", "/api/room/mode", {"mode": "human"}, "WT-35"),
 ]  # fmt: skip
 
+# Endpoints whose worktree has landed: still listed above (OpenAPI coverage in test_app.py reads
+# PLAN_STUBS), no longer 501. Each worktree adds its own rows here when it fills a stub.
+BUILT: set[tuple[str, str]] = {
+    ("GET", "/api/jobs/{job_id}"),  # WT-21
+}
+STILL_STUBBED = [s for s in PLAN_STUBS if (s[0], s[1]) not in BUILT]
+
 
 @pytest.fixture
 def bare_client(db_dir: Path) -> TestClient:
     return TestClient(create_app())
 
 
-@pytest.mark.parametrize("stub", PLAN_STUBS, ids=lambda s: f"{s[0]} {s[1]}")
+@pytest.mark.parametrize("stub", STILL_STUBBED, ids=lambda s: f"{s[0]} {s[1]}")
 def test_plan_endpoint_is_501_naming_its_worktree(
     bare_client: TestClient, stub: tuple[str, str, str, dict[str, object] | None, str]
 ) -> None:
