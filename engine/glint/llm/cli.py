@@ -1,21 +1,53 @@
 """`glint llm`: model spend and recordings (WT-21)."""
 
+from contextlib import closing
 from dataclasses import replace
+from datetime import UTC, datetime
 from typing import Annotated
 
 import typer
 
 from glint.contracts.enums import LlmMode
-from glint.core.cli_stub import stub_command
+from glint.core.paths import Paths
 from glint.core.settings import get_settings
+from glint.llm import format as fmt
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway, recordings_dir
 from glint.llm.suites import resolve_suite
 from glint.llm.transport import LlmError
-from glint.user.db import new_id
+from glint.llm.usage import usage_summary
+from glint.user.db import UserDatabase, new_id
 
 app = typer.Typer(help="Model gateway: usage, recordings", no_args_is_help=True)
-stub_command(app, "usage", "WT-21", "Month-to-date model spend against the budget")
+
+
+@app.command()
+def usage() -> None:
+    """Month-to-date model spend against the budget (UTC calendar month)."""
+    settings = get_settings()
+    cfg = GatewayConfig.resolve(settings)
+    db = UserDatabase(Paths.from_settings(settings).user_db)
+    owner = db.ensure()
+    with closing(db.connect()) as con:
+        u = usage_summary(con, owner.id, datetime.now(UTC), cfg)
+    share = u.spent_usd / u.monthly_budget_usd
+    flag = "  ⚠ over the warning line" if share >= u.warn_fraction else ""
+    typer.echo(f"Model spend, {u.month:%B %Y} to date (UTC)")
+    typer.echo(
+        f"  ${u.spent_usd:,.4f} of {fmt.format_price(u.monthly_budget_usd)}"
+        f" ({fmt.format_frac(share)}); warn at {fmt.format_frac(u.warn_fraction)},"
+        f" per-run cap {fmt.format_price(u.run_budget_usd)}{flag}"
+    )
+    typer.echo(f"  {fmt.format_count(u.calls)} calls, {fmt.format_count(u.cache_hits)} cache hits")
+    for p in u.by_purpose:
+        typer.echo(
+            f"    {p.purpose:<28} {fmt.format_count(p.calls):>6} calls  ${p.cost_usd:>10,.4f}"
+        )
+    if u.model_available:
+        models = " / ".join(cfg.models[r] for r in sorted(cfg.models))
+        typer.echo(f"Model: on ({cfg.mode.value}; {models})")
+    else:
+        typer.echo("Model: off (no ANTHROPIC_API_KEY): model sections show the plain view")
 
 
 @app.command()

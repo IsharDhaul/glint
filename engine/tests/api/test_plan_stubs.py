@@ -65,6 +65,7 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
 # PLAN_STUBS), no longer 501. Each worktree adds its own rows here when it fills a stub.
 BUILT: set[tuple[str, str]] = {
     ("GET", "/api/jobs/{job_id}"),  # WT-21
+    ("GET", "/api/usage"),  # WT-21
 }
 STILL_STUBBED = [s for s in PLAN_STUBS if (s[0], s[1]) not in BUILT]
 
