@@ -21,7 +21,7 @@
 | 18 | foundation-v2 | 5 | ✅ | #93 | 2026-12-02 | 2026-12-03 | 1 | PLAN.md §5.2; contracts and stubs only; DB_SCHEMA_VERSION 5 (rebuild after merge); unstated config values left null for their owning briefs |
 | 19 | data-trust | 6 | ⬜ | |  | | |  |
 | 20 | prices-in-build ★ | 6 | ✅ | #95 | 2026-12-04 | 2026-12-04 | 1 | price_bars stage: every listed ticker + SPY, 2.07 M bars, +3.0 s warm, ~81 MB per build; ADBE/SPY equal raw on all 318 sessions; /api/prices p95 9.5 ms on the real build; review: 1 bug fixed (partial run after a rename) |
-| 21 | llm-gateway ★ | 6 | 🟨 | | 2026-12-04 | | |  |
+| 21 | llm-gateway ★ | 6 | ✅ | #97 | 2026-12-04 | 2026-12-04 | 1 | Gateway.complete with structured output and a cache breakpoint; grounding (typed figures, tickers via the index, verdict list); $50/month and $1/run caps with spend reserved atomically; one llm_calls row per call; answer cache; replay-only in tests; jobs runner; glint llm usage, /api/usage, /api/jobs/{id}. No live recording yet (`glint llm record gateway`, ~$0.03). Review: 8 issues fixed |
 | 22 | mandate-limits | 6 | ⬜ | |  | | |  |
 | 23 | design-system | 6 | ✅ | #96 | 2026-12-04 | 2026-12-04 | 1 | Night (default) and Assay tokens, app shell with rail and stub routes, component kit, chart wrappers; every web dependency WT-27/31/32/34 need |
 | 24 | filing-text | 7 | ⬜ | |  | | |  |
