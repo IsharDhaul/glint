@@ -34,8 +34,40 @@ budget:
 retry:
   max_attempts: 2
 
-# Phrases rejected on the research surface (D3). WT-21 writes the list.
-verdict_phrases: []
+# Phrases rejected on the research surface (D3, principle 5): research describes and asks; only
+# the fund's agents judge. Matched case-insensitively as whole words; a space also matches a
+# hyphen ("under valued" catches "under-valued"). Kept to phrases that judge a stock, so plain
+# accounting terms ("fair value of derivatives", "buyback", "sell-side") still pass.
+verdict_phrases:
+  - undervalued
+  - overvalued
+  - under valued
+  - over valued
+  - undervaluation
+  - overvaluation
+  - mispriced
+  - cheap
+  - expensive
+  - bargain
+  - attractively valued
+  - attractive valuation
+  - compelling valuation
+  - strong buy
+  - buy rating
+  - sell rating
+  - hold rating
+  - rated a buy
+  - is a buy
+  - is a sell
+  - we recommend
+  - recommend buying
+  - recommend selling
+  - should buy
+  - should sell
+  - worth buying
+  - good investment
+  - price target
+  - target price
 
 # Max output tokens per purpose. WT-21 and the worktrees that add purposes fill this in.
 max_tokens: {}

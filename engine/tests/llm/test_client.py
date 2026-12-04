@@ -69,7 +69,7 @@ def test_schema_failure_retries_once_then_plain_view(gateway: Gateway, plant: Pl
     bad = '{"note": "no conviction"}'
     plant(bad, inputs=INPUTS)
     why = "the answer doesn't match the schema at conviction: Field required"
-    plant(bad, inputs=INPUTS, retry_of=(bad, why))
+    plant(bad, inputs=INPUTS, retry_of=(bad, f"- {why}"))
     result = ask(gateway)
     assert result.answer is None and result.plain_reason is PlainReason.GROUNDING_FAILED
     assert result.grounding is not None
@@ -80,7 +80,7 @@ def test_schema_failure_retries_once_then_plain_view(gateway: Gateway, plant: Pl
 
 def test_retry_that_succeeds_is_grounded(gateway: Gateway, plant: Planter) -> None:
     plant("not json", inputs=INPUTS, stop_reason="max_tokens")
-    plant(GOOD, inputs=INPUTS, retry_of=("not json", "the answer was cut off at max_tokens"))
+    plant(GOOD, inputs=INPUTS, retry_of=("not json", "- the answer was cut off at max_tokens"))
     result = ask(gateway)
     assert result.ok and result.grounding is not None and result.grounding.attempts == 2
 

@@ -33,6 +33,7 @@ from glint.contracts.enums import LlmMode, LlmSurface, ModelRole
 from glint.contracts.llm import GroundingResult
 from glint.core.log import get_logger, log_event
 from glint.llm.config import GatewayConfig
+from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
 from glint.llm.prompts import Prompt
 from glint.llm.transport import (
     ZERO_USAGE,
@@ -88,6 +89,12 @@ def render_inputs(tag: str, values: Mapping[str, Any]) -> str:
     """Inputs as the model reads them: one tagged block of sorted-key, indented JSON."""
     body = json.dumps(values, sort_keys=True, indent=2, ensure_ascii=False, default=str)
     return f"<{tag}>\n{body}\n</{tag}>"
+
+
+def source_text(inputs: Mapping[str, Any], context: Mapping[str, Any] | None) -> str:
+    """Everything the model was given to quote from, exactly as rendered into the prompt."""
+    parts = [render_inputs("context", context)] if context else []
+    return "\n".join([*parts, render_inputs("inputs", inputs)])
 
 
 def build_request(
@@ -186,30 +193,44 @@ class Gateway:
         model_role: ModelRole,
         surface: LlmSurface,
         context: Mapping[str, Any] | None = None,
+        tickers: TickerResolver | None = None,
     ) -> Completion[T]:
+        """Ask once, check the answer, retry once with the reasons, else the plain view.
+
+        `tickers` resolves a ticker through the build's search index (grounding rejects any it
+        can't resolve). On the tool surface, `inputs` and `context` may hold no raw numbers.
+        """
         model = self.cfg.model_for(model_role)
         max_tokens = self._max_tokens(purpose)
+        if surface is LlmSurface.TOOL:
+            sent = numeric_inputs({"inputs": inputs, "context": context or {}})
+            if sent:
+                raise ValueError(f"the tool surface sends no company numbers; got {sent}")
+        rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
+        source = source_text(inputs, context)
 
-        def plain(reason: PlainReason, message: str) -> Completion[T]:
+        def plain(
+            reason: PlainReason, message: str, grounding: GroundingResult | None = None
+        ) -> Completion[T]:
             log_event(log, "llm_plain", purpose=purpose, reason=reason.value, detail=message)
             return Completion(
                 answer=None,
                 plain_reason=reason,
-                grounding=None,
+                grounding=grounding,
                 model=model,
                 prompt_name=prompt.name,
                 prompt_version=prompt.version,
-                usage=ZERO_USAGE,
+                usage=usage,
                 cost_usd=0.0,
                 cache_hit=False,
                 call_id=None,
                 messages=[message],
             )
 
+        usage = ZERO_USAGE
         if self.transport is None:
             return plain(PlainReason.NO_API_KEY, "no ANTHROPIC_API_KEY: the model is off")
 
-        usage = ZERO_USAGE
         reasons: list[str] = []
         feedback: tuple[str, str] | None = None
         answer: T | None = None
@@ -233,11 +254,14 @@ class Gateway:
             if raw.stop_reason == "refusal":
                 return plain(PlainReason.REFUSAL, "the model declined to answer")
             answer, why = parse_answer(raw, schema)
+            failed = [why] if why is not None else []
             if answer is not None:
-                break
-            assert why is not None
-            reasons.append(why)
-            feedback = (raw.text, why)
+                failed = check(answer, source, rules)
+                if not failed:
+                    break
+                answer = None
+            reasons.extend(failed)
+            feedback = (raw.text, "\n".join(f"- {r}" for r in failed))
         grounding = GroundingResult(
             passed=answer is not None,
             attempts=attempts,
