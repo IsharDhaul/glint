@@ -11,6 +11,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Histogram, type Distribution } from "@/components/ui/Histogram";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
+import { KitBothThemes } from "./Kit";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
@@ -114,6 +115,10 @@ export function KitchenSink() {
         <h1 className="text-title font-semibold text-ink">Kitchen sink</h1>
         <p className="max-w-prose text-prose">Every value here is a hand-written sample, drawn with the same tokens and formatters as the app.</p>
       </div>
+
+      <Section title="Kit in both themes">
+        <KitBothThemes />
+      </Section>
 
       <Section title="Colour tokens">
         <p className="text-meta text-muted">Values as the browser computed them. The stylesheet declares OKLCH; the CSS build may serve it as Lab, which renders the same.</p>

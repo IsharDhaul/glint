@@ -1,0 +1,74 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// WT-23's component kit on the kitchen sink, drawn once per theme side by side.
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const column = (page: Page, theme: "night" | "assay") => page.locator(`[data-kit-column="${theme}"]`);
+
+test("the kit is drawn in both themes, each column re-themed", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  const night = column(page, "night");
+  const assay = column(page, "assay");
+  await expect(night).toBeVisible();
+  await expect(assay).toBeVisible();
+  const bg = (l: typeof night) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg(night)).not.toBe(await bg(assay));
+  for (const c of [night, assay]) {
+    for (const kind of ["real", "illustrative", "fictional"]) await expect(c.locator(`[data-provenance="${kind}"]`).first()).toBeVisible();
+    for (const name of ["Panel", "Table", "Tabs", "Popover", "Count tick", "Skeletons"]) await expect(c.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(c.getByText("No positions yet")).toBeVisible();
+    await expect(c.getByRole("alert")).toContainText("Prices didn't load.");
+  }
+});
+
+test("one popover at a time; a portalled popover keeps its column's theme", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  const assay = column(page, "assay");
+  await assay.getByRole("button", { name: "Click popover" }).click();
+  const dialog = page.getByRole("dialog").filter({ hasText: "Opening another closes this one." });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("data-theme", "assay");
+  await column(page, "night").getByText("Hover popover").hover();
+  await expect(page.getByRole("tooltip").filter({ hasText: "Source:" })).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("[data-popover]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-popover]")).toHaveCount(0);
+});
+
+test("a ticker previews its company on focus and links to its page", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  const link = column(page, "night").getByRole("link", { name: "SYN0001" });
+  await link.focus();
+  const tip = page.getByRole("tooltip");
+  await expect(tip).toContainText("Synthetic Co 0001");
+  await expect(tip).toContainText("Market cap");
+  await expect(tip).toContainText(/Close of/);
+  await expect(link).toHaveAttribute("href", "/company/SYN0001");
+});
+
+test("tabs follow the arrow keys and skip disabled tabs", async ({ page }) => {
+  await page.goto("/dev/kitchen-sink?mock=ok");
+  const tabs = column(page, "night").getByRole("tablist");
+  await tabs.getByRole("tab", { name: "Overview" }).click();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Valuation" })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: "Valuation" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight"); // Calls is disabled: wraps to Overview
+  await expect(tabs.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("a count changes at once, and skeletons don't shimmer", async ({ page }) => {
+    await page.goto("/dev/kitchen-sink?mock=ok");
+    const c = column(page, "night");
+    await c.getByRole("button", { name: "Change the count" }).click();
+    await expect(c.getByText("Reduced motion is on")).toBeVisible();
+    await expect(c.locator(".num [aria-hidden]").filter({ hasText: /^1,104$/ })).toBeVisible({ timeout: 100 });
+    const anim = await c.locator(".skeleton").first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(anim).toBe("none");
+  });
+});
