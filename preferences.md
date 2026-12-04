@@ -86,3 +86,4 @@ Taproot's choices, kept as the default for web apps: Next.js (App Router) + Reac
 - Say what changed and what didn't; flag uncomfortable trade-offs.
 - Check numbers against the filing's own text before calling something done.
 - Restart the dev server when modules look stale before debugging further.
+- **End every answer with next steps**: what I should do now, in order, as concrete actions or commands. In a worktree-based project, also say which next worktrees can start, with their paste-in prompts, but only when their prerequisites are merged. If none can start yet, say nothing about worktrees.
