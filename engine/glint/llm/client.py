@@ -1,0 +1,525 @@
+"""`Gateway.complete`: the one way any Glint code asks a model for anything (PLAN.md §4.5).
+
+    result = gateway.complete(
+        purpose="research_narrative", prompt=prompt, inputs={...}, schema=Narrative,
+        model_role=ModelRole.REASONING, surface=LlmSurface.RESEARCH,
+    )
+    if result.answer is None:      # the plain view, and result.plain_reason says why
+        ...
+
+The request (docs/decisions/WT-21.md has the dated reasoning):
+
+- **Structured output.** The answer's pydantic model becomes `output_config.format` (a JSON
+  schema), and the text is validated against the model. Refusals and `max_tokens` cut-offs can
+  still break the schema, so validation is part of grounding, never assumed.
+- **Prompt caching.** The system prompt, then `context` (the stable part every turn re-reads, such
+  as a digest), carry one explicit 5-minute breakpoint at the end of the stable prefix; `inputs`
+  (what varies per call) come after it. Inputs are rendered as sorted-key JSON so the same inputs
+  always give the same bytes.
+- **No server-side fallback model, no sampling parameters, no prefill.** A refusal is the plain
+  view; a different model would be billed at a different rate than the one estimated.
+"""
+
+import json
+import time
+from collections.abc import Callable, Mapping
+from contextlib import closing
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from glint.contracts.config import ModelPrice
+from glint.contracts.enums import LlmMode, LlmSurface, ModelRole
+from glint.contracts.llm import GroundingResult
+from glint.contracts.user import LlmCallRow
+from glint.core.log import get_logger, log_event
+from glint.llm.budget import (
+    BudgetCheck,
+    Verdict,
+    actual_cost,
+    check_budget,
+    month_to_date,
+    run_spent,
+)
+from glint.llm.cache import AnswerCache, cache_key
+from glint.llm.config import GatewayConfig
+from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
+from glint.llm.metering import record_call, update_call
+from glint.llm.prompts import Prompt
+from glint.llm.transport import (
+    ZERO_USAGE,
+    ModelCallError,
+    RawResponse,
+    Request,
+    Transport,
+    Usage,
+    output_schema,
+)
+from glint.user.db import UserDatabase, new_id
+
+log = get_logger("glint.llm")
+
+
+class PlainReason(StrEnum):
+    """Why an answer was replaced by the plain view. Callers show it ("the model is off: …")."""
+
+    NO_API_KEY = "no_api_key"
+    MONTHLY_BUDGET = "monthly_budget"
+    RUN_BUDGET = "run_budget"
+    UNPRICED = "unpriced"  # no price in config/llm.yaml for this model or prompt size
+    REFUSAL = "refusal"
+    MODEL_ERROR = "model_error"
+    GROUNDING_FAILED = "grounding_failed"
+
+
+@dataclass(frozen=True)
+class Completion[T: BaseModel]:
+    """A grounded answer, or `answer=None` with the reason the plain view is shown instead."""
+
+    answer: T | None
+    plain_reason: PlainReason | None
+    grounding: GroundingResult | None  # None: nothing reached the model (key, budget, price)
+    model: str
+    prompt_name: str
+    prompt_version: str
+    usage: Usage
+    cost_usd: float
+    cache_hit: bool
+    call_id: str | None  # the llm_calls row; None when nothing was sent
+    budget_warning: bool = False
+    messages: list[str] = field(default_factory=list[str])
+
+    @property
+    def ok(self) -> bool:
+        return self.answer is not None
+
+
+def render_inputs(tag: str, values: Mapping[str, Any]) -> str:
+    """Inputs as the model reads them: one tagged block of sorted-key, indented JSON."""
+    body = json.dumps(values, sort_keys=True, indent=2, ensure_ascii=False, default=str)
+    return f"<{tag}>\n{body}\n</{tag}>"
+
+
+def source_text(inputs: Mapping[str, Any], context: Mapping[str, Any] | None) -> str:
+    """Everything the model was given to quote from, exactly as rendered into the prompt."""
+    parts = [render_inputs("context", context)] if context else []
+    return "\n".join([*parts, render_inputs("inputs", inputs)])
+
+
+def build_request(
+    *,
+    model: str,
+    prompt: Prompt,
+    inputs: Mapping[str, Any],
+    context: Mapping[str, Any] | None,
+    schema: type[BaseModel],
+    max_tokens: int,
+    retry_feedback: tuple[str, str] | None = None,
+) -> Request:
+    """The exact body sent to `messages.create`. Pure: the same arguments give the same bytes."""
+    content: list[dict[str, Any]] = []
+    system: list[dict[str, Any]] = [{"type": "text", "text": prompt.system}]
+    if context:
+        content.append(
+            {
+                "type": "text",
+                "text": render_inputs("context", context),
+                "cache_control": {"type": "ephemeral"},
+            }
+        )
+    else:
+        system[-1]["cache_control"] = {"type": "ephemeral"}
+    content.append({"type": "text", "text": render_inputs("inputs", inputs)})
+    messages: list[dict[str, Any]] = [{"role": "user", "content": content}]
+    if retry_feedback is not None:
+        previous, reasons = retry_feedback
+        messages.append({"role": "assistant", "content": [{"type": "text", "text": previous}]})
+        messages.append(
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Your answer was rejected by Glint's grounding check:\n"
+                        f"{reasons}\n"
+                        "Answer again in the same format. Use only figures and tickers that "
+                        "appear in the inputs.",
+                    }
+                ],
+            }
+        )
+    return {
+        "model": model,
+        "max_tokens": max_tokens,
+        "system": system,
+        "messages": messages,
+        "output_config": {"format": {"type": "json_schema", "schema": output_schema(schema)}},
+    }
+
+
+def parse_answer[T: BaseModel](raw: RawResponse, schema: type[T]) -> tuple[T | None, str | None]:
+    """The answer as `schema`, or why it isn't one."""
+    if raw.stop_reason == "max_tokens":
+        return None, "the answer was cut off at max_tokens"
+    try:
+        return schema.model_validate_json(raw.text), None
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(p) for p in first["loc"]) or "(root)"
+        return None, f"the answer doesn't match the schema at {where}: {first['msg']}"
+
+
+@dataclass(frozen=True)
+class _Call:
+    """Everything one `complete` was asked, resolved (model, max_tokens, owner)."""
+
+    purpose: str
+    prompt: Prompt
+    inputs: Mapping[str, Any]
+    context: Mapping[str, Any] | None
+    schema: type[BaseModel]
+    model_role: ModelRole
+    surface: LlmSurface
+    model: str
+    max_tokens: int
+    owner_id: str
+    run_id: str | None
+    ref_kind: str | None
+    ref_id: str | None
+    cache_key: str
+
+    def request(self, feedback: tuple[str, str] | None = None) -> Request:
+        return build_request(
+            model=self.model,
+            prompt=self.prompt,
+            inputs=self.inputs,
+            context=self.context,
+            schema=self.schema,
+            max_tokens=self.max_tokens,
+            retry_feedback=feedback,
+        )
+
+
+@dataclass
+class _Tally:
+    """What a call has sent and spent so far, across attempts."""
+
+    usage: Usage = ZERO_USAGE
+    cost: float = 0.0
+    attempts: int = 0
+    latency_s: float = 0.0
+    warned: bool = False
+    cache_hit: bool = False
+    reasons: list[str] = field(default_factory=list[str])
+    row_id: str | None = None  # the call's llm_calls row, written when the first send is reserved
+    created_at: datetime | None = None
+    pending: float = 0.0  # the reserved estimate for a request whose actual cost isn't known yet
+
+
+class Gateway:
+    """One per process (or per test). Thread-safe: each call opens its own SQLite connection."""
+
+    def __init__(
+        self,
+        cfg: GatewayConfig,
+        transport: Transport | None,
+        user_db: UserDatabase,
+        *,
+        cache: AnswerCache | None = None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        self.cfg = cfg
+        self.transport = transport
+        self.user_db = user_db
+        self.cache = cache
+        self.clock = clock
+
+    def complete[T: BaseModel](
+        self,
+        *,
+        purpose: str,
+        prompt: Prompt,
+        inputs: Mapping[str, Any],
+        schema: type[T],
+        model_role: ModelRole,
+        surface: LlmSurface,
+        context: Mapping[str, Any] | None = None,
+        tickers: TickerResolver | None = None,
+        run_id: str | None = None,
+        ref_kind: str | None = None,
+        ref_id: str | None = None,
+    ) -> Completion[T]:
+        """Ask once, check the answer, retry once with the reasons, else the plain view.
+
+        `tickers` resolves a ticker through the build's search index (grounding rejects any it
+        can't resolve). On the tool surface, `inputs` and `context` may hold no raw numbers.
+        `run_id` groups calls under one per-run budget; `ref_kind`/`ref_id` say what it was for.
+        """
+        if surface is LlmSurface.TOOL:
+            sent = numeric_inputs({"inputs": inputs, "context": context or {}})
+            if sent:
+                raise ValueError(f"the tool surface sends no company numbers; got {sent}")
+        call = _Call(
+            purpose=purpose,
+            prompt=prompt,
+            inputs=inputs,
+            context=context,
+            schema=schema,
+            model_role=model_role,
+            surface=surface,
+            model=self.cfg.model_for(model_role),
+            max_tokens=self._max_tokens(purpose),
+            owner_id=self.user_db.ensure().id,
+            run_id=run_id,
+            ref_kind=ref_kind,
+            ref_id=ref_id,
+            cache_key=cache_key(
+                model=self.cfg.model_for(model_role),
+                prompt=prompt,
+                schema=output_schema(schema),
+                inputs=inputs,
+                context=context,
+            ),
+        )
+        rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
+        tally = _Tally()
+        hit = self._from_cache(call, schema, rules, tally)
+        if hit is not None:
+            return hit
+        if self.transport is None:
+            return self._finish(
+                call, tally, None, PlainReason.NO_API_KEY, message="no ANTHROPIC_API_KEY"
+            )
+        return self._ask(call, schema, rules, tally, self.transport)
+
+    def _ask[T: BaseModel](
+        self,
+        call: _Call,
+        schema: type[T],
+        rules: GroundingRules,
+        tally: _Tally,
+        transport: Transport,
+    ) -> Completion[T]:
+        try:
+            return self._attempts(call, schema, rules, tally, transport)
+        except BaseException:
+            # Something unexpected after a send (an SDK error we don't map, a failed recording
+            # write, a bug): the call's row keeps the reserved estimate as its cost, because what
+            # was billed is unknown, and the error goes on up.
+            if tally.row_id is not None:
+                self._settle(call, tally, None)
+            raise
+
+    def _attempts[T: BaseModel](
+        self,
+        call: _Call,
+        schema: type[T],
+        rules: GroundingRules,
+        tally: _Tally,
+        transport: Transport,
+    ) -> Completion[T]:
+        source = source_text(call.inputs, call.context)
+        price = self.cfg.prices.get(call.model)
+        feedback: tuple[str, str] | None = None
+        for attempt in range(1, self.cfg.max_attempts + 1):
+            request = call.request(feedback)
+            budget = self._reserve(price, request, call, tally)
+            tally.warned = tally.warned or budget.warn
+            if budget.verdict is not Verdict.OK:
+                partial = _grounding(tally, None) if tally.attempts else None
+                reason = _BUDGET_REASONS[budget.verdict]
+                return self._finish(
+                    call, tally, None, reason, grounding=partial, message=budget.message
+                )
+            if budget.warn:
+                log_event(log, "llm_budget_warning", month_usd=budget.month_usd)
+            tally.attempts = attempt
+            started = time.perf_counter()
+            try:
+                raw = transport.send(request)
+            except ModelCallError as exc:
+                tally.pending = 0.0  # a failed request isn't billed
+                return self._finish(call, tally, None, PlainReason.MODEL_ERROR, message=str(exc))
+            finally:
+                tally.latency_s += time.perf_counter() - started
+            assert price is not None  # the budget check refuses an unpriced model
+            tally.usage = tally.usage + raw.usage
+            tally.cost += actual_cost(price, raw.usage)
+            tally.pending = 0.0
+            if raw.stop_reason == "refusal":
+                return self._finish(call, tally, None, PlainReason.REFUSAL, message="refused")
+            answer, why = parse_answer(raw, schema)
+            failed = check(answer, source, rules) if answer is not None else [str(why)]
+            if answer is not None and not failed:
+                self._to_cache(call, answer, tally.attempts)
+                return self._finish(call, tally, answer, None, grounding=_grounding(tally, answer))
+            tally.reasons.extend(failed)
+            feedback = (raw.text, "\n".join(f"- {r}" for r in failed))
+            self._settle(call, tally, None)  # the next reservation counts this attempt's cost
+        grounding = _grounding(tally, None)
+        message = "; ".join(tally.reasons)
+        return self._finish(
+            call, tally, None, PlainReason.GROUNDING_FAILED, grounding=grounding, message=message
+        )
+
+    def _from_cache[T: BaseModel](
+        self, call: _Call, schema: type[T], rules: GroundingRules, tally: _Tally
+    ) -> Completion[T] | None:
+        """A stored answer that still passes today's checks, for $0; else None (a miss)."""
+        if self.cache is None or self.cfg.mode is LlmMode.RECORD:
+            return None  # recording must reach the model, or replay would have nothing
+        cached = self.cache.get(call.cache_key)
+        if cached is None:
+            return None
+        try:
+            answer = schema.model_validate_json(cached.answer_json)
+        except ValidationError:
+            return None
+        if check(answer, source_text(call.inputs, call.context), rules):
+            return None
+        tally.cache_hit = True
+        grounding = GroundingResult(
+            passed=True, attempts=min(max(cached.attempts, 1), 2), reasons=[], fallback=False
+        )
+        return self._finish(call, tally, answer, None, grounding=grounding)
+
+    def _to_cache(self, call: _Call, answer: BaseModel, attempts: int) -> None:
+        if self.cache is None:
+            return
+        self.cache.put(
+            call.cache_key,
+            answer_json=answer.model_dump_json(),
+            attempts=attempts,
+            model=call.model,
+            prompt=call.prompt,
+            created_at=self.clock(),
+        )
+
+    def _finish[T: BaseModel](
+        self,
+        call: _Call,
+        tally: _Tally,
+        answer: T | None,
+        reason: PlainReason | None,
+        *,
+        grounding: GroundingResult | None = None,
+        message: str | None = None,
+    ) -> Completion[T]:
+        if reason is not None:
+            log_event(log, "llm_plain", purpose=call.purpose, reason=reason.value, detail=message)
+        if tally.row_id is not None:
+            self._settle(call, tally, grounding)
+        elif tally.cache_hit:
+            tally.row_id, tally.created_at = new_id(), self.clock()
+            with closing(self.user_db.connect()) as con:
+                record_call(con, self._row(call, tally, grounding))
+        return Completion(
+            answer=answer,
+            plain_reason=reason,
+            grounding=grounding,
+            model=call.model,
+            prompt_name=call.prompt.name,
+            prompt_version=call.prompt.version,
+            usage=tally.usage,
+            cost_usd=tally.cost,
+            cache_hit=tally.cache_hit,
+            call_id=tally.row_id,
+            budget_warning=tally.warned,
+            messages=[message] if message else [],
+        )
+
+    def _row(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> LlmCallRow:
+        """The call's one `llm_calls` row as it stands: known cost plus any reservation."""
+        assert tally.row_id is not None and tally.created_at is not None
+        return LlmCallRow(
+            id=tally.row_id,
+            owner_id=call.owner_id,
+            purpose=call.purpose,
+            surface=call.surface,
+            model_role=call.model_role,
+            model=call.model,
+            prompt_name=call.prompt.name,
+            prompt_version=call.prompt.version,
+            input_tokens=tally.usage.input_tokens,
+            output_tokens=tally.usage.output_tokens,
+            cache_read_tokens=tally.usage.cache_read_tokens,
+            cache_write_tokens=tally.usage.cache_write_tokens,
+            cost_usd=tally.cost + tally.pending,
+            cache_hit=tally.cache_hit,
+            grounded=None if grounding is None else grounding.passed,
+            attempts=tally.attempts,
+            latency_ms=round(tally.latency_s * 1000),
+            run_id=call.run_id,
+            ref_kind=call.ref_kind,
+            ref_id=call.ref_id,
+            created_at=tally.created_at,
+        )
+
+    def _settle(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> None:
+        with closing(self.user_db.connect()) as con:
+            update_call(con, self._row(call, tally, grounding))
+
+    def _reserve(
+        self, price: ModelPrice | None, request: Request, call: _Call, tally: _Tally
+    ) -> BudgetCheck:
+        """Check the caps and, if the request may go, reserve its estimate, in one transaction.
+
+        The reservation is the call's own `llm_calls` row (written on the first send, its cost
+        raised by each estimate and settled to the actual cost after each response), so a call
+        running in another thread or process sees this one's spend before it is billed. Two calls
+        near the cap can't both pass on the same headroom.
+        """
+        with closing(self.user_db.connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                month = month_to_date(con, call.owner_id, self.clock())
+                run = run_spent(con, call.owner_id, call.run_id) if call.run_id else tally.cost
+                budget = check_budget(
+                    price=price,
+                    request=request,
+                    month_usd=month,
+                    run_usd=run,
+                    monthly_cap=self.cfg.monthly_budget_usd,
+                    run_cap=self.cfg.run_budget_usd,
+                    warn_fraction=self.cfg.warn_fraction,
+                )
+                if budget.verdict is Verdict.OK:
+                    assert budget.estimate_usd is not None
+                    tally.pending = budget.estimate_usd
+                    if tally.row_id is None:
+                        tally.row_id, tally.created_at = new_id(), self.clock()
+                        record_call(con, self._row(call, tally, None))
+                    else:
+                        update_call(con, self._row(call, tally, None))
+                con.execute("COMMIT")
+            except BaseException:
+                con.execute("ROLLBACK")
+                raise
+        return budget
+
+    def _max_tokens(self, purpose: str) -> int:
+        try:
+            return self.cfg.max_tokens[purpose]
+        except KeyError:
+            raise ValueError(
+                f"no max_tokens for purpose {purpose!r} in config/llm.yaml (principle 8)"
+            ) from None
+
+
+def _grounding(tally: _Tally, answer: BaseModel | None) -> GroundingResult:
+    return GroundingResult(
+        passed=answer is not None,
+        attempts=tally.attempts,
+        reasons=list(tally.reasons),
+        fallback=answer is None,
+    )
+
+
+_BUDGET_REASONS = {
+    Verdict.MONTHLY: PlainReason.MONTHLY_BUDGET,
+    Verdict.RUN: PlainReason.RUN_BUDGET,
+    Verdict.UNPRICED: PlainReason.UNPRICED,
+}

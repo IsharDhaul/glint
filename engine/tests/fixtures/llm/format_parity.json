@@ -1,0 +1,1342 @@
+{
+  "note": "Shared by engine/tests/llm/test_format.py and web/src/lib/format.parity.test.ts. Outputs were produced by format.ts; both formatters must reproduce them. Args {\"special\": ...} decode to Number(special).",
+  "cases": [
+    {
+      "fn": "formatCount",
+      "args": [
+        0
+      ],
+      "out": "0"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        6000
+      ],
+      "out": "6,000"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        1234567.5
+      ],
+      "out": "1,234,568"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        -42
+      ],
+      "out": "-42"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        0
+      ],
+      "out": "$0.00"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        9.38
+      ],
+      "out": "$9.38"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        -9.384
+      ],
+      "out": "−$9.38"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        999.994
+      ],
+      "out": "$1.00K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        999.995
+      ],
+      "out": "$1.00K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        1000
+      ],
+      "out": "$1.00K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        999500
+      ],
+      "out": "$1.00M"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        999499
+      ],
+      "out": "$999K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        1240000000
+      ],
+      "out": "$1.24B"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        312000000
+      ],
+      "out": "$312M"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        999960000
+      ],
+      "out": "$1.00B"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        -12345678901
+      ],
+      "out": "−$12.3B"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        2500000000000
+      ],
+      "out": "$2.50T"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        1234.5
+      ],
+      "out": "$1.23K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        99950
+      ],
+      "out": "$100K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        9995
+      ],
+      "out": "$10.0K"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        1.005
+      ],
+      "out": "$1.01"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        0.125
+      ],
+      "out": "$0.13"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        1000000
+      ],
+      "out": "$1M"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        2000000000
+      ],
+      "out": "$2B"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        1500000000
+      ],
+      "out": "$1.5B"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        312000000
+      ],
+      "out": "$312M"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        1050000
+      ],
+      "out": "$1.05M"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        2500000000000
+      ],
+      "out": "$2.50T"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        9.38
+      ],
+      "out": "$9.38"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0.152
+      ],
+      "out": "15.2%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0
+      ],
+      "out": "0.0%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        -0.0004
+      ],
+      "out": "0.0%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        -0.0005
+      ],
+      "out": "−0.1%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        -0.123
+      ],
+      "out": "−12.3%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        1.548
+      ],
+      "out": "154.8%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0.00049999
+      ],
+      "out": "0.0%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0.0015
+      ],
+      "out": "0.2%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        12.3456
+      ],
+      "out": "1,234.6%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0
+      ],
+      "out": "0.0%"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        0.023
+      ],
+      "out": "+2.3 pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        0
+      ],
+      "out": "0.0 pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        -0.0004
+      ],
+      "out": "0.0 pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        -0.023
+      ],
+      "out": "−2.3 pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        0.0005
+      ],
+      "out": "+0.1 pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        0.25
+      ],
+      "out": "+25.0 pp"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        14.2
+      ],
+      "out": "14.2x"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        -3.04
+      ],
+      "out": "−3.0x"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        -0.04
+      ],
+      "out": "0.0x"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        1234.56
+      ],
+      "out": "1,234.6x"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        0.05
+      ],
+      "out": "0.1x"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        47
+      ],
+      "out": "47 d"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        -12.5
+      ],
+      "out": "−13 d"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        -0.4
+      ],
+      "out": "0 d"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        0.5
+      ],
+      "out": "1 d"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        1499.5
+      ],
+      "out": "1,500 d"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        7,
+        9
+      ],
+      "out": "7/9"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        7.5,
+        9
+      ],
+      "out": "7.50"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        0.125
+      ],
+      "out": "0.13"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        -0.004
+      ],
+      "out": "0.00"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        3
+      ],
+      "out": "3.00"
+    },
+    {
+      "fn": "formatBool",
+      "args": [
+        true
+      ],
+      "out": "Yes"
+    },
+    {
+      "fn": "formatBool",
+      "args": [
+        false
+      ],
+      "out": "No"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "frac",
+        0.075
+      ],
+      "out": "7.5 pp"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "frac",
+        -0.0004
+      ],
+      "out": "< 0.1 pp"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "pp",
+        0.0005
+      ],
+      "out": "0.1 pp"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "pp",
+        0
+      ],
+      "out": "0.0 pp"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "x",
+        0.04
+      ],
+      "out": "< 0.1x"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "x",
+        -0.4
+      ],
+      "out": "0.4x"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "usd",
+        -120000000
+      ],
+      "out": "$120M"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "days",
+        12
+      ],
+      "out": "12 d"
+    },
+    {
+      "fn": "formatGap",
+      "args": [
+        "score",
+        1.5
+      ],
+      "out": "1.50"
+    },
+    {
+      "fn": "formatPercentilePoints",
+      "args": [
+        0.03
+      ],
+      "out": "3.0 pts"
+    },
+    {
+      "fn": "formatPercentilePoints",
+      "args": [
+        -0.1234
+      ],
+      "out": "12.3 pts"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        512.4
+      ],
+      "out": "$512.40"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        9.38
+      ],
+      "out": "$9.38"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        1204
+      ],
+      "out": "$1,204.00"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        -0.005
+      ],
+      "out": "−$0.01"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        0.015
+      ],
+      "out": "$0.02"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.873
+      ],
+      "out": "p87"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.005
+      ],
+      "out": "p1"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.995
+      ],
+      "out": "p100"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        1.2
+      ],
+      "out": "p100"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        -0.1
+      ],
+      "out": "p0"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.125
+      ],
+      "out": "p13"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        0.873,
+        "higher",
+        "Technology"
+      ],
+      "out": "better than 87% of Technology"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        0.873,
+        "lower",
+        "Technology"
+      ],
+      "out": "better than 13% of Technology"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        0.873,
+        "neutral",
+        "the universe"
+      ],
+      "out": "higher than 87% of the universe"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        0.005,
+        "lower",
+        "Energy"
+      ],
+      "out": "better than 99% of Energy"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "piotroski_f",
+          "unit": "score"
+        },
+        7
+      ],
+      "out": "7/9"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "piotroski_f",
+          "unit": "score"
+        },
+        7.5
+      ],
+      "out": "7.50"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "flag_count",
+          "unit": "score"
+        },
+        2
+      ],
+      "out": "2"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "flag_count",
+          "unit": "score"
+        },
+        2.5
+      ],
+      "out": "2.50"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "roic",
+          "unit": "frac"
+        },
+        0.1548
+      ],
+      "out": "15.5%"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "ev_ebit",
+          "unit": "x"
+        },
+        18.25
+      ],
+      "out": "18.3x"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "net_debt",
+          "unit": "usd"
+        },
+        -3400000000
+      ],
+      "out": "−$3.40B"
+    },
+    {
+      "fn": "formatMetric",
+      "args": [
+        {
+          "id": "is_profitable",
+          "unit": "bool"
+        },
+        true
+      ],
+      "out": "Yes"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "usd",
+        1240000000
+      ],
+      "out": "$1.24B"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "frac",
+        0.152
+      ],
+      "out": "15.2%"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "pp",
+        -0.023
+      ],
+      "out": "−2.3 pp"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "x",
+        14.2
+      ],
+      "out": "14.2x"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "days",
+        47
+      ],
+      "out": "47 d"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "score",
+        0.5
+      ],
+      "out": "0.50"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "bool",
+        1
+      ],
+      "out": "Yes"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "bool",
+        0
+      ],
+      "out": "No"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        42
+      ],
+      "out": "42"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        0.1
+      ],
+      "out": "0.1"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "frac",
+        "Technology"
+      ],
+      "out": "Technology"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "frac",
+        false
+      ],
+      "out": "No"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "frac",
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "n/m"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "usd",
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "n/m"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "x",
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "n/m"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        "2026-01-01"
+      ],
+      "out": "2026-01-01"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        "2026-01-02T03:00:00Z"
+      ],
+      "out": "2026-01-02"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        "2026-01-01T23:30:00-05:00"
+      ],
+      "out": "2026-01-02"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        null
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        ""
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatDate",
+      "args": [
+        "not a date"
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "1231"
+      ],
+      "out": "Dec 31"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "0630"
+      ],
+      "out": "Jun 30"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "0101"
+      ],
+      "out": "Jan 1"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "1301"
+      ],
+      "out": "1301"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "0012"
+      ],
+      "out": "0012"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        "Dec"
+      ],
+      "out": "Dec"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        null
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatFiscalYearEnd",
+      "args": [
+        ""
+      ],
+      "out": ""
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        "2026-01-02T08:00:00Z"
+      ],
+      "out": "2026-01-02 03:00 ET"
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        "2026-07-02T08:05:00Z"
+      ],
+      "out": "2026-07-02 04:05 ET"
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        "2026-03-08T07:30:00Z"
+      ],
+      "out": "2026-03-08 03:30 ET"
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        "2026-11-24T14:15:00+00:00"
+      ],
+      "out": "2026-11-24 09:15 ET"
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        null
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatDateTimeEt",
+      "args": [
+        "nope"
+      ],
+      "out": "—"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        2.675
+      ],
+      "out": "$2.68"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        1.115
+      ],
+      "out": "$1.12"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        1.45
+      ],
+      "out": "1.5x"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        -2.25
+      ],
+      "out": "−2.3x"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0.0145
+      ],
+      "out": "1.5%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        0.28545
+      ],
+      "out": "28.5%"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        1.0049999
+      ],
+      "out": "$1.00"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        4325000
+      ],
+      "out": "$4.33M"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        2.675
+      ],
+      "out": "2.68"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        2.5
+      ],
+      "out": "3 d"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        -2.5
+      ],
+      "out": "−3 d"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.285
+      ],
+      "out": "p28"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        0.575
+      ],
+      "out": "p57"
+    },
+    {
+      "fn": "formatPercentile",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "pNaN"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        "lower",
+        "Energy"
+      ],
+      "out": "better than NaN% of Energy"
+    },
+    {
+      "fn": "describePercentile",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        "higher",
+        "Energy"
+      ],
+      "out": "better than NaN% of Energy"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞T"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−$∞T"
+    },
+    {
+      "fn": "formatUsd",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "$NaN"
+    },
+    {
+      "fn": "formatUsdShort",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞T"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞%"
+    },
+    {
+      "fn": "formatFrac",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN%"
+    },
+    {
+      "fn": "formatDays",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−∞ d"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN"
+    },
+    {
+      "fn": "formatCount",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        {
+          "special": "NaN"
+        },
+        9
+      ],
+      "out": "NaN"
+    },
+    {
+      "fn": "formatScore",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "∞"
+    },
+    {
+      "fn": "formatMultiple",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaNx"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        {
+          "special": "Infinity"
+        }
+      ],
+      "out": "$∞"
+    },
+    {
+      "fn": "formatPrice",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−$∞"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "+NaN pp"
+    },
+    {
+      "fn": "formatPp",
+      "args": [
+        {
+          "special": "-Infinity"
+        }
+      ],
+      "out": "−∞ pp"
+    },
+    {
+      "fn": "formatPercentilePoints",
+      "args": [
+        {
+          "special": "NaN"
+        }
+      ],
+      "out": "NaN pts"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        0.00001
+      ],
+      "out": "0.00001"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1e+21
+      ],
+      "out": "1e+21"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1e-7
+      ],
+      "out": "1e-7"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        123456789012345680000
+      ],
+      "out": "123456789012345680000"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        -0.000001
+      ],
+      "out": "-0.000001"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        1.5e-10
+      ],
+      "out": "1.5e-10"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        10000000000000000
+      ],
+      "out": "10000000000000000"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        -2.5e+22
+      ],
+      "out": "-2.5e+22"
+    },
+    {
+      "fn": "formatValue",
+      "args": [
+        "text",
+        0.1
+      ],
+      "out": "0.1"
+    }
+  ]
+}
