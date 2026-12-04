@@ -11,9 +11,21 @@ The identity comes from that world: survey green, the colour of paper stock, and
 - **Audience:** retail investors and finance students scanning dozens of tickers quickly.
 - **Primary job:** set a few thresholds, see what survives and why, and open the survivors one by one.
 
+## Night and Assay (WT-23, December 2026)
+
+After v0.1.0 Glint becomes a paper fund with research, pitches and an agent room (PLAN.md), and it's read for long sessions. So the assay gets a second printing (D11):
+
+- **Night is the default.** The same survey green, taken down to an inked ground (`#0E1A13`). Surfaces step *lighter* as they come forward (ground → paper → dune), because depth in the dark comes from light, not from shadow. The figures are sand-coloured ink (`#EFE6D2`), and the brand turns to sand (`#D9CBAA`): a forest-coloured ticker on a forest ground would disappear.
+- **Assay is v0.1's light palette**, unchanged apart from new roles: the band is its own token, and the caution wash and chart series are new.
+- **The two voices and the one accent survive both.** Crisp ink for the figures you came for, soft ink for the paperwork, and purple only where the user's hand is. In Night the purple lightens (`#A78BFA`) to keep 3:1 for the focus ring.
+- **Up, down and caution stay one lightness** in each theme (74% Night, 45% Assay), so a red number never shouts louder than a blue one.
+- **New marks keep the same restraint:** a price chart with TradingView's logo, a conviction meter that says it's the agents' opinion, and labels saying Real, Illustrative or Fictional on every panel whose content isn't plainly from the build.
+
+Both themes' values, ratios and rules are in `docs/DESIGN.md`; each value's source is in `docs/decisions/WT-23.md`. The rest of this document is the v0.1 direction. Its colour tables describe Assay, under v0.1's names (`sand` is now `ground`, `forest` is `brand`, `purple` is `hand`).
+
 ## Tokens
 
-### Colour (light only)
+### Colour (v0.1 light; now the Assay theme)
 
 | Token | Hex | Where it appears |
 |---|---|---|
@@ -241,7 +253,7 @@ These are Phase 2's starting points.
 
 ## Contrast check
 
-WCAG 2.x relative luminance, computed by script on 2026-11-22. Format: against `sand` / `paper` / `dune`.
+WCAG 2.x relative luminance, computed by script on 2026-11-22. Format: against `sand` / `paper` / `dune`. This is the v0.1 (Assay) table; `docs/DESIGN.md` has both themes, and `web/src/lib/tokens.test.ts` checks them on every run.
 
 | Foreground | Ratio | Requirement |
 |---|---|---|
