@@ -12,6 +12,7 @@ Each stage wraps one module's public entry point; how a stage does its work live
 | financials       | financials     | build `financials` (always recomputed)             |
 | prices           | ingest/prices  | raw prices/ (missing dates only)                   |
 | price_stats      | ingest/prices  | build `price_stats` (bars via PriceStore.read_bars)|
+| price_bars       | pipeline       | build `prices_daily`, `price_splits` (WT-20)       |
 | metrics          | metrics, flags | build `metrics_snapshot`, notes, history, `flags`; |
 |                  |                | raw snapshots/date=<d>/ (WT-06's `MetricsStage`)   |
 | publish          | pipeline       | build_meta, then current.json (atomic swap)        |
@@ -64,6 +65,7 @@ from glint.ingest.sec.extract import FACTS_DIR, STAMP, load_whitelist, whitelist
 from glint.ingest.sec.run import extract_folder
 from glint.metrics.io import insert_frame as append_frame
 from glint.metrics.stage import MetricsStage
+from glint.pipeline.price_bars import bars_for_build, load_prices_config
 from glint.universe.build import COMPANIES_FILE, CONTRACT_COLUMNS, write_companies
 from glint.universe.predecessors import load_predecessors
 
@@ -507,6 +509,65 @@ class PriceStats(BaseStage):
         return Outcome(status, counts, warnings, note=f"prices as of {as_of}")
 
 
+class PriceBars(BaseStage):
+    """WT-20: unadjusted daily bars and netted splits for every listed ticker of every company
+    (`companies.tickers`, so whichever class `metrics` settles on as the primary ticker) plus
+    the `config/prices.yaml` benchmarks, up to price_stats' as-of date (`pipeline/price_bars.py`).
+
+    Not just `primary_ticker`: at this point it holds the universe stage's provisional pick, and
+    `metrics` rewrites it to the class its metrics are priced on (BELFB, not BELFA). Copying every
+    class keeps this stage independent of that, so `--only metrics` still works."""
+
+    name = "price_bars"
+    deps = ("companies", "price_stats")
+    writes_build = True
+
+    def execute(self, ctx: BuildContext) -> Outcome:
+        config = load_prices_config()
+        with connect_build(ctx) as con:
+            listed = [
+                r[0]
+                for r in con.execute(
+                    "SELECT DISTINCT t FROM (SELECT unnest(tickers) AS t FROM companies"
+                    " UNION ALL SELECT primary_ticker FROM companies) WHERE t IS NOT NULL"
+                ).fetchall()
+            ]
+            row = con.execute("SELECT max(as_of) FROM price_stats").fetchone()
+        as_of: date | None = row[0] if row else None
+        if as_of is None:
+            with connect_build(ctx) as con:
+                con.execute("DELETE FROM prices_daily")
+                con.execute("DELETE FROM price_splits")
+            return Outcome(
+                StageStatus.WARN,
+                warnings=["no price as-of date (price_stats is empty): the build has no bars"],
+            )
+        copy = bars_for_build(PriceStore(ctx.paths), [*listed, *config.benchmarks], as_of)
+        with connect_build(ctx) as con:
+            insert_frame(con, "prices_daily", copy.bars)
+            insert_frame(con, "price_splits", copy.splits)
+        missing = set(copy.without_bars)
+        benchmarks_missing = [b for b in config.benchmarks if b in missing]
+        warnings = [
+            f"benchmark {b} has no bars on disk up to {as_of}: comparisons against it are missing"
+            for b in benchmarks_missing
+        ]
+        counts = {
+            "tickers": len(copy.wanted),
+            "tickers_with_bars": len(copy.wanted) - len(missing),
+            "tickers_without_bars": len(missing),
+            "bars": copy.bars.height,
+            "splits": copy.splits.height,
+            "benchmarks_missing": len(benchmarks_missing),
+        }
+        status = StageStatus.WARN if warnings else StageStatus.OK
+        return Outcome(
+            status, counts, warnings,
+            note=f"{copy.bars.height:,} bars for {counts['tickers_with_bars']:,} tickers "
+            f"up to {as_of}",
+        )  # fmt: skip
+
+
 BUILD_ID_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
@@ -620,6 +681,7 @@ def default_stages(
         Financials(),
         Prices(provider),
         PriceStats(),
+        PriceBars(),
         Metrics(),
         Publish(),
     ]

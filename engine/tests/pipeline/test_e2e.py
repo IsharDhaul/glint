@@ -20,7 +20,7 @@ from glint.ingest.prices import backfill
 from glint.ingest.prices.models import Bar
 from glint.ingest.prices.provider import PriceProvider, latest_requestable
 from glint.ingest.prices.store import PriceStore
-from glint.pipeline.runner import Runner
+from glint.pipeline.runner import Runner, RunReport
 from glint.pipeline.stages import BaseStage, connect_build, default_stages
 from glint.pipeline.swap import read_pointer
 from tests.ingest_sec.test_run import bodies
@@ -81,6 +81,22 @@ def user_db_spy(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> list[Pat
     return opened
 
 
+def assert_bars_in_build(run: RunReport, provider: FakeProvider) -> None:
+    """WT-20: the build carries the final primary tickers' bars, closes as the raw store has
+    them, and warns that the SPY benchmark has none (the fake provider doesn't trade it)."""
+    with duckdb.connect(str(run.build_db), read_only=True) as con:
+        bar_tickers = con.execute(
+            "SELECT DISTINCT p.ticker, p.ticker IN (SELECT primary_ticker FROM companies)"
+            " FROM prices_daily p ORDER BY 1"
+        ).fetchall()
+        aapl = con.execute("SELECT date, close FROM prices_daily WHERE ticker = 'AAPL'").fetchall()
+    assert bar_tickers == [("AAPL", True)]  # MSFT trades but is no fixture company
+    assert aapl == [(d, 100.0 + d.day) for d in sorted(provider.calls)]
+    bars_stage = next(s for s in run.stages if s.name == "price_bars")
+    assert bars_stage.result is not None and bars_stage.status == "warn"
+    assert "benchmark SPY has no bars" in bars_stage.result.warnings[0]
+
+
 def test_cold_then_warm_then_offline(settings: Settings, user_db_spy: list[Path]) -> None:
     paths = Paths.from_settings(settings)
     transport, seen = fake_sec()
@@ -100,6 +116,7 @@ def test_cold_then_warm_then_offline(settings: Settings, user_db_spy: list[Path]
         stats = con.execute("SELECT ticker FROM price_stats ORDER BY ticker").fetchall()
         meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
         (sources,) = con.execute("SELECT source_timestamps FROM pipeline_runs").fetchone() or ("",)
+        snapshot = con.execute("SELECT count(*) FROM metrics_snapshot").fetchone()
     # The API reads every one as a datetime (contracts/api.py: dict[str, datetime | None]).
     parsed = {k: datetime.fromisoformat(v) for k, v in orjson.loads(sources).items()}
     assert parsed["sec.companyfacts.zip"] == datetime(2026, 10, 26, 21, 10, 44, tzinfo=UTC)
@@ -108,9 +125,8 @@ def test_cold_then_warm_then_offline(settings: Settings, user_db_spy: list[Path]
     assert stats == [("AAPL",), ("MSFT",)]
     assert meta["build_id"] == cold.build_id and meta["synthetic"] == "false"
     assert meta["as_of_prices"] == provider.calls[-1].isoformat()
-    with duckdb.connect(str(cold.build_db), read_only=True) as con:
-        snapshot = con.execute("SELECT count(*) FROM metrics_snapshot").fetchone()
     assert snapshot == (5,)
+    assert_bars_in_build(cold, provider)
     assert cold.comparison is not None and cold.comparison.nulls is not None
     (archive,) = paths.snapshots.iterdir()
     assert archive.name == f"date={meta['as_of_fundamentals'][:10]}"
