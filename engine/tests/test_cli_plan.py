@@ -12,14 +12,12 @@ runner = CliRunner()
 
 PLAN_SUB_APPS = {
     "research": "WT-29",
-    "calls": "WT-28",
+    "calls": "WT-30",  # synth and read are built (WT-28); eval is WT-30's
     "pitch": "WT-32",
 }
 
 PLAN_COMMANDS: list[tuple[list[str], str]] = [
     (["research", "ADBE", "--no-llm"], "WT-29"),
-    (["calls", "synth", "--seed", "7"], "WT-28"),
-    (["calls", "read", "fict-03-2026q3"], "WT-28"),
     (["calls", "eval"], "WT-30"),
     (["pitch", "ADBE", "--long", "--pptx", "out.pptx"], "WT-32"),
     (["fund", "run"], "WT-33"),

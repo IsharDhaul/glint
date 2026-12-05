@@ -708,7 +708,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Calls */
+        /**
+         * List Calls
+         * @description Every fictional call, by company then quarter.
+         */
         get: operations["list_calls_api_calls_get"];
         put?: never;
         post?: never;
@@ -725,7 +728,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Call */
+        /**
+         * Get Call
+         * @description One fictional transcript: participants, prepared remarks and Q&A turns.
+         */
         get: operations["get_call_api_calls__call_id__get"];
         put?: never;
         post?: never;
@@ -742,7 +748,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Stress */
+        /**
+         * Get Stress
+         * @description The call's stress read against the company's own earlier calls.
+         */
         get: operations["get_stress_api_calls__call_id__stress_get"];
         put?: never;
         post?: never;

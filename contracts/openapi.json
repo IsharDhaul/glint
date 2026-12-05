@@ -4016,6 +4016,7 @@
           "calls"
         ],
         "summary": "List Calls",
+        "description": "Every fictional call, by company then quarter.",
         "operationId": "list_calls_api_calls_get",
         "responses": {
           "200": {
@@ -4087,6 +4088,7 @@
           "calls"
         ],
         "summary": "Get Call",
+        "description": "One fictional transcript: participants, prepared remarks and Q&A turns.",
         "operationId": "get_call_api_calls__call_id__get",
         "parameters": [
           {
@@ -4169,6 +4171,7 @@
           "calls"
         ],
         "summary": "Get Stress",
+        "description": "The call's stress read against the company's own earlier calls.",
         "operationId": "get_stress_api_calls__call_id__stress_get",
         "parameters": [
           {

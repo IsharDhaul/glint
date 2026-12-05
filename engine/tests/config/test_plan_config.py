@@ -63,7 +63,7 @@ def test_agents_config_loads_with_the_gate() -> None:
 
 
 def test_lexicons_load_by_name() -> None:
-    assert set(load_lexicons()) == {"hedging", "uncertainty"}
+    assert set(load_lexicons()) == {"hedging", "uncertainty", "positive", "negative", "deflection"}
 
 
 def test_range_and_budget_reject_nonsense() -> None:

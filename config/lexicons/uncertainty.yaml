@@ -1,5 +1,33 @@
-# Glint's own uncertainty word list (PLAN.md §4.8, WT-28). Skeleton from WT-18: WT-28 writes the words.
-# Our own list, not a third-party one: check the licence before adopting any published lexicon.
+# Glint's own uncertainty word list (PLAN.md §4.8, WT-28). Written by hand for Glint; not derived
+# from any published lexicon. Check the licence before adopting a published one.
+# Terms match whole words, case-insensitively; a multi-word term matches as a phrase.
 version: 1
 name: uncertainty
-words: []
+words:
+  - uncertain
+  - uncertainty
+  - uncertainties
+  - unclear
+  - unpredictable
+  - unknown
+  - unknowns
+  - volatile
+  - volatility
+  - fluctuate
+  - fluctuates
+  - fluctuating
+  - fluctuation
+  - fluctuations
+  - variability
+  - risk
+  - risks
+  - ambiguous
+  - unsettled
+  - unforeseen
+  - depends on
+  - depend on
+  - contingent
+  - tentative
+  - hard to predict
+  - hard to forecast
+  - limited visibility

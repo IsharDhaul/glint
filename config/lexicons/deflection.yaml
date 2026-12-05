@@ -1,0 +1,22 @@
+# Glint's own non-answer phrase list (PLAN.md §4.8, WT-28). Written by hand for Glint. A phrase
+# here marks a likely non-answer for the reader; WT-30's classifier labels questions properly.
+# Not derived from any published list; check the licence before adopting one.
+version: 1
+name: deflection
+words:
+  - we don't break that out
+  - we do not break that out
+  - we're not going to comment
+  - we won't comment
+  - we don't comment on
+  - too early to say
+  - too early to tell
+  - we'll share more
+  - at the appropriate time
+  - we don't guide to
+  - we aren't going to get into
+  - i'd rather not get into
+  - i'd point you back to
+  - let's take that offline
+  - not something we disclose
+  - we'll leave it there

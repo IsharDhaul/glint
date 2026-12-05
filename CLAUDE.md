@@ -56,7 +56,7 @@ Educational tool. Not investment advice.
 | glint text TICKER [--10q] [--accession A] [--json] [--all] | latest annual report (or 10-Q) as sections and verbatim excerpts with offsets: business one-liner, risk headings, customers at 10%+, dated expiries, keyword counts; fetched once into raw/sec-text, cached per extractor version | live |
 | glint valuation TICKER [--dcf growth=8 discount=9 terminal=3 years=10] [--no-comps] [--db PATH] | DCF inputs with sources, DCF and reverse DCF (percent; config defaults for any left out), comps | live |
 | glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | (planned WT-29) |
-| glint calls synth [--seed 7] / glint calls read CALL_ID | fictional transcripts / a stress read | (planned WT-28) |
+| glint calls synth [--seed 7] [--out DIR] / glint calls read CALL_ID [--from DIR] [--no-save] | fictional transcripts (12 companies × 8 calls, true labels beside each) in raw/calls/fictional, name-checked against the build / a stress read: rates per 1,000 management words by section, Q&A − prepared, percentile against the company's own earlier calls, evidence spans; saved to user.sqlite | live |
 | glint calls eval | question-classifier precision and recall on fictional calls (costs money) | (planned WT-30) |
 | glint pitch TICKER [--long\|--short] [--pptx FILE] | a pitch from the research report, with exports | (planned WT-32) |
 | glint fund init [--capital N] / nav [--tail N] / ledger [--tail N] / replay [--scenario FILE] | the paper fund: start it at the build's last session; NAV against SPY with positions and risk; the hash-chained ledger; process every unprocessed session and audit the invariants (--scenario: a throwaway fund, never data/user.sqlite) | live |

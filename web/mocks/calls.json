@@ -1,0 +1,773 @@
+{
+  "build_id": "synthetic",
+  "calls": [
+    {
+      "call_date": "2025-01-31",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-28",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-30",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-29",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-01-26",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-04",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-08-03",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-28",
+      "company_id": "fict-01",
+      "company_name": "Quillmere Instruments",
+      "fictional": true,
+      "id": "fict-01-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-27",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-05",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-30",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-30",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-09",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-04-27",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-30",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-04",
+      "company_id": "fict-02",
+      "company_name": "Brantholt Foods",
+      "fictional": true,
+      "id": "fict-02-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-29",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-08",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-28",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-30",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-01-27",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-04",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-08-06",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-26",
+      "company_id": "fict-03",
+      "company_name": "Tessaly Robotics",
+      "fictional": true,
+      "id": "fict-03-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-02-04",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-01",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-30",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-27",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-05",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-01",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-08-06",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-27",
+      "company_id": "fict-04",
+      "company_name": "Corvane Logistics",
+      "fictional": true,
+      "id": "fict-04-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-28",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-06",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-08-07",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-11-03",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-01-26",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-07",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-24",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-03",
+      "company_id": "fict-05",
+      "company_name": "Ostrowen Health",
+      "fictional": true,
+      "id": "fict-05-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-02-04",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-29",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-08-01",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-11-04",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-03",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-07",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-24",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-29",
+      "company_id": "fict-06",
+      "company_name": "Velmora Apparel",
+      "fictional": true,
+      "id": "fict-06-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-27",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-08",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-08-06",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-28",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-09",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-04-24",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-28",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-04",
+      "company_id": "fict-07",
+      "company_name": "Pyrrhan Waterworks",
+      "fictional": true,
+      "id": "fict-07-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-02-07",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-05-05",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-24",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-11-07",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-03",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-04-30",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-29",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-03",
+      "company_id": "fict-08",
+      "company_name": "Halvenmark Software",
+      "fictional": true,
+      "id": "fict-08-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-02-03",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-28",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-28",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-27",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-05",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-05",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-30",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-02",
+      "company_id": "fict-09",
+      "company_name": "Lunquist Materials",
+      "fictional": true,
+      "id": "fict-09-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-27",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-28",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-08-04",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-30",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-02-02",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-01",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-27",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-26",
+      "company_id": "fict-10",
+      "company_name": "Sorrelby Kitchens",
+      "fictional": true,
+      "id": "fict-10-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-02-07",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-28",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-07-30",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-11-03",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-01-26",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-06",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-27",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-10-30",
+      "company_id": "fict-11",
+      "company_name": "Kestavon Power",
+      "fictional": true,
+      "id": "fict-11-2026q3",
+      "quarter": "2026Q3"
+    },
+    {
+      "call_date": "2025-01-27",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2024q4",
+      "quarter": "2024Q4"
+    },
+    {
+      "call_date": "2025-04-28",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2025q1",
+      "quarter": "2025Q1"
+    },
+    {
+      "call_date": "2025-08-04",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2025q2",
+      "quarter": "2025Q2"
+    },
+    {
+      "call_date": "2025-10-31",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2025q3",
+      "quarter": "2025Q3"
+    },
+    {
+      "call_date": "2026-01-26",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2025q4",
+      "quarter": "2025Q4"
+    },
+    {
+      "call_date": "2026-05-08",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2026q1",
+      "quarter": "2026Q1"
+    },
+    {
+      "call_date": "2026-07-27",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2026q2",
+      "quarter": "2026Q2"
+    },
+    {
+      "call_date": "2026-11-05",
+      "company_id": "fict-12",
+      "company_name": "Druvale Semiconductor",
+      "fictional": true,
+      "id": "fict-12-2026q3",
+      "quarter": "2026Q3"
+    }
+  ]
+}
