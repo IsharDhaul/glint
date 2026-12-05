@@ -24,7 +24,7 @@ test("presets gallery: a card per preset with a live count; the whole card opens
   const summary = qc.getByText("High returns on capital");
   await summary.evaluate((el) => el.scrollIntoView({ block: "center" })); // clear of the sticky banner
   await summary.click({ force: true });
-  await expect(page).toHaveURL(/\/\?s=/);
+  await expect(page).toHaveURL(/\/screener\?s=/);
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Gross margin ≥ 40.0%");
 });
@@ -79,7 +79,7 @@ test("about page states the principles and the disclaimer", async ({ page }) => 
 
 test("no horizontal page scroll at 390 px on any page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  for (const path of ["/", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
+  for (const path of ["/screener", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
     await page.goto(`${path}?mock=ok`);
     await page.waitForLoadState("networkidle");
     const width = await page.evaluate(() => document.documentElement.scrollWidth);

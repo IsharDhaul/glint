@@ -17,7 +17,7 @@ export function StubPage({ route }: { route: keyof typeof STUBS }) {
           This page isn&apos;t built yet. <span className="num font-semibold text-ink-soft">{stub.builtIn}</span> builds it (see PLAN.md §5.2).
         </p>
         <p className="mt-4">
-          <Link href="/" className="text-label text-brand underline underline-offset-2">
+          <Link href="/screener" className="text-label text-brand underline underline-offset-2">
             Run a screen in the meantime
           </Link>
         </p>

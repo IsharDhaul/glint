@@ -78,7 +78,10 @@ export function withUiParams(search: string, ui: UiParams): string {
  * A shareable absolute URL for a screen on the screener, with the selected ticker and open drawer
  * when given (never transient params like ?mock=).
  */
+/** The screener's route (D20: it moved off `/`, which becomes the dashboard). */
+export const SCREENER_PATH = "/screener";
+
 export function shareUrl(origin: string, screen: Screen, ui: UiParams = { ticker: null, drawer: false }): string {
   const s = screenParam(screen);
-  return `${origin}/${withUiParams(s ? `?s=${s}` : "", ui)}`;
+  return `${origin}${SCREENER_PATH}${withUiParams(s ? `?s=${s}` : "", ui)}`;
 }

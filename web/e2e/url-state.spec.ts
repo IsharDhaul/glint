@@ -10,7 +10,7 @@ async function addRoic(page: Page, threshold: string) {
 }
 
 test("a fresh screener has a clean URL; edits land in ?s= and survive a reload", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
   expect(new URL(page.url()).searchParams.get("s")).toBeNull();
 
@@ -23,7 +23,7 @@ test("a fresh screener has a clean URL; edits land in ?s= and survive a reload",
 });
 
 test("Back undoes a filter change and Forward redoes it", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(sieve(page)).toContainText("Gross margin ≥ 40.0%");
@@ -49,7 +49,7 @@ test("Back undoes a filter change and Forward redoes it", async ({ page }) => {
 });
 
 test("typing a threshold is one history entry, not one per keystroke", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
   const before = await page.evaluate(() => history.length);
   await addRoic(page, "");
@@ -62,14 +62,14 @@ test("typing a threshold is one history entry, not one per keystroke", async ({ 
 test("Share copies a clean link that opens the same screen", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only here");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(sieve(page)).toContainText("ROIC ≥ 15.0%");
   await page.getByRole("button", { name: "Copy share link" }).click();
   await expect(page.getByText("Link copied.")).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toMatch(/^http:\/\/localhost:\d+\/\?s=/);
+  expect(link).toMatch(/^http:\/\/localhost:\d+\/screener\?s=/);
   expect(link).not.toContain("mock=");
 
   const other = await context.newPage();
@@ -79,7 +79,7 @@ test("Share copies a clean link that opens the same screen", async ({ page, cont
 });
 
 test("an unreadable share link is reported and left in the address bar (review fix)", async ({ page }) => {
-  await page.goto("/?mock=ok&s=not-a-screen");
+  await page.goto("/screener?mock=ok&s=not-a-screen");
   await expect(page.getByRole("alert").filter({ hasText: "couldn't be read" })).toBeVisible();
   await expect(page.getByText(/Add a filter to start narrowing/)).toBeVisible();
   await page.waitForTimeout(800); // past the URL debounce

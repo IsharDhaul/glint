@@ -27,7 +27,7 @@ for (const theme of THEMES) {
 
       test("screener with a preset, drawer and picker", async ({ page }) => {
         test.setTimeout(90_000); // three full axe scans of a dense page
-        await page.goto("/?mock=ok");
+        await page.goto("/screener?mock=ok");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await page.getByRole("button", { name: "Presets" }).click();
         await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
@@ -48,7 +48,7 @@ for (const theme of THEMES) {
 
       test("overlays: universe panel, compare sheet, command palette", async ({ page }) => {
         test.setTimeout(90_000);
-        await page.goto("/?mock=ok");
+        await page.goto("/screener?mock=ok");
         await page.getByRole("button", { name: "Presets" }).click();
         await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
         await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
@@ -97,7 +97,7 @@ for (const theme of THEMES) {
 
       test("screener and the filters sheet", async ({ page }) => {
         test.setTimeout(60_000);
-        await page.goto("/?mock=ok");
+        await page.goto("/screener?mock=ok");
         await page.getByRole("button", { name: "Presets" }).click();
         await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
         await expect(page.getByRole("button", { name: "Filters (5)" })).toBeVisible();

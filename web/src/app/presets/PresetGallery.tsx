@@ -126,7 +126,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
     >
       <div className="space-y-1">
         <h3 id={id} className="text-prose font-semibold text-ink">
-          <Link href={`/?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 after:rounded-panel focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`}>
+          <Link href={`/screener?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 after:rounded-panel focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`}>
             {name}
           </Link>
         </h3>

@@ -7,7 +7,7 @@ async function tableCaughtUp(page: Page) {
 }
 
 test("drawer: screen check, flags, history, metrics by category, sources", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
@@ -33,7 +33,7 @@ test("drawer: screen check, flags, history, metrics by category, sources", async
 });
 
 test("company page is shareable and keeps the screen for why-it-passed", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
@@ -59,7 +59,7 @@ test("unknown ticker shows the API's error", async ({ page }) => {
 });
 
 test("drawer: price and market cap up top; j/k flick through results without closing", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");

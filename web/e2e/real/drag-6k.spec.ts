@@ -42,7 +42,7 @@ const SCREEN = {
 
 test("dragging a threshold over ~6,000 rows updates the sieve within 50 ms (4× throttle)", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto(`/?s=${compressToEncodedURIComponent(JSON.stringify(SCREEN))}`);
+  await page.goto(`/screener?s=${compressToEncodedURIComponent(JSON.stringify(SCREEN))}`);
   const total = page.getByRole("region", { name: "Results" }).getByText(/^[\d,]+ companies$/);
   await expect(total).toBeVisible();
   expect(Number((await total.innerText()).replace(/\D/g, ""))).toBeGreaterThan(5000);

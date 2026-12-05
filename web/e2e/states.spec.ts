@@ -10,7 +10,7 @@ async function openPreset(page: Page) {
 
 test.describe("states (SPEC §3.3)", () => {
   test("loading: skeleton first, then results", async ({ page }) => {
-    await page.goto("/?mock=slow");
+    await page.goto("/screener?mock=slow");
     await expect(page.getByRole("status", { name: "Loading results" })).toBeVisible();
     await expect(rows(page).first()).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("status", { name: "Loading results" })).toHaveCount(0);
@@ -18,7 +18,7 @@ test.describe("states (SPEC §3.3)", () => {
 
   test("API down mid-session: banner, preview results greyed out", async ({ page }) => {
     // No ?mock= in the URL: the scenario then comes from sessionStorage, which the test flips.
-    await page.goto("/");
+    await page.goto("/screener");
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "ok"));
     await openPreset(page);
     await page.evaluate(() => sessionStorage.setItem("glint.mockScenario", "down"));
@@ -32,32 +32,32 @@ test.describe("states (SPEC §3.3)", () => {
   });
 
   test("API down from the start: banner without promising old results", async ({ page }) => {
-    await page.goto("/?mock=down");
+    await page.goto("/screener?mock=down");
     const banner = page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" });
     await expect(banner).toBeVisible();
     await expect(banner).not.toContainText("last results");
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
   });
 
   test("empty result: says what happened and what to do, with near misses", async ({ page }) => {
-    await page.goto("/?mock=empty");
+    await page.goto("/screener?mock=empty");
     await openPreset(page);
     await expect(page.getByText(/^No company passes (all \d+ filters|the filter)\./)).toBeVisible();
     await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
   });
 
   test("no build yet: the command to run", async ({ page }) => {
-    await page.goto("/?mock=nobuild");
+    await page.goto("/screener?mock=nobuild");
     await expect(page.getByRole("alert").filter({ hasText: "No build yet." })).toContainText("glint refresh");
     await expect(page.getByRole("status").filter({ hasText: "No build yet" }).first()).toBeVisible(); // as-of line
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
   });
 });
 
 test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   test("? lists the shortcuts; Esc closes and focus returns", async ({ page }) => {
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
     await expect(rows(page).first()).toBeVisible();
     await page.keyboard.press("?");
     const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
@@ -68,7 +68,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   });
 
   test("j from anywhere jumps into the results; shortcuts stay off while typing", async ({ page }) => {
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
     await expect(rows(page).first()).toBeVisible();
     await page.locator("body").press("j");
     await expect(rows(page).first()).toBeFocused();
@@ -87,7 +87,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   });
 
   test("focus rings are purple, with a paper gap", async ({ page }) => {
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
     await expect(rows(page).first()).toBeVisible();
     const button = page.getByRole("button", { name: "Add filter" });
     await button.focus();
@@ -109,7 +109,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
 
   test("reduced motion turns off animation and transitions", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
     await expect(rows(page).first()).toBeVisible();
     await rows(page).first().click();
     const dialog = page.getByRole("dialog");
@@ -128,7 +128,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   });
 
   test("the synthetic banner can't be hidden and is on every page", async ({ page }) => {
-    for (const path of ["/", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
+    for (const path of ["/screener", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
       await page.goto(`${path}?mock=ok`);
       const banner = page.getByTestId("synthetic-banner");
       await expect(banner, path).toHaveText("Synthetic data: these are not real companies");
