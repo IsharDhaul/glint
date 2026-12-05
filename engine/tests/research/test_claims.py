@@ -25,8 +25,12 @@ def test_one_claim_per_figure_with_a_value(digest: Digest) -> None:
     assert len({c.id for c in claims}) == len(claims)
     for c, f in zip(claims, valued, strict=True):
         assert (c.value, c.unit, c.source_kind, c.source_id, c.basis) == (
-            f.value, f.unit, f.source_kind, f.source_id, f.basis,
-        )  # fmt: skip
+            f.value,
+            f.unit,
+            f.source_kind,
+            f.source_id,
+            f.basis,
+        )
         assert (c.period_end, c.accession, c.filed) == (f.period_end, f.accession, f.filed)
         assert c.build_id == digest.build_id
 
@@ -63,18 +67,32 @@ def test_provenance_dates_and_years_resolve(digest: Digest) -> None:
 
 
 def test_figures_inside_a_verbatim_quote_resolve(digest: Digest) -> None:
-    quote = Quote(accession="0000000001-25-000001", document="x.htm", section="1",
-                  start=0, end=40, text="One customer accounted for 22% of sales.")  # fmt: skip
+    quote = Quote(
+        accession="0000000001-25-000001",
+        document="x.htm",
+        section="1",
+        start=0,
+        end=40,
+        text="One customer accounted for 22% of sales.",
+    )
     assert unresolved("One customer was 22% of sales.", digest) != []
     assert digest.filing is None
     with_quote = digest.model_copy(
         update={
             "filing": FilingView(
-                form="10-K", accession=quote.accession, filed=TTM_END, report_date=None,
-                url="https://www.sec.gov/", one_liner=quote, one_liner_null_reason=None,
-                risk_headings=[], risk_headings_null_reason=None, customers=[], expiries=[],
+                form="10-K",
+                accession=quote.accession,
+                filed=TTM_END,
+                report_date=None,
+                url="https://www.sec.gov/",
+                one_liner=quote,
+                one_liner_null_reason=None,
+                risk_headings=[],
+                risk_headings_null_reason=None,
+                customers=[],
+                expiries=[],
                 searched_null_reason=None,
             )
         }
-    )  # fmt: skip
+    )
     assert unresolved("One customer was 22% of sales.", with_quote) == []

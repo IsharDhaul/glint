@@ -13,7 +13,9 @@ prose resolves when
 2. it's an ISO date, or a year, that the digest states as provenance (a period end, a filing
    date, a deadline, an as-of date); or
 3. it appears in a verbatim filing quote the digest carries (its accession and offsets are its
-   source).
+   source); or
+4. it's part of a name the digest gives: a figure's label ("Distance from 52-week high"), the
+   company's name, its industry or a peer's name.
 
 `linked(text, digest)` names the claims a piece of prose uses, so each section lists its claims.
 """
@@ -73,9 +75,17 @@ def _provenance(digest: Digest) -> tuple[set[str], set[str]]:
 
 
 def _quoted(digest: Digest) -> dict[str, list[Written]]:
+    """Figures in verbatim quotes and in figure names (labels name things; they aren't values)."""
     out: dict[str, list[Written]] = {}
-    for q in digest.quotes():
-        for w in _written(q.text):
+    texts = [q.text for q in digest.quotes()]
+    texts += [f.label for f in digest.figures()]
+    texts += [s.label for s in digest.history]
+    c = digest.company
+    texts += [t for t in (c.name, c.display_name, c.sic_description) if t]
+    if digest.valuation.comps is not None:
+        texts += [p.display_name for p in digest.valuation.comps.peers if p.display_name]
+    for text in texts:
+        for w in _written(text):
             out.setdefault(str(w.value), []).append(w)
     return out
 

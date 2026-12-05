@@ -93,8 +93,10 @@ def test_valuation_is_comps_and_the_base_case_dcf(build: duckdb.DuckDBPyConnecti
     assert v.dcf is not None and v.dcf.set_by.value == "default"
     assert all(f.choice for f in v.dcf.assumptions)
     assert {f.key for f in v.dcf.result} == {
-        "dcf.value_per_share", "dcf.terminal_share", "dcf.implied_growth",
-    }  # fmt: skip
+        "dcf.value_per_share",
+        "dcf.terminal_share",
+        "dcf.implied_growth",
+    }
 
 
 def test_digest_is_pure_and_versioned(build: duckdb.DuckDBPyConnection) -> None:

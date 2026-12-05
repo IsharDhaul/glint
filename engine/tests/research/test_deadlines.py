@@ -88,8 +88,11 @@ def test_non_accelerated_10k_is_90_days() -> None:
 )
 def test_null_with_a_reason(kw: dict[str, Any], reason: str) -> None:
     args: dict[str, Any] = {"last": date(2026, 9, 30), "fye": "1231", "category": LAF}
-    for name, key in (("last_period_end", "last"), ("fiscal_year_end", "fye"),
-                      ("filer_category", "category")):  # fmt: skip
+    for name, key in (
+        ("last_period_end", "last"),
+        ("fiscal_year_end", "fye"),
+        ("filer_category", "category"),
+    ):
         if name in kw:
             args[key] = kw.pop(name)
     got, why = nf(args["last"], args["fye"], args["category"], **kw)

@@ -67,17 +67,35 @@ def fin_row(
 
 def plant_financials(con: duckdb.DuckDBPyConnection, cik: str) -> None:
     """A quarter's TTM flows and balances, plus last year's annual report."""
-    ttm = {"revenue": 1_240_000_000.0, "operating_income": 210_000_000.0,
-           "net_income": 150_000_000.0, "cfo": 260_000_000.0, "capex": 40_000_000.0,
-           "fcf": 220_000_000.0}  # fmt: skip
+    ttm = {
+        "revenue": 1_240_000_000.0,
+        "operating_income": 210_000_000.0,
+        "net_income": 150_000_000.0,
+        "cfo": 260_000_000.0,
+        "capex": 40_000_000.0,
+        "fcf": 220_000_000.0,
+    }
     for item, v in ttm.items():
         fin_row(con, cik, item, "ttm", TTM_END, value=v, derived=item == "fcf")
-    mrq = {"cash": 300_000_000.0, "total_debt": 500_000_000.0, "equity": 900_000_000.0,
-           "total_assets": 2_100_000_000.0}  # fmt: skip
+    mrq = {
+        "cash": 300_000_000.0,
+        "total_debt": 500_000_000.0,
+        "equity": 900_000_000.0,
+        "total_assets": 2_100_000_000.0,
+    }
     for item, v in mrq.items():
         fin_row(con, cik, item, "mrq", TTM_END, value=v, tag="Tag" + item.title().replace("_", ""))
-    fin_row(con, cik, "revenue", "fy", FY_END, value=1_100_000_000.0, accn=ACCN_10K,
-            filed=date(2025, 2, 20), tag="Revenues")  # fmt: skip
+    fin_row(
+        con,
+        cik,
+        "revenue",
+        "fy",
+        FY_END,
+        value=1_100_000_000.0,
+        accn=ACCN_10K,
+        filed=date(2025, 2, 20),
+        tag="Revenues",
+    )
 
 
 def company_cik(con: duckdb.DuckDBPyConnection, *, domestic: bool = True) -> str:
@@ -92,9 +110,14 @@ def company_cik(con: duckdb.DuckDBPyConnection, *, domestic: bool = True) -> str
 
 def inputs_for(con: duckdb.DuckDBPyConnection, cik: str) -> DigestInputs:
     return read_digest_inputs(
-        con, cik, registry=load_registry(treat_all_as_live=True), build_id="synthetic",
-        valuation=load_valuation(), filing=None, filing_null_reason="not fetched in tests",
-    )  # fmt: skip
+        con,
+        cik,
+        registry=load_registry(treat_all_as_live=True),
+        build_id="synthetic",
+        valuation=load_valuation(),
+        filing=None,
+        filing_null_reason="not fetched in tests",
+    )
 
 
 def digest_for(con: duckdb.DuckDBPyConnection, cik: str) -> Digest:
