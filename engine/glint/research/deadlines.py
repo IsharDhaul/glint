@@ -9,7 +9,8 @@ The next period end is worked out from the latest period the build has filings f
 
 - a calendar month-end filer's next quarter ends three months later, on the month's last day;
 - a 52/53-week filer's next quarter ends 13 weeks later (a 53-week year moves it a week; the
-  text says so).
+  text says so), except that a fiscal year stated as a month-end (KO's 1231) ends on that date
+  even when the company's quarters end on Fridays.
 
 The form is a 10-K when that period end falls within FY_END_WINDOW_DAYS of the fiscal year end
 the company files on its cover (`companies.fiscal_year_end`, MMDD), else a 10-Q. Foreign filers
@@ -39,6 +40,7 @@ TEN_K_RULE = "Form 10-K General Instruction A(2)"
 TEN_Q_RULE = "Form 10-Q General Instruction A.1"
 WEEKS_PER_QUARTER = 13
 FY_END_WINDOW_DAYS = 7  # a 52/53-week year ends within a week of its stated MMDD
+FEBRUARY, FEBRUARY_28 = 2, 28  # "0228" names February's last day in any year
 
 
 def filer_class(category: str | None) -> FilerClass | None:
@@ -78,6 +80,23 @@ def _near_fy_end(d: date, mmdd: str) -> bool:
         if abs((d - fy).days) <= FY_END_WINDOW_DAYS:
             return True
     return False
+
+
+def _stated_fy_end(near: date, mmdd: str) -> date | None:
+    """The stated fiscal year end nearest `near`, if it's a calendar month's last day."""
+    try:
+        month, day = int(mmdd[:2]), int(mmdd[2:])
+    except ValueError:
+        return None
+    best: date | None = None
+    for year in (near.year - 1, near.year, near.year + 1):
+        last = calendar.monthrange(year, month)[1]
+        if day != last and not (month == FEBRUARY and day == FEBRUARY_28):
+            continue
+        d = date(year, month, last)
+        if best is None or abs((d - near).days) < abs((best - near).days):
+            best = d
+    return best
 
 
 @dataclass(frozen=True)
@@ -142,6 +161,10 @@ def next_filing(
         else _add_months_end(last_period_end, 3)
     )
     annual = _near_fy_end(period, fiscal_year_end)
+    if annual and weekly and (stated := _stated_fy_end(period, fiscal_year_end)) is not None:
+        # A month-end fiscal year (KO: 1231) ends on that date even when its quarters end on
+        # Fridays; only a true 52/53-week year (AAPL: 0925, ADBE: 1127) keeps the estimate.
+        period, weekly = stated, False
     days_after = TEN_K_DAYS[filer] if annual else TEN_Q_DAYS[filer]
     deadline = period + timedelta(days=days_after)
     return (

@@ -97,3 +97,14 @@ def test_null_with_a_reason(kw: dict[str, Any], reason: str) -> None:
             args[key] = kw.pop(name)
     got, why = nf(args["last"], args["fye"], args["category"], **kw)
     assert got is None and why is not None and reason in why
+
+
+def test_month_end_fiscal_year_with_friday_quarters() -> None:
+    """KO-shaped: quarters end on Fridays, but the fiscal year ends on Dec 31 (cover: 1231)."""
+    got, _ = nf(date(2026, 10, 2), "1231")
+    assert got is not None and not got.weekly
+    assert (got.form, got.period_end, got.deadline) == (
+        "10-K",
+        date(2026, 12, 31),
+        date(2027, 3, 1),
+    )

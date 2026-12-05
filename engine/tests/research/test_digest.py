@@ -158,3 +158,17 @@ def test_filing_quotes_are_verbatim_at_their_offsets(
     for q in quotes:
         assert document_text(folder, q.document)[q.start : q.end] == q.text
     assert ft.accession in d.accessions()
+
+
+def test_a_line_item_that_stopped_isnt_shown_as_current(build: duckdb.DuckDBPyConnection) -> None:
+    """KO stopped tagging short-term investments in 2020: no 2020 value beside 2026 figures."""
+    cik = company_cik(build)
+    plant_financials(build, cik)
+    build.execute(
+        "INSERT INTO financials VALUES (?, 'st_investments', 'mrq', ?, NULL, 2.3e9, 'USD',"
+        " 'MarketableSecuritiesCurrent', '0000000001-21-000008', ?, 2.3e9, ?, false)",
+        [cik, date(2020, 12, 31), date(2021, 2, 25), date(2021, 2, 25)],
+    )
+    st = {f.key: f for f in digest_for(build, cik).figures()}["line.st_investments.mrq"]
+    assert st.value is None and st.display == "—"
+    assert st.note is not None and "last reported for 2020-12-31" in st.note.message

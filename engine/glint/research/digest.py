@@ -39,7 +39,7 @@ from glint.filingtext.models import Excerpt, FilingText
 from glint.llm import format as fmt
 from glint.research.deadlines import NextFiling
 
-DIGEST_VERSION = "1"
+DIGEST_VERSION = "2"  # 2: a line item no longer reported at the latest period is null
 
 # --- What the digest shows, in order (a choice of view, not a threshold; decisions/WT-29.md) ----
 
@@ -333,6 +333,7 @@ class LineValue:
     source: Source
     tag: str | None = None  # the XBRL tag, when one tag gave the value directly
     derived: bool = False
+    last_reported: date | None = None  # set when the item stopped at an older period (value None)
 
 
 @dataclass(frozen=True)
@@ -442,11 +443,15 @@ def _key_figures(i: DigestInputs) -> list[FigureGroup]:
     lines: list[Figure] = []
     for item, basis, label in LINE_ITEMS:
         lv = i.line_items.get((item, basis))
-        note = (
-            None
-            if lv is not None and lv.value is not None
-            else _missing(f"{item} ({basis.value.upper()}) is not in this build's filings")
-        )
+        if lv is not None and lv.value is not None:
+            note = None
+        elif lv is not None and lv.last_reported is not None:
+            note = _missing(
+                f"{item} isn't reported at the latest {basis.value.upper()} period; "
+                f"last reported for {lv.last_reported.isoformat()}"
+            )
+        else:
+            note = _missing(f"{item} ({basis.value.upper()}) is not in this build's filings")
         src = f"financials {item} {basis.value}"
         if lv is not None and lv.tag:
             src += f" ({lv.tag})"

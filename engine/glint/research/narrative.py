@@ -151,7 +151,8 @@ def model_view(d: Digest) -> dict[str, Any]:
         view["comparable_companies"] = {
             "peer_rule": "same Glint sector and SIC industry group, within a market-cap band"
             if v.comps.fallback is None
-            else "the whole sector within a market-cap band (the industry group was too small)",
+            else "the whole sector within a market-cap band (too few companies of the same "
+            "industry group fell within the band)",
             "peers": [{"ticker": p.ticker, "name": p.display_name} for p in v.comps.peers],
             "metrics": {g.key: [_fig(f) for f in g.figures] for g in v.comps.metrics},
         }
@@ -173,6 +174,8 @@ def model_view(d: Digest) -> dict[str, Any]:
             "period": f.report_date.isoformat() if f.report_date else None,
             "business_one_liner": f.one_liner.text if f.one_liner else None,
             "risk_factor_headings": [q.text for q in f.risk_headings],
+            "risk_factor_headings_note": "excerpts in the filing's order, not necessarily its "
+            "full list: don't count them as the filing's total",
             "customers_at_ten_percent_or_more": None
             if f.customers is None
             else [

@@ -76,6 +76,13 @@ class Financials:
     def latest(self, item: str, basis: str) -> FinRow | None:
         return self._latest.get((item, basis))
 
+    def current_end(self, basis: str) -> date | None:
+        """The company's latest period end on a basis (cover-page share counts left out)."""
+        ends = [
+            r.period_end for r in self.rows if r.basis == basis and r.item != "shares_outstanding"
+        ]
+        return max(ends, default=None)
+
     def at(self, items: Iterable[str], basis: str, end: date) -> list[FinRow]:
         wanted = set(items)
         return [
@@ -255,10 +262,18 @@ def read_digest_inputs(
     line_items: dict[tuple[str, Basis], LineValue] = {}
     for item, basis, _ in LINE_ITEMS:
         r = fin.latest(item, basis.value)
-        if r is not None:
+        if r is None:
+            continue
+        current = fin.current_end(basis.value)
+        if current is not None and r.period_end < current:
+            # Stopped being reported: never show an old period's value as today's.
             line_items[(item, basis)] = LineValue(
-                r.value, Source(r.period_end, r.accn, r.filed), r.tag, r.derived
+                None, Source(current, None, None), last_reported=r.period_end
             )
+            continue
+        line_items[(item, basis)] = LineValue(
+            r.value, Source(r.period_end, r.accn, r.filed), r.tag, r.derived
+        )
 
     metrics: dict[str, MetricCell] = {}
     for d in registry:
