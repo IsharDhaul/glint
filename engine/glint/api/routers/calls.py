@@ -4,7 +4,9 @@
 - there is no route keyed by ticker or CIK, and an id that isn't fictional is a 404 saying real
   companies have no transcript source yet, so a real company page can never get a transcript;
 - reads are computed from the transcript on request (deterministic, no writes) and stay
-  invisible to agents (`agent_visible: false`, D9).
+  invisible to agents (`agent_visible: false`, D9). The question labels and non-answer rate come
+  from labels `glint calls eval` saved for that exact transcript (WT-30); a read never calls a
+  model, and without saved labels the rate is null.
 
 The corpus is what `glint calls synth` wrote under `GLINT_RAW_DIR/calls/fictional/`. Without one,
 the list is empty and single calls are 404s that say how to make it.
@@ -16,6 +18,7 @@ from glint.api.build import BuildManager
 from glint.api.deps import Builds, response_build_id
 from glint.api.errors import ApiError
 from glint.calls import corpus as corpus_io
+from glint.calls.classifier import classified_dir, load_classification
 from glint.calls.corpus import Corpus
 from glint.calls.features import Detector
 from glint.calls.model import CallModelError, parse_call_id, summary
@@ -88,5 +91,6 @@ def get_call(request: Request, manager: Builds, call_id: str) -> CallResponse:
 def get_stress(request: Request, manager: Builds, call_id: str) -> StressResponse:
     """The call's stress read against the company's own earlier calls."""
     corpus, call = _call_or_404(manager, call_id)
-    read = stress_read(call, corpus.company_calls(call.company_id), _detector_once())
+    classified = load_classification(classified_dir(corpus_io.corpus_dir(manager.paths)), call)
+    read = stress_read(call, corpus.company_calls(call.company_id), _detector_once(), classified)
     return StressResponse(build_id=response_build_id(request), read=read)

@@ -15,6 +15,7 @@ from pathlib import Path
 import orjson
 
 from glint.calls import corpus as corpus_io
+from glint.calls.classifier import SavedClassification
 from glint.calls.corpus import Corpus
 from glint.calls.features import TONE_NET, Detector, features_for
 from glint.calls.model import is_fictional_id
@@ -27,7 +28,16 @@ def default_detector() -> Detector:
     return Detector(load_stress(), load_lexicons())
 
 
-def stress_read(call: Call, company_calls: Sequence[Call], detector: Detector) -> StressRead:
+def stress_read(
+    call: Call,
+    company_calls: Sequence[Call],
+    detector: Detector,
+    classified: SavedClassification | None = None,
+) -> StressRead:
+    """`classified`: the call's saved question labels (WT-30), which bring the questions and the
+    non-answer rate; without them both stay empty and null. Never calls a model."""
+    if classified is not None and classified.call_id != call.id:
+        raise ValueError(f"labels for {classified.call_id} passed to the read of {call.id}")
     feats, measures, history = features_for(call, company_calls, detector)
     shown = set(detector.features)
     if TONE_NET in shown:
@@ -37,7 +47,8 @@ def stress_read(call: Call, company_calls: Sequence[Call], detector: Detector) -
         detector_version=detector.version,
         features=feats,
         evidence=[e for e in measures.evidence if e.feature in shown],
-        non_answer_rate=None,  # WT-30's classifier
+        questions=list(classified.questions) if classified else [],
+        non_answer_rate=classified.non_answer_rate if classified else None,
         history_calls=history,
     )
 

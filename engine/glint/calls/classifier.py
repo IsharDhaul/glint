@@ -18,13 +18,15 @@ PLAN.md D9) until a study on real transcripts says it predicts something
 (docs/research/stress-validation.md).
 """
 
+import hashlib
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+import orjson
+from pydantic import BaseModel, ConfigDict, Field
 
 from glint.calls.model import QaPair, qa_pairs
 from glint.contracts.calls import Call, EvidenceSpan, QuestionLabel
@@ -223,3 +225,98 @@ def classify_call(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(one, pairs))
     return CallClassification(call_id=call.id, pairs=results)
+
+
+# --- saved labels (step 2: the non-answer rate joins the stress read) ---------------------------
+#
+# Classifying costs money, so a stress read never calls the model. `glint calls eval` saves each
+# call's labels beside the corpus, in `<raw>/calls/classified/<call_id>.json`; the read uses them
+# when they were made from exactly this transcript (its SHA-256), and otherwise shows no rate.
+
+CLASSIFIED_DIRNAME = "classified"
+
+
+class Unclassified(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    question_order: int
+    answer_order: int
+    reason: str
+
+
+class SavedClassification(BaseModel):
+    """One call's labels as saved: what the stress read needs, and what made them."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    call_id: str
+    transcript_sha256: str = Field(description="Of the call the labels were made from")
+    model: str
+    prompt_version: str
+    question_count: int
+    questions: list[QuestionLabel]
+    unclassified: list[Unclassified]
+    fictional: Literal[True] = True
+
+    @property
+    def non_answer_rate(self) -> float | None:
+        return non_answer_rate(self.questions, self.question_count)
+
+
+def classified_dir(corpus_folder: Path) -> Path:
+    """Beside the corpus folder: `<raw>/calls/fictional` → `<raw>/calls/classified`."""
+    return corpus_folder.parent / CLASSIFIED_DIRNAME
+
+
+def transcript_sha256(call: Call) -> str:
+    data = call.model_dump(mode="json")
+    return hashlib.sha256(orjson.dumps(data, option=orjson.OPT_SORT_KEYS)).hexdigest()
+
+
+def saved_from(call: Call, result: CallClassification) -> SavedClassification:
+    if result.call_id != call.id:
+        raise ValueError(f"labels for {result.call_id} can't be saved as {call.id}")
+    first = result.pairs[0] if result.pairs else None
+    return SavedClassification(
+        call_id=call.id,
+        transcript_sha256=transcript_sha256(call),
+        model=first.model if first else "",
+        prompt_version=first.prompt_version if first else "",
+        question_count=len(result.pairs),
+        questions=result.labels,
+        unclassified=[
+            Unclassified(
+                question_order=p.question_order,
+                answer_order=p.answer_order,
+                reason=p.reason or "no_answer",
+            )
+            for p in result.pairs
+            if p.label is None
+        ],
+    )
+
+
+def save_classification(folder: Path, saved: SavedClassification) -> Path:
+    """Write one call's labels atomically (temp file, then rename)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{saved.call_id}.json"
+    tmp = path.with_name(path.name + ".tmp")
+    data = saved.model_dump(mode="json")
+    tmp.write_bytes(orjson.dumps(data, option=orjson.OPT_SORT_KEYS | orjson.OPT_INDENT_2) + b"\n")
+    tmp.replace(path)
+    return path
+
+
+def load_classification(folder: Path, call: Call) -> SavedClassification | None:
+    """The call's saved labels, or None: none saved, unreadable, or made from another transcript
+    (a corpus regenerated with another seed keeps its ids, not its text)."""
+    path = folder / f"{call.id}.json"
+    try:
+        saved = SavedClassification.model_validate_json(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if saved.call_id != call.id or saved.transcript_sha256 != transcript_sha256(call):
+        return None
+    if saved.question_count != len(qa_pairs(call)):
+        return None
+    return saved

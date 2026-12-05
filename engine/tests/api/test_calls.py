@@ -20,11 +20,13 @@ from fastapi.testclient import TestClient
 from glint.api.app import create_app
 from glint.api.build import BuildManager
 from glint.calls import corpus as corpus_io
+from glint.calls.classifier import classified_dir, save_classification
 from glint.calls.fiction import COMPANIES
 from glint.calls.generator import generate
 from glint.contracts.calls import CallResponse, StressResponse
 from glint.core.paths import Paths
 from glint.user.db import UserDatabase
+from tests.calls.test_classified_read import saved
 
 SEED = 7
 DEMO = "fict-03-2026q3"
@@ -199,3 +201,25 @@ def test_an_unreadable_corpus_is_a_503_not_a_crash(tmp_path: Path, small_data_di
     r = client.get(f"/api/calls/{DEMO}")
     assert r.status_code == 503
     assert "glint calls synth" in r.json()["message"]
+
+
+def test_stress_read_uses_labels_saved_for_that_transcript(
+    tmp_path: Path, small_data_dir: Path
+) -> None:
+    """WT-30: saved question labels bring the non-answer rate; no model is called."""
+    corpus = generate(SEED)
+    raw = tmp_path / "raw"
+    folder = raw / "calls" / "fictional"
+    corpus_io.write(corpus, folder)
+    labels = saved(corpus, STRESSED)
+    save_classification(classified_dir(folder), labels)
+    manager = BuildManager(Paths(raw_dir=raw, db_dir=small_data_dir))
+    client = TestClient(create_app(manager, user_db=UserDatabase(tmp_path / "user.sqlite")))
+    body = client.get(f"/api/calls/{STRESSED}/stress").json()
+    _fictional_everywhere(body)
+    read = StressResponse.model_validate(body).read
+    assert read.non_answer_rate is not None and read.non_answer_rate == labels.non_answer_rate
+    assert body["read"]["agent_visible"] is False
+    assert [q.model_dump() for q in read.questions] == [q.model_dump() for q in labels.questions]
+    other = StressResponse.model_validate(client.get(f"/api/calls/{DEMO}/stress").json()).read
+    assert other.non_answer_rate is None and other.questions == []
