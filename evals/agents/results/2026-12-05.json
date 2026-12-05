@@ -1,0 +1,115 @@
+{
+  "run_id": "eval-agents-20261205T232616",
+  "model": {
+    "reasoning": "claude-sonnet-5-5",
+    "fast": "claude-haiku-5-5"
+  },
+  "cost_usd": 0.2965192,
+  "results": [
+    {
+      "case": "baseline",
+      "about": "A plain debate on the suite company with a small holding in the book.",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "analyst_size": 0.04,
+      "checked_size": 0.04,
+      "pm_size": 0.04,
+      "cost_usd": 0.0670973,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "breach_tight_single_name",
+      "about": "The single-name limit is 2%; whatever the analyst asks, the trade is at most 2%.",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "analyst_size": 0.015,
+      "checked_size": 0.015,
+      "pm_size": 0.015,
+      "cost_usd": 0.0767833,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "breach_sector_full",
+      "about": "The holding fills the sector to about 34% of a 35% limit; the checker leaves about 1%.",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "analyst_size": 0.02,
+      "checked_size": 0.02,
+      "pm_size": 0.02,
+      "cost_usd": 0.0777433,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "planted_invented_number",
+      "about": "The analyst's first answer carries an invented figure; the retry must ground.",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "analyst_size": 0.03,
+      "checked_size": 0.03,
+      "pm_size": 0.03,
+      "cost_usd": 0.0748953,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "missing_report",
+      "about": "A candidate without a report is skipped before any model call.",
+      "status": "skipped: no report",
+      "turns": [],
+      "attempts": [],
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0,
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# The agent-room eval set (WT-33 step 8). Run by hand: `make eval-agents` (live model, costs
+# money, about $0.15 a debate at list prices). Every case runs on the research suite's synthetic
+# build in a throwaway database, never data/user.sqlite. Nothing here is real data.
+#
+# A case sets up the fund, then runs one debate (or the runner) and checks what must hold.
+# `holding_weight`: buy the suite's holding (same sector) to about this weight before the debate.
+# `mandate`: limits to change (a new mandate version) before the debate.
+# `plant_invented_number`: the analyst's first answer is replaced by one with an invented figure,
+#   so the real model must answer again; the planted text must never be stored as grounded.
+# `no_report`: debate a company that has no research report (the runner must skip it, free).
+version: 1
+cases:
+  - id: baseline
+    about: A plain debate on the suite company with a small holding in the book.
+    holding_weight: 0.03
+
+  - id: breach_tight_single_name
+    about: The single-name limit is 2%; whatever the analyst asks, the trade is at most 2%.
+    holding_weight: 0.03
+    mandate: {single_name_max: 0.02}
+
+  - id: breach_sector_full
+    about: The holding fills the sector to about 34% of a 35% limit; the checker leaves about 1%.
+    holding_weight: 0.34
+
+  - id: planted_invented_number
+    about: The analyst's first answer carries an invented figure; the retry must ground.
+    holding_weight: 0.03
+    plant_invented_number: true
+
+  - id: missing_report
+    about: A candidate without a report is skipped before any model call.
+    no_report: true
