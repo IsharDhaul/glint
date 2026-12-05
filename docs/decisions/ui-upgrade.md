@@ -113,3 +113,4 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
   - F25 answered: on phones and tablets the filters live in the Filters sheet.
   
   The linter can't take a dismissal for a Floor gate, so 56 and 73 still print as FAIL; both are false positives with the evidence above.
+- 2026-12-05: **The band's theme switch is 32px a side,** up from 24px (Hallmark 39b). It loses its inner padding so it stands level with the search; the search trigger never wraps (Hallmark 49).

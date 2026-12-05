@@ -103,7 +103,7 @@ export function CommandPalette() {
           opener.current = e.currentTarget;
           setOpen(true);
         }}
-        className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-band-soft/60 px-3 text-label text-band-ink hover:border-band-ink sm:w-72"
+        className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-band-soft/60 px-3 text-label whitespace-nowrap text-band-ink hover:border-band-ink sm:w-72"
       >
         <Icon name="search" />
         <span className="hidden truncate sm:inline">Search ticker or company</span>
