@@ -195,3 +195,7 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
   - The rail already meets its navigation spacing: 32px rows 2px apart, and the Library label 16px below the list above and 4px above its own items.
   - The stub page is one statement and one action.
   - Its "(see PLAN.md §5.2)" is internal shorthand a reader can't follow, but the copy is verbatim, so it stays and is listed as a leftover.
+
+## Hairline figures (Phase 5)
+
+- 2026-12-05: **`@lucasmarkes/hairline` 0.5.1 is added, pinned exactly like the rest of `web/`'s dependencies.** It is the one new dependency, the exception you chose. It is MIT-licensed, with no dependencies of its own and React 18+ as a peer. Its code makes no network calls (no `fetch`, XHR or beacon in `dist/`). No hairline skill is installed, so it is used as its README describes.
