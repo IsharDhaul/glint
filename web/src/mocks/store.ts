@@ -53,6 +53,7 @@ export function mockSnapshot(data: MockData): { meta: S["SnapshotMeta"]; body: A
       is_foreign_filer: rows.map((r) => prof(r.cik)?.header.is_foreign_filer ?? false),
       is_stale: rows.map((r) => prof(r.cik)?.is_stale ?? false),
       has_facts: rows.map((r) => prof(r.cik)?.header.has_facts ?? true),
+      display_name: rows.map((r) => r.display_name),
     },
     screen_config: data.config,
     values_bytes: rows.length * metrics.length * 8,

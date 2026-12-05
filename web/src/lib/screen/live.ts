@@ -35,6 +35,7 @@ export function liveResponse(engine: ScreenEngine, screen: Screen, ev: Evaluatio
         cik: rows.cik[i] as string,
         ticker: rows.ticker[i] as string,
         name: rows.name[i] as string,
+        display_name: rows.display_name[i] ?? null,
         sector: rows.sector[i] as S["Sector"],
         rank: ev.positions.get(i) ?? null,
         rank_score: sc?.score ?? null,

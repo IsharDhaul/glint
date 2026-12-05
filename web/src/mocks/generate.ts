@@ -174,12 +174,14 @@ export function mockSearch(data: MockData, q: string): S["SearchResponse"] {
   const results: S["SearchHit"][] = [];
   for (const row of data.rows) {
     const t = row.ticker.toUpperCase();
-    const n = row.name.toUpperCase();
+    // As the API's search: the display name where the build has one (coalesce(display_name, name)).
+    const shown = row.display_name ?? row.name;
+    const n = shown.toUpperCase();
     const match: S["MatchType"] | null =
       t === needle ? "exact" : t.startsWith(needle) ? "ticker_prefix" : n.startsWith(needle) ? "name_prefix" : n.includes(needle) ? "fuzzy" : null;
     if (!match) continue;
     const score = { exact: 1, ticker_prefix: 0.8, name_prefix: 0.6, fuzzy: 0.3 }[match];
-    results.push({ cik: row.cik, ticker: row.ticker, name: row.name, exchange: null, sector: row.sector, kind: "synthetic", match, score });
+    results.push({ cik: row.cik, ticker: row.ticker, name: shown, exchange: null, sector: row.sector, kind: "synthetic", match, score });
   }
   results.sort((a, b) => b.score - a.score || a.ticker.localeCompare(b.ticker));
   return { build_id: data.meta.build_id, query: q, results: results.slice(0, 20) };

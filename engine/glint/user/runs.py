@@ -242,6 +242,8 @@ def evaluate(
                 entry.append(note_index[key])
             values[str(lf.index)] = entry
         item: dict[str, Any] = {"t": row["ticker"], "n": row["name"], "x": values}
+        if row.get("display_name") is not None:
+            item["d"] = row["display_name"]
         if failing:
             item["f"] = {str(k): v for k, v in failing.items()}
         detail_rows[cik] = item
@@ -319,6 +321,14 @@ def _name(cik: str, *items: dict[str, Any] | None) -> str:
     raise KeyError(f"run detail has no name for {cik}")
 
 
+def _display_name(*items: dict[str, Any] | None) -> str | None:
+    """The cleaned name as the run recorded it; None for runs stored before it was kept."""
+    for item in items:
+        if item is not None and item.get("d") is not None:
+            return str(item["d"])
+    return None
+
+
 def diff(
     screen_id: str,
     current: Evaluation,
@@ -348,12 +358,26 @@ def diff(
             " comparable."
         )
         entered_edit = [
-            _entry(cik, item["t"], _name(cik, item), "screen_edited", note=note)
+            _entry(
+                cik,
+                item["t"],
+                _name(cik, item),
+                "screen_edited",
+                display_name=_display_name(item),
+                note=note,
+            )
             for cik, item in sorted(cur_pass.items(), key=lambda kv: kv[1]["t"])
             if cik not in prev_pass
         ]
         left_edit = [
-            _entry(cik, _ticker(cik, cur_rows, item), _name(cik, item), "screen_edited", note=note)
+            _entry(
+                cik,
+                _ticker(cik, cur_rows, item),
+                _name(cik, item),
+                "screen_edited",
+                display_name=_display_name(item),
+                note=note,
+            )
             for cik, item in sorted(prev_pass.items(), key=lambda kv: kv[1]["t"])
             if cik not in cur_pass
         ]
@@ -372,10 +396,28 @@ def diff(
         before = prev_rows.get(cik)
         if before is None:
             note = "Not in the previous build's universe."
-            entered.append(_entry(cik, after["t"], _name(cik, after), "universe", note=note))
+            entered.append(
+                _entry(
+                    cik,
+                    after["t"],
+                    _name(cik, after),
+                    "universe",
+                    display_name=_display_name(after),
+                    note=note,
+                )
+            )
             continue
         changes = _changes(current.detail, previous.detail, before["f"], before, after)
-        entered.append(_entry(cik, after["t"], _name(cik, after), "filters", changes=changes))
+        entered.append(
+            _entry(
+                cik,
+                after["t"],
+                _name(cik, after),
+                "filters",
+                display_name=_display_name(after),
+                changes=changes,
+            )
+        )
 
     left: list[dict[str, Any]] = []
     for cik in sorted(set(prev_pass) - set(cur_pass), key=lambda c: prev_pass[c]["t"]):
@@ -384,10 +426,28 @@ def diff(
         ticker = after["t"] if after is not None else before["t"]
         if after is None:
             note = "Not in this build's universe."
-            left.append(_entry(cik, ticker, _name(cik, before), "universe", note=note))
+            left.append(
+                _entry(
+                    cik,
+                    ticker,
+                    _name(cik, before),
+                    "universe",
+                    display_name=_display_name(before),
+                    note=note,
+                )
+            )
             continue
         changes = _changes(current.detail, previous.detail, after["f"], before, after)
-        left.append(_entry(cik, ticker, _name(cik, before), "filters", changes=changes))
+        left.append(
+            _entry(
+                cik,
+                ticker,
+                _name(cik, before),
+                "filters",
+                display_name=_display_name(before),
+                changes=changes,
+            )
+        )
 
     return base | {
         "previous_build_id": previous.build_id,
@@ -403,6 +463,7 @@ def _entry(
     name: str,
     cause: str,
     *,
+    display_name: str | None = None,
     changes: list[dict[str, Any]] | None = None,
     note: str | None = None,
 ) -> dict[str, Any]:
@@ -410,6 +471,7 @@ def _entry(
         "cik": cik,
         "ticker": ticker,
         "name": name,
+        "display_name": display_name,
         "cause": cause,
         "changes": changes or [],
         "note": note,
@@ -438,7 +500,14 @@ def _ticker_diff(
     by_ticker = {item["t"]: cik for cik, item in rows.items()}
     prev_set, cur_set = set(previous_tickers), set(current.tickers)
     entered = [
-        _entry(by_ticker[t], t, str(rows[by_ticker[t]]["n"]), cause, note=note)
+        _entry(
+            by_ticker[t],
+            t,
+            str(rows[by_ticker[t]]["n"]),
+            cause,
+            display_name=_display_name(rows[by_ticker[t]]),
+            note=note,
+        )
         for t in sorted(cur_set - prev_set)
     ]
     left: list[dict[str, Any]] = []
@@ -450,7 +519,16 @@ def _ticker_diff(
             )
             left.append(_entry("", t, "", cause, note=gone))
         else:
-            left.append(_entry(cik, t, str(rows[cik]["n"]), cause, note=note))
+            left.append(
+                _entry(
+                    cik,
+                    t,
+                    str(rows[cik]["n"]),
+                    cause,
+                    display_name=_display_name(rows[cik]),
+                    note=note,
+                )
+            )
     return {
         "previous_build_id": build_id,
         "comparable": not edited,

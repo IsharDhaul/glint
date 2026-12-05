@@ -52,6 +52,7 @@ def build_snapshot(build: Build, registry: MetricRegistry) -> Snapshot:
         "is_foreign_filer",
         "is_stale",
         "has_facts",
+        "display_name",
     ]
     rows = cur.execute(
         f"SELECT {', '.join(fixed + metric_ids)} FROM metrics_snapshot ORDER BY cik"
@@ -89,6 +90,7 @@ def build_snapshot(build: Build, registry: MetricRegistry) -> Snapshot:
             is_foreign_filer=[bool(r[6]) for r in rows],
             is_stale=[bool(r[7]) for r in rows],
             has_facts=[bool(r[8]) for r in rows],
+            display_name=[r[9] for r in rows],
         ),
         screen_config=SnapshotScreenConfig(
             float_tolerance=load_screen_config().float_tolerance,

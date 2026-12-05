@@ -223,6 +223,39 @@ def test_universe_moves_and_ticker_changes(build_a: Path, tmp_path: Path) -> Non
     assert entered["cik"] == stale_cik and entered["cause"] == "universe"
 
 
+def test_diff_entries_carry_the_display_name(build_a: Path, tmp_path: Path) -> None:
+    """contract 2026-12-05: each entry has the run's display_name beside the SEC name; a run
+    stored before display names were kept has none, so the entry says null (never a guess)."""
+    before = run(build_a, "a")
+    leaver_cik, _ = pick(build_a, before, "roic >= 0.2 AND fcf_yield >= 0.06")
+    enterer_cik, _ = pick(build_a, before, "roic < 0.1 AND roic IS NOT NULL AND fcf_yield >= 0.06")
+
+    def edit(con: duckdb.DuckDBPyConnection) -> None:
+        con.execute("UPDATE metrics_snapshot SET roic = 0.12 WHERE cik = ?", [leaver_cik])
+        con.execute("UPDATE metrics_snapshot SET roic = 0.31 WHERE cik = ?", [enterer_cik])
+        con.execute(
+            "UPDATE metrics_snapshot SET display_name = 'Planted Display' WHERE cik = ?",
+            [enterer_cik],
+        )
+
+    db_b = plant(build_a, tmp_path, edit)
+    after = run(db_b, "b")
+    with duckdb.connect(str(db_b), read_only=True) as con:
+        names = dict(con.execute("SELECT cik, name FROM metrics_snapshot").fetchall())
+        shown = dict(con.execute("SELECT cik, display_name FROM metrics_snapshot").fetchall())
+    d = diff("s1", after, before)
+    [entered], [left] = d["entered"], d["left"]
+    assert (entered["name"], entered["display_name"]) == (names[enterer_cik], "Planted Display")
+    assert (left["name"], left["display_name"]) == (names[leaver_cik], shown[leaver_cik])
+    assert left["display_name"] is not None
+
+    # A previous run stored before the display name was kept ("d" absent from its detail).
+    for item in before.detail["rows"].values():
+        item.pop("d", None)
+    [left] = diff("s1", after, before)["left"]
+    assert (left["name"], left["display_name"]) == (names[leaver_cik], None)
+
+
 def test_editing_the_filters_makes_runs_incomparable(build_a: Path) -> None:
     before = run(build_a, "a")
     edited: dict[str, Any] = SCREEN.model_dump(mode="json")

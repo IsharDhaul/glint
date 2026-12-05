@@ -74,6 +74,35 @@ def test_same_inputs_same_snapshot(fixture_build: tuple[MetricsOutput, pl.DataFr
         assert_frame_equal(getattr(a, name), getattr(b, name))
 
 
+def test_snapshot_copies_display_name_and_keeps_the_sec_name(
+    fixture_build: tuple[MetricsOutput, pl.DataFrame],
+) -> None:
+    """contract 2026-12-05: `companies.display_name` reaches metrics_snapshot as is (null stays
+    null, never `name`); `name` stays the name as filed."""
+    first, fin = fixture_build
+    # companies.parquet has no display_name (the pipeline adds it), so the column is null-filled.
+    assert first.snapshot["display_name"].null_count() == first.snapshot.height
+    companies = first.frame.select(
+        "cik", "name", "tickers", pl.col("primary_ticker_provisional").alias("primary_ticker"),
+        "exchange", "sector", "kind", "is_foreign_filer", "is_reit", "has_facts", "taxonomy",
+        "reporting_currency", "last_annual_date", "last_quarterly_date", "nt_filing_12m",
+        "fy_end_changed",
+    ).with_columns(  # a planted name per company, and one left null
+        pl.when(pl.int_range(pl.len()) == 0).then(None)
+        .otherwise(pl.concat_str(pl.lit("Shown "), pl.col("cik"))).alias("display_name")
+    )  # fmt: skip
+    stats = first.frame.select(
+        pl.col("primary_ticker").alias("ticker"), pl.col("price_as_of").alias("as_of"),
+        *(pl.col(c).alias(c.removeprefix("px__")) for c in first.frame.columns
+          if c.startswith("px__")), "history_days",
+    ).drop_nulls("as_of").unique("ticker")  # fmt: skip
+    snap = _run(companies, fin, stats).snapshot
+    got = snap.select("cik", "name", "display_name").sort("cik")
+    want = companies.select("cik", "name", "display_name").sort("cik")
+    assert_frame_equal(got, want)
+    assert got["display_name"].null_count() == 1
+
+
 def _run(companies: pl.DataFrame, fin: pl.DataFrame, stats: pl.DataFrame) -> MetricsOutput:
     return run_metrics(
         companies, fin, stats, None,

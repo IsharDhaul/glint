@@ -6018,6 +6018,18 @@
             "type": "string",
             "title": "Name"
           },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC"
+          },
           "tickers": {
             "items": {
               "type": "string"
@@ -6149,6 +6161,7 @@
         "required": [
           "cik",
           "name",
+          "display_name",
           "tickers",
           "primary_ticker",
           "exchange",
@@ -7001,6 +7014,18 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Cleaned name for display (WT-19 cleaner); null when the run recorded none (runs stored before it was kept, a build without one). `name` stays the name as filed with the SEC"
           },
           "cause": {
             "$ref": "#/components/schemas/DiffCause"
@@ -9225,6 +9250,18 @@
             "type": "string",
             "title": "Name"
           },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC"
+          },
           "sector": {
             "$ref": "#/components/schemas/Sector"
           },
@@ -9336,6 +9373,7 @@
           "cik",
           "ticker",
           "name",
+          "display_name",
           "sector",
           "failed_filter_path",
           "failed_label",
@@ -10540,6 +10578,18 @@
             "type": "string",
             "title": "Name"
           },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC"
+          },
           "sector": {
             "$ref": "#/components/schemas/Sector"
           },
@@ -10615,6 +10665,7 @@
           "cik",
           "ticker",
           "name",
+          "display_name",
           "sector",
           "rank",
           "rank_score",
@@ -11485,6 +11536,21 @@
             "type": "array",
             "title": "Name"
           },
+          "display_name": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Display Name",
+            "description": "Cleaned names for display (WT-19 cleaner); null where the build has none. `name` stays the name as filed with the SEC"
+          },
           "sector": {
             "items": {
               "$ref": "#/components/schemas/Sector"
@@ -11541,6 +11607,7 @@
           "cik",
           "ticker",
           "name",
+          "display_name",
           "sector",
           "exchange",
           "kind",

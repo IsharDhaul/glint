@@ -190,6 +190,10 @@ class ResultRow(_Model):
     cik: str
     ticker: str
     name: str
+    display_name: str | None = Field(
+        description="Cleaned name for display (WT-19 cleaner); null when the build has none. "
+        "`name` stays the name as filed with the SEC"
+    )
     sector: Sector
     rank: int | None
     rank_score: float | None
@@ -202,6 +206,10 @@ class NearMiss(_Model):
     cik: str
     ticker: str
     name: str
+    display_name: str | None = Field(
+        description="Cleaned name for display (WT-19 cleaner); null when the build has none. "
+        "`name` stays the name as filed with the SEC"
+    )
     sector: Sector
     failed_filter_path: list[str | int]
     failed_label: str
@@ -255,6 +263,10 @@ class SnapshotRows(_Model):
     cik: list[str]
     ticker: list[str]
     name: list[str]
+    display_name: list[str | None] = Field(
+        description="Cleaned names for display (WT-19 cleaner); null where the build has none. "
+        "`name` stays the name as filed with the SEC"
+    )
     sector: list[Sector]
     exchange: list[Exchange | None]
     kind: list[Kind]
@@ -320,6 +332,10 @@ class SearchResponse(ApiResponse):
 class CompanyHeader(_Model):
     cik: str
     name: str
+    display_name: str | None = Field(
+        description="Cleaned name for display (WT-19 cleaner); null when the build has none. "
+        "`name` stays the name as filed with the SEC"
+    )
     tickers: list[str]
     primary_ticker: str | None
     exchange: Exchange | None
@@ -479,6 +495,12 @@ class DiffEntry(_Model):
     cik: str
     ticker: str
     name: str
+    display_name: str | None = Field(
+        default=None,
+        description="Cleaned name for display (WT-19 cleaner); null when the run recorded none "
+        "(runs stored before it was kept, a build without one). `name` stays the name as filed "
+        "with the SEC",
+    )
     cause: DiffCause
     changes: list[FilterChange] = Field(description="Non-empty when cause is `filters`")
     note: str | None = Field(

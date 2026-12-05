@@ -638,6 +638,7 @@ export class ScreenEngine {
         cik: this.store.rows.cik[i] as string,
         ticker: this.store.rows.ticker[i] as string,
         name: this.store.rows.name[i] as string,
+        display_name: this.store.rows.display_name[i] ?? null,
         sector: this.store.rows.sector[i] as S["Sector"],
         failed_filter_path: ["filters", "children", failedAt],
         failed_label: describeNode(step.node, this.defs),

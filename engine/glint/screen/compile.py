@@ -35,7 +35,7 @@ from glint.contracts.screen import (
 from glint.screen.config import ScreenConfig
 from glint.screen.sql import SNAPSHOT_TABLE, AllowList, Params, alias, column_key
 
-ROW_KEYS = ("cik", "ticker", "name", "sector")
+ROW_KEYS = ("cik", "ticker", "name", "display_name", "sector")
 _DIFF_UNITS = frozenset({Unit.FRAC, Unit.PP})  # vs-median is a difference for these, else ratio
 
 

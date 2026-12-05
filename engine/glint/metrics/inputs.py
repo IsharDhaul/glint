@@ -224,6 +224,9 @@ COMPANY_COLUMNS = (
 OPTIONAL_COMPANY_COLUMNS = ("primary_ticker_provisional", "last_annual_form")
 # Finance-lease presentation (contract #57): null-filled when a frame predates it.
 LEASE_COLUMNS = ("finance_lease_status", "finance_lease_evidence")
+# WT-19's cleaned name (contract 2026-12-05), copied to metrics_snapshot as is: null-filled when
+# a frame predates it, never coalesced with `name`.
+NULLABLE_COMPANY_COLUMNS = ("display_name", *LEASE_COLUMNS)
 
 
 def build_inputs(
@@ -237,10 +240,12 @@ def build_inputs(
     ends = period_ends(fin, concepts, window)
     extra = [c for c in OPTIONAL_COMPANY_COLUMNS if c in companies.columns]
     missing = [
-        pl.lit(None, pl.String).alias(c) for c in LEASE_COLUMNS if c not in companies.columns
+        pl.lit(None, pl.String).alias(c)
+        for c in NULLABLE_COMPANY_COLUMNS
+        if c not in companies.columns
     ]
     companies = companies.with_columns(missing) if missing else companies
-    base = companies.select(*COMPANY_COLUMNS, *extra, *LEASE_COLUMNS).join(
+    base = companies.select(*COMPANY_COLUMNS, *extra, *NULLABLE_COMPANY_COLUMNS).join(
         ends, on="cik", how="left"
     )
     ends = base.select("cik", *(c for c in ends.columns if c != "cik"))
