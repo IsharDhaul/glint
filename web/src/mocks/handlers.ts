@@ -7,6 +7,7 @@ import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, 
 import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
 import { mockSnapshot } from "./store";
+import { mockUserStore, type MockResult } from "./user";
 
 type S = components["schemas"];
 
@@ -27,8 +28,72 @@ async function gate() {
   return null;
 }
 
+/** Mock mode's user data (WT-12 routes), in memory for the page's lifetime. Runs use the mock's
+ * own screen engine, so a saved screen's total equals the same screen run on /screen. */
+const userStore = mockUserStore(data);
+
+function reply<T>(res: MockResult<T>) {
+  if ("error" in res) {
+    return HttpResponse.json<S["ErrorResponse"]>({ build_id: buildId, error: res.error, message: res.message, path: res.path ?? null }, { status: res.status });
+  }
+  return res.status === 204 ? new HttpResponse(null, { status: 204 }) : HttpResponse.json(res.body as object, { status: res.status });
+}
+
+type UserRoute = (req: { params: Record<string, string>; url: URL; body: unknown }) => MockResult<unknown>;
+
+/** A user route: the ?mock= scenario gate, then the store. A body that isn't JSON reads as null. */
+function user(method: "get" | "post" | "put" | "patch" | "delete", path: string, handle: UserRoute): HttpHandler {
+  return http[method](`*${path}`, async ({ params, request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    let body: unknown = null;
+    if (method === "post" || method === "put" || method === "patch") {
+      try {
+        body = await request.json();
+      } catch {
+        body = null;
+      }
+    }
+    return reply(handle({ params: params as Record<string, string>, url: new URL(request.url), body }));
+  });
+}
+
+const confirmOf = (url: URL) => url.searchParams.get("confirm");
+
+// Fixed paths (export, import) come before /:id so they aren't read as an id.
+const userHandlers: HttpHandler[] = [
+  user("get", "/api/me", () => userStore.me()),
+  user("get", "/api/me/settings", () => userStore.getSettings()),
+  user("put", "/api/me/settings", ({ body }) => userStore.putSettings((body ?? {}) as Partial<S["MeSettings"]>)),
+  user("get", "/api/me/layout", ({ url }) => userStore.getLayout(url.searchParams.get("page") || "dashboard")),
+  user("put", "/api/me/layout", ({ body }) => userStore.putLayout((body ?? {}) as S["Layout"])),
+
+  user("get", "/api/screens", () => userStore.listScreens()),
+  user("post", "/api/screens", ({ body }) => userStore.createScreen(body as S["SavedScreenIn"])),
+  user("get", "/api/screens/export", () => userStore.exportScreens()),
+  user("post", "/api/screens/import", ({ body }) => userStore.importScreens(body as S["SavedScreensExport"])),
+  user("get", "/api/screens/:id", ({ params }) => userStore.getScreen(params.id!)),
+  user("put", "/api/screens/:id", ({ params, body }) => userStore.replaceScreen(params.id!, body as S["SavedScreenIn"])),
+  user("patch", "/api/screens/:id", ({ params, body }) => userStore.renameScreen(params.id!, body as S["SavedScreenRename"])),
+  user("delete", "/api/screens/:id", ({ params, url }) => userStore.deleteScreen(params.id!, confirmOf(url))),
+  user("post", "/api/screens/:id/duplicate", ({ params }) => userStore.duplicateScreen(params.id!)),
+  user("get", "/api/screens/:id/runs", ({ params }) => userStore.listRuns(params.id!)),
+  user("post", "/api/screens/:id/runs", ({ params }) => userStore.runScreen(params.id!)),
+  user("get", "/api/screens/:id/diff", ({ params }) => userStore.diff(params.id!)),
+
+  user("get", "/api/watchlists", () => userStore.listWatchlists()),
+  user("post", "/api/watchlists", ({ body }) => userStore.createWatchlist(body as S["WatchlistIn"])),
+  user("get", "/api/watchlists/:id", ({ params }) => userStore.getWatchlist(params.id!)),
+  user("patch", "/api/watchlists/:id", ({ params, body }) => userStore.renameWatchlist(params.id!, body as S["WatchlistIn"])),
+  user("delete", "/api/watchlists/:id", ({ params, url }) => userStore.deleteWatchlist(params.id!, confirmOf(url))),
+  user("post", "/api/watchlists/:id/items", ({ params, body }) => userStore.addItem(params.id!, body as S["WatchlistItemIn"])),
+  user("patch", "/api/watchlists/:id/items/:ticker", ({ params, body }) => userStore.noteItem(params.id!, params.ticker!, body as S["WatchlistItemNote"])),
+  user("delete", "/api/watchlists/:id/items/:ticker", ({ params }) => userStore.removeItem(params.id!, params.ticker!)),
+];
+
 // "*/api/..." matches whatever base URL the client uses (NEXT_PUBLIC_GLINT_API_URL).
 export const handlers: HttpHandler[] = [
+  ...userHandlers,
   http.get("*/api/health", async () => (await gate()) ?? HttpResponse.json<S["HealthResponse"]>({ build_id: buildId, status: "ok" })),
 
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
