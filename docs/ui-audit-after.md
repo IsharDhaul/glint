@@ -69,8 +69,10 @@ The two WARNs, headings and figures gone from `/`, have the same cause.
 
 ## Checks at the time of this audit
 
-- **`make check`:** engine 2286 passed, 8 skipped; web 577 passed.
+- **`make check`:** engine 2467 passed, 8 skipped; web 577 passed.
 - **`npm run build`:** no errors or warnings.
-- **e2e and a11y against the production build:** they pass. On this shared machine, other worktrees' test suites held the load average at 20–31, and some specs timed out waiting for mock data. Those were rerun on 1 or 2 workers and passed; the accessibility spec passed 66/66 on 2 workers. See `docs/decisions/ui-upgrade.md`.
+- **e2e against the production build:** 168/168 on 2 workers. On this shared machine, other worktrees' test suites held the load average at 20–31; with the default 4 workers some specs timed out waiting for mock data, and those passed on rerun. See `docs/decisions/ui-upgrade.md`.
+- **Console:** clean on every route in both themes.
+- **Finish review:** a fresh-context agent said "fix". The figures' lit part moved to ink, and a lone sieve tray is capped; the rest is recorded in the decisions file.
 
 The before and after screenshots are side by side in `.hallmark/compare.html` (gitignored).

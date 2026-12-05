@@ -1,0 +1,35 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "almanac",
+  "genre": "editorial",
+  "axes": "mid/grotesk-sans/chromatic-magenta",
+  "hero": "none (app screen)",
+  "nav": "the shell, kept: band, rail, command palette; Home added",
+  "footer": "one disclaimer line, kept",
+  "imagery": "hairline line figures (user request), aria-hidden, token colours",
+  "photos": [],
+  "entry": "/",
+  "fingerprint": "almanac·ruled-sheets·mono-figures·sieve-sheet",
+  "sections": [
+   "home index",
+   "screener",
+   "research",
+   "presets",
+   "metrics",
+   "about",
+   "stubs"
+  ],
+  "signature": "the sieve, set as a ruled sheet of trays",
+  "waived": [
+   "39b",
+   "25",
+   "80"
+  ],
+  "prompt": "dense data-heavy US stock screener on SEC filings: tables, figures, sources",
+  "date": "2026-12-05"
+ }
+]
