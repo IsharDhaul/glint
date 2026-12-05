@@ -1,0 +1,15 @@
+# The replay the spreadsheet checks (engine/tests/fund/fixtures/replay-check.xlsx).
+# Default mandate: slippage 5 bps, commission 0. Each order fills at the next session's close.
+name: WT-26 spreadsheet scenario
+start: 2026-01-02
+capital: 100000
+orders:
+  - {after: 2026-01-02, ticker: AAA, side: buy, quantity: 300}
+  - {after: 2026-01-02, ticker: BBB, side: buy, quantity: 400}
+  - {after: 2026-01-02, ticker: CCC, side: buy, quantity: 1000}
+  - {after: 2026-01-06, ticker: AAA, side: sell, quantity: 100}     # fills 01-07
+  - {after: 2026-01-07, ticker: CCC, side: buy, quantity: 200}      # 01-08: CCC has no close -> rejected
+  - {after: 2026-01-08, ticker: DDD, side: buy, quantity: 10}       # no bars -> rejected at submit
+  - {after: 2026-01-09, ticker: AAA, side: buy, quantity: 1000}     # 01-12: costs more than cash -> rejected
+  - {after: 2026-01-09, ticker: AAA, side: buy, quantity: 50.7}     # 50 whole shares, fills 01-12
+  - {after: 2026-01-12, ticker: BBB, side: sell, quantity: 800}     # the whole post-split position
