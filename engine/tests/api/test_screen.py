@@ -71,6 +71,35 @@ def test_unknown_metric_is_invalid_screen_with_path(client: TestClient) -> None:
     assert r.json()["build_id"] == "syn-small"
 
 
+def test_no_api_warning_names_a_path(client: TestClient) -> None:
+    """WT-19: warnings and 422 messages name filters by label, in UI units; the path stays in
+    the error's `path` field only."""
+    percent = {"filters": {"op": "and", "children": [
+        {"metric": "roic", "cmp": "gte", "value": 15},
+        {"op": "or", "children": [{"metric": "gross_margin", "cmp": "between", "value": [0.2, 40]}]},
+    ]}}  # fmt: skip
+    bodies = [percent, SCREEN] + [
+        _preset_screen(client, p)
+        for p in ("magic-formula", "quality-compounders", "dilution-watch")
+    ]
+    warnings: list[str] = []
+    for body in bodies:
+        r = client.post("/api/screen", json=body)
+        assert r.status_code == 200, r.text
+        warnings += r.json()["warnings"]
+    assert (
+        "ROIC filter: the threshold is 1500.0%, which is unusually large; did you mean 15.0%?"
+        in (warnings)
+    )
+    assert any(w.startswith("Gross margin filter: ") for w in warnings)
+    bad = {"filters": {"op": "and", "children": [{"metric": "nope", "cmp": "gt", "value": 1}]}}
+    r = client.post("/api/screen", json=bad)
+    assert r.status_code == 422
+    messages = [*warnings, r.json()["message"]]
+    assert [m for m in messages if "filters." in m] == []
+    assert r.json()["message"].startswith("Nope filter: unknown metric")
+
+
 def test_screen_without_build_is_503(client_for: Any, tmp_path: Any) -> None:
     r = client_for(tmp_path / "none").post("/api/screen", json=SCREEN)
     assert r.status_code == 503

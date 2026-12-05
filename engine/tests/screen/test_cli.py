@@ -48,7 +48,7 @@ def test_json_file_and_current_build(built: Path, tmp_path: Path) -> None:
     )
     r = runner.invoke(app, ["screen", str(f)])  # no --synthetic: follows current.json
     assert r.exit_code == 0, r.output
-    assert "warning:" in r.output and "0.15" in r.output
+    assert "warning:" in r.output and "did you mean 15.0%?" in r.output
 
 
 def test_errors_exit_1(built: Path, tmp_path: Path) -> None:
