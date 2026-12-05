@@ -11,11 +11,16 @@ import typer
 
 from glint.calls import corpus as corpus_io
 from glint.calls import eval_cli
+from glint.calls.features import DIFF_SUFFIX
 from glint.calls.fiction import collisions
 from glint.calls.generator import generate
-from glint.core.cli_stub import stub_command
+from glint.calls.model import CallModelError, parse_call_id
+from glint.calls.read import default_detector, save_read, stress_read
+from glint.contracts.calls import Call, StressRead
+from glint.contracts.enums import CallSection
 from glint.core.log import configure_logging
 from glint.core.paths import Paths
+from glint.user.db import UserDatabase
 
 app = typer.Typer(
     help="Fictional earnings calls and stress reads (eval planned: WT-30)",
@@ -86,5 +91,103 @@ def synth(
     typer.echo(f"sha256 {corpus_digest(files, target)}  ({m.generator_version})")
 
 
-stub_command(app, "read", "WT-28", "Stress read for one call, e.g. fict-03-2026q3")
+NOT_REAL = (
+    "Glint has no transcript source for real companies yet; only fictional calls exist "
+    "(ids like fict-03-2026q3)."
+)
+
+
+def _fmt_rate(v: float | None) -> str:
+    return "—" if v is None else f"{v:+.1f}" if v < 0 else f"{v:.1f}"
+
+
+def _fmt_pct(v: float | None) -> str:
+    return "—" if v is None else f"{v:.2f}"
+
+
+def _print_read(call: Call, read: StressRead, evidence_per_feature: int) -> None:
+    typer.echo(
+        f"FICTIONAL · {call.company_name} ({call.company_id}) · {call.quarter} call, "
+        f"{call.call_date.isoformat()}"
+    )
+    typer.echo("A reading aid, not a signal: agents never see it (agent_visible: false).")
+    typer.echo(f"detector {read.detector_version} · history: {read.history_calls} earlier calls")
+    typer.echo("")
+    typer.echo(
+        "Rates per 1,000 management words; pct = percentile against this company's "
+        "earlier calls (0–1)."
+    )
+    typer.echo(
+        f"{'feature':<12} {'prepared':>9} {'pct':>5} {'q&a':>9} {'pct':>5} "
+        f"{'q&a−prep':>9} {'pct':>5}"
+    )
+    by = {(f.name, f.section): f for f in read.features}
+    names = [f.name for f in read.features if f.section is CallSection.PREPARED]
+    notes: dict[str, str] = {}
+    for name in names:
+        cells: list[str] = []
+        for key in (
+            (name, CallSection.PREPARED),
+            (name, CallSection.QA),
+            (name + DIFF_SUFFIX, None),
+        ):
+            f = by[key]
+            cells += [f"{_fmt_rate(f.rate_per_1000):>9}", f"{_fmt_pct(f.percentile):>5}"]
+            if f.note is not None:
+                notes[f.note.code] = f.note.message
+        typer.echo(f"{name:<12} " + " ".join(cells))
+    for code, message in notes.items():
+        typer.echo(f"— {code}: {message}")
+    typer.echo("non-answer rate: — (WT-30's question classifier has not run)")
+    typer.echo("")
+    typer.echo(f"evidence: {len(read.evidence)} spans; first {evidence_per_feature} per feature")
+    seg = {s.order: s for s in call.segments}
+    shown: dict[str, int] = {}
+    for e in read.evidence:
+        if shown.get(e.feature, 0) >= evidence_per_feature:
+            continue
+        shown[e.feature] = shown.get(e.feature, 0) + 1
+        s = seg[e.segment_order]
+        lo, hi = max(0, e.start - 50), min(len(s.text), e.end + 50)
+        context = s.text[lo : e.start] + "[" + e.text + "]" + s.text[e.end : hi]
+        typer.echo(f"  {e.feature:<11} #{e.segment_order:<3} {s.speaker}: …{context}…")
+
+
+@app.command()
+def read(
+    call_id: str = typer.Argument(..., help="A fictional call id, e.g. fict-03-2026q3."),
+    folder: Path | None = typer.Option(None, "--from", help="Corpus folder (default: raw dir)."),
+    save: bool = typer.Option(True, help="Store the read in user.sqlite (stress_reads)."),
+    evidence: int = typer.Option(3, help="Evidence spans to print per feature."),
+) -> None:
+    """Stress read for one fictional call: features, percentiles, evidence."""
+    configure_logging()
+    try:
+        parse_call_id(call_id)
+    except CallModelError:
+        typer.echo(f"{call_id}: not a fictional call id. {NOT_REAL}", err=True)
+        raise typer.Exit(1) from None
+    paths = Paths.from_settings()
+    try:
+        corpus = corpus_io.load(folder or corpus_io.corpus_dir(paths))
+    except corpus_io.CorpusMissingError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    call = corpus.calls.get(call_id)
+    if call is None:
+        typer.echo(f"{call_id}: no such fictional call (see `glint calls synth` output)", err=True)
+        raise typer.Exit(1)
+    result = stress_read(call, corpus.company_calls(call.company_id), default_detector())
+    _print_read(call, result, evidence)
+    if save:
+        db = UserDatabase(paths.user_db)
+        owner = db.ensure()
+        con = db.connect()
+        try:
+            rid = save_read(con, owner.id, result)
+        finally:
+            con.close()
+        typer.echo(f"saved stress read {rid} to {paths.user_db}")
+
+
 app.add_typer(eval_cli.app, name="eval")

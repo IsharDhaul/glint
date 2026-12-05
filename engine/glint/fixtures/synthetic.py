@@ -24,6 +24,7 @@ import orjson
 import polars as pl
 import yaml
 
+from glint.calls import mock as calls_mock
 from glint.contracts.api import (
     CellNote,
     CellValue,
@@ -886,5 +887,7 @@ def run(
         valuation_mock.export_mocks(
             db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
+        # WT-28: fictional calls and their stress reads (web/mocks/calls*.json)
+        calls_mock.export_mocks(mocks_dir, BUILD_ID)
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

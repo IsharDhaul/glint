@@ -10,7 +10,7 @@ pairing that the stress features and WT-30's classifier read.
 import re
 from dataclasses import dataclass
 
-from glint.contracts.calls import FICTIONAL_ID_PREFIX, Call, Participant, Segment
+from glint.contracts.calls import FICTIONAL_ID_PREFIX, Call, CallSummary, Participant, Segment
 from glint.contracts.enums import CallSection, ParticipantSide
 
 COMPANY_ID_RE = re.compile(r"^fict-(\d{2})$")
@@ -129,3 +129,8 @@ def participant(call: Call, name: str) -> Participant:
         if p.name == name:
             return p
     raise CallModelError(f"{call.id}: no participant {name!r}")
+
+
+def summary(call: Call) -> CallSummary:
+    """The call's details without participants and segments (`GET /api/calls`)."""
+    return CallSummary.model_validate(call.model_dump(exclude={"participants", "segments"}))

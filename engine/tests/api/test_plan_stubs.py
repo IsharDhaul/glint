@@ -40,6 +40,9 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
 # Endpoints whose worktree has landed: still listed above (OpenAPI coverage in test_app.py reads
 # PLAN_STUBS), no longer 501. Each worktree adds its own rows here when it fills a stub.
 BUILT: set[tuple[str, str]] = {
+    ("GET", "/api/calls"),  # WT-28
+    ("GET", "/api/calls/{call_id}"),  # WT-28
+    ("GET", "/api/calls/{call_id}/stress"),  # WT-28
     ("GET", "/api/jobs/{job_id}"),  # WT-21
     ("GET", "/api/usage"),  # WT-21
     ("GET", "/api/valuation/{ticker}/comps"),  # WT-25

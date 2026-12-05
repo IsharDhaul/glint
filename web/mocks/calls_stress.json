@@ -1,0 +1,5793 @@
+{
+  "fict-02-2024q4": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2024q4",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 159,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 148,
+          "text": "potentially"
+        },
+        {
+          "end": 271,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 266,
+          "text": "solid"
+        },
+        {
+          "end": 463,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 453,
+          "text": "Presumably"
+        },
+        {
+          "end": 638,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 632,
+          "text": "robust"
+        },
+        {
+          "end": 946,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 935,
+          "text": "challenging"
+        },
+        {
+          "end": 1410,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1402,
+          "text": "improved"
+        },
+        {
+          "end": 1454,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1446,
+          "text": "volatile"
+        },
+        {
+          "end": 1820,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1812,
+          "text": "exceeded"
+        },
+        {
+          "end": 1931,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1921,
+          "text": "impairment"
+        },
+        {
+          "end": 1985,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1977,
+          "text": "momentum"
+        },
+        {
+          "end": 171,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 165,
+          "text": "fairly"
+        },
+        {
+          "end": 231,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 223,
+          "text": "terrific"
+        },
+        {
+          "end": 408,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 399,
+          "text": "excellent"
+        },
+        {
+          "end": 422,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 417,
+          "text": "proud"
+        },
+        {
+          "end": 1311,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1305,
+          "text": "strong"
+        },
+        {
+          "end": 1387,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1380,
+          "text": "Perhaps"
+        },
+        {
+          "end": 1440,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1433,
+          "text": "Perhaps"
+        },
+        {
+          "end": 16,
+          "feature": "positive",
+          "segment_order": 7,
+          "start": 7,
+          "text": "confident"
+        },
+        {
+          "end": 253,
+          "feature": "uncertainty",
+          "segment_order": 7,
+          "start": 235,
+          "text": "limited visibility"
+        },
+        {
+          "end": 305,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 291,
+          "text": "To some extent"
+        },
+        {
+          "end": 162,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 151,
+          "text": "In our view"
+        },
+        {
+          "end": 229,
+          "feature": "negative",
+          "segment_order": 10,
+          "start": 221,
+          "text": "softness"
+        },
+        {
+          "end": 93,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 87,
+          "text": "fairly"
+        },
+        {
+          "end": 214,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 208,
+          "text": "record"
+        },
+        {
+          "end": 19,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 7,
+          "text": "fluctuations"
+        },
+        {
+          "end": 131,
+          "feature": "deflection",
+          "segment_order": 22,
+          "start": 108,
+          "text": "We don't break that out"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.1545741324921135,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.1545741324921135,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.4183976261127595,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 9.46372239747634,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.045324771363581,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.9673590504451037,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.1545741324921135,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.18721508204700976,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 13.353115727002967,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 6.309148264984227,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -7.04396746201874,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.4836795252225519,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 6.309148264984227,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 4.825468739761675,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 10.385756676557863,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.1545741324921135,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -7.231182544065749,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 0,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2025q1": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2025q1",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 270,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 263,
+          "text": "setback"
+        },
+        {
+          "end": 828,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 823,
+          "text": "proud"
+        },
+        {
+          "end": 991,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 984,
+          "text": "pleased"
+        },
+        {
+          "end": 1191,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1185,
+          "text": "strong"
+        },
+        {
+          "end": 1232,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1221,
+          "text": "to a degree"
+        },
+        {
+          "end": 1386,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1377,
+          "text": "Generally"
+        },
+        {
+          "end": 1457,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1454,
+          "text": "may"
+        },
+        {
+          "end": 1925,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1917,
+          "text": "terrific"
+        },
+        {
+          "end": 2049,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 2042,
+          "text": "unclear"
+        },
+        {
+          "end": 2288,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2278,
+          "text": "successful"
+        },
+        {
+          "end": 37,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 27,
+          "text": "We believe"
+        },
+        {
+          "end": 261,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 252,
+          "text": "uncertain"
+        },
+        {
+          "end": 488,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 483,
+          "text": "great"
+        },
+        {
+          "end": 640,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 632,
+          "text": "exceeded"
+        },
+        {
+          "end": 979,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 973,
+          "text": "robust"
+        },
+        {
+          "end": 1115,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1107,
+          "text": "momentum"
+        },
+        {
+          "end": 1171,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1164,
+          "text": "success"
+        },
+        {
+          "end": 1292,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1283,
+          "text": "confident"
+        },
+        {
+          "end": 34,
+          "feature": "positive",
+          "segment_order": 7,
+          "start": 28,
+          "text": "strong"
+        },
+        {
+          "end": 96,
+          "feature": "negative",
+          "segment_order": 7,
+          "start": 83,
+          "text": "disappointing"
+        },
+        {
+          "end": 7,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 0,
+          "text": "I think"
+        },
+        {
+          "end": 201,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 191,
+          "text": "successful"
+        },
+        {
+          "end": 69,
+          "feature": "positive",
+          "segment_order": 13,
+          "start": 61,
+          "text": "exceeded"
+        },
+        {
+          "end": 267,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 256,
+          "text": "potentially"
+        },
+        {
+          "end": 82,
+          "feature": "uncertainty",
+          "segment_order": 16,
+          "start": 72,
+          "text": "volatility"
+        },
+        {
+          "end": 105,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 96,
+          "text": "fluctuate"
+        },
+        {
+          "end": 60,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 53,
+          "text": "Perhaps"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.689900426742532,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.853403141361256,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.1635027146187245,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.422475106685633,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.6178010471204187,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.1953259404347858,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 15.647226173541963,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.853403141361256,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -7.793823032180707,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.844950213371266,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.2356020942408374,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.3906518808695716,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 14.22475106685633,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.2356020942408374,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -8.989148972615492,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 1,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2025q2": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2025q2",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 305,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 298,
+          "text": "success"
+        },
+        {
+          "end": 345,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 339,
+          "text": "robust"
+        },
+        {
+          "end": 359,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 354,
+          "text": "proud"
+        },
+        {
+          "end": 478,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 470,
+          "text": "momentum"
+        },
+        {
+          "end": 502,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 494,
+          "text": "Possibly"
+        },
+        {
+          "end": 571,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 563,
+          "text": "We think"
+        },
+        {
+          "end": 825,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 813,
+          "text": "deteriorated"
+        },
+        {
+          "end": 867,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 859,
+          "text": "slowdown"
+        },
+        {
+          "end": 936,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 927,
+          "text": "unsettled"
+        },
+        {
+          "end": 1185,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1180,
+          "text": "solid"
+        },
+        {
+          "end": 1715,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1704,
+          "text": "In our view"
+        },
+        {
+          "end": 1894,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1883,
+          "text": "encouraging"
+        },
+        {
+          "end": 1912,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1903,
+          "text": "confident"
+        },
+        {
+          "end": 2147,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 2137,
+          "text": "depends on"
+        },
+        {
+          "end": 133,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 126,
+          "text": "healthy"
+        },
+        {
+          "end": 201,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 190,
+          "text": "to a degree"
+        },
+        {
+          "end": 588,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 580,
+          "text": "exceeded"
+        },
+        {
+          "end": 858,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 849,
+          "text": "excellent"
+        },
+        {
+          "end": 887,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 881,
+          "text": "record"
+        },
+        {
+          "end": 1273,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1265,
+          "text": "suggests"
+        },
+        {
+          "end": 1330,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1325,
+          "text": "great"
+        },
+        {
+          "end": 185,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 175,
+          "text": "Presumably"
+        },
+        {
+          "end": 185,
+          "feature": "negative",
+          "segment_order": 10,
+          "start": 174,
+          "text": "challenging"
+        },
+        {
+          "end": 275,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 269,
+          "text": "appear"
+        },
+        {
+          "end": 170,
+          "feature": "uncertainty",
+          "segment_order": 13,
+          "start": 161,
+          "text": "uncertain"
+        },
+        {
+          "end": 277,
+          "feature": "positive",
+          "segment_order": 13,
+          "start": 269,
+          "text": "terrific"
+        },
+        {
+          "end": 87,
+          "feature": "deflection",
+          "segment_order": 16,
+          "start": 60,
+          "text": "We aren't going to get into"
+        },
+        {
+          "end": 117,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 109,
+          "text": "We think"
+        },
+        {
+          "end": 12,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 7,
+          "text": "proud"
+        },
+        {
+          "end": 100,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 93,
+          "text": "pleased"
+        },
+        {
+          "end": 295,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 285,
+          "text": "contingent"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.793296089385475,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.793296089385475,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.022471910112359,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 8.379888268156424,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.3574163580440652,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.808988764044944,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.793296089385475,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -0.01569267465946922,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 16.853932584269664,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 8.379888268156424,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -8.47404431611324,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.808988764044944,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.58659217877095,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.7776034147260056,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 14.04494382022472,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.58659217877095,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -8.45835164145377,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 2,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2025q3": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2025q3",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 175,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 168,
+          "text": "pleased"
+        },
+        {
+          "end": 593,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 583,
+          "text": "contingent"
+        },
+        {
+          "end": 765,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 759,
+          "text": "robust"
+        },
+        {
+          "end": 970,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 964,
+          "text": "strong"
+        },
+        {
+          "end": 1056,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1051,
+          "text": "proud"
+        },
+        {
+          "end": 1217,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1208,
+          "text": "Hopefully"
+        },
+        {
+          "end": 1300,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1297,
+          "text": "may"
+        },
+        {
+          "end": 1577,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1569,
+          "text": "suggests"
+        },
+        {
+          "end": 1962,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1954,
+          "text": "terrific"
+        },
+        {
+          "end": 2072,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 2063,
+          "text": "tentative"
+        },
+        {
+          "end": 2134,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2125,
+          "text": "excellent"
+        },
+        {
+          "end": 353,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 345,
+          "text": "exceeded"
+        },
+        {
+          "end": 835,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 825,
+          "text": "We believe"
+        },
+        {
+          "end": 1092,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1081,
+          "text": "encouraging"
+        },
+        {
+          "end": 1159,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1154,
+          "text": "great"
+        },
+        {
+          "end": 1213,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1207,
+          "text": "record"
+        },
+        {
+          "end": 1256,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 1247,
+          "text": "headwinds"
+        },
+        {
+          "end": 270,
+          "feature": "negative",
+          "segment_order": 7,
+          "start": 261,
+          "text": "adversely"
+        },
+        {
+          "end": 298,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 290,
+          "text": "Probably"
+        },
+        {
+          "end": 49,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 41,
+          "text": "We think"
+        },
+        {
+          "end": 165,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 155,
+          "text": "successful"
+        },
+        {
+          "end": 40,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 33,
+          "text": "success"
+        },
+        {
+          "end": 171,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 162,
+          "text": "fluctuate"
+        },
+        {
+          "end": 266,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 261,
+          "text": "might"
+        },
+        {
+          "end": 399,
+          "feature": "uncertainty",
+          "segment_order": 25,
+          "start": 387,
+          "text": "fluctuations"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 6.0698027314112295,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 8.241758241758241,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.1719555103470114,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.5174506828528074,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.7472527472527473,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.2298020643999399,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 15.174506828528072,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.4945054945054945,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -9.680001334022577,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.0349013657056148,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.4945054945054945,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.4596041287998798,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 13.657056145675265,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.7472527472527473,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -10.909803398422518,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 3,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2025q4": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2025q4",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 75,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 69,
+          "text": "record"
+        },
+        {
+          "end": 185,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 180,
+          "text": "solid"
+        },
+        {
+          "end": 439,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 432,
+          "text": "Perhaps"
+        },
+        {
+          "end": 634,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 628,
+          "text": "fairly"
+        },
+        {
+          "end": 765,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 755,
+          "text": "successful"
+        },
+        {
+          "end": 941,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 935,
+          "text": "strong"
+        },
+        {
+          "end": 1155,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1139,
+          "text": "hard to forecast"
+        },
+        {
+          "end": 1237,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1229,
+          "text": "terrific"
+        },
+        {
+          "end": 1533,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1524,
+          "text": "Hopefully"
+        },
+        {
+          "end": 1696,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1689,
+          "text": "healthy"
+        },
+        {
+          "end": 1770,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1762,
+          "text": "improved"
+        },
+        {
+          "end": 1866,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1858,
+          "text": "softness"
+        },
+        {
+          "end": 1993,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1982,
+          "text": "uncertainty"
+        },
+        {
+          "end": 180,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 170,
+          "text": "We believe"
+        },
+        {
+          "end": 629,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 622,
+          "text": "pleased"
+        },
+        {
+          "end": 761,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 754,
+          "text": "roughly"
+        },
+        {
+          "end": 1158,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1149,
+          "text": "excellent"
+        },
+        {
+          "end": 1306,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1298,
+          "text": "momentum"
+        },
+        {
+          "end": 90,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 85,
+          "text": "could"
+        },
+        {
+          "end": 155,
+          "feature": "negative",
+          "segment_order": 16,
+          "start": 146,
+          "text": "difficult"
+        },
+        {
+          "end": 42,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 32,
+          "text": "contingent"
+        },
+        {
+          "end": 66,
+          "feature": "deflection",
+          "segment_order": 22,
+          "start": 43,
+          "text": "Let's take that offline"
+        },
+        {
+          "end": 239,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 230,
+          "text": "Generally"
+        },
+        {
+          "end": 354,
+          "feature": "positive",
+          "segment_order": 25,
+          "start": 344,
+          "text": "successful"
+        },
+        {
+          "end": 390,
+          "feature": "positive",
+          "segment_order": 25,
+          "start": 384,
+          "text": "strong"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 3.4602076124567476,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 3.4602076124567476,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": 7.1022727272727275,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 6.920415224913495,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -0.18185750235923237,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 1.4204545454545454,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 3.4602076124567476,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 2.039753067002202,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": 14.204545454545455,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 6.920415224913495,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": -7.28413022963196,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 2.840909090909091,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 3.4602076124567476,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 0.6192985215476567,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": 12.78409090909091,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 3.4602076124567476,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": -9.323883296634163,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 4,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2026q1": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2026q1",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 62,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 57,
+          "text": "great"
+        },
+        {
+          "end": 188,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 182,
+          "text": "record"
+        },
+        {
+          "end": 221,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 213,
+          "text": "Possibly"
+        },
+        {
+          "end": 764,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 755,
+          "text": "excellent"
+        },
+        {
+          "end": 1680,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1673,
+          "text": "success"
+        },
+        {
+          "end": 1972,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1964,
+          "text": "momentum"
+        },
+        {
+          "end": 2087,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2078,
+          "text": "difficult"
+        },
+        {
+          "end": 78,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 73,
+          "text": "proud"
+        },
+        {
+          "end": 268,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 260,
+          "text": "unknowns"
+        },
+        {
+          "end": 320,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 312,
+          "text": "improved"
+        },
+        {
+          "end": 398,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 391,
+          "text": "I think"
+        },
+        {
+          "end": 730,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 721,
+          "text": "confident"
+        },
+        {
+          "end": 957,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 950,
+          "text": "healthy"
+        },
+        {
+          "end": 1029,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1023,
+          "text": "appear"
+        },
+        {
+          "end": 1445,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1439,
+          "text": "robust"
+        },
+        {
+          "end": 1498,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1487,
+          "text": "encouraging"
+        },
+        {
+          "end": 1519,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1516,
+          "text": "may"
+        },
+        {
+          "end": 8,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 0,
+          "text": "We think"
+        },
+        {
+          "end": 371,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 360,
+          "text": "In our view"
+        },
+        {
+          "end": 21,
+          "feature": "deflection",
+          "segment_order": 19,
+          "start": 5,
+          "text": "too early to say"
+        },
+        {
+          "end": 52,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 48,
+          "text": "risk"
+        },
+        {
+          "end": 145,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 137,
+          "text": "terrific"
+        },
+        {
+          "end": 182,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 175,
+          "text": "tend to"
+        },
+        {
+          "end": 100,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 89,
+          "text": "uncertainty"
+        },
+        {
+          "end": 222,
+          "feature": "negative",
+          "segment_order": 22,
+          "start": 212,
+          "text": "impairment"
+        },
+        {
+          "end": 133,
+          "feature": "positive",
+          "segment_order": 25,
+          "start": 126,
+          "text": "healthy"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 3.125,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 3.125,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 5.54016620498615,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 9.375,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 3.83483379501385,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 1.3850415512465375,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 3.125,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 1.7399584487534625,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 15.23545706371191,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 6.25,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": -8.98545706371191,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 1.3850415512465375,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 6.25,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 4.8649584487534625,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 13.850415512465373,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 3.125,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": -10.725415512465373,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 5,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2026q2": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2026q2",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 104,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 96,
+          "text": "We think"
+        },
+        {
+          "end": 354,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 348,
+          "text": "losses"
+        },
+        {
+          "end": 414,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 406,
+          "text": "terrific"
+        },
+        {
+          "end": 672,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 665,
+          "text": "healthy"
+        },
+        {
+          "end": 912,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 906,
+          "text": "record"
+        },
+        {
+          "end": 1073,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1068,
+          "text": "solid"
+        },
+        {
+          "end": 1510,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1505,
+          "text": "proud"
+        },
+        {
+          "end": 1641,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1634,
+          "text": "roughly"
+        },
+        {
+          "end": 1750,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1744,
+          "text": "appear"
+        },
+        {
+          "end": 1906,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1900,
+          "text": "strong"
+        },
+        {
+          "end": 2090,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2082,
+          "text": "declined"
+        },
+        {
+          "end": 188,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 177,
+          "text": "encouraging"
+        },
+        {
+          "end": 424,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 417,
+          "text": "unclear"
+        },
+        {
+          "end": 447,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 439,
+          "text": "momentum"
+        },
+        {
+          "end": 524,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 517,
+          "text": "pleased"
+        },
+        {
+          "end": 770,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 763,
+          "text": "Broadly"
+        },
+        {
+          "end": 1160,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1150,
+          "text": "We believe"
+        },
+        {
+          "end": 189,
+          "feature": "uncertainty",
+          "segment_order": 13,
+          "start": 180,
+          "text": "ambiguous"
+        },
+        {
+          "end": 16,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 7,
+          "text": "confident"
+        },
+        {
+          "end": 60,
+          "feature": "deflection",
+          "segment_order": 16,
+          "start": 44,
+          "text": "We'll share more"
+        },
+        {
+          "end": 167,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 159,
+          "text": "improved"
+        },
+        {
+          "end": 8,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 0,
+          "text": "Probably"
+        },
+        {
+          "end": 201,
+          "feature": "negative",
+          "segment_order": 19,
+          "start": 197,
+          "text": "weak"
+        },
+        {
+          "end": 297,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 290,
+          "text": "roughly"
+        },
+        {
+          "end": 422,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 415,
+          "text": "Perhaps"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 3.1746031746031744,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 3.1746031746031744,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 7.299270072992701,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 9.523809523809524,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 2.224539450816823,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 2.9197080291970803,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 3.1746031746031744,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.3333333333333333,
+          "rate_per_1000": 0.25489514540609415,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 13.138686131386862,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 6.349206349206349,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": -6.789479782180513,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.16666666666666666,
+          "rate_per_1000": 1.4598540145985401,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 3.1746031746031744,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.16666666666666666,
+          "rate_per_1000": 1.7147491600046343,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 10.218978102189782,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 3.1746031746031744,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": -7.044374927586608,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 6,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-02-2026q3": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-02-2026q3",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 55,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 48,
+          "text": "Perhaps"
+        },
+        {
+          "end": 157,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 144,
+          "text": "disappointing"
+        },
+        {
+          "end": 245,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 237,
+          "text": "somewhat"
+        },
+        {
+          "end": 442,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 431,
+          "text": "challenging"
+        },
+        {
+          "end": 740,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 732,
+          "text": "Probably"
+        },
+        {
+          "end": 892,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 881,
+          "text": "to a degree"
+        },
+        {
+          "end": 981,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 972,
+          "text": "unsettled"
+        },
+        {
+          "end": 1098,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1091,
+          "text": "unclear"
+        },
+        {
+          "end": 1182,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1177,
+          "text": "solid"
+        },
+        {
+          "end": 1237,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1227,
+          "text": "impairment"
+        },
+        {
+          "end": 1774,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1769,
+          "text": "could"
+        },
+        {
+          "end": 1835,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1827,
+          "text": "unknowns"
+        },
+        {
+          "end": 1891,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1883,
+          "text": "suggests"
+        },
+        {
+          "end": 2011,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2003,
+          "text": "exceeded"
+        },
+        {
+          "end": 2048,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 2038,
+          "text": "We believe"
+        },
+        {
+          "end": 2106,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 2099,
+          "text": "Broadly"
+        },
+        {
+          "end": 2344,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 2336,
+          "text": "volatile"
+        },
+        {
+          "end": 131,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 126,
+          "text": "great"
+        },
+        {
+          "end": 290,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 283,
+          "text": "healthy"
+        },
+        {
+          "end": 694,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 685,
+          "text": "headwinds"
+        },
+        {
+          "end": 933,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 925,
+          "text": "Probably"
+        },
+        {
+          "end": 1030,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1026,
+          "text": "seem"
+        },
+        {
+          "end": 1189,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 1177,
+          "text": "deteriorated"
+        },
+        {
+          "end": 24,
+          "feature": "deflection",
+          "segment_order": 7,
+          "start": 0,
+          "text": "We do not break that out"
+        },
+        {
+          "end": 86,
+          "feature": "positive",
+          "segment_order": 7,
+          "start": 79,
+          "text": "success"
+        },
+        {
+          "end": 130,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 120,
+          "text": "We believe"
+        },
+        {
+          "end": 164,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 153,
+          "text": "In our view"
+        },
+        {
+          "end": 307,
+          "feature": "uncertainty",
+          "segment_order": 10,
+          "start": 289,
+          "text": "limited visibility"
+        },
+        {
+          "end": 22,
+          "feature": "negative",
+          "segment_order": 13,
+          "start": 13,
+          "text": "adversely"
+        },
+        {
+          "end": 73,
+          "feature": "deflection",
+          "segment_order": 13,
+          "start": 48,
+          "text": "not something we disclose"
+        },
+        {
+          "end": 139,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 132,
+          "text": "tend to"
+        },
+        {
+          "end": 192,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 185,
+          "text": "Perhaps"
+        },
+        {
+          "end": 136,
+          "feature": "uncertainty",
+          "segment_order": 16,
+          "start": 128,
+          "text": "unknowns"
+        },
+        {
+          "end": 35,
+          "feature": "negative",
+          "segment_order": 19,
+          "start": 29,
+          "text": "softer"
+        },
+        {
+          "end": 143,
+          "feature": "deflection",
+          "segment_order": 19,
+          "start": 127,
+          "text": "too early to say"
+        },
+        {
+          "end": 35,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 26,
+          "text": "fluctuate"
+        },
+        {
+          "end": 63,
+          "feature": "deflection",
+          "segment_order": 22,
+          "start": 37,
+          "text": "We're not going to comment"
+        },
+        {
+          "end": 173,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 164,
+          "text": "unsettled"
+        },
+        {
+          "end": 245,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 237,
+          "text": "somewhat"
+        },
+        {
+          "end": 300,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 294,
+          "text": "fairly"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 12.461059190031152,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 12.461059190031152,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 12.804097311139564,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 18.69158878504673,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 5.887491473907165,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 6.402048655569782,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 6.230529595015576,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -0.17151906055420607,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 5.121638924455826,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 3.115264797507788,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": -2.0063741269480375,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 5.121638924455826,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 12.461059190031152,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 7.339420265575327,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -1.2804097311139566,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -3.115264797507788,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": -1.8348550663938314,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 7,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2024q4": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2024q4",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 65,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 57,
+          "text": "improved"
+        },
+        {
+          "end": 163,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 154,
+          "text": "headwinds"
+        },
+        {
+          "end": 733,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 727,
+          "text": "robust"
+        },
+        {
+          "end": 898,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 891,
+          "text": "healthy"
+        },
+        {
+          "end": 978,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 970,
+          "text": "exceeded"
+        },
+        {
+          "end": 1017,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1012,
+          "text": "proud"
+        },
+        {
+          "end": 1055,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1048,
+          "text": "I think"
+        },
+        {
+          "end": 1207,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1202,
+          "text": "worse"
+        },
+        {
+          "end": 1459,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1451,
+          "text": "terrific"
+        },
+        {
+          "end": 1566,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1557,
+          "text": "ambiguous"
+        },
+        {
+          "end": 2019,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 2015,
+          "text": "seem"
+        },
+        {
+          "end": 2256,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2249,
+          "text": "pleased"
+        },
+        {
+          "end": 183,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 172,
+          "text": "encouraging"
+        },
+        {
+          "end": 433,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 424,
+          "text": "confident"
+        },
+        {
+          "end": 817,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 810,
+          "text": "I think"
+        },
+        {
+          "end": 931,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 923,
+          "text": "somewhat"
+        },
+        {
+          "end": 1017,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1006,
+          "text": "uncertainty"
+        },
+        {
+          "end": 1240,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1231,
+          "text": "excellent"
+        },
+        {
+          "end": 22,
+          "feature": "negative",
+          "segment_order": 7,
+          "start": 17,
+          "text": "worse"
+        },
+        {
+          "end": 58,
+          "feature": "deflection",
+          "segment_order": 7,
+          "start": 39,
+          "text": "We don't comment on"
+        },
+        {
+          "end": 150,
+          "feature": "uncertainty",
+          "segment_order": 7,
+          "start": 140,
+          "text": "contingent"
+        },
+        {
+          "end": 29,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 21,
+          "text": "terrific"
+        },
+        {
+          "end": 214,
+          "feature": "hedging",
+          "segment_order": 10,
+          "start": 204,
+          "text": "Presumably"
+        },
+        {
+          "end": 297,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 289,
+          "text": "momentum"
+        },
+        {
+          "end": 140,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 133,
+          "text": "tend to"
+        },
+        {
+          "end": 23,
+          "feature": "negative",
+          "segment_order": 16,
+          "start": 13,
+          "text": "impairment"
+        },
+        {
+          "end": 229,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 218,
+          "text": "uncertainty"
+        },
+        {
+          "end": 20,
+          "feature": "hedging",
+          "segment_order": 22,
+          "start": 17,
+          "text": "may"
+        },
+        {
+          "end": 115,
+          "feature": "positive",
+          "segment_order": 22,
+          "start": 110,
+          "text": "great"
+        },
+        {
+          "end": 195,
+          "feature": "hedging",
+          "segment_order": 28,
+          "start": 184,
+          "text": "In our view"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.506265664160401,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.506265664160401,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.47945205479452,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 10.025062656641603,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 4.545610601847083,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.73972602739726,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.012531328320802,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.2728053009235416,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 13.698630136986301,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.518796992481203,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -6.179833144505098,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.73972602739726,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.012531328320802,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.2728053009235416,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 10.95890410958904,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.5062656641604013,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 0 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -8.45263844542864,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 0,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2025q1": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2025q1",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 93,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 82,
+          "text": "potentially"
+        },
+        {
+          "end": 158,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 152,
+          "text": "record"
+        },
+        {
+          "end": 856,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 851,
+          "text": "proud"
+        },
+        {
+          "end": 1045,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1033,
+          "text": "fluctuations"
+        },
+        {
+          "end": 1127,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1120,
+          "text": "success"
+        },
+        {
+          "end": 1156,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1145,
+          "text": "challenging"
+        },
+        {
+          "end": 1207,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1200,
+          "text": "pleased"
+        },
+        {
+          "end": 1258,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1249,
+          "text": "Generally"
+        },
+        {
+          "end": 1400,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1392,
+          "text": "momentum"
+        },
+        {
+          "end": 1556,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1548,
+          "text": "improved"
+        },
+        {
+          "end": 1590,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1585,
+          "text": "great"
+        },
+        {
+          "end": 1649,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1639,
+          "text": "unforeseen"
+        },
+        {
+          "end": 1874,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1865,
+          "text": "adversely"
+        },
+        {
+          "end": 2226,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2221,
+          "text": "solid"
+        },
+        {
+          "end": 88,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 79,
+          "text": "confident"
+        },
+        {
+          "end": 253,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 247,
+          "text": "strong"
+        },
+        {
+          "end": 861,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 847,
+          "text": "To some extent"
+        },
+        {
+          "end": 1106,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1099,
+          "text": "tend to"
+        },
+        {
+          "end": 1374,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1363,
+          "text": "encouraging"
+        },
+        {
+          "end": 18,
+          "feature": "negative",
+          "segment_order": 10,
+          "start": 9,
+          "text": "shortfall"
+        },
+        {
+          "end": 185,
+          "feature": "positive",
+          "segment_order": 13,
+          "start": 179,
+          "text": "record"
+        },
+        {
+          "end": 19,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 8,
+          "text": "to a degree"
+        },
+        {
+          "end": 21,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 13,
+          "text": "momentum"
+        },
+        {
+          "end": 280,
+          "feature": "uncertainty",
+          "segment_order": 19,
+          "start": 264,
+          "text": "hard to forecast"
+        },
+        {
+          "end": 131,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 124,
+          "text": "Perhaps"
+        },
+        {
+          "end": 23,
+          "feature": "negative",
+          "segment_order": 28,
+          "start": 13,
+          "text": "impairment"
+        },
+        {
+          "end": 165,
+          "feature": "uncertainty",
+          "segment_order": 28,
+          "start": 156,
+          "text": "unsettled"
+        },
+        {
+          "end": 228,
+          "feature": "hedging",
+          "segment_order": 28,
+          "start": 221,
+          "text": "Perhaps"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.2493438320209975,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.5,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.2506561679790025,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.6246719160104988,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.0,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.3753280839895012,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 14.435695538057743,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.0,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -9.435695538057743,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.6246719160104988,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.0,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.3753280839895012,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 11.811023622047244,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 1 earlier call, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -11.811023622047244,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 1,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2025q2": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2025q2",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 202,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 196,
+          "text": "record"
+        },
+        {
+          "end": 436,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 426,
+          "text": "successful"
+        },
+        {
+          "end": 671,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 664,
+          "text": "healthy"
+        },
+        {
+          "end": 791,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 780,
+          "text": "encouraging"
+        },
+        {
+          "end": 1151,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1142,
+          "text": "confident"
+        },
+        {
+          "end": 1235,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1228,
+          "text": "success"
+        },
+        {
+          "end": 1398,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1392,
+          "text": "robust"
+        },
+        {
+          "end": 1514,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1506,
+          "text": "volatile"
+        },
+        {
+          "end": 1673,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1665,
+          "text": "Possibly"
+        },
+        {
+          "end": 2126,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2120,
+          "text": "strong"
+        },
+        {
+          "end": 2164,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2156,
+          "text": "improved"
+        },
+        {
+          "end": 191,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 186,
+          "text": "worse"
+        },
+        {
+          "end": 218,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 208,
+          "text": "Presumably"
+        },
+        {
+          "end": 515,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 507,
+          "text": "exceeded"
+        },
+        {
+          "end": 1109,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1097,
+          "text": "fluctuations"
+        },
+        {
+          "end": 1165,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1157,
+          "text": "suggests"
+        },
+        {
+          "end": 1395,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 1391,
+          "text": "weak"
+        },
+        {
+          "end": 19,
+          "feature": "uncertainty",
+          "segment_order": 7,
+          "start": 9,
+          "text": "volatility"
+        },
+        {
+          "end": 92,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 87,
+          "text": "could"
+        },
+        {
+          "end": 29,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 21,
+          "text": "terrific"
+        },
+        {
+          "end": 9,
+          "feature": "hedging",
+          "segment_order": 13,
+          "start": 0,
+          "text": "Hopefully"
+        },
+        {
+          "end": 234,
+          "feature": "positive",
+          "segment_order": 13,
+          "start": 223,
+          "text": "encouraging"
+        },
+        {
+          "end": 56,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 49,
+          "text": "success"
+        },
+        {
+          "end": 194,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 185,
+          "text": "Hopefully"
+        },
+        {
+          "end": 367,
+          "feature": "negative",
+          "segment_order": 19,
+          "start": 359,
+          "text": "slowdown"
+        },
+        {
+          "end": 70,
+          "feature": "negative",
+          "segment_order": 22,
+          "start": 59,
+          "text": "challenging"
+        },
+        {
+          "end": 275,
+          "feature": "uncertainty",
+          "segment_order": 22,
+          "start": 264,
+          "text": "uncertainty"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 4.195804195804196,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 8.426966292134832,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 4.231162096330636,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.797202797202797,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.617977528089888,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.820774730887091,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 13.986013986013987,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 8.426966292134832,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -5.559047693879155,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.797202797202797,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.617977528089888,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.820774730887091,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 11.18881118881119,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.808988764044944,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 2 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -8.379822424766246,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 2,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2025q3": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2025q3",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 234,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 224,
+          "text": "We believe"
+        },
+        {
+          "end": 782,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 775,
+          "text": "pleased"
+        },
+        {
+          "end": 1026,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1019,
+          "text": "healthy"
+        },
+        {
+          "end": 1042,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1036,
+          "text": "losses"
+        },
+        {
+          "end": 1349,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1344,
+          "text": "solid"
+        },
+        {
+          "end": 1739,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1734,
+          "text": "great"
+        },
+        {
+          "end": 1880,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1872,
+          "text": "Possibly"
+        },
+        {
+          "end": 2040,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2031,
+          "text": "confident"
+        },
+        {
+          "end": 2371,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2363,
+          "text": "improved"
+        },
+        {
+          "end": 2406,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2398,
+          "text": "softness"
+        },
+        {
+          "end": 2470,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 2466,
+          "text": "risk"
+        },
+        {
+          "end": 76,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 65,
+          "text": "encouraging"
+        },
+        {
+          "end": 230,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 214,
+          "text": "hard to forecast"
+        },
+        {
+          "end": 767,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 761,
+          "text": "robust"
+        },
+        {
+          "end": 961,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 953,
+          "text": "somewhat"
+        },
+        {
+          "end": 1040,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1035,
+          "text": "proud"
+        },
+        {
+          "end": 1355,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1352,
+          "text": "may"
+        },
+        {
+          "end": 1523,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1517,
+          "text": "record"
+        },
+        {
+          "end": 1570,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 1565,
+          "text": "worse"
+        },
+        {
+          "end": 34,
+          "feature": "positive",
+          "segment_order": 7,
+          "start": 28,
+          "text": "strong"
+        },
+        {
+          "end": 206,
+          "feature": "negative",
+          "segment_order": 7,
+          "start": 197,
+          "text": "adversely"
+        },
+        {
+          "end": 314,
+          "feature": "uncertainty",
+          "segment_order": 7,
+          "start": 310,
+          "text": "risk"
+        },
+        {
+          "end": 17,
+          "feature": "deflection",
+          "segment_order": 10,
+          "start": 0,
+          "text": "We don't guide to"
+        },
+        {
+          "end": 66,
+          "feature": "positive",
+          "segment_order": 13,
+          "start": 61,
+          "text": "solid"
+        },
+        {
+          "end": 261,
+          "feature": "hedging",
+          "segment_order": 22,
+          "start": 255,
+          "text": "appear"
+        },
+        {
+          "end": 75,
+          "feature": "deflection",
+          "segment_order": 25,
+          "start": 52,
+          "text": "I'd rather not get into"
+        },
+        {
+          "end": 105,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 91,
+          "text": "To some extent"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.575757575757576,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.575757575757576,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 5.242463958060289,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.575757575757576,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.3332936176972874,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.9318479685452163,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.787878787878788,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -0.14396918066642828,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 13.106159895150721,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 7.575757575757576,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -5.530402319393145,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 2.6212319790301444,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.787878787878788,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 1.1666468088486437,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 9.174311926605505,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": 3.787878787878788,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": {
+            "code": "INSUFFICIENT_HISTORY",
+            "message": "Not enough history: 3 earlier calls, 4 needed"
+          },
+          "percentile": null,
+          "rate_per_1000": -5.386433138726717,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 3,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2025q4": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2025q4",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 248,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 238,
+          "text": "successful"
+        },
+        {
+          "end": 446,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 441,
+          "text": "worse"
+        },
+        {
+          "end": 481,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 477,
+          "text": "seem"
+        },
+        {
+          "end": 875,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 867,
+          "text": "exceeded"
+        },
+        {
+          "end": 1112,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1106,
+          "text": "record"
+        },
+        {
+          "end": 1153,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1144,
+          "text": "confident"
+        },
+        {
+          "end": 1236,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1229,
+          "text": "pleased"
+        },
+        {
+          "end": 1556,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1551,
+          "text": "great"
+        },
+        {
+          "end": 1753,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1745,
+          "text": "Possibly"
+        },
+        {
+          "end": 1985,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1977,
+          "text": "momentum"
+        },
+        {
+          "end": 2115,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2104,
+          "text": "encouraging"
+        },
+        {
+          "end": 438,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 429,
+          "text": "excellent"
+        },
+        {
+          "end": 624,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 617,
+          "text": "setback"
+        },
+        {
+          "end": 1124,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1119,
+          "text": "solid"
+        },
+        {
+          "end": 1188,
+          "feature": "negative",
+          "segment_order": 3,
+          "start": 1180,
+          "text": "declined"
+        },
+        {
+          "end": 1390,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1380,
+          "text": "depends on"
+        },
+        {
+          "end": 1444,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 1430,
+          "text": "To some extent"
+        },
+        {
+          "end": 1559,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1550,
+          "text": "fluctuate"
+        },
+        {
+          "end": 84,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 76,
+          "text": "Possibly"
+        },
+        {
+          "end": 209,
+          "feature": "uncertainty",
+          "segment_order": 13,
+          "start": 196,
+          "text": "unpredictable"
+        },
+        {
+          "end": 47,
+          "feature": "negative",
+          "segment_order": 16,
+          "start": 34,
+          "text": "disappointing"
+        },
+        {
+          "end": 59,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 49,
+          "text": "We believe"
+        },
+        {
+          "end": 211,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 206,
+          "text": "could"
+        },
+        {
+          "end": 274,
+          "feature": "deflection",
+          "segment_order": 16,
+          "start": 254,
+          "text": "We'll leave it there"
+        },
+        {
+          "end": 77,
+          "feature": "positive",
+          "segment_order": 25,
+          "start": 71,
+          "text": "strong"
+        },
+        {
+          "end": 162,
+          "feature": "positive",
+          "segment_order": 25,
+          "start": 154,
+          "text": "momentum"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": 3.367003367003367,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": 3.367003367003367,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": 4.316546762589928,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 10.1010101010101,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 5.7844633384201725,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 4.316546762589928,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 3.367003367003367,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -0.9495433955865606,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": 14.388489208633093,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": 6.734006734006734,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": -7.6544824746263584,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 2.8776978417266186,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 3.367003367003367,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 0.48930552527674864,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.25,
+          "rate_per_1000": 10.071942446043165,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": 3.367003367003367,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.75,
+          "rate_per_1000": -6.704939079039798,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 4,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2026q1": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2026q1",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 226,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 218,
+          "text": "exceeded"
+        },
+        {
+          "end": 277,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 272,
+          "text": "solid"
+        },
+        {
+          "end": 627,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 616,
+          "text": "encouraging"
+        },
+        {
+          "end": 639,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 629,
+          "text": "Presumably"
+        },
+        {
+          "end": 914,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 908,
+          "text": "robust"
+        },
+        {
+          "end": 1026,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1020,
+          "text": "record"
+        },
+        {
+          "end": 1545,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1540,
+          "text": "proud"
+        },
+        {
+          "end": 1671,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1662,
+          "text": "confident"
+        },
+        {
+          "end": 1979,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1972,
+          "text": "Broadly"
+        },
+        {
+          "end": 2047,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2039,
+          "text": "momentum"
+        },
+        {
+          "end": 2102,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2096,
+          "text": "softer"
+        },
+        {
+          "end": 2134,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2128,
+          "text": "losses"
+        },
+        {
+          "end": 2181,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 2173,
+          "text": "improved"
+        },
+        {
+          "end": 39,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 32,
+          "text": "pleased"
+        },
+        {
+          "end": 176,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 167,
+          "text": "fluctuate"
+        },
+        {
+          "end": 452,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 441,
+          "text": "potentially"
+        },
+        {
+          "end": 1189,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1180,
+          "text": "ambiguous"
+        },
+        {
+          "end": 22,
+          "feature": "negative",
+          "segment_order": 10,
+          "start": 17,
+          "text": "worse"
+        },
+        {
+          "end": 96,
+          "feature": "deflection",
+          "segment_order": 16,
+          "start": 71,
+          "text": "not something we disclose"
+        },
+        {
+          "end": 114,
+          "feature": "positive",
+          "segment_order": 16,
+          "start": 105,
+          "text": "confident"
+        },
+        {
+          "end": 165,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 157,
+          "text": "exceeded"
+        },
+        {
+          "end": 34,
+          "feature": "hedging",
+          "segment_order": 22,
+          "start": 29,
+          "text": "might"
+        },
+        {
+          "end": 97,
+          "feature": "deflection",
+          "segment_order": 22,
+          "start": 81,
+          "text": "We'll share more"
+        },
+        {
+          "end": 23,
+          "feature": "uncertainty",
+          "segment_order": 25,
+          "start": 13,
+          "text": "depends on"
+        },
+        {
+          "end": 126,
+          "feature": "hedging",
+          "segment_order": 25,
+          "start": 115,
+          "text": "In our view"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 7.518796992481203,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 7.518796992481203,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.4,
+          "rate_per_1000": 4.8,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 7.518796992481203,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.4,
+          "rate_per_1000": 2.718796992481203,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.6,
+          "rate_per_1000": 3.2,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 3.7593984962406015,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.4,
+          "rate_per_1000": 0.5593984962406013,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 16.0,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 7.518796992481203,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": -8.481203007518797,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 3.2,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 3.7593984962406015,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": 0.5593984962406013,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 12.8,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.8,
+          "rate_per_1000": 3.7593984962406015,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.2,
+          "rate_per_1000": -9.0406015037594,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 5,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2026q2": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2026q2",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 195,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 189,
+          "text": "strong"
+        },
+        {
+          "end": 597,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 592,
+          "text": "great"
+        },
+        {
+          "end": 852,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 841,
+          "text": "challenging"
+        },
+        {
+          "end": 921,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 915,
+          "text": "softer"
+        },
+        {
+          "end": 1012,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1003,
+          "text": "confident"
+        },
+        {
+          "end": 1062,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1057,
+          "text": "worse"
+        },
+        {
+          "end": 1249,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 1245,
+          "text": "risk"
+        },
+        {
+          "end": 1287,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1281,
+          "text": "appear"
+        },
+        {
+          "end": 1501,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1493,
+          "text": "momentum"
+        },
+        {
+          "end": 1651,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1648,
+          "text": "may"
+        },
+        {
+          "end": 1847,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1839,
+          "text": "improved"
+        },
+        {
+          "end": 103,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 96,
+          "text": "healthy"
+        },
+        {
+          "end": 204,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 195,
+          "text": "Hopefully"
+        },
+        {
+          "end": 576,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 565,
+          "text": "encouraging"
+        },
+        {
+          "end": 588,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 578,
+          "text": "We believe"
+        },
+        {
+          "end": 664,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 656,
+          "text": "exceeded"
+        },
+        {
+          "end": 1176,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 1167,
+          "text": "unsettled"
+        },
+        {
+          "end": 1277,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1271,
+          "text": "record"
+        },
+        {
+          "end": 1521,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1516,
+          "text": "proud"
+        },
+        {
+          "end": 1581,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1573,
+          "text": "terrific"
+        },
+        {
+          "end": 204,
+          "feature": "negative",
+          "segment_order": 7,
+          "start": 195,
+          "text": "shortfall"
+        },
+        {
+          "end": 179,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 174,
+          "text": "proud"
+        },
+        {
+          "end": 385,
+          "feature": "positive",
+          "segment_order": 10,
+          "start": 379,
+          "text": "robust"
+        },
+        {
+          "end": 210,
+          "feature": "uncertainty",
+          "segment_order": 13,
+          "start": 201,
+          "text": "fluctuate"
+        },
+        {
+          "end": 27,
+          "feature": "negative",
+          "segment_order": 16,
+          "start": 16,
+          "text": "challenging"
+        },
+        {
+          "end": 176,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 162,
+          "text": "To some extent"
+        },
+        {
+          "end": 63,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 56,
+          "text": "pleased"
+        },
+        {
+          "end": 113,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 105,
+          "text": "Possibly"
+        },
+        {
+          "end": 263,
+          "feature": "hedging",
+          "segment_order": 19,
+          "start": 257,
+          "text": "appear"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.16666666666666666,
+          "rate_per_1000": 0.0,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.16666666666666666,
+          "rate_per_1000": 0.0,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 5.625879043600563,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 7.83289817232376,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 2.2070191287231973,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 4.219409282700422,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 5.221932114882507,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 1.002522832182085,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 15.471167369901547,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.8333333333333334,
+          "rate_per_1000": 7.83289817232376,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": -7.638269197577787,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.6666666666666666,
+          "rate_per_1000": 2.8129395218002813,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 2.6109660574412534,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": -0.20197346435902785,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.6666666666666666,
+          "rate_per_1000": 11.251758087201125,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.3333333333333333,
+          "rate_per_1000": 2.610966057441253,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.3333333333333333,
+          "rate_per_1000": -8.640792029759872,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 6,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  },
+  "fict-03-2026q3": {
+    "build_id": "synthetic",
+    "read": {
+      "agent_visible": false,
+      "call_id": "fict-03-2026q3",
+      "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
+      "evidence": [
+        {
+          "end": 219,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 212,
+          "text": "success"
+        },
+        {
+          "end": 324,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 318,
+          "text": "record"
+        },
+        {
+          "end": 958,
+          "feature": "uncertainty",
+          "segment_order": 2,
+          "start": 945,
+          "text": "unpredictable"
+        },
+        {
+          "end": 1011,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1000,
+          "text": "encouraging"
+        },
+        {
+          "end": 1098,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1091,
+          "text": "healthy"
+        },
+        {
+          "end": 1472,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1466,
+          "text": "robust"
+        },
+        {
+          "end": 1552,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 1543,
+          "text": "shortfall"
+        },
+        {
+          "end": 1686,
+          "feature": "positive",
+          "segment_order": 2,
+          "start": 1678,
+          "text": "momentum"
+        },
+        {
+          "end": 1716,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 1709,
+          "text": "I think"
+        },
+        {
+          "end": 2295,
+          "feature": "negative",
+          "segment_order": 2,
+          "start": 2286,
+          "text": "adversely"
+        },
+        {
+          "end": 2386,
+          "feature": "hedging",
+          "segment_order": 2,
+          "start": 2379,
+          "text": "I think"
+        },
+        {
+          "end": 45,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 40,
+          "text": "could"
+        },
+        {
+          "end": 181,
+          "feature": "hedging",
+          "segment_order": 3,
+          "start": 175,
+          "text": "fairly"
+        },
+        {
+          "end": 228,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 220,
+          "text": "improved"
+        },
+        {
+          "end": 515,
+          "feature": "uncertainty",
+          "segment_order": 3,
+          "start": 506,
+          "text": "fluctuate"
+        },
+        {
+          "end": 1038,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1033,
+          "text": "proud"
+        },
+        {
+          "end": 1252,
+          "feature": "positive",
+          "segment_order": 3,
+          "start": 1244,
+          "text": "exceeded"
+        },
+        {
+          "end": 9,
+          "feature": "hedging",
+          "segment_order": 7,
+          "start": 0,
+          "text": "Hopefully"
+        },
+        {
+          "end": 134,
+          "feature": "deflection",
+          "segment_order": 7,
+          "start": 118,
+          "text": "We'll share more"
+        },
+        {
+          "end": 158,
+          "feature": "uncertainty",
+          "segment_order": 13,
+          "start": 143,
+          "text": "hard to predict"
+        },
+        {
+          "end": 196,
+          "feature": "hedging",
+          "segment_order": 16,
+          "start": 185,
+          "text": "to a degree"
+        },
+        {
+          "end": 60,
+          "feature": "positive",
+          "segment_order": 19,
+          "start": 51,
+          "text": "excellent"
+        },
+        {
+          "end": 164,
+          "feature": "positive",
+          "segment_order": 22,
+          "start": 158,
+          "text": "robust"
+        },
+        {
+          "end": 256,
+          "feature": "negative",
+          "segment_order": 22,
+          "start": 246,
+          "text": "impairment"
+        }
+      ],
+      "features": [
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.5,
+          "rate_per_1000": 0.0,
+          "section": "prepared"
+        },
+        {
+          "name": "deflection",
+          "note": null,
+          "percentile": 0.7142857142857143,
+          "rate_per_1000": 3.484320557491289,
+          "section": "qa"
+        },
+        {
+          "name": "deflection_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.7142857142857143,
+          "rate_per_1000": 3.484320557491289,
+          "section": null
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 1.0,
+          "rate_per_1000": 5.755395683453237,
+          "section": "prepared"
+        },
+        {
+          "name": "hedging",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 6.968641114982578,
+          "section": "qa"
+        },
+        {
+          "name": "hedging_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 1.2132454315293408,
+          "section": null
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.42857142857142855,
+          "rate_per_1000": 2.8776978417266186,
+          "section": "prepared"
+        },
+        {
+          "name": "negative",
+          "note": null,
+          "percentile": 0.14285714285714285,
+          "rate_per_1000": 3.484320557491289,
+          "section": "qa"
+        },
+        {
+          "name": "negative_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.42857142857142855,
+          "rate_per_1000": 0.6066227157646704,
+          "section": null
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.0,
+          "rate_per_1000": 12.949640287769784,
+          "section": "prepared"
+        },
+        {
+          "name": "positive",
+          "note": null,
+          "percentile": 0.2857142857142857,
+          "rate_per_1000": 6.968641114982578,
+          "section": "qa"
+        },
+        {
+          "name": "positive_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.7142857142857143,
+          "rate_per_1000": -5.980999172787206,
+          "section": null
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.7857142857142857,
+          "rate_per_1000": 2.8776978417266186,
+          "section": "prepared"
+        },
+        {
+          "name": "uncertainty",
+          "note": null,
+          "percentile": 0.2857142857142857,
+          "rate_per_1000": 3.484320557491289,
+          "section": "qa"
+        },
+        {
+          "name": "uncertainty_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.42857142857142855,
+          "rate_per_1000": 0.6066227157646704,
+          "section": null
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.21428571428571427,
+          "rate_per_1000": 10.071942446043165,
+          "section": "prepared"
+        },
+        {
+          "name": "tone_net",
+          "note": null,
+          "percentile": 0.7142857142857143,
+          "rate_per_1000": 3.484320557491289,
+          "section": "qa"
+        },
+        {
+          "name": "tone_net_qa_minus_prepared",
+          "note": null,
+          "percentile": 0.8571428571428571,
+          "rate_per_1000": -6.587621888551876,
+          "section": null
+        }
+      ],
+      "fictional": true,
+      "history_calls": 7,
+      "non_answer_rate": null,
+      "questions": []
+    }
+  }
+}

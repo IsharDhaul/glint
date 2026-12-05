@@ -69,7 +69,7 @@ CEO_NEUTRAL: tuple[str, ...] = (
     "We added a night shift at our main plant to meet delivery dates.",
     "Our online ordering portal now handles {online_pct} percent of orders.",
     "We agreed new terms with our two main freight carriers.",
-    "Our {p2} contracts now run for an average of {contract_years} years.",
+    "Contracts for {p2} now run for an average of {contract_years} years.",
     "We closed the quarter with {sites_total} sites in operation.",
 )
 
