@@ -1,10 +1,18 @@
-# Earnings-call stress features (PLAN.md §4.6, §4.8, WT-28). Skeleton from WT-18.
+# Earnings-call stress features (PLAN.md §4.6, §4.8, WT-28).
 # A reading aid only: agents never see a stress score until a study on real transcripts says it
-# predicts something (D9).
+# predicts something (D9). Definitions: engine/glint/calls/features.py and docs/decisions/WT-28.md.
 version: 1
 
 min_history_calls: 4      # fewer earlier calls: "not enough history"
 agent_visible: false      # must stay false (a test checks it)
 
-# Feature name -> on/off. WT-28 defines the features.
-features: {}
+# Feature -> on/off. Each is a rate per 1,000 management words, per section (prepared remarks,
+# Q&A), plus Q&A minus prepared, with a percentile against the company's own earlier calls.
+# One feature per lexicon in config/lexicons/, plus tone_net (positive minus negative).
+features:
+  hedging: true
+  uncertainty: true
+  positive: true
+  negative: true
+  tone_net: true
+  deflection: true
