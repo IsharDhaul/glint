@@ -58,23 +58,30 @@ def last_processed(con: sqlite3.Connection, owner_id: str, fund_id: str) -> date
     return date.fromisoformat(row[0]) if row and row[0] else None
 
 
-def _peak(
-    con: sqlite3.Connection, owner_id: str, fund_id: str
-) -> tuple[float | None, float | None]:
-    """(highest NAV so far, the last session's drawdown)."""
+def _peak(con: sqlite3.Connection, owner_id: str, fund_id: str) -> float | None:
+    """The highest NAV so far."""
     row = con.execute(
         "SELECT max(nav) FROM nav_snapshots WHERE owner_id = ? AND fund_id = ?",
         (owner_id, fund_id),
     ).fetchone()
-    last = con.execute(
-        "SELECT drawdown FROM nav_snapshots WHERE owner_id = ? AND fund_id = ?"
-        " ORDER BY session DESC LIMIT 1",
-        (owner_id, fund_id),
-    ).fetchone()
-    return (
-        None if row is None or row[0] is None else float(row[0]),
-        None if last is None else float(last[0]),
-    )
+    return None if row is None or row[0] is None else float(row[0])
+
+
+def open_fund(
+    con: sqlite3.Connection,
+    owner_id: str,
+    prices: PriceBook,
+    *,
+    capital: float | None,
+    name: str,
+    rec: Recorder = WALL,
+) -> store.FundRecord:
+    """Start the fund at the build's last session and process that session, all or nothing:
+    a failure leaves no fund without its inception NAV."""
+    with ledger.transaction(con):
+        f = store.start(con, owner_id, inception=prices.latest, capital=capital, name=name, rec=rec)
+        advance(con, owner_id, f.id, prices, prices.latest, rec=rec)
+    return f
 
 
 def advance(
@@ -133,10 +140,11 @@ def process_session(
             )
     limits = mandates.current_mandate(con, owner_id, fund.id).limits
 
-    # 2. splits at the open
+    # 2. splits at the open: every split since the last processed session's close
+    prev_session = last_processed(con, owner_id, fund.id)
     b = books.book_at(con, owner_id, fund.id, fund.starting_capital)
     for ticker in sorted(b.positions):
-        for sp in prices.splits_on(ticker, session):
+        for sp in prices.splits_between(ticker, prev_session, session):
             before = b.quantity(ticker)
             b = b.apply_split(ticker, sp.ratio)
             ledger.append(
@@ -151,11 +159,12 @@ def process_session(
                     "ratio": sp.ratio,
                     "quantity_before": before,
                     "quantity_after": b.quantity(ticker),
+                    "execution_date": sp.execution_date.isoformat(),
                     "cost_unchanged": True,
                 },
                 session=session,
                 ref_kind="split",
-                ref_id=f"{ticker}:{session.isoformat()}",
+                ref_id=f"{ticker}:{sp.execution_date.isoformat()}",
                 rec=rec,
             )
 
@@ -197,9 +206,12 @@ def process_session(
 
     # 5. NAV
     nav = b.cash + positions_value
-    peak, prev_drawdown = _peak(con, owner_id, fund.id)
+    peak = _peak(con, owner_id, fund.id)
+    prev_nav = ledger.events(con, owner_id, fund.id, types=(LedgerEventType.NAV,), tail=1)
+    was_engaged = bool(prev_nav and prev_nav[-1].payload.get("brake_engaged"))
     peak = nav if peak is None else max(peak, nav)
     drawdown = nav / peak - 1 if peak > 0 else 0.0
+    engaged = drawdown <= limits.drawdown_brake
     spy_close = prices.close(prices.benchmark, session)
     snap_id = rec.new_id()
     con.execute(
@@ -234,6 +246,8 @@ def process_session(
             "benchmark_close": spy_close,
             "price_return_only": True,
             "build_id": prices.build_id,
+            "brake": limits.drawdown_brake,
+            "brake_engaged": engaged,
         },
         session=session,
         ref_kind="nav_snapshot",
@@ -241,10 +255,9 @@ def process_session(
         rec=rec,
     )
 
-    # 6. drawdown brake: the session it is first reached
-    if drawdown <= limits.drawdown_brake and (
-        prev_drawdown is None or prev_drawdown > limits.drawdown_brake
-    ):
+    # 6. drawdown brake: the first session it is engaged, each time, under the brake in force
+    # that session (a new mandate version that tightens the brake past today's drawdown fires it)
+    if engaged and not was_engaged:
         ledger.append(
             con,
             owner_id,

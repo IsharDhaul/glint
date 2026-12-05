@@ -116,8 +116,14 @@ class PriceBook:
             return None
         return Mark(s.closes[i - 1], s.dates[i - 1], frozen=s.dates[i - 1] < session)
 
-    def splits_on(self, ticker: str, session: date) -> list[Split]:
-        return [x for x in self.series(ticker).splits if x.execution_date == session]
+    def splits_between(self, ticker: str, after: date | None, through: date) -> list[Split]:
+        """Splits effective after `after`'s close, up to and including `through`'s open. A split
+        dated on a day that isn't a session (or that SPY skipped) lands at the next session."""
+        return [
+            x
+            for x in self.series(ticker).splits
+            if (after is None or after < x.execution_date) and x.execution_date <= through
+        ]
 
     def split_ratio(self, ticker: str, after: date, through: date) -> float:
         """New shares per share held at `after`'s close, by `through`'s close."""

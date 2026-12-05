@@ -70,16 +70,11 @@ def init_fund(
     con = db.connect()
     try:
         try:
-            f = store.start(
-                con,
-                owner.id,
-                inception=prices.latest,
-                capital=body.starting_capital,
-                name=body.name,
+            f = engine.open_fund(
+                con, owner.id, prices, capital=body.starting_capital, name=body.name
             )
         except store.FundExistsError as exc:
             raise ApiError(422, ErrorCode.INVALID_REQUEST, str(exc), ["body", "name"]) from exc
-        engine.advance(con, owner.id, f.id, prices, prices.latest)
         return FundResponse(
             build_id=response_build_id(request),
             fund=store.as_contract(con, owner.id, f),

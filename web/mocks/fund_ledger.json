@@ -47,10 +47,12 @@
     {
       "created_at": "2026-01-02T00:00:04Z",
       "event_type": "nav",
-      "hash": "2cf0ee29e842f6674d4571496ee916d1c687804903598df03b1c7c7de1b291d9",
+      "hash": "627f16fc5fefe17e2996de8782b2f5f8c48c57851750cdc460a435057b215a22",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 410.43,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 1000000.0,
         "drawdown": 0.0,
@@ -68,7 +70,7 @@
     {
       "created_at": "2026-01-02T00:00:06Z",
       "event_type": "order",
-      "hash": "51051cc9ac2b56fee1917b5e06cfa099b7b7dd8ec3ef142115defe5e9504a0f8",
+      "hash": "1ad8ca1ca53c2f69c5c3212fb5f8fb4f597ff7f8883d06ebe91e507a3956deab",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -79,7 +81,7 @@
         "side": "buy",
         "ticker": "SYN0001"
       },
-      "prev_hash": "2cf0ee29e842f6674d4571496ee916d1c687804903598df03b1c7c7de1b291d9",
+      "prev_hash": "627f16fc5fefe17e2996de8782b2f5f8c48c57851750cdc460a435057b215a22",
       "ref_id": "00000000000000000000000000000006",
       "ref_kind": "order",
       "seq": 4,
@@ -88,7 +90,7 @@
     {
       "created_at": "2026-01-02T00:00:08Z",
       "event_type": "order",
-      "hash": "4da684ae68fec105ee897e9d1226daf8a9c7d858149b8d82689708648d1c00a4",
+      "hash": "0ddc710aaca509fcec745ea94fa0fe70d0b03668486879d8da3e9d93e3333798",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -99,7 +101,7 @@
         "side": "buy",
         "ticker": "SYN0002"
       },
-      "prev_hash": "51051cc9ac2b56fee1917b5e06cfa099b7b7dd8ec3ef142115defe5e9504a0f8",
+      "prev_hash": "1ad8ca1ca53c2f69c5c3212fb5f8fb4f597ff7f8883d06ebe91e507a3956deab",
       "ref_id": "00000000000000000000000000000008",
       "ref_kind": "order",
       "seq": 5,
@@ -108,7 +110,7 @@
     {
       "created_at": "2026-01-02T00:00:10Z",
       "event_type": "order",
-      "hash": "d642eacde69caae91cd8cf2afef2b06683ed03b07f7025bf4fa8afe17823e216",
+      "hash": "78bda9ec3fe1fa95ef82091249a3724bbd1252db32bd3c37431019588e58a8d5",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -119,7 +121,7 @@
         "side": "buy",
         "ticker": "SYN0003"
       },
-      "prev_hash": "4da684ae68fec105ee897e9d1226daf8a9c7d858149b8d82689708648d1c00a4",
+      "prev_hash": "0ddc710aaca509fcec745ea94fa0fe70d0b03668486879d8da3e9d93e3333798",
       "ref_id": "0000000000000000000000000000000a",
       "ref_kind": "order",
       "seq": 6,
@@ -128,7 +130,7 @@
     {
       "created_at": "2026-01-02T00:00:12Z",
       "event_type": "order",
-      "hash": "e6652e5eb4e47fa46fd0bb2414a907c6975ed13cc4a0adad7d5fdfabf2e9c9a9",
+      "hash": "b46eb7679fa30ff7a83decbc66fd8165a6b3db02d7a7311b4e965bc388d7711b",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -139,7 +141,7 @@
         "side": "buy",
         "ticker": "SYN0004"
       },
-      "prev_hash": "d642eacde69caae91cd8cf2afef2b06683ed03b07f7025bf4fa8afe17823e216",
+      "prev_hash": "78bda9ec3fe1fa95ef82091249a3724bbd1252db32bd3c37431019588e58a8d5",
       "ref_id": "0000000000000000000000000000000c",
       "ref_kind": "order",
       "seq": 7,
@@ -148,7 +150,7 @@
     {
       "created_at": "2026-01-02T00:00:14Z",
       "event_type": "order",
-      "hash": "e7a8c93702193f42fcad56c3e0ca4e2a95fd338b5349c16f53ec4f92aa2833ae",
+      "hash": "c927215af8086e734aceba15fc467b5ed599a8fa0ca39c546994c81a92d0ab30",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -159,7 +161,7 @@
         "side": "buy",
         "ticker": "SYN0005"
       },
-      "prev_hash": "e6652e5eb4e47fa46fd0bb2414a907c6975ed13cc4a0adad7d5fdfabf2e9c9a9",
+      "prev_hash": "b46eb7679fa30ff7a83decbc66fd8165a6b3db02d7a7311b4e965bc388d7711b",
       "ref_id": "0000000000000000000000000000000e",
       "ref_kind": "order",
       "seq": 8,
@@ -168,7 +170,7 @@
     {
       "created_at": "2026-01-02T00:00:16Z",
       "event_type": "order",
-      "hash": "40efe2f9a721f3d49194236e3085c1e39e58ab4cda89113106333a917a63e749",
+      "hash": "fd0d3d5aaca3cae84871b69952f7171b13d9f6b38bb3d64df12c36fb893ce3cf",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -179,7 +181,7 @@
         "side": "buy",
         "ticker": "SYN0006"
       },
-      "prev_hash": "e7a8c93702193f42fcad56c3e0ca4e2a95fd338b5349c16f53ec4f92aa2833ae",
+      "prev_hash": "c927215af8086e734aceba15fc467b5ed599a8fa0ca39c546994c81a92d0ab30",
       "ref_id": "00000000000000000000000000000010",
       "ref_kind": "order",
       "seq": 9,
@@ -188,7 +190,7 @@
     {
       "created_at": "2026-01-02T00:00:18Z",
       "event_type": "fill",
-      "hash": "0208cfc92ecc2b741b3bf2d9bf52fe6190880035bdb02e78ac7c3bf238589a62",
+      "hash": "4336736708a373a230b227986c3d190ac2e5d1ec300f6d07c5a3cf9a36b22a2d",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 882572.95582,
@@ -202,7 +204,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0001"
       },
-      "prev_hash": "40efe2f9a721f3d49194236e3085c1e39e58ab4cda89113106333a917a63e749",
+      "prev_hash": "fd0d3d5aaca3cae84871b69952f7171b13d9f6b38bb3d64df12c36fb893ce3cf",
       "ref_id": "00000000000000000000000000000012",
       "ref_kind": "fill",
       "seq": 10,
@@ -211,7 +213,7 @@
     {
       "created_at": "2026-01-02T00:00:20Z",
       "event_type": "fill",
-      "hash": "54ab43b16a35d03545279e53c1178823068077a972a669f136f97e54543597d7",
+      "hash": "f12e3bb49418d62fbe0fab41ef5e5563e2189bab84c4f0195c727aaaaca224bc",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 761126.38288,
@@ -225,7 +227,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0002"
       },
-      "prev_hash": "0208cfc92ecc2b741b3bf2d9bf52fe6190880035bdb02e78ac7c3bf238589a62",
+      "prev_hash": "4336736708a373a230b227986c3d190ac2e5d1ec300f6d07c5a3cf9a36b22a2d",
       "ref_id": "00000000000000000000000000000014",
       "ref_kind": "fill",
       "seq": 11,
@@ -234,7 +236,7 @@
     {
       "created_at": "2026-01-02T00:00:22Z",
       "event_type": "fill",
-      "hash": "f6da44334e50e5a9c3136d6b59cc9d591d74c87804d6c0651fab15f232736fe1",
+      "hash": "a0b9fe02dd6e7866837cdbfba9f1b7b06f090e6ccc190ec936fb2dffb51296f3",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 643688.9335,
@@ -248,7 +250,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0003"
       },
-      "prev_hash": "54ab43b16a35d03545279e53c1178823068077a972a669f136f97e54543597d7",
+      "prev_hash": "f12e3bb49418d62fbe0fab41ef5e5563e2189bab84c4f0195c727aaaaca224bc",
       "ref_id": "00000000000000000000000000000016",
       "ref_kind": "fill",
       "seq": 12,
@@ -257,7 +259,7 @@
     {
       "created_at": "2026-01-02T00:00:24Z",
       "event_type": "fill",
-      "hash": "d2eec38b79e14faa2ec764ba2de28f58a7bb2fa81298b883d6dfe69c2618cd2a",
+      "hash": "57bc6cf5209ce0e95c82848a2400e79ff19e476d77d3d451bd1b695f9fd6c309",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 523654.54630000005,
@@ -271,7 +273,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0004"
       },
-      "prev_hash": "f6da44334e50e5a9c3136d6b59cc9d591d74c87804d6c0651fab15f232736fe1",
+      "prev_hash": "a0b9fe02dd6e7866837cdbfba9f1b7b06f090e6ccc190ec936fb2dffb51296f3",
       "ref_id": "00000000000000000000000000000018",
       "ref_kind": "fill",
       "seq": 13,
@@ -280,7 +282,7 @@
     {
       "created_at": "2026-01-02T00:00:26Z",
       "event_type": "fill",
-      "hash": "1abbd8d5a4fc44ae500d1837c471b7a683350bcd4825d2fc7f4c65607d8dcbbb",
+      "hash": "6d63c6fecfabda6f0ecb008fd7766eefa0e3daf3a81521deb13269bbf39a54ce",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 405696.60680500005,
@@ -294,7 +296,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0005"
       },
-      "prev_hash": "d2eec38b79e14faa2ec764ba2de28f58a7bb2fa81298b883d6dfe69c2618cd2a",
+      "prev_hash": "57bc6cf5209ce0e95c82848a2400e79ff19e476d77d3d451bd1b695f9fd6c309",
       "ref_id": "0000000000000000000000000000001a",
       "ref_kind": "fill",
       "seq": 14,
@@ -303,7 +305,7 @@
     {
       "created_at": "2026-01-02T00:00:28Z",
       "event_type": "fill",
-      "hash": "cbd79f94b871447c9fb150217f2e5138cf741d7ad7fd249c2384cfc53e4ba594",
+      "hash": "fea83d11507c234cb47584eb55d3d4022b9c7a4235a2d1d9910b4d97ca40fdb9",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 286088.41259500006,
@@ -317,7 +319,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0006"
       },
-      "prev_hash": "1abbd8d5a4fc44ae500d1837c471b7a683350bcd4825d2fc7f4c65607d8dcbbb",
+      "prev_hash": "6d63c6fecfabda6f0ecb008fd7766eefa0e3daf3a81521deb13269bbf39a54ce",
       "ref_id": "0000000000000000000000000000001c",
       "ref_kind": "fill",
       "seq": 15,
@@ -326,10 +328,12 @@
     {
       "created_at": "2026-01-02T00:00:30Z",
       "event_type": "nav",
-      "hash": "b864e18b22f36032d27fa41f8783efe80418c002cb89bfa6f0700e6e5d508370",
+      "hash": "184c24fcfb15aedbc3bc36a3004cbf39abe7be6bad2b04c41f97f2de8cebb3a5",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 410.34,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.0003567774049998418,
@@ -338,7 +342,7 @@
         "positions_value": 713554.81,
         "price_return_only": true
       },
-      "prev_hash": "cbd79f94b871447c9fb150217f2e5138cf741d7ad7fd249c2384cfc53e4ba594",
+      "prev_hash": "fea83d11507c234cb47584eb55d3d4022b9c7a4235a2d1d9910b4d97ca40fdb9",
       "ref_id": "0000000000000000000000000000001e",
       "ref_kind": "nav_snapshot",
       "seq": 16,
@@ -347,10 +351,12 @@
     {
       "created_at": "2026-01-02T00:00:32Z",
       "event_type": "nav",
-      "hash": "e2be8912b870c419b1c708767371a528eb6b3252d6cd3cd701aeaab968086321",
+      "hash": "e0bef2e2f0875c2c613babe75ba96002351c2747d1751fb372382d9e3f67de93",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 412.24,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -359,7 +365,7 @@
         "positions_value": 719325.0800000001,
         "price_return_only": true
       },
-      "prev_hash": "b864e18b22f36032d27fa41f8783efe80418c002cb89bfa6f0700e6e5d508370",
+      "prev_hash": "184c24fcfb15aedbc3bc36a3004cbf39abe7be6bad2b04c41f97f2de8cebb3a5",
       "ref_id": "00000000000000000000000000000020",
       "ref_kind": "nav_snapshot",
       "seq": 17,
@@ -368,10 +374,12 @@
     {
       "created_at": "2026-01-02T00:00:34Z",
       "event_type": "nav",
-      "hash": "0aced025f1d9b0b7850fffc0943e0f84d7b808b9f2c3e69b79346431e2fd1bb8",
+      "hash": "2b0da3597e043f9f8a15e4b1550a0a155352a63b983f8e0e2c5d9ad2c3a3b491",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 415.22,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -380,7 +388,7 @@
         "positions_value": 737275.41,
         "price_return_only": true
       },
-      "prev_hash": "e2be8912b870c419b1c708767371a528eb6b3252d6cd3cd701aeaab968086321",
+      "prev_hash": "e0bef2e2f0875c2c613babe75ba96002351c2747d1751fb372382d9e3f67de93",
       "ref_id": "00000000000000000000000000000022",
       "ref_kind": "nav_snapshot",
       "seq": 18,
@@ -389,10 +397,12 @@
     {
       "created_at": "2026-01-02T00:00:36Z",
       "event_type": "nav",
-      "hash": "b8259f5f0bf5412dc0c37bcbe00625116013c5db0ab9104bbeb6445f0181041e",
+      "hash": "0457d79b5db4d6e04210e95baebba881342fff1d7e207d7df4a5f4f4fc4df45e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 421.19,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.017753988951777155,
@@ -401,7 +411,7 @@
         "positions_value": 719106.62,
         "price_return_only": true
       },
-      "prev_hash": "0aced025f1d9b0b7850fffc0943e0f84d7b808b9f2c3e69b79346431e2fd1bb8",
+      "prev_hash": "2b0da3597e043f9f8a15e4b1550a0a155352a63b983f8e0e2c5d9ad2c3a3b491",
       "ref_id": "00000000000000000000000000000024",
       "ref_kind": "nav_snapshot",
       "seq": 19,
@@ -410,10 +420,12 @@
     {
       "created_at": "2026-01-02T00:00:38Z",
       "event_type": "nav",
-      "hash": "5b55a1d14f6e736880f3897c4b461d054ed4d54a90980f6f91656c4632a44aa1",
+      "hash": "8af2531517daa03265c5e3f80dad17ebd0eb391615c1af247cc567734fa744bb",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 426.25,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.029477063126490788,
@@ -422,7 +434,7 @@
         "positions_value": 707109.6500000001,
         "price_return_only": true
       },
-      "prev_hash": "b8259f5f0bf5412dc0c37bcbe00625116013c5db0ab9104bbeb6445f0181041e",
+      "prev_hash": "0457d79b5db4d6e04210e95baebba881342fff1d7e207d7df4a5f4f4fc4df45e",
       "ref_id": "00000000000000000000000000000026",
       "ref_kind": "nav_snapshot",
       "seq": 20,
@@ -431,10 +443,12 @@
     {
       "created_at": "2026-01-02T00:00:40Z",
       "event_type": "nav",
-      "hash": "9fb50400de468a39ab8a5d1227fe24274ed7c9c41d3a9c40a88e6373893a2a2a",
+      "hash": "a882224d6ed1aa2c0c5bb9e4589c2308437eecf951f4cdfc897a82abe8710db6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 425.79,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.02430844187643788,
@@ -443,7 +457,7 @@
         "positions_value": 712399.03,
         "price_return_only": true
       },
-      "prev_hash": "5b55a1d14f6e736880f3897c4b461d054ed4d54a90980f6f91656c4632a44aa1",
+      "prev_hash": "8af2531517daa03265c5e3f80dad17ebd0eb391615c1af247cc567734fa744bb",
       "ref_id": "00000000000000000000000000000028",
       "ref_kind": "nav_snapshot",
       "seq": 21,
@@ -452,10 +466,12 @@
     {
       "created_at": "2026-01-02T00:00:42Z",
       "event_type": "nav",
-      "hash": "bba27fea0ee8babd960ccac8a20d6f5d4faa3d01dcf8524876c0584fd91621dd",
+      "hash": "932ca45e4fe8a3ec09f8d314d7e30599a1e0196aef1866f88392df864e87010a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 426.6,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.015973273276897126,
@@ -464,7 +480,7 @@
         "positions_value": 720928.9400000001,
         "price_return_only": true
       },
-      "prev_hash": "9fb50400de468a39ab8a5d1227fe24274ed7c9c41d3a9c40a88e6373893a2a2a",
+      "prev_hash": "a882224d6ed1aa2c0c5bb9e4589c2308437eecf951f4cdfc897a82abe8710db6",
       "ref_id": "0000000000000000000000000000002a",
       "ref_kind": "nav_snapshot",
       "seq": 22,
@@ -473,10 +489,12 @@
     {
       "created_at": "2026-01-02T00:00:44Z",
       "event_type": "nav",
-      "hash": "e74ed63f8fe2504851f1ea615660a06db1e711a86b1797c30745dc04a7d115f5",
+      "hash": "bb8c84869158c00fdffef3701462a14890e067976c4e4a39893e5ed70cfaca44",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 430.07,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.02131136504776676,
@@ -485,7 +503,7 @@
         "positions_value": 715466.13,
         "price_return_only": true
       },
-      "prev_hash": "bba27fea0ee8babd960ccac8a20d6f5d4faa3d01dcf8524876c0584fd91621dd",
+      "prev_hash": "932ca45e4fe8a3ec09f8d314d7e30599a1e0196aef1866f88392df864e87010a",
       "ref_id": "0000000000000000000000000000002c",
       "ref_kind": "nav_snapshot",
       "seq": 23,
@@ -494,10 +512,12 @@
     {
       "created_at": "2026-01-02T00:00:46Z",
       "event_type": "nav",
-      "hash": "d147d8630f814446950e221d411dd8d7afe66534ec7243d64fbda49dcd1450be",
+      "hash": "17e7c82d9433edd291c21c57f4f63554ea27c2f335894fb242bf72dc56630413",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 432.56,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.02150785430755897,
@@ -506,7 +526,7 @@
         "positions_value": 715265.05,
         "price_return_only": true
       },
-      "prev_hash": "e74ed63f8fe2504851f1ea615660a06db1e711a86b1797c30745dc04a7d115f5",
+      "prev_hash": "bb8c84869158c00fdffef3701462a14890e067976c4e4a39893e5ed70cfaca44",
       "ref_id": "0000000000000000000000000000002e",
       "ref_kind": "nav_snapshot",
       "seq": 24,
@@ -515,10 +535,12 @@
     {
       "created_at": "2026-01-02T00:00:48Z",
       "event_type": "nav",
-      "hash": "d945c066a27cfa220fcd03a98c34a63035d5b18abe17536ca358450f8d677d44",
+      "hash": "9e662e516aa585bfede7b54a3092c642426482fdd750cd1303ed027ffe3b27d8",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 441.9,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.02063151885363823,
@@ -527,7 +549,7 @@
         "positions_value": 716161.86,
         "price_return_only": true
       },
-      "prev_hash": "d147d8630f814446950e221d411dd8d7afe66534ec7243d64fbda49dcd1450be",
+      "prev_hash": "17e7c82d9433edd291c21c57f4f63554ea27c2f335894fb242bf72dc56630413",
       "ref_id": "00000000000000000000000000000030",
       "ref_kind": "nav_snapshot",
       "seq": 25,
@@ -536,10 +558,12 @@
     {
       "created_at": "2026-01-02T00:00:50Z",
       "event_type": "nav",
-      "hash": "f9a4e93eca6b110de501545836afab188e73f77cb4233eecf022207c7a1d3165",
+      "hash": "542acca2f01f92224a6b95f482c1226d66c92a1b00de3e53298e00ad3e5fcf42",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 442.98,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.01257874249194979,
@@ -548,7 +572,7 @@
         "positions_value": 724402.78,
         "price_return_only": true
       },
-      "prev_hash": "d945c066a27cfa220fcd03a98c34a63035d5b18abe17536ca358450f8d677d44",
+      "prev_hash": "9e662e516aa585bfede7b54a3092c642426482fdd750cd1303ed027ffe3b27d8",
       "ref_id": "00000000000000000000000000000032",
       "ref_kind": "nav_snapshot",
       "seq": 26,
@@ -557,10 +581,12 @@
     {
       "created_at": "2026-01-02T00:00:52Z",
       "event_type": "nav",
-      "hash": "f2ac22df1dc350fb9f251ef687c9a2459c0f3f856b0e0d5afca88b09846ff856",
+      "hash": "fc7c7e53d42fc26f4e77f0605410f9cca9352bcdffad71312fbe725ac28ac624",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 439.34,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.01232850890508086,
@@ -569,7 +595,7 @@
         "positions_value": 724658.86,
         "price_return_only": true
       },
-      "prev_hash": "f9a4e93eca6b110de501545836afab188e73f77cb4233eecf022207c7a1d3165",
+      "prev_hash": "542acca2f01f92224a6b95f482c1226d66c92a1b00de3e53298e00ad3e5fcf42",
       "ref_id": "00000000000000000000000000000034",
       "ref_kind": "nav_snapshot",
       "seq": 27,
@@ -578,10 +604,12 @@
     {
       "created_at": "2026-01-02T00:00:54Z",
       "event_type": "nav",
-      "hash": "1bebea5a2189b3922a39d9e2b7cdfb17f5d8dc87b28e282ea62444fc39cc8dc0",
+      "hash": "8b53be94a17521ef17e1f74e6d9a578c29aa2f9dac9474dd14a61396d6849894",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 437.79,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.027307473044275832,
@@ -590,7 +618,7 @@
         "positions_value": 709329.9299999999,
         "price_return_only": true
       },
-      "prev_hash": "f2ac22df1dc350fb9f251ef687c9a2459c0f3f856b0e0d5afca88b09846ff856",
+      "prev_hash": "fc7c7e53d42fc26f4e77f0605410f9cca9352bcdffad71312fbe725ac28ac624",
       "ref_id": "00000000000000000000000000000036",
       "ref_kind": "nav_snapshot",
       "seq": 28,
@@ -599,10 +627,12 @@
     {
       "created_at": "2026-01-02T00:00:56Z",
       "event_type": "nav",
-      "hash": "b32f9481479ebd1d6415214ee7e7392d0c9c88f4f207b3c7bc19bdd42870757d",
+      "hash": "6741152074ff568771aa730c1a6ca07e19d106eaccac7e52aaedd7cc055251b8",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 443.95,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.04479202702687368,
@@ -611,7 +641,7 @@
         "positions_value": 691436.87,
         "price_return_only": true
       },
-      "prev_hash": "1bebea5a2189b3922a39d9e2b7cdfb17f5d8dc87b28e282ea62444fc39cc8dc0",
+      "prev_hash": "8b53be94a17521ef17e1f74e6d9a578c29aa2f9dac9474dd14a61396d6849894",
       "ref_id": "00000000000000000000000000000038",
       "ref_kind": "nav_snapshot",
       "seq": 29,
@@ -620,10 +650,12 @@
     {
       "created_at": "2026-01-02T00:00:58Z",
       "event_type": "nav",
-      "hash": "aefa89882016e411d177c90ceb909e8c6e4e9343f7487ecb02c97e510495e82f",
+      "hash": "06b10d88985404897c06c6f2b2763775dd698265eb8bcc6b61f8e9a4f49f477a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 437.99,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.03352038565621207,
@@ -632,7 +664,7 @@
         "positions_value": 702971.8600000001,
         "price_return_only": true
       },
-      "prev_hash": "b32f9481479ebd1d6415214ee7e7392d0c9c88f4f207b3c7bc19bdd42870757d",
+      "prev_hash": "6741152074ff568771aa730c1a6ca07e19d106eaccac7e52aaedd7cc055251b8",
       "ref_id": "0000000000000000000000000000003a",
       "ref_kind": "nav_snapshot",
       "seq": 30,
@@ -641,10 +673,12 @@
     {
       "created_at": "2026-01-02T00:01:00Z",
       "event_type": "nav",
-      "hash": "d1f47b1dd5fbeb38572b50e376ea50072caf0603da9c0d1f70e39b3a7566de9d",
+      "hash": "b5d9e4898de3a917e7b7e311d523eefa5575fef85b9a62cafd427f4d6d8c91d0",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 442.82,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.041824206655523666,
@@ -653,7 +687,7 @@
         "positions_value": 694474.03,
         "price_return_only": true
       },
-      "prev_hash": "aefa89882016e411d177c90ceb909e8c6e4e9343f7487ecb02c97e510495e82f",
+      "prev_hash": "06b10d88985404897c06c6f2b2763775dd698265eb8bcc6b61f8e9a4f49f477a",
       "ref_id": "0000000000000000000000000000003c",
       "ref_kind": "nav_snapshot",
       "seq": 31,
@@ -662,10 +696,12 @@
     {
       "created_at": "2026-01-02T00:01:02Z",
       "event_type": "nav",
-      "hash": "17dec5fc9723551867e250f9dab62f2591393632168b58d2b559af8fc9b80227",
+      "hash": "58b1f6c0bcf68320abd5e5171ee2c56f8a697c02db18936b0ff48cc79109905a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 439.48,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.033514288118012825,
@@ -674,7 +710,7 @@
         "positions_value": 702978.1000000001,
         "price_return_only": true
       },
-      "prev_hash": "d1f47b1dd5fbeb38572b50e376ea50072caf0603da9c0d1f70e39b3a7566de9d",
+      "prev_hash": "b5d9e4898de3a917e7b7e311d523eefa5575fef85b9a62cafd427f4d6d8c91d0",
       "ref_id": "0000000000000000000000000000003e",
       "ref_kind": "nav_snapshot",
       "seq": 32,
@@ -683,10 +719,12 @@
     {
       "created_at": "2026-01-02T00:01:04Z",
       "event_type": "nav",
-      "hash": "25232887521b76e375986b726f3b80ed29dc1e39febf451288dfdaf65f487405",
+      "hash": "c9d50a330b9e870b9587ffd343efbb919ed84b5626b87a9688425114cf807f94",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 436.69,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.03726201684881236,
@@ -695,7 +733,7 @@
         "positions_value": 699142.81,
         "price_return_only": true
       },
-      "prev_hash": "17dec5fc9723551867e250f9dab62f2591393632168b58d2b559af8fc9b80227",
+      "prev_hash": "58b1f6c0bcf68320abd5e5171ee2c56f8a697c02db18936b0ff48cc79109905a",
       "ref_id": "00000000000000000000000000000040",
       "ref_kind": "nav_snapshot",
       "seq": 33,
@@ -704,10 +742,12 @@
     {
       "created_at": "2026-01-02T00:01:06Z",
       "event_type": "nav",
-      "hash": "c39fb0d3293dedc3abc8ebd8fbe471236f44109a82d1eb60f1ba2968d957d161",
+      "hash": "95c65a6e0bb613e8ad12ce8c9978fc34ecee253015115fc7536509425be7219a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 434.7,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.03704547606917252,
@@ -716,7 +756,7 @@
         "positions_value": 699364.41,
         "price_return_only": true
       },
-      "prev_hash": "25232887521b76e375986b726f3b80ed29dc1e39febf451288dfdaf65f487405",
+      "prev_hash": "c9d50a330b9e870b9587ffd343efbb919ed84b5626b87a9688425114cf807f94",
       "ref_id": "00000000000000000000000000000042",
       "ref_kind": "nav_snapshot",
       "seq": 34,
@@ -725,10 +765,12 @@
     {
       "created_at": "2026-01-02T00:01:08Z",
       "event_type": "nav",
-      "hash": "8478cb19caa8e213ecd9d0453e6ad9287ee78f97c3c9543db67f88e0ab7b31a1",
+      "hash": "58964db9c93192147aec3f057bbcb2be74ba595ca10d914c758e49636b68af12",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 442.97,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.032548238724657286,
@@ -737,7 +779,7 @@
         "positions_value": 703966.72,
         "price_return_only": true
       },
-      "prev_hash": "c39fb0d3293dedc3abc8ebd8fbe471236f44109a82d1eb60f1ba2968d957d161",
+      "prev_hash": "95c65a6e0bb613e8ad12ce8c9978fc34ecee253015115fc7536509425be7219a",
       "ref_id": "00000000000000000000000000000044",
       "ref_kind": "nav_snapshot",
       "seq": 35,
@@ -746,10 +788,12 @@
     {
       "created_at": "2026-01-02T00:01:10Z",
       "event_type": "nav",
-      "hash": "cb646610a8158e2b81d7bc65c640cde37150ce65276120a8b55d78550318c88d",
+      "hash": "f115fcad2e84a5693e2fedf8c7ef52ba8245208787e38ce6737037f46057e2da",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.96,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.01665595326281699,
@@ -758,7 +802,7 @@
         "positions_value": 720230.3099999999,
         "price_return_only": true
       },
-      "prev_hash": "8478cb19caa8e213ecd9d0453e6ad9287ee78f97c3c9543db67f88e0ab7b31a1",
+      "prev_hash": "58964db9c93192147aec3f057bbcb2be74ba595ca10d914c758e49636b68af12",
       "ref_id": "00000000000000000000000000000046",
       "ref_kind": "nav_snapshot",
       "seq": 36,
@@ -767,10 +811,12 @@
     {
       "created_at": "2026-01-02T00:01:12Z",
       "event_type": "nav",
-      "hash": "de7f91033806d3d9eb38134b0f3780918a104227d086dc1a7fe458b8dd493b7e",
+      "hash": "1eb09704e68fe425f513d91fb60fba1b3894caf3a3096d6cb84139e62e93fa47",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 450.55,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.032080145179210984,
@@ -779,7 +825,7 @@
         "positions_value": 704445.75,
         "price_return_only": true
       },
-      "prev_hash": "cb646610a8158e2b81d7bc65c640cde37150ce65276120a8b55d78550318c88d",
+      "prev_hash": "f115fcad2e84a5693e2fedf8c7ef52ba8245208787e38ce6737037f46057e2da",
       "ref_id": "00000000000000000000000000000048",
       "ref_kind": "nav_snapshot",
       "seq": 37,
@@ -788,10 +834,12 @@
     {
       "created_at": "2026-01-02T00:01:14Z",
       "event_type": "nav",
-      "hash": "d28a2f5f4e8cef2cb8c76035f00b3829a42a253b474a72e5049fc7663855347d",
+      "hash": "50641a34ed8784457f6c704c937ef056e29ec111a9f4dfbaa11473fa8590536c",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.81,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.0249242932345618,
@@ -800,7 +848,7 @@
         "positions_value": 711768.79,
         "price_return_only": true
       },
-      "prev_hash": "de7f91033806d3d9eb38134b0f3780918a104227d086dc1a7fe458b8dd493b7e",
+      "prev_hash": "1eb09704e68fe425f513d91fb60fba1b3894caf3a3096d6cb84139e62e93fa47",
       "ref_id": "0000000000000000000000000000004a",
       "ref_kind": "nav_snapshot",
       "seq": 38,
@@ -809,10 +857,12 @@
     {
       "created_at": "2026-01-02T00:01:16Z",
       "event_type": "nav",
-      "hash": "2138739ccda895900d4bd3a772f78019f09bb6ea20e02e52878d04d4f6afb71d",
+      "hash": "8c84010a987d0f75586f1ca211a594fe93f14ca33fd5defabf74e4c2fd89ccb6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.33,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.006288379418847856,
@@ -821,7 +871,7 @@
         "positions_value": 730840.1100000001,
         "price_return_only": true
       },
-      "prev_hash": "d28a2f5f4e8cef2cb8c76035f00b3829a42a253b474a72e5049fc7663855347d",
+      "prev_hash": "50641a34ed8784457f6c704c937ef056e29ec111a9f4dfbaa11473fa8590536c",
       "ref_id": "0000000000000000000000000000004c",
       "ref_kind": "nav_snapshot",
       "seq": 39,
@@ -830,10 +880,12 @@
     {
       "created_at": "2026-01-02T00:01:18Z",
       "event_type": "nav",
-      "hash": "aa4972a57f6d44136f0425816dd83b5bf6cf020edd6fffa01176c2fe702e45fb",
+      "hash": "96583b9ab622dad01bc763ee960e3edc00f4b8687f79b7b07042d9b7656ccb4e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 448.65,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -842,7 +894,7 @@
         "positions_value": 745233.05,
         "price_return_only": true
       },
-      "prev_hash": "2138739ccda895900d4bd3a772f78019f09bb6ea20e02e52878d04d4f6afb71d",
+      "prev_hash": "8c84010a987d0f75586f1ca211a594fe93f14ca33fd5defabf74e4c2fd89ccb6",
       "ref_id": "0000000000000000000000000000004e",
       "ref_kind": "nav_snapshot",
       "seq": 40,
@@ -851,10 +903,12 @@
     {
       "created_at": "2026-01-02T00:01:20Z",
       "event_type": "nav",
-      "hash": "6fb637c395fdbcc8d412a8b20cd912a44a8b9e0d0af2ac4bff0c8eb4d78cc070",
+      "hash": "e97a4e2ea4a9a676157bbfa2509a2f54a38de09cfbac3a1f740939d9705f7098",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.22,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.004716085310356832,
@@ -863,7 +917,7 @@
         "positions_value": 740369.25,
         "price_return_only": true
       },
-      "prev_hash": "aa4972a57f6d44136f0425816dd83b5bf6cf020edd6fffa01176c2fe702e45fb",
+      "prev_hash": "96583b9ab622dad01bc763ee960e3edc00f4b8687f79b7b07042d9b7656ccb4e",
       "ref_id": "00000000000000000000000000000050",
       "ref_kind": "nav_snapshot",
       "seq": 41,
@@ -872,10 +926,12 @@
     {
       "created_at": "2026-01-02T00:01:22Z",
       "event_type": "nav",
-      "hash": "f5044421c461ecea93ddd24e79fdbf382d2eb844022967a385c3a4c5020f0aa7",
+      "hash": "a09a1e71bab8c00e727338526d05c772b5bb85ce0062f7a2cd5a96c7b69c4e40",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.68,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -884,7 +940,7 @@
         "positions_value": 751652.61,
         "price_return_only": true
       },
-      "prev_hash": "6fb637c395fdbcc8d412a8b20cd912a44a8b9e0d0af2ac4bff0c8eb4d78cc070",
+      "prev_hash": "e97a4e2ea4a9a676157bbfa2509a2f54a38de09cfbac3a1f740939d9705f7098",
       "ref_id": "00000000000000000000000000000052",
       "ref_kind": "nav_snapshot",
       "seq": 42,
@@ -893,10 +949,12 @@
     {
       "created_at": "2026-01-02T00:01:24Z",
       "event_type": "nav",
-      "hash": "1f4dd4fe857de3f9289f5cd935854ef1faaf228b6b03d1a3b386007252495fdc",
+      "hash": "62a2b2468ec4a58d8c43963caea692a425a7650f3ff0eb92734b07249ad4e49a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 455.24,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -905,7 +963,7 @@
         "positions_value": 767226.35,
         "price_return_only": true
       },
-      "prev_hash": "f5044421c461ecea93ddd24e79fdbf382d2eb844022967a385c3a4c5020f0aa7",
+      "prev_hash": "a09a1e71bab8c00e727338526d05c772b5bb85ce0062f7a2cd5a96c7b69c4e40",
       "ref_id": "00000000000000000000000000000054",
       "ref_kind": "nav_snapshot",
       "seq": 43,
@@ -914,10 +972,12 @@
     {
       "created_at": "2026-01-02T00:01:26Z",
       "event_type": "nav",
-      "hash": "254fddb71fa67f9d374b16b22f2b6384080a6c3e759b986e9ea88bfe85607bd5",
+      "hash": "59b3a62fe3833b26daea82941cba53c6025da368e8277569a3361e7a8671464c",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 461.31,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -926,7 +986,7 @@
         "positions_value": 779255.9199999999,
         "price_return_only": true
       },
-      "prev_hash": "1f4dd4fe857de3f9289f5cd935854ef1faaf228b6b03d1a3b386007252495fdc",
+      "prev_hash": "62a2b2468ec4a58d8c43963caea692a425a7650f3ff0eb92734b07249ad4e49a",
       "ref_id": "00000000000000000000000000000056",
       "ref_kind": "nav_snapshot",
       "seq": 44,
@@ -935,10 +995,12 @@
     {
       "created_at": "2026-01-02T00:01:28Z",
       "event_type": "nav",
-      "hash": "7712caf9c38fb0d8ad518e978786a6e2bccb0d4d1a8ca1bab581188a48010d71",
+      "hash": "549dd751aeff92bf6eed9b72ea4abb204a70f8c288b933e2dc0af19d4d6a8582",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 465.03,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -947,7 +1009,7 @@
         "positions_value": 788840.32,
         "price_return_only": true
       },
-      "prev_hash": "254fddb71fa67f9d374b16b22f2b6384080a6c3e759b986e9ea88bfe85607bd5",
+      "prev_hash": "59b3a62fe3833b26daea82941cba53c6025da368e8277569a3361e7a8671464c",
       "ref_id": "00000000000000000000000000000058",
       "ref_kind": "nav_snapshot",
       "seq": 45,
@@ -956,10 +1018,12 @@
     {
       "created_at": "2026-01-02T00:01:30Z",
       "event_type": "nav",
-      "hash": "0d218689afe5d9c9ccc967decdf58b39025ba5303556f9725bbfe77badb7b8ef",
+      "hash": "58ef6d942586f773eb5d1343edc109a2000bbc0048cd92fed3031ed4521098d6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 469.96,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -968,7 +1032,7 @@
         "positions_value": 792760.4400000001,
         "price_return_only": true
       },
-      "prev_hash": "7712caf9c38fb0d8ad518e978786a6e2bccb0d4d1a8ca1bab581188a48010d71",
+      "prev_hash": "549dd751aeff92bf6eed9b72ea4abb204a70f8c288b933e2dc0af19d4d6a8582",
       "ref_id": "0000000000000000000000000000005a",
       "ref_kind": "nav_snapshot",
       "seq": 46,
@@ -977,10 +1041,12 @@
     {
       "created_at": "2026-01-02T00:01:32Z",
       "event_type": "nav",
-      "hash": "cf96ffb5129a2d43f92768023431b732f127c47cc044433fbe5a7afbba780ba4",
+      "hash": "b0356c26116e53c9c90430ff62084ec6d3038817b389637ad565e90107d7fba7",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 468.07,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -989,7 +1055,7 @@
         "positions_value": 818961.26,
         "price_return_only": true
       },
-      "prev_hash": "0d218689afe5d9c9ccc967decdf58b39025ba5303556f9725bbfe77badb7b8ef",
+      "prev_hash": "58ef6d942586f773eb5d1343edc109a2000bbc0048cd92fed3031ed4521098d6",
       "ref_id": "0000000000000000000000000000005c",
       "ref_kind": "nav_snapshot",
       "seq": 47,
@@ -998,10 +1064,12 @@
     {
       "created_at": "2026-01-02T00:01:34Z",
       "event_type": "nav",
-      "hash": "6057919cadc0bad4b323decdef004c3ef0a2eb2db10229eba134a31a6847c9cf",
+      "hash": "8fc315503308adbdf3635042d0c1bfc4056e0110faa21421f3f30754640ac5d6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 460.67,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -1010,7 +1078,7 @@
         "positions_value": 819302.8400000001,
         "price_return_only": true
       },
-      "prev_hash": "cf96ffb5129a2d43f92768023431b732f127c47cc044433fbe5a7afbba780ba4",
+      "prev_hash": "b0356c26116e53c9c90430ff62084ec6d3038817b389637ad565e90107d7fba7",
       "ref_id": "0000000000000000000000000000005e",
       "ref_kind": "nav_snapshot",
       "seq": 48,
@@ -1019,10 +1087,12 @@
     {
       "created_at": "2026-01-02T00:01:36Z",
       "event_type": "nav",
-      "hash": "f8b7be5258a1a588175110f10331e95c35778c57cfa5a6a5510605a79dbb781b",
+      "hash": "7662b851f5fab09ea0d44de5f4e2f7ac8969f1ba4aa615a8f3c6ada80b077cec",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.49,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -1031,7 +1101,7 @@
         "positions_value": 828564.08,
         "price_return_only": true
       },
-      "prev_hash": "6057919cadc0bad4b323decdef004c3ef0a2eb2db10229eba134a31a6847c9cf",
+      "prev_hash": "8fc315503308adbdf3635042d0c1bfc4056e0110faa21421f3f30754640ac5d6",
       "ref_id": "00000000000000000000000000000060",
       "ref_kind": "nav_snapshot",
       "seq": 49,
@@ -1040,10 +1110,12 @@
     {
       "created_at": "2026-01-02T00:01:38Z",
       "event_type": "nav",
-      "hash": "c7103886e1f3ece5d345d5e55d1b695db964c1c77b265318e6e4fa033f182a49",
+      "hash": "3ecaa209ebe91b567d722b55b777a66d50c9e24f33e86cadd0b5e845be26ef43",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 459.0,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.0027064578602219447,
@@ -1052,7 +1124,7 @@
         "positions_value": 825547.3200000001,
         "price_return_only": true
       },
-      "prev_hash": "f8b7be5258a1a588175110f10331e95c35778c57cfa5a6a5510605a79dbb781b",
+      "prev_hash": "7662b851f5fab09ea0d44de5f4e2f7ac8969f1ba4aa615a8f3c6ada80b077cec",
       "ref_id": "00000000000000000000000000000062",
       "ref_kind": "nav_snapshot",
       "seq": 50,
@@ -1061,10 +1133,12 @@
     {
       "created_at": "2026-01-02T00:01:40Z",
       "event_type": "nav",
-      "hash": "32197a774ed9c266a2be94af1287c7b0df37c7febc14b95b168072ede8afcdf9",
+      "hash": "eee9876fc7a656cf8d7de4e7b50bf18314a206ab4059a270be3254d3e74e89e7",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 450.09,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.036519390815008324,
@@ -1073,7 +1147,7 @@
         "positions_value": 787857.6499999999,
         "price_return_only": true
       },
-      "prev_hash": "c7103886e1f3ece5d345d5e55d1b695db964c1c77b265318e6e4fa033f182a49",
+      "prev_hash": "3ecaa209ebe91b567d722b55b777a66d50c9e24f33e86cadd0b5e845be26ef43",
       "ref_id": "00000000000000000000000000000064",
       "ref_kind": "nav_snapshot",
       "seq": 51,
@@ -1082,10 +1156,12 @@
     {
       "created_at": "2026-01-02T00:01:42Z",
       "event_type": "nav",
-      "hash": "4037802ff8fbbc21bdbdfffa065ba858ba9cbace8cf10537a6fea06761558a1e",
+      "hash": "b14deaa13f93da55914a1f86c3e5b6bde3c046b6fcd62b8f3996072dbfc3f4ce",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 444.68,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.03248521870318577,
@@ -1094,7 +1170,7 @@
         "positions_value": 792354.3500000001,
         "price_return_only": true
       },
-      "prev_hash": "32197a774ed9c266a2be94af1287c7b0df37c7febc14b95b168072ede8afcdf9",
+      "prev_hash": "eee9876fc7a656cf8d7de4e7b50bf18314a206ab4059a270be3254d3e74e89e7",
       "ref_id": "00000000000000000000000000000066",
       "ref_kind": "nav_snapshot",
       "seq": 52,
@@ -1103,10 +1179,12 @@
     {
       "created_at": "2026-01-02T00:01:44Z",
       "event_type": "nav",
-      "hash": "d89af044d894ccd692c0c7bdf395751f2e6d46c8665d879d9d0b43c64399f24d",
+      "hash": "3427212945e5789ce5e072827a60902bbe55c4b9b252c2aafa72cc96f8e5a9de",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 448.81,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.026523288824458757,
@@ -1115,7 +1193,7 @@
         "positions_value": 798999.8299999998,
         "price_return_only": true
       },
-      "prev_hash": "4037802ff8fbbc21bdbdfffa065ba858ba9cbace8cf10537a6fea06761558a1e",
+      "prev_hash": "b14deaa13f93da55914a1f86c3e5b6bde3c046b6fcd62b8f3996072dbfc3f4ce",
       "ref_id": "00000000000000000000000000000068",
       "ref_kind": "nav_snapshot",
       "seq": 53,
@@ -1124,10 +1202,12 @@
     {
       "created_at": "2026-01-02T00:01:46Z",
       "event_type": "nav",
-      "hash": "3c7fbf255af7d39e90a6278c5a977c58df07672943479b403c829902a08b4913",
+      "hash": "f1ee8ee7d84efe6b3eb2d00df60430f58555d6f1bf1d4908cf681ff2f74d0c76",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 445.73,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": 0.0,
@@ -1136,7 +1216,7 @@
         "positions_value": 836832.21,
         "price_return_only": true
       },
-      "prev_hash": "d89af044d894ccd692c0c7bdf395751f2e6d46c8665d879d9d0b43c64399f24d",
+      "prev_hash": "3427212945e5789ce5e072827a60902bbe55c4b9b252c2aafa72cc96f8e5a9de",
       "ref_id": "0000000000000000000000000000006a",
       "ref_kind": "nav_snapshot",
       "seq": 54,
@@ -1145,10 +1225,12 @@
     {
       "created_at": "2026-01-02T00:01:48Z",
       "event_type": "nav",
-      "hash": "5a76c9fc03a5488a39bab859d1b96fc1961ee2864e2162aa43b349dd7439605a",
+      "hash": "68a8d138fa4750ce841001ff5b8032dbccdc337206c80097c1dbc47c62ac70b2",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 442.96,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 286088.41259500006,
         "drawdown": -0.007864598638852471,
@@ -1157,7 +1239,7 @@
         "positions_value": 828000.89,
         "price_return_only": true
       },
-      "prev_hash": "3c7fbf255af7d39e90a6278c5a977c58df07672943479b403c829902a08b4913",
+      "prev_hash": "f1ee8ee7d84efe6b3eb2d00df60430f58555d6f1bf1d4908cf681ff2f74d0c76",
       "ref_id": "0000000000000000000000000000006c",
       "ref_kind": "nav_snapshot",
       "seq": 55,
@@ -1166,7 +1248,7 @@
     {
       "created_at": "2026-01-02T00:01:50Z",
       "event_type": "order",
-      "hash": "56292083e252c8a02481da5e08d2655d7a02a106b3d6a386983e4f655bc528e8",
+      "hash": "6b2663be23a0ef1794c98fc99f5af13c50324554c9081691c9ab87f0289b0925",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -1177,7 +1259,7 @@
         "side": "sell",
         "ticker": "SYN0001"
       },
-      "prev_hash": "5a76c9fc03a5488a39bab859d1b96fc1961ee2864e2162aa43b349dd7439605a",
+      "prev_hash": "68a8d138fa4750ce841001ff5b8032dbccdc337206c80097c1dbc47c62ac70b2",
       "ref_id": "0000000000000000000000000000006e",
       "ref_kind": "order",
       "seq": 56,
@@ -1186,7 +1268,7 @@
     {
       "created_at": "2026-01-02T00:01:52Z",
       "event_type": "fill",
-      "hash": "71d2905c9699ef5d43415ced965af593cbfec40e82043394a4dcdee7debfaa0f",
+      "hash": "484e0e858ff9411e84f58873e7a6a84c97b656a4bd81a85ae49fcde32d95868a",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 322110.13272500003,
@@ -1200,7 +1282,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0001"
       },
-      "prev_hash": "56292083e252c8a02481da5e08d2655d7a02a106b3d6a386983e4f655bc528e8",
+      "prev_hash": "6b2663be23a0ef1794c98fc99f5af13c50324554c9081691c9ab87f0289b0925",
       "ref_id": "00000000000000000000000000000070",
       "ref_kind": "fill",
       "seq": 57,
@@ -1209,10 +1291,12 @@
     {
       "created_at": "2026-01-02T00:01:54Z",
       "event_type": "nav",
-      "hash": "7287c9ffb9a0ea005dc82fb6a14798f1e02ac8fe2a01d731bcfc2038b24d167e",
+      "hash": "3ecd135f5e842b2c25a362dfa58c84cb8a77d2263067d6abe0fa1c9352951568",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 447.01,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.022659223954048735,
@@ -1221,7 +1305,7 @@
         "positions_value": 775365.9800000001,
         "price_return_only": true
       },
-      "prev_hash": "71d2905c9699ef5d43415ced965af593cbfec40e82043394a4dcdee7debfaa0f",
+      "prev_hash": "484e0e858ff9411e84f58873e7a6a84c97b656a4bd81a85ae49fcde32d95868a",
       "ref_id": "00000000000000000000000000000072",
       "ref_kind": "nav_snapshot",
       "seq": 58,
@@ -1230,10 +1314,12 @@
     {
       "created_at": "2026-01-02T00:01:56Z",
       "event_type": "nav",
-      "hash": "802f926cdfc4e93f1857d9f1a992bc2d9fb9935fb5e90dcea8cd6aa2832d4785",
+      "hash": "05ed4e71321f070d5eb2c8ab9569052d977019e90cefcc0a4290bf77a4fca485",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.08,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.02209894392415157,
@@ -1242,7 +1328,7 @@
         "positions_value": 775995.1299999999,
         "price_return_only": true
       },
-      "prev_hash": "7287c9ffb9a0ea005dc82fb6a14798f1e02ac8fe2a01d731bcfc2038b24d167e",
+      "prev_hash": "3ecd135f5e842b2c25a362dfa58c84cb8a77d2263067d6abe0fa1c9352951568",
       "ref_id": "00000000000000000000000000000074",
       "ref_kind": "nav_snapshot",
       "seq": 59,
@@ -1251,10 +1337,12 @@
     {
       "created_at": "2026-01-02T00:01:58Z",
       "event_type": "nav",
-      "hash": "1dd35c52dbb8350f9d72a8eb7337b6a44cd4fabcd3a539e5e1da33d3af228a42",
+      "hash": "ea0b831686f3b7d52a5ae91266675ed41e623dc30ca7400557686c5eaa809c9e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.09,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.03845310078125952,
@@ -1263,7 +1351,7 @@
         "positions_value": 757630.71,
         "price_return_only": true
       },
-      "prev_hash": "802f926cdfc4e93f1857d9f1a992bc2d9fb9935fb5e90dcea8cd6aa2832d4785",
+      "prev_hash": "05ed4e71321f070d5eb2c8ab9569052d977019e90cefcc0a4290bf77a4fca485",
       "ref_id": "00000000000000000000000000000076",
       "ref_kind": "nav_snapshot",
       "seq": 60,
@@ -1272,10 +1360,12 @@
     {
       "created_at": "2026-01-02T00:02:00Z",
       "event_type": "nav",
-      "hash": "a2a028d3e4dc76876fd2b818467ccef5a50c621de1d55c8a19ef1c1d41339692",
+      "hash": "7bbdcfc316c38621fbc6f499f347876381f6ee41d54125e948a333d902a7d878",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.64,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.033433102139705295,
@@ -1284,7 +1374,7 @@
         "positions_value": 763267.77,
         "price_return_only": true
       },
-      "prev_hash": "1dd35c52dbb8350f9d72a8eb7337b6a44cd4fabcd3a539e5e1da33d3af228a42",
+      "prev_hash": "ea0b831686f3b7d52a5ae91266675ed41e623dc30ca7400557686c5eaa809c9e",
       "ref_id": "00000000000000000000000000000078",
       "ref_kind": "nav_snapshot",
       "seq": 61,
@@ -1293,10 +1383,12 @@
     {
       "created_at": "2026-01-02T00:02:02Z",
       "event_type": "nav",
-      "hash": "0044758bb72820efe9f0b81c38579bfe5cd631cd67d6ccd840fb362eea167c80",
+      "hash": "45cc137d6cb779a90e66a256709f49df49cb8be345f639525867051f95b9006e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 453.15,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.022240743795661655,
@@ -1305,7 +1397,7 @@
         "positions_value": 775835.8999999999,
         "price_return_only": true
       },
-      "prev_hash": "a2a028d3e4dc76876fd2b818467ccef5a50c621de1d55c8a19ef1c1d41339692",
+      "prev_hash": "7bbdcfc316c38621fbc6f499f347876381f6ee41d54125e948a333d902a7d878",
       "ref_id": "0000000000000000000000000000007a",
       "ref_kind": "nav_snapshot",
       "seq": 62,
@@ -1314,10 +1406,12 @@
     {
       "created_at": "2026-01-02T00:02:04Z",
       "event_type": "nav",
-      "hash": "820bad6c63b28ffadd71569c7ab9b861e850afbc82ec2e239b0d987847d85e53",
+      "hash": "bb33b6b00cbf0873cd14934d7e656ad40352ca2f5145607b0cbb5f38a4390caa",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 449.38,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.01766998438780698,
@@ -1326,7 +1420,7 @@
         "positions_value": 780968.5,
         "price_return_only": true
       },
-      "prev_hash": "0044758bb72820efe9f0b81c38579bfe5cd631cd67d6ccd840fb362eea167c80",
+      "prev_hash": "45cc137d6cb779a90e66a256709f49df49cb8be345f639525867051f95b9006e",
       "ref_id": "0000000000000000000000000000007c",
       "ref_kind": "nav_snapshot",
       "seq": 63,
@@ -1335,10 +1429,12 @@
     {
       "created_at": "2026-01-02T00:02:06Z",
       "event_type": "nav",
-      "hash": "8c3d4b7c9aefe297b25d0c254a02aaf00ef63d6db36b5faf14099df2b40f3688",
+      "hash": "7c72753ac5cdfbb5e2d990fc79fbdffd670651d875fc963502cb2b8c37f34fdb",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 444.34,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.017057296379272557,
@@ -1347,7 +1443,7 @@
         "positions_value": 781656.4999999999,
         "price_return_only": true
       },
-      "prev_hash": "820bad6c63b28ffadd71569c7ab9b861e850afbc82ec2e239b0d987847d85e53",
+      "prev_hash": "bb33b6b00cbf0873cd14934d7e656ad40352ca2f5145607b0cbb5f38a4390caa",
       "ref_id": "0000000000000000000000000000007e",
       "ref_kind": "nav_snapshot",
       "seq": 64,
@@ -1356,10 +1452,12 @@
     {
       "created_at": "2026-01-02T00:02:08Z",
       "event_type": "nav",
-      "hash": "10407f0b13af5fd7bfd8d129781bf2433e671f4f09a8e57ae9d538187a106c34",
+      "hash": "2df2935c1467eebdeb69f3592253b1c64729693ce493e2bdfdb70c55e3c8b003",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.92,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.023506683677248952,
@@ -1368,7 +1466,7 @@
         "positions_value": 774414.35,
         "price_return_only": true
       },
-      "prev_hash": "8c3d4b7c9aefe297b25d0c254a02aaf00ef63d6db36b5faf14099df2b40f3688",
+      "prev_hash": "7c72753ac5cdfbb5e2d990fc79fbdffd670651d875fc963502cb2b8c37f34fdb",
       "ref_id": "00000000000000000000000000000080",
       "ref_kind": "nav_snapshot",
       "seq": 65,
@@ -1377,10 +1475,12 @@
     {
       "created_at": "2026-01-02T00:02:10Z",
       "event_type": "nav",
-      "hash": "4d006eed6eff92d746f5e757efe4f4bc62fd9f868047b742a1e898954dfa524a",
+      "hash": "7527b729e8fd0b975a3319f1f3aed9d1945d81c92d572d0990d43bf2cc2eec8f",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 448.86,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.02911443535024605,
@@ -1389,7 +1489,7 @@
         "positions_value": 768117.2899999999,
         "price_return_only": true
       },
-      "prev_hash": "10407f0b13af5fd7bfd8d129781bf2433e671f4f09a8e57ae9d538187a106c34",
+      "prev_hash": "2df2935c1467eebdeb69f3592253b1c64729693ce493e2bdfdb70c55e3c8b003",
       "ref_id": "00000000000000000000000000000082",
       "ref_kind": "nav_snapshot",
       "seq": 66,
@@ -1398,10 +1498,12 @@
     {
       "created_at": "2026-01-02T00:02:12Z",
       "event_type": "nav",
-      "hash": "7242eaba5e910e0d8ad38cce537f93e6d3ba8477acc38c88f6d8ed99d74d20c2",
+      "hash": "f606e406cc9bf412ed072f8eea92e6a9f4da91b7ca1f6abec6c488157f25402c",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 446.71,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.018434606554969313,
@@ -1410,7 +1512,7 @@
         "positions_value": 780109.89,
         "price_return_only": true
       },
-      "prev_hash": "4d006eed6eff92d746f5e757efe4f4bc62fd9f868047b742a1e898954dfa524a",
+      "prev_hash": "7527b729e8fd0b975a3319f1f3aed9d1945d81c92d572d0990d43bf2cc2eec8f",
       "ref_id": "00000000000000000000000000000084",
       "ref_kind": "nav_snapshot",
       "seq": 67,
@@ -1419,10 +1521,12 @@
     {
       "created_at": "2026-01-02T00:02:14Z",
       "event_type": "nav",
-      "hash": "0d346c73f545b640fc41f713595f3a24b0f901bb7a47c5be41558a5b2f55e9bd",
+      "hash": "64914fee4fd7ff89e4afd3a71f77eac8b12d696fbfcf74b605f4ea095c43c9b6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.88,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.013254124619784369,
@@ -1431,7 +1535,7 @@
         "positions_value": 785927.1599999999,
         "price_return_only": true
       },
-      "prev_hash": "7242eaba5e910e0d8ad38cce537f93e6d3ba8477acc38c88f6d8ed99d74d20c2",
+      "prev_hash": "f606e406cc9bf412ed072f8eea92e6a9f4da91b7ca1f6abec6c488157f25402c",
       "ref_id": "00000000000000000000000000000086",
       "ref_kind": "nav_snapshot",
       "seq": 68,
@@ -1440,10 +1544,12 @@
     {
       "created_at": "2026-01-02T00:02:16Z",
       "event_type": "nav",
-      "hash": "5b3c7e5ab368739c7e3cdd209dfb2396b00503e669f35b20a86adf49d2bd57f1",
+      "hash": "053fc59001ff6b837f49048727b143ab10dc8ecdf6927519ad77be5f6733d127",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.4,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.001961705774812139,
@@ -1452,7 +1558,7 @@
         "positions_value": 798607.6499999999,
         "price_return_only": true
       },
-      "prev_hash": "0d346c73f545b640fc41f713595f3a24b0f901bb7a47c5be41558a5b2f55e9bd",
+      "prev_hash": "64914fee4fd7ff89e4afd3a71f77eac8b12d696fbfcf74b605f4ea095c43c9b6",
       "ref_id": "00000000000000000000000000000088",
       "ref_kind": "nav_snapshot",
       "seq": 69,
@@ -1461,10 +1567,12 @@
     {
       "created_at": "2026-01-02T00:02:18Z",
       "event_type": "nav",
-      "hash": "d14725c5fb890fabc9ad15e9fe7e74e7af9efb918b7e057b11ed92c1e92a7d51",
+      "hash": "b0ebc3c3d63e82ae0802d7e9f3c687f3bbcf93a7cf83b1b3d8d26c9e0b3f54af",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.46,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.0002905101780447117,
@@ -1473,7 +1581,7 @@
         "positions_value": 800484.27,
         "price_return_only": true
       },
-      "prev_hash": "5b3c7e5ab368739c7e3cdd209dfb2396b00503e669f35b20a86adf49d2bd57f1",
+      "prev_hash": "053fc59001ff6b837f49048727b143ab10dc8ecdf6927519ad77be5f6733d127",
       "ref_id": "0000000000000000000000000000008a",
       "ref_kind": "nav_snapshot",
       "seq": 70,
@@ -1482,10 +1590,12 @@
     {
       "created_at": "2026-01-02T00:02:20Z",
       "event_type": "nav",
-      "hash": "94670927dafbf9d5b50f088090236a7f3ec2f3d6790ae4973e5e570877e4b82f",
+      "hash": "6e88fe96ce2e31cb5036fdbf6d42eb91c17693ea1d07cd67d0d6806a46492eda",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 453.5,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": 0.0,
@@ -1494,7 +1604,7 @@
         "positions_value": 807927.79,
         "price_return_only": true
       },
-      "prev_hash": "d14725c5fb890fabc9ad15e9fe7e74e7af9efb918b7e057b11ed92c1e92a7d51",
+      "prev_hash": "b0ebc3c3d63e82ae0802d7e9f3c687f3bbcf93a7cf83b1b3d8d26c9e0b3f54af",
       "ref_id": "0000000000000000000000000000008c",
       "ref_kind": "nav_snapshot",
       "seq": 71,
@@ -1503,10 +1613,12 @@
     {
       "created_at": "2026-01-02T00:02:22Z",
       "event_type": "nav",
-      "hash": "3a34035d974dcb6a9d5eb921c2283f4234316b076f4465ae8a57fefa34dc8360",
+      "hash": "45345eea7e1628ac8307248b9849b1eda81a8a70005e59a8f9b8cd951b42e841",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.64,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.004350632754115402,
@@ -1515,7 +1627,7 @@
         "positions_value": 803011.41,
         "price_return_only": true
       },
-      "prev_hash": "94670927dafbf9d5b50f088090236a7f3ec2f3d6790ae4973e5e570877e4b82f",
+      "prev_hash": "6e88fe96ce2e31cb5036fdbf6d42eb91c17693ea1d07cd67d0d6806a46492eda",
       "ref_id": "0000000000000000000000000000008e",
       "ref_kind": "nav_snapshot",
       "seq": 72,
@@ -1524,10 +1636,12 @@
     {
       "created_at": "2026-01-02T00:02:24Z",
       "event_type": "nav",
-      "hash": "9217e0350d43acba2fbce6d7241824862df4c361454ddca022f82422acf33077",
+      "hash": "8a9b1a5c922e7861dda72fe496873b7ea1e0c05918cc865d598623ecbdcd5415",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 453.88,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.012131389331556108,
@@ -1536,7 +1650,7 @@
         "positions_value": 794218.86,
         "price_return_only": true
       },
-      "prev_hash": "3a34035d974dcb6a9d5eb921c2283f4234316b076f4465ae8a57fefa34dc8360",
+      "prev_hash": "45345eea7e1628ac8307248b9849b1eda81a8a70005e59a8f9b8cd951b42e841",
       "ref_id": "00000000000000000000000000000090",
       "ref_kind": "nav_snapshot",
       "seq": 73,
@@ -1545,10 +1659,12 @@
     {
       "created_at": "2026-01-02T00:02:26Z",
       "event_type": "nav",
-      "hash": "829be963fcac7105233ba0868393509f582494f4a357fbad86ce2864f13d9d38",
+      "hash": "00252f1ca21819a17fba81961afb109c1288f562e1a5bb93c167bf73f5b578e3",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 447.01,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.02704867631901431,
@@ -1557,7 +1673,7 @@
         "positions_value": 777361.76,
         "price_return_only": true
       },
-      "prev_hash": "9217e0350d43acba2fbce6d7241824862df4c361454ddca022f82422acf33077",
+      "prev_hash": "8a9b1a5c922e7861dda72fe496873b7ea1e0c05918cc865d598623ecbdcd5415",
       "ref_id": "00000000000000000000000000000092",
       "ref_kind": "nav_snapshot",
       "seq": 74,
@@ -1566,10 +1682,12 @@
     {
       "created_at": "2026-01-02T00:02:28Z",
       "event_type": "nav",
-      "hash": "1acb9ef931df5c830c27b4dcb289a4d6c1a0e8fee5950f3fc67ea11566fc89e1",
+      "hash": "e2b2bc374a07768b2138fa96b75b55d082aa13bdf99b4773cba802c7437548bf",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 440.44,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.015088794506013303,
@@ -1578,7 +1696,7 @@
         "positions_value": 790876.8800000001,
         "price_return_only": true
       },
-      "prev_hash": "829be963fcac7105233ba0868393509f582494f4a357fbad86ce2864f13d9d38",
+      "prev_hash": "00252f1ca21819a17fba81961afb109c1288f562e1a5bb93c167bf73f5b578e3",
       "ref_id": "00000000000000000000000000000094",
       "ref_kind": "nav_snapshot",
       "seq": 75,
@@ -1587,10 +1705,12 @@
     {
       "created_at": "2026-01-02T00:02:30Z",
       "event_type": "nav",
-      "hash": "420715e76097f7af4f268cb8d69c256c67fcaa349609bdd02a3ca930f809d364",
+      "hash": "37c118299d3522e2d50d14b60f16dada0ca0344371f6779ce19d0189bd63e370",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 436.8,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.023074915872841606,
@@ -1599,7 +1719,7 @@
         "positions_value": 781852.2599999999,
         "price_return_only": true
       },
-      "prev_hash": "1acb9ef931df5c830c27b4dcb289a4d6c1a0e8fee5950f3fc67ea11566fc89e1",
+      "prev_hash": "e2b2bc374a07768b2138fa96b75b55d082aa13bdf99b4773cba802c7437548bf",
       "ref_id": "00000000000000000000000000000096",
       "ref_kind": "nav_snapshot",
       "seq": 76,
@@ -1608,10 +1728,12 @@
     {
       "created_at": "2026-01-02T00:02:32Z",
       "event_type": "nav",
-      "hash": "50d227bb24e94d33f21a38d803f19cc1e866f00f950cfbb77e3a4bd5237a938c",
+      "hash": "5ce5abe7d80467b627dac66537d58510055331e826d6dc4c41d21793ce6ecc82",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 432.07,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.029394022388116947,
@@ -1620,7 +1742,7 @@
         "positions_value": 774711.43,
         "price_return_only": true
       },
-      "prev_hash": "420715e76097f7af4f268cb8d69c256c67fcaa349609bdd02a3ca930f809d364",
+      "prev_hash": "37c118299d3522e2d50d14b60f16dada0ca0344371f6779ce19d0189bd63e370",
       "ref_id": "00000000000000000000000000000098",
       "ref_kind": "nav_snapshot",
       "seq": 77,
@@ -1629,10 +1751,12 @@
     {
       "created_at": "2026-01-02T00:02:34Z",
       "event_type": "nav",
-      "hash": "3532f94e36532dea53ec3898647ecd4e1afe41e11bff5c5796fda759351bb3dc",
+      "hash": "254b8753cf1686a2ae1b5be648944d814687641169d4a6cea8c03c81a7a8ea96",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 434.98,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.05867533174471684,
@@ -1641,7 +1765,7 @@
         "positions_value": 741622.44,
         "price_return_only": true
       },
-      "prev_hash": "50d227bb24e94d33f21a38d803f19cc1e866f00f950cfbb77e3a4bd5237a938c",
+      "prev_hash": "5ce5abe7d80467b627dac66537d58510055331e826d6dc4c41d21793ce6ecc82",
       "ref_id": "0000000000000000000000000000009a",
       "ref_kind": "nav_snapshot",
       "seq": 78,
@@ -1650,10 +1774,12 @@
     {
       "created_at": "2026-01-02T00:02:36Z",
       "event_type": "nav",
-      "hash": "a7604346eaa085055b34d17cf88804bab1d2038a4925a81b6308612a28269256",
+      "hash": "78b1eb5c282726759129bf718a85bc0d3dec101cef9b8dc5bf9a3e2516efbc37",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 433.1,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.04676631548130861,
@@ -1662,7 +1788,7 @@
         "positions_value": 755080.08,
         "price_return_only": true
       },
-      "prev_hash": "3532f94e36532dea53ec3898647ecd4e1afe41e11bff5c5796fda759351bb3dc",
+      "prev_hash": "254b8753cf1686a2ae1b5be648944d814687641169d4a6cea8c03c81a7a8ea96",
       "ref_id": "0000000000000000000000000000009c",
       "ref_kind": "nav_snapshot",
       "seq": 79,
@@ -1671,10 +1797,12 @@
     {
       "created_at": "2026-01-02T00:02:38Z",
       "event_type": "nav",
-      "hash": "d065c464ff8e25411543c96ed2052bf8ce63991754e12e0bd8625aab42f17cd5",
+      "hash": "707a737c0016ab9fc85eab3853ea43b96943aebadd80f7ed6eadf57cbb13c59a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 428.63,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.04605410929440534,
@@ -1683,7 +1811,7 @@
         "positions_value": 755884.9,
         "price_return_only": true
       },
-      "prev_hash": "a7604346eaa085055b34d17cf88804bab1d2038a4925a81b6308612a28269256",
+      "prev_hash": "78b1eb5c282726759129bf718a85bc0d3dec101cef9b8dc5bf9a3e2516efbc37",
       "ref_id": "0000000000000000000000000000009e",
       "ref_kind": "nav_snapshot",
       "seq": 80,
@@ -1692,10 +1820,12 @@
     {
       "created_at": "2026-01-02T00:02:40Z",
       "event_type": "nav",
-      "hash": "91748c58bf7e698ed1b92ff63f99b21cc4fb983ab3adccfe4341077157e1f4ee",
+      "hash": "5204c9a75226c22d359244cd6f37b559ca8202e94167167dba0781f2defcc6a5",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 433.05,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.04386845698103514,
@@ -1704,7 +1834,7 @@
         "positions_value": 758354.77,
         "price_return_only": true
       },
-      "prev_hash": "d065c464ff8e25411543c96ed2052bf8ce63991754e12e0bd8625aab42f17cd5",
+      "prev_hash": "707a737c0016ab9fc85eab3853ea43b96943aebadd80f7ed6eadf57cbb13c59a",
       "ref_id": "000000000000000000000000000000a0",
       "ref_kind": "nav_snapshot",
       "seq": 81,
@@ -1713,10 +1843,12 @@
     {
       "created_at": "2026-01-02T00:02:42Z",
       "event_type": "nav",
-      "hash": "5f894316603d9acb7c408e4878394b745c74b51453c881abd44930942042936e",
+      "hash": "e67a0a42e283f04357eb7830ca67babbb242273723026b21cd66da883d54a8d8",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 434.91,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.03729107594759462,
@@ -1725,7 +1857,7 @@
         "positions_value": 765787.46,
         "price_return_only": true
       },
-      "prev_hash": "91748c58bf7e698ed1b92ff63f99b21cc4fb983ab3adccfe4341077157e1f4ee",
+      "prev_hash": "5204c9a75226c22d359244cd6f37b559ca8202e94167167dba0781f2defcc6a5",
       "ref_id": "000000000000000000000000000000a2",
       "ref_kind": "nav_snapshot",
       "seq": 82,
@@ -1734,10 +1866,12 @@
     {
       "created_at": "2026-01-02T00:02:44Z",
       "event_type": "nav",
-      "hash": "ce0113b0e96933df1a34976be1bbc67c40c0994d508ad85c67fbc3e0a1cad9a2",
+      "hash": "ea70ec363c8178a6c2a98d20e741949c33456acd70b41e49ebc013acf2e8d2c9",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 441.75,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.03279335963401819,
@@ -1746,7 +1880,7 @@
         "positions_value": 770870.05,
         "price_return_only": true
       },
-      "prev_hash": "5f894316603d9acb7c408e4878394b745c74b51453c881abd44930942042936e",
+      "prev_hash": "e67a0a42e283f04357eb7830ca67babbb242273723026b21cd66da883d54a8d8",
       "ref_id": "000000000000000000000000000000a4",
       "ref_kind": "nav_snapshot",
       "seq": 83,
@@ -1755,10 +1889,12 @@
     {
       "created_at": "2026-01-02T00:02:46Z",
       "event_type": "nav",
-      "hash": "df8206b2c5915ce66d3eafab0659d79a9038ab1b678c3c97d4a00c0da120c69b",
+      "hash": "9cde756b7405d11e1eece0b22d6eafe80c3094dba113e85a524ebe24f9fab3a8",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 446.55,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.030481463769762684,
@@ -1767,7 +1903,7 @@
         "positions_value": 773482.5800000001,
         "price_return_only": true
       },
-      "prev_hash": "ce0113b0e96933df1a34976be1bbc67c40c0994d508ad85c67fbc3e0a1cad9a2",
+      "prev_hash": "ea70ec363c8178a6c2a98d20e741949c33456acd70b41e49ebc013acf2e8d2c9",
       "ref_id": "000000000000000000000000000000a6",
       "ref_kind": "nav_snapshot",
       "seq": 84,
@@ -1776,10 +1912,12 @@
     {
       "created_at": "2026-01-02T00:02:48Z",
       "event_type": "nav",
-      "hash": "6a3bcbaa146c4be1f55f71486224bde17fbe5e881364db34c4d34f51286ebc1f",
+      "hash": "cfe1598ab7392772d51fe5c5196ddd43f13f2d12707a8dd6de468b622398af43",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 449.06,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.0260749125382852,
@@ -1788,7 +1926,7 @@
         "positions_value": 778462.15,
         "price_return_only": true
       },
-      "prev_hash": "df8206b2c5915ce66d3eafab0659d79a9038ab1b678c3c97d4a00c0da120c69b",
+      "prev_hash": "9cde756b7405d11e1eece0b22d6eafe80c3094dba113e85a524ebe24f9fab3a8",
       "ref_id": "000000000000000000000000000000a8",
       "ref_kind": "nav_snapshot",
       "seq": 85,
@@ -1797,10 +1935,12 @@
     {
       "created_at": "2026-01-02T00:02:50Z",
       "event_type": "nav",
-      "hash": "077fa4531ce74741c5203c83b621da16267f856939d3d1224aee9904dc82c6d5",
+      "hash": "2387a801db24e9289c7c0d0acbd494006e832ccb59a756ad04b70d5afce5c244",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 453.25,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.01943390532155098,
@@ -1809,7 +1949,7 @@
         "positions_value": 785966.74,
         "price_return_only": true
       },
-      "prev_hash": "6a3bcbaa146c4be1f55f71486224bde17fbe5e881364db34c4d34f51286ebc1f",
+      "prev_hash": "cfe1598ab7392772d51fe5c5196ddd43f13f2d12707a8dd6de468b622398af43",
       "ref_id": "000000000000000000000000000000aa",
       "ref_kind": "nav_snapshot",
       "seq": 86,
@@ -1818,10 +1958,12 @@
     {
       "created_at": "2026-01-02T00:02:52Z",
       "event_type": "nav",
-      "hash": "2d48d204cb3c4af34b409a9d01479a95dad0631b77b25e96bc31c3e61ed02315",
+      "hash": "9f271b93dafa4dee7c8ba3f8545ea1638ffb5b68f298694a6596258741322790",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.07,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": 0.0,
@@ -1830,7 +1972,7 @@
         "positions_value": 816181.13,
         "price_return_only": true
       },
-      "prev_hash": "077fa4531ce74741c5203c83b621da16267f856939d3d1224aee9904dc82c6d5",
+      "prev_hash": "2387a801db24e9289c7c0d0acbd494006e832ccb59a756ad04b70d5afce5c244",
       "ref_id": "000000000000000000000000000000ac",
       "ref_kind": "nav_snapshot",
       "seq": 87,
@@ -1839,10 +1981,12 @@
     {
       "created_at": "2026-01-02T00:02:54Z",
       "event_type": "nav",
-      "hash": "a6c93bcfa04cfae4a0588e72f138c06f0686709b32e6dcc587cfc855a1c136f3",
+      "hash": "56c579efc73e2a00bd2ce104252b9f2a292250f47c850fa2826efe02426e05a3",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 460.76,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": 0.0,
@@ -1851,7 +1995,7 @@
         "positions_value": 829506.1100000001,
         "price_return_only": true
       },
-      "prev_hash": "2d48d204cb3c4af34b409a9d01479a95dad0631b77b25e96bc31c3e61ed02315",
+      "prev_hash": "9f271b93dafa4dee7c8ba3f8545ea1638ffb5b68f298694a6596258741322790",
       "ref_id": "000000000000000000000000000000ae",
       "ref_kind": "nav_snapshot",
       "seq": 88,
@@ -1860,10 +2004,12 @@
     {
       "created_at": "2026-01-02T00:02:56Z",
       "event_type": "nav",
-      "hash": "6de12fa94cc2daacc1f15f1bc587aa94f003d4d442ed1ca849300786f3c53f6a",
+      "hash": "9e683a8b3e62474d4c4f8fafc6457c6e08abda9cc9cad3a9617942e3c36e1935",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 458.62,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.021488095671041596,
@@ -1872,7 +2018,7 @@
         "positions_value": 804760.07,
         "price_return_only": true
       },
-      "prev_hash": "a6c93bcfa04cfae4a0588e72f138c06f0686709b32e6dcc587cfc855a1c136f3",
+      "prev_hash": "56c579efc73e2a00bd2ce104252b9f2a292250f47c850fa2826efe02426e05a3",
       "ref_id": "000000000000000000000000000000b0",
       "ref_kind": "nav_snapshot",
       "seq": 89,
@@ -1881,10 +2027,12 @@
     {
       "created_at": "2026-01-02T00:02:58Z",
       "event_type": "nav",
-      "hash": "7e9322ad713e23e37f5971a043a2513e45d6639a007ad954b65be5d3a2b2d909",
+      "hash": "4f33790825ae394481d08ec4c779ff653167cbc0645434d94027ba00d6e72882",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.66,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.030312519661409576,
@@ -1893,7 +2041,7 @@
         "positions_value": 794597.72,
         "price_return_only": true
       },
-      "prev_hash": "6de12fa94cc2daacc1f15f1bc587aa94f003d4d442ed1ca849300786f3c53f6a",
+      "prev_hash": "9e683a8b3e62474d4c4f8fafc6457c6e08abda9cc9cad3a9617942e3c36e1935",
       "ref_id": "000000000000000000000000000000b2",
       "ref_kind": "nav_snapshot",
       "seq": 90,
@@ -1902,10 +2050,12 @@
     {
       "created_at": "2026-01-02T00:03:00Z",
       "event_type": "nav",
-      "hash": "1442e72ce2e9048ee5af90a1ca629769188f855f7fc9dfda2a6cf4b3d22d562c",
+      "hash": "04ffb2f145161525504f0e9f88f7a4ec72d840e9d11f7c887a48753fb6f0f2e6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.32,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.029211849183715888,
@@ -1914,7 +2064,7 @@
         "positions_value": 795865.27,
         "price_return_only": true
       },
-      "prev_hash": "7e9322ad713e23e37f5971a043a2513e45d6639a007ad954b65be5d3a2b2d909",
+      "prev_hash": "4f33790825ae394481d08ec4c779ff653167cbc0645434d94027ba00d6e72882",
       "ref_id": "000000000000000000000000000000b4",
       "ref_kind": "nav_snapshot",
       "seq": 91,
@@ -1923,10 +2073,12 @@
     {
       "created_at": "2026-01-02T00:03:02Z",
       "event_type": "nav",
-      "hash": "86ac84369b90b99404c30377a36080896dacdb167f439536ae2dfe28f0e63bc9",
+      "hash": "7df910a897aeb8b60d6578b8d6ec2f5f02ec92def7bb9ca96d2015984460a6de",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 446.68,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.03320125974389432,
@@ -1935,7 +2087,7 @@
         "positions_value": 791271.0,
         "price_return_only": true
       },
-      "prev_hash": "1442e72ce2e9048ee5af90a1ca629769188f855f7fc9dfda2a6cf4b3d22d562c",
+      "prev_hash": "04ffb2f145161525504f0e9f88f7a4ec72d840e9d11f7c887a48753fb6f0f2e6",
       "ref_id": "000000000000000000000000000000b6",
       "ref_kind": "nav_snapshot",
       "seq": 92,
@@ -1944,10 +2096,12 @@
     {
       "created_at": "2026-01-02T00:03:04Z",
       "event_type": "nav",
-      "hash": "b372549aba9c1896f8ec98e4cb0972f8def75727d6f624f7110fe41898816be1",
+      "hash": "a08c7209392f56564227e548c7b05db3b301f6a806437151322c99492ee68475",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.63,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.03591865802632477,
@@ -1956,7 +2110,7 @@
         "positions_value": 788141.6000000001,
         "price_return_only": true
       },
-      "prev_hash": "86ac84369b90b99404c30377a36080896dacdb167f439536ae2dfe28f0e63bc9",
+      "prev_hash": "7df910a897aeb8b60d6578b8d6ec2f5f02ec92def7bb9ca96d2015984460a6de",
       "ref_id": "000000000000000000000000000000b8",
       "ref_kind": "nav_snapshot",
       "seq": 93,
@@ -1965,10 +2119,12 @@
     {
       "created_at": "2026-01-02T00:03:06Z",
       "event_type": "nav",
-      "hash": "a634a8188e3e4018c95cde2c30f44fb7626573d09fead3590fcc7ca5fa70603e",
+      "hash": "5dd4b6c01c6b73a04ea420ad3ab7d750d6496ba767b6ee97f4781fc5f2ccec20",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.23,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.01348344997571227,
@@ -1977,7 +2133,7 @@
         "positions_value": 813978.3500000001,
         "price_return_only": true
       },
-      "prev_hash": "b372549aba9c1896f8ec98e4cb0972f8def75727d6f624f7110fe41898816be1",
+      "prev_hash": "a08c7209392f56564227e548c7b05db3b301f6a806437151322c99492ee68475",
       "ref_id": "000000000000000000000000000000ba",
       "ref_kind": "nav_snapshot",
       "seq": 94,
@@ -1986,10 +2142,12 @@
     {
       "created_at": "2026-01-02T00:03:08Z",
       "event_type": "nav",
-      "hash": "729cf2c919bd7a2cdf15c1beb5969542b616f0e028e11a6a720ce94564033c5a",
+      "hash": "6341fba64da6cce42f80736d8bec0f10aa6e3271469675b2f50ea6118bbfe129",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 451.36,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.02280636467739705,
@@ -1998,7 +2156,7 @@
         "positions_value": 803241.9299999999,
         "price_return_only": true
       },
-      "prev_hash": "a634a8188e3e4018c95cde2c30f44fb7626573d09fead3590fcc7ca5fa70603e",
+      "prev_hash": "5dd4b6c01c6b73a04ea420ad3ab7d750d6496ba767b6ee97f4781fc5f2ccec20",
       "ref_id": "000000000000000000000000000000bc",
       "ref_kind": "nav_snapshot",
       "seq": 95,
@@ -2007,10 +2165,12 @@
     {
       "created_at": "2026-01-02T00:03:10Z",
       "event_type": "nav",
-      "hash": "9b54b180ba667c2fd4ea3bc8755a176447cb44cd86bde1cf2d145f8716975454",
+      "hash": "b635143f9eb94d2a57903106dc8f8a58ecd4a8f525019ea256ccf1f96f2042dc",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 452.05,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.01594509465805205,
@@ -2019,7 +2179,7 @@
         "positions_value": 811143.48,
         "price_return_only": true
       },
-      "prev_hash": "729cf2c919bd7a2cdf15c1beb5969542b616f0e028e11a6a720ce94564033c5a",
+      "prev_hash": "6341fba64da6cce42f80736d8bec0f10aa6e3271469675b2f50ea6118bbfe129",
       "ref_id": "000000000000000000000000000000be",
       "ref_kind": "nav_snapshot",
       "seq": 96,
@@ -2028,10 +2188,12 @@
     {
       "created_at": "2026-01-02T00:03:12Z",
       "event_type": "nav",
-      "hash": "04122467c1e0662e0d41113fbe7730e15e2a29209fcaa2dff588b46a849de258",
+      "hash": "168e15f6a19e02be6419c23d266a7de8b06105771b7443ed453b081a2222f05e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 458.35,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 322110.13272500003,
         "drawdown": -0.024880223929632628,
@@ -2040,7 +2202,7 @@
         "positions_value": 800853.6399999999,
         "price_return_only": true
       },
-      "prev_hash": "9b54b180ba667c2fd4ea3bc8755a176447cb44cd86bde1cf2d145f8716975454",
+      "prev_hash": "b635143f9eb94d2a57903106dc8f8a58ecd4a8f525019ea256ccf1f96f2042dc",
       "ref_id": "000000000000000000000000000000c0",
       "ref_kind": "nav_snapshot",
       "seq": 97,
@@ -2049,7 +2211,7 @@
     {
       "created_at": "2026-01-02T00:03:14Z",
       "event_type": "order",
-      "hash": "c96f3853de7fd91f85b4089bed4fb8c8b4e6f681fa051264df603852eea718cd",
+      "hash": "203b6140d7aea9c6f2299655c67ffc88ab1b7ccb5505d637accdc8f47f5a3d8e",
       "payload": {
         "broker": "paper",
         "decision_id": null,
@@ -2060,7 +2222,7 @@
         "side": "sell",
         "ticker": "SYN0002"
       },
-      "prev_hash": "04122467c1e0662e0d41113fbe7730e15e2a29209fcaa2dff588b46a849de258",
+      "prev_hash": "168e15f6a19e02be6419c23d266a7de8b06105771b7443ed453b081a2222f05e",
       "ref_id": "000000000000000000000000000000c2",
       "ref_kind": "order",
       "seq": 98,
@@ -2069,7 +2231,7 @@
     {
       "created_at": "2026-01-02T00:03:16Z",
       "event_type": "fill",
-      "hash": "40780fef12d0b099eadcdee6ea67f6a14675a48dbfc65bd3dc3aecb2d33dab1f",
+      "hash": "e95b7cf3fbc85fce81c5f364d17caa6fc11d74f2df1537aee784954cfc751a6f",
       "payload": {
         "build_id": "synthetic",
         "cash_after": 458701.40292500006,
@@ -2083,7 +2245,7 @@
         "split_ratio_since_order": 1.0,
         "ticker": "SYN0002"
       },
-      "prev_hash": "c96f3853de7fd91f85b4089bed4fb8c8b4e6f681fa051264df603852eea718cd",
+      "prev_hash": "203b6140d7aea9c6f2299655c67ffc88ab1b7ccb5505d637accdc8f47f5a3d8e",
       "ref_id": "000000000000000000000000000000c4",
       "ref_kind": "fill",
       "seq": 99,
@@ -2092,10 +2254,12 @@
     {
       "created_at": "2026-01-02T00:03:18Z",
       "event_type": "nav",
-      "hash": "8909425f67033a21afe43a0197f752d4ab8d7b9e05c5fad427b1155bd74aa11d",
+      "hash": "56b840af76119a2c8d1a046e19203ed463ec288bc91863f0ceb53f3a65ba47a5",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 464.63,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.013678636350878404,
@@ -2104,7 +2268,7 @@
         "positions_value": 677162.3,
         "price_return_only": true
       },
-      "prev_hash": "40780fef12d0b099eadcdee6ea67f6a14675a48dbfc65bd3dc3aecb2d33dab1f",
+      "prev_hash": "e95b7cf3fbc85fce81c5f364d17caa6fc11d74f2df1537aee784954cfc751a6f",
       "ref_id": "000000000000000000000000000000c6",
       "ref_kind": "nav_snapshot",
       "seq": 100,
@@ -2113,10 +2277,12 @@
     {
       "created_at": "2026-01-02T00:03:20Z",
       "event_type": "nav",
-      "hash": "5d8b5909c230ebe11a1c75d6e170bbd623113f07cb3a8a161ac47e02e399f557",
+      "hash": "202eacd9324cc50a151a5b795de2319f6dbede9a42d1e5880dcf0f0e2bc1fcb3",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.88,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.00045059263732871724,
@@ -2125,7 +2291,7 @@
         "positions_value": 692395.93,
         "price_return_only": true
       },
-      "prev_hash": "8909425f67033a21afe43a0197f752d4ab8d7b9e05c5fad427b1155bd74aa11d",
+      "prev_hash": "56b840af76119a2c8d1a046e19203ed463ec288bc91863f0ceb53f3a65ba47a5",
       "ref_id": "000000000000000000000000000000c8",
       "ref_kind": "nav_snapshot",
       "seq": 101,
@@ -2134,10 +2300,12 @@
     {
       "created_at": "2026-01-02T00:03:22Z",
       "event_type": "nav",
-      "hash": "f2a4accef8ba8cbd2251fff0d5a6a1cb28d3032d9c787a27d7e362335c545cfc",
+      "hash": "902e7122e25dc9e0149a09a43c1b2e8ee4530ff051bf07fa1a1598a2a70d0e57",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 463.03,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.013819803168407252,
@@ -2146,7 +2314,7 @@
         "positions_value": 676999.73,
         "price_return_only": true
       },
-      "prev_hash": "5d8b5909c230ebe11a1c75d6e170bbd623113f07cb3a8a161ac47e02e399f557",
+      "prev_hash": "202eacd9324cc50a151a5b795de2319f6dbede9a42d1e5880dcf0f0e2bc1fcb3",
       "ref_id": "000000000000000000000000000000ca",
       "ref_kind": "nav_snapshot",
       "seq": 102,
@@ -2155,10 +2323,12 @@
     {
       "created_at": "2026-01-02T00:03:24Z",
       "event_type": "nav",
-      "hash": "541f2d1b5c26ebd079da90373b80bd2ac419b3cf33aaeb5203be1ad0fe1584ee",
+      "hash": "f87f01b045a84a90030a26da937ce38ef53a4c06f73fc5b6e553b51b772c35b2",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 466.91,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.00736366810868716,
@@ -2167,7 +2337,7 @@
         "positions_value": 684434.72,
         "price_return_only": true
       },
-      "prev_hash": "f2a4accef8ba8cbd2251fff0d5a6a1cb28d3032d9c787a27d7e362335c545cfc",
+      "prev_hash": "902e7122e25dc9e0149a09a43c1b2e8ee4530ff051bf07fa1a1598a2a70d0e57",
       "ref_id": "000000000000000000000000000000cc",
       "ref_kind": "nav_snapshot",
       "seq": 103,
@@ -2176,10 +2346,12 @@
     {
       "created_at": "2026-01-02T00:03:26Z",
       "event_type": "nav",
-      "hash": "0c6099b6588f43138acc2bea2175d5457161effcf11ff7da3af14f83947c80f6",
+      "hash": "f5eff38f4e6efd1f5bcd60ce84370763f83e9255b0b7a8e3f757a35d6954d5e5",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.19,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.016244577929652726,
@@ -2188,7 +2360,7 @@
         "positions_value": 674207.3200000001,
         "price_return_only": true
       },
-      "prev_hash": "541f2d1b5c26ebd079da90373b80bd2ac419b3cf33aaeb5203be1ad0fe1584ee",
+      "prev_hash": "f87f01b045a84a90030a26da937ce38ef53a4c06f73fc5b6e553b51b772c35b2",
       "ref_id": "000000000000000000000000000000ce",
       "ref_kind": "nav_snapshot",
       "seq": 104,
@@ -2197,10 +2369,12 @@
     {
       "created_at": "2026-01-02T00:03:28Z",
       "event_type": "nav",
-      "hash": "38d7869332e598825ba74a40033ee71107c6363f1b0b7c887bf5c87797dcb195",
+      "hash": "9c3215ec6b17656edd8cc2b8333a595417b9b2bc7f13e1019394f5225272acd6",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 461.2,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.018722043854628723,
@@ -2209,7 +2383,7 @@
         "positions_value": 671354.2300000001,
         "price_return_only": true
       },
-      "prev_hash": "0c6099b6588f43138acc2bea2175d5457161effcf11ff7da3af14f83947c80f6",
+      "prev_hash": "f5eff38f4e6efd1f5bcd60ce84370763f83e9255b0b7a8e3f757a35d6954d5e5",
       "ref_id": "000000000000000000000000000000d0",
       "ref_kind": "nav_snapshot",
       "seq": 105,
@@ -2218,10 +2392,12 @@
     {
       "created_at": "2026-01-02T00:03:30Z",
       "event_type": "nav",
-      "hash": "350363b4a33e2b0f656a003f01d665662e3985fbf9321cb310ce4e765592f911",
+      "hash": "71a2b6690c1393b27a0058b4c80fdf83c0a04cc6bb77cf3cbf69bf4340f63885",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 464.09,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.01768322557852553,
@@ -2230,7 +2406,7 @@
         "positions_value": 672550.55,
         "price_return_only": true
       },
-      "prev_hash": "38d7869332e598825ba74a40033ee71107c6363f1b0b7c887bf5c87797dcb195",
+      "prev_hash": "9c3215ec6b17656edd8cc2b8333a595417b9b2bc7f13e1019394f5225272acd6",
       "ref_id": "000000000000000000000000000000d2",
       "ref_kind": "nav_snapshot",
       "seq": 106,
@@ -2239,10 +2415,12 @@
     {
       "created_at": "2026-01-02T00:03:32Z",
       "event_type": "nav",
-      "hash": "125b8d8cbb34d72e79bb8f1feb0cfb3f2b9ecdf339536f2ef7e3f7d7a6636dcc",
+      "hash": "5a22371762e9acba14fd0fc12a8f7d76afea251910d7f8713c228be881fd4237",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 467.59,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.02347130823375765,
@@ -2251,7 +2429,7 @@
         "positions_value": 665884.8999999999,
         "price_return_only": true
       },
-      "prev_hash": "350363b4a33e2b0f656a003f01d665662e3985fbf9321cb310ce4e765592f911",
+      "prev_hash": "71a2b6690c1393b27a0058b4c80fdf83c0a04cc6bb77cf3cbf69bf4340f63885",
       "ref_id": "000000000000000000000000000000d4",
       "ref_kind": "nav_snapshot",
       "seq": 107,
@@ -2260,10 +2438,12 @@
     {
       "created_at": "2026-01-02T00:03:34Z",
       "event_type": "nav",
-      "hash": "4e32930e7446ca5030029433302dc09cb4c2e1ffa7c8e9371a54588061825527",
+      "hash": "0b0f1afd4fecf58a260cf30c2078f3d34144793e68b2d953690ca54040616774",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 468.95,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.034460159841177895,
@@ -2272,7 +2452,7 @@
         "positions_value": 653229.96,
         "price_return_only": true
       },
-      "prev_hash": "125b8d8cbb34d72e79bb8f1feb0cfb3f2b9ecdf339536f2ef7e3f7d7a6636dcc",
+      "prev_hash": "5a22371762e9acba14fd0fc12a8f7d76afea251910d7f8713c228be881fd4237",
       "ref_id": "000000000000000000000000000000d6",
       "ref_kind": "nav_snapshot",
       "seq": 108,
@@ -2281,10 +2461,12 @@
     {
       "created_at": "2026-01-02T00:03:36Z",
       "event_type": "nav",
-      "hash": "9dd079752b3a135054d7db44c5e4d64291fffa10456ae2049b0f21b702314df5",
+      "hash": "27f0e88a02def3348bdbba39086cb4382616f35b68728246d91e660b495b70e5",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 463.44,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.017990211523047694,
@@ -2293,7 +2475,7 @@
         "positions_value": 672197.02,
         "price_return_only": true
       },
-      "prev_hash": "4e32930e7446ca5030029433302dc09cb4c2e1ffa7c8e9371a54588061825527",
+      "prev_hash": "0b0f1afd4fecf58a260cf30c2078f3d34144793e68b2d953690ca54040616774",
       "ref_id": "000000000000000000000000000000d8",
       "ref_kind": "nav_snapshot",
       "seq": 109,
@@ -2302,10 +2484,12 @@
     {
       "created_at": "2026-01-02T00:03:38Z",
       "event_type": "nav",
-      "hash": "3081ff8cdc13192c4650bcd5412864380b4e58fb718d08df1feff4cc74ae4944",
+      "hash": "d60e5e8b687ec4c90957fb20f8a10255fdc1e5440d5e06691f630daa44b2915f",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.59,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.023830455651669302,
@@ -2314,7 +2498,7 @@
         "positions_value": 665471.3,
         "price_return_only": true
       },
-      "prev_hash": "9dd079752b3a135054d7db44c5e4d64291fffa10456ae2049b0f21b702314df5",
+      "prev_hash": "27f0e88a02def3348bdbba39086cb4382616f35b68728246d91e660b495b70e5",
       "ref_id": "000000000000000000000000000000da",
       "ref_kind": "nav_snapshot",
       "seq": 110,
@@ -2323,10 +2507,12 @@
     {
       "created_at": "2026-01-02T00:03:40Z",
       "event_type": "nav",
-      "hash": "3c01f9395237d055db3bacf700417f925504eed8333626f07d0f1025fa38df33",
+      "hash": "90130425d530f7b3cd12bab1c924cc65cda81e68397b0219c69bc5de1755f682",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 464.61,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.02185388575316405,
@@ -2335,7 +2521,7 @@
         "positions_value": 667747.55,
         "price_return_only": true
       },
-      "prev_hash": "3081ff8cdc13192c4650bcd5412864380b4e58fb718d08df1feff4cc74ae4944",
+      "prev_hash": "d60e5e8b687ec4c90957fb20f8a10255fdc1e5440d5e06691f630daa44b2915f",
       "ref_id": "000000000000000000000000000000dc",
       "ref_kind": "nav_snapshot",
       "seq": 111,
@@ -2344,10 +2530,12 @@
     {
       "created_at": "2026-01-02T00:03:42Z",
       "event_type": "nav",
-      "hash": "9ddab64aefd6c5b0f78e27675dd398dcd1ae8c4e457da90c390a2933e0f980d8",
+      "hash": "2cadf5dd38ca640ef0a1f6675e402d62a7540b41043ae4d06f1bde1b581d400b",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.06,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.016603091455845376,
@@ -2356,7 +2544,7 @@
         "positions_value": 673794.45,
         "price_return_only": true
       },
-      "prev_hash": "3c01f9395237d055db3bacf700417f925504eed8333626f07d0f1025fa38df33",
+      "prev_hash": "90130425d530f7b3cd12bab1c924cc65cda81e68397b0219c69bc5de1755f682",
       "ref_id": "000000000000000000000000000000de",
       "ref_kind": "nav_snapshot",
       "seq": 112,
@@ -2365,10 +2553,12 @@
     {
       "created_at": "2026-01-02T00:03:44Z",
       "event_type": "nav",
-      "hash": "2d9aebbd58cb821889e4d0e1298e18a018800c2dbafeb0d01b1ca22198ac4800",
+      "hash": "9eec1839f3639e2ef35f11c819180f381795a55c487acfa1684314913e91e16f",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 456.93,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.024549375695764097,
@@ -2377,7 +2567,7 @@
         "positions_value": 664643.38,
         "price_return_only": true
       },
-      "prev_hash": "9ddab64aefd6c5b0f78e27675dd398dcd1ae8c4e457da90c390a2933e0f980d8",
+      "prev_hash": "2cadf5dd38ca640ef0a1f6675e402d62a7540b41043ae4d06f1bde1b581d400b",
       "ref_id": "000000000000000000000000000000e0",
       "ref_kind": "nav_snapshot",
       "seq": 113,
@@ -2386,10 +2576,12 @@
     {
       "created_at": "2026-01-02T00:03:46Z",
       "event_type": "nav",
-      "hash": "704c95547807a6468db536bd4fe84bde0b21a3bb5648a53e41e6254351414f02",
+      "hash": "edbb5f9273d6037be6d533dc1097fd3b7c07795a9ce371c62734f40dcaca754e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.02,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.03277564903972385,
@@ -2398,7 +2590,7 @@
         "positions_value": 655169.87,
         "price_return_only": true
       },
-      "prev_hash": "2d9aebbd58cb821889e4d0e1298e18a018800c2dbafeb0d01b1ca22198ac4800",
+      "prev_hash": "9eec1839f3639e2ef35f11c819180f381795a55c487acfa1684314913e91e16f",
       "ref_id": "000000000000000000000000000000e2",
       "ref_kind": "nav_snapshot",
       "seq": 114,
@@ -2407,10 +2599,12 @@
     {
       "created_at": "2026-01-02T00:03:48Z",
       "event_type": "nav",
-      "hash": "e6d1f8297315010ab57325fe4ba26ca932414b6a2d2118a20f806b4d9d62e922",
+      "hash": "15d9d2cb9c99358812c050afcfc785503424bdc55e9f139e6b919d36b6383d5b",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.54,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.015477603683171082,
@@ -2419,7 +2613,7 @@
         "positions_value": 675090.5800000001,
         "price_return_only": true
       },
-      "prev_hash": "704c95547807a6468db536bd4fe84bde0b21a3bb5648a53e41e6254351414f02",
+      "prev_hash": "edbb5f9273d6037be6d533dc1097fd3b7c07795a9ce371c62734f40dcaca754e",
       "ref_id": "000000000000000000000000000000e4",
       "ref_kind": "nav_snapshot",
       "seq": 115,
@@ -2428,10 +2622,12 @@
     {
       "created_at": "2026-01-02T00:03:50Z",
       "event_type": "nav",
-      "hash": "7be7cb5780991bf3d6a76c636bd8d13725987c98561c09cd3ceab235067944b4",
+      "hash": "cf44dbd17eeb2befd0dd2967d89dc50b132d358f9fe78ca7e69bfeaaf6b59395",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 457.29,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.006520157949693961,
@@ -2440,7 +2636,7 @@
         "positions_value": 685406.12,
         "price_return_only": true
       },
-      "prev_hash": "e6d1f8297315010ab57325fe4ba26ca932414b6a2d2118a20f806b4d9d62e922",
+      "prev_hash": "15d9d2cb9c99358812c050afcfc785503424bdc55e9f139e6b919d36b6383d5b",
       "ref_id": "000000000000000000000000000000e6",
       "ref_kind": "nav_snapshot",
       "seq": 116,
@@ -2449,10 +2645,12 @@
     {
       "created_at": "2026-01-02T00:03:52Z",
       "event_type": "nav",
-      "hash": "50881727472732adb47f667465ef9e54be6a99934c00cca4214b1eadc5f355b8",
+      "hash": "234be8fd008a4e96877a5739662ab5ab8b244b2c51418232ee8fc761bac38d5d",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 459.2,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.012493024382807194,
@@ -2461,7 +2659,7 @@
         "positions_value": 678527.67,
         "price_return_only": true
       },
-      "prev_hash": "7be7cb5780991bf3d6a76c636bd8d13725987c98561c09cd3ceab235067944b4",
+      "prev_hash": "cf44dbd17eeb2befd0dd2967d89dc50b132d358f9fe78ca7e69bfeaaf6b59395",
       "ref_id": "000000000000000000000000000000e8",
       "ref_kind": "nav_snapshot",
       "seq": 117,
@@ -2470,10 +2668,12 @@
     {
       "created_at": "2026-01-02T00:03:54Z",
       "event_type": "nav",
-      "hash": "23427256650691d682f297d0a59ca6c0e8f0839d7f83e54b6c90aceb019be8c9",
+      "hash": "f700bb92ec29aae0f01e27c51268ae9407c8e4f6264669af2852c309c77a51bd",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.95,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.017944449750987856,
@@ -2482,7 +2682,7 @@
         "positions_value": 672249.72,
         "price_return_only": true
       },
-      "prev_hash": "50881727472732adb47f667465ef9e54be6a99934c00cca4214b1eadc5f355b8",
+      "prev_hash": "234be8fd008a4e96877a5739662ab5ab8b244b2c51418232ee8fc761bac38d5d",
       "ref_id": "000000000000000000000000000000ea",
       "ref_kind": "nav_snapshot",
       "seq": 118,
@@ -2491,10 +2691,12 @@
     {
       "created_at": "2026-01-02T00:03:56Z",
       "event_type": "nav",
-      "hash": "a7bac08a7f26d9473c4f1e5136dc788f163fd295be11928c701a9b1631019ed6",
+      "hash": "7897e99be7451d0fcd5da22029662239f5edfc2d9cd958dae0722751128f63a4",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 466.67,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.019829435321236044,
@@ -2503,7 +2705,7 @@
         "positions_value": 670078.94,
         "price_return_only": true
       },
-      "prev_hash": "23427256650691d682f297d0a59ca6c0e8f0839d7f83e54b6c90aceb019be8c9",
+      "prev_hash": "f700bb92ec29aae0f01e27c51268ae9407c8e4f6264669af2852c309c77a51bd",
       "ref_id": "000000000000000000000000000000ec",
       "ref_kind": "nav_snapshot",
       "seq": 119,
@@ -2512,10 +2714,12 @@
     {
       "created_at": "2026-01-02T00:03:58Z",
       "event_type": "nav",
-      "hash": "e81966307e4aecf4465a56eb111cb90a4b28800c0f59443bce1d0f7f39129064",
+      "hash": "e5d8cda50d54c94d67c697bd750a947dadc8fa3cd61b6dde806631d3dab62f7e",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 463.21,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.0037261195533737634,
@@ -2524,7 +2728,7 @@
         "positions_value": 688623.7799999999,
         "price_return_only": true
       },
-      "prev_hash": "a7bac08a7f26d9473c4f1e5136dc788f163fd295be11928c701a9b1631019ed6",
+      "prev_hash": "7897e99be7451d0fcd5da22029662239f5edfc2d9cd958dae0722751128f63a4",
       "ref_id": "000000000000000000000000000000ee",
       "ref_kind": "nav_snapshot",
       "seq": 120,
@@ -2533,10 +2737,12 @@
     {
       "created_at": "2026-01-02T00:04:00Z",
       "event_type": "nav",
-      "hash": "6d9325abddf189ac24081bfafc0f71d220065687716acd88b2992d14bc5a05d0",
+      "hash": "5b015f03f0a84ac3a45fc7d1bd7238f493be59ad73f5ff40e3960d5f12fa2240",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 456.63,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.01647541871683289,
@@ -2545,7 +2751,7 @@
         "positions_value": 673941.4800000001,
         "price_return_only": true
       },
-      "prev_hash": "e81966307e4aecf4465a56eb111cb90a4b28800c0f59443bce1d0f7f39129064",
+      "prev_hash": "e5d8cda50d54c94d67c697bd750a947dadc8fa3cd61b6dde806631d3dab62f7e",
       "ref_id": "000000000000000000000000000000f0",
       "ref_kind": "nav_snapshot",
       "seq": 121,
@@ -2554,10 +2760,12 @@
     {
       "created_at": "2026-01-02T00:04:02Z",
       "event_type": "nav",
-      "hash": "d7160c79f06d2bfccb0761f83d53124dd2906156d2026ad13e14d2cb40d3ca76",
+      "hash": "bfa63340d394081e6aad581d588cf3659bd4ab64da92e7ece5b5ce69acd6bfd8",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 456.26,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.02014862151049146,
@@ -2566,7 +2774,7 @@
         "positions_value": 669711.36,
         "price_return_only": true
       },
-      "prev_hash": "6d9325abddf189ac24081bfafc0f71d220065687716acd88b2992d14bc5a05d0",
+      "prev_hash": "5b015f03f0a84ac3a45fc7d1bd7238f493be59ad73f5ff40e3960d5f12fa2240",
       "ref_id": "000000000000000000000000000000f2",
       "ref_kind": "nav_snapshot",
       "seq": 122,
@@ -2575,10 +2783,12 @@
     {
       "created_at": "2026-01-02T00:04:04Z",
       "event_type": "nav",
-      "hash": "0847f79ec4ada74fd04ab012444b9203e704fa2105f41f35a7965986ac54dea4",
+      "hash": "028bacc2ee7e46658c88a682d263a6fefd632b4d12259145f2ae14c19e3799ec",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 450.59,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.022700791140406795,
@@ -2587,7 +2797,7 @@
         "positions_value": 666772.24,
         "price_return_only": true
       },
-      "prev_hash": "d7160c79f06d2bfccb0761f83d53124dd2906156d2026ad13e14d2cb40d3ca76",
+      "prev_hash": "bfa63340d394081e6aad581d588cf3659bd4ab64da92e7ece5b5ce69acd6bfd8",
       "ref_id": "000000000000000000000000000000f4",
       "ref_kind": "nav_snapshot",
       "seq": 123,
@@ -2596,10 +2806,12 @@
     {
       "created_at": "2026-01-02T00:04:06Z",
       "event_type": "nav",
-      "hash": "54ec51c27868e9d2cb9f70e2fb426f4d7e9f9587078896b6535e9c9b13c58919",
+      "hash": "23d917953e4fe245d4bd41d0df027c46bb223c03c0827c8ce03d4f0c57a71356",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 454.42,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.023803814832565107,
@@ -2608,7 +2820,7 @@
         "positions_value": 665501.98,
         "price_return_only": true
       },
-      "prev_hash": "0847f79ec4ada74fd04ab012444b9203e704fa2105f41f35a7965986ac54dea4",
+      "prev_hash": "028bacc2ee7e46658c88a682d263a6fefd632b4d12259145f2ae14c19e3799ec",
       "ref_id": "000000000000000000000000000000f6",
       "ref_kind": "nav_snapshot",
       "seq": 124,
@@ -2617,10 +2829,12 @@
     {
       "created_at": "2026-01-02T00:04:08Z",
       "event_type": "nav",
-      "hash": "608df40f4530750f95173e96b594b8a1f27c5c1181842268e2738eb543fc7e05",
+      "hash": "b47ac395f570b9c231e8c145e1118bc5459e837053968446790c903e737f4596",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 461.26,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.03149165360344808,
@@ -2629,7 +2843,7 @@
         "positions_value": 656648.54,
         "price_return_only": true
       },
-      "prev_hash": "54ec51c27868e9d2cb9f70e2fb426f4d7e9f9587078896b6535e9c9b13c58919",
+      "prev_hash": "23d917953e4fe245d4bd41d0df027c46bb223c03c0827c8ce03d4f0c57a71356",
       "ref_id": "000000000000000000000000000000f8",
       "ref_kind": "nav_snapshot",
       "seq": 125,
@@ -2638,10 +2852,12 @@
     {
       "created_at": "2026-01-02T00:04:10Z",
       "event_type": "nav",
-      "hash": "142b5fc9b3446d6a551eae57d931a7f0182af44aa624d60a72fe533369f18055",
+      "hash": "f1e6e67e613ac548a1cbd6fcf049b33fc61b27dc674a7953736cf22786746be0",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 461.84,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.027899606316748038,
@@ -2650,7 +2866,7 @@
         "positions_value": 660785.2000000001,
         "price_return_only": true
       },
-      "prev_hash": "608df40f4530750f95173e96b594b8a1f27c5c1181842268e2738eb543fc7e05",
+      "prev_hash": "b47ac395f570b9c231e8c145e1118bc5459e837053968446790c903e737f4596",
       "ref_id": "000000000000000000000000000000fa",
       "ref_kind": "nav_snapshot",
       "seq": 126,
@@ -2659,10 +2875,12 @@
     {
       "created_at": "2026-01-02T00:04:12Z",
       "event_type": "nav",
-      "hash": "2bd70739c646adb0d6f2d34cb1ca39328b168722705bd866258394f9af876cb2",
+      "hash": "f289fe7a6f90305fffee584d830f32dbe2605571c226e59618c7bd19f79a4683",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 462.04,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.02786000110946818,
@@ -2671,7 +2889,7 @@
         "positions_value": 660830.81,
         "price_return_only": true
       },
-      "prev_hash": "142b5fc9b3446d6a551eae57d931a7f0182af44aa624d60a72fe533369f18055",
+      "prev_hash": "f1e6e67e613ac548a1cbd6fcf049b33fc61b27dc674a7953736cf22786746be0",
       "ref_id": "000000000000000000000000000000fc",
       "ref_kind": "nav_snapshot",
       "seq": 127,
@@ -2680,10 +2898,12 @@
     {
       "created_at": "2026-01-02T00:04:14Z",
       "event_type": "nav",
-      "hash": "869d50ab54b884477f0dd4d94e857e952e06381f4767354811cb9bf47ab625e3",
+      "hash": "1a8d36ac4cc1c9bcf3b63319eb67c9f9c3038c3f3386e485d802dcac2bef8ac0",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 456.38,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.02961402291383275,
@@ -2692,7 +2912,7 @@
         "positions_value": 658810.85,
         "price_return_only": true
       },
-      "prev_hash": "2bd70739c646adb0d6f2d34cb1ca39328b168722705bd866258394f9af876cb2",
+      "prev_hash": "f289fe7a6f90305fffee584d830f32dbe2605571c226e59618c7bd19f79a4683",
       "ref_id": "000000000000000000000000000000fe",
       "ref_kind": "nav_snapshot",
       "seq": 128,
@@ -2701,10 +2921,12 @@
     {
       "created_at": "2026-01-02T00:04:16Z",
       "event_type": "nav",
-      "hash": "b1a292eafe6c8bb81ec9c155bc593b4969342a39b4a93a5eb1335bd816d8d029",
+      "hash": "cda5a03321c7a5a23fe981bbca086da45ec0cb665daa9bf0e10595c71978219b",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 456.96,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.030600315011721557,
@@ -2713,7 +2935,7 @@
         "positions_value": 657675.02,
         "price_return_only": true
       },
-      "prev_hash": "869d50ab54b884477f0dd4d94e857e952e06381f4767354811cb9bf47ab625e3",
+      "prev_hash": "1a8d36ac4cc1c9bcf3b63319eb67c9f9c3038c3f3386e485d802dcac2bef8ac0",
       "ref_id": "00000000000000000000000000000100",
       "ref_kind": "nav_snapshot",
       "seq": 129,
@@ -2722,10 +2944,12 @@
     {
       "created_at": "2026-01-02T00:04:18Z",
       "event_type": "nav",
-      "hash": "794d3c22c8e6e6ef9721d03afa95449b56b27e1c3382796d65e0a0848473e8bf",
+      "hash": "352dd8aaef5e0f923221adfc94b87f78ce6f50beaa63ba9bc1a9c77e56d4f322",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 463.03,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.04052476690461582,
@@ -2734,7 +2958,7 @@
         "positions_value": 646245.8600000001,
         "price_return_only": true
       },
-      "prev_hash": "b1a292eafe6c8bb81ec9c155bc593b4969342a39b4a93a5eb1335bd816d8d029",
+      "prev_hash": "cda5a03321c7a5a23fe981bbca086da45ec0cb665daa9bf0e10595c71978219b",
       "ref_id": "00000000000000000000000000000102",
       "ref_kind": "nav_snapshot",
       "seq": 130,
@@ -2743,10 +2967,12 @@
     {
       "created_at": "2026-01-02T00:04:20Z",
       "event_type": "nav",
-      "hash": "9fb23331f1342eb4c854f80af4d4a19b87ff3e0ebb7f8ea903f10d5a675b08ce",
+      "hash": "40a26c8483c56e414507d83544fd532fa00b4009c6e9db158670d17c9ea0c910",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 470.85,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.06015754834793807,
@@ -2755,7 +2981,7 @@
         "positions_value": 623636.43,
         "price_return_only": true
       },
-      "prev_hash": "794d3c22c8e6e6ef9721d03afa95449b56b27e1c3382796d65e0a0848473e8bf",
+      "prev_hash": "352dd8aaef5e0f923221adfc94b87f78ce6f50beaa63ba9bc1a9c77e56d4f322",
       "ref_id": "00000000000000000000000000000104",
       "ref_kind": "nav_snapshot",
       "seq": 131,
@@ -2764,10 +2990,12 @@
     {
       "created_at": "2026-01-02T00:04:22Z",
       "event_type": "nav",
-      "hash": "2a30827acfc0223f1de8cc59c7251e500bdee70ca91b0da78568e93aa9c75b82",
+      "hash": "e3992bcad7496c464b72246295f8d1ea40665ac2b0a45514b6eef7742876da91",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 474.35,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.05874047038441599,
@@ -2776,7 +3004,7 @@
         "positions_value": 625268.36,
         "price_return_only": true
       },
-      "prev_hash": "9fb23331f1342eb4c854f80af4d4a19b87ff3e0ebb7f8ea903f10d5a675b08ce",
+      "prev_hash": "40a26c8483c56e414507d83544fd532fa00b4009c6e9db158670d17c9ea0c910",
       "ref_id": "00000000000000000000000000000106",
       "ref_kind": "nav_snapshot",
       "seq": 132,
@@ -2785,10 +3013,12 @@
     {
       "created_at": "2026-01-02T00:04:24Z",
       "event_type": "nav",
-      "hash": "80d7376339cf1be769b3564e433859977d8ae58eceb122affbfc04afb9545bcc",
+      "hash": "b547e51afa38aa14fc0afcfe4a286db75c395ae4914652f08fcb6fc864b25f22",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 478.24,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.05451398432124377,
@@ -2797,7 +3027,7 @@
         "positions_value": 630135.65,
         "price_return_only": true
       },
-      "prev_hash": "2a30827acfc0223f1de8cc59c7251e500bdee70ca91b0da78568e93aa9c75b82",
+      "prev_hash": "e3992bcad7496c464b72246295f8d1ea40665ac2b0a45514b6eef7742876da91",
       "ref_id": "00000000000000000000000000000108",
       "ref_kind": "nav_snapshot",
       "seq": 133,
@@ -2806,10 +3036,12 @@
     {
       "created_at": "2026-01-02T00:04:26Z",
       "event_type": "nav",
-      "hash": "1e2f66e960c19b7bd260d04a2f42a159bbe553082d651af439d9ba51c51030c8",
+      "hash": "e34b54df8b12b15d13a1ec07eb5a0606b23189adcfba28e2767464fe138775e2",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 478.25,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.03662199110721587,
@@ -2818,7 +3050,7 @@
         "positions_value": 650740.36,
         "price_return_only": true
       },
-      "prev_hash": "80d7376339cf1be769b3564e433859977d8ae58eceb122affbfc04afb9545bcc",
+      "prev_hash": "b547e51afa38aa14fc0afcfe4a286db75c395ae4914652f08fcb6fc864b25f22",
       "ref_id": "0000000000000000000000000000010a",
       "ref_kind": "nav_snapshot",
       "seq": 134,
@@ -2827,10 +3059,12 @@
     {
       "created_at": "2026-01-02T00:04:28Z",
       "event_type": "nav",
-      "hash": "af9d9baf40d0a07a22c08b26c63c819143503a613dd1e805422f76953d71e015",
+      "hash": "7aa9e06c2fa2fd975bba9465a8b8562eab9096417a095e9d55f4b6ee0ffb4937",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 483.74,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.015275261973011989,
@@ -2839,7 +3073,7 @@
         "positions_value": 675323.6000000001,
         "price_return_only": true
       },
-      "prev_hash": "1e2f66e960c19b7bd260d04a2f42a159bbe553082d651af439d9ba51c51030c8",
+      "prev_hash": "e34b54df8b12b15d13a1ec07eb5a0606b23189adcfba28e2767464fe138775e2",
       "ref_id": "0000000000000000000000000000010c",
       "ref_kind": "nav_snapshot",
       "seq": 135,
@@ -2848,10 +3082,12 @@
     {
       "created_at": "2026-01-02T00:04:30Z",
       "event_type": "nav",
-      "hash": "d74b60d8621669682a08dfae4b1c941245b5dc4779080dd587c3fa9cf976d332",
+      "hash": "1c86db2b5421ba5257b824fd93bc4ee91a147ef43496da30b3a1fe5631c13ef0",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 478.27,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.023660815807464042,
@@ -2860,7 +3096,7 @@
         "positions_value": 665666.6600000001,
         "price_return_only": true
       },
-      "prev_hash": "af9d9baf40d0a07a22c08b26c63c819143503a613dd1e805422f76953d71e015",
+      "prev_hash": "7aa9e06c2fa2fd975bba9465a8b8562eab9096417a095e9d55f4b6ee0ffb4937",
       "ref_id": "0000000000000000000000000000010e",
       "ref_kind": "nav_snapshot",
       "seq": 136,
@@ -2869,10 +3105,12 @@
     {
       "created_at": "2026-01-02T00:04:32Z",
       "event_type": "nav",
-      "hash": "13a177bc318848ac08932ed132e1ce2a291b411414cace2f81471dbeb1044d3e",
+      "hash": "07f0a6446b3db115fef24c97363febf27542dfddf44d43c2ec362fce6cc4ea6a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 479.65,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.03615156530050956,
@@ -2881,7 +3119,7 @@
         "positions_value": 651282.11,
         "price_return_only": true
       },
-      "prev_hash": "d74b60d8621669682a08dfae4b1c941245b5dc4779080dd587c3fa9cf976d332",
+      "prev_hash": "1c86db2b5421ba5257b824fd93bc4ee91a147ef43496da30b3a1fe5631c13ef0",
       "ref_id": "00000000000000000000000000000110",
       "ref_kind": "nav_snapshot",
       "seq": 137,
@@ -2890,10 +3128,12 @@
     {
       "created_at": "2026-01-02T00:04:34Z",
       "event_type": "nav",
-      "hash": "fd4b33ac0d4d1752e897a3897970d378eb11eef595b448c94b776c2da0e228da",
+      "hash": "a9edc755186291194e52e74dd0affbe129755c8c03bca9dd226496df6b72317a",
       "payload": {
         "benchmark": "SPY",
         "benchmark_close": 480.0,
+        "brake": -0.15,
+        "brake_engaged": false,
         "build_id": "synthetic",
         "cash": 458701.40292500006,
         "drawdown": -0.053608831215263275,
@@ -2902,7 +3142,7 @@
         "positions_value": 631178.039019,
         "price_return_only": true
       },
-      "prev_hash": "13a177bc318848ac08932ed132e1ce2a291b411414cace2f81471dbeb1044d3e",
+      "prev_hash": "07f0a6446b3db115fef24c97363febf27542dfddf44d43c2ec362fce6cc4ea6a",
       "ref_id": "00000000000000000000000000000112",
       "ref_kind": "nav_snapshot",
       "seq": 138,

@@ -15,7 +15,7 @@ from hypothesis import strategies as st
 
 from glint.contracts.enums import LedgerEventType as T
 from glint.contracts.enums import OrderSide
-from glint.fund import ledger
+from glint.fund import ledger, store
 from glint.fund.audit import audit
 from glint.fund.prices import Split
 from glint.fund.replay import Scenario, ScenarioOrder, load_scenario, run_scenario
@@ -57,7 +57,40 @@ def test_audit_catches_a_tampered_snapshot(tmp_path: Path) -> None:
     con.execute("DROP TRIGGER nav_snapshots_no_update")
     con.execute("UPDATE nav_snapshots SET nav = nav + 0.01 WHERE session = '2026-01-07'")
     found = audit(con, run.owner_id, run.fund_id, prices).violations
-    assert [(v.invariant, v.session) for v in found] == [("nav_identity", date(2026, 1, 7))]
+    assert sorted((v.invariant, v.session) for v in found) == [
+        ("nav_identity", date(2026, 1, 7)),
+        ("rows_match_events", date(2026, 1, 7)),  # the row no longer equals its hashed event
+    ]
+
+
+def test_audit_catches_an_edited_starting_capital(tmp_path: Path) -> None:
+    prices = fixture_prices()
+    con, run = run_scenario(prices, load_scenario(SCENARIO_YAML), tmp_path / "u.sqlite")
+    con.execute("DROP TRIGGER IF EXISTS funds_no_update")
+    con.execute("UPDATE funds SET starting_capital = 1000000")
+    result = audit(con, run.owner_id, run.fund_id, prices)
+    assert [v.invariant for v in result.violations] == ["rows_match_events"]
+    assert "FUND_INIT says 100,000.00" in result.violations[0].detail
+    # every reader takes capital from the hashed event, never the edited row
+    assert store.get(con, run.owner_id, run.fund_id).starting_capital == 100_000
+
+
+def test_audit_catches_a_fill_row_that_disagrees_with_its_event(tmp_path: Path) -> None:
+    prices = fixture_prices()
+    con, run = run_scenario(prices, load_scenario(SCENARIO_YAML), tmp_path / "u.sqlite")
+    con.execute("DROP TRIGGER fills_no_update")
+    con.execute("UPDATE fills SET quantity = quantity + 1 WHERE ticker = 'CCC'")
+    invariants = {v.invariant for v in audit(con, run.owner_id, run.fund_id, prices).violations}
+    assert "rows_match_events" in invariants and "nav_identity" in invariants
+
+
+def test_audit_catches_a_split_the_session_loop_missed(tmp_path: Path) -> None:
+    prices = fixture_prices()
+    con, run = run_scenario(prices, load_scenario(SCENARIO_YAML), tmp_path / "u.sqlite")
+    con.execute("DROP TRIGGER IF EXISTS ledger_events_no_delete")
+    con.execute("DELETE FROM ledger_events WHERE event_type = 'split_adjustment'")
+    invariants = {v.invariant for v in audit(con, run.owner_id, run.fund_id, prices).violations}
+    assert "holdings_match_splits" in invariants and "hash_chain" in invariants
 
 
 def test_audit_catches_a_fill_off_the_close(tmp_path: Path) -> None:

@@ -111,7 +111,9 @@ class PaperBroker:
     def submit(self, order: OrderRequest) -> OrderAck:
         fund = store.get(self.con, self.owner_id, order.fund_id)
         placed = self.clock.session()
-        fill_session = self.prices.next_session(placed)
+        # Never a close that happened before the order: with a stale build (live, the build ends
+        # Friday and it's Wednesday) the next session is after today, not after the build's end.
+        fill_session = self.prices.next_session(max(placed, self.clock.now().date()))
         ticker = order.ticker.strip().upper()
         with ledger.transaction(self.con):
             reason, quantity = self._refusal(fund, ticker, order, placed)
@@ -192,6 +194,16 @@ class PaperBroker:
         for o in due:
             ratio = self.prices.split_ratio(o.ticker, o.placed, session)
             quantity = o.quantity * ratio
+            if ratio != 1.0 and o.side is OrderSide.BUY:
+                quantity = _whole(quantity)  # whole shares on the new basis, rounded down
+                if quantity < 1:
+                    self._reject_order(
+                        fund_id,
+                        o,
+                        session,
+                        f"after the {o.ticker} split the order is less than one whole share",
+                    )
+                    continue
             close = self.prices.close(o.ticker, session)
             if close is None:
                 self._reject_order(
@@ -225,7 +237,20 @@ class PaperBroker:
                         " (fund v1 holds longs only)",
                     )
                     continue
-                quantity = min(quantity, held)
+                if quantity >= held - books.QUANTITY_EPSILON:
+                    quantity = held  # the whole position, fraction included
+                elif ratio != 1.0:
+                    quantity = _whole(quantity)
+                if b.cash + quantity * price - limits.commission_per_order < 0:
+                    self._reject_order(
+                        fund_id,
+                        o,
+                        session,
+                        f"the sale's proceeds ({quantity * price:,.2f}) don't cover the"
+                        f" {limits.commission_per_order:,.2f} commission and cash would go"
+                        " below zero",
+                    )
+                    continue
             record = books.FillRecord(
                 id=self.rec.new_id(),
                 order_id=o.id,
@@ -307,8 +332,8 @@ class PaperBroker:
                 return f"less than one whole share ({order.quantity:g})", 0.0
             return None, q
         b = books.book_at(self.con, self.owner_id, fund.id, fund.starting_capital, placed)
-        already = sum(
-            o.quantity
+        already = sum(  # on today's share basis: a split since a sale was placed scales it
+            o.quantity * self.prices.split_ratio(ticker, o.placed, placed)
             for o in pending_orders(self.con, self.owner_id, fund.id)
             if o.ticker == ticker and o.side is OrderSide.SELL
         )

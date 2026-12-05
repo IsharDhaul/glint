@@ -49,7 +49,8 @@ def test_from_build(tmp_path: Path) -> None:
     m = pb.mark("AAA", D[3])
     assert m is not None and not m.frozen
     assert pb.mark("AAA", date(2025, 12, 31)) is None
-    assert [s.ratio for s in pb.splits_on("AAA", D[2])] == [2.0]
+    assert [s.ratio for s in pb.splits_between("AAA", D[1], D[2])] == [2.0]
+    assert pb.splits_between("AAA", D[2], D[4]) == []
     assert pb.split_ratio("AAA", D[0], D[4]) == 2.0
     assert pb.split_ratio("AAA", D[2], D[4]) == 1.0  # split at D[2]'s open is already in
     ref = pb.company("AAB")

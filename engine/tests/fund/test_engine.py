@@ -68,6 +68,40 @@ def test_brake_turns_autonomous_back_to_human(tmp_path: Path) -> None:
     assert store.mode(con, owner, fund.id) is FundMode.HUMAN
 
 
+def test_a_tightened_brake_fires_at_the_next_session(tmp_path: Path) -> None:
+    """Down 9% under the default brake: nothing. A new mandate version puts the brake at -5%;
+    the next session is engaged for the first time, so the brake fires though NAV didn't move."""
+    days = [date(2026, 3, 2) + timedelta(days=i) for i in range(4)]
+    prices = price_book(days, {"SPY": [400.0] * 4, "AAA": [100.0, 100.0, 90.0, 90.0]})
+    con, owner = user_db(tmp_path / "u.sqlite")
+    fund = store.start(con, owner, inception=days[0], capital=10_000)
+    engine.advance(con, owner, fund.id, prices, days[0])
+    PaperBroker(con, owner, prices, ReplayClock(prices.calendar, days[0])).submit(
+        OrderRequest(fund_id=fund.id, ticker="AAA", side=OrderSide.BUY, quantity=99)
+    )
+    engine.advance(con, owner, fund.id, prices, days[2])
+    assert ledger.events(con, owner, fund.id, types=(T.MODE_CHANGE,)) == []
+    limits = mandates.current_mandate(con, owner, fund.id).limits
+    mandates.new_version(con, owner, fund.id, limits.model_copy(update={"drawdown_brake": -0.05}))
+    engine.advance(con, owner, fund.id, prices, days[3])
+    (change,) = ledger.events(con, owner, fund.id, types=(T.MODE_CHANGE,))
+    assert change.session == days[3] and change.payload["reason"] == "drawdown_brake"
+
+
+def test_opening_a_fund_is_all_or_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    con, owner = user_db(tmp_path / "u.sqlite")
+    prices = fixture_prices()
+
+    def boom(*_: object, **__: object) -> None:
+        raise RuntimeError("crash while processing the inception session")
+
+    monkeypatch.setattr(engine, "advance", boom)
+    with pytest.raises(RuntimeError):
+        engine.open_fund(con, owner, prices, capital=1_000, name="x")
+    assert store.current(con, owner) is None
+    assert con.execute("SELECT count(*) FROM ledger_events").fetchone()[0] == 0
+
+
 def test_new_mandate_versions_reach_the_ledger_and_the_broker(tmp_path: Path) -> None:
     con, owner = user_db(tmp_path / "u.sqlite")
     prices = fixture_prices()

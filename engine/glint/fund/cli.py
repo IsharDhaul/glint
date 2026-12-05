@@ -86,11 +86,10 @@ def init(
     _, prices = _build(db)
     con, owner = _user()
     try:
-        f = store.start(con, owner, inception=prices.latest, capital=capital, name=name)
+        f = engine.open_fund(con, owner, prices, capital=capital, name=name)
     except store.FundExistsError as exc:
         console.print(f"[red]error:[/red] {exc}")
         raise typer.Exit(1) from exc
-    engine.advance(con, owner, f.id, prices, prices.latest)
     console.print(
         f"Started [bold]{f.name}[/bold] (paper only) with {_money(f.starting_capital)} USD"
         f" on {f.inception}, mandate v1 from config/mandate.yaml, human mode."

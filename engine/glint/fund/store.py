@@ -41,12 +41,21 @@ def default_capital() -> float:
     return float(load_mandate().starting_capital)
 
 
-def _record(row: sqlite3.Row) -> FundRecord:
+def _record(con: sqlite3.Connection, owner_id: str, row: sqlite3.Row) -> FundRecord:
+    """The fund, with its starting capital and inception from the hashed FUND_INIT event, not
+    the editable `funds` row (the audit flags a row that disagrees with its event)."""
+    init = ledger.events(con, owner_id, row["id"], types=(LedgerEventType.FUND_INIT,))
+    if init:
+        capital = float(init[0].payload["starting_capital"])
+        inception = date.fromisoformat(str(init[0].payload["inception"]))
+    else:  # only inside `start`, before its FUND_INIT is appended
+        capital = float(row["starting_capital"])
+        inception = date.fromisoformat(row["inception"])
     return FundRecord(
         id=row["id"],
         name=row["name"],
-        inception=date.fromisoformat(row["inception"]),
-        starting_capital=float(row["starting_capital"]),
+        inception=inception,
+        starting_capital=capital,
         created_at=datetime.fromisoformat(row["created_at"]),
     )
 
@@ -56,7 +65,7 @@ def current(con: sqlite3.Connection, owner_id: str) -> FundRecord | None:
         "SELECT * FROM funds WHERE owner_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
         (owner_id,),
     ).fetchone()
-    return None if row is None else _record(row)
+    return None if row is None else _record(con, owner_id, row)
 
 
 def get(con: sqlite3.Connection, owner_id: str, fund_id: str) -> FundRecord:
@@ -65,7 +74,16 @@ def get(con: sqlite3.Connection, owner_id: str, fund_id: str) -> FundRecord:
     ).fetchone()
     if row is None:
         raise FundError(f"No fund {fund_id!r} for this owner")
-    return _record(row)
+    return _record(con, owner_id, row)
+
+
+def row_values(con: sqlite3.Connection, owner_id: str, fund_id: str) -> tuple[float, date]:
+    """The `funds` row's own capital and inception (for the audit's comparison)."""
+    row = con.execute(
+        "SELECT starting_capital, inception FROM funds WHERE owner_id = ? AND id = ?",
+        (owner_id, fund_id),
+    ).fetchone()
+    return float(row[0]), date.fromisoformat(row[1])
 
 
 def start(

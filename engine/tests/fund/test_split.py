@@ -69,3 +69,46 @@ def test_an_order_placed_before_a_split_fills_on_the_new_basis(tmp_path: Path) -
     assert (q, session) == (200.0, DAYS[3].isoformat())
     assert price == pytest.approx(45.0 * 1.0005)
     assert run.audit is not None and run.audit.violations == []
+
+
+def test_a_split_dated_on_a_non_session_is_applied_at_the_next_session(tmp_path: Path) -> None:
+    """A split executed on Saturday 02-07 reaches the book at Monday 02-09's open."""
+    days = [*DAYS, date(2026, 2, 9)]
+    prices = price_book(
+        days,
+        {"SPY": [400.0] * 6, "AAA": [90.0] * 5 + [45.0]},
+        splits={"AAA": [Split(date(2026, 2, 7), 1, 2)]},
+    )
+    scenario = Scenario(
+        start=days[0],
+        capital=100_000,
+        orders=[ScenarioOrder(after=days[0], ticker="AAA", side=OrderSide.BUY, quantity=500)],
+    )
+    con, run = run_scenario(prices, scenario, tmp_path / "u.sqlite")
+    (adj,) = ledger.events(con, run.owner_id, run.fund_id, types=(T.SPLIT_ADJUSTMENT,))
+    assert adj.session == days[5] and adj.payload["execution_date"] == "2026-02-07"
+    assert adj.payload["quantity_after"] == 1000
+    assert run.sessions[4].nav == pytest.approx(run.sessions[5].nav, abs=1e-6)
+    assert run.audit is not None and run.audit.violations == []
+
+
+def test_a_reverse_split_before_a_buy_fills_rounds_down_to_whole_shares(tmp_path: Path) -> None:
+    """1-for-10 at 02-05's open: 25 shares ordered become 2 (not 2.5); 5 become 0.5, rejected."""
+    prices = price_book(
+        DAYS,
+        {"SPY": [400.0] * 5, "AAA": [90.0, 90.0, 90.0, 900.0, 900.0]},
+        splits={"AAA": [Split(DAYS[3], 10, 1)]},
+    )
+    scenario = Scenario(
+        start=DAYS[0],
+        capital=100_000,
+        orders=[
+            ScenarioOrder(after=DAYS[2], ticker="AAA", side=OrderSide.BUY, quantity=25),
+            ScenarioOrder(after=DAYS[2], ticker="AAA", side=OrderSide.BUY, quantity=5),
+        ],
+    )
+    con, run = run_scenario(prices, scenario, tmp_path / "u.sqlite")
+    assert [r[0] for r in con.execute("SELECT quantity FROM fills").fetchall()] == [2.0]
+    (rej,) = ledger.events(con, run.owner_id, run.fund_id, types=(T.ORDER_REJECTED,))
+    assert "less than one whole share" in rej.payload["reason"]
+    assert run.audit is not None and run.audit.violations == []
