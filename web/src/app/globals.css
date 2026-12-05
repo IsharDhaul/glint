@@ -10,6 +10,7 @@
 /* Hallmark · waive 25 · Presets: a Keep in mind note shows three lines of a 30rem column, about 70 characters each · the linter counts the clamped note's full text against its three visible lines; Read more opens the full note at the same measure */
 /* Hallmark · dismissed 49 · SieveBar: a tray's long text is its tooltip, set to wrap in a 15rem box; the tray's own label truncates */
 /* Hallmark · waive 80 · hairline line figures (components/ui/Figure): aria-hidden, at most 14rem wide, in token colours, beside words that say it all · the user asked for hairline figures on Home's feature sections and on the empty and loading states */
+/* Hallmark · dropped from "/" the screener's /?s= links, its filter field, headings (untitled screen, filters, sieve, results, near misses) and table figures · they moved with the Screener to /screener (the user's decision): next.config.ts redirects /?s= links there, and the preset and back links now point at /screener?s= */
 /* Hallmark · answered F25 · on phones and tablets the filter panel moves into the Filters sheet, one tap from the bar that counts its filters */
 
 @import "tailwindcss";

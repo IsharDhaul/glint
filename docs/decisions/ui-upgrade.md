@@ -283,3 +283,9 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
 - 2026-12-05: **Two 20px controls the 39b waiver had been covering now stand 32px:** Home's "Find a company" link and the near-miss ticker buttons. The waiver's guard says every control is 32px, so it now holds; the sieve's trays remain the only waived item.
 - 2026-12-05: **Timeouts under machine load, not faults.** Some specs timed out while two other worktrees' Python suites held the machine at load averages of 20 to 31: axe page scans, and the presets, dictionary and as-of tests waiting for mock data. Each passed when rerun with 1 or 2 workers; the accessibility spec passed 66 of 66 on 2 workers.
   - I briefly excluded `.hairline` from axe and gave the kit-overlays test a 60-second timeout, on a first measurement that the figures made axe six times slower. A warm repeat showed no real difference (1.27s full against 1.42s excluding), so both test changes were reverted: `e2e/` is untouched by this branch.
+
+## Phase 6 (final pass)
+
+- 2026-12-05: **The full Hallmark audit** covered 16 routes against a production build: 6 FAIL and 0 REFLEX, against 15 and 15 before. It is written up in `docs/ui-audit-after.md`.
+  - Four of the FAILs are the known false positives (56 twice; 73 on the Screener and on Presets).
+  - Two are the kept-record check reading the old Screener at `/`. It moved to `/screener`, so its `/?s=` links, filter field, headings and table figures show as "gone" from `/`. That is on the record in the stamp as a `dropped` line naming the move and the redirect. The linter matched the headings it could; the encoded links can't be listed one by one.
