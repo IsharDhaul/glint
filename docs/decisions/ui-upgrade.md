@@ -267,3 +267,7 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
 - **Copy left as found** (`copy: verbatim`): the Presets lede's "unless its card says otherwise" (a preset is now a row), and the stubs' "(see PLAN.md §5.2)".
 - **Fonts:** Atkinson Hyperlegible Next is still in `package.json` but unused, since removing it is a dependency change. Almanac's Hanken Grotesk and Newsreader were replaced by IBM Plex, so no new font packages.
 - **Checks at `015b71f`:** `npm run lint`, `npm run typecheck` and `npm test` (574 tests) pass. Nothing is known to fail. The last full e2e run (168 of 168) was at `036ab2b`. Per-screen specs passed after each later commit, a few only on retry because of dev compiles. Still to run on the two Phase 5 commits: e2e, a11y and the render audit.
+
+## Resumed in the worktree
+
+- 2026-12-05: **Rebased onto `origin/main` at `767130b`.** That brings in #113 (CONTRACT: display names), #114 and #115 (WT-28 fictional calls) and #116 (WT-29 research). All 25 commits applied with no conflicts. `npm run lint`, `typecheck` and `test` pass (575 tests). The branch was already pushed as a backup, so `origin/ui-upgrade` now has the pre-rebase history; a later push needs `--force-with-lease`, and none has been made.
