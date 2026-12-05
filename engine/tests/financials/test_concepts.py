@@ -75,7 +75,14 @@ def test_debt_rules() -> None:
     nc = cm[LineItem.DEBT_NONCURRENT]
     including = "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"
     assert nc.includes_current == {"LongTermDebt", including}
-    assert nc.tags_for(Taxonomy.US_GAAP)[-1] == (Taxonomy.US_GAAP, including)  # last resort
+    convertible = ["ConvertibleDebtNoncurrent", "ConvertibleLongTermNotesPayable"]
+    tags = [t for _, t in nc.tags_for(Taxonomy.US_GAAP)]
+    assert tags[-2:] == convertible  # only where the filer's only debt is convertible
+    assert tags[-3] == including  # the last full total
+    assert dc.sum_groups["current_ltd"][-2:] == (
+        "ConvertibleDebtCurrent",
+        "ConvertibleNotesPayableCurrent",
+    )
     note = cm[LineItem.TOTAL_DEBT].note
     assert note is not None and "isn't summed" in note
     assert cm[LineItem.REVENUE].note is None

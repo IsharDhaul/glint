@@ -115,8 +115,7 @@ evidence_tags:
       LoansPayable, LoansPayableCurrent, LongTermLoansPayable, OtherLoansPayable, OtherLoansPayableCurrent,
       LoansPayableToBank, LoansPayableToBankCurrent, LongTermLoansFromBank, WarehouseAgreementBorrowings,
       LineOfCredit, LinesOfCreditCurrent, LongTermLineOfCredit,
-      ConvertibleDebt, ConvertibleDebtCurrent, ConvertibleDebtNoncurrent, ConvertibleNotesPayable,
-      ConvertibleNotesPayableCurrent, ConvertibleLongTermNotesPayable, ConvertibleSubordinatedDebtCurrent,
+      ConvertibleDebt, ConvertibleNotesPayable, ConvertibleSubordinatedDebtCurrent,
       SecuredDebt, SecuredDebtCurrent, SecuredDebtOther, SecuredLongTermDebt, UnsecuredDebt, UnsecuredDebtCurrent,
       SeniorNotes, SeniorNotesCurrent, SubordinatedDebtCurrent, SubordinatedLongTermDebt,
       JuniorSubordinatedDebentureOwedToUnconsolidatedSubsidiaryTrust,
@@ -426,14 +425,16 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [DebtCurrent, LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ShortTermBorrowings, CommercialPaper, NotesAndLoansPayable]
+      us-gaap: [DebtCurrent, LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, ShortTermBorrowings, CommercialPaper, NotesAndLoansPayable, ConvertibleDebtCurrent, ConvertibleNotesPayableCurrent]
       ifrs-full: [CurrentPortionOfLongtermBorrowings, ShorttermBorrowings]
     sum_groups:  # DebtCurrent is a total; else current LTD + short-term borrowings (CP only if no STB)
       # IFRS current bonds / notes issued are not read: a tag here would be summed with the
       # short_term pick, and short-term borrowings often already include them (TX 604, GRAB 1,680
       # equal the current-borrowings total; TLX 13 vs 12 of bonds). TSMC's current portion line
       # (59,858) includes its 57,148 of current bonds (WT-03.md 2026-11-24).
-      current_ltd: [LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, CurrentPortionOfLongtermBorrowings]
+      # Convertibles last: the current portion of a filer whose only debt is convertible notes
+      # (PANW, DDOG); a current-LTD tag, where filed, already includes them.
+      current_ltd: [LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, CurrentPortionOfLongtermBorrowings, ConvertibleDebtCurrent, ConvertibleNotesPayableCurrent]
       short_term: [ShortTermBorrowings, CommercialPaper, ShorttermBorrowings]
     # NotesAndLoansPayable replaces the short-term pick only under guards.py's checks (≥ that pick,
     # < tagged long-term debt, ≠ current maturities): often it is a total of all notes instead.
@@ -442,7 +443,7 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities]
+      us-gaap: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations, LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities, ConvertibleDebtNoncurrent, ConvertibleLongTermNotesPayable]
       ifrs-full: [LongtermBorrowings, NoncurrentPortionOfNoncurrentBondsIssued, NoncurrentPortionOfNoncurrentNotesAndDebenturesIssued]
     # IFRS bonds / notes issued are fallbacks, used only where LongtermBorrowings isn't tagged:
     # where both are tagged, borrowings usually include them (equal in SRL, ARBK, OTLY, WIT; NVO's
@@ -457,6 +458,8 @@ line_items:
     tag_notes:
       LongTermDebt: includes the current portion; don't add debt_current on top
       LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities: long-term debt and finance leases, current portion included (last resort; within ±10% of the component sum on 94% of 1,994 non-financial dates since 2023)
+      ConvertibleDebtNoncurrent: convertible notes, non-current; used only where no long-term debt tag is filed for the date, i.e. the filer's only tagged debt is convertible (PANW)
+      ConvertibleLongTermNotesPayable: convertible notes, non-current (as ConvertibleDebtNoncurrent; DDOG)
   preferred:
     kind: instant
     unit: currency
@@ -514,7 +517,7 @@ line_items:
     tag_notes:
       DebtLongtermAndShorttermCombinedAmount: the filer's total of all debt, current and non-current (fallback; within ±10% of the component sum on 84% of 1,974 non-financial dates since 2023)
       DebtAndCapitalLeaseObligations: all debt plus finance leases (fallback; within ±10% of the component sum on 81% of 1,635 non-financial dates since 2023)
-    note: debt reported only as components (notes, convertibles, loans, credit lines) without a debt total isn't summed, because components often overlap. Finance leases are added where the filing presents them outside debt; operating leases never
+    note: debt reported only as components (notes, loans, credit lines) without a debt total isn't summed, because components often overlap. Convertible notes count where they are the only debt the filer tags (debt_current / debt_noncurrent fallbacks). Finance leases are added where the filing presents them outside debt; operating leases never
   ebitda:
     kind: duration
     unit: currency
