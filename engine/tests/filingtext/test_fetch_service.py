@@ -16,6 +16,7 @@ from glint.cli import app
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT, Settings
+from glint.filingtext import cli as text_cli
 from glint.filingtext import pipeline, service
 from glint.filingtext.config import load_config
 from glint.filingtext.fetch import FetchedFiling, fetch_filing
@@ -187,6 +188,8 @@ def test_cli_prints_excerpts_with_offsets(db_dir: Path, monkeypatch: pytest.Monk
     _bulk(raw)
     materialize(FIXTURE_DIR / "AAPL-10-K", raw)
     monkeypatch.setenv("GLINT_SEC_USER_AGENT", "Glint tests glint-tests@example.org")
+    # configure_logging would bind the glint logger to CliRunner's (soon closed) stderr.
+    monkeypatch.setattr(text_cli, "configure_logging", lambda: None)
     result = CliRunner().invoke(app, ["text", "AAPL"], terminal_width=200)
     assert result.exit_code == 0, result.output
     out = result.output
