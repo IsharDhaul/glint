@@ -120,7 +120,7 @@ def make_report(
     return Made(report, digest, narrative)
 
 
-def _filing_text(ticker: str, paths: Paths) -> tuple[FilingText | None, str | None]:
+def read_filing(ticker: str, paths: Paths) -> tuple[FilingText | None, str | None]:
     """The latest annual report's text, or why there isn't any (never a reason to stop)."""
 
     async def run() -> FilingText:
@@ -135,11 +135,48 @@ def _filing_text(ticker: str, paths: Paths) -> tuple[FilingText | None, str | No
         return None, f"filing text unavailable: {type(exc).__name__}: {exc}"
 
 
-def resolve_cik(index: SearchIndex, ticker: str) -> str:
+FilingFn = Callable[[str, Paths], tuple[FilingText | None, str | None]]
+
+
+def report_on_build(
+    con: duckdb.DuckDBPyConnection,
+    ticker: str,
+    *,
+    build_id: str,
+    synthetic: bool,
+    index: SearchIndex,
+    paths: Paths,
+    user_db: UserDatabase,
+    gateway: Gateway | None,
+    no_llm: bool,
+    filing: FilingFn = read_filing,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    make_id: Callable[[], str] = new_id,
+) -> Made:
+    """A report for `ticker` on an open build (the CLI's, the API job's and the mocks' path)."""
     found = index.lookup(ticker.strip().upper())
     if found is None:
         raise ResearchError(f"no company with ticker {ticker!r} in this build")
-    return found[0].cik
+    entry, symbol = found
+    if synthetic:
+        ft, ft_reason = None, "synthetic build: no filing text"
+    else:
+        ft, ft_reason = filing(symbol, paths)
+    return make_report(
+        con,
+        entry.cik,
+        registry=registry_for_build(con),
+        build_id=build_id,
+        valuation=load_valuation(),
+        filing=ft,
+        filing_null_reason=ft_reason,
+        user_db=user_db,
+        gateway=gateway,
+        tickers=lambda t: index.lookup(t) is not None,
+        no_llm=no_llm,
+        clock=clock,
+        make_id=make_id,
+    )
 
 
 def generate_report(
@@ -148,7 +185,7 @@ def generate_report(
     settings: Settings | None = None,
     no_llm: bool = False,
     gateway: Gateway | None = None,
-    filing: Callable[[str, Paths], tuple[FilingText | None, str | None]] = _filing_text,
+    filing: FilingFn = read_filing,
 ) -> Made:
     """A report on the current build, stored in the user database."""
     s = settings or get_settings()
@@ -158,30 +195,20 @@ def generate_report(
         raise ResearchError("no build yet: run `glint refresh` (or `glint fixtures synthetic`)")
     con = connect_read_only(build_db_path(pointer, paths))
     try:
-        index = SearchIndex.from_connection(con)
-        cik = resolve_cik(index, ticker)
-        stored = index.lookup(ticker.strip().upper())
-        symbol = stored[1] if stored else ticker.upper()
-        ft, ft_reason = (
-            (None, "synthetic build: no filing text")
-            if pointer.synthetic
-            else (filing(symbol, paths))
-        )
         user_db = UserDatabase(paths.user_db)
         if not no_llm and gateway is None:
             gateway = open_gateway(s, user_db=user_db)
-        return make_report(
+        return report_on_build(
             con,
-            cik,
-            registry=registry_for_build(con),
+            ticker,
             build_id=pointer.build_id,
-            valuation=load_valuation(),
-            filing=ft,
-            filing_null_reason=ft_reason,
+            synthetic=pointer.synthetic,
+            index=SearchIndex.from_connection(con),
+            paths=paths,
             user_db=user_db,
             gateway=gateway,
-            tickers=lambda t: index.lookup(t) is not None,
             no_llm=no_llm,
+            filing=filing,
         )
     finally:
         con.close()

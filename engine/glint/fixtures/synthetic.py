@@ -61,6 +61,7 @@ from glint.fund import mock as fund_mock
 from glint.metrics.params import load_params
 from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
+from glint.research import mock as research_mock
 from glint.screen.config import load_screen_config
 from glint.universe.names import display_name
 from glint.valuation import mock as valuation_mock
@@ -889,5 +890,9 @@ def run(
         )
         # WT-28: fictional calls and their stress reads (web/mocks/calls*.json)
         calls_mock.export_mocks(mocks_dir, BUILD_ID)
+        # WT-29: plain research reports for the same companies (web/mocks/research.json)
+        research_mock.export_mocks(
+            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
+        )
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build
