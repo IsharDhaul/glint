@@ -118,6 +118,72 @@ audit:
   share_count_jump_max_ratio: 3
   coverage_drop_warn_pp: 0.02
 
+# Plausibility bounds (WT-19): metric id → [low, high], fractions as everywhere; null = no bound
+# on that side. A value outside gets EXTREME_VALUE ("outside the usual range: check the inputs")
+# and is never changed (metrics/plausibility.py). Bounds mark values that are possible but
+# usually mean a bad input or a near-zero denominator; sizes, prices, price returns and scores
+# have none. Each bound's reason is in docs/decisions/WT-19.md; the share of the default
+# universe each one flagged on build 20261204T124343Z is there too.
+plausibility:
+  # valuation
+  pe_ttm: [null, 1000]
+  earnings_yield: [-10.0, 1.0]
+  ev_ebit: [null, 1000]
+  ebit_ev: [-10.0, 1.0]
+  ev_ebitda: [null, 1000]
+  ev_sales: [null, 100]
+  p_fcf: [null, 1000]
+  fcf_yield: [-10.0, 1.0]
+  pb: [null, 100]
+  dividend_yield: [0.0, 0.25]
+  buyback_yield: [-1.0, 0.5]
+  shareholder_yield: [-1.0, 0.5]
+  ncav_to_mcap: [-50.0, 10.0]
+  # margins
+  gross_margin: [-1.0, 1.0]  # the audit's gross_margin_range
+  operating_margin: [-100.0, 1.0]
+  ebitda_margin: [-100.0, 1.0]
+  net_margin: [-100.0, 1.0]
+  fcf_margin: [-100.0, 1.0]
+  fcf_after_sbc_margin: [-100.0, 1.0]
+  sbc_to_revenue: [0.0, 5.0]
+  # returns
+  roe: [-5.0, 5.0]
+  roa: [-2.0, 1.0]
+  roic: [-1.0, 1.0]
+  greenblatt_roc: [-50.0, 50.0]
+  cash_conversion: [-20.0, 20.0]
+  # growth
+  revenue_growth_yoy: [-1.0, 10.0]
+  revenue_cagr_3y: [-1.0, 3.0]
+  revenue_cagr_5y: [-1.0, 2.0]
+  eps_growth_yoy: [-50.0, 50.0]
+  ebit_growth_yoy: [-10.0, 10.0]
+  fcf_growth_yoy: [-10.0, 10.0]
+  gross_margin_change_yoy: [-1.0, 1.0]
+  operating_margin_change_yoy: [-10.0, 10.0]
+  share_count_change_yoy: [-0.75, 5.0]
+  rule_of_40: [-100.0, 10.0]
+  # balance sheet
+  net_debt_to_ebitda: [-20.0, 20.0]
+  debt_to_equity: [null, 20]
+  current_ratio: [null, 50]
+  quick_ratio: [null, 50]
+  interest_coverage: [-1000, 1000]
+  cash_to_mcap: [null, 5.0]
+  goodwill_to_assets: [0.0, 1.0]
+  # efficiency, cash flow, payout
+  asset_turnover: [0.0, 10.0]
+  dso: [0, 730]
+  dio: [0, 1500]
+  dpo: [0, 1500]
+  cash_conversion_cycle: [-1500, 1500]
+  capex_to_revenue: [0.0, 2.0]
+  capex_to_dna: [0.0, 20.0]
+  accruals_ratio: [-2.0, 1.0]
+  payout_ratio: [0.0, 5.0]
+  fcf_payout_ratio: [0.0, 5.0]
+
 # Golden values (SPEC §5.8).
 golden:
   tolerance: 0.005

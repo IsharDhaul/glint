@@ -457,7 +457,7 @@ def test_response_metadata_and_warnings(
     r = _run(con, screen(filters=and_(cond("roic", "gte", 15))), live_registry)
     assert r.build_id == "synthetic"
     assert r.as_of.prices is not None and r.as_of.fundamentals is not None
-    assert len(r.warnings) == 1 and "0.15" in r.warnings[0]
+    assert len(r.warnings) == 1 and r.warnings[0].startswith("ROIC filter: ")
     # The threshold is applied as given (15 = 1,500%), never silently read as 0.15: at most the
     # rare synthetic outliers with tiny invested capital pass. A seed-free bound, not `== 0`.
     over = con.execute("SELECT count(*) FROM metrics_snapshot WHERE roic >= 15").fetchone()

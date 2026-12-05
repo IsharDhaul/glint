@@ -35,6 +35,7 @@ from glint.metrics.defs.composites import piotroski_parts
 from glint.metrics.history import build_history
 from glint.metrics.io import insert_frame, read_sql
 from glint.metrics.params import Params, load_params
+from glint.metrics.plausibility import apply_plausibility, check_bounds
 from glint.metrics.share_classes import (
     LISTED_COLUMN,
     ShareClassEntry,
@@ -97,6 +98,9 @@ def run_metrics(
     counts = flags.group_by("cik").agg(pl.len().cast(pl.Int64).alias("n_flags"))
     frame = frame.join(counts, on="cik", how="left").with_columns(pl.col("n_flags").fill_null(0))
     frame = compute_metrics(frame, registry, params, only=AFTER_FLAGS)
+    # Last, so a metric reading another saw its input's own note (plausibility.py).
+    check_bounds(params.plausibility, registry)
+    frame = apply_plausibility(frame, registry, params.plausibility)
     live = registry.live()
     final = companies.drop("primary_ticker").join(
         frame.select("cik", "primary_ticker"), on="cik", how="left"

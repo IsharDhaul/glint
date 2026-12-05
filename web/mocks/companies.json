@@ -696,6 +696,14 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for gross_margin_change_yoy is missing."
         },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
+        "p_fcf": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
+        },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -1048,6 +1056,14 @@
         "flag_count": 0.0
       },
       "notes": {
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "operating_margin": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for operating_margin is missing."
@@ -2920,6 +2936,10 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for pct_from_52w_high is missing."
         },
+        "pe_ttm": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
+        },
         "return_3m": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_3m is missing."
@@ -3783,6 +3803,10 @@
         "altman_z": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Real Estate."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         }
       }
     },
@@ -4132,9 +4156,25 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for accruals_ratio is missing."
         },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "ebit_ev": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for ebit_ev is missing."
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
         }
       }
     },
@@ -4395,7 +4435,16 @@
         "data_coverage": 0.96,
         "flag_count": 0.0
       },
-      "notes": {}
+      "notes": {
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        }
+      }
     },
     {
       "cik": "9000000037",
@@ -4498,6 +4547,10 @@
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
           "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -6030,6 +6083,10 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for return_12m is missing."
         },
+        "roe": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-500.0% to 500.0%): check the inputs"
+        },
         "roic": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -7201,6 +7258,10 @@
         "flag_count": 2.0
       },
       "notes": {
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
         "ebit_growth_yoy": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -7860,6 +7921,10 @@
         "ncav_to_mcap": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for ncav_to_mcap is missing."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         }
       }
     },
@@ -8221,6 +8286,10 @@
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
         },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -8440,6 +8509,10 @@
         "interest_coverage": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for interest_coverage is missing."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         }
       }
     },
@@ -9020,6 +9093,10 @@
         "fcf_payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -9853,6 +9930,10 @@
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
         },
+        "interest_coverage": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1,000.00x to 1,000.00x): check the inputs"
+        },
         "net_debt_to_ebitda": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -10233,6 +10314,10 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
         },
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
         "current_ratio": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
@@ -10241,9 +10326,17 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
         },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
         "dpo": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
         },
         "ebit_ev": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -10265,6 +10358,10 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
         },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "goodwill_to_assets": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for goodwill_to_assets is missing."
@@ -10285,6 +10382,10 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
         },
+        "ncav_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-5000.0% to 1000.0%): check the inputs"
+        },
         "net_debt_to_ebitda": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
@@ -10300,6 +10401,10 @@
         "roic": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
         }
       }
     },
@@ -11028,6 +11133,10 @@
         "cash_conversion": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
         },
         "ebit_growth_yoy": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -12661,6 +12770,10 @@
           "code": "NO_INTEREST_EXPENSE",
           "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
         },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -12997,9 +13110,21 @@
         "flag_count": 0.0
       },
       "notes": {
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
         }
       }
     },
@@ -14403,6 +14528,10 @@
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
         },
+        "p_fcf": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
+        },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -15124,8 +15253,8 @@
           "message": "Synthetic: a required input for piotroski_f is missing."
         },
         "roic": {
-          "code": "ASSUMED_TAX_RATE",
-          "message": "Pre-tax income ≤ 0: used the 21% rate."
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs; also: Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -15438,6 +15567,14 @@
         "buyback_yield": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for buyback_yield is missing."
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
         },
         "net_debt_to_ebitda": {
           "code": "MISSING_INPUT",
@@ -18469,6 +18606,10 @@
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "pb": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 100.00x): check the inputs"
         }
       }
     },
@@ -19057,6 +19198,10 @@
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
+        },
+        "p_fcf": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
         },
         "rule_of_40": {
           "code": "MISSING_INPUT",
@@ -21354,6 +21499,10 @@
         "interest_coverage": {
           "code": "NO_INTEREST_EXPENSE",
           "message": "interest_coverage: interest expense is zero for the TTM to 2025-09-30"
+        },
+        "roic": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs"
         }
       }
     },
@@ -21785,7 +21934,28 @@
         "data_coverage": 0.95,
         "flag_count": 1.0
       },
-      "notes": {}
+      "notes": {
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
+        }
+      }
     },
     {
       "cik": "9000000176",
@@ -22628,9 +22798,17 @@
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
         },
+        "ev_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
+        },
         "net_debt": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for net_debt is missing."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "return_3m": {
           "code": "MISSING_INPUT",
@@ -23537,8 +23715,8 @@
           "message": "Synthetic: a required input for roe is missing."
         },
         "roic": {
-          "code": "ASSUMED_TAX_RATE",
-          "message": "Pre-tax income ≤ 0: used the 21% rate."
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs; also: Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -24914,6 +25092,14 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for cash_to_mcap is missing."
         },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
@@ -25014,9 +25200,25 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for cash_to_mcap is missing."
         },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
         }
       }
     },
@@ -25542,6 +25744,10 @@
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
         },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
         "p_fcf": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for p_fcf is missing."
@@ -25649,6 +25855,10 @@
         "pb": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for pb is missing."
+        },
+        "pe_ttm": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
         },
         "piotroski_f": {
           "code": "MISSING_INPUT",
@@ -26477,6 +26687,10 @@
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "pe_ttm": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
         }
       }
     },
@@ -27634,6 +27848,10 @@
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for momentum_12_1 is missing."
         },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
@@ -28291,8 +28509,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "roic": {
-          "code": "ASSUMED_TAX_RATE",
-          "message": "Pre-tax income ≤ 0: used the 21% rate."
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs; also: Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -28583,8 +28801,8 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "roic": {
-          "code": "ASSUMED_TAX_RATE",
-          "message": "Pre-tax income ≤ 0: used the 21% rate."
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs; also: Pre-tax income ≤ 0: used the 21% rate."
         }
       }
     },
@@ -28670,9 +28888,29 @@
         "flag_count": 1.0
       },
       "notes": {
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "revenue_cagr_5y": {
           "code": "MISSING_INPUT",
@@ -29350,6 +29588,10 @@
         "flag_count": 1.0
       },
       "notes": {
+        "ncav_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-5000.0% to 1000.0%): check the inputs"
+        },
         "sbc_to_revenue": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for sbc_to_revenue is missing."
@@ -30037,6 +30279,22 @@
         "altman_z": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for altman_z is missing."
+        },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "ncav_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-5000.0% to 1000.0%): check the inputs"
         }
       }
     },
@@ -30973,6 +31231,10 @@
         "ev_ebit": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "ev_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
         },
         "fcf_growth_yoy": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -32309,6 +32571,10 @@
         "p_fcf": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for p_fcf is missing."
+        },
+        "roic": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 100.0%): check the inputs"
         }
       }
     },
@@ -32669,6 +32935,10 @@
         "fcf_growth_yoy": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for fcf_growth_yoy is missing."
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -33213,6 +33483,10 @@
         "fcf_payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "p_fcf": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -34138,6 +34412,10 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Real Estate."
         },
+        "debt_to_equity": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 20.00x): check the inputs"
+        },
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
@@ -34373,6 +34651,10 @@
         "ebit_growth_yoy": {
           "code": "INSUFFICIENT_HISTORY",
           "message": "Synthetic: not enough history for this metric."
+        },
+        "ev_ebit": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 1,000.00x): check the inputs"
         }
       }
     },
@@ -34458,6 +34740,18 @@
         "flag_count": 1.0
       },
       "notes": {
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
+        },
         "roic": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for roic is missing."
@@ -34817,6 +35111,10 @@
         "gross_margin": {
           "code": "DERIVED_INPUT",
           "message": "Gross profit = revenue − cost of revenue."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         }
       }
     },
@@ -35478,9 +35776,21 @@
         "flag_count": 0.0
       },
       "notes": {
+        "cash_to_mcap": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (at most 500.0%): check the inputs"
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
+        },
         "ev_ebit": {
           "code": "MISSING_INPUT",
           "message": "Synthetic: a required input for ev_ebit is missing."
+        },
+        "fcf_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
         },
         "greenblatt_roc": {
           "code": "NEGATIVE_DENOMINATOR",
@@ -35573,6 +35883,10 @@
         "altman_z": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Insurance."
+        },
+        "cash_conversion": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "cash_conversion_cycle": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -36410,9 +36724,17 @@
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Banks."
         },
+        "dividend_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (0.0% to 25.0%): check the inputs"
+        },
         "dpo": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Banks."
+        },
+        "earnings_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-1000.0% to 100.0%): check the inputs"
         },
         "ebit_ev": {
           "code": "NOT_APPLICABLE_SECTOR",
@@ -36473,6 +36795,10 @@
         "roic": {
           "code": "NOT_APPLICABLE_SECTOR",
           "message": "Not meaningful for Banks."
+        },
+        "shareholder_yield": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-100.0% to 50.0%): check the inputs"
         }
       }
     },
@@ -36813,6 +37139,10 @@
         "eps_growth_yoy": {
           "code": "NEGATIVE_DENOMINATOR",
           "message": "Denominator ≤ 0: not meaningful."
+        },
+        "net_debt_to_ebitda": {
+          "code": "EXTREME_VALUE",
+          "message": "outside the usual range (-20.00x to 20.00x): check the inputs"
         },
         "payout_ratio": {
           "code": "NEGATIVE_DENOMINATOR",

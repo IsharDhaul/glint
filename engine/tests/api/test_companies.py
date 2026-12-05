@@ -14,6 +14,7 @@ from glint.api.routers.companies import sec_filing_url
 from glint.api.search import Entry, SearchIndex, ticker_key
 from glint.contracts.enums import Kind, Sector
 from glint.contracts.metrics import MetricRegistry
+from glint.universe.names import display_name
 from tests.api.conftest import ClientFor, write_test_build
 
 VECTORS: list[dict[str, str]] = json.loads((Path(__file__).parent / "lz_vectors.json").read_text())[
@@ -46,7 +47,8 @@ def search_data_dir(
         assert template is not None and snap is not None
         for cik, name, tickers, mcap in EXTRA_COMPANIES:
             row = dict(zip(cols, template, strict=True))
-            row |= {"cik": cik, "name": name, "tickers": tickers, "primary_ticker": tickers[0]}
+            row |= {"cik": cik, "name": name, "tickers": tickers, "primary_ticker": tickers[0],
+                    "display_name": display_name(name)}  # fmt: skip
             con.execute(
                 f"INSERT INTO companies ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
                 list(row.values()),
@@ -79,6 +81,12 @@ def test_misspelt_name_finds_the_company(search_client: TestClient) -> None:
     hits = _search(search_client, "orchad")
     assert "SYNOR" in [h["ticker"] for h in hits]
     assert next(h for h in hits if h["ticker"] == "SYNOR")["match"] == "fuzzy"
+
+
+def test_search_shows_the_display_name(search_client: TestClient) -> None:
+    """WT-19: "Synthetic Orchard Inc." is shown without its legal form."""
+    hit = next(h for h in _search(search_client, "SYNOR") if h["ticker"] == "SYNOR")
+    assert hit["name"] == "Synthetic Orchard"
 
 
 @pytest.mark.parametrize("q", ["synh b", "SYNH.B", "synh-b", "SYNHB", "synh/b"])

@@ -68,6 +68,7 @@ from glint.metrics.io import insert_frame as append_frame
 from glint.metrics.stage import MetricsStage
 from glint.pipeline.price_bars import bars_for_build, load_prices_config
 from glint.universe.build import COMPANIES_FILE, CONTRACT_COLUMNS, write_companies
+from glint.universe.names import display_names
 from glint.universe.predecessors import load_predecessors
 
 COMPANIES_STAMP = "_companies.pipeline.json"
@@ -339,6 +340,8 @@ class Companies(BaseStage):
                 f"{missing:,} CIKs have no submissions record (kind and foreign status unverified)"
             )
         df = pl.read_parquet(folder / COMPANIES_FILE).select(CONTRACT_COLUMNS)
+        # Filled here, not in companies.parquet, so a parquet built before WT-19 still works.
+        df = df.with_columns(display_names(pl.col("name")).alias("display_name"))
         with connect_build(ctx) as con:
             insert_frame(con, "companies", df)
         return Outcome(counts=universe_counts(df), warnings=warnings, note=note)

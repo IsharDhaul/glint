@@ -1,5 +1,6 @@
 """The config registries parse and agree with the contracts."""
 
+import re
 from typing import Any
 
 import yaml
@@ -99,8 +100,13 @@ def test_thresholds_cover_every_flag() -> None:
 
 def test_empty_override_files_parse() -> None:
     overrides = load("sector_overrides.yaml")["overrides"]
-    assert [o["ticker"] for o in overrides] == ["QVCG", "MELI", "NUTX", "EBAY", "ETSY", "PYPL"]
-    assert all(o["reason"] for o in overrides)
+    tickers = [o["ticker"] for o in overrides]
+    assert tickers[:6] == ["QVCG", "MELI", "NUTX", "EBAY", "ETSY", "PYPL"]
+    assert {"EXPE", "A"} <= set(tickers)  # WT-19's sector review starts with these two
+    assert len(tickers) == len(set(tickers))
+    # Every override cites the company's own filing by accession (WT-19 gotcha: never a vendor).
+    accn = re.compile(r"accn \d{10}-\d{2}-\d{6}")
+    assert [o["ticker"] for o in overrides if not accn.search(o["reason"])] == []
     share_classes = load("share_classes.yaml")
     ciks = [c["cik"] for c in share_classes["companies"]]
     assert ciks == []  # BRK from its cover; HUBG, DUOL from cover + quote (`unlisted_economic`)
