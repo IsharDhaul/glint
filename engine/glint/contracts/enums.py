@@ -431,3 +431,14 @@ class AnswerLabel(StrEnum):
     ANSWERED = "answered"
     PARTLY_ANSWERED = "partly_answered"
     DEFLECTED = "deflected"
+
+
+class DiffCause(StrEnum):
+    """Why a company entered or left a saved screen between two runs (WT-12)."""
+
+    FILTERS = "filters"  # one or more filters changed state; see `changes`
+    UNIVERSE = "universe"  # it joined or left the default universe (new filer, excluded)
+    SCREEN_EDITED = "screen_edited"  # the screen changed between the runs: not comparable
+    # the previous run kept no filter detail (e.g. a run stored before USER_SCHEMA_VERSION 2):
+    # entered/left are exact, the filter responsible is unknown
+    NOT_RECORDED = "not_recorded"

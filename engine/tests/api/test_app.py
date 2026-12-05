@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from glint.api.app import create_app
+from glint.api.errors import PRESET_BODY_HINT
 from tests.api.test_plan_stubs import PLAN_STUBS
 
 MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
@@ -26,12 +27,23 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
 STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/screens", None),
     ("POST", "/api/screens", {"name": "x", "screen": {}}),
+    ("GET", "/api/screens/export", None),
+    ("POST", "/api/screens/import", {"screens": [{"name": "x", "screen": {}}]}),
     ("GET", "/api/screens/s1", None),
     ("PUT", "/api/screens/s1", {"name": "x", "screen": {}}),
-    ("DELETE", "/api/screens/s1", None),
+    ("PATCH", "/api/screens/s1", {"name": "y"}),
+    ("DELETE", "/api/screens/s1?confirm=x", None),
+    ("POST", "/api/screens/s1/duplicate", None),
+    ("GET", "/api/screens/s1/runs", None),
+    ("POST", "/api/screens/s1/runs", None),
     ("GET", "/api/screens/s1/diff", None),
+    ("GET", "/api/watchlists", None),
+    ("POST", "/api/watchlists", {"name": "x"}),
     ("GET", "/api/watchlists/w1", None),
+    ("PATCH", "/api/watchlists/w1", {"name": "y"}),
+    ("DELETE", "/api/watchlists/w1?confirm=x", None),
     ("POST", "/api/watchlists/w1/items", {"ticker": "AAPL"}),
+    ("PATCH", "/api/watchlists/w1/items/AAPL", {"note": "watch margins"}),
     ("DELETE", "/api/watchlists/w1/items/AAPL", None),
     ("POST", "/api/nl-screen", {"prompt": "profitable small caps"}),
 ]
@@ -98,6 +110,32 @@ def test_stub_routes_return_501_error_model(
         "path": None,
     }
     assert "WT-" in r.json()["message"]
+
+
+@pytest.mark.parametrize("url", ["/api/screens/s1", "/api/watchlists/w1"])
+def test_deleting_a_screen_or_watchlist_needs_confirm(bare_client: TestClient, url: str) -> None:
+    """Never delete a user's data without a confirmation in the API contract (WT-12)."""
+    r = bare_client.delete(url)
+    assert r.status_code == 422, r.text
+    assert r.json()["path"] == ["query", "confirm"]
+    assert r.json()["error"] == "INVALID_REQUEST"
+
+
+def test_saved_screen_body_errors_are_invalid_request_not_preset_hint(
+    bare_client: TestClient,
+) -> None:
+    """Only /api/screen and /api/screen/export take a Screen body; /api/screens is WT-12's."""
+    r = bare_client.post("/api/screens", json={"name": "", "screen": {}})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"] == "INVALID_REQUEST"
+    assert r.json()["message"] != PRESET_BODY_HINT
+
+
+def test_a_whole_preset_posted_to_screen_gets_the_hint(client: TestClient) -> None:
+    r = client.post("/api/screen", json={"id": "magic-formula", "screen": {"limit": 5000}})
+    assert r.status_code == 422, r.text
+    assert r.json()["error"] == "INVALID_SCREEN"
+    assert r.json()["message"] == PRESET_BODY_HINT
 
 
 def test_every_openapi_path_is_covered() -> None:

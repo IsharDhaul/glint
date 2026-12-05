@@ -30,6 +30,8 @@ class ApiError(Exception):
 PRESET_BODY_HINT = (
     "This looks like a whole preset: POST its `screen` object (`.preset.screen`), not the preset"
 )
+SCREEN_RUN_PATHS = frozenset({"/api/screen", "/api/screen/export"})
+"""Routes whose body is a Screen: their 422s are INVALID_SCREEN. Not /api/screens/... (WT-12)."""
 DISCRIMINATOR_TAGS = frozenset({"condition", "group"})  # pydantic union tags, not Screen fields
 
 
@@ -95,7 +97,7 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _invalid(request: Request, exc: RequestValidationError) -> JSONResponse:  # pyright: ignore[reportUnusedFunction]
         errors: list[dict[str, Any]] = list(exc.errors())
         message = str(errors[0].get("msg", "invalid request")) if errors else "invalid request"
-        is_screen = request.url.path.startswith("/api/screen")
+        is_screen = request.url.path in SCREEN_RUN_PATHS
         body: object = exc.body
         if is_screen and isinstance(body, dict) and "screen" in body:
             message = PRESET_BODY_HINT

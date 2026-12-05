@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glint.contracts.enums import Exchange, FlagId, FlagSeverity, Kind, NoteCode, Sector
+from glint.contracts.enums import DiffCause, Exchange, FlagId, FlagSeverity, Kind, NoteCode, Sector
 from glint.contracts.metrics import MetricDefinition
 from glint.contracts.screen import Comparator, Screen, Within
 
@@ -36,6 +36,9 @@ class ErrorCode(StrEnum):
     USER_DB_UNAVAILABLE = "USER_DB_UNAVAILABLE"  # 503: user.sqlite can't be opened or migrated
     SCHEMA_MISMATCH = "SCHEMA_MISMATCH"  # 503
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"  # 501
+    UNKNOWN_SCREEN = "UNKNOWN_SCREEN"  # 404: no saved screen with that id for this owner
+    UNKNOWN_WATCHLIST = "UNKNOWN_WATCHLIST"  # 404: no watchlist with that id for this owner
+    CONFIRMATION_REQUIRED = "CONFIRMATION_REQUIRED"  # 409: a delete without ?confirm=<its name>
     INTERNAL = "INTERNAL"  # 500
 
 
@@ -390,14 +393,25 @@ class HistoryResponse(ApiResponse):
     points: list[HistoryPoint]
 
 
-# --- v1 (WT-12): saved screens and watchlists --------------------------------------------------
+# --- v1 (WT-12): saved screens, run diffs and watchlists ----------------------------------------
 
 
 class SavedScreenIn(_Model):
     """v1 (WT-12)."""
 
-    name: str
+    name: str = Field(min_length=1, max_length=120)
     screen: Screen
+
+
+class ScreenRunSummary(_Model):
+    """v1 (WT-12): one stored run of a saved screen on one build."""
+
+    id: str
+    build_id: str
+    run_at: datetime
+    universe_count: int
+    total: int = Field(description="Companies passing every filter (not just the first page)")
+    tickers: list[str] = Field(description="Every passing ticker, sorted")
 
 
 class SavedScreen(SavedScreenIn):
@@ -406,6 +420,7 @@ class SavedScreen(SavedScreenIn):
     id: str
     created: datetime
     updated: datetime
+    last_run: ScreenRunSummary | None = Field(description="Latest run; null if never run")
 
 
 class SavedScreenListResponse(ApiResponse):
@@ -414,17 +429,72 @@ class SavedScreenListResponse(ApiResponse):
     screens: list[SavedScreen]
 
 
+class SavedScreenRename(_Model):
+    """v1 (WT-12): PATCH /api/screens/{id}."""
+
+    name: str = Field(min_length=1, max_length=120)
+
+
+class ScreenRunListResponse(ApiResponse):
+    """v1 (WT-12): GET /api/screens/{id}/runs, newest first."""
+
+    screen_id: str
+    runs: list[ScreenRunSummary]
+
+
+class ScreenRunResponse(ApiResponse):
+    """v1 (WT-12): POST /api/screens/{id}/runs runs it on the current build (idempotent per
+    build: a second call on the same build returns the stored run unless the screen changed)."""
+
+    run: ScreenRunSummary
+
+
+class FilterSide(_Model):
+    """v1 (WT-12): one filter's state for one company in one run."""
+
+    passed: bool
+    value: CellValue = Field(description="The compared value (raw, percentile or ratio)")
+    threshold: CellValue | list[CellValue]
+    note: CellNote | None = Field(default=None, description="Why `value` is null")
+
+
+class FilterChange(_Model):
+    """v1 (WT-12): a top-level filter whose state differs between the two runs."""
+
+    filter_path: list[str | int]
+    label: str
+    metric: str = Field(description="The condition that decides it (for a group: the deciding one)")
+    cmp: Comparator
+    before: FilterSide | None = Field(
+        description="Null when the company wasn't in that run's universe"
+    )
+    after: FilterSide | None = Field(
+        description="Null when the company isn't in this run's universe"
+    )
+
+
+class DiffEntry(_Model):
+    """v1 (WT-12): one company that entered or left."""
+
+    cik: str
+    ticker: str
+    name: str
+    cause: DiffCause
+    changes: list[FilterChange] = Field(description="Non-empty when cause is `filters`")
+    note: str | None = Field(
+        default=None, description="Plain words for `universe` / `screen_edited`"
+    )
+
+
 class ScreenRunDiff(_Model):
-    """v1 (WT-12): "since last run: +4 entered, −2 left"."""
+    """v1 (WT-12): "since last run: +4 entered, −2 left", each with the filter responsible."""
 
     screen_id: str
     build_id: str
-    previous_build_id: str | None
-    entered: list[str]
-    left: list[str]
-    changed_filters: dict[str, list[str]] = Field(
-        description="ticker -> filter labels that changed state"
-    )
+    previous_build_id: str | None = Field(description="Null on the first run: nothing to compare")
+    comparable: bool = Field(description="False when the screen was edited between the runs")
+    entered: list[DiffEntry]
+    left: list[DiffEntry]
 
 
 class ScreenRunDiffResponse(ApiResponse):
@@ -433,11 +503,39 @@ class ScreenRunDiffResponse(ApiResponse):
     diff: ScreenRunDiff
 
 
+class SavedScreensExport(_Model):
+    """v1 (WT-12): GET /api/screens/export and the body of POST /api/screens/import. Ids,
+    timestamps and runs stay behind: an import always creates new screens."""
+
+    format: Literal["glint.saved-screens"] = "glint.saved-screens"
+    version: Literal[1] = 1
+    exported_at: datetime | None = None
+    screens: list[SavedScreenIn] = Field(max_length=500)
+
+
+class SavedScreensExportResponse(ApiResponse):
+    """v1 (WT-12)."""
+
+    export: SavedScreensExport
+
+
+class WatchlistIn(_Model):
+    """v1 (WT-12): POST /api/watchlists and PATCH /api/watchlists/{id}."""
+
+    name: str = Field(min_length=1, max_length=120)
+
+
 class WatchlistItemIn(_Model):
     """v1 (WT-12)."""
 
-    ticker: str
-    note: str | None = None
+    ticker: str = Field(min_length=1, max_length=12)
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class WatchlistItemNote(_Model):
+    """v1 (WT-12): PATCH /api/watchlists/{id}/items/{ticker}."""
+
+    note: str | None = Field(max_length=2000)
 
 
 class WatchlistItem(WatchlistItemIn):
@@ -450,6 +548,8 @@ class Watchlist(_Model):
     """v1 (WT-12)."""
 
     id: str
+    name: str
+    created: datetime
     items: list[WatchlistItem]
 
 
@@ -457,6 +557,12 @@ class WatchlistResponse(ApiResponse):
     """v1 (WT-12)."""
 
     watchlist: Watchlist
+
+
+class WatchlistListResponse(ApiResponse):
+    """v1 (WT-12)."""
+
+    watchlists: list[Watchlist]
 
 
 # --- v2 (WT-13): natural-language screens ------------------------------------------------------
