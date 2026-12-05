@@ -26,7 +26,7 @@
 | 23 | design-system | 6 | ✅ | #96 | 2026-12-04 | 2026-12-04 | 1 | Night (default) and Assay tokens, app shell with rail and stub routes, component kit, chart wrappers; every web dependency WT-27/31/32/34 need |
 | 24 | filing-text | 7 | ⬜ | |  | | |  |
 | 25 | valuation | 7 | ⬜ | |  | | |  |
-| 26 | fund-core ★ | 7 | 🟦 | | 2026-12-05 | | 1 | Paper broker, fills-derived book, NAV vs SPY per session, risk, outcome reviews, drawdown brake, hash-chained ledger; `glint fund init/nav/ledger/replay` and the five /api/fund routes (descriptions-only contracts diff). Audit: NAV identity, fills at closes, cash ≥ 0, chain, rows = hashed events, holdings = fills × build splits. Hand-checked spreadsheet (8 sessions, pycel). Hand-offs: risk fields in /api/fund are a contract change (WT-34); exit triggers grammar for WT-33; MSW handlers WT-34 |
+| 26 | fund-core ★ | 7 | 🟦 | #103 | 2026-12-05 | | 1 | Paper broker, fills-derived book, NAV vs SPY per session, risk, outcome reviews, drawdown brake, hash-chained ledger; `glint fund init/nav/ledger/replay` and the five /api/fund routes (descriptions-only contracts diff). Audit: NAV identity, fills at closes, cash ≥ 0, chain, rows = hashed events, holdings = fills × build splits. Hand-checked spreadsheet (8 sessions, pycel). Hand-offs: risk fields in /api/fund are a contract change (WT-34); exit triggers grammar for WT-33; MSW handlers WT-34 |
 | 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
 | 28 | fictional-calls | 7 | ⬜ | |  | | |  |
 | 29 | research ★ | 8 | ⬜ | |  | | |  |
