@@ -165,3 +165,19 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
   - the corner note describes square surfaces;
   - the swatches list the new `rule` token;
   - "Stage N" sets only the number in mono.
+
+## Unslop polish (Phase 4)
+
+Unslop ran in its polish mode. The direction comes from the Hallmark theme already in place, not a new one.
+
+- **Product:** a fundamentals-first US stock screener that computes every figure from SEC filings and shows where it came from.
+- **Character:** exact, sourced, unhurried.
+- **World:** a reference book.
+- **Moments:** the sieve and the company's figures.
+- **Signature:** the hand's magenta mark where the page points.
+
+Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `transition-all`, exclamation marks, emoji, arbitrary pixel values, or pills beyond data marks. Its rounded-corner and radius defaults yield to Almanac's square surfaces, as the brief asked.
+
+- 2026-12-05: **Home:**
+  - the "Not built yet" list reads one step quieter than the working features (names in `ink-soft` at 500, descriptions in `muted`, links in `ink-soft`), so the working list leads;
+  - the page uses the same padding as every other page, so the content's left edge lines up with the band's text on a phone (it had sat 8px further in) and the first heading sits at the same place on every page.
