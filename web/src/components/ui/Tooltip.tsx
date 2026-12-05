@@ -1,11 +1,14 @@
 import { Icon } from "@/components/ui/Icon";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Popover, type PopoverTriggerProps } from "./Popover";
 
 /**
- * Hover- and keyboard-reachable tooltip (SPEC §3.5). The trigger is focusable and points at the
- * tip with aria-describedby, so screen readers announce it on focus. When the trigger is itself a
- * link or button, pass children as a function: it gets the aria-describedby to put on that
- * control, and the wrapper adds no tab stop of its own.
+ * Hover- and keyboard-reachable tooltip (SPEC §3.5), on the kit's single Popover (WT-27: the v0.1
+ * audit found CSS tooltips stacking and clipped under the sticky header). One opens at a time,
+ * portalled above everything, flipped and shifted to stay on screen; Esc closes it. When the
+ * trigger is itself a link or button, pass children as a function: it gets the props to spread on
+ * that control (ref, focus and hover handlers, aria-describedby while open), and no extra tab stop
+ * is added.
  */
 export function Tooltip({
   tip,
@@ -14,31 +17,28 @@ export function Tooltip({
   className = "",
 }: {
   tip: ReactNode;
-  children: ReactNode | ((describedBy: { "aria-describedby": string }) => ReactNode);
+  children: ReactNode | ((trigger: PopoverTriggerProps) => ReactNode);
   side?: "top" | "bottom";
   /** On the wrapper, e.g. `min-w-0` so a truncating trigger can shrink inside a grid cell. */
   className?: string;
 }) {
-  const id = useId();
   return (
-    <span className={`group relative inline-flex ${className}`}>
-      {typeof children === "function" ? (
-        children({ "aria-describedby": id })
-      ) : (
-        <span tabIndex={0} aria-describedby={id} className="cursor-help rounded-control">
-          {children}
-        </span>
-      )}
-      <span
-        role="tooltip"
-        id={id}
-        className={`pointer-events-none absolute left-1/2 z-40 hidden w-max max-w-[min(18rem,80vw)] -translate-x-1/2 rounded-panel border border-line bg-paper px-3 py-2 text-left text-meta font-normal whitespace-normal text-ink-soft shadow-overlay group-focus-within:block group-hover:block ${
-          side === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"
-        }`}
-      >
-        {tip}
-      </span>
-    </span>
+    <Popover
+      mode="hover"
+      placement={side}
+      className="px-3 py-2 text-left font-normal whitespace-normal"
+      trigger={(p) =>
+        typeof children === "function" ? (
+          <span className={`inline-flex ${className}`}>{children(p)}</span>
+        ) : (
+          <span {...p} tabIndex={0} className={`inline-flex cursor-help rounded-control ${className}`}>
+            {children}
+          </span>
+        )
+      }
+    >
+      {tip}
+    </Popover>
   );
 }
 

@@ -101,8 +101,8 @@ function FilterRowView({
         <Tooltip tip={tip} side="bottom" className="min-w-0">
           {(describedBy) => (
             <button
-              type="button"
               {...describedBy}
+              type="button"
               onClick={onChangeMetric}
               aria-label={`Metric: ${name}. Change metric`}
               title={name}
