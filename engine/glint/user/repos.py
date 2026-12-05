@@ -17,9 +17,16 @@ from typing import Any
 
 import orjson
 
-from glint.contracts.user import LayoutRow, SavedScreenRow, WatchlistItemRow, WatchlistRow
+from glint.contracts.user import (
+    LayoutRow,
+    SavedScreenRow,
+    ScreenRunRow,
+    WatchlistItemRow,
+    WatchlistRow,
+)
 from glint.core.errors import GlintError
 from glint.user.db import new_id, now_utc
+from glint.user.runs import Evaluation, diff
 
 
 class NotFoundError(GlintError):
@@ -91,7 +98,7 @@ class SavedScreens(_OwnerScoped):
 
     def all(self) -> list[SavedScreenRow]:
         rows = self.con.execute(
-            "SELECT * FROM saved_screens WHERE owner_id = ? ORDER BY created_at, id",
+            "SELECT * FROM saved_screens WHERE owner_id = ? ORDER BY created_at, rowid",
             (self.owner_id,),
         ).fetchall()
         return [_screen(r) for r in rows]
@@ -115,6 +122,21 @@ class SavedScreens(_OwnerScoped):
                 (screen_id, self.owner_id, name, _dumps(screen), now, now),
             )
         return self.get(screen_id)
+
+    def create_many(self, screens: list[tuple[str, dict[str, Any]]]) -> list[SavedScreenRow]:
+        """Create several screens in one transaction (an import): all of them or none."""
+        now = now_utc()
+        ids = [new_id() for _ in screens]
+        with write(self.con):
+            self.con.executemany(
+                "INSERT INTO saved_screens (id, owner_id, name, screen_json, created_at,"
+                " updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    (sid, self.owner_id, name, _dumps(screen), now, now)
+                    for sid, (name, screen) in zip(ids, screens, strict=True)
+                ],
+            )
+        return [self.get(sid) for sid in ids]
 
     def replace(self, screen_id: str, name: str, screen: dict[str, Any]) -> SavedScreenRow:
         with write(self.con):
@@ -188,7 +210,7 @@ class Watchlists(_OwnerScoped):
 
     def all(self) -> list[WatchlistRow]:
         rows = self.con.execute(
-            "SELECT * FROM watchlists WHERE owner_id = ? ORDER BY created_at, id",
+            "SELECT * FROM watchlists WHERE owner_id = ? ORDER BY created_at, rowid",
             (self.owner_id,),
         ).fetchall()
         return [_watchlist(r) for r in rows]
@@ -353,3 +375,120 @@ class OwnerSettings(_OwnerScoped):
                 "UPDATE owners SET settings_json = ? WHERE id = ?", (_dumps(merged), self.owner_id)
             )
         return merged
+
+
+# --- screen runs (needs USER_SCHEMA_VERSION 2: screen_hash, detail_json, diff_json) -------------
+
+DETAIL_KEPT_RUNS = 2  # run detail kept on the latest N runs per screen (docs/decisions/WT-12.md)
+
+
+def _run(row: sqlite3.Row, *, with_detail: bool = False) -> ScreenRunRow:
+    return ScreenRunRow(
+        id=row["id"],
+        owner_id=row["owner_id"],
+        screen_id=row["screen_id"],
+        build_id=row["build_id"],
+        tickers_json=_loads(row["tickers_json"]),
+        counts_json=_loads(row["counts_json"]),
+        run_at=datetime.fromisoformat(row["run_at"]),
+        screen_hash=row["screen_hash"],
+        detail_json=_loads(row["detail_json"]) if with_detail and row["detail_json"] else None,
+        diff_json=_loads(row["diff_json"]) if row["diff_json"] else None,
+    )
+
+
+class ScreenRuns(_OwnerScoped):
+    """One run per saved screen and build: tickers, counts, the detail the next diff needs, and
+    the diff against the run before (stored, so it survives the old build being pruned)."""
+
+    def _screen(self, screen_id: str) -> None:
+        SavedScreens(self.con, self.owner_id).get(screen_id)  # NotFound for others' screens
+
+    def all(self, screen_id: str) -> list[ScreenRunRow]:
+        """Newest first, without detail."""
+        self._screen(screen_id)
+        rows = self.con.execute(
+            "SELECT * FROM screen_runs WHERE screen_id = ? AND owner_id = ?"
+            " ORDER BY run_at DESC, rowid DESC",
+            (screen_id, self.owner_id),
+        ).fetchall()
+        return [_run(r) for r in rows]
+
+    def latest(self, screen_id: str) -> ScreenRunRow | None:
+        runs = self.all(screen_id)
+        return runs[0] if runs else None
+
+    def on_build(self, screen_id: str, build_id: str) -> ScreenRunRow | None:
+        row = self.con.execute(
+            "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id = ? AND owner_id = ?",
+            (screen_id, build_id, self.owner_id),
+        ).fetchone()
+        return _run(row) if row is not None else None
+
+    def record(self, screen_id: str, ev: Evaluation) -> ScreenRunRow:
+        """Store `ev` as this screen's run on `ev.build_id`, with its diff against the latest
+        run on another build. Idempotent: the same build and the same membership hash return
+        the stored run. A re-run after the screen's filters changed replaces that build's run
+        in place (UNIQUE (screen_id, build_id))."""
+        self._screen(screen_id)
+        with write(self.con):
+            existing = self.con.execute(
+                "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id = ? AND owner_id = ?",
+                (screen_id, ev.build_id, self.owner_id),
+            ).fetchone()
+            if existing is not None and existing["screen_hash"] == ev.screen_hash:
+                return _run(existing)
+            prev = self.con.execute(
+                "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id <> ? AND owner_id = ?"
+                " ORDER BY run_at DESC, rowid DESC LIMIT 1",
+                (screen_id, ev.build_id, self.owner_id),
+            ).fetchone()
+            if prev is None:
+                d = diff(screen_id, ev, None)
+            elif prev["detail_json"]:
+                previous = Evaluation(
+                    build_id=prev["build_id"],
+                    screen_hash=prev["screen_hash"],
+                    tickers=_loads(prev["tickers_json"]),
+                    universe_count=int(_loads(prev["counts_json"]).get("universe", 0)),
+                    detail=_loads(prev["detail_json"]),
+                )
+                d = diff(screen_id, ev, previous)
+            else:
+                d = diff(screen_id, ev, None, previous_tickers=_loads(prev["tickers_json"]))
+                d["previous_build_id"] = prev["build_id"]
+            counts = {"universe": ev.universe_count, "total": len(ev.tickers)}
+            self.con.execute(
+                "INSERT INTO screen_runs (id, owner_id, screen_id, build_id, tickers_json,"
+                " counts_json, run_at, screen_hash, detail_json, diff_json)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                " ON CONFLICT (screen_id, build_id) DO UPDATE SET"
+                " tickers_json = excluded.tickers_json, counts_json = excluded.counts_json,"
+                " run_at = excluded.run_at, screen_hash = excluded.screen_hash,"
+                " detail_json = excluded.detail_json, diff_json = excluded.diff_json"
+                " WHERE screen_runs.owner_id = excluded.owner_id",
+                (
+                    new_id(),
+                    self.owner_id,
+                    screen_id,
+                    ev.build_id,
+                    _dumps(ev.tickers),
+                    _dumps(counts),
+                    now_utc(),
+                    ev.screen_hash,
+                    _dumps(ev.detail),
+                    _dumps(d),
+                ),
+            )
+            self.con.execute(
+                "UPDATE screen_runs SET detail_json = NULL"
+                " WHERE screen_id = ? AND owner_id = ? AND detail_json IS NOT NULL AND id NOT IN"
+                " (SELECT id FROM screen_runs WHERE screen_id = ? AND owner_id = ?"
+                "  ORDER BY run_at DESC, rowid DESC LIMIT ?)",
+                (screen_id, self.owner_id, screen_id, self.owner_id, DETAIL_KEPT_RUNS),
+            )
+            row = self.con.execute(
+                "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id = ? AND owner_id = ?",
+                (screen_id, ev.build_id, self.owner_id),
+            ).fetchone()
+        return _run(row)

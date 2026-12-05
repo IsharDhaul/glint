@@ -37,6 +37,7 @@ from glint.contracts.screen import (
 from glint.screen.compile import CompiledScreen, Leaf, compile_screen
 from glint.screen.config import ScreenConfig, load_screen_config
 from glint.screen.labels import node_label
+from glint.screen.validate import check_screen
 
 DETAIL_VERSION = 1
 _PARAM_RE = re.compile(r"\$(p\d+)\b")
@@ -191,6 +192,7 @@ def evaluate(
 
     Raises `InvalidScreenError` when the screen doesn't fit this build's registry."""
     config = config or load_screen_config()
+    check_screen(screen, registry)  # raises InvalidScreenError, as run_screen does
     compiled = compile_screen(screen, registry, config)
     rows = _rows(con, compiled)
     leaves_by_step = {

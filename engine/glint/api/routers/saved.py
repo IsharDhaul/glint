@@ -1,140 +1,384 @@
-"""v1 (WT-12): saved screens, run diffs and watchlists. 501 until WT-12.
+"""v1 (WT-12): saved screens, run history and diffs, watchlists, JSON export and import.
 
-Deleting a whole screen or watchlist needs `?confirm=<its exact name>` (a missing one is a 422,
-a wrong one CONFIRMATION_REQUIRED); removing one ticker from a watchlist doesn't.
+Every route takes `CurrentOwner` and every read or write goes through an owner-scoped
+repository (`glint.user.repos`): another owner's screen is a 404, the same as a missing one.
+
+Deleting a whole screen or watchlist needs `?confirm=<its exact name>` (missing: 422; wrong:
+409 CONFIRMATION_REQUIRED). Removing one ticker from a watchlist doesn't.
+
+Run history (docs/decisions/WT-12.md): the pipeline never opens user.sqlite (principle 9), so
+runs happen in the API. `GET /api/screens` runs every saved screen that has no run on the
+current build yet; `POST /api/screens/{id}/runs` runs one now; `GET /api/screens/{id}/diff`
+runs it first if the current build has no run. A screen that no longer fits the build's
+registry keeps its last run in the list and answers 422 INVALID_SCREEN when run directly.
 """
 
+import sqlite3
+from collections.abc import Generator
+from contextlib import closing, contextmanager
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
 
-from glint.api.errors import not_implemented
+from glint.api.build import Build, BuildManager, BuildUnavailableError
+from glint.api.deps import CurrentBuild, builds, response_build_id
+from glint.api.errors import ApiError
+from glint.api.owner import CurrentOwner, UserDb
+from glint.api.search import SearchIndex
 from glint.contracts.api import (
+    ErrorCode,
     SavedScreen,
     SavedScreenIn,
     SavedScreenListResponse,
     SavedScreenRename,
     SavedScreensExport,
     SavedScreensExportResponse,
+    ScreenRunDiff,
     ScreenRunDiffResponse,
     ScreenRunListResponse,
     ScreenRunResponse,
+    ScreenRunSummary,
+    Watchlist,
     WatchlistIn,
+    WatchlistItem,
     WatchlistItemIn,
     WatchlistItemNote,
     WatchlistListResponse,
     WatchlistResponse,
 )
+from glint.contracts.screen import Screen
+from glint.contracts.user import SavedScreenRow, ScreenRunRow, WatchlistRow
+from glint.core.errors import ContractError
+from glint.core.log import get_logger, log_event
+from glint.user.db import UserDatabase
+from glint.user.repos import (
+    ConfirmationError,
+    NotFoundError,
+    SavedScreens,
+    ScreenRuns,
+    Watchlists,
+)
+from glint.user.runs import evaluate, membership_hash
+
+log = get_logger(__name__)
 
 router = APIRouter(tags=["v1"])
 
 Confirm = Annotated[str, Query(description="The exact name of what is being deleted")]
 """Required: a DELETE without it fails validation (422) before the route runs."""
 
+NOT_FOUND = {
+    "saved screen": ErrorCode.UNKNOWN_SCREEN,
+    "watchlist": ErrorCode.UNKNOWN_WATCHLIST,
+    "watchlist item": ErrorCode.UNKNOWN_TICKER,
+}
 
-# --- Saved screens (export/import before /{screen_id}) -----------------------------------------
+
+@contextmanager
+def _user(db: UserDatabase) -> Generator[sqlite3.Connection]:
+    """One connection per request; repository errors become the API's error codes."""
+    with closing(db.connect()) as con:
+        try:
+            yield con
+        except NotFoundError as exc:
+            code = NOT_FOUND.get(exc.kind, ErrorCode.NOT_FOUND)
+            if exc.kind == "watchlist item":
+                raise ApiError(404, code, f"{exc.key} isn't on this watchlist") from exc
+            raise ApiError(404, code, f"No {exc.kind} with id {exc.key!r}") from exc
+        except ConfirmationError as exc:
+            raise ApiError(409, ErrorCode.CONFIRMATION_REQUIRED, exc.message) from exc
+
+
+def _current_build(manager: BuildManager) -> Build | None:
+    try:
+        return manager.get()
+    except BuildUnavailableError:
+        return None
+
+
+# --- shapes --------------------------------------------------------------------------------------
+
+
+def _summary(run: ScreenRunRow) -> ScreenRunSummary:
+    return ScreenRunSummary(
+        id=run.id,
+        build_id=run.build_id,
+        run_at=run.run_at,
+        universe_count=int(run.counts_json.get("universe", 0)),
+        total=int(run.counts_json.get("total", len(run.tickers_json))),
+        tickers=sorted(run.tickers_json),
+    )
+
+
+def _saved(row: SavedScreenRow, last: ScreenRunRow | None) -> SavedScreen:
+    return SavedScreen(
+        id=row.id,
+        name=row.name,
+        screen=Screen.model_validate(row.screen_json),
+        created=row.created_at,
+        updated=row.updated_at,
+        last_run=_summary(last) if last is not None else None,
+    )
+
+
+def _watchlist(repo: Watchlists, row: WatchlistRow) -> Watchlist:
+    items = [
+        WatchlistItem(ticker=i.ticker, note=i.note, added_at=i.added_at) for i in repo.items(row.id)
+    ]
+    return Watchlist(id=row.id, name=row.name, created=row.created_at, items=items)
+
+
+def _screen_json(screen: Screen) -> dict[str, object]:
+    return screen.model_dump(mode="json")
+
+
+# --- runs ----------------------------------------------------------------------------------------
+
+
+def _run_on(
+    con: sqlite3.Connection, owner_id: str, row: SavedScreenRow, build: Build
+) -> ScreenRunRow:
+    """Run a saved screen on `build` (idempotent per build and membership hash) and store it.
+    Raises InvalidScreenError (422) when the screen no longer fits the build's registry."""
+    runs = ScreenRuns(con, owner_id)
+    screen = Screen.model_validate(row.screen_json)
+    existing = runs.on_build(row.id, build.build_id)
+    if existing is not None and existing.screen_hash == membership_hash(screen):
+        return existing  # already run on this build with these filters: no need to evaluate
+    ev = evaluate(build.cursor(), screen, build.registry, build.build_id)
+    return runs.record(row.id, ev)
+
+
+def _ensure_runs(con: sqlite3.Connection, owner_id: str, build: Build | None) -> None:
+    """Run every saved screen without a run on the current build (the "on a new build" path)."""
+    if build is None:
+        return
+    runs = ScreenRuns(con, owner_id)
+    for row in SavedScreens(con, owner_id).all():
+        if runs.on_build(row.id, build.build_id) is not None:
+            continue
+        try:
+            _run_on(con, owner_id, row, build)
+        except ContractError as exc:  # InvalidScreenError: keep the last run, say why in the log
+            log_event(log, "saved_screen_not_run", screen=row.id, error=str(exc))
+
+
+# --- saved screens -------------------------------------------------------------------------------
 
 
 @router.get("/api/screens")
-def list_screens() -> SavedScreenListResponse:
-    raise not_implemented("WT-12")
+def list_screens(
+    request: Request, db: UserDb, owner: CurrentOwner,
+    manager: Annotated[BuildManager, Depends(builds)],
+) -> SavedScreenListResponse:  # fmt: skip
+    build = _current_build(manager)
+    with _user(db) as con:
+        _ensure_runs(con, owner.id, build)
+        runs = ScreenRuns(con, owner.id)
+        screens = [_saved(r, runs.latest(r.id)) for r in SavedScreens(con, owner.id).all()]
+    return SavedScreenListResponse(build_id=response_build_id(request), screens=screens)
 
 
 @router.post("/api/screens", status_code=201)
-def create_screen(body: SavedScreenIn) -> SavedScreen:
-    raise not_implemented("WT-12")
+def create_screen(body: SavedScreenIn, db: UserDb, owner: CurrentOwner) -> SavedScreen:
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).create(body.name, _screen_json(body.screen))
+    return _saved(row, None)
 
 
 @router.get("/api/screens/export")
-def export_screens() -> SavedScreensExportResponse:
-    raise not_implemented("WT-12")
+def export_screens(request: Request, db: UserDb, owner: CurrentOwner) -> SavedScreensExportResponse:
+    with _user(db) as con:
+        rows = SavedScreens(con, owner.id).all()
+    export = SavedScreensExport(
+        exported_at=datetime.now(UTC),
+        screens=[
+            SavedScreenIn(name=r.name, screen=Screen.model_validate(r.screen_json)) for r in rows
+        ],
+    )
+    return SavedScreensExportResponse(build_id=response_build_id(request), export=export)
 
 
 @router.post("/api/screens/import", status_code=201)
-def import_screens(body: SavedScreensExport) -> SavedScreenListResponse:
-    raise not_implemented("WT-12")
+def import_screens(
+    request: Request, body: SavedScreensExport, db: UserDb, owner: CurrentOwner
+) -> SavedScreenListResponse:
+    """Every screen in the file becomes a new saved screen (new ids; nothing is overwritten)."""
+    with _user(db) as con:
+        repo = SavedScreens(con, owner.id)
+        rows = repo.create_many([(s.name, _screen_json(s.screen)) for s in body.screens])
+    return SavedScreenListResponse(
+        build_id=response_build_id(request), screens=[_saved(r, None) for r in rows]
+    )
 
 
 @router.get("/api/screens/{screen_id}")
-def get_screen(screen_id: str) -> SavedScreen:
-    raise not_implemented("WT-12")
+def get_screen(screen_id: str, db: UserDb, owner: CurrentOwner) -> SavedScreen:
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).get(screen_id)
+        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
 
 
 @router.put("/api/screens/{screen_id}")
-def update_screen(screen_id: str, body: SavedScreenIn) -> SavedScreen:
-    raise not_implemented("WT-12")
+def update_screen(
+    screen_id: str, body: SavedScreenIn, db: UserDb, owner: CurrentOwner
+) -> SavedScreen:
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).replace(screen_id, body.name, _screen_json(body.screen))
+        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
 
 
 @router.patch("/api/screens/{screen_id}")
-def rename_screen(screen_id: str, body: SavedScreenRename) -> SavedScreen:
-    raise not_implemented("WT-12")
+def rename_screen(
+    screen_id: str, body: SavedScreenRename, db: UserDb, owner: CurrentOwner
+) -> SavedScreen:
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).rename(screen_id, body.name)
+        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
 
 
 @router.delete("/api/screens/{screen_id}", status_code=204)
-def delete_screen(screen_id: str, confirm: Confirm) -> None:
-    raise not_implemented("WT-12")
+def delete_screen(screen_id: str, confirm: Confirm, db: UserDb, owner: CurrentOwner) -> Response:
+    with _user(db) as con:
+        SavedScreens(con, owner.id).delete(screen_id, confirm)
+    return Response(status_code=204)
 
 
 @router.post("/api/screens/{screen_id}/duplicate", status_code=201)
-def duplicate_screen(screen_id: str) -> SavedScreen:
-    raise not_implemented("WT-12")
+def duplicate_screen(screen_id: str, db: UserDb, owner: CurrentOwner) -> SavedScreen:
+    with _user(db) as con:
+        return _saved(SavedScreens(con, owner.id).duplicate(screen_id), None)
 
 
 @router.get("/api/screens/{screen_id}/runs")
-def list_screen_runs(screen_id: str) -> ScreenRunListResponse:
-    raise not_implemented("WT-12")
+def list_screen_runs(
+    request: Request, screen_id: str, db: UserDb, owner: CurrentOwner
+) -> ScreenRunListResponse:
+    with _user(db) as con:
+        runs = ScreenRuns(con, owner.id).all(screen_id)
+    return ScreenRunListResponse(
+        build_id=response_build_id(request), screen_id=screen_id, runs=[_summary(r) for r in runs]
+    )
 
 
 @router.post("/api/screens/{screen_id}/runs")
-def run_screen(screen_id: str) -> ScreenRunResponse:
-    raise not_implemented("WT-12")
+def run_screen(
+    screen_id: str, build: CurrentBuild, db: UserDb, owner: CurrentOwner
+) -> ScreenRunResponse:
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).get(screen_id)
+        run = _run_on(con, owner.id, row, build)
+    return ScreenRunResponse(build_id=build.build_id, run=_summary(run))
 
 
 @router.get("/api/screens/{screen_id}/diff")
-def screen_diff(screen_id: str) -> ScreenRunDiffResponse:
-    raise not_implemented("WT-12")
+def screen_diff(
+    screen_id: str, build: CurrentBuild, db: UserDb, owner: CurrentOwner
+) -> ScreenRunDiffResponse:
+    """Entered and left between the current build's run and the run before it."""
+    with _user(db) as con:
+        row = SavedScreens(con, owner.id).get(screen_id)
+        run = _run_on(con, owner.id, row, build)
+    assert run.diff_json is not None, "every run stored since USER_SCHEMA_VERSION 2 has a diff"
+    return ScreenRunDiffResponse(
+        build_id=build.build_id, diff=ScreenRunDiff.model_validate(run.diff_json)
+    )
 
 
-# --- Watchlists --------------------------------------------------------------------------------
+# --- watchlists ----------------------------------------------------------------------------------
+
+
+def _index(build: Build) -> SearchIndex:
+    return build.cached("search", lambda b: SearchIndex.from_connection(b.cursor()))
 
 
 @router.get("/api/watchlists")
-def list_watchlists() -> WatchlistListResponse:
-    raise not_implemented("WT-12")
+def list_watchlists(request: Request, db: UserDb, owner: CurrentOwner) -> WatchlistListResponse:
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        lists = [_watchlist(repo, w) for w in repo.all()]
+    return WatchlistListResponse(build_id=response_build_id(request), watchlists=lists)
 
 
 @router.post("/api/watchlists", status_code=201)
-def create_watchlist(body: WatchlistIn) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+def create_watchlist(
+    request: Request, body: WatchlistIn, db: UserDb, owner: CurrentOwner
+) -> WatchlistResponse:
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        wl = _watchlist(repo, repo.create(body.name))
+    return WatchlistResponse(build_id=response_build_id(request), watchlist=wl)
 
 
 @router.get("/api/watchlists/{watchlist_id}")
-def get_watchlist(watchlist_id: str) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+def get_watchlist(
+    request: Request, watchlist_id: str, db: UserDb, owner: CurrentOwner
+) -> WatchlistResponse:
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        wl = _watchlist(repo, repo.get(watchlist_id))
+    return WatchlistResponse(build_id=response_build_id(request), watchlist=wl)
 
 
 @router.patch("/api/watchlists/{watchlist_id}")
-def rename_watchlist(watchlist_id: str, body: WatchlistIn) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+def rename_watchlist(
+    request: Request, watchlist_id: str, body: WatchlistIn, db: UserDb, owner: CurrentOwner
+) -> WatchlistResponse:
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        wl = _watchlist(repo, repo.rename(watchlist_id, body.name))
+    return WatchlistResponse(build_id=response_build_id(request), watchlist=wl)
 
 
 @router.delete("/api/watchlists/{watchlist_id}", status_code=204)
-def delete_watchlist(watchlist_id: str, confirm: Confirm) -> None:
-    raise not_implemented("WT-12")
+def delete_watchlist(
+    watchlist_id: str, confirm: Confirm, db: UserDb, owner: CurrentOwner
+) -> Response:
+    with _user(db) as con:
+        Watchlists(con, owner.id).delete(watchlist_id, confirm)
+    return Response(status_code=204)
 
 
 @router.post("/api/watchlists/{watchlist_id}/items")
-def add_watchlist_item(watchlist_id: str, body: WatchlistItemIn) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+def add_watchlist_item(
+    watchlist_id: str, body: WatchlistItemIn, build: CurrentBuild, db: UserDb, owner: CurrentOwner
+) -> WatchlistResponse:
+    """The ticker must name a company in the current build (404 UNKNOWN_TICKER); it's stored
+    as the build lists it (`brk.b` → `BRK.B`)."""
+    found = _index(build).lookup(body.ticker)
+    if found is None:
+        raise ApiError(404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {body.ticker!r}")
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        repo.add(watchlist_id, found[1], body.note)
+        wl = _watchlist(repo, repo.get(watchlist_id))
+    return WatchlistResponse(build_id=build.build_id, watchlist=wl)
 
 
 @router.patch("/api/watchlists/{watchlist_id}/items/{ticker}")
 def note_watchlist_item(
-    watchlist_id: str, ticker: str, body: WatchlistItemNote
+    request: Request,
+    watchlist_id: str,
+    ticker: str,
+    *,
+    body: WatchlistItemNote,
+    db: UserDb,
+    owner: CurrentOwner,
 ) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        repo.note(watchlist_id, ticker, body.note)
+        wl = _watchlist(repo, repo.get(watchlist_id))
+    return WatchlistResponse(build_id=response_build_id(request), watchlist=wl)
 
 
 @router.delete("/api/watchlists/{watchlist_id}/items/{ticker}")
-def remove_watchlist_item(watchlist_id: str, ticker: str) -> WatchlistResponse:
-    raise not_implemented("WT-12")
+def remove_watchlist_item(
+    request: Request, watchlist_id: str, ticker: str, db: UserDb, owner: CurrentOwner
+) -> WatchlistResponse:
+    with _user(db) as con:
+        repo = Watchlists(con, owner.id)
+        repo.remove(watchlist_id, ticker)
+        wl = _watchlist(repo, repo.get(watchlist_id))
+    return WatchlistResponse(build_id=response_build_id(request), watchlist=wl)

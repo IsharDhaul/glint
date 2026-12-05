@@ -56,7 +56,9 @@ def seed_user_db(paths: Paths) -> None:
             (screen_id, owner.id, now, now),
         )
         con.execute(
-            "INSERT INTO screen_runs VALUES (?, ?, ?, 'b1', '[\"AAPL\"]', '{\"matched\": 1}', ?)",
+            "INSERT INTO screen_runs (id, owner_id, screen_id, build_id, tickers_json,"
+            " counts_json, run_at, screen_hash, detail_json, diff_json) VALUES"
+            " (?, ?, ?, 'b1', '[\"AAPL\"]', '{\"total\": 1}', ?, 'h', '{\"rows\": {}}', '{}')",
             (new_id(), owner.id, screen_id, now),
         )
         con.execute(

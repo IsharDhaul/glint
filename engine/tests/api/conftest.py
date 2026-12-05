@@ -16,6 +16,7 @@ from glint.contracts.db import DB_SCHEMA_VERSION, CurrentPointer
 from glint.contracts.metrics import MetricRegistry, load_registry
 from glint.core.paths import Paths
 from glint.fixtures.synthetic import generate, write_build
+from glint.user.db import UserDatabase
 
 SMALL_N = 400
 PERF_N = 6000
@@ -85,7 +86,10 @@ def client_for(tmp_path: Path) -> ClientFor:
 
     def make(db_dir: Path, **kwargs: object) -> TestClient:
         manager = BuildManager(Paths(raw_dir=tmp_path / "raw", db_dir=db_dir), **kwargs)  # type: ignore[arg-type]
-        return TestClient(create_app(manager))
+        # A temp user.sqlite: never the one GLINT_DB_DIR (.env) names, which in the main
+        # checkout is the real user database (principle 9). The build dirs are shared.
+        user_db = UserDatabase(tmp_path / "user" / "user.sqlite")
+        return TestClient(create_app(manager, user_db=user_db))
 
     return make
 

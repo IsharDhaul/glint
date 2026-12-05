@@ -330,7 +330,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Import Screens */
+        /**
+         * Import Screens
+         * @description Every screen in the file becomes a new saved screen (new ids; nothing is overwritten).
+         */
         post: operations["import_screens_api_screens_import_post"];
         delete?: never;
         options?: never;
@@ -400,7 +403,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Screen Diff */
+        /**
+         * Screen Diff
+         * @description Entered and left between the current build's run and the run before it.
+         */
         get: operations["screen_diff_api_screens__screen_id__diff_get"];
         put?: never;
         post?: never;
@@ -456,7 +462,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add Watchlist Item */
+        /**
+         * Add Watchlist Item
+         * @description The ticker must name a company in the current build (404 UNKNOWN_TICKER); it's stored
+         *     as the build lists it (`brk.b` → `BRK.B`).
+         */
         post: operations["add_watchlist_item_api_watchlists__watchlist_id__items_post"];
         delete?: never;
         options?: never;
