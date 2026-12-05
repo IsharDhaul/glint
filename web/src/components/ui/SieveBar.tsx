@@ -47,7 +47,7 @@ export const SieveBar = memo(function SieveBar({
     <ol
       ref={scroller}
       aria-label="Sieve: companies kept after each filter"
-      className={`fade-x grid auto-cols-[minmax(8.5rem,1fr)] grid-flow-col divide-x divide-line overflow-x-auto border-t-2 border-rule bg-paper transition-opacity duration-200 ease-out ${dimmed ? "opacity-50" : ""}`}
+      className={`fade-x grid ${steps.length > 1 ? "auto-cols-[minmax(8.5rem,1fr)]" : "auto-cols-[minmax(8.5rem,20rem)]"} grid-flow-col divide-x divide-line overflow-x-auto border-t-2 border-rule bg-paper transition-opacity duration-200 ease-out ${dimmed ? "opacity-50" : ""}`}
     >
       {steps.map((step, i) => (
         <li key={step.index} className="flex min-w-0">

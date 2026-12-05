@@ -124,12 +124,12 @@
 }
 
 /* Hairline figures (components/ui/Figure) draw in the theme's tokens, never the library's own
-   palette: the lit part in the hand's magenta, silhouettes in ink-soft, other strokes muted, what
+   palette: the lit part in ink (the hand's magenta stays where the user points, not in decoration), silhouettes in ink-soft, other strokes muted, what
    recedes in line-strong. A plate is filled to hide what is behind it, so it takes the surface the
    figure sits on. */
 .hairline {
   --hairline-plate: var(--paper);
-  --hairline-hi: var(--hand);
+  --hairline-hi: var(--ink);
   --hairline-edge: var(--ink-soft);
   --hairline-mid: var(--muted);
   --hairline-lo: var(--line-strong);

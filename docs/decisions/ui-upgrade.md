@@ -289,3 +289,20 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
 - 2026-12-05: **The full Hallmark audit** covered 16 routes against a production build: 6 FAIL and 0 REFLEX, against 15 and 15 before. It is written up in `docs/ui-audit-after.md`.
   - Four of the FAILs are the known false positives (56 twice; 73 on the Screener and on Presets).
   - Two are the kept-record check reading the old Screener at `/`. It moved to `/screener`, so its `/?s=` links, filter field, headings and table figures show as "gone" from `/`. That is on the record in the stamp as a `dropped` line naming the move and the redirect. The linter matched the headings it could; the encoded links can't be listed one by one.
+- 2026-12-05: **Phase 6 checks, at `0302709` plus the review fixes:**
+  - `make check`: engine 2467 passed and 8 skipped, web 577;
+  - the production build has no errors or warnings;
+  - full e2e against it: **168/168** on 2 workers;
+  - every route, in both themes at 1440 and the main three at 390, loads with a clean console.
+- 2026-12-05: **Hallmark's finish review** ran in a fresh-context agent, with the before and after screenshots. Its first word was "fix". Acted on:
+  - **Magenta out of the figures:** a figure's lit part is now drawn in ink, since magenta marks where the user points and the figures are decoration;
+  - **A lone sieve tray is capped at 20rem:** with no filters, the universe tray had stretched an 800px bar across the sheet, and now reads as the first of a row of trays.
+- 2026-12-05: **Review findings kept as decided:**
+  - **Primary controls stay brand, not magenta.** The reviewer read the theme's magenta-filled primary from Almanac's control recipe; the Tokens section records why brand covers too much of a screen for the accent.
+  - **"The capture is Night only"** came from the reviewer's screenshot set; Assay was checked throughout Phases 3 and 4.
+  - **About's phone prose stays 16px:** Hallmark's floor is body text at 16px or more.
+- 2026-12-05: **Review findings for the owner** (composition, or new content on Home):
+  - Home reads like a feature-list template; lead with something from the product, such as the universe tray and the build line, which means fetching data on Home;
+  - on the company page, a single flag beside five key metrics leaves half a column empty; stack the flags under the metrics when there are one or two;
+  - the stub page's figure floats beside the column; set it inside the column;
+  - what the old pages did better: `/` opened straight into the Screener (your move, with redirects); three preset cards compared side by side in one fold; and a lone flag sat under full-width key metrics.
