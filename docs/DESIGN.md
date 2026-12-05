@@ -2,13 +2,15 @@
 
 This page is the short reference for anyone touching the UI. The direction is in `docs/design-direction.md`, and the reference for the shell and the fund-era screens is `explore/mockups/app.html` (PLAN.md §4.9). The v0.1 **Visual standard** (`docs/glint-ui-upgrade.md`) and the component handoff (`docs/ui-spec.md`) still bind where this page doesn't override them.
 
-The tokens live in `web/src/app/globals.css`, with their names in `web/src/lib/tokens.ts`. The living reference is `/dev/kitchen-sink`, which draws the kit and the charts in both themes side by side. Every token value's source, and every nudge made for contrast, is in `docs/decisions/WT-23.md`.
+The tokens live in one shared file, `web/src/app/tokens.css`: colour for both themes, type, spacing, widths, rules, radius and motion. `globals.css` imports it and holds the base rules. The token names are in `web/src/lib/tokens.ts`. The living reference is `/dev/kitchen-sink`, which draws the kit and the charts in both themes side by side. The theme is Hallmark's **Almanac**, dealt for a dense, figure-led tool; why it was chosen and what each value replaced is in `docs/ui-audit-before.md` and `docs/decisions/ui-upgrade.md`. The earlier forest, sand and purple values are recorded in `docs/decisions/WT-23.md`.
 
 Components use token classes only (`bg-paper`, `text-ink-soft`, `text-label`, `rounded-panel`, …), never a raw colour, size, `uppercase` or `tracking-*`. `web/src/lib/no-raw-style.test.ts` enforces this, alongside `no-stray-formatting.test.ts` for numbers.
 
-## Concept: the assay
+## Concept: the assay, printed as an almanac
 
 A universe of companies falls through the sieve. Each filter keeps some, rejects some, and sets aside the ones it couldn't test because the data isn't there. The sieve is the one memorable element; everything around it stays quiet.
+
+The register is a reference book's: a pale printed sheet on slate stock, blue-black ink, figures in mono lined up to the decimal, rules in two weights, square corners, and one deep magenta kept for the user's own hand. The rules and the numerals carry the authority, not colour or ornament.
 
 ## Themes
 
@@ -25,53 +27,63 @@ Every text token meets **4.5:1** on `ground`, `paper` and `dune` in both themes;
 
 | Token | Night | Assay | Use |
 |---|---|---|---|
-| `ground` | `#0E1A13` | `#E8DCC4` | Page ground |
-| `paper` | `#14231A` | `#F6F1E7` | Everything that is read: tables, drawer, panels, inputs, popovers |
-| `dune` | `#1B2D22` | `#DDCFB2` | Table header, hover (via `row-hover`), pressed, the current rail entry |
-| `band` | `#0A140E` | `#1F3D2B` | The top band |
-| `band-ink` / `band-soft` | `#EFE6D2` / `#8F937F` | `#E8DCC4` / `#B6B49E` | Text on the band: active / inactive |
-| `ink` | `#EFE6D2` · 14.4 / 13.2 / 11.7 | `#16261C` · 11.6 / 14.0 / 10.2 | **Crisp:** ticker-adjacent facts, the screen's metric values, counts |
-| `ink-soft` | `#C9BFA8` · 9.8 / 9.0 / 8.0 | `#334238` · 7.8 / 9.4 / 6.9 | **Soft:** labels, prose, 10-K facts |
-| `muted` | `#8F937F` · 5.6 / 5.2 / 4.6 | `#4F5345` · 5.8 / 7.0 / 5.1 | **Quiet:** meta, units, sources, `—` and `n/m` |
-| `brand` / `on-brand` | `#D9CBAA` / paper · 11.1 / 10.2 / 9.0 | `#1F3D2B` / paper · 8.8 / 10.6 / 7.7 | Tickers, "kept", primary buttons, passed checks |
-| `hand` | `#A78BFA` · 6.6 / 6.0 / 5.3 | `#8B5CF6` · 3.1 / 3.8 / 2.7 | **The user's hand only:** focus ring, selection, threshold handle, the current rail and tab marker, a count an edit changed. Never data. |
-| `hand-ink` | `#C4B5FD` · 9.7 / 8.9 / 7.9 | `#5B2ED1` · 5.6 / 6.8 / 4.9 | Purple as text (the palette's active row) |
-| `pos` / `neg` | `#7CAFE8` / `#EB8F74` | `#1D5695` / `#952A10` | Up (blue) / down (vermilion), always with a sign and an arrow. `neg` also marks failures and errors. |
-| `caution` / `caution-wash` | `#D6A13C` / `#2A2615` | `#774A07` / `#F1E2C2` | Stale, flags, warnings; the Illustrative label |
-| `nodata` | `#7F7B68` · 4.2 / 3.8 / 3.4 | `#7D735C` · 3.5 / 4.2 / 3.0 | No-data bars, always hatched (`.hatch`, or the visx `Hatch`) |
-| `line` / `line-strong` | ink at 10% / 40% | ink at 12% / 62% | Dividers / control borders (≥ 3:1) |
-| `chart-a` / `chart-b` / `chart-c` | brand / `#6F8B78` / pos | brand / `#7D6D48` / pos | Chart series: the subject, a peer, the benchmark |
-| `banner` / `on-banner` | `#D9A440` / `#16261C` | same | Synthetic-data banner and the Fictional label (`.banner-hatch`), the only ochre fill |
-| `scrim` | dark, 60% | ink, 30% | Behind modal sheets and the palette |
+| `ground` | `#0A1016` | `#C4CBD2` | Page ground: slate stock (Assay), blue-black (Night) |
+| `paper` | `#10181F` | `#E5EAEF` | The printed sheet: everything that is read (tables, drawer, panels, inputs, popovers) |
+| `dune` | `#1A232B` | `#B4BCC2` | Hover (via `row-hover`), pressed, the current rail entry, a well |
+| `band` | `#050A0F` | `#0E171F` | The top band, the ink band in both themes |
+| `band-ink` / `band-soft` | `#E5EAEF` / `#9EA6AD` | `#E5EAEF` / `#AAB2BA` | Text on the band: active / inactive |
+| `ink` | `#E5EAEF` · 15.8 / 14.8 / 13.2 | `#060E15` · 11.9 / 16.0 / 10.0 | **Crisp:** heads, ticker-adjacent facts, the screen's metric values, counts |
+| `ink-soft` | `#C4CBD2` · 11.7 / 11.0 / 9.8 | `#1F282F` · 9.2 / 12.4 / 7.8 | **Soft:** labels, prose, 10-K facts |
+| `muted` | `#97A0A7` · 7.2 / 6.7 / 6.0 | `#3B434B` · 6.1 / 8.3 / 5.2 | **Quiet:** meta, units, sources, `—` and `n/m` |
+| `brand` / `on-brand` | `#BFD4E7` / paper · 12.5 / 11.7 / 10.5 | `#132539` / paper · 9.5 / 12.8 / 8.0 | The ink's own blue: tickers, "kept", primary buttons, passed checks |
+| `hand` | `#DB5FA1` · 5.6 / 5.3 / 4.7 | `#9D0367` · 4.9 / 6.6 / 4.1 | **The user's hand only**, Almanac's one magenta: focus ring, selection, threshold handle, the current rail and tab marker, a count an edit changed. Never data. |
+| `hand-ink` | `#F197C2` · 9.0 / 8.5 / 7.6 | `#830054` · 6.2 / 8.3 / 5.2 | Magenta as text (the palette's active row) |
+| `pos` / `neg` | `#7CB3EB` / `#EF9179` | `#004985` / `#861600` | Up (blue) / down (red), always with a sign and an arrow. `neg` also marks failures and errors. |
+| `caution` / `caution-wash` | `#D6A54D` / `#2E2511` | `#624000` / `#EEE0C4` | Stale, flags, warnings; the Illustrative label |
+| `nodata` | `#717C86` · 4.5 / 4.2 / 3.7 | `#555F68` · 4.0 / 5.4 / 3.4 | No-data bars, always hatched (`.hatch`, or the visx `Hatch`) |
+| `line` / `line-strong` | ink at 10% / 40% | ink at 14% / 60% | Hairlines between rows / control borders (≥ 3:1) |
+| `rule` | `#7E878F` · 5.3 / 4.9 / 4.4 | `#2B343B` · 7.8 / 10.5 / 6.6 | Almanac's firm rule: 2px under a page or section head and a table head (≥ 3:1) |
+| `chart-a` / `chart-b` / `chart-c` | brand / `#678E97` / pos | brand / `#406B75` / pos | Chart series: the subject, a peer, the benchmark |
+| `banner` / `on-banner` | `#D9A440` / `#060E15` | same | Synthetic-data banner and the Fictional label (`.banner-hatch`), the only ochre fill |
+| `scrim` | dark, 60% | ink, 35% | Behind modal sheets and the palette |
 
 Colour rules:
-- **Brand never means "up".** Blue does.
-- **Purple never encodes data.**
-- **Up, down and caution share one lightness** in each theme (74% Night, 45% Assay), so none reads heavier.
+- **Brand never means "up".** Blue data does; brand is the ink's own blue-black (Assay) or pale blue (Night), used for identity, never for direction.
+- **Magenta never encodes data.** It is the user's hand, and it stays under 5% of a screen.
+- **Up, down and caution share one lightness** in each theme (75% Night, 40% Assay), so none reads heavier.
 - **Missing data is hatched, never colour alone.**
-- **Panels are separated by surface** (paper on ground), not by shadows.
+- **No boxed cards, no shadows on surfaces.** A surface is set apart by a paper step and a rule; only floating overlays carry `shadow-overlay`.
 
-Other pairs: band-ink on band 15.1 (Night) / 8.8 (Assay); band-soft on band 5.9 / 5.7; on-banner on banner 7.0; caution on caution-wash 6.5 / 5.9.
+Other pairs: band-ink on band 16.5 (Night) / 15.0 (Assay); band-soft on band 8.0 / 8.4; on-banner on banner 8.6; caution on caution-wash 6.7 / 7.2.
 
 ## Type
 
 | Family | Token | Carries |
 |---|---|---|
-| Atkinson Hyperlegible Next | `font-words` (the body default) | Prose, labels, navigation, 10-K facts, names |
-| IBM Plex Sans | `.num`, `table`, `time`, decimal inputs; `Num`, `DateText`, `Ticker` | Every number and date, with tabular figures; tickers at 600. Atkinson's slashed zero makes a date look like code. |
-| IBM Plex Mono | `font-code`; `Id` | Accessions, build ids, XBRL tags, formulas. Nothing else. |
+| IBM Plex Sans | `font-words` (the body default) | Heads (600), prose, labels, navigation, 10-K facts, names |
+| IBM Plex Mono | `.num`, `time`, decimal inputs; `Num`, `DateText`, `Ticker`, `Id` (`font-code`) | Every figure, ticker and date, tabular and right-aligned in columns; accessions, build ids, XBRL tags and formulas. Never labels or words. |
 
-All three are self-hosted through `@fontsource`. No weight goes below 400.
+Almanac names Hanken Grotesk and Newsreader. Glint self-hosts only Plex, so Plex Sans stands in for both, and Plex Mono is Almanac's own figure face. Both are self-hosted through `@fontsource`, and no weight goes below 400. Every `table` sets tabular figures in whatever face a cell uses.
 
 | Class | Size / line height | Use |
 |---|---|---|
-| `text-title` | 24/32 | Page title |
-| `text-section` | 16/24 | Section and panel titles, sentence case |
-| `text-prose` | 15/24 | Prose; wrap in `max-w-prose` |
+| `text-display` | 32/38 | The home page's head only |
+| `text-title` | 24/30 | Page title, over a firm rule |
+| `text-section` | 18/24 | Section and panel titles, sentence case |
+| `text-prose` | 16/26 | Prose; wrap in `max-w-measure` (36rem, about 70 characters) |
 | `text-label` | 13/20 | Labels, navigation, buttons |
 | `text-cell` | 13/20 | Table cells |
 | `text-head` / `text-meta` | 12/16 | Table headers / meta |
 | `text-figure` | 20/28 | Price, market cap, sieve counts, KPI values |
+
+## Spacing and widths
+
+Tailwind's 4px step is the spacing scale (`p-1` is 4px, `p-4` 16px, `p-10` 40px), declared in `tokens.css`. Named jobs sit on top of it:
+- `px-gutter`: a page's side gutter, 24px.
+- `gap-section`: the gap between a page's sections, 40px.
+- the density tokens: `h-row`, `h-ctl`, `px-cell`, `p-panel`.
+
+Widths are `max-w-measure` (36rem) for prose and `max-w-page` (80rem) for a page's content.
 
 ## The shell
 
@@ -82,11 +94,18 @@ All three are self-hosted through `@fontsource`. No weight goes below 400.
 
 ## Shape, elevation, motion
 
-- **Radius by hierarchy:** `rounded-control` (2px), `rounded-panel` (4px), `rounded-sheet` (8px). Fully round only for removable or toggleable chips and the paper-only tag.
-- **Elevation:** `shadow-overlay`, used only by the drawer, popovers, dialogs and a panel being dragged.
+- **Square surfaces (Almanac):**
+  - `rounded-control` is 2px;
+  - `rounded-panel` and `rounded-sheet` are 0;
+  - fully round only for removable or toggleable chips.
+- **Two rule weights:**
+  - `border-line` (1px hairline) parts rows and divisions;
+  - `border-b-2 border-rule` draws one firm line under a page head, a section head or a table head.
+  - Nothing heavier.
+- **Elevation:** `shadow-overlay`, used only by the drawer, popovers, dialogs and a panel being dragged. Surfaces never carry a shadow.
 - **Focus:** `--focus-ring` gives a 2px paper gap, then 2px of the hand, on `:focus-visible`.
 - **Motion only answers a change** (PLAN.md §4.9):
-  - a count ticks when an edit or a new close changes it (`CountTick`, 200 ms, then a short purple underline);
+  - a count ticks when an edit or a new close changes it (`CountTick`, 200 ms, then a short magenta underline);
   - a panel or popover slides in when you open it (`panel-in`, 120 ms);
   - a fill gets one stamp (`stamp`, for WT-34);
   - a row an edit brought in gets `.entered`.
@@ -103,6 +122,7 @@ These are binding; the full wording is in the Visual standard.
 - **Horizontal scrollers:** `FadeScroller` or `useScrollEdges` + `.fade-x` (`.fade-x-end` for tables with a sticky first column).
 - **Viewport units:** `dvh` only.
 - **Night gets depth from lighter surfaces**: ground, then paper, then dune, each a step lighter. Shadows only lift overlays.
+- **Figures:** Plex Mono, right-aligned in a column. Mono sets numerals and identifiers, never a label or a sentence's words.
 
 ## Density
 
@@ -111,7 +131,7 @@ Density is `data-density="compact" | "comfortable"` on `<html>`, persisted in lo
 | Token (class) | Compact | Comfortable |
 |---|---|---|
 | `--row-h` (`h-row`) | 32px | 40px |
-| `--ctl-h` (`h-ctl`) | 28px | 36px |
+| `--ctl-h` (`h-ctl`) | 32px | 36px |
 | `--cell-x` (`px-cell`) | 8px | 12px |
 | `--panel-pad` (`p-panel`) | 12px | 16px |
 
@@ -123,7 +143,7 @@ Density is `data-density="compact" | "comfortable"` on `<html>`, persisted in lo
 | `Chip` | Only for removable, toggleable or locked things. Anything static is plain text. |
 | `Panel`, `KpiStrip` | Paper on ground; a header with title, a provenance label or note, actions and a drag-handle slot. The panel is a region named by its title. |
 | `Table`, `Th`, `Td`, `Tr` | New tables: Plex tabular figures, muted sentence-case headers on dune, numbers right-aligned (`num`), `crisp` for the screen's own values. |
-| `Tabs` | WAI-ARIA tabs, controlled (so the tab can live in the URL); ←/→/Home/End; the purple underline marks the selected tab. |
+| `Tabs` | WAI-ARIA tabs, controlled (so the tab can live in the URL); ←/→/Home/End; the magenta underline marks the selected tab. |
 | `Popover` | **One at a time**, through a shared store; Floating UI flips and shifts it to stay on screen. `mode="hover"` opens on hover (after 300 ms) and on focus, role tooltip, read-only: no controls, no alerts. `mode="click"` is a named dialog (`label`): focus moves in, Esc returns it to the trigger. `closePopovers()` clears it. |
 | `TickerPreview` | A ticker link with a hover/focus preview: display name, sector, price and market cap with their dates. A missing value shows its glyph and reason inline; a failed fetch says so in words. The company is fetched when the preview opens. |
 | `Skeleton`, `TableSkeleton` | Shaped like what's coming; the loading container carries `role="status"`, `aria-busy` and a name. |

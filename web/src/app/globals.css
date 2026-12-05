@@ -1,250 +1,35 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 1/3, seed dense-data-heavy-stock-screener-bb25·7c603c62·2026-12-05·r0) · redesign: full
+ * nav: the shell, kept (band, rail, command palette; Home added) · signature: the sieve, set as a ruled table of trays · states: loading, empty, error, full
+ * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · modes: light+dark · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, an app shell keeps its layout by rule; varied the screens by what leads each (the sieve, the company's figures, the dictionary) */
+/* Hallmark · dismissed 19 · "—" is Glint's missing-value glyph (CLAUDE.md principle 3), never punctuation */
+/* Hallmark · dismissed 56 · the results head sticks inside its own scroller (ResultsTable max-h overflow-auto), never against the banner */
+
 @import "tailwindcss";
-
-/* Design tokens: two themes from one set of roles (PLAN.md D11, §4.9). Night is the default;
-   Assay is the light theme. Values come from explore/mockups/app.html, converted to OKLCH and
-   nudged only where a contrast rule failed (each nudge is in docs/decisions/WT-23.md).
-   Components use token classes only (no-raw-style.test.ts); tokens.test.ts checks every rule
-   for both themes. A [data-theme] attribute on any element re-themes everything inside it
-   (the kitchen sink shows both side by side). */
-
-:root,
-[data-theme="night"] {
-  color-scheme: dark;
-
-  /* surfaces: forest's hue (~157), stepped in lightness */
-  --ground: oklch(20.4% 0.022 158.1);
-  --paper: oklch(23.9% 0.027 157.3);
-  --dune: oklch(27.8% 0.031 156.8);
-  /* the top band: darker than the ground */
-  --band: oklch(17.9% 0.019 157.4);
-  --band-ink: oklch(92.7% 0.028 86.6);
-  --band-soft: oklch(65.4% 0.029 116.4);
-  /* text tiers: sand's hue, stepped in lightness; muted leans olive */
-  --ink: oklch(92.7% 0.028 86.6);
-  --ink-soft: oklch(80.7% 0.033 87.3);
-  --muted: oklch(65.4% 0.029 116.4);
-  /* brand (tickers, kept, primary buttons) and the user's hand (focus, selection, edits) */
-  --brand: oklch(84.5% 0.047 87.8);
-  --on-brand: oklch(23.9% 0.027 157.3);
-  --hand: oklch(70.9% 0.159 293.5);
-  --hand-ink: oklch(81.1% 0.101 293.6);
-  /* data: up, down and caution share one lightness, so none reads heavier than another */
-  --pos: oklch(74% 0.1 252.3);
-  --neg: oklch(74% 0.118 37.3);
-  --caution: oklch(74% 0.13 79.8);
-  --caution-wash: oklch(26.8% 0.029 96.5);
-  --nodata: oklch(58% 0.028 96.9);
-  /* lines: ink with alpha, so they blend into ground, paper and dune alike */
-  --line: oklch(92.7% 0.028 86.6 / 0.1);
-  --line-strong: oklch(92.7% 0.028 86.6 / 0.4);
-  /* a chart series beyond brand and pos */
-  --chart-b: oklch(60.9% 0.043 155.3);
-  /* synthetic banner and the Fictional label: ochre with dark text in both themes */
-  --banner: oklch(75.1% 0.13 79.8);
-  --on-banner: oklch(25.1% 0.029 156.2);
-  /* overlays */
-  --scrim: oklch(10% 0.01 157 / 0.6);
-  --shadow-overlay: 0 10px 30px oklch(0% 0 0 / 0.45);
-  --shadow-edge: oklch(0% 0 0 / 0.5);
-}
-
-[data-theme="assay"] {
-  color-scheme: light;
-
-  /* The user's three anchors are exact: forest #1F3D2B, sand #E8DCC4, purple #8B5CF6. */
-  --ground: oklch(89.8% 0.035 84.6);
-  --paper: oklch(95.9% 0.014 84.6);
-  --dune: oklch(85.8% 0.042 85.3);
-  --band: oklch(33.1% 0.049 156.2);
-  --band-ink: oklch(89.8% 0.035 84.6);
-  --band-soft: oklch(76.6% 0.031 102.8);
-  --ink: oklch(25.1% 0.029 156.2);
-  --ink-soft: oklch(36.3% 0.025 156.2);
-  --muted: oklch(43.4% 0.023 120.3);
-  --brand: oklch(33.1% 0.049 156.2);
-  --on-brand: oklch(95.9% 0.014 84.6);
-  --hand: oklch(60.6% 0.219 292.7);
-  --hand-ink: oklch(47.1% 0.228 286.4);
-  --pos: oklch(45% 0.118 253.9);
-  --neg: oklch(45% 0.147 34.3);
-  --caution: oklch(45% 0.095 68.7);
-  --caution-wash: oklch(91.7% 0.045 85.9);
-  --nodata: oklch(55.8% 0.036 87.3);
-  --line: oklch(25.1% 0.029 156.2 / 0.12);
-  --line-strong: oklch(25.1% 0.029 156.2 / 0.62);
-  --chart-b: oklch(54% 0.056 87.2);
-  --banner: oklch(75.1% 0.13 79.8);
-  --on-banner: oklch(25.1% 0.029 156.2);
-  --scrim: oklch(25.1% 0.029 156.2 / 0.3);
-  --shadow-overlay: 0 8px 24px oklch(25.1% 0.029 156.2 / 0.18);
-  --shadow-edge: oklch(25.1% 0.029 156.2 / 0.3);
-}
-
-/* Derived from the theme tokens, so they follow whichever theme is in force. */
-:root,
-[data-theme] {
-  /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
-  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
-  --chart-a: var(--brand);
-  --chart-c: var(--pos);
-  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--hand);
-}
-
-:root {
-  /* motion */
-  --dur-quick: 120ms;
-  --dur-sheet: 160ms;
-  --dur-tick: 200ms;
-  --dur-changed: 1500ms;
-
-  /* padding inside sheets (drawer, palette, menus, bottom sheets): see --radius-in-sheet */
-  --pad-sheet: 8px;
-
-  --banner-h: 0px;
-  --touch: 44px;
-  /* the app rail (wide screens only) */
-  --rail-w: 13rem;
-}
-
-/* The sticky app header (band + as-of line; the as-of line wraps on phones). The filter bar sticks
-   under it, and scrolling to a focused or anchored element stops below it and the banner, so
-   focus is never hidden (WCAG 2.4.11). */
-:root {
-  --header-h: 5.5625rem;
-}
-@media (min-width: 48rem) {
-  :root {
-    --header-h: 4.625rem;
-  }
-}
-html {
-  scroll-padding-top: calc(var(--banner-h) + var(--header-h) + 0.5rem);
-}
-
-/* Sticky headers and the drawer sit below the banner when it is present. */
-:root:has([data-synthetic-banner]) {
-  --banner-h: 1.75rem;
-}
-
-/* Density: compact (default) and comfortable. */
-:root,
-[data-density="compact"] {
-  --row-h: 2rem;
-  --ctl-h: 1.75rem;
-  --cell-x: 0.5rem;
-  --panel-pad: 0.75rem;
-}
-
-[data-density="comfortable"] {
-  --row-h: 2.5rem;
-  --ctl-h: 2.25rem;
-  --cell-x: 0.75rem;
-  --panel-pad: 1rem;
-}
-
-/* Phones: 44px rows and controls, whatever the density (touch targets, docs/ui-spec.md §2). */
-@media (max-width: 47.99rem) {
-  :root,
-  [data-density="compact"],
-  [data-density="comfortable"] {
-    --row-h: 2.75rem;
-    --ctl-h: 2.75rem;
-  }
-}
-
-@theme inline {
-  --color-ground: var(--ground);
-  --color-paper: var(--paper);
-  --color-dune: var(--dune);
-  --color-row-hover: var(--row-hover);
-  --color-band: var(--band);
-  --color-band-ink: var(--band-ink);
-  --color-band-soft: var(--band-soft);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-muted: var(--muted);
-  --color-brand: var(--brand);
-  --color-on-brand: var(--on-brand);
-  --color-hand: var(--hand);
-  --color-hand-ink: var(--hand-ink);
-  --color-pos: var(--pos);
-  --color-neg: var(--neg);
-  --color-caution: var(--caution);
-  --color-caution-wash: var(--caution-wash);
-  --color-nodata: var(--nodata);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-chart-a: var(--chart-a);
-  --color-chart-b: var(--chart-b);
-  --color-chart-c: var(--chart-c);
-  --color-banner: var(--banner);
-  --color-on-banner: var(--on-banner);
-  --color-scrim: var(--scrim);
-
-  --spacing-banner: var(--banner-h);
-  --spacing-row: var(--row-h);
-  --spacing-ctl: var(--ctl-h);
-  --spacing-cell: var(--cell-x);
-  --spacing-panel: var(--panel-pad);
-  --spacing-touch: var(--touch);
-  --spacing-rail: var(--rail-w);
-
-  /* Words: Atkinson Hyperlegible Next. Numbers and dates: IBM Plex Sans. Ids: IBM Plex Mono. */
-  --font-words: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
-  --font-numbers: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-code: "IBM Plex Mono", ui-monospace, monospace;
-  --font-sans: var(--font-words);
-  --font-mono: var(--font-code);
-
-  /* Type scale (docs/ui-spec.md §1.3). Weight and family are set where used. */
-  --text-title: 1.5rem;
-  --text-title--line-height: 2rem;
-  --text-section: 1rem;
-  --text-section--line-height: 1.5rem;
-  --text-prose: 0.9375rem;
-  --text-prose--line-height: 1.5rem;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.25rem;
-  --text-cell: 0.8125rem;
-  --text-cell--line-height: 1.25rem;
-  --text-head: 0.75rem;
-  --text-head--line-height: 1rem;
-  --text-meta: 0.75rem;
-  --text-meta--line-height: 1rem;
-  --text-figure: 1.25rem;
-  --text-figure--line-height: 1.75rem;
-
-  /* Radius by hierarchy. */
-  --radius-control: 2px;
-  --radius-panel: 4px;
-  --radius-sheet: 8px;
-  /* Nested corners: an inner radius is the outer radius minus the padding between them, so the
-     two curves stay concentric. With Glint's small radii most inner corners come out square. */
-  --radius-in-sheet: max(0px, calc(var(--radius-sheet) - var(--pad-sheet)));
-  --radius-in-panel: max(0px, calc(var(--radius-panel) - var(--panel-pad)));
-
-  --shadow-overlay: var(--shadow-overlay);
-
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-changed: changed var(--dur-changed) var(--ease-out) 1;
-
-  @keyframes changed {
-    0%,
-    70% {
-      box-shadow: inset 3px 0 0 var(--hand);
-    }
-    100% {
-      box-shadow: inset 3px 0 0 transparent;
-    }
-  }
-}
+@import "./tokens.css";
 
 @layer base {
+  /* Never a sideways scroll on the page itself; wide tables scroll inside their own frame. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scrollbar-color: var(--line-strong) var(--ground);
+  }
+
   body {
     background: var(--ground);
     color: var(--ink-soft);
     font-family: var(--font-words);
     font-weight: 400;
+    caret-color: var(--hand);
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--hand) 26%, transparent);
+    color: var(--ink);
   }
 
   /* A themed region (the kitchen sink's side-by-side columns) paints its own ground and text. */
@@ -253,9 +38,30 @@ html {
     color: var(--ink-soft);
   }
 
-  /* Every number: IBM Plex Sans with tabular figures. */
+  /* Heads: Plex Sans 600 in ink, one weight and one colour (Almanac). */
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.01em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Tables line their figures up (tabular) in whatever face a cell uses. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Every figure, ticker and date: IBM Plex Mono with tabular figures (Almanac's numerals). */
   .num,
-  table,
   time,
   input[inputmode="decimal"] {
     font-family: var(--font-numbers);
@@ -276,16 +82,17 @@ html {
 }
 
 /* Horizontal scrollers fade only the edges that hide content (useScrollEdges sets the flags):
-   transparent → black over the first and last 15%, capped at 4rem so wide rows keep their ends. */
+   transparent → opaque over the first and last 15%, capped at 4rem so wide rows keep their ends.
+   A mask reads only alpha, so the opaque stop is the --mask-ink token. */
 .fade-x[data-fade-start][data-fade-end] {
-  mask-image: linear-gradient(90deg, transparent, #000 min(15%, 4rem), #000 max(85%, calc(100% - 4rem)), transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--mask-ink) min(15%, 4rem), var(--mask-ink) max(85%, calc(100% - 4rem)), transparent);
 }
 .fade-x[data-fade-start]:not([data-fade-end]) {
-  mask-image: linear-gradient(90deg, transparent, #000 min(15%, 4rem));
+  mask-image: linear-gradient(90deg, transparent, var(--mask-ink) min(15%, 4rem));
 }
 .fade-x-end[data-fade-end],
 .fade-x[data-fade-end]:not([data-fade-start]) {
-  mask-image: linear-gradient(90deg, #000 max(85%, calc(100% - 4rem)), transparent);
+  mask-image: linear-gradient(90deg, var(--mask-ink) max(85%, calc(100% - 4rem)), transparent);
 }
 
 /* The sieve's one orchestrated moment: on first load each tray's kept bar grows from the left. */

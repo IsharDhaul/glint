@@ -1,0 +1,263 @@
+/* Glint's design tokens: the one shared file every screen uses (colour, type, spacing, rules,
+   radius, motion). Theme: Hallmark's Almanac, a reference book's register: cool slate stock, a
+   pale printed sheet, blue-black ink, figures in mono, two rule weights, square corners and one
+   deep magenta kept for the user's hand. Two renderings from one set of roles (docs/DESIGN.md):
+   Night (dark, the default) and Assay (light). The names are the `Theme` enum's
+   (contracts/enums.py); the values are Almanac's, the dark one derived by Hallmark's dark-mode
+   recipe (same hues, lightness re-stepped, never inverted).
+   tokens.test.ts checks every contrast rule for both themes; no-raw-style.test.ts keeps
+   components on these names. Decisions: docs/decisions/ui-upgrade.md. */
+
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+
+  /* surfaces: blue-black at Almanac's hue 245, lighter as they rise */
+  --ground: oklch(17% 0.016 245);
+  --paper: oklch(20.5% 0.018 245);
+  --dune: oklch(25% 0.02 245);
+  /* the top band: the ink band, darker than the ground */
+  --band: oklch(14% 0.016 245);
+  --band-ink: oklch(93.5% 0.008 245);
+  --band-soft: oklch(72% 0.014 245);
+  /* text tiers: the sheet's colour, stepped down toward the slate */
+  --ink: oklch(93.5% 0.008 245);
+  --ink-soft: oklch(84% 0.012 245);
+  --muted: oklch(70% 0.014 245);
+  /* brand (tickers, kept, primary buttons): the ink itself, a pale blue; the hand (focus,
+     selection, edits): Almanac's one magenta, lifted for a dark ground */
+  --brand: oklch(86% 0.035 245);
+  --on-brand: oklch(20.5% 0.018 245);
+  --hand: oklch(66% 0.17 350);
+  --hand-ink: oklch(78% 0.12 350);
+  /* data: up, down and caution share one lightness, so none reads heavier than another */
+  --pos: oklch(75% 0.1 250);
+  --neg: oklch(75% 0.12 35);
+  --caution: oklch(75% 0.12 80);
+  --caution-wash: oklch(27% 0.035 85);
+  --nodata: oklch(58% 0.02 245);
+  /* rules: hairlines are ink with alpha, so they blend into every surface; the firm rule is
+     Almanac's second weight, drawn under a head */
+  --line: oklch(93.5% 0.008 245 / 0.1);
+  --line-strong: oklch(93.5% 0.008 245 / 0.4);
+  --rule: oklch(62% 0.016 245);
+  /* a chart series beyond brand and pos */
+  --chart-b: oklch(62% 0.045 215);
+  /* synthetic banner and the Fictional label: ochre with dark text in both themes */
+  --banner: oklch(75.1% 0.13 79.8);
+  --on-banner: oklch(16% 0.02 245);
+  /* overlays: elevation is lightness on dark, so the shadow only grounds a floating sheet */
+  --scrim: oklch(8% 0.01 245 / 0.6);
+  --shadow-overlay: 0 0 0 1px oklch(93.5% 0.008 245 / 0.12), 0 10px 20px oklch(8% 0.01 245 / 0.5);
+  --shadow-edge: oklch(8% 0.01 245 / 0.55);
+  /* the opaque end of a mask (scroller fades): any opaque colour works; this one is named */
+  --mask-ink: oklch(16% 0.02 245);
+}
+
+[data-theme="assay"] {
+  color-scheme: light;
+
+  /* Almanac as printed: slate stock (ground), the pale sheet (paper), a darker slate (dune) */
+  --ground: oklch(84% 0.012 245);
+  --paper: oklch(93.5% 0.008 245);
+  --dune: oklch(79% 0.012 245);
+  --band: oklch(20% 0.02 245);
+  --band-ink: oklch(93.5% 0.008 245);
+  --band-soft: oklch(76% 0.014 245);
+  --ink: oklch(16% 0.02 245);
+  --ink-soft: oklch(27% 0.018 245);
+  --muted: oklch(38% 0.016 245);
+  --brand: oklch(26% 0.045 252);
+  --on-brand: oklch(93.5% 0.008 245);
+  --hand: oklch(46% 0.19 350);
+  --hand-ink: oklch(40% 0.17 350);
+  --pos: oklch(40% 0.12 250);
+  --neg: oklch(40% 0.15 35);
+  --caution: oklch(40% 0.085 75);
+  --caution-wash: oklch(91% 0.04 85);
+  --nodata: oklch(48% 0.02 245);
+  --line: oklch(16% 0.02 245 / 0.14);
+  --line-strong: oklch(16% 0.02 245 / 0.6);
+  --rule: oklch(32% 0.018 240);
+  --chart-b: oklch(50% 0.05 215);
+  --banner: oklch(75.1% 0.13 79.8);
+  --on-banner: oklch(16% 0.02 245);
+  --scrim: oklch(16% 0.02 245 / 0.35);
+  --shadow-overlay: 0 0 0 1px oklch(16% 0.02 245 / 0.14), 0 8px 18px oklch(16% 0.02 245 / 0.16);
+  --shadow-edge: oklch(16% 0.02 245 / 0.28);
+  --mask-ink: oklch(16% 0.02 245);
+}
+
+/* Derived from the theme tokens, so they follow whichever theme is in force. */
+:root,
+[data-theme] {
+  /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
+  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
+  --chart-a: var(--brand);
+  --chart-c: var(--pos);
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--hand);
+}
+
+:root {
+  /* motion: state only (Almanac keeps still) */
+  --dur-quick: 120ms;
+  --dur-sheet: 160ms;
+  --dur-tick: 200ms;
+  --dur-changed: 1500ms;
+
+  /* padding inside sheets (drawer, palette, menus, bottom sheets): see --radius-in-sheet */
+  --pad-sheet: 8px;
+
+  --banner-h: 0px;
+  --touch: 44px;
+  /* the app rail (wide screens only) */
+  --rail-w: 13rem;
+
+  /* Almanac's two rule weights */
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+}
+
+/* The sticky app header (band + as-of line; the as-of line wraps on phones). The filter bar sticks
+   under it, and scrolling to a focused or anchored element stops below it and the banner, so
+   focus is never hidden (WCAG 2.4.11). */
+:root {
+  --header-h: 5.5625rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --header-h: 4.625rem;
+  }
+}
+
+/* Sticky headers and the drawer sit below the banner when it is present. */
+:root:has([data-synthetic-banner]) {
+  --banner-h: 1.75rem;
+}
+
+/* Density: compact (default) and comfortable. App controls stand 32 to 40px (Hallmark 39b). */
+:root,
+[data-density="compact"] {
+  --row-h: 2rem;
+  --ctl-h: 2rem;
+  --cell-x: 0.5rem;
+  --panel-pad: 0.75rem;
+}
+
+[data-density="comfortable"] {
+  --row-h: 2.5rem;
+  --ctl-h: 2.25rem;
+  --cell-x: 0.75rem;
+  --panel-pad: 1rem;
+}
+
+/* Phones: 44px rows and controls, whatever the density (touch targets, docs/ui-spec.md §2). */
+@media (max-width: 47.99rem) {
+  :root,
+  [data-density="compact"],
+  [data-density="comfortable"] {
+    --row-h: 2.75rem;
+    --ctl-h: 2.75rem;
+  }
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-paper: var(--paper);
+  --color-dune: var(--dune);
+  --color-row-hover: var(--row-hover);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-band-soft: var(--band-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-hand: var(--hand);
+  --color-hand-ink: var(--hand-ink);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-caution: var(--caution);
+  --color-caution-wash: var(--caution-wash);
+  --color-nodata: var(--nodata);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-rule: var(--rule);
+  --color-chart-a: var(--chart-a);
+  --color-chart-b: var(--chart-b);
+  --color-chart-c: var(--chart-c);
+  --color-banner: var(--banner);
+  --color-on-banner: var(--on-banner);
+  --color-scrim: var(--scrim);
+
+  /* Spacing: Tailwind's 4px step (p-1 = 4px … p-16 = 64px) is the scale; these name the jobs. */
+  --spacing: 0.25rem;
+  --spacing-banner: var(--banner-h);
+  --spacing-row: var(--row-h);
+  --spacing-ctl: var(--ctl-h);
+  --spacing-cell: var(--cell-x);
+  --spacing-panel: var(--panel-pad);
+  --spacing-touch: var(--touch);
+  --spacing-rail: var(--rail-w);
+  /* a page's side gutter and the gap between a page's sections */
+  --spacing-gutter: 1.5rem;
+  --spacing-section: 2.5rem;
+
+  /* Widths: the reading measure (about 70 characters of Plex Sans at 16px) and the page cap. */
+  --container-measure: 36rem;
+  --container-page: 80rem;
+
+  /* Type. Words and heads: IBM Plex Sans (Almanac's Hanken Grotesk is not installed; Plex is the
+     closest grotesk Glint self-hosts). Figures, tickers, dates and ids: IBM Plex Mono, tabular,
+     right-aligned, lined up to the decimal, as Almanac sets them. */
+  --font-words: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-numbers: "IBM Plex Mono", ui-monospace, monospace;
+  --font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: var(--font-words);
+  --font-mono: var(--font-code);
+
+  /* Type scale: fixed, at about 1.125 between neighbouring steps (Hallmark app screens).
+     Weight and family are set where used. */
+  --text-display: 2rem;
+  --text-display--line-height: 2.375rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.875rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-prose: 1rem;
+  --text-prose--line-height: 1.625rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-cell: 0.8125rem;
+  --text-cell--line-height: 1.25rem;
+  --text-head: 0.75rem;
+  --text-head--line-height: 1rem;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-figure: 1.25rem;
+  --text-figure--line-height: 1.75rem;
+
+  /* Radius: square surfaces, 2px at most on a control (Almanac). */
+  --radius-control: 2px;
+  --radius-panel: 0px;
+  --radius-sheet: 0px;
+  /* Nested corners: an inner radius is the outer radius minus the padding between them. */
+  --radius-in-sheet: max(0px, calc(var(--radius-sheet) - var(--pad-sheet)));
+  --radius-in-panel: max(0px, calc(var(--radius-panel) - var(--panel-pad)));
+
+  --shadow-overlay: var(--shadow-overlay);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-changed: changed var(--dur-changed) var(--ease-out) 1;
+
+  @keyframes changed {
+    0%,
+    70% {
+      box-shadow: inset 3px 0 0 var(--hand);
+    }
+    100% {
+      box-shadow: inset 3px 0 0 transparent;
+    }
+  }
+}

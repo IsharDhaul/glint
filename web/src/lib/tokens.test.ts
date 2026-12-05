@@ -3,11 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLOR_TOKENS, THEMES, type Theme } from "@/lib/tokens";
 
-// The colour tokens in globals.css for both themes, checked as the browser will render them:
+// The colour tokens in app/tokens.css for both themes, checked as the browser will render them:
 // OKLCH → sRGB, alpha tokens composited over each surface, WCAG 2.x contrast. The tables in
 // docs/DESIGN.md must stay true of these numbers.
 
-const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
+const css = readFileSync(path.resolve(__dirname, "../app/tokens.css"), "utf8");
 
 const SELECTOR: Record<Theme, string> = { night: ':root,\n[data-theme="night"] {', assay: '[data-theme="assay"] {' };
 
@@ -53,7 +53,8 @@ const ratio = (theme: Theme, fg: string, bg: string) => contrast(over(token(them
 
 const SURFACES = ["ground", "paper", "dune"];
 const TEXT = ["ink", "ink-soft", "muted", "brand", "hand-ink", "pos", "neg", "caution"];
-const NON_TEXT = ["line-strong", "nodata", "chart-b"];
+// rule: Almanac's firm 2px rule under a head, a structural line like a control border.
+const NON_TEXT = ["line-strong", "rule", "nodata", "chart-b"];
 
 describe.each(THEMES)("%s theme", (theme) => {
   it("defines every colour token as oklch()", () => {
@@ -123,13 +124,18 @@ it("Night is darker than Assay on every surface", () => {
   for (const s of SURFACES) expect(token("night", s).L).toBeLessThan(token("assay", s).L);
 });
 
-it("Assay keeps the user's three anchors exact", () => {
-  const hex = (t: Token) =>
-    toLinear(t)
-      .map((c) => Math.round(enc(c) * 255).toString(16).padStart(2, "0"))
-      .join("")
-      .toUpperCase();
-  expect(hex(token("assay", "brand"))).toBe("1F3D2B");
-  expect(hex(token("assay", "ground"))).toBe("E8DCC4");
-  expect(hex(token("assay", "hand"))).toBe("8B5CF6");
+it("both themes keep Almanac's anchors: slate hue 245, one magenta at hue 350", () => {
+  // The dealt theme (docs/ui-audit-before.md): slate stock, the pale sheet, blue-black ink, and the
+  // one deep magenta kept for the user's hand. Assay is Almanac as printed; Night is its dark
+  // rendering, with the same hues (Hallmark's dark-mode recipe never moves a hue).
+  const at = (theme: Theme, name: string) => token(theme, name);
+  expect(at("assay", "ground")).toMatchObject({ L: 0.84, C: 0.012, H: 245 });
+  expect(at("assay", "paper")).toMatchObject({ L: 0.935, C: 0.008, H: 245 });
+  expect(at("assay", "ink")).toMatchObject({ L: 0.16, C: 0.02, H: 245 });
+  expect(at("assay", "hand")).toMatchObject({ L: 0.46, C: 0.19, H: 350 });
+  for (const theme of THEMES) {
+    for (const s of ["ground", "paper", "dune", "band", "ink", "ink-soft", "muted"]) expect(at(theme, s).H, `${theme} ${s}`).toBe(245);
+    expect(at(theme, "hand").H, `${theme} hand`).toBe(350);
+    expect(at(theme, "hand-ink").H, `${theme} hand-ink`).toBe(350);
+  }
 });

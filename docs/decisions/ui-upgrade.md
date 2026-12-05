@@ -9,3 +9,39 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **Hallmark's render tier needs `puppeteer-core`.** It was installed into the session scratchpad and passed as `HALLMARK_PUPPETEER`; it is not a project dependency.
 - 2026-12-05: **Theme: Almanac, dealt 1/3** (`docs/ui-audit-before.md` § Theme choice). The user chose to replace the Night/Assay forest, sand and purple values with a dealt Hallmark theme. The theme *names* `night` and `assay` stay because `Theme` is a contract enum (`contracts/enums.py`); only their values change.
 - 2026-12-05: **"—" stays the missing-value glyph.** Hallmark gate 19 reads an em dash as copy punctuation. In Glint it is the null marker required by CLAUDE.md principle 3, so the gate is dismissed for it on the record.
+
+## Tokens
+
+- 2026-12-05: **The tokens moved into one shared file, `web/src/app/tokens.css`,** imported by `globals.css`. It holds colour for both themes, type, spacing, widths, rules, radius and motion. `tokens.test.ts` and `tokens.type.test.ts` now read it.
+- 2026-12-05: **Almanac's roles mapped onto Glint's names:**
+  - Almanac paper (slate) → `ground`, the sheet → `paper`, paper-3 → `dune` (Assay);
+  - ink → `ink`, ink-2 → `ink-soft`, muted → `muted`;
+  - the ink band → `band` in both themes;
+  - Almanac's magenta → `hand` (focus, selection, edits: "the row where the page points"), so magenta stays under 5% of any screen.
+  - `brand` (tickers, kept bars, primary buttons) is the ink's own blue-black (Assay) or pale blue (Night), not the magenta, because brand covers far more of a screen than Almanac allows its accent.
+- 2026-12-05: **Night is derived by Hallmark's dark-mode recipe:**
+  - same hues (245 slate, 350 magenta);
+  - surfaces at L 17, 20.5 and 25%, lighter as they rise;
+  - ink at the sheet's 93.5%;
+  - the magenta lifted to L 66% and chroma 0.17.
+- 2026-12-05: **Data colours:**
+  - pos is blue (250), neg is red at 35, caution is ochre at 75 to 80;
+  - one lightness per theme: 75% Night, 40% Assay;
+  - neg sits at hue 35, not Almanac's red-magenta side, so a negative figure never reads as the user's magenta.
+- 2026-12-05: **A new `rule` token is Almanac's second rule weight,** the firm 2px line under a head. It is checked ≥ 3:1 like the other structural lines.
+- 2026-12-05: **The scroller fade masks use a `--mask-ink` token** instead of `#000` (Hallmark gate 48). A mask reads only alpha, so the colour has no visible effect.
+- 2026-12-05: **The anchor test changed with the theme.** "Assay keeps the user's three anchors exact" (forest `#1F3D2B`, sand `#E8DCC4`, purple `#8B5CF6`) became "both themes keep Almanac's anchors" (slate hue 245, the sheet, blue-black ink, magenta at hue 350), because the user chose to replace those anchors. Every contrast rule is unchanged.
+- 2026-12-05: **Type:**
+  - IBM Plex Sans for words and heads, IBM Plex Mono for figures, tickers and dates;
+  - Atkinson Hyperlegible Next leaves the stack. Its package stays in `package.json`, since removing it is a dependency change this upgrade didn't need, but `layout.tsx` no longer imports it.
+  - Almanac's Hanken Grotesk and Newsreader aren't installed, and the brief forbids new dependencies, `next/font/google` included (`tokens.type.test.ts` bans a font CDN). Plex is the closest grotesk Glint self-hosts.
+- 2026-12-05: **Type scale:**
+  - prose goes 15 → 16px, and section heads 16 → 18px;
+  - a `text-display` step (32px) is added for the home page;
+  - the scale steps by about 1.125 (Hallmark app screens).
+- 2026-12-05: **Compact controls go from 28 to 32px** (`--ctl-h`), the bottom of Hallmark's 32 to 40px app range (gate 39b). Phones keep 44px.
+- 2026-12-05: **Radius:** panels and sheets are square (0) and controls stay at 2px (Almanac).
+- 2026-12-05: **Spacing:**
+  - Tailwind's 4px step is the declared scale;
+  - named jobs: `px-gutter` (24px), `gap-section` (40px), and the density tokens;
+  - widths: `max-w-measure` (36rem) for prose and `max-w-page` (80rem).
