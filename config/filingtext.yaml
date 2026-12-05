@@ -1,0 +1,128 @@
+# Filing text (WT-24): how sections are found and what is extracted. Read by
+# engine/glint/filingtext/config.py. A change here changes the extractor's cache key, so every
+# cached extraction is redone on its next read (docs/decisions/WT-24.md).
+
+forms:
+  annual: ["10-K", "20-F", "40-F"]    # `glint text TICKER` reads the latest of these
+  quarterly: ["10-Q"]                 # `--form 10-Q`
+
+sections:
+  # Item headings: a short heading-like block that starts with "Item N".
+  item_heading_max_chars: 250
+  # A plain (not bold, not caps) line counts only when the title after "Item N." is this short
+  # and doesn't end in a period: a title, not a sentence.
+  item_title_max_chars: 120
+  # Fewer Item sections than this means the filing isn't organised by Item (an integrated
+  # 20-F such as ASML's): sections are split by headings instead.
+  min_item_sections: 5
+  # Heading mode: a bold block at least this many times the body font size (the size most of the
+  # text is set in) is a heading. 1.2 catches both tiers of a 40-F AIF (16 pt sections, 12 pt
+  # sub-sections over a 9 pt body) and ASML's 24 pt titles over a 10 pt body.
+  heading_size_ratio: 1.2
+  heading_max_chars: 120
+  # Text that repeats at least this many times (digits ignored) is page furniture: running
+  # headers and footers. It is never a heading, a sentence or a keyword hit.
+  furniture_min_repeats: 4
+
+# Which section holds what, by form. Item keys as Glint writes them: 10-Q keys carry the part.
+business_items: {"10-K": "1", "20-F": "4"}
+risk_items: {"10-K": "1A", "10-Q": "II-1A", "20-F": "3"}
+# Heading mode (integrated 20-F, 40-F exhibits): section titles that hold the business
+# description and the risk factors, matched case-insensitively from the start of the title.
+business_titles:
+  - "our business"
+  - "business overview"
+  - "description of the business"
+  - "description of our business"
+  - "general development of the business"
+  - "the business"
+  - "business"
+risk_titles: ["risk factors", "risks"]
+
+# 40-F: which EX-99 exhibits are read. An exhibit counts when its opening text names one of
+# `count`, and doesn't if it names one of `skip` first (consents and certifications).
+forty_f_exhibits:
+  opening_chars: 3000
+  count:
+    - "annual information form"
+    - "management's discussion and analysis"
+    - "management’s discussion and analysis"
+    - "consolidated financial statements"
+  skip:
+    - "consent"
+    - "certification"
+    - "certify"
+
+one_liner:
+  min_words: 12          # the first paragraph with at least this many words
+  max_chars: 600         # a longer first sentence isn't a one-liner: null with a reason
+  # Preferred: the first sentence whose subject is the company (these openings, or the first
+  # word of its SEC name). Otherwise the first sentence of the first paragraph.
+  subjects: ["we", "the company", "the group", "our company"]
+  # Sentences skipped on the way to the one that says what the company does.
+  skip:
+    - "legal and commercial name"
+    - "\\b(was|is|were|are) (incorporated|organized|formed|domiciled|founded)\\b"
+    - "\\b(was|were) founded\\b"
+    - "principal executive offices?"
+    - "\\bheadquartered\\b"
+
+risk_headings:
+  max_chars: 600         # a longer emphasised run is body text, not a heading
+
+customers:
+  # Reg S-K Item 101(c)(1)(vii): customers at 10% or more of revenue.
+  min_percent: 10
+  words: ["customer", "customers", "client", "clients"]
+  # The customer word must come before one of these ("our largest customer accounted for 22%").
+  share_verbs: ["accounted", "accounts", "accounting", "represented", "represents",
+                "representing", "comprised", "comprises", "contributed", "contributes",
+                "made up", "generated"]
+  # Sentences about customers by place or type, not one customer.
+  exclude:
+    - "\\b(customers|clients)\\s+(in|located in|based in|from)\\s+[A-Z]"
+  max_results: 20
+
+expiries:
+  words: ["expire", "expires", "expired", "expiring", "expiration", "expiry", "mature",
+          "matures", "maturing", "maturity", "terminate", "terminates", "termination"]
+  max_results: 40
+
+# A longer "sentence" is a run-on table or list: never a customer or expiry excerpt.
+max_sentence_chars: 1500
+
+# Keyword counts per section, skipping hits inside known boilerplate sentences.
+keywords:
+  - "going concern"
+  - "material weakness"
+  - "restatement"
+  - "impairment"
+  - "goodwill"
+  - "litigation"
+  - "investigation"
+  - "covenant"
+  - "default"
+  - "tariff"
+  - "export control"
+  - "sanction"
+  - "China"
+  - "supply chain"
+  - "shortage"
+  - "cybersecurity"
+  - "restructuring"
+  - "layoff"
+  - "concentration"
+  - "inflation"
+  - "recession"
+  - "artificial intelligence"
+
+# A sentence matching any of these (case-insensitive regexes) is boilerplate: forward-looking
+# statement safe harbours and the like. Keyword hits inside it don't count.
+boilerplate:
+  - "forward-looking statements?"
+  - "private securities litigation reform act"
+  - "safe harbor"
+  - "undue reliance"
+  - "there can be no assurance"
+  - "could cause (actual|our actual) results to differ materially"
+  - "risk factors? (described|set forth|discussed) (in|under)"

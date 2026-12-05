@@ -1,0 +1,67 @@
+{
+  "documents": [
+    {
+      "description": "40-F",
+      "name": "d56746d40f.htm",
+      "type": "40-F"
+    },
+    {
+      "description": "EX-99.1",
+      "name": "d56746dex991.htm",
+      "type": "EX-99.1"
+    },
+    {
+      "description": "EX-99.2",
+      "name": "d56746dex992.htm",
+      "type": "EX-99.2"
+    },
+    {
+      "description": "EX-99.3",
+      "name": "d56746dex993.htm",
+      "type": "EX-99.3"
+    },
+    {
+      "description": "EX-99.4",
+      "name": "d56746dex994.htm",
+      "type": "EX-99.4"
+    },
+    {
+      "description": "EX-99.5",
+      "name": "d56746dex995.htm",
+      "type": "EX-99.5"
+    },
+    {
+      "description": "EX-99.6",
+      "name": "d56746dex996.htm",
+      "type": "EX-99.6"
+    },
+    {
+      "description": "EX-99.7",
+      "name": "d56746dex997.htm",
+      "type": "EX-99.7"
+    },
+    {
+      "description": "EX-99.8",
+      "name": "d56746dex998.htm",
+      "type": "EX-99.8"
+    },
+    {
+      "description": "EX-99.9",
+      "name": "d56746dex999.htm",
+      "type": "EX-99.9"
+    },
+    {
+      "description": "EX-99.10",
+      "name": "d56746dex9910.htm",
+      "type": "EX-99.10"
+    }
+  ],
+  "filing": {
+    "accession": "0001193125-26-081326",
+    "cik": "0001725964",
+    "filed": "2026-02-27",
+    "form": "40-F",
+    "primary_document": "d56746d40f.htm",
+    "report_date": "2025-12-31"
+  }
+}

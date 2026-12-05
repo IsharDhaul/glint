@@ -1,0 +1,17 @@
+{
+  "documents": [
+    {
+      "description": "20-F",
+      "name": "tsm-20251231.htm",
+      "type": "20-F"
+    }
+  ],
+  "filing": {
+    "accession": "0001628280-26-025362",
+    "cik": "0001046179",
+    "filed": "2026-04-16",
+    "form": "20-F",
+    "primary_document": "tsm-20251231.htm",
+    "report_date": "2025-12-31"
+  }
+}

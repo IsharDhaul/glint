@@ -11,6 +11,7 @@ from glint.core.http import SecGateway
 from glint.core.log import configure_logging
 from glint.core.paths import Paths
 from glint.fixtures import sec as sec_fixtures
+from glint.fixtures import sec_text as sec_text_fixtures
 from glint.fixtures import synthetic as synthetic_fixtures
 
 app = typer.Typer(help="Real trimmed SEC fixtures and the synthetic build.", no_args_is_help=True)
@@ -64,3 +65,20 @@ def synthetic(
     typer.echo(f"current.json -> {paths.current_pointer}")
     if mocks:
         typer.echo(f"mocks -> {synthetic_fixtures.MOCKS_DIR}")
+
+
+@app.command("sec-text")
+def sec_text(
+    out: Path = typer.Option(sec_text_fixtures.FIXTURE_DIR, help="Where to write the fixtures."),
+    work: Path | None = typer.Option(None, help="Keep the downloads here (default: a temp dir)."),
+) -> None:
+    """Fetch and trim the filing-text fixtures (10-K, 10-Q, 20-F x2, 40-F) (network: SEC)."""
+    configure_logging()
+    try:
+        written = sec_text_fixtures.run_sync(out, work)
+    except (GlintError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    for name, size in written:
+        typer.echo(f"{name}: {size / 1e6:.2f} MB")
+    typer.echo(f"wrote {len(written)} filings ({sum(s for _, s in written) / 1e6:.1f} MB) to {out}")
