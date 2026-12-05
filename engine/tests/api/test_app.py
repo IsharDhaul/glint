@@ -24,7 +24,7 @@ MVP_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
 ]
 """§5.5 MVP routes that need a build: 503 NO_BUILD without one."""
 
-STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
+USER_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/screens", None),
     ("POST", "/api/screens", {"name": "x", "screen": {}}),
     ("GET", "/api/screens/export", None),
@@ -45,9 +45,13 @@ STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("POST", "/api/watchlists/w1/items", {"ticker": "AAPL"}),
     ("PATCH", "/api/watchlists/w1/items/AAPL", {"note": "watch margins"}),
     ("DELETE", "/api/watchlists/w1/items/AAPL", None),
+]
+"""v1 (WT-12) routes: user.sqlite data, built in WT-12 (tests/api/test_saved.py covers each)."""
+
+STUB_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("POST", "/api/nl-screen", {"prompt": "profitable small caps"}),
 ]
-"""v1 (WT-12) and v2 (WT-13) routes: 501 until their worktree lands. Every §5.5 MVP route is
+"""v2 (WT-13) routes: 501 until their worktree lands. Every §5.5 MVP route is
 implemented (WT-08)."""
 
 BUILDLESS_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
@@ -55,6 +59,9 @@ BUILDLESS_REQUESTS: list[tuple[str, str, dict[str, object] | None]] = [
     ("GET", "/api/meta", None),
     ("GET", "/api/presets", None),
     ("GET", "/api/presets/magic-formula", None),
+    ("GET", "/api/me", None),  # WT-12: user.sqlite only, no build needed
+    ("GET", "/api/me/settings", None),
+    ("GET", "/api/me/layout", None),
 ]
 """Routes that answer 200 with or without a build."""
 
@@ -112,6 +119,17 @@ def test_stub_routes_return_501_error_model(
     assert "WT-" in r.json()["message"]
 
 
+@pytest.mark.parametrize(("method", "url", "body"), USER_REQUESTS)
+def test_user_routes_without_a_build_answer_in_the_error_model(
+    bare_client: TestClient, method: str, url: str, body: dict[str, object] | None
+) -> None:
+    """No 501 and no 500: each WT-12 route works without a build or says why it can't."""
+    r = bare_client.request(method, url, json=body)
+    assert r.status_code not in {500, 501}, r.text
+    if r.status_code >= 400:
+        assert set(r.json()) == {"build_id", "error", "message", "path"}, r.text
+
+
 @pytest.mark.parametrize("url", ["/api/screens/s1", "/api/watchlists/w1"])
 def test_deleting_a_screen_or_watchlist_needs_confirm(bare_client: TestClient, url: str) -> None:
     """Never delete a user's data without a confirmation in the API contract (WT-12)."""
@@ -149,7 +167,7 @@ def test_every_openapi_path_is_covered() -> None:
         .replace("/screens/s1", "/screens/{screen_id}")
         .replace("/watchlists/w1/items/AAPL", "/watchlists/{watchlist_id}/items/{ticker}")
         .replace("/watchlists/w1", "/watchlists/{watchlist_id}")
-        for _, url, _ in MVP_REQUESTS + STUB_REQUESTS + BUILDLESS_REQUESTS
+        for _, url, _ in MVP_REQUESTS + USER_REQUESTS + STUB_REQUESTS + BUILDLESS_REQUESTS
     }
     covered |= {path for _, path, *_ in PLAN_STUBS}  # PLAN.md §4.7 stubs (WT-18)
     covered |= {"/api/fund/mandate"}  # WT-22: tests/fund/test_limits_mandate.py

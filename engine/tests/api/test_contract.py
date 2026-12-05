@@ -55,7 +55,10 @@ CASES: list[tuple[str, str, Any, int]] = [
     ("GET", "/api/companies/SYN0002?screen=!!", None, 422),
     ("GET", "/api/companies/NOPE", None, 404),
     ("GET", "/api/companies/SYN0001/history?metric=revenue_ttm", None, 200),
-    ("GET", "/api/screens", None, 501),
+    ("GET", "/api/screens", None, 200),
+    ("GET", "/api/screens/nope", None, 404),
+    ("GET", "/api/watchlists", None, 200),
+    ("GET", "/api/me", None, 200),
     ("POST", "/api/nl-screen", {"prompt": "small caps"}, 501),
 ]
 

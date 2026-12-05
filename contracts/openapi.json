@@ -1405,6 +1405,7 @@
           "v1"
         ],
         "summary": "Import Screens",
+        "description": "Every screen in the file becomes a new saved screen (new ids; nothing is overwritten).",
         "operationId": "import_screens_api_screens_import_post",
         "requestBody": {
           "content": {
@@ -2076,6 +2077,7 @@
           "v1"
         ],
         "summary": "Screen Diff",
+        "description": "Entered and left between the current build's run and the run before it.",
         "operationId": "screen_diff_api_screens__screen_id__diff_get",
         "parameters": [
           {
@@ -2564,6 +2566,7 @@
           "v1"
         ],
         "summary": "Add Watchlist Item",
+        "description": "The ticker must name a company in the current build (404 UNKNOWN_TICKER); it's stored\nas the build lists it (`brk.b` → `BRK.B`).",
         "operationId": "add_watchlist_item_api_watchlists__watchlist_id__items_post",
         "parameters": [
           {
@@ -3149,6 +3152,20 @@
         ],
         "summary": "Get Layout",
         "operationId": "get_layout_api_me_layout_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "default": "dashboard",
+              "title": "Page"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3217,16 +3234,17 @@
           "me"
         ],
         "summary": "Put Layout",
+        "description": "422 INVALID_REQUEST when a panel runs off the grid or two panels share an id.",
         "operationId": "put_layout_api_me_layout_put",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Layout"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
