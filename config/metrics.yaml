@@ -121,7 +121,7 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0."
+    definition: "enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0."
     tells_you: "How many years of operating profit the whole business (equity and debt) costs."
     misleads: "Operating profit can include restructuring charges or gains, and it ignores how much the business must reinvest to keep earning it."
     inputs: [enterprise_value, operating_income]
@@ -327,7 +327,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "ebit_ttm / revenue_ttm (EBIT = reported operating income)."
+    definition: "ebit_ttm / revenue_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms)."
     tells_you: "The share of revenue left as operating profit, after running costs but before interest and tax."
     misleads: "One-off charges and gains go through operating profit, so a single year can be unusually high or low."
     inputs: [operating_income, revenue]

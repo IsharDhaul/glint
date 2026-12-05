@@ -194,7 +194,7 @@
       "tier": "price",
       "priority": "P0",
       "basis": "mixed",
-      "definition": "enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+      "definition": "enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
       "inputs": [
         "enterprise_value",
         "operating_income"
@@ -536,7 +536,7 @@
       "tier": "sec",
       "priority": "P0",
       "basis": "ttm",
-      "definition": "ebit_ttm / revenue_ttm (EBIT = reported operating income).",
+      "definition": "ebit_ttm / revenue_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms).",
       "inputs": [
         "operating_income",
         "revenue"

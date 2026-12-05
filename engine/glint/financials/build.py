@@ -272,7 +272,7 @@ def build_financials(
         seen.add(cik)
         m = meta[cik]
         merged = company_facts(facts, cik, linked, predecessor_facts, concepts)
-        cf = normalize_company(cik, merged, concepts, leases.get(cik))
+        cf = normalize_company(cik, merged, concepts, leases.get(cik), m.sector)
         apply_economic_count(cf, economic.get(cik), concepts.params.shares_stale_days)
         report.companies += 1
         report.warnings += len(cf.warnings)
