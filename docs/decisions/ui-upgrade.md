@@ -145,3 +145,9 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **The category tabs take the kit's tab look** (`components/ui/Tabs`): one line under a hairline, the selected tab underlined in the hand's magenta, scrolling sideways on a phone instead of wrapping (Hallmark 49b at 320px).
 - 2026-12-05: **"When it misleads" drops its coloured side stripe** (Hallmark 3) for the warning mark in `caution` beside its label. The facts sit under a hairline. Formulas and the n/m notes are square wells in `ground` on the sheet.
 - 2026-12-05: **Measures:** the lede 16px at 36rem; what a metric tells you at 36rem; the 13px rules and notes at 65ch of their own size. A targeted entry (`#roic`) keeps the hand's mark at its left edge, now 3px, as the row the page points at.
+
+## About
+
+- 2026-12-05: **A document with its contents beside it.** On wide screens the section list is a ruled contents column (a firm rule at its head, a hairline under each entry) that stays in view as you read. On phones it is the same ruled list above the text, in two columns from `sm`. The reading order is unchanged: the heading, the intro, the contents, the sections. The contents moved out of the `<header>` element to sit beside it, with the same words and links.
+- 2026-12-05: **The prose goes from 13px at about 108 characters a line to 16px at the 36rem measure** (Hallmark 25). Tables keep their own width (a table may run past the measure) on paper under the firm rule. The closing note sits at 65ch of its 13px size.
+- 2026-12-05: **Jumping to a section no longer hides its heading under the band.** The anchor offset was a fixed 4rem against a 7.3rem sticky band; it now reads the banner and header tokens.

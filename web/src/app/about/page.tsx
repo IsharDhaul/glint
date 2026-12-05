@@ -6,30 +6,38 @@ import { type Block, CLOSING, INTRO, METHODOLOGY, SECTOR_OVERRIDES } from "@/con
 export const metadata = { title: "About · Glint" };
 
 // Renders web/src/content/methodology.ts (WT-10). All copy lives there; this file holds none.
+// Wide screens set the contents as a ruled list in a sticky margin column beside the text; the
+// reading order is unchanged (the heading, the intro, the contents, then the sections).
+const TEXT = "min-w-0 lg:col-start-2";
+
 export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <header className="space-y-2">
-        <h1 className="text-title font-semibold">About Glint</h1>
-        <p className="text-label text-muted">
+    <main className="mx-auto w-full max-w-page space-y-8 px-4 py-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-10 lg:space-y-0 lg:px-gutter lg:py-8">
+      <header className={`max-w-measure space-y-2 ${TEXT}`}>
+        <h1 className="text-title font-semibold text-ink">About Glint</h1>
+        <p className="text-prose text-ink-soft">
           <Inline text={INTRO} />
         </p>
-        <nav aria-label="Sections">
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
-            {METHODOLOGY.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} className="underline underline-offset-2 hover:text-ink-soft">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
+      <nav
+        aria-label="Sections"
+        className="lg:sticky lg:top-[calc(var(--banner-h)+var(--header-h)+1.5rem)] lg:col-start-1 lg:row-start-1 lg:self-start"
+        style={{ gridRowEnd: `span ${METHODOLOGY.length + 2}` }}
+      >
+        <ul className="grid border-t-2 border-rule sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-1">
+          {METHODOLOGY.map((s) => (
+            <li key={s.id} className="border-b border-line">
+              <a href={`#${s.id}`} className="flex min-h-8 items-center py-1 text-label text-ink-soft hover:text-ink hover:underline hover:decoration-line-strong hover:underline-offset-4">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {METHODOLOGY.map((s) => (
-        <section key={s.id} className="space-y-2 text-label" aria-labelledby={s.id}>
-          <h2 id={s.id} className="scroll-mt-16 text-section font-semibold text-ink-soft">
+        <section key={s.id} className={`space-y-3 text-prose ${TEXT}`} aria-labelledby={s.id}>
+          <h2 id={s.id} className="scroll-mt-[calc(var(--banner-h)+var(--header-h)+1rem)] text-section font-semibold text-ink">
             {s.title}
           </h2>
           {s.blocks.map((b, i) => (
@@ -39,7 +47,7 @@ export default function Page() {
         </section>
       ))}
 
-      <p className="border-t border-line pt-4 text-label">
+      <p className={`max-w-prose border-t border-line pt-4 text-label ${TEXT}`}>
         <Inline text={CLOSING} />
       </p>
     </main>
@@ -47,9 +55,9 @@ export default function Page() {
 }
 
 function Overrides() {
-  if (SECTOR_OVERRIDES.length === 0) return <p className="text-muted">There are no manual sector overrides at the moment.</p>;
+  if (SECTOR_OVERRIDES.length === 0) return <p className="max-w-measure text-muted">There are no manual sector overrides at the moment.</p>;
   return (
-    <ul className="list-disc space-y-1 pl-5">
+    <ul className="max-w-measure list-disc space-y-1 pl-5">
       {SECTOR_OVERRIDES.map((o) => (
         <li key={o.ticker}>
           <span className="num font-semibold text-brand">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
@@ -62,20 +70,20 @@ function Overrides() {
 function BlockView({ block }: { block: Block }) {
   if (block.kind === "p") {
     return (
-      <p>
+      <p className="max-w-measure">
         <Inline text={block.text} />
       </p>
     );
   }
   if (block.kind === "ul") {
     return (
-      <div className="space-y-1">
+      <div className="max-w-measure space-y-1.5">
         {block.lead && (
           <p>
             <Inline text={block.lead} />
           </p>
         )}
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1.5 pl-5 marker:text-muted">
           {block.items.map((item, i) => (
             <li key={i}>
               <Inline text={item} />
@@ -88,9 +96,9 @@ function BlockView({ block }: { block: Block }) {
   return (
     <div className="space-y-1">
       <FadeScroller>
-        <table className="w-full border-collapse text-meta">
+        <table className="w-full border-collapse bg-paper text-meta">
           <thead>
-            <tr className="border-b border-line-strong text-left text-muted">
+            <tr className="border-b-2 border-rule text-left text-muted">
               {block.head.map((h) => (
                 <th key={h} scope="col" className="px-2 py-1 font-semibold">
                   {h}
