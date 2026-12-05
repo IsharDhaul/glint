@@ -1,0 +1,20 @@
+# Hand-made fixture prices for the fund replay tests and the hand-checked spreadsheet
+# (engine/tests/fund/fixtures/replay-check.xlsx). Invented numbers, not market data: tests never
+# use real data (CLAUDE.md), and real bars can't be committed (D14).
+#
+# Sessions are SPY's dates. BBB splits 2-for-1 at the open of 2026-01-12 (closes before it are
+# unadjusted, as the build's are). CCC stops trading after 2026-01-07. DDD has no bars at all.
+build_id: fixture-wt26
+benchmark: SPY
+sessions: [2026-01-02, 2026-01-05, 2026-01-06, 2026-01-07, 2026-01-08, 2026-01-09, 2026-01-12, 2026-01-13]
+closes:
+  SPY: [500.00, 502.00, 499.00, 505.00, 507.50, 503.00, 510.00, 512.00]
+  AAA: [100.00, 101.00, 103.50, 102.00, 104.00, 106.00, 105.00, 107.00]
+  BBB: [50.00, 49.50, 48.00, 50.25, 51.00, 52.00, 26.10, 26.50]
+  CCC: [20.00, 20.40, 21.00, 20.50]
+sectors:
+  AAA: Technology
+  BBB: Energy
+  CCC: Health Care
+splits:
+  BBB: [{execution_date: 2026-01-12, split_from: 1, split_to: 2}]

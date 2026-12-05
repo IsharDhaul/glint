@@ -16,7 +16,6 @@ PLAN_SUB_APPS = {
     "research": "WT-29",
     "calls": "WT-28",
     "pitch": "WT-32",
-    "fund": "WT-26",
 }
 
 PLAN_COMMANDS: list[tuple[list[str], str]] = [
@@ -27,10 +26,6 @@ PLAN_COMMANDS: list[tuple[list[str], str]] = [
     (["calls", "read", "fict-03-2026q3"], "WT-28"),
     (["calls", "eval"], "WT-30"),
     (["pitch", "ADBE", "--long", "--pptx", "out.pptx"], "WT-32"),
-    (["fund", "init", "--capital", "1000000"], "WT-26"),
-    (["fund", "nav"], "WT-26"),
-    (["fund", "ledger", "--tail", "20"], "WT-26"),
-    (["fund", "replay"], "WT-26"),
     (["fund", "run"], "WT-33"),
 ]
 

@@ -1,0 +1,72 @@
+{
+  "build_id": "synthetic",
+  "cash": 458701.40292500006,
+  "positions": [
+    {
+      "cik": "9000000001",
+      "close": 27.939918,
+      "close_date": "2026-01-01",
+      "cost_basis": 78295.778325,
+      "frozen": false,
+      "notes": {},
+      "quantity": 2355.0,
+      "sector": "Health Care",
+      "ticker": "SYN0001",
+      "value": 65798.50689,
+      "weight": 0.060372280050201045
+    },
+    {
+      "cik": "9000000003",
+      "close": 123.74858,
+      "close_date": "2026-01-01",
+      "cost_basis": 117437.44937999999,
+      "frozen": false,
+      "notes": {},
+      "quantity": 1268.0,
+      "sector": "Unclassified",
+      "ticker": "SYN0003",
+      "value": 156913.19944,
+      "weight": 0.14397298765459463
+    },
+    {
+      "cik": "9000000004",
+      "close": 405.853788,
+      "close_date": "2026-01-01",
+      "cost_basis": 120034.3872,
+      "frozen": false,
+      "notes": {},
+      "quantity": 182.0,
+      "sector": "Industrials",
+      "ticker": "SYN0004",
+      "value": 73865.389416,
+      "weight": 0.06777390835471446
+    },
+    {
+      "cik": "9000000005",
+      "close": 75.330223,
+      "close_date": "2026-01-01",
+      "cost_basis": 117957.939495,
+      "frozen": false,
+      "notes": {},
+      "quantity": 2969.0,
+      "sector": "Health Care",
+      "ticker": "SYN0005",
+      "value": 223655.43208700002,
+      "weight": 0.20521116692326033
+    },
+    {
+      "cik": "9000000006",
+      "close": 94.502139,
+      "close_date": "2026-01-01",
+      "cost_basis": 119608.19420999999,
+      "frozen": false,
+      "notes": {},
+      "quantity": 1174.0,
+      "sector": "Health Care",
+      "ticker": "SYN0006",
+      "value": 110945.511186,
+      "weight": 0.10179613167866376
+    }
+  ],
+  "session": "2026-01-01"
+}

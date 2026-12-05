@@ -171,6 +171,13 @@ def test_every_openapi_path_is_covered() -> None:
     }
     covered |= {path for _, path, *_ in PLAN_STUBS}  # PLAN.md §4.7 stubs (WT-18)
     covered |= {"/api/fund/mandate"}  # WT-22: tests/fund/test_limits_mandate.py
+    covered |= {  # WT-26: tests/fund/test_api_cli.py, tests/fund/test_mock.py
+        "/api/fund",
+        "/api/fund/init",
+        "/api/fund/positions",
+        "/api/fund/nav",
+        "/api/fund/ledger",
+    }
     assert paths == covered
 
 

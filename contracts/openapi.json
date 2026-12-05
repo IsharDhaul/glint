@@ -4490,6 +4490,7 @@
           "fund"
         ],
         "summary": "Get Fund",
+        "description": "The fund and its headline figures; `fund` is null until `POST /api/fund/init`.",
         "operationId": "get_fund_api_fund_get",
         "responses": {
           "200": {
@@ -4561,6 +4562,7 @@
           "fund"
         ],
         "summary": "Init Fund",
+        "description": "Start the fund (one per owner in v1). 422 if one exists.",
         "operationId": "init_fund_api_fund_init_post",
         "requestBody": {
           "content": {
@@ -4642,6 +4644,7 @@
           "fund"
         ],
         "summary": "Get Positions",
+        "description": "Positions and cash at the latest processed session, marked at its closes.",
         "operationId": "get_positions_api_fund_positions_get",
         "responses": {
           "200": {
@@ -4713,6 +4716,7 @@
           "fund"
         ],
         "summary": "Get Nav",
+        "description": "One point per processed session, SPY alongside. Price return only (D18).",
         "operationId": "get_nav_api_fund_nav_get",
         "responses": {
           "200": {
@@ -4784,6 +4788,7 @@
           "fund"
         ],
         "summary": "Get Ledger",
+        "description": "Events in order (the last `tail` if given). `chain_verified` covers the whole ledger.",
         "operationId": "get_ledger_api_fund_ledger_get",
         "parameters": [
           {

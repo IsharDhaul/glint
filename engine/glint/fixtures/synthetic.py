@@ -56,6 +56,7 @@ from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
 from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
+from glint.fund import mock as fund_mock
 from glint.metrics.params import load_params
 from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
@@ -874,5 +875,9 @@ def run(
         meta = meta_from_build(pointer, db_path).model_dump(mode="json")
         export_mocks(build, registry, meta, mocks_dir)
         export_parity(build, registry, mocks_dir)
+        # WT-26: an illustrative fund history replayed on this build's bars (web/mocks/fund*.json)
+        fund_mock.export_mocks(
+            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
+        )
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build
