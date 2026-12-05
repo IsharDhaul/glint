@@ -87,3 +87,6 @@ verdict_phrases:
 max_tokens:
   gateway_check: 2000             # the gateway's own smoke suite: two short sentences
   research_section: 1500          # WT-29: one report section, about 160 words of prose in JSON
+  agent_analyst: 2500             # WT-33: a proposal (thesis, variant view, triggers) in JSON
+  agent_risk: 1500                # WT-33: concerns, a size and reasons
+  agent_pm: 1500                  # WT-33: the call, a size, triggers and reasons
