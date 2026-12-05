@@ -58,7 +58,7 @@ Educational tool. Not investment advice.
 | glint calls synth [--seed 7] / glint calls read CALL_ID | fictional transcripts / a stress read | (planned WT-28) |
 | glint calls eval | question-classifier precision and recall on fictional calls (costs money) | (planned WT-30) |
 | glint pitch TICKER [--long\|--short] [--pptx FILE] | a pitch from the research report, with exports | (planned WT-32) |
-| glint fund init [--capital N] / nav / ledger [--tail N] / replay | the paper fund: start it, NAV, ledger, replay | (planned WT-26) |
+| glint fund init [--capital N] / nav [--tail N] / ledger [--tail N] / replay [--scenario FILE] | the paper fund: start it at the build's last session; NAV against SPY with positions and risk; the hash-chained ledger; process every unprocessed session and audit the invariants (--scenario: a throwaway fund, never data/user.sqlite) | live |
 | glint fund run | one agent-room run over the fund's saved screens | (planned WT-33) |
 | make eval-agents | agent eval set (manual, costs money) | (planned WT-33) |
 

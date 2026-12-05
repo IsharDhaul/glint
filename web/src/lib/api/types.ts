@@ -800,7 +800,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Fund */
+        /**
+         * Get Fund
+         * @description The fund and its headline figures; `fund` is null until `POST /api/fund/init`.
+         */
         get: operations["get_fund_api_fund_get"];
         put?: never;
         post?: never;
@@ -819,7 +822,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Init Fund */
+        /**
+         * Init Fund
+         * @description Start the fund (one per owner in v1). 422 if one exists.
+         */
         post: operations["init_fund_api_fund_init_post"];
         delete?: never;
         options?: never;
@@ -834,7 +840,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Positions */
+        /**
+         * Get Positions
+         * @description Positions and cash at the latest processed session, marked at its closes.
+         */
         get: operations["get_positions_api_fund_positions_get"];
         put?: never;
         post?: never;
@@ -851,7 +860,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Nav */
+        /**
+         * Get Nav
+         * @description One point per processed session, SPY alongside. Price return only (D18).
+         */
         get: operations["get_nav_api_fund_nav_get"];
         put?: never;
         post?: never;
@@ -868,7 +880,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Ledger */
+        /**
+         * Get Ledger
+         * @description Events in order (the last `tail` if given). `chain_verified` covers the whole ledger.
+         */
         get: operations["get_ledger_api_fund_ledger_get"];
         put?: never;
         post?: never;

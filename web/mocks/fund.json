@@ -1,0 +1,21 @@
+{
+  "build_id": "synthetic",
+  "fund": {
+    "id": "00000000000000000000000000000001",
+    "inception": "2025-07-18",
+    "mandate_version": 1,
+    "mode": "human",
+    "name": "Illustrative paper fund (synthetic data)",
+    "starting_capital": 1000000.0
+  },
+  "summary": {
+    "cash": 458701.40292500006,
+    "drawdown": -0.053608831215263275,
+    "nav": 1089879.441944,
+    "notes": {},
+    "price_return_only": true,
+    "return_since_inception": 0.0898794419440001,
+    "session": "2026-01-01",
+    "spy_return_since_inception": 0.16950515313208103
+  }
+}
