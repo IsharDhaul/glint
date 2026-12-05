@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 async function loadQualityCompounders(page: Page) {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("button", { name: "Filters (5)" })).toBeVisible();

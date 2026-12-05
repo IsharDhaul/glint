@@ -8,7 +8,7 @@ test("load → filter → preset → drawer → CSV → share URL", async ({ pag
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   // Load
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await expect(page.getByTestId("synthetic-banner")).toBeVisible();
   await expect(page.locator("tbody tr[data-index]").first()).toContainText("SYN");
 

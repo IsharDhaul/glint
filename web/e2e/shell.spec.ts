@@ -27,11 +27,11 @@ test.describe("wide screens", () => {
     await expect(page.getByRole("dialog", { name: "Search and commands" })).toBeVisible();
   });
 
-  test("the rail marks Research on a company page and Screener on /", async ({ page }) => {
+  test("the rail marks Research on a company page and Screener on /screener", async ({ page }) => {
     await page.goto("/company/SYN0001?mock=ok");
     const rail = page.getByRole("navigation", { name: "Main" });
     await expect(rail.getByRole("button", { name: /Research/ })).toHaveAttribute("aria-current", "page");
-    await page.goto("/?mock=ok");
+    await page.goto("/screener?mock=ok");
     await expect(rail.getByRole("link", { name: /^Screener/ })).toHaveAttribute("aria-current", "page");
   });
 
@@ -49,7 +49,7 @@ test.describe("wide screens", () => {
       await expect(page).toHaveURL(new RegExp(`${path}(\\?|$)`));
       const stub = page.getByRole("region", { name: "Not built yet" });
       await expect(stub).toContainText(`${wt} builds it`);
-      await expect(stub.getByRole("link", { name: "Run a screen in the meantime" })).toHaveAttribute("href", "/");
+      await expect(stub.getByRole("link", { name: "Run a screen in the meantime" })).toHaveAttribute("href", "/screener");
     });
   }
 

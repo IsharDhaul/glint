@@ -21,7 +21,7 @@ test.skip(!process.env.GLINT_E2E_PERF, "UI timings: GLINT_E2E_PERF=1, against a 
 // (debounce 250 ms + request + render). On the real build: 2–5 ms and 321–433 ms
 // (decisions/WT-09.md); before the 350 → 250 ms debounce cut the table took up to 612 ms.
 test("apply a filter → pending at once, table updated under 500 ms", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/screener");
   const count = page.getByText(/^(Showing the first [\d,]+ of [\d,]+|[\d,]+ companies)$/);
   await expect(count).toBeVisible();
   const before = await count.textContent();
@@ -83,7 +83,7 @@ test("apply a filter → pending at once, table updated under 500 ms", async ({ 
 
 test("scroll 1,000 rows at 60 fps", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await page.goto("/screener");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
@@ -91,7 +91,7 @@ test("scroll 1,000 rows at 60 fps", async ({ page, context }) => {
   const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
   const screen = JSON.parse(decompressFromEncodedURIComponent(link.searchParams.get("s") ?? "")) as Record<string, unknown>;
   const big = { ...screen, name: "All rows", filters: { op: "and", children: [] }, limit: 1000 };
-  await page.goto(`/?s=${compressToEncodedURIComponent(JSON.stringify(big))}`);
+  await page.goto(`/screener?s=${compressToEncodedURIComponent(JSON.stringify(big))}`);
   await expect(page.getByText(/^Showing the first 1,000 of [\d,]+$/)).toBeVisible();
 
   const frames = await page.getByTestId("results-scroll").evaluate(async (el, ms) => {

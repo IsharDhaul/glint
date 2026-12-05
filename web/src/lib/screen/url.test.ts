@@ -40,8 +40,8 @@ describe("URL codec for screens", () => {
 
   it("share URLs carry only the screen", () => {
     const s = addFilter(emptyScreen(), roic);
-    expect(shareUrl("https://glint.example", s)).toBe(`https://glint.example/?s=${encodeScreen(s)}`);
-    expect(shareUrl("https://glint.example", emptyScreen())).toBe("https://glint.example/");
+    expect(shareUrl("https://glint.example", s)).toBe(`https://glint.example/screener?s=${encodeScreen(s)}`);
+    expect(shareUrl("https://glint.example", emptyScreen())).toBe("https://glint.example/screener");
   });
 
   it("selected ticker and open drawer ride in t and d, alongside s", () => {
@@ -53,7 +53,7 @@ describe("URL codec for screens", () => {
     expect(withUiParams("?s=abc&t=ADBE&d=1", { ticker: "ADBE", drawer: false })).toBe("?s=abc&t=ADBE");
     expect(withUiParams("?t=ADBE&d=1", { ticker: null, drawer: false })).toBe("");
     const s = screenFromParam(null);
-    expect(shareUrl("https://glint.example", s, { ticker: "ADBE", drawer: true })).toBe("https://glint.example/?t=ADBE&d=1");
+    expect(shareUrl("https://glint.example", s, { ticker: "ADBE", drawer: true })).toBe("https://glint.example/screener?t=ADBE&d=1");
   });
 });
 

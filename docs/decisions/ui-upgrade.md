@@ -57,3 +57,9 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **The Real provenance label loses its brand dot** (Hallmark 63, decorative status dot). The word "Real" still says it, and `data-provenance="real"` is unchanged for tests.
 - 2026-12-05: **Figures:** `MetricValue` and the `Td num` cell carry `.num`, so every metric value and numeric cell is Plex Mono, tabular.
 - 2026-12-05: **The skeleton sheen interpolates in oklab** instead of oklch. Between two near-neutral slates, oklch swung through magenta.
+
+## Routes
+
+- 2026-12-05: **The Screener moved from `/` to `/screener`** (user decision) so `/` can be the home page. `next.config.ts` redirects any `/` request that carries a screener param (`s`, `preset`, `t`, `d`, `c`) to `/screener` with the query kept, so links shared or saved before the move still open their screen. The redirect is 307, not 308, so the move stays reversible. Next re-encodes the query on the way (lz-string's `+` arrives as `%20`); `decompressFromEncodedURIComponent` already maps spaces back to `+`.
+- 2026-12-05: **Links repointed to `/screener`:** `shareUrl`, the palette's preset and filter jumps (`onScreener` now means `/screener`), the preset cards, the company page's back link, and the stub pages' "Run a screen in the meantime".
+- 2026-12-05: **Tests changed with the route.** The URLs in the e2e specs, the share-link expectations in `url.test.ts`, and the stub link's `href` changed, with no assertion loosened. A new e2e test checks that an old `/?s=…` link opens the same screen on `/screener`.

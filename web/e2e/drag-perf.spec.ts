@@ -40,7 +40,7 @@ async function measure(page: import("@playwright/test").Page, rate: number): Pro
 
 test("@perf dragging a threshold updates the sieve within 50 ms", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
