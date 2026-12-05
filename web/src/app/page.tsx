@@ -1,11 +1,7 @@
-import { Suspense } from "react";
-import { Screener } from "@/components/screener/Screener";
+import { redirect } from "next/navigation";
 
-export default function Home() {
-  // Suspense: the screener reads ?s= with useSearchParams.
-  return (
-    <Suspense>
-      <Screener />
-    </Suspense>
-  );
+// The screener lives at /screener; "/" becomes the home page in WT-42 (docs/design/HANDOFF.md §3).
+// Until then "/" forwards to the screener, so nothing that links to "/" lands on an empty page.
+export default function Root() {
+  redirect("/screener");
 }

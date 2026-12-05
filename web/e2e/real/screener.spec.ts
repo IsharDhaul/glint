@@ -10,7 +10,7 @@ test("real build: preset → drawer → sec.gov source → CSV → share URL", a
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   // Real mode: the as-of line names a real SEC bulk file and price close, and no banner shows.
-  await page.goto("/");
+  await page.goto("/screener");
   const asOf = page.getByText(/^Fundamentals: SEC bulk file of/);
   await expect(asOf).toContainText(/Prices: close of \w+/);
   await expect(asOf).not.toContainText("—");

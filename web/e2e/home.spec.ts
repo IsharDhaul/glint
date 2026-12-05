@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("screener layout: banner, as-of line, universe, sieve, results, drawer", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await expect(page.getByTestId("synthetic-banner")).toHaveText("Synthetic data: these are not real companies");
   await expect(page.getByText(/Filings as of .* ET\. Prices at the close of/)).toBeVisible();
   // The universe sits behind one control; the excluded count is always visible beside it.
@@ -26,7 +26,7 @@ test("screener layout: banner, as-of line, universe, sieve, results, drawer", as
 });
 
 test("a preset loads its filters, sieve steps and ranking", async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
@@ -36,9 +36,9 @@ test("a preset loads its filters, sieve steps and ranking", async ({ page }) => 
 });
 
 test("API down and no build show their states", async ({ page }) => {
-  await page.goto("/?mock=down");
+  await page.goto("/screener?mock=down");
   await expect(page.getByRole("alert").filter({ hasText: "Can't reach the Glint API" }).first()).toBeVisible();
-  await page.goto("/?mock=nobuild");
+  await page.goto("/screener?mock=nobuild");
   await expect(page.getByRole("alert").filter({ hasText: "glint refresh" }).first()).toBeVisible();
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
 });

@@ -20,7 +20,7 @@ export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction
   const [screen, setScreen] = useState<Screen>(() => screenFromParam(urlS));
   const lastWritten = useRef<string | null>(urlS);
 
-  // Outside change: Back/Forward, a pasted link, or a Link to /?s=… while mounted.
+  // Outside change: Back/Forward, a pasted link, or a Link to /screener?s=… while mounted.
   useEffect(() => {
     if (urlS === lastWritten.current) return;
     lastWritten.current = urlS;

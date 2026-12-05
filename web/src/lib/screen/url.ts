@@ -20,7 +20,7 @@ export function sameScreen(a: Screen, b: Screen): boolean {
   return stableJson(a) === stableJson(b);
 }
 
-/** The `s` value for a screen; null for the empty screen, so a fresh screener is a clean "/". */
+/** The `s` value for a screen; null for the empty screen, so a fresh screener is a clean "/screener". */
 export function screenParam(screen: Screen): string | null {
   return sameScreen(screen, emptyScreen()) ? null : encodeScreen(screen);
 }
@@ -80,5 +80,5 @@ export function withUiParams(search: string, ui: UiParams): string {
  */
 export function shareUrl(origin: string, screen: Screen, ui: UiParams = { ticker: null, drawer: false }): string {
   const s = screenParam(screen);
-  return `${origin}/${withUiParams(s ? `?s=${s}` : "", ui)}`;
+  return `${origin}/screener${withUiParams(s ? `?s=${s}` : "", ui)}`;
 }

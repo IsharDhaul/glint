@@ -121,7 +121,7 @@ export function CommandPalette() {
 function PaletteDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const path = usePathname();
-  const onScreener = path === "/";
+  const onScreener = path === "/screener";
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -214,11 +214,11 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         return;
       }
       case "preset":
-        return run({ kind: "apply-preset", id: it.id.slice(2) }, () => router.push(`/?preset=${encodeURIComponent(it.id.slice(2))}`));
+        return run({ kind: "apply-preset", id: it.id.slice(2) }, () => router.push(`/screener?preset=${encodeURIComponent(it.id.slice(2))}`));
       case "filter":
         return run({ kind: "add-filter", metric: it.metric }, () => {
           const metrics = metricMap(metricsQ.data?.metrics ?? []);
-          router.push(`/?s=${encodeScreen(addFilter(emptyScreen(), newCondition(it.metric, metrics)))}`);
+          router.push(`/screener?s=${encodeScreen(addFilter(emptyScreen(), newCondition(it.metric, metrics)))}`);
         });
       case "action":
         return it.run();
