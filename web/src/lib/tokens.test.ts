@@ -84,7 +84,8 @@ describe.each(THEMES)("%s theme", (theme) => {
   it("text stays ≥ 4.5:1 on the washes the UI uses: hand/10, brand/10 and row-hover", () => {
     const paper = toLinear(token(theme, "paper"));
     const wash = (name: string, a: number) => over({ ...token(theme, name), alpha: a }, paper);
-    // row-hover is color-mix(in oklch, dune 50%, paper): the midpoint in L, C and H.
+    // row-hover is color-mix(in oklab, dune 50%, paper); with both on one hue that midpoint is the
+    // midpoint in L, C and H.
     const d = token(theme, "dune");
     const p = token(theme, "paper");
     const rowHover = toLinear({ L: (d.L + p.L) / 2, C: (d.C + p.C) / 2, H: (d.H + p.H) / 2, alpha: 1 });

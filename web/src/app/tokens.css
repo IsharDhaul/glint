@@ -92,7 +92,9 @@
 :root,
 [data-theme] {
   /* row hover: dune half-mixed into paper, opaque (sticky cells must cover what scrolls under) */
-  --row-hover: color-mix(in oklch, var(--dune) 50%, var(--paper));
+  /* Mixed in oklab: two near-grey slates mixed in oklch can come out with a powerless hue
+     (Chrome serialises it as "none"), which then paints as hue 0, a red cast. Same midpoint. */
+  --row-hover: color-mix(in oklab, var(--dune) 50%, var(--paper));
   --chart-a: var(--brand);
   --chart-c: var(--pos);
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--hand);

@@ -57,6 +57,7 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **The Real provenance label loses its brand dot** (Hallmark 63, decorative status dot). The word "Real" still says it, and `data-provenance="real"` is unchanged for tests.
 - 2026-12-05: **Figures:** `MetricValue` and the `Td num` cell carry `.num`, so every metric value and numeric cell is Plex Mono, tabular.
 - 2026-12-05: **The skeleton sheen interpolates in oklab** instead of oklch. Between two near-neutral slates, oklch swung through magenta.
+- 2026-12-05: **`--row-hover` mixes in oklab** (found during the unslop pass). Mixed in oklch, two near-grey slates came out with a powerless hue: Chrome serialised `oklch(0.2275 0.019 none)` and painted it as hue 0, so every table row's hover and the loading sheen carried a faint red cast in both themes. The oklab midpoint is the same colour as intended, and the contrast test models it unchanged. The banner hatch's ink mixes in oklab too.
 
 ## Routes
 
