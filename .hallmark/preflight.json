@@ -1,0 +1,13 @@
+{
+  "scanned": "2026-12-05",
+  "findings": {
+    "fonts": "Atkinson Hyperlegible Next (words), IBM Plex Sans (numbers, tabular), IBM Plex Mono (ids) via @fontsource (web/src/app/layout.tsx L3-L9, web/package.json L23-L25)",
+    "palette": "OKLCH role tokens in two themes, Night (dark, default) and Assay (light) (web/src/app/globals.css L9-L81), contrast-checked by web/src/lib/tokens.test.ts, names in web/src/lib/tokens.ts",
+    "motion": "CSS only: keyframes and transition utilities (globals.css L231-L375), reduced-motion block present",
+    "spacing": "Tailwind v4 default 4px scale plus density tokens row/ctl/cell/panel (globals.css L129-L153, L184-L190)",
+    "framework": "Next.js 16 app router, React 19, Tailwind 4 (@tailwindcss/postcss)",
+    "rules": "web/src/lib/no-raw-style.test.ts bans raw colours, uppercase, tracking, raw text sizes and untokened radii in components; docs/DESIGN.md documents the system (not a root design.md, so not locked)"
+  },
+  "preserve": ["token role names (ground, paper, dune, band, ink, brand, hand, pos, neg, caution, nodata, line)", "theme names night and assay (contracts/enums.py)", "density system", "the shell: band, rail, command palette", "the sieve", "IBM Plex Mono"],
+  "introduce": ["Almanac theme values in both modes", "type roles: Plex Sans for words and heads, Plex Mono for figures", "two rule weights, square surfaces", "a shared spacing and type scale in one token file", "home screen at /"]
+}
