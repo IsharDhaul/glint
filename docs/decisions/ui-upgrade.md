@@ -45,3 +45,15 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
   - Tailwind's 4px step is the declared scale;
   - named jobs: `px-gutter` (24px), `gap-section` (40px), and the density tokens;
   - widths: `max-w-measure` (36rem) for prose and `max-w-page` (80rem).
+
+## Component kit
+
+- 2026-12-05: **Panels and the KPI strip are Almanac's sheet:**
+  - paper under a firm 2px `rule` at the head, with no box border and no radius;
+  - table heads sit on paper over the firm rule instead of a dune band;
+  - empty states lose the dashed "ghost card" box for a hairline above;
+  - errors get a firm rule in `neg` at their head.
+- 2026-12-05: **Buttons are Plex Sans 500 and never wrap** (Hallmark 49a). Secondary text goes to ink, and the hairline outline darkens to ink on hover.
+- 2026-12-05: **The Real provenance label loses its brand dot** (Hallmark 63, decorative status dot). The word "Real" still says it, and `data-provenance="real"` is unchanged for tests.
+- 2026-12-05: **Figures:** `MetricValue` and the `Td num` cell carry `.num`, so every metric value and numeric cell is Plex Mono, tabular.
+- 2026-12-05: **The skeleton sheen interpolates in oklab** instead of oklch. Between two near-neutral slates, oklch swung through magenta.

@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
  */
 export function EmptyState({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-panel border border-dashed border-line-strong px-4 py-6 text-center">
+    <div className="border-t border-line px-4 py-6 text-center">
       <p className="text-label font-semibold text-ink">{title}</p>
       {children && <p className="mx-auto mt-1 max-w-prose text-label text-ink-soft">{children}</p>}
       {action && <div className="mt-3 flex justify-center">{action}</div>}
@@ -33,7 +33,7 @@ export function ErrorState({
   compact?: boolean;
 }) {
   return (
-    <div role="alert" className={`flex items-start gap-2 text-label ${compact ? "" : "rounded-panel border border-line bg-paper px-4 py-3"}`}>
+    <div role="alert" className={`flex items-start gap-2 text-label ${compact ? "" : "border-t-2 border-neg bg-paper px-4 py-3"}`}>
       <Icon name="warning" className="mt-0.5 shrink-0 text-neg" />
       <div className="min-w-0 space-y-1">
         <p className="text-ink">{source} didn&apos;t load.</p>

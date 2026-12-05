@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 // Where content comes from, on every panel that shows it (principles 1 and 13):
-// - Real: from a filing, a price or a calculation on them. A brand dot and quiet text.
+// - Real: from a filing, a price or a calculation on them. Quiet text, no mark.
 // - Illustrative: a model's words or an example. Ochre on the caution wash.
 // - Fictional: about a fictional company (the calls area). The banner's hatched ochre, so it can
 //   never be mistaken for the other two.
@@ -21,7 +21,6 @@ export function Provenance({ kind, detail, className = "" }: { kind: ProvenanceK
   if (kind === "real")
     return (
       <span data-provenance="real" className={`inline-flex items-center gap-1.5 text-meta text-muted ${className}`}>
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-brand" />
         {text}
       </span>
     );

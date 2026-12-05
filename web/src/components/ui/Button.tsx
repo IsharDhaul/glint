@@ -3,9 +3,10 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-on-brand hover:bg-brand/90 active:bg-ink font-medium",
-  secondary: "border border-line-strong bg-paper text-ink-soft hover:border-ink-soft active:bg-dune",
-  ghost: "text-ink-soft hover:bg-dune/50 active:bg-dune",
+  // Almanac's two controls: an ink fill, and a hairline outline in ink. Both Plex Sans 500.
+  primary: "border border-brand bg-brand text-on-brand hover:bg-brand/90 active:bg-ink",
+  secondary: "border border-line-strong bg-paper text-ink hover:border-ink active:bg-dune",
+  ghost: "text-ink-soft hover:bg-dune/50 hover:text-ink active:bg-dune",
 };
 
 export function Button({
@@ -17,7 +18,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex h-ctl items-center gap-1.5 rounded-control px-3 text-label transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-ctl items-center gap-1.5 rounded-control px-3 text-label font-medium whitespace-nowrap transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

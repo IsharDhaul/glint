@@ -46,7 +46,7 @@ function KitColumn({ theme }: { theme: Theme }) {
       <p className="text-section font-semibold text-ink">{THEME_LABEL[theme]}</p>
 
       <Panel title="Panel" meta={<Provenance kind="real" detail="Build data" />} actions={<Button variant="ghost">Action</Button>}>
-        <p className="text-label">Paper on ground, set apart by surface. The header holds a title, a provenance label and actions.</p>
+        <p className="text-label">The printed sheet: paper on the ground under a firm rule, no box. The header holds a title, a provenance label and actions.</p>
       </Panel>
 
       <Panel title="Provenance labels">
@@ -148,7 +148,7 @@ function KitColumn({ theme }: { theme: Theme }) {
           <Button onClick={() => setCount((c) => (c === 164 ? 1104 : 164))}>Change the count</Button>
         </div>
         <p className="mt-2 text-meta text-muted">
-          {reduced ? "Reduced motion is on: the value changes at once." : "Ticks over 200 ms with a short purple underline."} Now {formatCount(count)}.
+          {reduced ? "Reduced motion is on: the value changes at once." : "Ticks over 200 ms with a short magenta underline."} Now {formatCount(count)}.
         </p>
       </Panel>
 
@@ -170,7 +170,7 @@ function KitColumn({ theme }: { theme: Theme }) {
       <ErrorState source="Prices" detail="The rest of the page still works; only this panel waits." onRetry={() => {}} />
 
       <p className="text-meta text-muted">
-        Type: words in Atkinson, <Num>1,104</Num> and <DateText iso="2026-12-04">4 Dec 2026</DateText> in Plex Sans, <Id>us-gaap:Revenues</Id> in Plex Mono.
+        Type: words in Plex Sans; <Num>1,104</Num>, <DateText iso="2026-12-04">4 Dec 2026</DateText> and <Id>us-gaap:Revenues</Id> in Plex Mono.
       </p>
     </div>
   );

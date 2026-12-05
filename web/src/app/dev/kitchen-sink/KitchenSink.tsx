@@ -155,7 +155,7 @@ export function KitchenSink() {
             <p className="text-title font-semibold text-ink">Quality compounders</p>
             <p className="text-section font-semibold text-ink-soft">Section title</p>
             <p className="max-w-prose text-prose">
-              Prose in Atkinson Hyperlegible Next: companies that pass the universe and every filter, with the reasons the rest didn&apos;t.
+              Prose in IBM Plex Sans: companies that pass the universe and every filter, with the reasons the rest didn&apos;t.
             </p>
             <p className="text-label">Label: Fiscal year ends Nov 30. Latest 10-K filed 15 Jan 2025.</p>
             <p className="text-meta text-muted">Meta: filings as of 2 Jan 2026.</p>
@@ -293,7 +293,7 @@ export function KitchenSink() {
             </tbody>
           </table>
         </div>
-        <p className="text-meta text-muted">SYNB entered because of an edit: a purple bar that fades (static with reduced motion).</p>
+        <p className="text-meta text-muted">SYNB entered because of an edit: a magenta bar that fades (static with reduced motion).</p>
       </Section>
 
       <Section title="States">

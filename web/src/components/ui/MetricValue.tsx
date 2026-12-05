@@ -26,7 +26,7 @@ export function MetricValue({
   if (def.unit === "pp" && typeof value === "number" && text !== "0.0 pp") {
     const up = value > 0;
     return (
-      <span className={up ? "text-pos" : "text-neg"}>
+      <span className={`num ${up ? "text-pos" : "text-neg"}`}>
         {slotted}
         <Icon name={up ? "caret-up" : "caret-down"} className="mr-0.5" />
         {text}
@@ -35,7 +35,7 @@ export function MetricValue({
     );
   }
   return (
-    <span>
+    <span className="num">
       {slotted}
       {text}
       {slot ? null : info}

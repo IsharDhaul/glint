@@ -137,7 +137,7 @@
   }
 }
 .skeleton {
-  background: linear-gradient(90deg in oklch, var(--dune), var(--row-hover), var(--dune));
+  background: linear-gradient(90deg in oklab, var(--dune), var(--row-hover), var(--dune));
   background-size: 200% 100%;
   animation: sheen 1.2s linear infinite;
 }
