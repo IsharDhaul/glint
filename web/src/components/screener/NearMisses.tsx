@@ -142,7 +142,7 @@ function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string
   const distance = describeDistance(m, metrics);
   return (
     <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-panel py-1.5 hover:bg-row-hover md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,14rem)_7rem_auto]">
-      <button type="button" onClick={() => onOpen(m.ticker)} className="num justify-self-start rounded-control text-label font-semibold text-brand underline-offset-2 hover:underline" aria-label={`Open ${m.ticker}, ${m.name}`}>
+      <button type="button" onClick={() => onOpen(m.ticker)} className="num inline-flex min-h-8 items-center justify-self-start rounded-control text-label font-semibold text-brand underline-offset-2 hover:underline" aria-label={`Open ${m.ticker}, ${m.name}`}>
         {m.ticker}
       </button>
       <span className="min-w-0 truncate text-label text-ink-soft" title={m.name}>

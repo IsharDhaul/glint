@@ -96,26 +96,29 @@ export function MetricsDictionary() {
         ))}
       </div>
 
-      {metrics.isPending ? (
-        <div className="divide-y divide-line border-t-2 border-rule bg-paper" role="status" aria-label="Loading metrics">
-          <div className="p-panel">
-            <Figure name="slow" play className="w-20" />
-          </div>
-          {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="p-panel">
-              <div className="skeleton h-24" />
+      {/* One sheet, an entry per ruled row: the term in the margin, its definition beside it. The
+          tab panel is always there (loading included), so the tabs' aria-controls never dangles. */}
+      <div id="metric-list" role="tabpanel" aria-busy={metrics.isPending} className="divide-y divide-line border-t-2 border-rule bg-paper">
+        {metrics.isPending ? (
+          <div className="divide-y divide-line" role="status" aria-label="Loading metrics">
+            <div className="p-panel">
+              <Figure name="slow" play className="w-20" />
             </div>
-          ))}
-        </div>
-      ) : (
-        // One sheet, an entry per ruled row: the term in the margin, its definition beside it.
-        <div id="metric-list" role="tabpanel" className="divide-y divide-line border-t-2 border-rule bg-paper">
-          {shown.length === 0 && all.length > 0 && <p className="px-panel py-4 text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin”, or clear the search.</p>}
-          {shown.map((m) => (
-            <MetricEntry key={m.id} m={m} names={names} targeted={m.id === target} />
-          ))}
-        </div>
-      )}
+            {Array.from({ length: 6 }, (_, k) => (
+              <div key={k} className="p-panel">
+                <div className="skeleton h-24" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {shown.length === 0 && all.length > 0 && <p className="px-panel py-4 text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin”, or clear the search.</p>}
+            {shown.map((m) => (
+              <MetricEntry key={m.id} m={m} names={names} targeted={m.id === target} />
+            ))}
+          </>
+        )}
+      </div>
     </main>
   );
 }

@@ -276,3 +276,10 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
   - Used for the results table, near misses, the drawer's title and its position line, the company page head, the ticker preview and the compare tray and sheet.
   - The compare pin reads `display_name` from the same snapshot row as `name`.
   - This is display only: no screen, rank or search changes. The contract note assigns this to WT-27; it is done here because the pause note asked for it, so the PR should say so.
+- 2026-12-05: **Phase 5's checks** ran against a production build in mock mode:
+  - the states, accessibility, shell, landing, kitchen-sink and pages specs;
+  - the Hallmark render audit on `/`, `/fund`, `/screener?mock=empty` and `/metrics`: 0 FAIL.
+- 2026-12-05: **A real bug they found: the dictionary's tabs pointed at nothing while loading.** The tabs' `aria-controls="metric-list"` named the list, which the loading block replaced (axe: `aria-valid-attr-value`, critical). The tab panel is now always present, `aria-busy` while loading, with the loading block inside it. Markup only.
+- 2026-12-05: **Two 20px controls the 39b waiver had been covering now stand 32px:** Home's "Find a company" link and the near-miss ticker buttons. The waiver's guard says every control is 32px, so it now holds; the sieve's trays remain the only waived item.
+- 2026-12-05: **Timeouts under machine load, not faults.** Some specs timed out while two other worktrees' Python suites held the machine at load averages of 20 to 31: axe page scans, and the presets, dictionary and as-of tests waiting for mock data. Each passed when rerun with 1 or 2 workers; the accessibility spec passed 66 of 66 on 2 workers.
+  - I briefly excluded `.hairline` from axe and gave the kit-overlays test a 60-second timeout, on a first measurement that the figures made axe six times slower. A warm repeat showed no real difference (1.27s full against 1.42s excluding), so both test changes were reverted: `e2e/` is untouched by this branch.
