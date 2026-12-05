@@ -28,7 +28,7 @@ type Kind = components["schemas"]["Kind"];
 // Recharts only loads with the drawer or company page, never with the table.
 const Sparklines = dynamic(() => import("./Sparklines"), {
   ssr: false,
-  loading: () => <div className="h-24 animate-pulse rounded-panel bg-dune" role="status" aria-label="Loading charts" />,
+  loading: () => <div className="skeleton h-48" role="status" aria-label="Loading charts" />,
 });
 
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
@@ -67,10 +67,14 @@ export function CompanyView({
 }) {
   const defs = useMemo(() => new Map(metrics.map((m) => [m.id, m])), [metrics]);
   const c = data.company;
+  // The page sets its sections on two columns at lg (the head, history and all metrics span both);
+  // the drawer stacks them. The order is the same either way.
+  const page = variant === "page";
+  const wide = page ? "lg:col-span-2" : "";
 
   return (
-    <SectionLevel.Provider value={variant === "page" ? 2 : 3}>
-    <div className="space-y-6 text-label">
+    <SectionLevel.Provider value={page ? 2 : 3}>
+    <div className={page ? "grid gap-x-12 gap-y-8 text-label lg:grid-cols-2" : "space-y-6 text-label"}>
       {variant === "page" && <Header data={data} defs={defs} screen={screen} />}
 
       {data.why_passed && data.why_passed.length > 0 && screen ? (
@@ -80,28 +84,35 @@ export function CompanyView({
       )}
 
       <Section title="Flags">
-        {extraFlags}
-        {data.flags.length === 0 ? (
-          <p className="text-ink-soft">No flags raised.</p>
-        ) : (
-          <ul className="space-y-2">
-            {data.flags.map((f) => (
-              <li key={f.flag_id} className={`border-l-2 py-1 pl-3 ${f.severity === "caution" ? "border-caution" : "border-line-strong"}`}>
-                <p className="max-w-prose text-prose text-ink-soft">{f.question}</p>
-                {Object.keys(f.evidence).length > 0 && (
-                  <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
-                    {Object.entries(f.evidence).map(([k, v]) => (
-                      <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs)} />
-                    ))}
-                  </dl>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* One sheet of questions: a caution flag carries the warning mark, so severity is never
+            colour alone. */}
+        <div className="divide-y divide-line border-t-2 border-rule bg-paper">
+          {extraFlags}
+          {data.flags.length === 0 ? (
+            <p className="px-panel py-3 text-ink-soft">No flags raised.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {data.flags.map((f) => (
+                <li key={f.flag_id} className="flex gap-2.5 px-panel py-3">
+                  <Icon name={f.severity === "caution" ? "warning" : "info"} className={`mt-1 shrink-0 ${f.severity === "caution" ? "text-caution" : "text-muted"}`} />
+                  <div className="min-w-0">
+                    <p className="max-w-prose text-prose text-ink-soft">{f.question}</p>
+                    {Object.keys(f.evidence).length > 0 && (
+                      <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
+                        {Object.entries(f.evidence).map(([k, v]) => (
+                          <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs)} />
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </Section>
 
-      <Section title="History" note="Last 10 fiscal years and last 12 trailing-twelve-month points.">
+      <Section title="History" note="Last 10 fiscal years and last 12 trailing-twelve-month points." className={wide}>
         <Sparklines history={data.history} metrics={defs} />
       </Section>
 
@@ -110,7 +121,7 @@ export function CompanyView({
           <MetricsByCategory data={data} metrics={metrics} variant={variant} />
         </Collapsible>
       ) : (
-        <Section title="All metrics" note="Hover or focus a name for its formula, basis and unit. Each row shows the sector median and where the company sits in its sector.">
+        <Section title="All metrics" note="Hover or focus a name for its formula, basis and unit. Each row shows the sector median and where the company sits in its sector." className={wide}>
           <MetricsByCategory data={data} metrics={metrics} variant={variant} stats={stats} screened={screened} />
         </Section>
       )}
@@ -165,14 +176,16 @@ export function CompanyView({
 function Header({ data, defs, screen }: { data: Company; defs: Map<string, MetricDefinition>; screen: Screen | null }) {
   const c = data.company;
   return (
-    <header className="space-y-3">
+    <header className="space-y-4 lg:col-span-2">
       <div className="space-y-1">
-        <h1 className="text-title font-semibold text-ink">
-          <span className="num text-brand">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
+        <h1 className="text-title font-semibold text-ink sm:text-display">
+          <span className="num font-medium text-brand">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
         </h1>
         <p className="text-label text-ink-soft">{[c.sector, c.exchange].filter(Boolean).join(", ")}</p>
       </div>
-      <Figures data={data} defs={defs} screen={screen} />
+      <div className="border-t border-line pt-3">
+        <Figures data={data} defs={defs} screen={screen} />
+      </div>
     </header>
   );
 }
@@ -239,11 +252,11 @@ function EvidenceRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({ title, note, children, className = "" }: { title: string; note?: string; children: ReactNode; className?: string }) {
   return (
-    <section className="space-y-2" aria-label={title}>
+    <section className={`min-w-0 space-y-2 ${className}`} aria-label={title}>
       <div className="flex items-center gap-1">
-        <SectionHeading className="text-section font-semibold text-ink-soft">{title}</SectionHeading>
+        <SectionHeading className="text-section font-semibold text-ink">{title}</SectionHeading>
         {note && <InfoTip label={`About ${title.toLowerCase()}`}>{note}</InfoTip>}
       </div>
       {children}
@@ -282,9 +295,9 @@ function ScreenCheckSection({
   const title = !check.inUniverse || total === 0 ? "Screen check" : check.failed.length === 0 ? `Passes all ${formatCount(total)}` : `Passes ${formatCount(check.passedCount)} of ${formatCount(total)}`;
   const failedNames = check.failed.map((f) => filterName(f.node, defs));
   return (
-    <section className="space-y-2" aria-label="Screen check">
+    <section className="min-w-0 space-y-2" aria-label="Screen check">
       {verdictInHeader ? (
-        <SectionHeading className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</SectionHeading>
+        <SectionHeading className="text-section font-semibold text-ink">This screen&apos;s metrics</SectionHeading>
       ) : (
       <div className="space-y-0.5">
         <SectionHeading className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-brand" : "text-neg") : ""}`}>{title}</SectionHeading>
@@ -318,7 +331,7 @@ function WhyPassed({
   // A pass is the check alone (the verdict above already says "Passes all"); a failure keeps its word.
   const anyFailed = outcomes.some((o) => !o.passed);
   return (
-    <ul className="divide-y divide-line rounded-panel bg-paper">
+    <ul className="divide-y divide-line border-t-2 border-rule bg-paper">
       {outcomes.map((o) => {
         const node = screen ? nodeAtPath(screen, o.filter_path) : null;
         const label = o.filter_path[0] === "universe" ? "In the screen's universe" : node ? describeNode(node, defs) : o.label;
@@ -332,7 +345,7 @@ function WhyPassed({
             </span>
             <span className="min-w-0 flex-1">{label}</span>
             {def && (
-              <span className="num">
+              <span className="text-cell">
                 <MetricValue def={def} value={o.value} note={metric ? (cells[metric]?.note ?? null) : null} />
               </span>
             )}
@@ -403,11 +416,11 @@ function MetricsByCategory({
             key={cat}
             open={variant === "page" ? !collapsed.has(cat) : DRAWER_OPEN.includes(cat)}
             onToggle={variant === "page" ? (e) => toggle(cat, (e.currentTarget as HTMLDetailsElement).open) : undefined}
-            className="group/g mb-4 break-inside-avoid rounded-panel bg-paper"
+            className="group/g mb-6 break-inside-avoid border-t-2 border-rule bg-paper"
           >
-            <summary className="flex cursor-pointer list-none items-center gap-1 px-cell py-1.5 text-label font-semibold text-ink-soft">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1 px-cell text-label font-semibold text-ink">
               <Icon name="chevron-right" className="transition-transform duration-150 group-open/g:rotate-90" />
-              {CATEGORY_LABEL[cat]} <span className="num font-normal text-muted">{formatCount(defs.length)}</span>
+              {CATEGORY_LABEL[cat]} <span className="font-normal text-muted tabular-nums">{formatCount(defs.length)}</span>
             </summary>
             <dl className="divide-y divide-line border-t border-line">
               {defs.map((m) => {
@@ -437,7 +450,7 @@ function MetricsByCategory({
                     {variant === "page" && st && (st.median !== null || st.percentile !== null) && (
                       <dd className="col-span-2 flex items-center justify-end gap-3 pb-0.5">
                         {st.median !== null && (
-                          <span className="num text-meta text-muted">
+                          <span className="text-meta text-muted">
                             median <MetricValue def={m} value={st.median} note={null} />
                           </span>
                         )}
@@ -461,7 +474,7 @@ function MetricsByCategory({
 function Collapsible({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group/c" aria-label={title}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-section font-semibold text-ink-soft">
+      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1 text-section font-semibold text-ink">
         <Icon name="chevron-right" className="transition-transform duration-150 group-open/c:rotate-90" />
         {title}
       </summary>
@@ -477,16 +490,16 @@ function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDef
   const ids = KEY_METRICS.filter((id) => id in data.metrics);
   if (ids.length === 0) return null;
   return (
-    <section className="space-y-2" aria-label="Key metrics">
-      <SectionHeading className="text-section font-semibold text-ink-soft">Key metrics</SectionHeading>
-      <dl className="divide-y divide-line">
+    <section className="min-w-0 space-y-2" aria-label="Key metrics">
+      <SectionHeading className="text-section font-semibold text-ink">Key metrics</SectionHeading>
+      <dl className="divide-y divide-line border-t-2 border-rule bg-paper">
         {ids.map((id) => {
           const def = defs.get(id) ?? { id, unit: "text" as const, name: id };
           const cell = data.metrics[id];
           return (
-            <div key={id} className="flex items-baseline justify-between gap-3 py-1.5">
+            <div key={id} className="flex items-baseline justify-between gap-3 px-cell py-2">
               <dt className="text-label text-ink-soft">{"name" in def ? def.name : id}</dt>
-              <dd className="num text-cell text-ink-soft">
+              <dd className="text-cell font-medium text-ink">
                 <MetricValue def={def} value={cell?.value} note={cell?.note} />
               </dd>
             </div>

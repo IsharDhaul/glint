@@ -47,7 +47,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
   }, [screen]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+    <main className="mx-auto w-full max-w-page space-y-6 px-4 py-6 lg:px-gutter lg:py-8">
       <Link href={screen ? `/screener?s=${sParam}` : "/screener"} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
         <Icon name="chevron-right" className="rotate-180" />
         Back to {screen ? screen.name : "the screener"}
@@ -57,7 +57,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
       ) : !company.data || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 8 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
+            <div key={k} className="skeleton h-6" />
           ))}
         </div>
       ) : (

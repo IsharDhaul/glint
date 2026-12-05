@@ -19,16 +19,17 @@ export function Figures({ data, defs, screen }: { data: CompanyData; defs: Map<s
     isGroup(n) ? [...new Set((n.children ?? []).map(name))].join(" or ") : (defs.get(n.metric)?.name ?? n.metric);
   return (
     <div className="space-y-1.5">
-      <dl className="flex gap-6">
-        <div>
+      {/* A ruled row of figures: a hairline parts them, Plex Mono 500 (Almanac). */}
+      <dl className="flex divide-x divide-line">
+        <div className="pr-6">
           <dt className="text-meta text-muted">Price</dt>
-          <dd className="num text-figure font-semibold text-ink">
+          <dd className="num text-figure font-medium text-ink">
             {typeof price?.value === "number" ? formatPrice(price.value) : <NullValue note={price?.note} fallbackReason="No price in this build." />}
           </dd>
         </div>
-        <div>
+        <div className="pl-6">
           <dt className="text-meta text-muted">Market cap</dt>
-          <dd className="num text-figure font-semibold text-ink">
+          <dd className="num text-figure font-medium text-ink">
             <MetricValue def={defs.get("market_cap") ?? { id: "market_cap", unit: "usd" }} value={cap?.value} note={cap?.note} />
           </dd>
         </div>

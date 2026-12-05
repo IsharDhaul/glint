@@ -114,3 +114,18 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
   
   The linter can't take a dismissal for a Floor gate, so 56 and 73 still print as FAIL; both are false positives with the evidence above.
 - 2026-12-05: **The band's theme switch is 32px a side,** up from 24px (Hallmark 39b). It loses its inner padding so it stands level with the search; the search trigger never wraps (Hallmark 49).
+
+## Research (the company page and drawer)
+
+- 2026-12-05: **What leads is the company's figures.** The company is the page head, 32px, with the ticker in Plex Mono beside the name. Price and market cap sit beneath it in a ruled row (a hairline above, a hairline between them).
+- 2026-12-05: **The page sets its sections on two columns at `lg`,** in the same DOM order:
+  - the head spans both columns;
+  - key metrics (or the screen check) sit beside flags;
+  - history and all metrics span both columns;
+  - company details sit beside sources.
+  
+  The drawer keeps its single stack. This settles the audit's 1100px key-metrics list: the list now runs half the width.
+- 2026-12-05: **Sheets under the firm rule:** key metrics, the screen check, flags, history and every metric group. Figures in them are Plex Mono, ink, weight 500. The sector-median line keeps its word ("median") in the words face.
+- 2026-12-05: **Flags drop the coloured side stripe** (Hallmark 3). A caution flag, and a red-flag preset the company matches, now carry the warning mark in `caution`; other flags carry the info mark in `muted`. Severity is no longer colour alone.
+- 2026-12-05: **History charts go from 64 to 80px tall,** and the fiscal-year line from 1.75 to 2px. Their end labels never break inside a period: the drawer had wrapped "TTM to 2025-12" at its hyphen. The chart placeholder is a 12rem sheen, close to the height of the charts that replace it.
+- 2026-12-05: **The page runs to the shared `max-w-page`** (80rem) with the `gutter`, like Home, instead of its own `max-w-6xl`.

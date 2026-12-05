@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { usePreset, usePresets } from "@/lib/api/hooks";
 import { screenCheck } from "@/lib/screen/check";
 import { describeNode } from "@/lib/screen/describe";
@@ -36,11 +37,14 @@ function RedFlagPreset({ id, engine, row, defs }: { id: string; engine: ScreenEn
   if (!check.inUniverse || check.filters.length === 0 || check.failed.length > 0) return null;
   const rules = check.filters.map((f) => (isGroup(f.node) ? describeNode(f.node, defs) : describeNode(f.node, defs)));
   return (
-    <div className="mb-2 border-l-2 border-caution py-1 pl-3">
-      <p className="max-w-prose text-prose text-ink-soft">
-        Matches the <span className="text-ink">{p.name.replace(/\s*\(red flags\)\s*$/i, "")}</span> red-flag screen. Worth a closer look?
-      </p>
-      <p className="text-meta text-muted">{rules.join("; ")}</p>
+    <div className="flex gap-2.5 px-panel py-3">
+      <Icon name="warning" className="mt-1 shrink-0 text-caution" />
+      <div className="min-w-0">
+        <p className="max-w-prose text-prose text-ink-soft">
+          Matches the <span className="text-ink">{p.name.replace(/\s*\(red flags\)\s*$/i, "")}</span> red-flag screen. Worth a closer look?
+        </p>
+        <p className="text-meta text-muted">{rules.join("; ")}</p>
+      </div>
     </div>
   );
 }

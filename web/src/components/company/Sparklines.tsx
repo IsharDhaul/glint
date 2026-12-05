@@ -22,7 +22,7 @@ export default function Sparklines({ history, metrics }: { history: Record<strin
   const ids = Object.keys(history).filter((id) => (history[id]?.length ?? 0) > 0);
   if (ids.length === 0) return <p className="text-prose text-ink-soft">This build keeps no history for this company.</p>;
   return (
-    <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-5 border-t-2 border-rule bg-paper p-panel sm:grid-cols-2">
       {ids.map((id) => (
         <Chart key={id} def={metrics.get(id) ?? { id, name: id, unit: "score" }} points={history[id] ?? []} />
       ))}
@@ -65,7 +65,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
   return (
     <figure aria-label={summary} className="space-y-1">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="text-label font-semibold text-ink-soft">{def.name}</span>
+        <span className="text-label font-medium text-ink">{def.name}</span>
         <span aria-hidden className="flex items-center gap-3 text-meta text-muted">
           <span className="inline-flex items-center gap-1">
             <span className="inline-block size-1.5 rounded-full bg-brand" />
@@ -78,7 +78,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
         </span>
       </figcaption>
       {present.length > 1 ? (
-        <div className="h-16">
+        <div className="h-20">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLayer>
               <defs>
@@ -93,7 +93,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
                 <ReferenceArea key={i} x1={g.x1} x2={g.x2} fill={`url(#${patternId})`} fillOpacity={1} ifOverflow="extendDomain" />
               ))}
               <Line data={ttm} dataKey="value" name="TTM" stroke="var(--ink-soft)" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
-              <Line data={fy} dataKey="value" name="FY" stroke="var(--brand)" strokeWidth={1.75} dot={{ r: 2, fill: "var(--brand)", strokeWidth: 0 }} connectNulls={false} isAnimationActive={false} />
+              <Line data={fy} dataKey="value" name="FY" stroke="var(--brand)" strokeWidth={2} dot={{ r: 2.5, fill: "var(--brand)", strokeWidth: 0 }} connectNulls={false} isAnimationActive={false} />
               <Tooltip
                 cursor={{ stroke: "var(--line-strong)" }}
                 content={({ active, payload }) => {
@@ -116,15 +116,15 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="flex h-16 items-center text-meta text-muted">Not enough history to draw.</p>
+        <p className="flex h-20 items-center text-meta text-muted">Not enough history to draw.</p>
       )}
       {first && last && (
-        <p aria-hidden className="num flex justify-between text-meta text-muted">
-          <span>
-            {periodLabel(first)} <span className="text-ink-soft">{fmt(first.value as number)}</span>
+        <p aria-hidden className="flex justify-between gap-3 text-meta text-muted tabular-nums">
+          <span className="whitespace-nowrap">
+            {periodLabel(first)} <span className="num text-ink-soft">{fmt(first.value as number)}</span>
           </span>
-          <span>
-            {periodLabel(last)} <span className="font-medium text-ink">{fmt(last.value as number)}</span>
+          <span className="whitespace-nowrap">
+            {periodLabel(last)} <span className="num font-medium text-ink">{fmt(last.value as number)}</span>
           </span>
         </p>
       )}
