@@ -24,7 +24,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 570834964.150393
@@ -88,7 +88,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 5525539.689335
@@ -152,7 +152,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 2906326221.937747
@@ -216,7 +216,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 141271924.31797
@@ -280,7 +280,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -10458673537.868877
@@ -344,7 +344,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 1834839789.15427
@@ -408,7 +408,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 10705039346.00259
@@ -472,7 +472,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 1057909924.326124
@@ -536,7 +536,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 29999515.02203
@@ -600,7 +600,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -281610036.80971
@@ -664,7 +664,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 326701144.795443
@@ -728,7 +728,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 86481926.422582
@@ -792,7 +792,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 2717035603.75707
@@ -856,7 +856,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 738998840.488291
@@ -920,7 +920,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -338188650.074964
@@ -984,7 +984,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 2674273577.24087
@@ -1048,7 +1048,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -1289565525.507744
@@ -1112,7 +1112,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -72561508.17051
@@ -1176,7 +1176,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 707949543.408332
@@ -1240,7 +1240,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 14603264.972767
@@ -1304,7 +1304,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -7202653386.879276
@@ -1368,7 +1368,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 37873343.467857
@@ -1432,7 +1432,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": -5472604259.341867
@@ -1496,7 +1496,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 4058166.703631
@@ -1560,7 +1560,7 @@
         "accession": null,
         "name": "net_debt",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": null,
         "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
         "unit": "usd",
         "value": 1835425284.932522

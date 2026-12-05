@@ -14,16 +14,15 @@ Reads only. Nothing here estimates or fills: a missing input is `None` with a re
 """
 
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 
 import duckdb
 
 from glint.contracts.api import CellNote
 from glint.contracts.enums import NoteCode, Unit
 from glint.contracts.valuation import ValuationInput
+from glint.financials.concepts import load_concepts
 
-# A diluted count more than this older than the balance sheet is stale (the market-cap rule's year).
-STALE_SHARES = timedelta(days=366)
 # Sector or price-basis reasons that make an enterprise-value view not meaningful; read from the
 # build's own `enterprise_value` note, so the valuation agrees with the metric.
 EV_NOT_MEANINGFUL = frozenset({NoteCode.NOT_APPLICABLE_SECTOR, NoteCode.FOREIGN_PRICE_BASIS})
@@ -125,7 +124,9 @@ def _shares(
             CellNote(code=NoteCode.MISSING_INPUT, message="diluted_shares: not reported"),
         )
     value, end, accn, filed = row
-    if mrq is not None and mrq - end > STALE_SHARES:
+    # The market-cap rule's limit (config/concepts.yaml), so both agree on a stale count.
+    stale_days = load_concepts().params.shares_stale_days
+    if mrq is not None and (mrq - end).days > stale_days:
         return (
             None,
             end,
@@ -133,7 +134,7 @@ def _shares(
             CellNote(
                 code=NoteCode.STALE_DATA,
                 message=f"diluted_shares: latest count is for {end},"
-                f" over a year before the balance sheet ({mrq})",
+                f" more than {stale_days} days before the balance sheet ({mrq})",
             ),
         )
     shares = float(value)
@@ -177,7 +178,15 @@ def read_inputs(cur: duckdb.DuckDBPyConnection, cik: str) -> Inputs:
         " WHERE cik = ?",
         [cik],
     ).fetchone()
-    net_debt, price, price_date, mrq = snap if snap else (None, None, None, None)
+    net_debt, price, price_date, _ = snap if snap else (None, None, None, None)
+    # The balance-sheet date (the share count excluded: cover pages are dated later), not
+    # as_of_fundamentals, which is the later of it and the TTM end.
+    bs = cur.execute(
+        "SELECT max(period_end) FROM financials WHERE cik = ? AND basis = 'mrq'"
+        " AND line_item <> 'shares_outstanding'",
+        [cik],
+    ).fetchone()
+    mrq: date | None = bs[0] if bs else None
     notes: dict[str, CellNote] = {}
 
     fcf, ttm_end, fcf_accn, fcf_note = _ttm_fcf(cur, cik)

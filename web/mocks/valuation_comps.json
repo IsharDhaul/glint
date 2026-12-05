@@ -7,7 +7,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 1527776825.468368
@@ -2048,7 +2048,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 258097836.740392
@@ -3041,7 +3041,7 @@
           "code": "FOREIGN_PRICE_BASIS",
           "message": "Foreign filer: price basis not comparable until F20."
         },
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": null
@@ -8053,7 +8053,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 236124679.126995
@@ -12152,7 +12152,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 20556104734.462986
@@ -13738,7 +13738,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 2069262783.012697
@@ -13992,7 +13992,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 10500850637.117462
@@ -14266,7 +14266,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 1949761880.33743
@@ -14680,7 +14680,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 1667458.948476
@@ -14972,7 +14972,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 4750188849.796864
@@ -16588,7 +16588,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 376841115.943115
@@ -21054,7 +21054,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 969776759.916001
@@ -21373,7 +21373,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 3665335021.986788
@@ -22025,7 +22025,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 39265467972.261955
@@ -22456,7 +22456,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 2223123837.620695
@@ -22671,7 +22671,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 10774864957.964275
@@ -24205,7 +24205,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 11644221709.595137
@@ -25656,7 +25656,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 876004667.315161
@@ -27486,7 +27486,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 549623873.074688
@@ -30972,7 +30972,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 316183790.709724
@@ -31180,7 +31180,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 15278038346.30107
@@ -31819,7 +31819,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 3634998111.279739
@@ -32054,7 +32054,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 33192377941.721138
@@ -33086,7 +33086,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 503598219.157517
@@ -35477,7 +35477,7 @@
         "accession": null,
         "name": "market_cap",
         "note": null,
-        "period_end": "2026-01-02",
+        "period_end": "2026-01-01",
         "source": "metric market_cap: Unadjusted close × shares outstanding (§4.3 rules 11–12), shares adjusted for splits after the count's share basis, up to the price date: a cover-page count's own date, or for a balance-sheet or diluted count the date its filing was issued (statements already reflect a split made before they're issued). Share basis: the latest cover-page total (else balance-sheet, else diluted weighted count, DERIVED_INPUT); for an Up-C, its economic count (the sum of its cover-page classes). Multi-class companies: Σ class shares × a close per class, counts from the latest 10-K/10-Q cover: each separately listed class at its own close; an unlisted class the filing confirms has the same dividend and liquidation rights (quoted in config/share_classes.yaml `unlisted_economic`) at the close of the listed class it converts into. Voting-only classes never count. STALE_DATA if the share count is more than a year older than the latest balance sheet.",
         "unit": "usd",
         "value": 8878715664.352654

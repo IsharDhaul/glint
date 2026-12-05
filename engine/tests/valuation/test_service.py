@@ -112,6 +112,7 @@ def test_no_price_means_no_implied_growth_with_a_reason() -> None:
     r = result(_inputs(price=None), A)
     assert r.value_per_share is not None and r.implied_growth is None
     assert r.note is not None and r.note.code is NoteCode.MISSING_INPUT
+    assert r.note.message.startswith("implied_growth:")
 
 
 def test_an_input_that_leaves_something_out_marks_the_result() -> None:
@@ -140,3 +141,39 @@ def test_build_dcf_lists_inputs_and_who_set_the_assumptions(
     with pytest.raises(AssumptionError):
         build_dcf(build.cursor(), cik, assumptions=A.model_copy(update={"growth": 0.9}),
                   set_by=AssumptionSetter.AGENT, cfg=CFG, build_id="syn")  # fmt: skip
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_assumptions_are_refused(bad: float) -> None:
+    with pytest.raises(AssumptionError) as err:
+        resolve(DcfAssumptions(growth=bad, discount_rate=0.09, terminal_growth=0.025), CFG)
+    assert err.value.problems == ["Growth must be a finite number"]
+
+
+def test_set_by_default_must_be_the_defaults(build: duckdb.DuckDBPyConnection) -> None:
+    cik, *_ = priced_company(build)
+    with pytest.raises(AssumptionError, match="set_by 'default'"):
+        build_dcf(build.cursor(), cik, assumptions=A.model_copy(update={"growth": 0.25}),
+                  set_by=AssumptionSetter.DEFAULT, cfg=CFG, build_id="syn")  # fmt: skip
+    ok = build_dcf(build.cursor(), cik, assumptions=defaults(CFG).model_copy(update={"years": None}),
+                   set_by=AssumptionSetter.DEFAULT, cfg=CFG, build_id="syn")  # fmt: skip
+    assert ok.set_by is AssumptionSetter.DEFAULT
+
+
+@pytest.mark.parametrize("shares", [0.0, -5.0])
+def test_non_positive_shares_are_not_meaningful(shares: float) -> None:
+    r = result(_inputs(diluted_shares=shares), A)
+    assert r.value_per_share is None and r.note is not None
+    assert r.note.code is NoteCode.NEGATIVE_DENOMINATOR and "diluted_shares" in r.note.message
+
+
+def test_a_valued_result_keeps_its_exclusion_and_names_a_missing_implied_growth() -> None:
+    lease = CellNote(code=NoteCode.INPUT_EXCLUDES, message="leaves out a finance lease")
+    r = result(_inputs(price=None, notes={"net_debt": lease}), A)
+    assert r.value_per_share is not None and r.implied_growth is None and r.note is not None
+    assert r.note.code is NoteCode.INPUT_EXCLUDES
+    assert "net_debt: leaves out a finance lease" in r.note.message
+    assert "implied_growth:" in r.note.message
+    r = result(_inputs(price=1e20), A)  # no growth in the search limits reaches it
+    assert r.value_per_share is not None and r.note is not None
+    assert r.note.message.startswith("implied_growth: no growth between")

@@ -18,6 +18,7 @@ from glint.api.search import SearchIndex
 from glint.contracts.api import ErrorCode
 from glint.contracts.config import ValuationConfig, load_valuation
 from glint.contracts.valuation import CompsResponse, DcfRequest, DcfResponse
+from glint.user.db import UserDbError
 from glint.valuation.comps import build_comps
 from glint.valuation.service import AssumptionError, build_dcf
 from glint.valuation.store import record_dcf
@@ -74,11 +75,12 @@ def post_dcf(
         raise ApiError(
             404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {ticker!r}"
         ) from None
-    con = db.connect()
     try:
-        record_dcf(con, owner.id, cik, response)
-    except sqlite3.Error as exc:
+        con = db.connect()
+        try:
+            record_dcf(con, owner.id, cik, response)
+        finally:
+            con.close()
+    except (sqlite3.Error, UserDbError) as exc:
         raise ApiError(503, ErrorCode.USER_DB_UNAVAILABLE, f"user database: {exc}") from exc
-    finally:
-        con.close()
     return response

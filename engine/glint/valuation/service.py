@@ -5,6 +5,7 @@ Assumptions are choices (principle 10): a person or an agent sets them inside th
 the build's inputs, never supplied.
 """
 
+import math
 from dataclasses import dataclass
 
 import duckdb
@@ -47,7 +48,14 @@ def defaults(cfg: DcfConfig) -> DcfAssumptions:
 
 def resolve(a: DcfAssumptions, cfg: DcfConfig) -> DcfAssumptions:
     """`a` with its years filled from config, after checking every value against its range."""
-    problems: list[str] = []
+    problems = [
+        f"{label} must be a finite number"
+        for label, v in (("Growth", a.growth), ("Discount rate", a.discount_rate),
+                         ("Terminal growth", a.terminal_growth))
+        if not math.isfinite(v)
+    ]  # fmt: skip
+    if problems:  # NaN passes every comparison below, so stop here
+        raise AssumptionError(problems)
     for f in (
         _Field("growth", "Growth", cfg.growth),
         _Field("discount_rate", "Discount rate", cfg.discount_rate),
@@ -103,6 +111,12 @@ def result(i: Inputs, a: DcfAssumptions) -> DcfResult:
         return DcfResult(value_per_share=None, terminal_share=None, implied_growth=None,
                          note=i.blocker)  # fmt: skip
     assert fcf is not None and nd is not None and shares is not None, "else a blocker"
+    if shares <= 0:
+        return DcfResult(
+            value_per_share=None, terminal_share=None, implied_growth=None,
+            note=CellNote(code=NoteCode.NEGATIVE_DENOMINATOR,
+                          message=f"diluted_shares is {shares:,.0f} as filed: no per-share value"),
+        )  # fmt: skip
     kw = {"fcf0": fcf, "net_debt": nd, "shares": shares, "discount": a.discount_rate,
           "terminal": a.terminal_growth}  # fmt: skip
     d = dcf(growth=a.growth, years=years, **kw)
@@ -118,25 +132,23 @@ def result(i: Inputs, a: DcfAssumptions) -> DcfResult:
             message=f"Net debt ({_usd(nd)}) exceeds the DCF's enterprise value "
             f"({_usd(d.enterprise_value)}): no value is left per share, so it's not meaningful",
         )
-    elif i.price is None:
-        note = i.notes.get("price") or CellNote(
-            code=NoteCode.MISSING_INPUT, message="price: no close, so no implied growth"
-        )
-    elif implied is None:
-        note = CellNote(
-            code=NoteCode.MISSING_INPUT,
-            message="No growth between −99% and +1,000% a year gives today's price "
-            "with these assumptions",
-        )
-    if note is None:  # a value that leaves out a known item says so, as its input does
-        note = next(
-            (
-                CellNote(code=n.code, message=f"{name}: {n.message}")
-                for name, n in i.notes.items()
-                if n.code is NoteCode.INPUT_EXCLUDES
-            ),
-            None,
-        )
+    if value is not None:
+        # The one note qualifies the value first (an input that leaves something out); a missing
+        # implied growth is named as such, so it never reads as a missing value.
+        why_no_implied = None
+        if i.price is None:
+            price_note = i.notes.get("price")
+            why_no_implied = price_note.message if price_note else "no close in this build"
+        elif i.price <= 0:
+            why_no_implied = f"the close ({i.price}) is not positive"
+        elif implied is None:
+            why_no_implied = "no growth between −99% and +1,000% a year gives today's price"
+        excludes = [f"{name}: {n.message}" for name, n in i.notes.items()
+                    if n.code is NoteCode.INPUT_EXCLUDES]  # fmt: skip
+        parts = excludes + ([f"implied_growth: {why_no_implied}"] if why_no_implied else [])
+        if parts:
+            code = NoteCode.INPUT_EXCLUDES if excludes else NoteCode.MISSING_INPUT
+            note = CellNote(code=code, message="; ".join(parts))
     return DcfResult(value_per_share=value, terminal_share=d.terminal_share,
                      implied_growth=implied, note=note)  # fmt: skip
 
@@ -153,6 +165,11 @@ def build_dcf(
     """The DCF for one company on the build: assumptions (checked), who set them, the result and
     every input with its source. Raises AssumptionError outside the configured ranges."""
     a = resolve(assumptions, cfg)
+    if set_by is AssumptionSetter.DEFAULT and a != defaults(cfg):
+        raise AssumptionError(
+            ["set_by 'default' means the configured defaults; these assumptions differ, so they "
+             "are a choice: send set_by 'person' or 'agent'"]
+        )  # fmt: skip
     i = read_inputs(cur, cik)
     return DcfResponse(
         build_id=build_id, ticker=i.company.ticker, assumptions=a, set_by=set_by,

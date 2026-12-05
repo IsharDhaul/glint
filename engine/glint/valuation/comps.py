@@ -211,19 +211,24 @@ def read_target(cur: duckdb.DuckDBPyConnection, cik: str, metric_ids: Sequence[s
 
 
 def comps_inputs(
-    target: Row, as_of: date | None, metric_ids: Sequence[str], registry: MetricRegistry
+    target: Row,
+    as_of: date | None,
+    price_date: date | None,
+    metric_ids: Sequence[str],
+    registry: MetricRegistry,
 ) -> list[ValuationInput]:
-    """What comps read for the company itself: its market cap (the size band) and its metrics."""
+    """What comps read for the company itself: its market cap (the size band, at the price date)
+    and its metrics (at the build's fundamentals date)."""
 
-    def one(m: str, value: float | None) -> ValuationInput:
+    def one(m: str, value: float | None, period: date | None = as_of) -> ValuationInput:
         d = registry.get(m)
         return ValuationInput(
             name=m, value=value, unit=d.unit if d else Unit.X,
             source=f"metric {m}: {d.definition}" if d else f"metric {m}",
-            period_end=as_of, accession=None, note=target.notes.get(m),
+            period_end=period, accession=None, note=target.notes.get(m),
         )  # fmt: skip
 
-    return [one("market_cap", target.market_cap)] + [
+    return [one("market_cap", target.market_cap, price_date)] + [
         one(m, target.values.get(m)) for m in metric_ids
     ]
 
@@ -241,8 +246,10 @@ def build_comps(
     if target is None:
         raise KeyError(cik)
     choice = choose_peers(target, read_universe(cur, metric_ids), cfg)
-    row = cur.execute("SELECT as_of_fundamentals FROM metrics_snapshot WHERE cik = ?", [cik])
-    as_of = (row.fetchone() or (None,))[0]
+    row = cur.execute(
+        "SELECT as_of_fundamentals, as_of_prices FROM metrics_snapshot WHERE cik = ?", [cik]
+    ).fetchone()
+    as_of, price_date = row if row else (None, None)
     return CompsResponse(
         build_id=build_id,
         ticker=target.ticker,
@@ -250,5 +257,5 @@ def build_comps(
         fallback=choice.fallback,
         peers=as_contract(choice.peers, metric_ids),
         metrics=summarize(target, choice.peers, metric_ids),
-        inputs=comps_inputs(target, as_of, metric_ids, registry),
+        inputs=comps_inputs(target, as_of, price_date, metric_ids, registry),
     )

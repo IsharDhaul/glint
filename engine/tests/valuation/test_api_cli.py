@@ -158,3 +158,17 @@ def test_cli_defaults_and_refusals(data_dir: tuple[Path, str]) -> None:
     assert r.exit_code == 2, "assumptions need --dcf"
     r = runner.invoke(app, ["valuation", "NOPE", "--db", db])
     assert r.exit_code == 1 and "not in this build" in r.output
+
+
+def test_nan_assumptions_are_422_and_nothing_is_stored(
+    client: TestClient, data_dir: tuple[Path, str], tmp_path: Path
+) -> None:
+    _, ticker = data_dir
+    body = '{"assumptions": {"growth": NaN, "discount_rate": 0.09, "terminal_growth": 0.03}}'
+    r = client.post(f"/api/valuation/{ticker}/dcf", content=body,
+                    headers={"content-type": "application/json"})  # fmt: skip
+    assert r.status_code == 422, r.text
+    assert _stored(tmp_path) == []
+    r = runner.invoke(app, ["valuation", ticker, "--dcf", "growth=nan", "--no-comps", "--db",
+                            str(data_dir[0] / "builds" / "syn-val.duckdb")])  # fmt: skip
+    assert r.exit_code == 2 and "finite number" in r.output

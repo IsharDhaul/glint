@@ -3,8 +3,10 @@
 from datetime import date, timedelta
 
 import duckdb
+import pytest
 
 from glint.contracts.enums import NoteCode
+from glint.financials.concepts import load_concepts
 from glint.valuation.inputs import read_inputs
 from tests.valuation.conftest import fin_row, priced_company
 
@@ -95,14 +97,34 @@ def test_a_split_after_the_filing_adjusts_shares_one_before_it_does_not(
     assert note.code is NoteCode.DERIVED_INPUT and "4-for-1" in note.message
 
 
-def test_a_stale_share_count_blocks_with_a_reason(build: duckdb.DuckDBPyConnection) -> None:
+@pytest.mark.parametrize(("age", "stale"), [(365, False), (366, True)])
+def test_share_count_staleness_matches_the_market_cap_rule(
+    build: duckdb.DuckDBPyConnection, age: int, stale: bool
+) -> None:
+    """The same limit as market cap (config/concepts.yaml shares_stale_days = 365)."""
+    assert load_concepts().params.shares_stale_days == 365
     cik, _, mrq, _ = priced_company(build)
     fin_row(build, cik, "fcf", "ttm", mrq, value=5.0e8)
-    old = mrq - timedelta(days=500)
-    fin_row(build, cik, "diluted_shares", "q", old, value=1.0e8, unit="shares")
+    fin_row(build, cik, "cash", "mrq", mrq, value=1.0e8)
+    fin_row(
+        build, cik, "diluted_shares", "q", mrq - timedelta(days=age), value=1.0e8, unit="shares"
+    )
     i = read_inputs(build.cursor(), cik)
-    assert i.diluted_shares is None
-    assert i.blocker is not None and i.blocker.code is NoteCode.STALE_DATA
+    if stale:
+        assert i.diluted_shares is None
+        assert i.blocker is not None and i.blocker.code is NoteCode.STALE_DATA
+    else:
+        assert i.diluted_shares == 1.0e8 and i.blocker is None
+
+
+def test_net_debt_is_dated_at_the_balance_sheet_not_a_later_ttm_end(
+    build: duckdb.DuckDBPyConnection,
+) -> None:
+    cik, _, mrq, _ = _filed_company(build)
+    later = mrq + timedelta(days=91)  # a TTM end after the last balance sheet
+    fin_row(build, cik, "fcf", "ttm", later, value=6.0e8, accn=ACCN_K)
+    nd = next(x for x in read_inputs(build.cursor(), cik).listed if x.name == "net_debt")
+    assert (nd.period_end, nd.accession) == (mrq, ACCN_Q)
 
 
 def test_net_debt_keeps_the_build_note(build: duckdb.DuckDBPyConnection) -> None:
