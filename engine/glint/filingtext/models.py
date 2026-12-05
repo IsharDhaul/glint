@@ -9,6 +9,9 @@ Reason codes:
 - `not_in_form`: the form has no such section (a 10-Q has no business description).
 - `not_found`: the section exists, but nothing in it matched the rule.
 - `too_long`: the first sentence is longer than `one_liner.max_chars`: not a one-liner.
+
+`customers`, `expiries` and `keywords` are null (reason in `searched_null_reason`) when no
+document had any section to search; an empty list means searched and none found.
 """
 
 from datetime import date
@@ -58,7 +61,7 @@ class RiskHeading(_Model):
 
 class CustomerMention(_Model):
     excerpt: Excerpt  # the sentence
-    percents: list[str]  # each percentage as written, e.g. "22%"
+    percents: list[Excerpt]  # each percentage as written ("22%"), with its own offsets
 
 
 class Expiry(_Model):
@@ -75,6 +78,7 @@ class KeywordCount(_Model):
 
 class FilingText(_Model):
     cik: str
+    company_name: str | None  # SEC name; the one-liner prefers sentences that open with it
     accession: str
     form: str
     filed: date
@@ -88,6 +92,7 @@ class FilingText(_Model):
     one_liner_null_reason: NullReason | None
     risk_headings: list[RiskHeading]
     risk_headings_null_reason: NullReason | None
-    customers: list[CustomerMention]
-    expiries: list[Expiry]
-    keywords: list[KeywordCount]
+    customers: list[CustomerMention] | None
+    expiries: list[Expiry] | None
+    keywords: list[KeywordCount] | None
+    searched_null_reason: NullReason | None

@@ -10,6 +10,8 @@ Documents read:
 
 import hashlib
 from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
 
 from glint.filingtext.blocks import html_to_doctext
 from glint.filingtext.config import ExhibitRules, FilingTextConfig
@@ -38,20 +40,34 @@ from glint.filingtext.models import (
 )
 from glint.filingtext.sections import Section, find_sections, furniture
 
-EXTRACTOR_VERSION = 1
-"""Bump on any change to what blocks, sections or extract produce. The cache key is this plus the
-config fingerprint (`extractor_version`)."""
+EXTRACTOR_VERSION = 2
+"""The extractor's own version, bumped when what it produces changes on purpose. The cache key
+also carries the config file's fingerprint and a hash of the extractor's source, so an edit to
+either can never serve an old extraction, even when nobody remembers to bump this."""
+
+NOT_FETCHED = "not fetched"
+
+_SOURCES = ("blocks.py", "sections.py", "extract.py", "pipeline.py", "models.py")
+
+
+@cache
+def source_fingerprint() -> str:
+    h = hashlib.sha256()
+    for name in _SOURCES:
+        h.update((Path(__file__).parent / name).read_bytes())
+    return h.hexdigest()[:8]
 
 
 def extractor_version(cfg: FilingTextConfig) -> str:
-    return f"v{EXTRACTOR_VERSION}-{cfg.fingerprint}"
+    return f"v{EXTRACTOR_VERSION}-{cfg.fingerprint}-{source_fingerprint()}"
 
 
 @dataclass(frozen=True)
 class SourceDocument:
     name: str
     type: str
-    raw: bytes
+    raw: bytes | None  # None: it couldn't be fetched (`missing` says why)
+    missing: str | None = None
 
 
 def exhibit_verdict(opening: str, rules: ExhibitRules) -> tuple[bool, str]:
@@ -87,7 +103,23 @@ def read_documents(
 ) -> tuple[list[ReadDocument], list[DocumentInfo]]:
     read: list[ReadDocument] = []
     infos: list[DocumentInfo] = []
+    type_counts: dict[str, int] = {}
+    for src in sources[1:]:
+        type_counts[src.type] = type_counts.get(src.type, 0) + 1
+    seen_types: dict[str, int] = {}
     for n, src in enumerate(sources):
+        if src.raw is None:
+            infos.append(
+                DocumentInfo(
+                    name=src.name,
+                    type=src.type,
+                    read=False,
+                    reason=f"{NOT_FETCHED}: {src.missing}",
+                    chars=0,
+                    sha256="",
+                )
+            )
+            continue
         doc = html_to_doctext(src.raw)
         sha = hashlib.sha256(src.raw).hexdigest()
         if n == 0:
@@ -109,7 +141,12 @@ def read_documents(
         skip = frozenset(furniture(doc, cfg.sections))
         form = filing.form if n == 0 else "40-F exhibit"
         sections = find_sections(doc, cfg.sections, form=form, skip=set(skip))
-        sections = _prefixed(sections, None if n == 0 else src.type)
+        prefix: str | None = None
+        if n > 0:  # exhibits sharing a type ("EX-99") get "#2", "#3" so keys stay unique
+            seen_types[src.type] = seen_types.get(src.type, 0) + 1
+            k = seen_types[src.type]
+            prefix = src.type if type_counts[src.type] == 1 else f"{src.type}#{k}"
+        sections = _prefixed(sections, prefix)
         read.append(
             ReadDocument(src.name, src.type, doc, skip, sections, paragraph_runs(doc, skip))
         )
@@ -181,7 +218,7 @@ def extract_filing(
             seen_customer.add(text)
             customers.append(
                 CustomerMention(
-                    excerpt=excerpt(rd, s, e), percents=[rd.doc.text[a:b] for a, b in pcts]
+                    excerpt=excerpt(rd, s, e), percents=[excerpt(rd, a, b) for a, b in pcts]
                 )
             )
         for s, e, ds, de in expiry_sentences(rd, cfg):
@@ -196,8 +233,12 @@ def extract_filing(
         for kw, total, by, skipped in keyword_counts(docs, cfg)
     ]
 
+    # Nothing to search without sections: missing, not "none found" (principle 3).
+    searched = any(rd.sections for rd in docs)
+    found_reason: NullReason | None = None if searched else "no_section"
     return FilingText(
         cik=filing.cik,
+        company_name=company_name,
         accession=acc,
         form=filing.form,
         filed=filing.filed,
@@ -211,7 +252,8 @@ def extract_filing(
         one_liner_null_reason=one_reason if one is None else None,
         risk_headings=risks,
         risk_headings_null_reason=risk_reason if not risks else None,
-        customers=customers,
-        expiries=expiries,
-        keywords=keywords,
+        customers=customers if searched else None,
+        expiries=expiries if searched else None,
+        keywords=keywords if searched else None,
+        searched_null_reason=found_reason,
     )

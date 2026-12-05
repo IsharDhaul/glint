@@ -15,9 +15,11 @@ def _excerpts(ft: FilingText) -> Iterator[tuple[str, Excerpt]]:
         yield "one_liner", ft.one_liner
     for r in ft.risk_headings:
         yield "risk_heading", r.excerpt
-    for c in ft.customers:
+    for c in ft.customers or []:
         yield "customer", c.excerpt
-    for e in ft.expiries:
+        for p in c.percents:
+            yield "customer percent", p
+    for e in ft.expiries or []:
         yield "expiry", e.excerpt
         yield "expiry date", e.date
 
@@ -83,7 +85,8 @@ def test_10k_extracts(extracted: dict[str, Extracted]) -> None:
     assert (heads[0].excerpt.text, heads[0].level) == ("Macroeconomic and Industry Risks", 1)
     assert heads[1].level == 2
     assert heads[1].excerpt.text.startswith("The Company’s operations and performance depend")
-    assert [c.percents for c in ft.customers] == [["10%", "13%", "12%"]]
+    assert ft.customers is not None and ft.expiries is not None and ft.keywords is not None
+    assert [[p.text for p in c.percents] for c in ft.customers] == [["10%", "13%", "12%"]]
     assert "one customer that represented 10% or more" in ft.customers[0].excerpt.text
     assert [x.date.text for x in ft.expiries] == ["December 31, 2027", "November 24, 2025"]
     kw = {k.keyword: k for k in ft.keywords}
@@ -110,7 +113,9 @@ def test_20f_with_items(extracted: dict[str, Extracted]) -> None:
     assert ft.one_liner.text.startswith("We offer a comprehensive range of wafer fabrication")
     assert len(ft.risk_headings) == 26
     assert all(h.excerpt.section == "3" for h in ft.risk_headings)
-    largest = [c for c in ft.customers if c.percents == ["25%", "22%", "19%"]]
+    largest = [
+        c for c in ft.customers or [] if [p.text for p in c.percents] == ["25%", "22%", "19%"]
+    ]
     assert largest and "Our largest customer" in largest[0].excerpt.text
 
 

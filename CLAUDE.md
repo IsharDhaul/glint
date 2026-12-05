@@ -37,6 +37,7 @@ Educational tool. Not investment advice.
 | make synthetic | = glint fixtures synthetic | live |
 | make dev | API + web together (ports from env, then .env; one Ctrl-C stops both) | live |
 | glint fixtures sec | real trimmed SEC fixtures for Appendix D → engine/tests/fixtures/sec | live |
+| glint fixtures sec-text | real filings (AAPL 10-K/10-Q, TSM, ASML, NTR 40-F), trimmed without changing their text → engine/tests/fixtures/sec-text (network) | live |
 | glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
 | glint ingest sec [--no-download] [--force-extract] [--covers-only] | download + extract SEC bulk files, fetch cover-page share classes of new 10-K/10-Qs (raw/sec-covers), build companies.parquet; --covers-only: just the covers | live |
 | glint universe --summary / glint universe TICKER / --up-c-candidates | universe counts / one company / multi-class covers the Up-C logic leaves alone (review list) | live |
@@ -52,7 +53,7 @@ Educational tool. Not investment advice.
 | glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases on the current build; exit 1 on failure | live |
 | glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | (planned WT-12) |
 | glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | (planned WT-21) |
-| glint text TICKER | filing-text sections and excerpts (10-K/10-Q/20-F/40-F) | (planned WT-24) |
+| glint text TICKER [--10q] [--accession A] [--json] [--all] | latest annual report (or 10-Q) as sections and verbatim excerpts with offsets: business one-liner, risk headings, customers at 10%+, dated expiries, keyword counts; fetched once into raw/sec-text, cached per extractor version | live |
 | glint valuation TICKER [--dcf growth= discount= terminal=] | comps, DCF and reverse DCF from the build | (planned WT-25) |
 | glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | (planned WT-29) |
 | glint calls synth [--seed 7] / glint calls read CALL_ID | fictional transcripts / a stress read | (planned WT-28) |

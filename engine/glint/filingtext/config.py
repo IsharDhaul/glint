@@ -24,6 +24,7 @@ class Forms(_Model):
 
 class SectionRules(_Model):
     item_heading_max_chars: int = Field(gt=0)
+    item_title_max_chars: int = Field(gt=0)
     min_item_sections: int = Field(gt=0)
     heading_size_ratio: float = Field(gt=1)
     heading_max_chars: int = Field(gt=0)
@@ -57,6 +58,7 @@ class RiskHeadingRules(_Model):
 class CustomerRules(_Model):
     min_percent: float = Field(gt=0, le=100)
     words: tuple[str, ...] = Field(min_length=1)
+    share_verbs: tuple[str, ...] = Field(min_length=1)
     exclude: tuple[str, ...]  # regexes: sentences about customer groups, not one customer
     max_results: int = Field(gt=0)
 
@@ -86,6 +88,7 @@ class FilingTextConfig(_Model):
     customers: CustomerRules
     expiries: ExpiryRules
     keywords: tuple[str, ...] = Field(min_length=1)
+    max_sentence_chars: int = Field(gt=0)
     boilerplate: tuple[str, ...]
     fingerprint: str = ""  # sha256 of the file's bytes (first 8 hex), set by the loader
 

@@ -41,11 +41,6 @@ _NUMBERING = re.compile(r"^(?:\d+(?:\.\d+)*[A-Za-z]?|[A-Za-z]\.|[ivxIVX]+\.)\s*[
 _SPACES = re.compile(r"\s+")
 _CONTINUED = re.compile(r"\(continued\)\s*$", re.IGNORECASE)
 _PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s?(?:%|percent\b|per cent\b)", re.IGNORECASE)
-_SHARE_VERB = re.compile(
-    r"\b(?:accounted|accounts|accounting|represented|represents|representing|comprised|"
-    r"comprises|contributed|contributes|made up|generated)\b",
-    re.IGNORECASE,
-)
 _MONTH = (
     r"(?:January|February|March|April|May|June|July|August|September|October|November|December"
     r"|Jan\.|Feb\.|Mar\.|Apr\.|Jun\.|Jul\.|Aug\.|Sept?\.|Oct\.|Nov\.|Dec\.)"
@@ -58,7 +53,6 @@ _DATE = re.compile(
     rf"|\b(?:fiscal(?:\s+year)?|FY)\s*{_YEAR}\b"
     rf"|\b(?:in|through|until|by|before|after|from|between)\s+{_YEAR}\b"
 )
-_MAX_SENTENCE_CHARS = 1500  # a longer "sentence" is a run-on table or list, not a sentence
 
 
 @dataclass(frozen=True)
@@ -320,6 +314,10 @@ def customer_sentences(
         r"\b(?:" + "|".join(re.escape(w) for w in cfg.customers.words) + r")\b", re.IGNORECASE
     )
     exclude = [re.compile(p, re.IGNORECASE) for p in cfg.customers.exclude]
+    share_verb = re.compile(
+        r"\b(?:" + "|".join(re.escape(v) for v in cfg.customers.share_verbs) + r")\b",
+        re.IGNORECASE,
+    )
     text = rd.doc.text
     for run in _section_runs(rd):
         chunk = text[run.start : run.end]
@@ -327,10 +325,10 @@ def customer_sentences(
             continue
         for s, e in sentences(text, run.start, run.end):
             sent = text[s:e]
-            if e - s > _MAX_SENTENCE_CHARS or not words.search(sent):
+            if e - s > cfg.max_sentence_chars or not words.search(sent):
                 continue
             # A customer, then its share: "our largest customer ... accounted for 22%".
-            verb = _SHARE_VERB.search(sent)
+            verb = share_verb.search(sent)
             first = words.search(sent)
             if verb is None or first is None or first.start() > verb.start():
                 continue
@@ -357,7 +355,7 @@ def expiry_sentences(
             continue
         for s, e in sentences(text, run.start, run.end):
             sent = text[s:e]
-            if e - s > _MAX_SENTENCE_CHARS or not words.search(sent):
+            if e - s > cfg.max_sentence_chars or not words.search(sent):
                 continue
             m = _DATE.search(sent)
             if m is not None:

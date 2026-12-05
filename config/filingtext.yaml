@@ -9,6 +9,9 @@ forms:
 sections:
   # Item headings: a short heading-like block that starts with "Item N".
   item_heading_max_chars: 250
+  # A plain (not bold, not caps) line counts only when the title after "Item N." is this short
+  # and doesn't end in a period: a title, not a sentence.
+  item_title_max_chars: 120
   # Fewer Item sections than this means the filing isn't organised by Item (an integrated
   # 20-F such as ASML's): sections are split by headings instead.
   min_item_sections: 5
@@ -71,6 +74,10 @@ customers:
   # Reg S-K Item 101(c)(1)(vii): customers at 10% or more of revenue.
   min_percent: 10
   words: ["customer", "customers", "client", "clients"]
+  # The customer word must come before one of these ("our largest customer accounted for 22%").
+  share_verbs: ["accounted", "accounts", "accounting", "represented", "represents",
+                "representing", "comprised", "comprises", "contributed", "contributes",
+                "made up", "generated"]
   # Sentences about customers by place or type, not one customer.
   exclude:
     - "\\b(customers|clients)\\s+(in|located in|based in|from)\\s+[A-Z]"
@@ -80,6 +87,9 @@ expiries:
   words: ["expire", "expires", "expired", "expiring", "expiration", "expiry", "mature",
           "matures", "maturing", "maturity", "terminate", "terminates", "termination"]
   max_results: 40
+
+# A longer "sentence" is a run-on table or list: never a customer or expiry excerpt.
+max_sentence_chars: 1500
 
 # Keyword counts per section, skipping hits inside known boilerplate sentences.
 keywords:

@@ -6,7 +6,13 @@ from datetime import date
 from glint.filingtext.config import load_config
 from glint.filingtext.extract import normalize_title, sentences
 from glint.filingtext.locate import FilingRef
-from glint.filingtext.pipeline import SourceDocument, exhibit_verdict, extract_filing
+from glint.filingtext.pipeline import (
+    EXTRACTOR_VERSION,
+    SourceDocument,
+    exhibit_verdict,
+    extract_filing,
+    source_fingerprint,
+)
 
 CFG = load_config()
 
@@ -93,7 +99,8 @@ def test_customers_need_a_customer_then_its_share() -> None:
         "<p>Our largest customer accounted for 4% of net sales.</p>"
     )
     ft = extract_filing(_filing(), [SourceDocument("a.htm", "10-K", _tenk(business))], CFG)
-    assert [(c.percents, c.excerpt.text[:22]) for c in ft.customers] == [
+    assert ft.customers is not None
+    assert [([p.text for p in c.percents], c.excerpt.text[:22]) for c in ft.customers] == [
         (["22%", "19%"], "Our largest customer a"),
         (["10%"], "No single customer acc"),
     ]
@@ -106,6 +113,7 @@ def test_expiries_need_a_word_and_a_date() -> None:
         "<p>Our credit facility matures in 2029 unless extended.</p>"
     )
     ft = extract_filing(_filing(), [SourceDocument("a.htm", "10-K", _tenk(business))], CFG)
+    assert ft.expiries is not None
     assert [x.date.text for x in ft.expiries] == ["March 3, 2031", "in 2029"]
     for x in ft.expiries:
         assert x.excerpt.start <= x.date.start < x.date.end <= x.excerpt.end
@@ -119,6 +127,7 @@ def test_keywords_skip_boilerplate_and_text_outside_sections() -> None:
     before = b"<p>Tariff mentioned on the cover.</p>"
     raw = _tenk(business).replace(b"<body>", b"<body>" + before)
     ft = extract_filing(_filing(), [SourceDocument("a.htm", "10-K", raw)], CFG)
+    assert ft.keywords is not None
     tariff = next(k for k in ft.keywords if k.keyword == "tariff")
     assert (tariff.total, tariff.boilerplate_skipped, tariff.by_section) == (1, 1, {"1": 1})
 
@@ -134,5 +143,43 @@ def test_40f_exhibit_verdicts() -> None:
 
 def test_extraction_depends_on_code_and_config_version() -> None:
     ft = extract_filing(_filing(), [SourceDocument("a.htm", "10-K", _tenk(""))], CFG)
-    assert ft.extractor_version.startswith("v1-") and ft.extractor_version.endswith(CFG.fingerprint)
-    assert len(CFG.fingerprint) == 8
+    version, cfg_fp, src_fp = ft.extractor_version.split("-")
+    assert version == f"v{EXTRACTOR_VERSION}" and cfg_fp == CFG.fingerprint
+    assert src_fp == source_fingerprint() and len(src_fp) == 8
+
+
+def test_no_sections_means_null_lists_with_a_reason() -> None:
+    raw = (
+        b"<body><p>Our largest customer accounted for 30% of revenue. Litigation and "
+        b"impairment in China. The lease expires on May 1, 2030.</p></body>"
+    )
+    ft = extract_filing(_filing(), [SourceDocument("a.htm", "10-K", raw)], CFG)
+    assert ft.sections == []
+    assert (ft.customers, ft.expiries, ft.keywords) == (None, None, None)
+    assert ft.searched_null_reason == "no_section"
+
+
+def test_exhibits_sharing_a_type_get_unique_keys() -> None:
+    aif = (
+        b"<body><p>Annual Information Form</p>"
+        b'<p style="font-weight:bold;font-size:16pt">Risk factors</p>'
+        b'<p style="font-size:9pt">We may lose customers to rivals in a downturn period.</p></body>'
+    )
+    sources = [
+        SourceDocument("f.htm", "40-F", b"<body><p>Form 40-F</p></body>"),
+        SourceDocument("a.htm", "EX-99", aif),
+        SourceDocument("b.htm", "EX-99", aif),
+    ]
+    ft = extract_filing(_filing("40-F"), sources, CFG)
+    keys = [s.key for s in ft.sections]
+    assert keys == ["EX-99#1/H1", "EX-99#2/H1"] and len(set(keys)) == len(keys)
+
+
+def test_a_missing_exhibit_is_reported_not_read() -> None:
+    sources = [
+        SourceDocument("f.htm", "40-F", b"<body><p>Form 40-F</p></body>"),
+        SourceDocument("x.htm", "EX-99.1", None, "HTTP 404"),
+    ]
+    ft = extract_filing(_filing("40-F"), sources, CFG)
+    info = ft.documents[1]
+    assert (info.read, info.reason) == (False, "not fetched: HTTP 404")

@@ -28,7 +28,10 @@ from glint.filingtext.blocks import Block, DocText
 from glint.filingtext.config import SectionRules
 
 _ITEM = re.compile(
-    r"^\s*(?:part\s+[ivx]+\s*[,.:\-–—]?\s*)?item[\s\u2000-\u200b]*(\d{1,2})(\.)?\s*([a-k])?(?![a-z])",
+    # "Item 4A" (letter, no dot) is its own item; "Item 4.A" (dot, then the letter at once) is a
+    # sub-item; "Item 4. A Brief History" is Item 4. Never three digits ("Item 405 of S-K").
+    r"^\s*(?:part\s+[ivx]+\s*[,.:\-–—]?\s*)?item[\s\u2000-\u200b]*(\d{1,2})(?!\d)"
+    r"(?:(\.)([a-k])(?![a-z])|\s*([a-k])(?![a-z]))?",
     re.IGNORECASE,
 )
 _PART = re.compile(r"^\s*part\s+(i{1,3}|iv)\b(?!\w)", re.IGNORECASE)
@@ -61,8 +64,8 @@ def furniture(doc: DocText, rules: SectionRules) -> set[int]:
 
 def _item_key(m: re.Match[str]) -> tuple[str, bool]:
     """(key, is a dotted sub-item)."""
-    number, dot, letter = m.group(1), m.group(2), m.group(3)
-    if letter and dot:
+    number, sub_letter, letter = m.group(1), m.group(3), m.group(4)
+    if sub_letter:
         return str(int(number)), True
     return f"{int(number)}{(letter or '').upper()}", False
 
@@ -81,7 +84,7 @@ def _heading_like(b: Block, text: str, rules: SectionRules) -> bool:
     rest = (text[m.end() :] if m else text).lstrip(" .:-–—\t\u2000\u2001\u2002\u2003\u2009")
     if rest and not rest[0].isupper() and not rest[0].isdigit() and rest[0] not in '[“"(':
         return False
-    return len(rest) <= 120 and not rest.rstrip().endswith(".")
+    return len(rest) <= rules.item_title_max_chars and not rest.rstrip().endswith(".")
 
 
 def _order(key: str) -> tuple[int, int, str]:

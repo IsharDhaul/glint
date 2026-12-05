@@ -8,20 +8,33 @@
   never serves a stale extraction.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import orjson
+from pydantic import ValidationError
 
 from glint.core.errors import GlintError
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
 from glint.filingtext.blocks import html_to_doctext
 from glint.filingtext.config import FilingTextConfig, load_config
-from glint.filingtext.fetch import FetchedFiling, fetch_filing, filing_folder
+from glint.filingtext.fetch import (
+    FetchedFiling,
+    cached_filing,
+    fetch_filing,
+    filing_folder,
+    write_atomic,
+)
 from glint.filingtext.locate import FilingRef, latest_filing, read_submission_doc
 from glint.filingtext.models import FilingText
-from glint.filingtext.pipeline import SourceDocument, extract_filing, extractor_version
+from glint.filingtext.pipeline import (
+    NOT_FETCHED,
+    SourceDocument,
+    extract_filing,
+    extractor_version,
+)
 from glint.ingest.sec.download import latest_folder
 from glint.universe.tickers import build_ticker_map, canonical_symbol, ticker_index
 
@@ -81,18 +94,35 @@ def cache_path(folder: Path, cfg: FilingTextConfig) -> Path:
 def extract_folder(
     fetched: FetchedFiling, cfg: FilingTextConfig, company_name: str | None = None
 ) -> FilingText:
-    """Extract from documents already in a filing folder (no network), using the cache."""
+    """Extract from documents already in a filing folder (no network), using the cache.
+
+    A cached extraction is used only if it parses and was made for the same company name (the
+    one-liner depends on it) from the same documents; otherwise it is redone and replaced."""
     path = cache_path(fetched.folder, cfg)
     if path.exists():
-        return FilingText.model_validate_json(path.read_bytes())
+        try:
+            cached = FilingText.model_validate_json(path.read_bytes())
+        except ValidationError:
+            cached = None  # truncated or foreign: extract again
+        missing_now = {d.name for d in fetched.documents if d.missing}
+        if (
+            cached is not None
+            and cached.company_name == company_name
+            and {d.name for d in cached.documents if d.reason.startswith(NOT_FETCHED)}
+            == missing_now
+        ):
+            return cached
     sources = [
-        SourceDocument(d.name, d.type, (fetched.folder / d.name).read_bytes())
+        SourceDocument(
+            d.name,
+            d.type,
+            None if d.missing else (fetched.folder / d.name).read_bytes(),
+            d.missing,
+        )
         for d in fetched.documents
     ]
     result = extract_filing(fetched.filing, sources, cfg, company_name)
-    tmp = path.with_name(path.name + ".part")
-    tmp.write_text(result.model_dump_json(indent=2))
-    tmp.replace(path)
+    write_atomic(path, result.model_dump_json(indent=2).encode())
     return result
 
 
@@ -105,16 +135,22 @@ async def read_filing_text(
     ticker: str,
     *,
     paths: Paths,
-    gateway: SecGateway,
+    gateway: Callable[[], SecGateway],
     quarterly: bool = False,
     accession: str | None = None,
     cfg: FilingTextConfig | None = None,
 ) -> tuple[Company, FilingText, Path]:
-    """The latest annual report (or 10-Q, or the named filing) of `ticker`, extracted."""
+    """The latest annual report (or 10-Q, or the named filing) of `ticker`, extracted.
+
+    `gateway` makes the SEC gateway; it is called only when a document still has to be fetched,
+    so a cached filing reads with no contact address and no network."""
     cfg = cfg or load_config()
     company = resolve_company(ticker, paths)
     forms = cfg.forms.quarterly if quarterly else cfg.forms.annual
     filing = find_filing(company, paths, forms, accession)
     folder = filing_folder(paths.raw_dir, filing)
-    fetched = await fetch_filing(gateway, paths.raw_dir, filing)
+    fetched = cached_filing(paths.raw_dir, filing)
+    if fetched is None:
+        async with gateway() as gw:
+            fetched = await fetch_filing(gw, paths.raw_dir, filing)
     return company, extract_folder(fetched, cfg, company.name), folder

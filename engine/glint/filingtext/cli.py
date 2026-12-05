@@ -16,7 +16,7 @@ from glint.core.errors import GlintError
 from glint.core.http import SecGateway
 from glint.core.log import configure_logging
 from glint.core.paths import Paths
-from glint.filingtext.models import Excerpt, FilingText
+from glint.filingtext.models import CustomerMention, Excerpt, Expiry, FilingText
 from glint.filingtext.service import Company, read_filing_text
 
 app = typer.Typer(
@@ -76,19 +76,27 @@ def show(company: Company, ft: FilingText, show_all: bool) -> None:
     if limit and len(ft.risk_headings) > limit:
         console.print(f"[dim]    … {len(ft.risk_headings) - limit} more (--all)[/dim]")
 
-    console.print(f"\n[bold]Customers at 10% or more[/bold] ({len(ft.customers)})")
-    for c in ft.customers[:limit]:
-        console.print(f"  [{', '.join(c.percents)}] “{_flat(c.excerpt.text)}”  {_loc(c.excerpt)}")
+    console.print(f"\n[bold]Customers at 10% or more[/bold] ({_count(ft.customers)})")
+    if ft.customers is None:
+        console.print("  " + _null(ft.searched_null_reason))
+    for c in (ft.customers or [])[:limit]:
+        pcts = ", ".join(p.text for p in c.percents)
+        console.print(f"  [{pcts}] “{_flat(c.excerpt.text)}”  {_loc(c.excerpt)}")
 
-    console.print(f"\n[bold]Dated expiries[/bold] ({len(ft.expiries)})")
-    for e in ft.expiries[:limit]:
+    console.print(f"\n[bold]Dated expiries[/bold] ({_count(ft.expiries)})")
+    if ft.expiries is None:
+        console.print("  " + _null(ft.searched_null_reason))
+    expiries = ft.expiries or []
+    for e in expiries[:limit]:
         console.print(f"  {e.date.text}: “{_flat(e.excerpt.text)}”  {_loc(e.excerpt)}")
-    if limit and len(ft.expiries) > limit:
-        console.print(f"[dim]  … {len(ft.expiries) - limit} more (--all)[/dim]")
+    if limit and len(expiries) > limit:
+        console.print(f"[dim]  … {len(expiries) - limit} more (--all)[/dim]")
 
     console.print("\n[bold]Keywords[/bold] (hits in sections; boilerplate sentences left out)")
-    hits = [k for k in ft.keywords if k.total or k.boilerplate_skipped]
-    for k in hits:
+    if ft.keywords is None:
+        console.print("  " + _null(ft.searched_null_reason))
+        return
+    for k in (k for k in ft.keywords if k.total or k.boilerplate_skipped):
         top = sorted(k.by_section.items(), key=lambda kv: -kv[1])[:3]
         where = ", ".join(f"{s} {n}" for s, n in top)
         skipped = (
@@ -98,6 +106,10 @@ def show(company: Company, ft: FilingText, show_all: bool) -> None:
     none = [k.keyword for k in ft.keywords if not k.total and not k.boilerplate_skipped]
     if none:
         console.print(f"  [dim]no hits: {', '.join(none)}[/dim]")
+
+
+def _count(items: list[object] | list[CustomerMention] | list[Expiry] | None) -> str:
+    return "—" if items is None else str(len(items))
 
 
 @app.callback()
@@ -117,10 +129,9 @@ def text(
     paths = Paths.from_settings()
 
     async def run() -> tuple[Company, FilingText]:
-        async with SecGateway() as gateway:
-            company, ft, _ = await read_filing_text(
-                ticker, paths=paths, gateway=gateway, quarterly=ten_q, accession=accession
-            )
+        company, ft, _ = await read_filing_text(
+            ticker, paths=paths, gateway=SecGateway, quarterly=ten_q, accession=accession
+        )
         return company, ft
 
     try:

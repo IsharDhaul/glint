@@ -29,6 +29,28 @@ def test_text_is_what_a_reader_sees() -> None:
     ]
 
 
+def test_cell_offsets_survive_spaces_at_cell_edges() -> None:
+    em = chr(0x2003)
+    html = (
+        f"<table><tr><td>{em}<b>Risk heading</b></td><td>12%{em}</td></tr>"
+        f"<tr><td>{em}</td><td><b>Bold cell</b></td></tr></table><p>Next</p>"
+    )
+    doc = html_to_doctext(html)
+    cells = [[doc.text[c.start : c.end] for c in b.cells] for b in doc.blocks if b.kind == "row"]
+    assert cells == [["Risk heading", "12%"], ["Bold cell"]]
+    assert doc.blocks[0].cells[0].bold and not doc.blocks[0].cells[1].bold
+
+
+def test_item_numbers_never_take_three_digits_and_titles_can_start_with_a() -> None:
+    html = _tenk().replace(
+        "<p><b>Item 4. Mine Safety</b></p>",
+        "<p><b>Item 4. A Note on Mine Safety</b></p><p>Item 405 of Regulation S-K applies</p>",
+    )
+    secs = find_sections(html_to_doctext(html), RULES, form="10-K")
+    assert [s.key for s in secs] == ["1", "1A", "2", "3", "4"]
+    assert secs[-1].title == "Item 4. A Note on Mine Safety"
+
+
 def test_emphasis_and_size_are_inherited() -> None:
     html = """<body>
       <p style="font-weight:700;font-size:12pt">Bold <span>heading</span></p>

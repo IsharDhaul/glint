@@ -154,7 +154,9 @@ class _Builder:
         spans: list[tuple[int, int, bool, bool]] = []  # cell offsets relative to the block
         width = 0
         for runs in groups:
-            cell = _normalize(runs)
+            # Trim each cell (and a paragraph, its only group) before measuring it, so the
+            # spans below are final: nothing is removed from the text after this point.
+            cell = _trim_edges(_normalize(runs))
             if not cell:
                 continue
             if pieces:
@@ -169,9 +171,6 @@ class _Builder:
         self.runs = []
         self.cells = [] if self.cells is not None else None
         self.kind = "p"
-        if not pieces:
-            return
-        pieces = _trim_edges(pieces)
         if not pieces:
             return
         text = "".join(t for t, _ in pieces)
@@ -196,8 +195,8 @@ class _Builder:
 
 
 def _trim_edges(pieces: list[tuple[str, _Style]]) -> list[tuple[str, _Style]]:
-    """Drop Unicode spaces (figure, em, thin, ...) at the block's two ends; inside a block they
-    stay as written."""
+    """Drop Unicode spaces (figure, em, thin, ...) at a cell's or paragraph's two ends; inside it
+    they stay as written."""
     out = list(pieces)
     while out and not out[0][0].lstrip():
         out.pop(0)

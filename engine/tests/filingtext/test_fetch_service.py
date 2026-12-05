@@ -132,11 +132,8 @@ def test_latest_annual_skips_amendments() -> None:
     assert f is not None and f.accession == "0000320193-26-000026"
 
 
-def _offline_gateway(settings: Settings) -> SecGateway:
-    def refuse(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"unexpected request {request.url}")
-
-    return SecGateway(settings, transport=httpx.MockTransport(refuse))
+def _no_gateway() -> SecGateway:
+    raise AssertionError("built a gateway although every document was cached")
 
 
 def test_ticker_to_extraction_uses_the_cache(
@@ -148,10 +145,9 @@ def test_ticker_to_extraction_uses_the_cache(
     paths = Paths.from_settings(settings)
 
     async def read(quarterly: bool = False) -> tuple[service.Company, FilingText, Path]:
-        async with _offline_gateway(settings) as gw:
-            return await service.read_filing_text(
-                "aapl", paths=paths, gateway=gw, quarterly=quarterly
-            )
+        return await service.read_filing_text(
+            "aapl", paths=paths, gateway=_no_gateway, quarterly=quarterly
+        )
 
     company, ft, folder = asyncio.run(read())
     assert (company.cik, company.ticker) == ("0000320193", "AAPL")
@@ -213,3 +209,49 @@ def test_trimming_keeps_text_and_blocks() -> None:
     trimmed = trim_html(html)
     assert b"secret" not in trimmed and b"ix:" not in trimmed and b"img" not in trimmed
     assert b"color" not in trimmed and b"font-weight:700" in trimmed
+
+
+def test_cache_is_redone_when_corrupt_or_for_another_name(tmp_path: Path) -> None:
+    folder = materialize(FIXTURE_DIR / "AAPL-10-K", tmp_path / "raw")
+    fetched = FetchedFiling.from_folder(folder)
+    cfg = load_config()
+    first = service.extract_folder(fetched, cfg, "Apple Inc.")
+    path = service.cache_path(folder, cfg)
+    path.write_text(path.read_text()[:100])  # a truncated file, as a killed run could leave
+    assert service.extract_folder(fetched, cfg, "Apple Inc.") == first
+    other = service.extract_folder(fetched, cfg, None)
+    assert other.company_name is None
+    assert service.extract_folder(fetched, cfg, "Apple Inc.").company_name == "Apple Inc."
+
+
+def test_a_missing_exhibit_doesnt_block_the_filing_and_is_retried(settings: Settings) -> None:
+    filing, _ = _ntr_filing()
+    requests: list[httpx.Request] = []
+    server = _ntr_server(requests)
+
+    def flaky(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("d56746dex994.htm"):
+            requests.append(request)
+            return httpx.Response(404)
+        return server.handle_request(request)
+
+    async def fetch(transport: httpx.MockTransport) -> FetchedFiling:
+        async with SecGateway(settings, transport=transport) as gw:
+            return await fetch_filing(gw, settings.raw_dir, filing)
+
+    fetched = asyncio.run(fetch(httpx.MockTransport(flaky)))
+    missing = [d for d in fetched.documents if d.missing]
+    assert [d.name for d in missing] == ["d56746dex994.htm"] and "404" in (missing[0].missing or "")
+    ft = service.extract_folder(fetched, load_config(), "Nutrien Ltd.")
+    info = next(d for d in ft.documents if d.name == "d56746dex994.htm")
+    assert not info.read and info.reason.startswith("not fetched")
+    assert ft.one_liner is not None  # the AIF was still read
+
+    retry: list[httpx.Request] = []
+    again = asyncio.run(fetch(_ntr_server(retry)))
+    assert [r.url.path.rsplit("/", 1)[-1] for r in retry] == ["d56746dex994.htm"]
+    assert again.complete
+    redone = service.extract_folder(again, load_config(), "Nutrien Ltd.")
+    assert next(d for d in redone.documents if d.name == "d56746dex994.htm").reason == (
+        "opening text names 'consent'"
+    )
