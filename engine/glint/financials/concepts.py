@@ -102,6 +102,7 @@ class _CompanyFallbackFile(BaseModel):
 
     derive: str
     not_for: list[Sector] = Field(default_factory=list[Sector])
+    taxonomies: list[Taxonomy] = Field(min_length=1)
     note: str
 
 
@@ -197,6 +198,7 @@ class CompanyFallback:
 
     derive: Derivation
     not_for: frozenset[Sector]
+    taxonomies: frozenset[Taxonomy]
     note: str
 
 
@@ -366,8 +368,9 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         rule = Derivation.parse(raw.company_fallback.derive)
         if item in rule.inputs:
             raise ContractError(f"{item}: company_fallback refers to itself")
+        fb = raw.company_fallback
         fallback_rule = CompanyFallback(
-            rule, frozenset(raw.company_fallback.not_for), raw.company_fallback.note
+            rule, frozenset(fb.not_for), frozenset(fb.taxonomies), fb.note
         )
     return Concept(
         item=item,

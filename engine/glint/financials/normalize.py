@@ -189,7 +189,7 @@ def normalize_company(
         selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
     # Before derive_items, so items derived from a replaced line (ebitda) use the replacement.
     before = {i: selected.get(i) for i in concepts.concepts if concepts[i].company_fallback}
-    selected, fallback_notes = apply_company_fallbacks(selected, concepts, sector)
+    selected, fallback_notes = apply_company_fallbacks(selected, concepts, sector, taxonomy)
     out.warnings += fallback_notes
     replaced = {i for i, v in before.items() if selected.get(i) is not v}
     selected = derive_items(selected, concepts, short_term)
