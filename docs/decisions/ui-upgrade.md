@@ -156,3 +156,12 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 
 - 2026-12-05: **The dashed "ghost card" box is gone.** A stub states what the page will hold on the ground under the firm rule, then gives its one action, "Run a screen in the meantime", as a real link in the secondary button's look. The page sits at the measure, left-aligned like every other page.
 - 2026-12-05: **"WT-31 builds it (see PLAN.md §5.2)" stays word for word,** though the audit had planned to drop it. The e2e stub tests assert it, the copy is verbatim, and on the stub page it is the page's own statement of who builds it. The worktree code loses its mono figure styling, since it is not a figure.
+
+## Kitchen sink
+
+- 2026-12-05: **The kitchen sink's own demos match the screens they stand for:**
+  - the results table has its head on paper over the firm rule, with row hover in `row-hover`;
+  - the three states have the firm rule at their head (in `neg` for the error), and loading uses the sheen;
+  - the corner note describes square surfaces;
+  - the swatches list the new `rule` token;
+  - "Stage N" sets only the number in mono.

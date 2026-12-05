@@ -77,7 +77,7 @@ const SWATCHES: [string, string][] = [
   ["ground", "bg-ground"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
   ["muted", "bg-muted"], ["brand", "bg-brand"], ["band", "bg-band"], ["band-soft", "bg-band-soft"], ["hand", "bg-hand"],
   ["hand-ink", "bg-hand-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
-  ["line", "bg-line"], ["line-strong", "bg-line-strong"],
+  ["line", "bg-line"], ["line-strong", "bg-line-strong"], ["rule", "bg-rule"],
 ];
 
 /** The token's value as the stylesheet defines it (OKLCH), read live so it can't drift. */
@@ -190,15 +190,15 @@ export function KitchenSink() {
       </Section>
 
       <Section title="Edges and corners">
-        <FadeScroller className="flex gap-2 rounded-panel bg-paper p-panel">
+        <FadeScroller className="flex gap-2 border-t-2 border-rule bg-paper p-panel">
           {Array.from({ length: 16 }, (_, k) => (
-            <span key={k} className="num shrink-0 rounded-control border border-line-strong px-3 py-1 text-label">
-              Stage {k + 1}
+            <span key={k} className="shrink-0 rounded-control border border-line-strong px-3 py-1 text-label">
+              Stage <span className="num">{k + 1}</span>
             </span>
           ))}
         </FadeScroller>
         <div className="max-w-sm rounded-sheet bg-paper p-[var(--pad-sheet)] shadow-overlay">
-          <div className="rounded-in-sheet bg-dune p-panel text-label">Inner radius = 8px sheet − 8px padding = 0.</div>
+          <div className="rounded-in-sheet bg-dune p-panel text-label">Square surfaces: the sheet and panels are 0, controls 2px. Inner radius = sheet − padding, never below 0.</div>
         </div>
       </Section>
 
@@ -238,7 +238,7 @@ export function KitchenSink() {
       </Section>
 
       <Section title="Histogram">
-        <div className="max-w-sm rounded-panel bg-paper p-panel">
+        <div className="max-w-sm border-t-2 border-rule bg-paper p-panel">
           <Histogram
             dist={DIST}
             threshold={threshold}
@@ -252,11 +252,12 @@ export function KitchenSink() {
       </Section>
 
       <Section title="Results table">
-        <div className="overflow-x-auto rounded-panel bg-paper">
+        <div className="overflow-x-auto bg-paper">
           <table className="w-full min-w-[760px] border-collapse text-cell">
-            <thead className="bg-dune text-left text-head text-muted">
+            {/* As the screener sets it: the head on paper over the firm rule. */}
+            <thead className="bg-paper text-left text-head text-muted [&_th]:shadow-[inset_0_-2px_0_var(--rule)]">
               <tr className="h-row">
-                <th scope="col" className="sticky left-0 z-10 bg-dune px-cell font-medium">Ticker</th>
+                <th scope="col" className="sticky left-0 z-10 bg-paper px-cell font-medium">Ticker</th>
                 <th scope="col" className="px-cell font-medium">Name</th>
                 <th scope="col" className="px-cell font-medium">Sector</th>
                 {COLUMNS.map((c) => (
@@ -275,9 +276,9 @@ export function KitchenSink() {
                   tabIndex={0}
                   onClick={() => setDrawerRow(r)}
                   onKeyDown={(e) => e.key === "Enter" && setDrawerRow(r)}
-                  className={`group h-row cursor-pointer border-t border-line hover:bg-dune/50 focus-visible:bg-dune ${r.entered ? "entered" : ""}`}
+                  className={`group h-row cursor-pointer border-t border-line hover:bg-row-hover focus-visible:bg-dune ${r.entered ? "entered" : ""}`}
                 >
-                  <th scope="row" className="sticky left-0 bg-paper px-cell text-left font-semibold text-brand group-hover:bg-dune">
+                  <th scope="row" className="num sticky left-0 bg-paper px-cell text-left font-semibold text-brand group-hover:bg-row-hover">
                     {r.ticker}
                   </th>
                   <td className="max-w-56 truncate px-cell font-words text-ink-soft">{r.name}</td>
@@ -298,16 +299,16 @@ export function KitchenSink() {
 
       <Section title="States">
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="space-y-2 rounded-panel bg-paper p-panel" role="status" aria-busy="true" aria-label="Loading example">
+          <div className="space-y-2 border-t-2 border-rule bg-paper p-panel" role="status" aria-busy="true" aria-label="Loading example">
             {[0, 1, 2].map((k) => (
-              <div key={k} className="h-row animate-pulse rounded-control bg-dune/60" />
+              <div key={k} className="skeleton h-row" />
             ))}
           </div>
-          <div className="space-y-2 rounded-panel bg-paper p-panel">
+          <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
             <p className="text-prose">No company passes all 4 filters. Lowering FCF yield to 4.8% adds 1 company.</p>
             <Button variant="primary">Lower FCF yield to 4.8%</Button>
           </div>
-          <div role="alert" className="space-y-2 rounded-panel border-l-2 border-neg bg-paper p-panel">
+          <div role="alert" className="space-y-2 border-t-2 border-neg bg-paper p-panel">
             <p className="text-prose">Glint can&apos;t reach its API, so these results may be out of date.</p>
             <Button>Retry</Button>
           </div>
