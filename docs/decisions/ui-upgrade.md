@@ -63,3 +63,12 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **The Screener moved from `/` to `/screener`** (user decision) so `/` can be the home page. `next.config.ts` redirects any `/` request that carries a screener param (`s`, `preset`, `t`, `d`, `c`) to `/screener` with the query kept, so links shared or saved before the move still open their screen. The redirect is 307, not 308, so the move stays reversible. Next re-encodes the query on the way (lz-string's `+` arrives as `%20`); `decompressFromEncodedURIComponent` already maps spaces back to `+`.
 - 2026-12-05: **Links repointed to `/screener`:** `shareUrl`, the palette's preset and filter jumps (`onScreener` now means `/screener`), the preset cards, the company page's back link, and the stub pages' "Run a screen in the meantime".
 - 2026-12-05: **Tests changed with the route.** The URLs in the e2e specs, the share-link expectations in `url.test.ts`, and the stub link's `href` changed, with no assertion loosened. A new e2e test checks that an old `/?s=…` link opens the same screen on `/screener`.
+- 2026-12-05: **Home at `/`:**
+  - a short intro: one head, one sentence, and two actions (Open the screener, Find a company);
+  - then an index printed on the sheet, one `<section>` per feature with its name, one sentence and its way in;
+  - "Ready to use" lists Screener, Research, Presets, Metrics and About;
+  - "Not built yet" lists the five registered stubs, in their own words from `nav.ts` `STUBS`;
+  - every sentence restates what the feature's own page or stub already says (Hallmark 46a: no invented claim);
+  - the home fetches nothing.
+- 2026-12-05: **Research has no index page, so its way in is "Find a company"**, which opens the command palette. That is the same entry point the rail's Research item already uses.
+- 2026-12-05: **`buttonClass()` is exported from `Button.tsx`,** so a link that leads somewhere can wear the button look without copying its class string.

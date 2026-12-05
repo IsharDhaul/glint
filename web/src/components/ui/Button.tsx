@@ -9,6 +9,11 @@ const VARIANTS: Record<Variant, string> = {
   ghost: "text-ink-soft hover:bg-dune/50 hover:text-ink active:bg-dune",
 };
 
+/** The button look, for a link that leads somewhere (a `<Link>` styled as a control). */
+export function buttonClass(variant: Variant = "secondary", className = ""): string {
+  return `inline-flex h-ctl items-center gap-1.5 rounded-control px-3 text-label font-medium whitespace-nowrap transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`;
+}
+
 export function Button({
   variant = "secondary",
   className = "",
@@ -18,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex h-ctl items-center gap-1.5 rounded-control px-3 text-label font-medium whitespace-nowrap transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={buttonClass(variant, className)}
       {...props}
     />
   );
