@@ -121,7 +121,7 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0."
+    definition: "enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0."
     tells_you: "How many years of operating profit the whole business (equity and debt) costs."
     misleads: "Operating profit can include restructuring charges or gains, and it ignores how much the business must reinvest to keep earning it."
     inputs: [enterprise_value, operating_income]
@@ -139,7 +139,7 @@ metrics:
     tier: price
     priority: P0
     basis: mixed
-    definition: "ebit_ttm / enterprise_value. Null (NEGATIVE_DENOMINATOR) if EV ≤ 0. Keeps negative EBIT."
+    definition: "ebit_ttm / enterprise_value. Null (NEGATIVE_DENOMINATOR) if EV ≤ 0. Keeps negative EBIT. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "Operating profit as a share of what the whole business costs, Greenblatt's earnings yield."
     misleads: "A single good year, or a company whose debt isn't fully tagged, can make it look much cheaper than it is."
     inputs: [operating_income, enterprise_value]
@@ -327,7 +327,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "ebit_ttm / revenue_ttm (EBIT = reported operating income)."
+    definition: "ebit_ttm / revenue_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms)."
     tells_you: "The share of revenue left as operating profit, after running costs but before interest and tax."
     misleads: "One-off charges and gains go through operating profit, so a single year can be unusually high or low."
     inputs: [operating_income, revenue]
@@ -405,7 +405,7 @@ metrics:
     tier: sec
     priority: P0
     basis: mixed
-    definition: "nopat_ttm / average invested capital. NOPAT = EBIT × (1 − t); t = income_tax / pretax_income clamped to [0, 35%]; if pretax income ≤ 0, t = 21% with note ASSUMED_TAX_RATE. Invested capital = total_debt + equity + minority_interest − cash − st_investments, averaged over MRQ and the balance sheet about a year earlier (on the fiscal-year history: that fiscal year end and the one before) (untagged minority interest and short-term investments count as none); null (NEGATIVE_DENOMINATOR) if the average ≤ 0."
+    definition: "nopat_ttm / average invested capital. NOPAT = EBIT × (1 − t); t = income_tax / pretax_income clamped to [0, 35%]; if pretax income ≤ 0, t = 21% with note ASSUMED_TAX_RATE. Invested capital = total_debt + equity + minority_interest − cash − st_investments, averaged over MRQ and the balance sheet about a year earlier (on the fiscal-year history: that fiscal year end and the one before) (untagged minority interest and short-term investments count as none); null (NEGATIVE_DENOMINATOR) if the average ≤ 0. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "After-tax operating profit as a share of the capital invested in the business (debt plus equity, less cash)."
     misleads: "Write-downs and buybacks can shrink invested capital and inflate ROIC, and the tax rate is assumed when pretax income is negative."
     inputs: [operating_income, income_tax, pretax_income, total_debt, equity, minority_interest, cash, st_investments]
@@ -420,7 +420,7 @@ metrics:
     tier: sec
     priority: P0
     basis: mixed
-    definition: "ebit_ttm / (net_working_capital + net_ppe), MRQ balances. NWC = (current_assets − cash − st_investments) − (current_liabilities − debt_current); untagged short-term investments and current debt count as none. Null (NEGATIVE_DENOMINATOR) if the denominator ≤ 0."
+    definition: "ebit_ttm / (net_working_capital + net_ppe), MRQ balances. NWC = (current_assets − cash − st_investments) − (current_liabilities − debt_current); untagged short-term investments and current debt count as none. Null (NEGATIVE_DENOMINATOR) if the denominator ≤ 0. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "Operating profit as a share of the working capital and fixed assets the business needs, Greenblatt's return on capital."
     misleads: "It leaves out goodwill and leased assets, so acquirers and lease-heavy businesses look more capital-light than they are."
     inputs: [operating_income, current_assets, cash, st_investments, current_liabilities, debt_current, ppe_net]
@@ -526,7 +526,7 @@ metrics:
     tier: sec
     priority: P1
     basis: ttm
-    definition: "ebit_ttm / ebit_ttm_1y_ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0."
+    definition: "ebit_ttm / ebit_ttm_1y_ago − 1. Null (NEGATIVE_DENOMINATOR) if the prior value ≤ 0. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "How much operating profit grew over the last twelve months compared with the twelve months before."
     misleads: "Growth from a small or depressed base looks huge, and one-off items in either year distort it."
     inputs: [operating_income]
@@ -680,7 +680,7 @@ metrics:
     tier: sec
     priority: P0
     basis: ttm
-    definition: "ebit_ttm / interest_expense_ttm. Null (NO_INTEREST_EXPENSE) if interest expense is zero for the TTM, or isn't tagged while total debt is zero; untagged with debt (or unknown debt) is MISSING_INPUT."
+    definition: "ebit_ttm / interest_expense_ttm. Null (NO_INTEREST_EXPENSE) if interest expense is zero for the TTM, or isn't tagged while total debt is zero; untagged with debt (or unknown debt) is MISSING_INPUT. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "How many times operating profit covers the year's interest cost."
     misleads: "A good year flatters it, and floating-rate debt can make next year's interest bill much higher."
     inputs: [operating_income, interest_expense]
@@ -695,7 +695,7 @@ metrics:
     tier: price
     priority: P1
     basis: mixed
-    definition: "1.2·WC/TA + 1.4·RE/TA + 3.3·EBIT/TA + 0.6·MktCap/TL + 1.0·Sales/TA, with WC = current_assets − current_liabilities. Balances MRQ, EBIT and sales TTM. n/m for financials and REITs."
+    definition: "1.2·WC/TA + 1.4·RE/TA + 3.3·EBIT/TA + 0.6·MktCap/TL + 1.0·Sales/TA, with WC = current_assets − current_liabilities. Balances MRQ, EBIT and sales TTM. n/m for financials and REITs. EBIT is reported operating income, or income before taxes + interest expense for a company that files no operating-income line (DERIVED_INPUT; see ev_ebit)."
     tells_you: "A five-part score from balance-sheet and profit ratios, built to separate distressed manufacturers from healthy ones."
     misleads: "It was built on 1960s US manufacturers and its weights don't suit service, software or financial companies."
     inputs: [current_assets, current_liabilities, total_assets, retained_earnings, operating_income, market_cap, total_liabilities, revenue]

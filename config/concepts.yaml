@@ -197,6 +197,19 @@ line_items:
     tags:
       us-gaap: [OperatingIncomeLoss]
       ifrs-full: [ProfitLossFromOperatingActivities]
+    # Read by glint/financials/ebit.py. Per company, never per period: no tagged value for the
+    # latest fiscal year → this derivation for every period it covers (older tags set aside).
+    company_fallback:
+      derive: pretax_income + interest_expense
+      not_for: [Banks, Insurance, Capital Markets]
+      taxonomies: [us-gaap]  # IFRS FinanceCosts adds lease interest, unwinding, FX: not interest expense
+      note: >-
+        EBIT where the income statement has no operating-income line (XOM, LLY, IBM): income
+        before taxes plus interest expense, both as filed. It includes non-operating items the
+        filer puts above the tax line (equity-method income, interest income, other gains), so
+        it can differ from an operating-income line. Always DERIVED_INPUT. Not for banks,
+        insurers or capital-markets firms, whose interest is a cost of business, nor for an
+        unknown sector or an IFRS filer.
   pretax_income:
     kind: duration
     unit: currency

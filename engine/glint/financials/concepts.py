@@ -92,6 +92,18 @@ class _ConceptFile(BaseModel):
     guarded_short_term: list[str] = Field(default_factory=list[str])
     component_only: list[str] = Field(default_factory=list[str])
     cik_sums: dict[str, "_CikSumFile"] = Field(default_factory=dict[str, "_CikSumFile"])
+    company_fallback: "_CompanyFallbackFile | None" = None
+
+
+class _CompanyFallbackFile(BaseModel):
+    """A derivation used for a whole company when it never files the line (see ebit.py)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    derive: str
+    not_for: list[Sector] = Field(default_factory=list[Sector])
+    taxonomies: list[Taxonomy] = Field(min_length=1)
+    note: str
 
 
 class _CikSumFile(BaseModel):
@@ -180,6 +192,17 @@ class CikSum:
 
 
 @dataclass(frozen=True)
+class CompanyFallback:
+    """`derive` stands in for the whole series of a company that has no tagged value for its
+    latest fiscal year, except in the `not_for` sectors (financials/ebit.py)."""
+
+    derive: Derivation
+    not_for: frozenset[Sector]
+    taxonomies: frozenset[Taxonomy]
+    note: str
+
+
+@dataclass(frozen=True)
 class Concept:
     item: LineItem
     kind: PeriodKind
@@ -200,6 +223,7 @@ class Concept:
     guarded: frozenset[str] = frozenset()  # extracted, used only through guards.py rules
     component_only: frozenset[str] = frozenset()  # extracted, never a value on its own
     cik_sums: Mapping[str, CikSum] = field(default_factory=dict[str, CikSum])
+    company_fallback: CompanyFallback | None = None
 
     def tags_for(self, taxonomy: Taxonomy) -> tuple[tuple[Taxonomy, str], ...]:
         """Tags in priority order for a company reporting in `taxonomy`: dei cover tags first."""
@@ -337,6 +361,17 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
             raise ContractError(f"{item}: {name} uses unlisted tags {sorted(stray)}")
     if not raw.additive and raw.kind is not PeriodKind.DURATION:
         raise ContractError(f"{item}: additive applies to durations only")
+    fallback_rule = None
+    if raw.company_fallback is not None:
+        if derive is not None:
+            raise ContractError(f"{item}: company_fallback and derive can't both be set")
+        rule = Derivation.parse(raw.company_fallback.derive)
+        if item in rule.inputs:
+            raise ContractError(f"{item}: company_fallback refers to itself")
+        fb = raw.company_fallback
+        fallback_rule = CompanyFallback(
+            rule, frozenset(fb.not_for), frozenset(fb.taxonomies), fb.note
+        )
     return Concept(
         item=item,
         kind=raw.kind,
@@ -360,6 +395,7 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         },
         nonnegative=raw.nonnegative,
         prefer_derived=raw.prefer_derived,
+        company_fallback=fallback_rule,
     )
 
 
@@ -380,6 +416,13 @@ def parse_concepts(raw: object) -> ConceptMap:
             for dep in c.derive.inputs:
                 if concepts[dep].kind is not c.kind:
                     raise ContractError(f"{item}: derivation mixes durations and instants")
+        if c.company_fallback:
+            for dep in c.company_fallback.derive.inputs:
+                if concepts[dep].kind is not c.kind:
+                    raise ContractError(f"{item}: company_fallback mixes durations and instants")
+                if concepts[dep].derive is not None:
+                    # Fallbacks run before derive_items (financials/ebit.py): inputs are filed.
+                    raise ContractError(f"{item}: company_fallback input {dep} is itself derived")
         if c.fallback and concepts[c.fallback].unit is not c.unit:
             raise ContractError(f"{item}: fallback {c.fallback} has a different unit")
     for kind, items in (

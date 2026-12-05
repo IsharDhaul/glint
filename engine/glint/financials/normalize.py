@@ -4,9 +4,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
-from glint.contracts.enums import Basis, LineItem, PeriodKind, Taxonomy
+from glint.contracts.enums import Basis, LineItem, PeriodKind, Sector, Taxonomy
 from glint.financials.concepts import ConceptMap, DurationClass, NormalizeParams
 from glint.financials.derive import derive_items
+from glint.financials.ebit import apply_company_fallbacks
 from glint.financials.facts import Fact
 from glint.financials.fychange import FiscalYearChange, detect_changes
 from glint.financials.guards import apply_cik_sum, apply_notes_and_loans
@@ -156,6 +157,7 @@ def normalize_company(
     facts: Iterable[Fact],
     concepts: ConceptMap,
     lease: LeaseDeclaration | None = None,
+    sector: Sector | None = None,
 ) -> CompanyFinancials:
     facts = list(facts)
     taxonomy = company_taxonomy(facts, concepts)
@@ -185,6 +187,11 @@ def normalize_company(
         item_facts = deduped.get(item, {})
         parts = {t: select_tags(concept, taxonomy, item_facts, [t]) for t in rule.tags}
         selected[item] = apply_cik_sum(item, selected.get(item, {}), parts, rule)
+    # Before derive_items, so items derived from a replaced line (ebitda) use the replacement.
+    before = {i: selected.get(i) for i in concepts.concepts if concepts[i].company_fallback}
+    selected, fallback_notes = apply_company_fallbacks(selected, concepts, sector, taxonomy)
+    out.warnings += fallback_notes
+    replaced = {i for i, v in before.items() if selected.get(i) is not v}
     selected = derive_items(selected, concepts, short_term)
     if taxonomy is Taxonomy.US_GAAP:  # the evidence tags are us-gaap
         _add_zero_debt(selected, facts, concepts, currency)
@@ -219,7 +226,8 @@ def normalize_company(
             out.instants[item] = {p.end: v for p, v in sorted(values.items())}
             continue
         fys = fiscal_years(values, concepts.durations)
-        alts = select_alternatives(c, taxonomy, deduped.get(item, {}))
+        # A replaced line has no tagged alternatives: its series is the derivation alone.
+        alts = select_alternatives(c, taxonomy, {} if item in replaced else deduped.get(item, {}))
         qs = discrete_quarters(
             values,
             concepts.durations,
