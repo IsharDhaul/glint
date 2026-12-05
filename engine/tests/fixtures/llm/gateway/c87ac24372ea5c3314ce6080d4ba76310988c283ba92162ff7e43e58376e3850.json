@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "note": "recorded live",
+  "request": {
+    "max_tokens": 2000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<inputs>\n{\n  \"as_of\": \"2026-11-24\",\n  \"company\": \"Example Corp (illustrative, fictional)\",\n  \"figures\": {\n    \"ev_to_ebit\": \"14.2x\",\n    \"net_debt\": \"−$3.40B\",\n    \"revenue_ttm\": \"$1.24B\",\n    \"roic\": \"15.2%\"\n  },\n  \"ticker\": \"EXMP\"\n}\n</inputs>",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "claude-haiku-5-5",
+    "output_config": {
+      "format": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "The gateway check's answer: prose that restates figures, and the model's own conviction.",
+          "properties": {
+            "conviction": {
+              "description": "0 to 1: how sure you are the figures were copied exactly",
+              "title": "Conviction",
+              "type": "number"
+            },
+            "note": {
+              "description": "One or two sentences restating two figures exactly as given",
+              "title": "Note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "note",
+            "conviction"
+          ],
+          "title": "GatewayNote",
+          "type": "object"
+        },
+        "type": "json_schema"
+      }
+    },
+    "system": [
+      {
+        "cache_control": {
+          "type": "ephemeral"
+        },
+        "text": "You are checking that Glint's model gateway works end to end.\n\nYou get a company's name, ticker and a few figures. Write one or two plain sentences that restate two of the figures exactly as written, and nothing else. Then give a conviction between 0 and 1 for how sure you are that you copied the figures exactly.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "type": "text"
+      }
+    ]
+  },
+  "response": {
+    "model": "claude-haiku-5-5",
+    "stop_reason": "end_turn",
+    "text": "{\"note\": \"Example Corp (EXMP) reports trailing twelve-month revenue of $1.24B. Its net debt is recorded as −$3.40B.\", \"conviction\": 0.97}",
+    "usage": {
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 828,
+      "input_tokens": 145,
+      "output_tokens": 66
+    }
+  }
+}
