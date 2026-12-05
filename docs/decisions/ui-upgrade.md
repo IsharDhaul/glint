@@ -191,3 +191,7 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
 - 2026-12-05: **Presets:** each row had three emphasised things (the name, the count and a brand-coloured "Open in the screener" cue). The cue is the row's affordance, not its content, so it reads quiet in `ink-soft` and darkens with the row's hover. "What it misses" takes the same square marker as "Looks for", in `muted`, instead of a round disc.
 - 2026-12-05: **Metrics:** the category tabs had their own hairline 20px above the sheet's firm rule (two lines and a gap). They now stand on the sheet they filter, its firm rule their baseline, with the selected tab's magenta underline on it. The rest of the dictionary showed no slop.
 - 2026-12-05: **About:** its lists take the square marker in `muted` like the rest of the app (they were round discs). The bold lead-ins ("Tier 1: SEC EDGAR filings.") name their weight, 600 in ink. As bare `<strong>` they asked for 700, a weight Glint doesn't load, so the browser had to fall back.
+- 2026-12-05: **Stub pages and the shell: no change.** Unslop found no signs on either.
+  - The rail already meets its navigation spacing: 32px rows 2px apart, and the Library label 16px below the list above and 4px above its own items.
+  - The stub page is one statement and one action.
+  - Its "(see PLAN.md §5.2)" is internal shorthand a reader can't follow, but the copy is verbatim, so it stays and is listed as a leftover.
