@@ -62,6 +62,7 @@ from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
 from glint.screen.config import load_screen_config
 from glint.universe.names import display_name
+from glint.valuation import mock as valuation_mock
 
 log = get_logger(__name__)
 
@@ -877,6 +878,10 @@ def run(
         export_parity(build, registry, mocks_dir)
         # WT-26: an illustrative fund history replayed on this build's bars (web/mocks/fund*.json)
         fund_mock.export_mocks(
+            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
+        )
+        # WT-25: comps and a default DCF for the same companies (web/mocks/valuation_*.json)
+        valuation_mock.export_mocks(
             db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))

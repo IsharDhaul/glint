@@ -629,7 +629,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Comps */
+        /**
+         * Get Comps
+         * @description Peers in the same sector and SIC group within a size band (or the whole sector in the band,
+         *     with SMALL_PEER_GROUP), each metric's median and the company's percentile. Peers with
+         *     EXTREME_VALUE are listed but left out of that metric's median.
+         */
         get: operations["get_comps_api_valuation__ticker__comps_get"];
         put?: never;
         post?: never;
@@ -648,7 +653,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Post Dcf */
+        /**
+         * Post Dcf
+         * @description Value per share, the terminal value's share and the growth today's price implies, on the
+         *     given assumptions (fractions: 0.08 is 8%). n/m with a reason when a DCF isn't meaningful
+         *     (negative free cash flow, a bank). Stored with `set_by`.
+         */
         post: operations["post_dcf_api_valuation__ticker__dcf_post"];
         delete?: never;
         options?: never;

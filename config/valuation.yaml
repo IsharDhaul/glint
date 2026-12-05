@@ -1,16 +1,16 @@
-# Valuation defaults and allowed ranges (PLAN.md §4.8, WT-25). Skeleton from WT-18: every value
-# is null until WT-25 sets it with a decision line. A person or an agent picks assumptions inside
+# Valuation defaults and allowed ranges (PLAN.md §4.8, WT-25). Every value has a decision line in
+# docs/decisions/WT-25.md. Fractions: 0.05 is 5%. A person or an agent picks assumptions inside
 # these ranges; code computes the result (principle 10).
 version: 1
 
 dcf:
-  explicit_years: null
-  growth: {default: null, min: null, max: null}
-  discount_rate: {default: null, min: null, max: null}
-  terminal_growth: {default: null, min: null, max: null}
-  min_discount_minus_terminal: null   # smallest allowed gap between discount and terminal growth
+  explicit_years: 10                  # the default, and the most a request may ask for
+  growth: {default: 0.05, min: -0.10, max: 0.25}            # explicit years, a year
+  discount_rate: {default: 0.09, min: 0.05, max: 0.15}
+  terminal_growth: {default: 0.025, min: 0.0, max: 0.04}
+  min_discount_minus_terminal: 0.02   # smallest allowed gap between discount and terminal growth
 
 peers:
-  min_peers: null                     # below this, fall back to the whole sector (SMALL_PEER_GROUP)
-  size_band: null                     # peer market cap within [1/x, x] of the company's
+  min_peers: 5                        # below this, fall back to the whole sector (SMALL_PEER_GROUP)
+  size_band: 4                        # peer market cap within [1/x, x] of the company's
   metrics: [pe_ttm, ev_ebit, ev_sales, p_fcf, fcf_yield]   # registry ids (a test checks them)

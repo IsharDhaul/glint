@@ -54,7 +54,7 @@ Educational tool. Not investment advice.
 | glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | (planned WT-12) |
 | glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | (planned WT-21) |
 | glint text TICKER [--10q] [--accession A] [--json] [--all] | latest annual report (or 10-Q) as sections and verbatim excerpts with offsets: business one-liner, risk headings, customers at 10%+, dated expiries, keyword counts; fetched once into raw/sec-text, cached per extractor version | live |
-| glint valuation TICKER [--dcf growth= discount= terminal=] | comps, DCF and reverse DCF from the build | (planned WT-25) |
+| glint valuation TICKER [--dcf growth=8 discount=9 terminal=3 years=10] [--no-comps] [--db PATH] | DCF inputs with sources, DCF and reverse DCF (percent; config defaults for any left out), comps | live |
 | glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | (planned WT-29) |
 | glint calls synth [--seed 7] / glint calls read CALL_ID | fictional transcripts / a stress read | (planned WT-28) |
 | glint calls eval | question-classifier precision and recall on fictional calls (costs money) | (planned WT-30) |

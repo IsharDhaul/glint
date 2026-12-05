@@ -42,6 +42,8 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
 BUILT: set[tuple[str, str]] = {
     ("GET", "/api/jobs/{job_id}"),  # WT-21
     ("GET", "/api/usage"),  # WT-21
+    ("GET", "/api/valuation/{ticker}/comps"),  # WT-25
+    ("POST", "/api/valuation/{ticker}/dcf"),  # WT-25
 }
 STILL_STUBBED = [s for s in PLAN_STUBS if (s[0], s[1]) not in BUILT]
 
