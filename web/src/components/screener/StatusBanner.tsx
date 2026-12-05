@@ -21,7 +21,7 @@ export function StatusBanner({
   const kind = error instanceof ApiError ? error.kind : "http";
   if (kind === "no_build") {
     return (
-      <div role="alert" className="space-y-1 rounded-panel border-l-2 border-caution bg-paper p-panel">
+      <div role="alert" className="space-y-1 border-t-2 border-caution bg-paper p-panel">
         <p className="text-prose text-ink">No build yet.</p>
         <p className="text-label text-ink-soft">
           Run <code className="font-code text-brand">glint refresh</code> first, then reload.
@@ -36,7 +36,7 @@ export function StatusBanner({
       : "";
   const { title, next } = describeFailure(error, kind);
   return (
-    <div role="alert" className="space-y-1 rounded-panel border-l-2 border-neg bg-paper p-panel">
+    <div role="alert" className="space-y-1 border-t-2 border-neg bg-paper p-panel">
       <p className="text-prose text-ink">{title}</p>
       <p className="text-label text-ink-soft">
         {kind === "network" ? shown : ""}

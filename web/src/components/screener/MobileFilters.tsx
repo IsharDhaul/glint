@@ -13,9 +13,9 @@ import { formatCount } from "@/lib/format";
  */
 export function FiltersBar({ filters, results, onOpen, summary }: { filters: number; results: number | null; onOpen: () => void; summary?: ReactNode }) {
   return (
-    <div className="sticky top-[calc(var(--banner-h)+var(--header-h))] z-10 -mx-4 border-b border-line bg-ground/95 px-4 py-2 backdrop-blur-sm">
+    <div className="sticky top-[calc(var(--banner-h)+var(--header-h))] z-10 -mx-4 border-b border-line bg-ground px-4 py-2">
       <div className="flex items-center gap-2">
-        <p className="num text-label text-ink-soft" aria-live="polite">
+        <p className="text-label text-ink-soft tabular-nums" aria-live="polite">
           {formatCount(filters)} {filters === 1 ? "filter" : "filters"}
           {results !== null && (
             <>

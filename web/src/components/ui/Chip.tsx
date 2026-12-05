@@ -24,7 +24,8 @@ export function Chip({
   locked?: boolean;
   lockReason?: string;
 }) {
-  const base = "inline-flex h-6 max-w-72 items-center gap-1 rounded-full border px-2.5 text-label whitespace-nowrap";
+  // Almanac: square at the control radius, at the app's control height (32px; 44px on phones).
+  const base = "inline-flex h-ctl max-w-72 items-center gap-1 rounded-control border px-2.5 text-label whitespace-nowrap";
   if (onToggle) {
     return (
       <button
@@ -52,7 +53,7 @@ export function Chip({
             type="button"
             onClick={onRemove}
             aria-label={removeLabel ?? "Remove"}
-            className="-mr-1 inline-flex size-4 items-center justify-center rounded-full text-muted hover:text-ink"
+            className="-mr-1.5 inline-flex size-6 items-center justify-center rounded-control text-muted hover:bg-dune hover:text-ink"
           >
             <Icon name="close" />
           </button>

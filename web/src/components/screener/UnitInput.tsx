@@ -57,7 +57,7 @@ export function UnitInput({
               if (v !== null) onCommit(v);
             }
           }}
-          className={`num ${width} bg-transparent text-right text-label outline-none placeholder:text-muted/60`}
+          className={`num ${width} self-stretch bg-transparent text-right text-label outline-none placeholder:text-muted/60`}
         />
         {suffix && <span className="ml-1 text-label text-muted">{suffix}</span>}
       </label>

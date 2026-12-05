@@ -85,7 +85,7 @@ export function Drawer({
   }, [open]);
 
   return (
-    <div className={`fixed inset-x-0 top-banner bottom-0 z-30 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+    <div className={`fixed inset-x-0 top-banner bottom-0 z-30 overflow-hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div
         onClick={onClose}
         className={`absolute inset-0 bg-scrim transition-opacity duration-200 ease-out lg:bg-transparent ${open ? "opacity-100" : "opacity-0"}`}

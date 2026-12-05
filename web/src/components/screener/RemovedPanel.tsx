@@ -62,10 +62,10 @@ export const RemovedPanel = memo(function RemovedPanel({
   };
 
   return (
-    <section aria-label={`Companies removed by ${label}`} className="space-y-2 rounded-panel bg-paper p-panel">
+    <section aria-label={`Companies removed by ${label}`} className="space-y-2 border-t-2 border-rule bg-paper p-panel">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-section font-semibold text-ink-soft">Removed by {label}</h3>
-        <span className="num text-label text-muted">
+        <h3 className="text-section font-semibold text-ink">Removed by {label}</h3>
+        <span className="text-label text-muted tabular-nums">
           {formatCount(step.removed)}
           {step.removed_missing > 0 ? `, ${formatCount(step.removed_missing)} with no data` : ""}
         </span>
@@ -80,8 +80,8 @@ export const RemovedPanel = memo(function RemovedPanel({
       </div>
       {top && step.removed_missing > 0 && top.missing !== "pass" && (
         <p className="flex flex-wrap items-center gap-2 text-label text-ink-soft">
-          <span className="hatch inline-block h-3 w-4 rounded-control" aria-hidden />
-          <span className="num">{formatCount(step.removed_missing)}</span> had no {metrics.get(top.metric)?.name ?? top.metric}. A lower threshold can&apos;t bring them back.
+          <span className="hatch inline-block h-3 w-4" aria-hidden />
+          <span className="tabular-nums">{formatCount(step.removed_missing)}</span> had no {metrics.get(top.metric)?.name ?? top.metric}. A lower threshold can&apos;t bring them back.
           <Button variant="ghost" onClick={() => onChange(path, { ...top, missing: "pass" })}>
             Let missing values pass
           </Button>
@@ -117,12 +117,12 @@ export const RemovedPanel = memo(function RemovedPanel({
                     <MetricValue def={def} value={r.value} note={null} />
                   )}
                 </span>
-                <span className="num hidden text-right text-meta text-caution sm:block">{gap ?? (r.reason === "no_data" ? <span className="text-muted">no data</span> : "")}</span>
+                <span className="hidden text-right text-meta text-caution tabular-nums sm:block">{gap ?? (r.reason === "no_data" ? <span className="text-muted">no data</span> : "")}</span>
                 <span className="justify-self-end">
                   {relaxed && count !== null ? (
                     <Button onClick={() => onChange(path, relaxed)} title={`Move the threshold just far enough to let ${r.ticker} through this filter`}>
                       Include{" "}
-                      <span className="num text-muted">{count === current ? "(no change in results)" : `(${formatCount(count)} results)`}</span>
+                      <span className="text-muted tabular-nums">{count === current ? "(no change in results)" : `(${formatCount(count)} results)`}</span>
                     </Button>
                   ) : r.reason === "no_data" && top && top.missing !== "pass" ? (
                     <Button variant="ghost" onClick={() => onChange(path, { ...top, missing: "pass" })}>

@@ -144,10 +144,10 @@ export const ResultsTable = memo(function ResultsTable({
   return (
     <section aria-labelledby="results-h" className="space-y-2">
       <div className="flex items-center gap-2">
-        <h2 id="results-h" className="text-section font-semibold text-ink-soft">
+        <h2 id="results-h" className="text-section font-semibold text-ink">
           Results
         </h2>
-        <p className="num text-meta text-muted" aria-live="polite">
+        <p className="text-meta text-muted tabular-nums" aria-live="polite">
           {rows.length < total ? `Showing the first ${formatCount(rows.length)} of ${formatCount(total)}` : `${formatCount(total)} ${total === 1 ? "company" : "companies"}`}
         </p>
         {pending && (
@@ -159,11 +159,11 @@ export const ResultsTable = memo(function ResultsTable({
       </div>
       <div
         ref={scrollRef}
-        className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        className={`fade-x-end max-h-[70dvh] overflow-auto bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
         <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>
-          <thead className="sticky top-0 z-20 bg-dune text-left text-meta text-muted">
+          <thead className="sticky top-0 z-20 bg-paper text-left text-meta text-muted">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="h-row">
                 {group.headers.map((h) => {
@@ -176,15 +176,15 @@ export const ResultsTable = memo(function ResultsTable({
                       key={h.id}
                       scope="col"
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
-                      className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
-                        kind === "ticker" ? "sticky-col sticky left-0 z-10 bg-dune" : ""
+                      className={`px-cell font-medium whitespace-nowrap shadow-[inset_0_-2px_0_var(--rule)] ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
+                        kind === "ticker" ? "sticky-col sticky left-0 z-10 bg-paper" : ""
                       }`}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
-                          className={`inline-flex items-center gap-1 rounded-control hover:text-ink-soft ${sorted ? "text-ink-soft" : ""}`}
+                          className={`inline-flex h-8 items-center gap-1 rounded-control hover:text-ink ${sorted ? "text-ink" : ""}`}
                         >
                           <HeaderLabel def={def} text={kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label} srText={label} />
                           <IconSwap name={sorted === "asc" ? "arrow-up" : sorted === "desc" ? "arrow-down" : null} names={["arrow-up", "arrow-down"]} weight={500} />

@@ -23,6 +23,8 @@ export function MetricValue({
   const text = formatMetric(def, value);
   const info = note && NOTE_DISPLAY[note.code].shown === "info" ? <InfoMark note={note} /> : null;
   const slotted = slot ? <span className="inline-flex w-4 justify-start">{info}</span> : null;
+  // Figures set in Plex Mono, tabular; a word value (a sector, Yes or No) stays in the words face.
+  const face = typeof value === "number" ? "num" : "";
   if (def.unit === "pp" && typeof value === "number" && text !== "0.0 pp") {
     const up = value > 0;
     return (
@@ -35,7 +37,7 @@ export function MetricValue({
     );
   }
   return (
-    <span className="num">
+    <span className={face}>
       {slotted}
       {text}
       {slot ? null : info}

@@ -79,16 +79,16 @@ export const NearMisses = memo(function NearMisses({
   const shown = activeOnly ? groups.filter((g) => g.key === activeOnly) : groups;
 
   return (
-    <section aria-labelledby="nm-h" className="rounded-panel bg-paper">
+    <section aria-labelledby="nm-h" className="border-t-2 border-rule bg-paper">
       <div className="flex flex-wrap items-center gap-2 px-panel py-2">
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="flex items-center gap-1.5 text-left">
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="flex min-h-8 items-center gap-1.5 text-left">
           <span aria-hidden className={`text-meta text-muted transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
             <Icon name="chevron-right" />
           </span>
-          <h2 id="nm-h" className="text-section font-semibold text-ink-soft">
+          <h2 id="nm-h" className="text-section font-semibold text-ink">
             Near misses
           </h2>
-          {enabled && <span className="num text-label text-muted">{formatCount(items.length)}</span>}
+          {enabled && <span className="text-label text-muted tabular-nums">{formatCount(items.length)}</span>}
         </button>
         <InfoTip label="About near misses">Companies in the universe that fail exactly one filter, grouped by that filter, closest first.</InfoTip>
         <label className="ml-auto flex items-center gap-1.5 text-label text-ink-soft">
@@ -120,7 +120,7 @@ export const NearMisses = memo(function NearMisses({
               {shown.map((g) => (
                 <div key={g.key} role="group" aria-label={`Missed ${g.label}`} className="pt-2">
                   <h3 className="px-panel text-label text-ink-soft">
-                    Missed <span className="text-ink">{g.label}</span>, <span className="num">{formatCount(g.rows.length)}</span> {g.rows.length === 1 ? "company" : "companies"}
+                    Missed <span className="text-ink">{g.label}</span>, <span className="tabular-nums">{formatCount(g.rows.length)}</span> {g.rows.length === 1 ? "company" : "companies"}
                   </h3>
                   <ul className="divide-y divide-line">
                     {g.rows.map((m) => (
@@ -148,7 +148,7 @@ function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string
       <span className="min-w-0 truncate text-label text-ink-soft" title={m.name}>
         {displayName(m.name)} <span className="ml-1 text-meta text-muted">{m.sector}</span>
       </span>
-      <span className="num col-start-2 flex items-baseline gap-2 text-cell md:col-start-auto md:justify-end">
+      <span className="col-start-2 flex items-baseline gap-2 text-cell tabular-nums md:col-start-auto md:justify-end">
         <span className="font-medium text-ink">
           <span className="sr-only">value </span>
           {m.value === null ? <NullValue note={nearMissNote(m)} fallbackReason={NO_NOTE} /> : <MetricValue def={{ id: m.cmp.startsWith("pct_rank") ? "" : m.metric, unit }} value={m.value} note={null} />}
@@ -162,11 +162,11 @@ function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string
           <span className="text-muted">vs {describeThreshold(m, metrics)}</span>
         )}
       </span>
-      <span className="num hidden text-right text-meta text-caution md:block">{distance}</span>
+      <span className="hidden text-right text-meta text-caution tabular-nums md:block">{distance}</span>
       <span className="col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto">
         {include && (
           <Button onClick={include.apply} title="Move this filter's threshold just far enough to include this company">
-            Include <span className="num text-muted">{include.count === include.current ? "(no change)" : `(${formatCount(include.count)})`}</span>
+            Include <span className="text-muted tabular-nums">{include.count === include.current ? "(no change)" : `(${formatCount(include.count)})`}</span>
           </Button>
         )}
       </span>

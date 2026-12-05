@@ -1,9 +1,14 @@
-/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 1/3, seed dense-data-heavy-stock-screener-bb25·7c603c62·2026-12-05·r0) · redesign: full
+/* Hallmark · shape: app screen · genre: editorial · theme: Almanac (deal 1/3, seed dense-data-heavy-stock-screener-bb25·7c603c62·2026-12-05·r0) · redesign: full · copy: verbatim
  * nav: the shell, kept (band, rail, command palette; Home added) · signature: the sieve, set as a ruled table of trays · states: loading, empty, error, full
  * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · modes: light+dark · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, an app shell keeps its layout by rule; varied the screens by what leads each (the sieve, the company's figures, the dictionary) */
 /* Hallmark · dismissed 19 · "—" is Glint's missing-value glyph (CLAUDE.md principle 3), never punctuation */
 /* Hallmark · dismissed 56 · the results head sticks inside its own scroller (ResultsTable max-h overflow-auto), never against the banner */
+/* Hallmark · dismissed 63 · "Paper only · no real money" is the paper fund's disclaimer (CLAUDE.md principle 14), kept word for word; only its pill went */
+/* Hallmark · waive 39b · app screen: every control on the screener stands 32px, 44px on phones · the sieve's trays are tiles (label, count, bar) that open their removed list, not controls */
+/* Hallmark · dismissed 73 · rows the results table virtualises past its scroller's edge are clipped by its overflow, not covered */
+/* Hallmark · dismissed 49 · SieveBar: a tray's long text is its tooltip, set to wrap in a 15rem box; the tray's own label truncates */
+/* Hallmark · answered F25 · on phones and tablets the filter panel moves into the Filters sheet, one tap from the bar that counts its filters */
 
 @import "tailwindcss";
 @import "./tokens.css";

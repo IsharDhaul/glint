@@ -50,7 +50,7 @@ export function CompareTray({
 }) {
   if (pinned.length === 0) return null;
   return (
-    <section aria-label="Compare tray" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 shadow-overlay backdrop-blur-sm">
+    <section aria-label="Compare tray" className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-rule bg-paper">
       <div className="mx-auto flex max-w-screen-2xl items-center gap-2 px-4 py-2">
         <span className="hidden text-label font-semibold text-ink-soft sm:inline">Compare</span>
         <FadeScroller className="min-w-0 flex-1 sm:flex-initial" aria-label="Pinned companies">
@@ -215,7 +215,7 @@ export function CompareSheet({
         </header>
 
         {(sectors.length > 1 || foreign.length > 0) && (
-          <p role="note" className="mx-panel mt-panel flex items-baseline gap-1.5 rounded-panel border-l-2 border-caution bg-caution/10 px-3 py-2 text-label text-ink-soft">
+          <p role="note" className="mx-panel mt-panel flex items-baseline gap-1.5 border-t-2 border-caution bg-caution-wash px-3 py-2 text-label text-ink-soft">
             <Icon name="warning" className="text-caution" />
             <span>
               {sectors.length > 1 && <>These companies are in different sectors ({sectors.join(", ")}). Each percentile is within its own sector, so the columns aren&apos;t a ranking of these companies against each other. </>}

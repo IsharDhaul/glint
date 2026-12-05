@@ -69,7 +69,7 @@ export function FilterPanel({
       <section aria-labelledby="filters-h" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <h2 id="filters-h" className="text-section font-semibold text-ink-soft">
+            <h2 id="filters-h" className="text-section font-semibold text-ink">
               Filters
             </h2>
             <InfoTip label="About filters">
@@ -88,14 +88,14 @@ export function FilterPanel({
           </div>
         </div>
         {top.length === 0 ? (
-          <div className="space-y-2 rounded-panel bg-paper p-panel">
+          <div className="space-y-2 border-t-2 border-rule bg-paper p-panel">
             <p className="text-prose text-ink-soft">Add a filter to start narrowing the universe.</p>
             <p className="text-meta text-muted">
               Or pick a preset. Press <kbd className="font-code">f</kbd> to add a filter, <kbd className="font-code">/</kbd> to search.
             </p>
           </div>
         ) : (
-          <ol className="divide-y divide-line rounded-panel bg-paper px-2">
+          <ol className="divide-y divide-line border-t-2 border-rule bg-paper px-2">
             {top.map((node, i) => {
               const step = steps[i] ?? null;
               const lit = highlight === i;
@@ -169,10 +169,10 @@ export function FilterPanel({
 
       {screen.rank && (
         <section aria-labelledby="rank-h" className="space-y-2">
-          <h2 id="rank-h" className="text-section font-semibold text-ink-soft">
+          <h2 id="rank-h" className="text-section font-semibold text-ink">
             Ranked by
           </h2>
-          <div className="space-y-1 rounded-panel bg-paper p-panel text-label">
+          <div className="space-y-1 border-t-2 border-rule bg-paper p-panel text-label">
             {screen.rank.factors.map((f) => (
               <div key={f.metric} className="flex justify-between gap-2">
                 <span className="text-ink-soft">{metrics.get(f.metric)?.name ?? f.metric}</span>

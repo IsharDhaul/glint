@@ -454,14 +454,14 @@ export function Screener() {
         onUniverseOpen={setUniverseOpen}
       />
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid flex-1 gap-x-8 gap-y-6 p-4 lg:grid-cols-[22rem_minmax(0,1fr)] lg:px-gutter lg:py-6">
         {wide && (
-          <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+          <aside aria-label="Screen definition" className="lg:sticky lg:top-[calc(var(--banner-h)+var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--banner-h)-var(--header-h)-3rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
             {filterPanel}
           </aside>
         )}
 
-        <main className="min-w-0 space-y-4" aria-busy={busy}>
+        <main className="min-w-0 space-y-6" aria-busy={busy}>
           {!wide && (
             <FiltersBar
               filters={screen.filters?.children?.length ?? 0}
@@ -472,7 +472,7 @@ export function Screener() {
           )}
           <StatusBanner error={loadError} keptStale={data !== undefined} preview={Boolean(live) && !serverCurrent} />
           {brokenLink && (
-            <div role="alert" className="rounded-panel border border-caution/60 bg-caution/10 p-panel text-label">
+            <div role="alert" className="border-t-2 border-caution bg-caution-wash p-panel text-label">
               <p className="font-medium">This link&apos;s screen couldn&apos;t be read.</p>
               <p className="text-muted">The screener opened with an empty screen. The link is unchanged in the address bar; it may be cut off or from another app.</p>
             </div>
@@ -481,7 +481,7 @@ export function Screener() {
           {!phone && !nothingComing && (
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
-              <h2 id="sieve-h" className="text-section font-semibold text-ink-soft">
+              <h2 id="sieve-h" className="text-section font-semibold text-ink">
                 Sieve
               </h2>
               <Tooltip
@@ -501,7 +501,7 @@ export function Screener() {
             {data ? (
               <SieveBar steps={data.funnel} dimmed={busy} onSelect={selectStage} selected={openStage} labelFor={labelFor} missingName={missingName} />
             ) : (
-              <div className="h-16 animate-pulse rounded-panel bg-dune" aria-hidden />
+              <div className="skeleton h-24" aria-hidden />
             )}
           </section>
           )}
@@ -562,7 +562,7 @@ export function Screener() {
           ) : result.isPending && !result.isError && !nothingComing ? (
             <div className="space-y-1" role="status" aria-label="Loading results">
               {Array.from({ length: 8 }, (_, k) => (
-                <div key={k} className="h-row animate-pulse rounded-panel bg-dune" />
+                <div key={k} className="skeleton h-row" />
               ))}
             </div>
           ) : null}
@@ -651,7 +651,7 @@ function EmptyResult({
   const binding = funnel.find((s) => s.binding);
   if (filters === 0) {
     return (
-      <div className="space-y-2 rounded-panel bg-paper p-panel">
+      <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
         <p className="text-prose text-ink-soft">The universe itself is empty. Widen it with the universe rules above.</p>
       </div>
     );
@@ -663,7 +663,7 @@ function EmptyResult({
     const added = best.inc.count - best.inc.current;
     const target = best.m.value === null ? "" : ` to ${describeThreshold({ ...best.m, threshold: best.m.value }, metrics).replace(/^(≥|≤|>|<|between|percentile ≥|percentile ≤)\s*/, "")}`;
     return (
-      <div className="space-y-2 rounded-panel bg-paper p-panel">
+      <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
         <p className="text-prose text-ink-soft">
           {noneLine(filters)} {verb} {name}
           {target} adds {formatCount(added)} {added === 1 ? "company" : "companies"}.
@@ -676,7 +676,7 @@ function EmptyResult({
     );
   }
   return (
-    <div className="space-y-2 rounded-panel bg-paper p-panel">
+    <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
       <p className="text-prose text-ink-soft">
         {noneLine(filters)}
         {binding && filters > 1

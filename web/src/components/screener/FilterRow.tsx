@@ -106,7 +106,7 @@ function FilterRowView({
               onClick={onChangeMetric}
               aria-label={`Metric: ${name}. Change metric`}
               title={name}
-              className="block w-full min-w-0 truncate text-left text-label text-ink-soft hover:text-ink"
+              className="block w-full min-w-0 truncate py-1.5 text-left text-label text-ink-soft hover:text-ink"
             >
               {name}
             </button>
@@ -117,7 +117,7 @@ function FilterRowView({
             type="button"
             onClick={() => onChange(withComparator(cond, flip, unit))}
             aria-label={`Operator: ${CMP_LABEL[cond.cmp]}. Switch to ${CMP_LABEL[flip]}`}
-            className="num inline-flex h-ctl w-7 items-center justify-center rounded-control border border-line-strong bg-paper text-label text-ink hover:border-ink-soft"
+            className="inline-flex h-ctl w-7 items-center justify-center rounded-control border border-line-strong bg-paper text-label text-ink hover:border-ink"
           >
             {CMP_LABEL[cond.cmp]}
           </button>
@@ -196,7 +196,7 @@ function FilterRowView({
               <input type="checkbox" checked={cond.missing === "pass"} onChange={(e) => set({ missing: e.target.checked ? "pass" : "fail" })} className="accent-brand" />
               Missing values pass
               {!inGroup && step && cond.missing !== "pass" && step.removed_missing > 0 && (
-                <span className="num text-meta text-muted">(+{formatCount(step.removed_missing)})</span>
+                <span className="text-meta text-muted tabular-nums">(+{formatCount(step.removed_missing)})</span>
               )}
             </label>
           )}
@@ -210,7 +210,7 @@ function FilterRowView({
 function StepCaption({ step }: { step: FunnelStep }): ReactNode {
   const failed = step.removed - step.removed_missing;
   return (
-    <p className="num text-meta text-muted">
+    <p className="text-meta text-muted tabular-nums">
       {formatCount(step.remaining)} kept, {formatCount(failed)} failed, {formatCount(step.removed_missing)} had no data
     </p>
   );
@@ -283,7 +283,7 @@ export function ValueFields({
               {sectors.map((s) => {
                 const on = chosen.includes(s);
                 return (
-                  <label key={s} className={`cursor-pointer rounded-full border px-2 py-0.5 text-meta ${on ? "border-brand bg-brand/10 text-brand" : "border-line-strong text-muted"}`}>
+                  <label key={s} className={`inline-flex h-ctl cursor-pointer items-center rounded-control border px-2.5 text-label has-[:focus-visible]:shadow-[var(--focus-ring)] ${on ? "border-brand bg-brand text-on-brand" : "border-line-strong bg-paper text-ink-soft hover:border-ink"}`}>
                     <input
                       type="checkbox"
                       className="sr-only"

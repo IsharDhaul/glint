@@ -63,8 +63,8 @@ export const Toolbar = memo(function Toolbar({
 
   return (
     // A region named by the screen, so the title and universe sit in a landmark (main starts below).
-    <section aria-labelledby={titleId} className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
-      <h1 id={titleId} className={`mr-1 truncate text-section font-semibold text-ink ${compact ? "min-w-0 flex-1" : ""}`} title={name}>
+    <section aria-labelledby={titleId} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 pt-4 pb-3 lg:px-gutter">
+      <h1 id={titleId} className={`mr-1 truncate text-section font-semibold text-ink sm:text-title ${compact ? "min-w-0 flex-1" : ""}`} title={name}>
         {name}
       </h1>
       {/* Phones: the title and actions share the first row, the universe takes the second. */}

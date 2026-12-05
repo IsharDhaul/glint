@@ -77,7 +77,7 @@ function PickerBody({ metrics, onPick, onClose, title = "Add a filter" }: Picker
         className="flex max-h-[70dvh] w-full max-w-3xl flex-col overflow-hidden rounded-sheet border border-line-strong bg-paper shadow-overlay"
       >
         <div className="border-b border-line p-panel">
-          <h2 id={titleId} className="mb-2 text-section font-semibold text-ink-soft">
+          <h2 id={titleId} className="mb-2 text-section font-semibold text-ink">
             {title}
           </h2>
           <input

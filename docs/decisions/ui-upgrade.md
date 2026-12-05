@@ -81,3 +81,35 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **The band keeps "Paper only · no real money" word for word** (principle 14; `shell.spec` asserts it). Only its pill outline goes, for a hairline divider (Hallmark 63, pill badge).
 - 2026-12-05: **The footer's "How Glint works" link never wraps mid-phrase** (Hallmark 49a), and its underline follows the home page's link style.
 - 2026-12-05: **Favicon: `app/icon.svg`,** the wordmark's tray glyph in the band's colours. It is hex because a favicon can't read the page's tokens; `no-raw-style.test.ts` checks `.tsx` only. It also removes the `/favicon.ico` 404 from every page's console.
+
+## Screener
+
+- 2026-12-05: **Recomposed inside its own structure.** No landmark, region or DOM order moved, so the tests and assistive tech read the screen as before. The screen's name is now the page head: 24px on the ground with a hairline below (18px on phones, where it shares a row), instead of 18px on a paper band.
+- 2026-12-05: **The sieve is one ruled sheet:**
+  - its trays are equal columns parted by hairlines, at least 8.5rem wide, scrolling past that;
+  - no boxed tiles and no chevrons;
+  - with no filters, the universe tray alone spans the sheet, as the frame the other trays are read against;
+  - counts are Plex Mono 500;
+  - the selected tray steps to dune over a magenta underline.
+- 2026-12-05: **The sieve's bars animate a clip, not a width** (Hallmark 10a). Each segment is the whole bar clipped to its share, so a change moves the clip's edge. Scaling the segments instead would have stretched the no-data hatch. The first-load fill keeps its `scaleX` keyframes.
+- 2026-12-05: **Sheets everywhere the screen shows its work:** Filters, Ranked by, Near misses, the removed list and the empty result are paper under the firm 2px rule. The results head sits on paper with the firm rule under it, drawn as an inset shadow so it stays with the sticky head.
+- 2026-12-05: **Alerts carry a rule across the top in `caution` or `neg`,** not a side stripe (Hallmark 3, the coloured side stripe).
+- 2026-12-05: **Mono is for figures only.** Before the upgrade `.num` set numbers in Plex Sans, so it was used on counts inside labels too; with Almanac it means Plex Mono.
+  - It stays on figures in columns, tickers, dates and the sieve's counts.
+  - Counts inside labels ("6 rules", "73 excluded", "227 companies", "removes 198", "(5 results)") are Plex Sans with tabular figures.
+  - `MetricValue` sets a word value (a sector, Yes or No) in the words face.
+- 2026-12-05: **Controls at 32px** (Hallmark 39b, app range):
+  - chips (now square, at the control radius), the sector toggles, the table's sort buttons, the Near misses toggle, the filter row's metric button and number field;
+  - a chip's remove button goes from 16 to 24px;
+  - the sector toggles show a focus ring (their checkbox is visually hidden).
+- 2026-12-05: **The filter aside sticks below the band,** offset by the banner and header tokens. The old fixed `6rem` let it slide 21px under the header.
+- 2026-12-05: **The drawer's layer clips its closed panel.** The panel waits off-screen to the right, and the unclipped layer ran 375px past a phone's screen (Hallmark 34).
+- 2026-12-05: **No translucent blur:** the tablet filter bar and the compare tray are solid surfaces (the compare tray is paper under the firm rule). The screener's pulsing placeholders use the kit's sheen.
+- 2026-12-05: **The agent room's conviction meter** (kitchen sink only today) moves its needle by transform, not `left` (Hallmark 10a).
+- 2026-12-05: **The stamp records these:**
+  - `copy: verbatim`: the brief asked for visual changes only, so the screens keep their words, and gate 19 reports "—", Glint's null glyph, as a note;
+  - waiver 39b: the sieve's trays are tiles, not controls;
+  - dismissals: 56 (the results head sticks inside its own scroller), 73 (rows the table virtualises past its scroller's edge are clipped by its overflow, checked by measuring them), 49 (a tray's long text is its tooltip) and 63 (the paper-only disclaimer, kept word for word);
+  - F25 answered: on phones and tablets the filters live in the Filters sheet.
+  
+  The linter can't take a dismissal for a Floor gate, so 56 and 73 still print as FAIL; both are false positives with the evidence above.

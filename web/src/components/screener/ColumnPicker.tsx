@@ -90,7 +90,7 @@ export function ColumnPicker({
             <ol className="space-y-0.5">
               <li className="flex h-7 items-center px-1 text-label text-muted">Ticker (pinned)</li>
               {columns.map((id, i) => (
-                <li key={id} className="flex h-7 items-center gap-1 rounded-in-sheet px-1 text-label hover:bg-dune/50">
+                <li key={id} className="flex h-8 items-center gap-1 rounded-in-sheet px-1 text-label hover:bg-dune/50">
                   <span className="flex-1 truncate">{columnDef(id, metrics).label}</span>
                   <IconButton label={`Move ${columnDef(id, metrics).label} left`} onClick={() => move(i, -1)} disabled={i === 0} className="size-6">
                     <Icon name="arrow-up" />

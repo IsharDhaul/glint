@@ -72,15 +72,15 @@ export function UniverseControl({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => onOpenChange(!open)}
-        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-2.5 text-label text-ink-soft hover:border-ink-soft active:bg-dune"
+        className="inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-2.5 text-label whitespace-nowrap text-ink hover:border-ink active:bg-dune"
       >
         Universe
-        <span className="num text-muted">{formatCount(rules.length)} rules</span>
+        <span className="text-muted tabular-nums">{formatCount(rules.length)} rules</span>
         <Icon name="chevron-down" className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
       </button>
       {excluded !== null && outside && (
         <Tooltip side="bottom" tip={outside}>
-          <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
+          <span className="text-label whitespace-nowrap text-caution tabular-nums">{formatCount(excluded)} excluded</span>
         </Tooltip>
       )}
       {open && (

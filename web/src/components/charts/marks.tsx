@@ -163,7 +163,13 @@ export function Meter({ value, label = "Conviction", note = "The agents' opinion
           </defs>
           <rect width="100%" height={10} rx={5} fill={`url(#${grad})`} />
         </svg>
-        <span aria-hidden className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-control bg-ink transition-[left] duration-500 ease-out" style={{ left: `${pct}%` }} />
+        {/* The needle rides a track the meter's width, moved by transform (Hallmark 10a: never
+            animate left); the clip bleeds 2px each side so the needle shows whole at either end. */}
+        <span aria-hidden className="absolute inset-y-0 -inset-x-0.5 overflow-hidden">
+          <span className="absolute inset-y-0 inset-x-0.5 transition-transform duration-500 ease-out" style={{ transform: `translateX(${pct}%)` }}>
+            <span className="absolute inset-y-0 left-0 w-1 -translate-x-1/2 rounded-control bg-ink" />
+          </span>
+        </span>
       </div>
       <div aria-hidden className="mt-1 flex justify-between text-meta text-muted">
         <span>Reject</span>

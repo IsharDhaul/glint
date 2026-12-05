@@ -101,7 +101,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
       footer={
         order.length > 0 && index >= 0 ? (
           <div className="flex items-center gap-2">
-            <span className="num text-label text-ink-soft" aria-live="polite">
+            <span className="text-label text-ink-soft tabular-nums" aria-live="polite">
               <span className="sr-only">
                 {ticker}, {data ? displayName(data.company.name) : ""},{" "}
               </span>
@@ -127,7 +127,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
       ) : !data || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
           {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
+            <div key={k} className="skeleton h-6" />
           ))}
         </div>
       ) : (
