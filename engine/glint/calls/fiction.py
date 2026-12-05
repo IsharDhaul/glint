@@ -32,7 +32,7 @@ COMPANIES: tuple[FictionalCompany, ...] = (
                      ("frozen meals", "snack bars"), "cases",
                      "Marek Solvarin", "Junia Pell", "Tobin Erst"),
     FictionalCompany(3, "Tessaly Robotics", "industrial robots",
-                     ("welding arms", "service contracts"), "robots",
+                     ("welding arms", "robot servicing"), "robots",
                      "Ines Corvath", "Radu Mellick", "Saskia Hune"),
     FictionalCompany(4, "Corvane Logistics", "freight logistics",
                      ("cold-chain trucking", "warehouse leasing"), "loads",

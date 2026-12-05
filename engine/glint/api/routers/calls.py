@@ -19,7 +19,7 @@ from glint.calls import corpus as corpus_io
 from glint.calls.corpus import Corpus
 from glint.calls.features import Detector
 from glint.calls.model import CallModelError, parse_call_id, summary
-from glint.calls.read import CorpusCache, default_detector, stress_read
+from glint.calls.read import CorpusCache, CorpusUnreadableError, default_detector, stress_read
 from glint.contracts.api import ErrorCode
 from glint.contracts.calls import (
     Call,
@@ -35,13 +35,17 @@ NO_REAL_TRANSCRIPTS = (
     "real companies have none"
 )
 NO_CORPUS = "No fictional calls yet: run `glint calls synth`"
+CORPUS_UNREADABLE = "The fictional calls can't be read right now; run `glint calls synth` again"
 
 _cache = CorpusCache()
 _detector: Detector | None = None
 
 
 def _corpus(manager: BuildManager) -> Corpus | None:
-    return _cache.get(corpus_io.corpus_dir(manager.paths))
+    try:
+        return _cache.get(corpus_io.corpus_dir(manager.paths))
+    except CorpusUnreadableError as exc:
+        raise ApiError(503, ErrorCode.INTERNAL, f"{CORPUS_UNREADABLE}: {exc}") from exc
 
 
 def _detector_once() -> Detector:

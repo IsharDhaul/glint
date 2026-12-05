@@ -158,3 +158,11 @@ def test_planted_spans_are_whole_sentences_inside_their_segment(corpus: Corpus) 
 def test_load_round_trips(corpus: Corpus, corpus_dir: Path) -> None:
     loaded = corpus_io.load(corpus_dir)
     assert loaded == corpus
+
+
+def test_stress_history_floor_matches_config() -> None:
+    """A stressed quarter must have enough earlier calls for its percentile (config, not code,
+    sets the minimum; the generator's floor must keep up with it)."""
+    from glint.contracts.config import load_stress  # noqa: PLC0415
+
+    assert load_stress().min_history_calls <= MIN_EARLIER_CALLS

@@ -31,11 +31,12 @@ FICTION_BANNER = "FICTIONAL: every company, person, firm and figure is invented 
 
 
 def _real_companies(paths: Paths) -> tuple[str, list[tuple[str, list[str]]]] | None:
-    """(build id, [(name, tickers)]) from the current build, or None without one."""
+    """(build id, [(name, tickers)]) from the current build; None without a real one (a synthetic
+    build's names are invented too, so checking against them proves nothing)."""
     from glint.api.build import read_pointer  # noqa: PLC0415 (api imports are heavy)
 
     pointer = read_pointer(paths)
-    if pointer is None:
+    if pointer is None or pointer.synthetic:
         return None
     db = paths.db_dir / pointer.path
     if not db.exists():
@@ -75,7 +76,10 @@ def synth(
             raise typer.Exit(1)
         typer.echo(f"checked the cast against {len(companies):,} companies in build {build_id}")
     else:
-        typer.echo("no current build: name check against a build skipped (the tests still run it)")
+        typer.echo(
+            "no real build current: name check against a build skipped "
+            "(the tests check SEC's full list)"
+        )
     corpus = generate(seed)
     target = out or corpus_io.corpus_dir(paths)
     files = corpus_io.write(corpus, target)
@@ -134,9 +138,9 @@ def _print_read(call: Call, read: StressRead, evidence_per_feature: int) -> None
             f = by[key]
             cells += [f"{_fmt_rate(f.rate_per_1000):>9}", f"{_fmt_pct(f.percentile):>5}"]
             if f.note is not None:
-                notes[f.note.code] = f.note.message
+                notes[f.note.message] = f.note.code
         typer.echo(f"{name:<12} " + " ".join(cells))
-    for code, message in notes.items():
+    for message, code in notes.items():
         typer.echo(f"— {code}: {message}")
     typer.echo("non-answer rate: — (WT-30's question classifier has not run)")
     typer.echo("")

@@ -188,3 +188,14 @@ def test_without_a_build_calls_still_serve(tmp_path: Path) -> None:
     client = _client(tmp_path, tmp_path / "empty-data")
     r = client.get(f"/api/calls/{DEMO}")
     assert r.status_code == 200 and r.json()["build_id"] is None
+
+
+def test_an_unreadable_corpus_is_a_503_not_a_crash(tmp_path: Path, small_data_dir: Path) -> None:
+    from glint.api.routers import calls as calls_router  # noqa: PLC0415
+
+    calls_router._cache = calls_router.CorpusCache()  # pyright: ignore[reportPrivateUsage]
+    client = _client(tmp_path, small_data_dir)
+    (tmp_path / "raw" / "calls" / "fictional" / "calls" / f"{DEMO}.json").unlink()
+    r = client.get(f"/api/calls/{DEMO}")
+    assert r.status_code == 503
+    assert "glint calls synth" in r.json()["message"]

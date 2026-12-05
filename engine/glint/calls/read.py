@@ -69,6 +69,10 @@ def save_read(con: sqlite3.Connection, owner_id: str, read: StressRead) -> str:
     return rid
 
 
+class CorpusUnreadableError(RuntimeError):
+    """The corpus exists but can't be read (being rewritten by `glint calls synth`, or damaged)."""
+
+
 class CorpusCache:
     """The corpus on disk, re-read when its manifest changes (a new `glint calls synth`)."""
 
@@ -86,6 +90,11 @@ class CorpusCache:
             return None
         with self._lock:
             if self._key != key or self._corpus is None:
-                self._corpus = corpus_io.load(folder)
-                self._key = key
+                try:
+                    fresh = corpus_io.load(folder)
+                except (OSError, ValueError) as exc:  # mid-rewrite or damaged
+                    if self._corpus is not None and self._key and self._key[0] == key[0]:
+                        return self._corpus  # this folder's last good corpus; retried next time
+                    raise CorpusUnreadableError(str(exc)) from exc
+                self._corpus, self._key = fresh, key
             return self._corpus

@@ -28,7 +28,7 @@
 | 25 | valuation | 7 | ✅ | #111 | 2026-12-05 | 2026-12-05 | 1 | Golden DCF cases built first as a cited .xlsx (Ishar's change); code matches all five within 1e-9; reverse DCF round-trips. Inputs from the build with sources (net debt keeps its note); comps by sector + SIC group in a ¼–4× band, sector fallback (SMALL_PEER_GROUP); config ranges set; n/m on FCF ≤ 0; POST /dcf stored with set_by; `glint valuation`. Review: 7 fixes. Hand-offs: WT-31 slider debounce, Unit has no shares, implied-growth note field |
 | 26 | fund-core ★ | 7 | ✅ | #103 | 2026-12-05 | 2026-12-05 | 1 | Paper broker, fills-derived book, NAV vs SPY per session, risk, outcome reviews, drawdown brake, hash-chained ledger; `glint fund init/nav/ledger/replay` and the five /api/fund routes (descriptions-only contracts diff). Audit: NAV identity, fills at closes, cash ≥ 0, chain, rows = hashed events, holdings = fills × build splits. Hand-checked spreadsheet (8 sessions, pycel). Hand-offs: risk fields in /api/fund are a contract change (WT-34); exit triggers grammar for WT-33; MSW handlers WT-34 |
 | 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
-| 28 | fictional-calls | 7 | 🟨 | | 2026-12-05 | | 1 | |
+| 28 | fictional-calls | 7 | 🟦 | | 2026-12-05 | | 1 | 12 fictional companies × 8 calls (seed-deterministic, planted labels), own lexicons, model-free stress features + reads, /api/calls, mocks for WT-31 |
 | 29 | research ★ | 8 | ⬜ | |  | | |  |
 | 30 | call-classifier | 8 | ⬜ | |  | | |  |
 | 31 | research-calls-ui | 8 | ⬜ | |  | | |  |

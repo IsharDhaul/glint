@@ -2948,73 +2948,73 @@
           "text": "headwinds"
         },
         {
-          "end": 733,
+          "end": 725,
           "feature": "positive",
           "segment_order": 2,
-          "start": 727,
+          "start": 719,
           "text": "robust"
         },
         {
-          "end": 898,
+          "end": 890,
           "feature": "positive",
           "segment_order": 2,
-          "start": 891,
+          "start": 883,
           "text": "healthy"
         },
         {
-          "end": 978,
+          "end": 970,
           "feature": "positive",
           "segment_order": 2,
-          "start": 970,
+          "start": 962,
           "text": "exceeded"
         },
         {
-          "end": 1017,
+          "end": 1009,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1012,
+          "start": 1004,
           "text": "proud"
         },
         {
-          "end": 1055,
+          "end": 1047,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1048,
+          "start": 1040,
           "text": "I think"
         },
         {
-          "end": 1207,
+          "end": 1197,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1202,
+          "start": 1192,
           "text": "worse"
         },
         {
-          "end": 1459,
+          "end": 1449,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1451,
+          "start": 1441,
           "text": "terrific"
         },
         {
-          "end": 1566,
+          "end": 1556,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 1557,
+          "start": 1547,
           "text": "ambiguous"
         },
         {
-          "end": 2019,
+          "end": 2007,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 2015,
+          "start": 2003,
           "text": "seem"
         },
         {
-          "end": 2256,
+          "end": 2240,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2249,
+          "start": 2233,
           "text": "pleased"
         },
         {
@@ -3053,10 +3053,10 @@
           "text": "uncertainty"
         },
         {
-          "end": 1240,
+          "end": 1238,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1231,
+          "start": 1229,
           "text": "excellent"
         },
         {
@@ -3102,10 +3102,10 @@
           "text": "momentum"
         },
         {
-          "end": 140,
+          "end": 138,
           "feature": "hedging",
           "segment_order": 13,
-          "start": 133,
+          "start": 131,
           "text": "tend to"
         },
         {
@@ -3137,10 +3137,10 @@
           "text": "great"
         },
         {
-          "end": 195,
+          "end": 193,
           "feature": "hedging",
           "segment_order": 28,
-          "start": 184,
+          "start": 182,
           "text": "In our view"
         }
       ],
@@ -3340,101 +3340,101 @@
       "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
       "evidence": [
         {
-          "end": 93,
+          "end": 91,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 82,
+          "start": 80,
           "text": "potentially"
         },
         {
-          "end": 158,
+          "end": 154,
           "feature": "positive",
           "segment_order": 2,
-          "start": 152,
+          "start": 148,
           "text": "record"
         },
         {
-          "end": 856,
+          "end": 846,
           "feature": "positive",
           "segment_order": 2,
-          "start": 851,
+          "start": 841,
           "text": "proud"
         },
         {
-          "end": 1045,
+          "end": 1035,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 1033,
+          "start": 1023,
           "text": "fluctuations"
         },
         {
-          "end": 1127,
+          "end": 1117,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1120,
+          "start": 1110,
           "text": "success"
         },
         {
-          "end": 1156,
+          "end": 1146,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1145,
+          "start": 1135,
           "text": "challenging"
         },
         {
-          "end": 1207,
+          "end": 1195,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1200,
+          "start": 1188,
           "text": "pleased"
         },
         {
-          "end": 1258,
+          "end": 1246,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1249,
+          "start": 1237,
           "text": "Generally"
         },
         {
-          "end": 1400,
+          "end": 1388,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1392,
+          "start": 1380,
           "text": "momentum"
         },
         {
-          "end": 1556,
+          "end": 1542,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1548,
+          "start": 1534,
           "text": "improved"
         },
         {
-          "end": 1590,
+          "end": 1576,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1585,
+          "start": 1571,
           "text": "great"
         },
         {
-          "end": 1649,
+          "end": 1635,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 1639,
+          "start": 1625,
           "text": "unforeseen"
         },
         {
-          "end": 1874,
+          "end": 1856,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1865,
+          "start": 1847,
           "text": "adversely"
         },
         {
-          "end": 2226,
+          "end": 2208,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2221,
+          "start": 2203,
           "text": "solid"
         },
         {
@@ -3445,31 +3445,31 @@
           "text": "confident"
         },
         {
-          "end": 253,
+          "end": 251,
           "feature": "positive",
           "segment_order": 3,
-          "start": 247,
+          "start": 245,
           "text": "strong"
         },
         {
-          "end": 861,
+          "end": 859,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 847,
+          "start": 845,
           "text": "To some extent"
         },
         {
-          "end": 1106,
+          "end": 1104,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 1099,
+          "start": 1097,
           "text": "tend to"
         },
         {
-          "end": 1374,
+          "end": 1372,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1363,
+          "start": 1361,
           "text": "encouraging"
         },
         {
@@ -3480,10 +3480,10 @@
           "text": "shortfall"
         },
         {
-          "end": 185,
+          "end": 183,
           "feature": "positive",
           "segment_order": 13,
-          "start": 179,
+          "start": 177,
           "text": "record"
         },
         {
@@ -3501,10 +3501,10 @@
           "text": "momentum"
         },
         {
-          "end": 280,
+          "end": 278,
           "feature": "uncertainty",
           "segment_order": 19,
-          "start": 264,
+          "start": 262,
           "text": "hard to forecast"
         },
         {
@@ -3522,17 +3522,17 @@
           "text": "impairment"
         },
         {
-          "end": 165,
+          "end": 163,
           "feature": "uncertainty",
           "segment_order": 28,
-          "start": 156,
+          "start": 154,
           "text": "unsettled"
         },
         {
-          "end": 228,
+          "end": 226,
           "feature": "hedging",
           "segment_order": 28,
-          "start": 221,
+          "start": 219,
           "text": "Perhaps"
         }
       ],
@@ -3732,122 +3732,122 @@
       "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
       "evidence": [
         {
-          "end": 202,
+          "end": 198,
           "feature": "positive",
           "segment_order": 2,
-          "start": 196,
+          "start": 192,
           "text": "record"
         },
         {
-          "end": 436,
+          "end": 428,
           "feature": "positive",
           "segment_order": 2,
-          "start": 426,
+          "start": 418,
           "text": "successful"
         },
         {
-          "end": 671,
+          "end": 663,
           "feature": "positive",
           "segment_order": 2,
-          "start": 664,
+          "start": 656,
           "text": "healthy"
         },
         {
-          "end": 791,
+          "end": 783,
           "feature": "positive",
           "segment_order": 2,
-          "start": 780,
+          "start": 772,
           "text": "encouraging"
         },
         {
-          "end": 1151,
+          "end": 1141,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1142,
+          "start": 1132,
           "text": "confident"
         },
         {
-          "end": 1235,
+          "end": 1225,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1228,
+          "start": 1218,
           "text": "success"
         },
         {
-          "end": 1398,
+          "end": 1384,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1392,
+          "start": 1378,
           "text": "robust"
         },
         {
-          "end": 1514,
+          "end": 1500,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 1506,
+          "start": 1492,
           "text": "volatile"
         },
         {
-          "end": 1673,
+          "end": 1657,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1665,
+          "start": 1649,
           "text": "Possibly"
         },
         {
-          "end": 2126,
+          "end": 2106,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2120,
+          "start": 2100,
           "text": "strong"
         },
         {
-          "end": 2164,
+          "end": 2144,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2156,
+          "start": 2136,
           "text": "improved"
         },
         {
-          "end": 191,
+          "end": 189,
           "feature": "negative",
           "segment_order": 3,
-          "start": 186,
+          "start": 184,
           "text": "worse"
         },
         {
-          "end": 218,
+          "end": 216,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 208,
+          "start": 206,
           "text": "Presumably"
         },
         {
-          "end": 515,
+          "end": 513,
           "feature": "positive",
           "segment_order": 3,
-          "start": 507,
+          "start": 505,
           "text": "exceeded"
         },
         {
-          "end": 1109,
+          "end": 1107,
           "feature": "uncertainty",
           "segment_order": 3,
-          "start": 1097,
+          "start": 1095,
           "text": "fluctuations"
         },
         {
-          "end": 1165,
+          "end": 1163,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 1157,
+          "start": 1155,
           "text": "suggests"
         },
         {
-          "end": 1395,
+          "end": 1393,
           "feature": "negative",
           "segment_order": 3,
-          "start": 1391,
+          "start": 1389,
           "text": "weak"
         },
         {
@@ -3900,10 +3900,10 @@
           "text": "Hopefully"
         },
         {
-          "end": 367,
+          "end": 365,
           "feature": "negative",
           "segment_order": 19,
-          "start": 359,
+          "start": 357,
           "text": "slowdown"
         },
         {
@@ -3914,10 +3914,10 @@
           "text": "challenging"
         },
         {
-          "end": 275,
+          "end": 273,
           "feature": "uncertainty",
           "segment_order": 22,
-          "start": 264,
+          "start": 262,
           "text": "uncertainty"
         }
       ],
@@ -4124,73 +4124,73 @@
           "text": "We believe"
         },
         {
-          "end": 782,
+          "end": 780,
           "feature": "positive",
           "segment_order": 2,
-          "start": 775,
+          "start": 773,
           "text": "pleased"
         },
         {
-          "end": 1026,
+          "end": 1024,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1019,
+          "start": 1017,
           "text": "healthy"
         },
         {
-          "end": 1042,
+          "end": 1040,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1036,
+          "start": 1034,
           "text": "losses"
         },
         {
-          "end": 1349,
+          "end": 1343,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1344,
+          "start": 1338,
           "text": "solid"
         },
         {
-          "end": 1739,
+          "end": 1731,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1734,
+          "start": 1726,
           "text": "great"
         },
         {
-          "end": 1880,
+          "end": 1872,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1872,
+          "start": 1864,
           "text": "Possibly"
         },
         {
-          "end": 2040,
+          "end": 2030,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2031,
+          "start": 2021,
           "text": "confident"
         },
         {
-          "end": 2371,
+          "end": 2357,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2363,
+          "start": 2349,
           "text": "improved"
         },
         {
-          "end": 2406,
+          "end": 2392,
           "feature": "negative",
           "segment_order": 2,
-          "start": 2398,
+          "start": 2384,
           "text": "softness"
         },
         {
-          "end": 2470,
+          "end": 2456,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 2466,
+          "start": 2452,
           "text": "risk"
         },
         {
@@ -4208,45 +4208,45 @@
           "text": "hard to forecast"
         },
         {
-          "end": 767,
+          "end": 763,
           "feature": "positive",
           "segment_order": 3,
-          "start": 761,
+          "start": 757,
           "text": "robust"
         },
         {
-          "end": 961,
+          "end": 957,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 953,
+          "start": 949,
           "text": "somewhat"
         },
         {
-          "end": 1040,
+          "end": 1036,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1035,
+          "start": 1031,
           "text": "proud"
         },
         {
-          "end": 1355,
+          "end": 1351,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 1352,
+          "start": 1348,
           "text": "may"
         },
         {
-          "end": 1523,
+          "end": 1517,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1517,
+          "start": 1511,
           "text": "record"
         },
         {
-          "end": 1570,
+          "end": 1564,
           "feature": "negative",
           "segment_order": 3,
-          "start": 1565,
+          "start": 1559,
           "text": "worse"
         },
         {
@@ -4257,17 +4257,17 @@
           "text": "strong"
         },
         {
-          "end": 206,
+          "end": 204,
           "feature": "negative",
           "segment_order": 7,
-          "start": 197,
+          "start": 195,
           "text": "adversely"
         },
         {
-          "end": 314,
+          "end": 312,
           "feature": "uncertainty",
           "segment_order": 7,
-          "start": 310,
+          "start": 308,
           "text": "risk"
         },
         {
@@ -4502,80 +4502,80 @@
       "detector_version": "glint-stress/1+lexicons.9cedfaf0f89b",
       "evidence": [
         {
-          "end": 248,
+          "end": 244,
           "feature": "positive",
           "segment_order": 2,
-          "start": 238,
+          "start": 234,
           "text": "successful"
         },
         {
-          "end": 446,
+          "end": 440,
           "feature": "negative",
           "segment_order": 2,
-          "start": 441,
+          "start": 435,
           "text": "worse"
         },
         {
-          "end": 481,
+          "end": 475,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 477,
+          "start": 471,
           "text": "seem"
         },
         {
-          "end": 875,
+          "end": 869,
           "feature": "positive",
           "segment_order": 2,
-          "start": 867,
+          "start": 861,
           "text": "exceeded"
         },
         {
-          "end": 1112,
+          "end": 1102,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1106,
+          "start": 1096,
           "text": "record"
         },
         {
-          "end": 1153,
+          "end": 1143,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1144,
+          "start": 1134,
           "text": "confident"
         },
         {
-          "end": 1236,
+          "end": 1226,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1229,
+          "start": 1219,
           "text": "pleased"
         },
         {
-          "end": 1556,
+          "end": 1544,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1551,
+          "start": 1539,
           "text": "great"
         },
         {
-          "end": 1753,
+          "end": 1741,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1745,
+          "start": 1733,
           "text": "Possibly"
         },
         {
-          "end": 1985,
+          "end": 1973,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1977,
+          "start": 1965,
           "text": "momentum"
         },
         {
-          "end": 2115,
+          "end": 2099,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2104,
+          "start": 2088,
           "text": "encouraging"
         },
         {
@@ -4593,45 +4593,45 @@
           "text": "setback"
         },
         {
-          "end": 1124,
+          "end": 1122,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1119,
+          "start": 1117,
           "text": "solid"
         },
         {
-          "end": 1188,
+          "end": 1186,
           "feature": "negative",
           "segment_order": 3,
-          "start": 1180,
+          "start": 1178,
           "text": "declined"
         },
         {
-          "end": 1390,
+          "end": 1388,
           "feature": "uncertainty",
           "segment_order": 3,
-          "start": 1380,
+          "start": 1378,
           "text": "depends on"
         },
         {
-          "end": 1444,
+          "end": 1442,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 1430,
+          "start": 1428,
           "text": "To some extent"
         },
         {
-          "end": 1559,
+          "end": 1557,
           "feature": "uncertainty",
           "segment_order": 3,
-          "start": 1550,
+          "start": 1548,
           "text": "fluctuate"
         },
         {
-          "end": 84,
+          "end": 82,
           "feature": "hedging",
           "segment_order": 7,
-          "start": 76,
+          "start": 74,
           "text": "Possibly"
         },
         {
@@ -4642,31 +4642,31 @@
           "text": "unpredictable"
         },
         {
-          "end": 47,
+          "end": 45,
           "feature": "negative",
           "segment_order": 16,
-          "start": 34,
+          "start": 32,
           "text": "disappointing"
         },
         {
-          "end": 59,
+          "end": 57,
           "feature": "hedging",
           "segment_order": 16,
-          "start": 49,
+          "start": 47,
           "text": "We believe"
         },
         {
-          "end": 211,
+          "end": 207,
           "feature": "hedging",
           "segment_order": 16,
-          "start": 206,
+          "start": 202,
           "text": "could"
         },
         {
-          "end": 274,
+          "end": 270,
           "feature": "deflection",
           "segment_order": 16,
-          "start": 254,
+          "start": 250,
           "text": "We'll leave it there"
         },
         {
@@ -4854,66 +4854,66 @@
           "text": "Presumably"
         },
         {
-          "end": 914,
+          "end": 910,
           "feature": "positive",
           "segment_order": 2,
-          "start": 908,
+          "start": 904,
           "text": "robust"
         },
         {
-          "end": 1026,
+          "end": 1020,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1020,
+          "start": 1014,
           "text": "record"
         },
         {
-          "end": 1545,
+          "end": 1535,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1540,
+          "start": 1530,
           "text": "proud"
         },
         {
-          "end": 1671,
+          "end": 1659,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1662,
+          "start": 1650,
           "text": "confident"
         },
         {
-          "end": 1979,
+          "end": 1963,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1972,
+          "start": 1956,
           "text": "Broadly"
         },
         {
-          "end": 2047,
+          "end": 2031,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2039,
+          "start": 2023,
           "text": "momentum"
         },
         {
-          "end": 2102,
+          "end": 2084,
           "feature": "negative",
           "segment_order": 2,
-          "start": 2096,
+          "start": 2078,
           "text": "softer"
         },
         {
-          "end": 2134,
+          "end": 2116,
           "feature": "negative",
           "segment_order": 2,
-          "start": 2128,
+          "start": 2110,
           "text": "losses"
         },
         {
-          "end": 2181,
+          "end": 2163,
           "feature": "positive",
           "segment_order": 2,
-          "start": 2173,
+          "start": 2155,
           "text": "improved"
         },
         {
@@ -4931,17 +4931,17 @@
           "text": "fluctuate"
         },
         {
-          "end": 452,
+          "end": 450,
           "feature": "hedging",
           "segment_order": 3,
-          "start": 441,
+          "start": 439,
           "text": "potentially"
         },
         {
-          "end": 1189,
+          "end": 1187,
           "feature": "uncertainty",
           "segment_order": 3,
-          "start": 1180,
+          "start": 1178,
           "text": "ambiguous"
         },
         {
@@ -4973,17 +4973,17 @@
           "text": "exceeded"
         },
         {
-          "end": 34,
+          "end": 32,
           "feature": "hedging",
           "segment_order": 22,
-          "start": 29,
+          "start": 27,
           "text": "might"
         },
         {
-          "end": 97,
+          "end": 95,
           "feature": "deflection",
           "segment_order": 22,
-          "start": 81,
+          "start": 79,
           "text": "We'll share more"
         },
         {
@@ -5150,73 +5150,73 @@
           "text": "strong"
         },
         {
-          "end": 597,
+          "end": 595,
           "feature": "positive",
           "segment_order": 2,
-          "start": 592,
+          "start": 590,
           "text": "great"
         },
         {
-          "end": 852,
+          "end": 846,
           "feature": "negative",
           "segment_order": 2,
-          "start": 841,
+          "start": 835,
           "text": "challenging"
         },
         {
-          "end": 921,
+          "end": 913,
           "feature": "negative",
           "segment_order": 2,
-          "start": 915,
+          "start": 907,
           "text": "softer"
         },
         {
-          "end": 1012,
+          "end": 1002,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1003,
+          "start": 993,
           "text": "confident"
         },
         {
-          "end": 1062,
+          "end": 1052,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1057,
+          "start": 1047,
           "text": "worse"
         },
         {
-          "end": 1249,
+          "end": 1237,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 1245,
+          "start": 1233,
           "text": "risk"
         },
         {
-          "end": 1287,
+          "end": 1275,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1281,
+          "start": 1269,
           "text": "appear"
         },
         {
-          "end": 1501,
+          "end": 1485,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1493,
+          "start": 1477,
           "text": "momentum"
         },
         {
-          "end": 1651,
+          "end": 1631,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1648,
+          "start": 1628,
           "text": "may"
         },
         {
-          "end": 1847,
+          "end": 1827,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1839,
+          "start": 1819,
           "text": "improved"
         },
         {
@@ -5255,31 +5255,31 @@
           "text": "exceeded"
         },
         {
-          "end": 1176,
+          "end": 1174,
           "feature": "uncertainty",
           "segment_order": 3,
-          "start": 1167,
+          "start": 1165,
           "text": "unsettled"
         },
         {
-          "end": 1277,
+          "end": 1273,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1271,
+          "start": 1267,
           "text": "record"
         },
         {
-          "end": 1521,
+          "end": 1515,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1516,
+          "start": 1510,
           "text": "proud"
         },
         {
-          "end": 1581,
+          "end": 1575,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1573,
+          "start": 1567,
           "text": "terrific"
         },
         {
@@ -5297,10 +5297,10 @@
           "text": "proud"
         },
         {
-          "end": 385,
+          "end": 381,
           "feature": "positive",
           "segment_order": 10,
-          "start": 379,
+          "start": 375,
           "text": "robust"
         },
         {
@@ -5318,10 +5318,10 @@
           "text": "challenging"
         },
         {
-          "end": 176,
+          "end": 174,
           "feature": "hedging",
           "segment_order": 16,
-          "start": 162,
+          "start": 160,
           "text": "To some extent"
         },
         {
@@ -5495,73 +5495,73 @@
           "text": "success"
         },
         {
-          "end": 324,
+          "end": 320,
           "feature": "positive",
           "segment_order": 2,
-          "start": 318,
+          "start": 314,
           "text": "record"
         },
         {
-          "end": 958,
+          "end": 946,
           "feature": "uncertainty",
           "segment_order": 2,
-          "start": 945,
+          "start": 933,
           "text": "unpredictable"
         },
         {
-          "end": 1011,
+          "end": 999,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1000,
+          "start": 988,
           "text": "encouraging"
         },
         {
-          "end": 1098,
+          "end": 1084,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1091,
+          "start": 1077,
           "text": "healthy"
         },
         {
-          "end": 1472,
+          "end": 1456,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1466,
+          "start": 1450,
           "text": "robust"
         },
         {
-          "end": 1552,
+          "end": 1536,
           "feature": "negative",
           "segment_order": 2,
-          "start": 1543,
+          "start": 1527,
           "text": "shortfall"
         },
         {
-          "end": 1686,
+          "end": 1668,
           "feature": "positive",
           "segment_order": 2,
-          "start": 1678,
+          "start": 1660,
           "text": "momentum"
         },
         {
-          "end": 1716,
+          "end": 1696,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 1709,
+          "start": 1689,
           "text": "I think"
         },
         {
-          "end": 2295,
+          "end": 2273,
           "feature": "negative",
           "segment_order": 2,
-          "start": 2286,
+          "start": 2264,
           "text": "adversely"
         },
         {
-          "end": 2386,
+          "end": 2364,
           "feature": "hedging",
           "segment_order": 2,
-          "start": 2379,
+          "start": 2357,
           "text": "I think"
         },
         {
@@ -5593,17 +5593,17 @@
           "text": "fluctuate"
         },
         {
-          "end": 1038,
+          "end": 1036,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1033,
+          "start": 1031,
           "text": "proud"
         },
         {
-          "end": 1252,
+          "end": 1250,
           "feature": "positive",
           "segment_order": 3,
-          "start": 1244,
+          "start": 1242,
           "text": "exceeded"
         },
         {
@@ -5628,10 +5628,10 @@
           "text": "hard to predict"
         },
         {
-          "end": 196,
+          "end": 192,
           "feature": "hedging",
           "segment_order": 16,
-          "start": 185,
+          "start": 181,
           "text": "to a degree"
         },
         {
@@ -5642,17 +5642,17 @@
           "text": "excellent"
         },
         {
-          "end": 164,
+          "end": 162,
           "feature": "positive",
           "segment_order": 22,
-          "start": 158,
+          "start": 156,
           "text": "robust"
         },
         {
-          "end": 256,
+          "end": 254,
           "feature": "negative",
           "segment_order": 22,
-          "start": 246,
+          "start": 244,
           "text": "impairment"
         }
       ],

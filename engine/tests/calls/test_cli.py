@@ -22,7 +22,9 @@ def _no_logging_setup(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(glint.calls.cli, "configure_logging", lambda: None)
 
 
-def _fake_build(db_dir: Path, names: list[tuple[str, list[str]]]) -> None:
+def _fake_build(
+    db_dir: Path, names: list[tuple[str, list[str]]], *, synthetic: bool = False
+) -> None:
     (db_dir / "builds").mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(db_dir / "builds" / "b1.duckdb")) as con:
         con.execute("CREATE TABLE companies (name VARCHAR, tickers VARCHAR[])")
@@ -31,7 +33,7 @@ def _fake_build(db_dir: Path, names: list[tuple[str, list[str]]]) -> None:
         build_id="b1",
         path="builds/b1.duckdb",
         db_schema_version=DB_SCHEMA_VERSION,
-        synthetic=True,
+        synthetic=synthetic,
         created_at=datetime(2026, 1, 2, tzinfo=UTC),
     )
     (db_dir / "current.json").write_text(pointer.model_dump_json())
@@ -42,7 +44,7 @@ def test_synth_writes_the_corpus_under_raw(db_dir: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "FICTIONAL" in result.output
     assert "wrote 96 calls" in result.output
-    assert "no current build" in result.output
+    assert "no real build current" in result.output
     out = db_dir.parent / "raw" / "calls" / "fictional"
     assert corpus_io.load(out).manifest.seed == 7
 
@@ -67,3 +69,11 @@ def test_synth_passes_a_clean_build(db_dir: Path) -> None:
     result = runner.invoke(app, ["calls", "synth"])
     assert result.exit_code == 0, result.output
     assert "checked the cast against 1 companies in build b1" in result.output
+
+
+def test_synth_skips_the_check_against_a_synthetic_build(db_dir: Path) -> None:
+    """Synthetic names are invented too: a clash with one proves nothing and blocks nothing."""
+    _fake_build(db_dir, [("Kestavon Power Corp", ["KSTV"])], synthetic=True)
+    result = runner.invoke(app, ["calls", "synth"])
+    assert result.exit_code == 0, result.output
+    assert "no real build current" in result.output

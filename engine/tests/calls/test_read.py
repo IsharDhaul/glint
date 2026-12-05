@@ -12,8 +12,16 @@ from typer.testing import CliRunner
 import glint.calls.cli
 from glint.calls import corpus as corpus_io
 from glint.calls.corpus import Corpus
+from glint.calls.generator import generate
 from glint.calls.mock import MOCK_COMPANIES, MOCK_FILES, export_mocks
-from glint.calls.read import FictionalReadError, default_detector, save_read, stress_read
+from glint.calls.read import (
+    CorpusCache,
+    CorpusUnreadableError,
+    FictionalReadError,
+    default_detector,
+    save_read,
+    stress_read,
+)
 from glint.cli import app
 from glint.contracts.calls import StressRead, StressResponse
 from glint.contracts.config import load_stress
@@ -170,3 +178,32 @@ def test_mocks_are_api_bodies_and_stable(tmp_path: Path, corpus: Corpus) -> None
 
 def test_the_corpus_on_disk_is_what_the_mocks_describe(corpus_dir: Path) -> None:
     assert corpus_io.load(corpus_dir).manifest.seed == 7
+
+
+def test_cache_keeps_the_last_good_corpus_while_a_rewrite_breaks_it(tmp_path: Path) -> None:
+    out = tmp_path / "fictional"
+    corpus_io.write(generate(7), out)
+    cache = CorpusCache()
+    good = cache.get(out)
+    assert good is not None
+    (out / "calls" / "fict-01-2024q4.json").unlink()  # as if mid-swap
+    (out / "manifest.json").touch()  # the manifest looks new
+    assert cache.get(out) is good
+    with pytest.raises(CorpusUnreadableError):
+        CorpusCache().get(out)  # no earlier corpus to fall back on
+
+
+def test_cli_read_prints_every_null_reason(db_dir: Path, tmp_path: Path) -> None:
+    """A call whose management says nothing in either section: both MISSING_INPUT reasons."""
+    corpus = generate(7)
+    call = corpus.calls["fict-03-2026q3"]
+    management = {p.name for p in call.participants if p.side == "management"}
+    silent = [s for s in call.segments if s.speaker not in management]
+    silent = [s.model_copy(update={"order": i}) for i, s in enumerate(silent)]
+    corpus.calls[call.id] = call.model_copy(update={"segments": silent})
+    out = tmp_path / "fictional"
+    corpus_io.write(corpus, out)
+    result = runner.invoke(app, ["calls", "read", call.id, "--from", str(out), "--no-save"])
+    assert result.exit_code == 0, result.output
+    assert "MISSING_INPUT: No management words in prepared remarks" in result.output
+    assert "MISSING_INPUT: No management words in Q&A" in result.output
