@@ -26,7 +26,7 @@
 | 23 | design-system | 6 | ✅ | #96 | 2026-12-04 | 2026-12-04 | 1 | Night (default) and Assay tokens, app shell with rail and stub routes, component kit, chart wrappers; every web dependency WT-27/31/32/34 need |
 | 24 | filing-text | 7 | ⬜ | |  | | |  |
 | 25 | valuation | 7 | ⬜ | |  | | |  |
-| 26 | fund-core ★ | 7 | ⬜ | |  | | |  |
+| 26 | fund-core ★ | 7 | 🟨 | | 2026-12-05 | | |  |
 | 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
 | 28 | fictional-calls | 7 | ⬜ | |  | | |  |
 | 29 | research ★ | 8 | ⬜ | |  | | |  |
