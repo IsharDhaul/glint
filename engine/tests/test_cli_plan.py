@@ -11,14 +11,12 @@ from glint.core.cli_stub import STUB_EXIT_CODE
 runner = CliRunner()
 
 PLAN_SUB_APPS = {
-    "valuation": "WT-25",
     "research": "WT-29",
     "calls": "WT-28",
     "pitch": "WT-32",
 }
 
 PLAN_COMMANDS: list[tuple[list[str], str]] = [
-    (["valuation", "ADBE", "--dcf", "growth=8", "discount=9", "terminal=3"], "WT-25"),
     (["research", "ADBE", "--no-llm"], "WT-29"),
     (["calls", "synth", "--seed", "7"], "WT-28"),
     (["calls", "read", "fict-03-2026q3"], "WT-28"),
