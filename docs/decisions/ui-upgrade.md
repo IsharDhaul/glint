@@ -138,3 +138,10 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **"Read more" stands 32px** (Hallmark 39b). List bullets are small squares in `muted`, not brand dots. Loading rows are sheen bars inside the same sheet.
 - 2026-12-05: **On the record:** waiver 25, because the linter counts a clamped note's full text against its three visible lines (opened, the note runs about 70 characters a line); 73 dismissed, because the lines a note clamps are clipped, not covered, by the Read more button below them.
 - 2026-12-05: **Left as found, because of `copy: verbatim`:** the lede still says "unless its card says otherwise", though a preset is now a row.
+
+## Metrics (the dictionary)
+
+- 2026-12-05: **A dictionary set as one:** the boxed card per metric became an entry per ruled row on one sheet. The term sits in a 19rem margin column (its name, category and source, and the copy-link button), with the definition beside it. 19rem is the width the longest name needs at 18px without breaking (Hallmark 49b). On phones the name takes the row's full width and the button drops below it.
+- 2026-12-05: **The category tabs take the kit's tab look** (`components/ui/Tabs`): one line under a hairline, the selected tab underlined in the hand's magenta, scrolling sideways on a phone instead of wrapping (Hallmark 49b at 320px).
+- 2026-12-05: **"When it misleads" drops its coloured side stripe** (Hallmark 3) for the warning mark in `caution` beside its label. The facts sit under a hairline. Formulas and the n/m notes are square wells in `ground` on the sheet.
+- 2026-12-05: **Measures:** the lede 16px at 36rem; what a metric tells you at 36rem; the 13px rules and notes at 65ch of their own size. A targeted entry (`#roic`) keeps the hand's mark at its left edge, now 3px, as the row the page points at.

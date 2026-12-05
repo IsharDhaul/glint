@@ -53,10 +53,10 @@ export function MetricsDictionary() {
   );
 
   return (
-    <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-title font-semibold">Metric dictionary</h1>
-        <p className="text-label text-muted">
+    <main className="mx-auto w-full max-w-page space-y-5 px-4 py-6 lg:px-gutter lg:py-8">
+      <header className="max-w-measure space-y-2">
+        <h1 className="text-title font-semibold text-ink">Metric dictionary</h1>
+        <p className="text-prose text-ink-soft">
           Every metric Glint computes, with its formula, inputs, basis and unit.
         </p>
       </header>
@@ -72,12 +72,13 @@ export function MetricsDictionary() {
           onChange={(e) => setQ(e.target.value)}
           className="h-ctl w-72 max-w-full rounded-control border border-line-strong bg-paper px-2.5 text-label focus:border-brand"
         />
-        <p className="num text-meta text-muted" aria-live="polite">
+        <p className="text-label text-muted tabular-nums" aria-live="polite">
           {formatCount(shown.length)} of {formatCount(all.length)}
         </p>
       </div>
 
-      <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-1 border-b border-line pb-2">
+      {/* The kit's tab look (components/ui/Tabs): one line that scrolls sideways on a phone, never wraps. */}
+      <div role="tablist" aria-label="Categories" className="flex gap-1 overflow-x-auto border-b border-line">
         {(["all", ...cats] as const).map((c) => (
           <button
             key={c}
@@ -86,7 +87,7 @@ export function MetricsDictionary() {
             aria-selected={cat === c}
             aria-controls="metric-list"
             onClick={() => setCat(c)}
-            className={`h-7 rounded-control px-2.5 text-label ${cat === c ? "bg-dune text-ink-soft" : "text-muted hover:text-ink-soft"}`}
+            className={`-mb-px border-b-2 px-2.5 py-2 text-label whitespace-nowrap transition-colors duration-150 ease-out ${cat === c ? "border-hand font-semibold text-ink" : "border-transparent text-muted hover:text-ink-soft"}`}
           >
             {c === "all" ? "All" : CATEGORY_LABEL[c]}
           </button>
@@ -94,14 +95,17 @@ export function MetricsDictionary() {
       </div>
 
       {metrics.isPending ? (
-        <div className="space-y-2" role="status" aria-label="Loading metrics">
+        <div className="divide-y divide-line border-t-2 border-rule bg-paper" role="status" aria-label="Loading metrics">
           {Array.from({ length: 6 }, (_, k) => (
-            <div key={k} className="h-20 animate-pulse rounded-panel bg-dune" />
+            <div key={k} className="p-panel">
+              <div className="skeleton h-24" />
+            </div>
           ))}
         </div>
       ) : (
-        <div id="metric-list" role="tabpanel" className="space-y-3">
-          {shown.length === 0 && all.length > 0 && <p className="text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin”, or clear the search.</p>}
+        // One sheet, an entry per ruled row: the term in the margin, its definition beside it.
+        <div id="metric-list" role="tabpanel" className="divide-y divide-line border-t-2 border-rule bg-paper">
+          {shown.length === 0 && all.length > 0 && <p className="px-panel py-4 text-label text-ink-soft">No metric matches “{q}”. Try part of a name, such as “margin”, or clear the search.</p>}
           {shown.map((m) => (
             <MetricEntry key={m.id} m={m} names={names} targeted={m.id === target} />
           ))}
@@ -135,10 +139,15 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
     });
   };
   return (
-    <article id={m.id} aria-labelledby={`${m.id}-h`} className={`space-y-3 rounded-panel bg-paper p-panel ${targeted ? "shadow-[inset_2px_0_0_var(--hand)]" : ""}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 id={`${m.id}-h`} className="text-section font-semibold text-ink">
+    <article
+      id={m.id}
+      aria-labelledby={`${m.id}-h`}
+      className={`grid scroll-mt-32 gap-x-10 gap-y-3 px-panel py-5 lg:grid-cols-[19rem_minmax(0,1fr)] ${targeted ? "shadow-[inset_3px_0_0_var(--hand)]" : ""}`}
+    >
+      {/* The name gets the row's full width on a phone (the copy button drops below it). */}
+      <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-3 lg:flex-col lg:justify-start">
+        <div className="space-y-0.5">
+          <h2 id={`${m.id}-h`} className="text-prose font-semibold text-ink sm:text-section">
             <a href={`#${m.id}`} className="rounded-control underline-offset-2 hover:underline">
               {m.name}
             </a>
@@ -151,29 +160,33 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
           type="button"
           onClick={copy}
           aria-label={`Copy a link to ${m.name}`}
-          className="inline-flex h-ctl shrink-0 items-center gap-1 rounded-control px-2 text-label text-muted hover:text-ink-soft"
+          className="-ml-2 inline-flex h-ctl shrink-0 items-center gap-1 rounded-control px-2 text-label text-muted hover:text-ink-soft sm:ml-0 lg:-ml-2"
         >
           <IconSwap name={copied ? "check" : "link"} names={["link", "check"]} />
           <span aria-live="polite">{copied ? "Copied" : "Link"}</span>
         </button>
       </div>
 
-      {m.tells_you && <p className="max-w-prose text-prose text-ink-soft">{m.tells_you}</p>}
+      <div className="min-w-0 space-y-3">
+      {m.tells_you && <p className="max-w-measure text-prose text-ink-soft">{m.tells_you}</p>}
 
       <div className="space-y-1">
         <h3 className="text-label font-medium text-muted">Formula</h3>
-        <Formula formula={formula} className="block rounded-panel bg-ground/60 px-3 py-2 text-cell break-words text-ink-soft" />
+        <Formula formula={formula} className="block max-w-3xl bg-ground/60 px-3 py-2 text-cell break-words text-ink-soft" />
         {rules && <p className="max-w-prose text-label text-ink-soft">{rules}</p>}
       </div>
 
       {m.misleads && (
-        <div className="max-w-prose border-l-2 border-caution pl-3">
-          <h3 className="text-label font-medium text-muted">When it misleads</h3>
+        <div className="max-w-prose space-y-1">
+          <h3 className="flex items-center gap-1.5 text-label font-medium text-muted">
+            <Icon name="warning" className="text-caution" />
+            When it misleads
+          </h3>
           <p className="text-label text-ink-soft">{m.misleads}</p>
         </div>
       )}
 
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-label sm:grid-cols-[max-content_1fr_max-content_1fr]">
+      <dl className="grid max-w-3xl grid-cols-[max-content_1fr] gap-x-4 gap-y-1 border-t border-line pt-3 text-label sm:grid-cols-[max-content_1fr_max-content_1fr]">
         <dt className="text-muted">Basis</dt>
         <dd className="text-ink-soft">{BASIS_LABEL[m.basis]}</dd>
         <dt className="text-muted">Unit</dt>
@@ -205,7 +218,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
         </p>
       )}
       {(nm.length > 0 || notes.length > 0) && (
-        <div className="space-y-1 rounded-panel bg-dune/60 px-3 py-2 text-label">
+        <div className="max-w-3xl space-y-1 bg-ground/60 px-3 py-2 text-label">
           {nm.length > 0 && (
             <p className="text-ink-soft">
               <span className="font-medium">Not meaningful (n/m) for </span>
@@ -223,6 +236,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
       <p className="text-meta text-muted">
         In screen files: <code className="font-code">{m.id}</code>
       </p>
+      </div>
     </article>
   );
 }
