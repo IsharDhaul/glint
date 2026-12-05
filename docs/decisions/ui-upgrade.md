@@ -211,3 +211,59 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
   - the shared `EmptyState` shows a bare basket by default (the kitchen sink's "No positions yet" shows the vault);
   - the page-level loading states (screener results, company page, presets, metrics) show the belt figure playing.
 - 2026-12-05: **Hallmark gate 80 (the drawn illustration) is waived in the stamp,** because you asked for these figures.
+
+## Handoff (paused 2026-12-05 22:06 GMT)
+
+The UI upgrade is moving into its own worktree. A new session continues from this section. Nothing was pushed, rebased or merged, and there is no PR.
+
+### Which brief, which phase
+
+- **This branch is not working through `glint-ui-upgrade.md`.**
+  - The root copy is an older draft of `docs/glint-ui-upgrade.md`, whose Phases 0–5 shipped on main in #76 (`4b37626`) before this branch existed. In its terms, this branch is a later visual redesign of what its Phase 4 built, and that brief's Phase 5 (verify) corresponds to Phase 6 below, which has not started.
+  - The branch runs the later **Hallmark + unslop + hairline brief**. It was pasted into the session, and the approved plan sits outside the repo, at `~/.claude/plans/pasted-content-id-7f77-do-a-whimsical-umbrella.md`.
+- **That brief's phases:**
+  1. **Understand.** Audit every screen and choose the theme. ✅ (`docs/ui-audit-before.md`; Almanac)
+  2. **Home, navigation and tokens.** Home at `/`, a shared nav on every screen, the tokens in one file, every route verified. ✅
+  3. **Redesign each screen** with `hallmark redesign`, visual changes only. ✅ (Screener, Research, Presets, Metrics, About, the stub pages, the kitchen sink)
+  4. **Unslop polish** on Home and each screen, the theme and tokens kept. ✅
+  5. **Hairline figures** on Home's feature sections and the empty and loading states. **Paused here.** The code is committed: `e01113c` adds the package, `015b71f` places the figures. Its e2e, a11y and render checks have not run.
+  6. **Final pass.** A Hallmark audit of the whole app saved as `docs/ui-audit-after.md`, a clean build and run, `.hallmark/log.json` committed, and the final summary. Not started.
+
+### Left, in order
+
+- [ ] **Rebase `ui-upgrade` onto `main`, fetching first.**
+  - Per the pause note, the branch is 2 commits behind main, including **CONTRACT #113** (display names; `web/src/lib/api/types.ts` changed). The local `origin/main` ref at pause showed 4 newer commits: #113, #114 (WT-28 fictional calls), #115 (WT-28 status) and #116 (WT-29 research).
+  - `git diff --name-only` found no file both sides touched, so the rebase should apply cleanly. `types.ts` arrives already generated from main.
+- [ ] **Use `display_name` from the API wherever a company name is shown,** falling back to the client-side `displayName(name)` (`lib/names.ts`) only when it is null. Today's call sites:
+  - `components/screener/ResultsTable.tsx` (the name cell; keep `title` on the raw name);
+  - `components/screener/NearMisses.tsx`, `components/screener/CompanyDrawer.tsx` and `components/screener/Compare.tsx`;
+  - `components/company/CompanyView.tsx` (the page head);
+  - `components/ui/TickerPreview.tsx`.
+- [ ] **Finish Phase 5's checks** for `015b71f`, then fix what they find:
+  - `npx playwright test e2e/states.spec.ts e2e/a11y.spec.ts e2e/shell.spec.ts e2e/landing.spec.ts e2e/kitchen-sink.spec.ts`;
+  - the Hallmark render audit on `/`, `/fund`, `/screener?mock=empty` and `/screener?mock=slow`;
+  - the figures at 390px, and the loading figures on the company, presets and metrics pages (`?mock=slow`).
+- [ ] **Phase 6, the audit:** `sloplint web/src --genre editorial --scope app --render --kept`, with `--url` for every route:
+  - `/`, `/screener`, `/screener?preset=quality-compounders`, `/company/SYN0001`, `/presets`, `/metrics`, `/about`;
+  - the eight stub routes and `/dev/kitchen-sink`.
+  
+  Fix every FAIL and REFLEX, then write `docs/ui-audit-after.md` as before against after, per screen. `--kept` needs `.hallmark/before.json`: see "Open" below.
+- [ ] **Phase 6, the checks:** `make check`, `npm run build`, and `make e2e` against a production build (`npm run build && npm run start`; dev compiles make some specs flaky). Then `make dev` with a clean console on every route.
+- [ ] **Phase 6, the finish review:** Hallmark's review in a fresh-context subagent, which reads `references/review-finish.md` itself, with the before screenshots. Act on its first word.
+- [ ] **Phase 6, the log:** run `theme.mjs log --entry '<json>'` (mode redesign, depth full, scope app, theme almanac, waived 39b, 25 and 80) and commit `.hallmark/log.json`.
+- [ ] **Phase 6, the summary:** the final summary, in the reply and appended here.
+- [ ] **The PR, only when asked:** carry the dependency decision and the ownership note below.
+
+### Open
+
+- **The new web package needs recording.** `@lucasmarkes/hairline` 0.5.1 was added (`e01113c`, pinned, MIT, no dependencies, no network calls), the one exception you chose. Under the worktree rules (`docs/worktrees/README.md` §8.4) only WT-23 adds web packages, so record it as a decision for the PR. It loads as one on-demand chunk (about 213 KB unminified) only on pages that show a figure.
+- **Ownership:** the branch edits web paths owned by WT-23 (the shell and kit), WT-27 (saved) and WT-34 (fund and room stubs). Home took `/`, where WT-34 planned its dashboard. Both need their owners' OK in the PR.
+- **Hallmark's before-record must be copied over.** `.hallmark/before.json`, `before.txt` and `before/` are gitignored, so they won't travel to a new worktree. Copy them from this checkout's `.hallmark/`, or `--kept` and the finish review have nothing to compare against.
+- **The render tier needs `puppeteer-core`.** This session's copy lived in a scratchpad that is gone. Install one outside the repo and pass it as `HALLMARK_PUPPETEER`.
+- **Three linter findings are false positives,** dismissed with evidence in the stamp. They still print as FAIL because the linter won't take a dismissal for a Floor gate:
+  - 56: the results head sticks inside its own scroller;
+  - 73 on the Screener: rows the table virtualises past its scroller's edge are clipped, not covered;
+  - 73 on Presets: lines a clamped note hides are clipped, not covered.
+- **Copy left as found** (`copy: verbatim`): the Presets lede's "unless its card says otherwise" (a preset is now a row), and the stubs' "(see PLAN.md §5.2)".
+- **Fonts:** Atkinson Hyperlegible Next is still in `package.json` but unused, since removing it is a dependency change. Almanac's Hanken Grotesk and Newsreader were replaced by IBM Plex, so no new font packages.
+- **Checks at `015b71f`:** `npm run lint`, `npm run typecheck` and `npm test` (574 tests) pass. Nothing is known to fail. The last full e2e run (168 of 168) was at `036ab2b`. Per-screen specs passed after each later commit, a few only on retry because of dev compiles. Still to run on the two Phase 5 commits: e2e, a11y and the render audit.
