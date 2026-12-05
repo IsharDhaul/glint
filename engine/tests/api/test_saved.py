@@ -3,6 +3,7 @@
 # Starlette's TestClient is untyped without the optional httpx2 package.
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 import shutil
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -256,3 +257,41 @@ def test_another_owner_sees_nothing(client: TestClient, data: Path) -> None:
     finally:
         client.app.dependency_overrides.clear()  # type: ignore[attr-defined]
     assert client.get(f"/api/screens/{sid}").status_code == 200
+
+
+# --- review fixes --------------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("built")
+def test_editing_the_filters_never_shows_the_old_filters_run(client: TestClient) -> None:
+    sid = save(client)["id"]
+    old = client.get("/api/screens").json()["screens"][0]["last_run"]
+    stricter = {"filters": {"op": "and", "children": [
+        {"metric": "roic", "cmp": "gte", "value": 0.30}]}}  # fmt: skip
+    put = client.put(f"/api/screens/{sid}", json={"name": "ROIC", "screen": stricter}).json()
+    assert put["last_run"] is None, "no run of the new filters yet"
+    new = client.get("/api/screens").json()["screens"][0]["last_run"]
+    engine_total = client.post("/api/screen", json={**stricter, "limit": 1000}).json()["total"]
+    assert new["id"] == old["id"], "same build: the run is replaced in place"
+    assert new["total"] == engine_total < old["total"]
+    # Renaming doesn't change membership, so the run still counts as this screen's.
+    renamed = client.patch(f"/api/screens/{sid}", json={"name": "Strict ROIC"}).json()
+    assert renamed["last_run"]["total"] == engine_total
+
+
+@pytest.mark.usefixtures("built")
+def test_a_locked_user_database_is_503_not_500(
+    client: TestClient, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save(client)
+    monkeypatch.setattr("glint.user.db.BUSY_TIMEOUT_MS", 50)
+
+    holder = sqlite3.connect(data / "user.sqlite", isolation_level=None)
+    holder.execute("BEGIN IMMEDIATE")  # another writer (the fund run) holds the write lock
+    try:
+        r = client.post("/api/screens", json={"name": "x", "screen": ROIC})
+        assert r.status_code == 503 and r.json()["error"] == "USER_DB_UNAVAILABLE", r.text
+    finally:
+        holder.execute("ROLLBACK")
+        holder.close()
+    assert client.post("/api/screens", json={"name": "x", "screen": ROIC}).status_code == 201

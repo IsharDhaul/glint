@@ -82,6 +82,25 @@ def test_cli_writes_into_glintdata_backups(db_dir: Path) -> None:
     assert "integrity_check: ok" in result.output
 
 
+def test_backup_while_another_writer_holds_the_lock(tmp_path: Path) -> None:
+    """The fund run may be mid-write: the backup copies the last committed state, without
+    the uncommitted row and without waiting for or breaking the writer."""
+    db = seeded(tmp_path / "user.sqlite")
+    owner = db.ensure()
+    with closing(db.connect()) as writer:
+        writer.execute("BEGIN IMMEDIATE")
+        writer.execute(
+            "INSERT INTO saved_screens (id, owner_id, name, screen_json, created_at, updated_at)"
+            " VALUES ('pending', ?, 'Uncommitted', '{}', 'now', 'now')",
+            (owner.id,),
+        )
+        result = backup(db.path, tmp_path / "b", NOW)
+        writer.execute("COMMIT")
+    with closing(sqlite3.connect(result.path)) as copy:
+        assert [r[0] for r in copy.execute("SELECT name FROM saved_screens")] == ["Mine"]
+    assert result.integrity == "ok"
+
+
 def test_cli_without_a_database_fails_cleanly(db_dir: Path) -> None:
     result = CliRunner().invoke(app, ["user", "backup"])
     assert result.exit_code == 1

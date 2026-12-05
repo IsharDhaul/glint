@@ -132,3 +132,15 @@ def test_runs_are_owner_scoped(con: sqlite3.Connection, owner: str, screen_id: s
             call()
     assert theirs.on_build(screen_id, "b1") is None
     assert len(ScreenRuns(con, owner).all(screen_id)) == 1
+
+
+def test_a_screen_deleted_mid_run_is_not_found_not_an_integrity_error(
+    con: sqlite3.Connection, owner: str, screen_id: str
+) -> None:
+    """Review fix: the API evaluates outside any lock; if a delete commits before the run is
+    stored, record() says NotFound (the list skips it) instead of failing on the foreign key."""
+    evaluation = ev("b1", {"aaa": 0.2})  # evaluated before the delete lands
+    SavedScreens(con, owner).delete(screen_id, "ROIC")
+    with pytest.raises(NotFoundError):
+        ScreenRuns(con, owner).record(screen_id, evaluation)
+    assert con.execute("SELECT count(*) FROM screen_runs").fetchone()[0] == 0

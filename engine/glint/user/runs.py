@@ -217,7 +217,7 @@ def evaluate(
         (cik, lf.cond.metric)
         for cik, (row, _, wanted) in kept.items()
         for lf in wanted
-        if row[lf.cond.metric] is None
+        if row[lf.cond.metric] is None or row[f"l{lf.index}_v"] is None
     }
     stored = _stored_notes(con, null_pairs)
 
@@ -233,7 +233,7 @@ def evaluate(
             entry: list[Any] = [bool(row[f"l{lf.index}_ok"]), value]
             if lf.cond.cmp in VS_MEDIAN_CMPS:
                 entry.append(threshold)
-            if value is None:
+            if value is None or row[f"l{lf.index}_v"] is None:  # the engine's rule
                 note = _null_note(lf, row, stored, config)
                 key = (note["code"], note["message"])
                 if key not in note_index:
@@ -241,11 +241,9 @@ def evaluate(
                     notes.append(note)
                 entry.append(note_index[key])
             values[str(lf.index)] = entry
-        item: dict[str, Any] = {"t": row["ticker"], "x": values}
+        item: dict[str, Any] = {"t": row["ticker"], "n": row["name"], "x": values}
         if failing:
             item["f"] = {str(k): v for k, v in failing.items()}
-        else:
-            item["n"] = row["name"]  # a company that leaves may leave the universe too
         detail_rows[cik] = item
 
     detail: Detail = {
@@ -314,53 +312,56 @@ def _passing(detail: Detail) -> dict[str, dict[str, Any]]:
 
 
 def _name(cik: str, *items: dict[str, Any] | None) -> str:
+    """The name as the run recorded it (every row carries one; never a stand-in)."""
     for item in items:
         if item is not None and "n" in item:
             return str(item["n"])
-    return cik
+    raise KeyError(f"run detail has no name for {cik}")
 
 
 def diff(
     screen_id: str,
     current: Evaluation,
     previous: Evaluation | None,
-    previous_tickers: list[str] | None = None,
+    previous_run: tuple[str, str, list[str]] | None = None,
 ) -> dict[str, Any]:
     """The ScreenRunDiff between two runs, as a JSON-ready dict.
 
     `previous` is None on a first run (nothing to compare). When the previous run kept no
-    detail, pass its tickers as `previous_tickers`: entered and left are still exact, and each
-    entry says the filter responsible wasn't recorded."""
+    detail, pass `previous_run` = (build_id, screen_hash, tickers) instead: entered and left
+    are still exact, and each entry says the filter responsible wasn't recorded."""
     base: dict[str, Any] = {"screen_id": screen_id, "build_id": current.build_id}
     cur_rows = current.detail["rows"]
     cur_pass = _passing(current.detail)
 
-    if previous is None and previous_tickers is None:
-        return base | {"previous_build_id": None, "comparable": True, "entered": [], "left": []}
-    if previous is None or not previous.detail:
-        return base | _ticker_diff(current, previous_tickers or [], previous)
+    if previous is None:
+        if previous_run is None:
+            return base | {
+                "previous_build_id": None, "comparable": True, "entered": [], "left": []
+            }  # fmt: skip
+        return base | _ticker_diff(current, *previous_run)
 
     if previous.screen_hash != current.screen_hash:
-        prev_set = {item["t"] for item in _passing(previous.detail).values()}
+        prev_pass = _passing(previous.detail)
         note = (
             "The screen's filters or universe changed between these runs, so they aren't"
             " comparable."
         )
+        entered_edit = [
+            _entry(cik, item["t"], _name(cik, item), "screen_edited", note=note)
+            for cik, item in sorted(cur_pass.items(), key=lambda kv: kv[1]["t"])
+            if cik not in prev_pass
+        ]
+        left_edit = [
+            _entry(cik, _ticker(cik, cur_rows, item), _name(cik, item), "screen_edited", note=note)
+            for cik, item in sorted(prev_pass.items(), key=lambda kv: kv[1]["t"])
+            if cik not in cur_pass
+        ]
         return base | {
             "previous_build_id": previous.build_id,
             "comparable": False,
-            "entered": [
-                _entry(cik, item["t"], _name(cik, item), "screen_edited", note=note)
-                for cik, item in sorted(cur_pass.items(), key=lambda kv: kv[1]["t"])
-                if item["t"] not in prev_set
-            ],
-            "left": [
-                _entry(cik, item["t"], _name(cik, item), "screen_edited", note=note)
-                for cik, item in sorted(
-                    _passing(previous.detail).items(), key=lambda kv: kv[1]["t"]
-                )
-                if item["t"] not in set(current.tickers)
-            ],
+            "entered": entered_edit,
+            "left": left_edit,
         }
 
     prev_rows = previous.detail["rows"]
@@ -415,24 +416,44 @@ def _entry(
     }
 
 
+def _ticker(cik: str, rows: dict[str, Any], fallback: dict[str, Any]) -> str:
+    """The company's ticker in this build if it's still in the universe, else as it was."""
+    return str(rows[cik]["t"]) if cik in rows else str(fallback["t"])
+
+
 def _ticker_diff(
-    current: Evaluation, previous_tickers: list[str], previous: Evaluation | None
+    current: Evaluation, build_id: str, screen_hash: str, previous_tickers: list[str]
 ) -> dict[str, Any]:
-    note = "The previous run kept no filter detail, so the filter responsible is unknown."
-    cur_pass = _passing(current.detail)
-    by_ticker = {item["t"]: (cik, item) for cik, item in cur_pass.items()}
+    """Against a run that kept only its tickers (no detail), matched by ticker, the one thing
+    it recorded. A company that left and isn't in this build's universe has no CIK or name on
+    record: they're empty strings with a note saying so, never a guess."""
+    edited = bool(screen_hash) and screen_hash != current.screen_hash
+    cause = "screen_edited" if edited else "not_recorded"
+    note = (
+        "The screen's filters or universe changed between these runs, so they aren't comparable."
+        if edited
+        else "The previous run kept no filter detail, so the filter responsible is unknown."
+    )
+    rows = current.detail["rows"]
+    by_ticker = {item["t"]: cik for cik, item in rows.items()}
     prev_set, cur_set = set(previous_tickers), set(current.tickers)
     entered = [
-        _entry(by_ticker[t][0], t, _name(*by_ticker[t]), "not_recorded", note=note)
+        _entry(by_ticker[t], t, str(rows[by_ticker[t]]["n"]), cause, note=note)
         for t in sorted(cur_set - prev_set)
     ]
     left: list[dict[str, Any]] = []
     for t in sorted(prev_set - cur_set):
-        cik = next((c for c, item in current.detail["rows"].items() if item["t"] == t), t)
-        left.append(_entry(cik, t, t, "not_recorded", note=note))
+        cik = by_ticker.get(t)
+        if cik is None:
+            gone = (
+                f"{note} It isn't in this build's universe, and that run recorded no CIK or name."
+            )
+            left.append(_entry("", t, "", cause, note=gone))
+        else:
+            left.append(_entry(cik, t, str(rows[cik]["n"]), cause, note=note))
     return {
-        "previous_build_id": previous.build_id if previous is not None else None,
-        "comparable": True,
+        "previous_build_id": build_id,
+        "comparable": not edited,
         "entered": entered,
         "left": left,
     }

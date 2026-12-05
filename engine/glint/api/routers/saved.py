@@ -19,6 +19,7 @@ from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from typing import Annotated
 
+import duckdb
 from fastapi import APIRouter, Depends, Query, Request, Response
 
 from glint.api.build import Build, BuildManager, BuildUnavailableError
@@ -88,6 +89,10 @@ def _user(db: UserDatabase) -> Generator[sqlite3.Connection]:
             raise ApiError(404, code, f"No {exc.kind} with id {exc.key!r}") from exc
         except ConfirmationError as exc:
             raise ApiError(409, ErrorCode.CONFIRMATION_REQUIRED, exc.message) from exc
+        except sqlite3.OperationalError as exc:  # e.g. locked past the busy timeout
+            raise ApiError(
+                503, ErrorCode.USER_DB_UNAVAILABLE, f"user database busy or unavailable: {exc}"
+            ) from exc
 
 
 def _current_build(manager: BuildManager) -> Build | None:
@@ -105,17 +110,21 @@ def _summary(run: ScreenRunRow) -> ScreenRunSummary:
         id=run.id,
         build_id=run.build_id,
         run_at=run.run_at,
-        universe_count=int(run.counts_json.get("universe", 0)),
-        total=int(run.counts_json.get("total", len(run.tickers_json))),
+        universe_count=int(run.counts_json["universe"]),
+        total=int(run.counts_json["total"]),
         tickers=sorted(run.tickers_json),
     )
 
 
-def _saved(row: SavedScreenRow, last: ScreenRunRow | None) -> SavedScreen:
+def _saved(row: SavedScreenRow, runs: ScreenRuns | None) -> SavedScreen:
+    """`last_run` is the newest run of *these* filters: after an edit, a run of the old ones
+    describes a different screen, so it isn't shown as this one's."""
+    screen = Screen.model_validate(row.screen_json)
+    last = runs.latest_matching(row.id, membership_hash(screen)) if runs is not None else None
     return SavedScreen(
         id=row.id,
         name=row.name,
-        screen=Screen.model_validate(row.screen_json),
+        screen=screen,
         created=row.created_at,
         updated=row.updated_at,
         last_run=_summary(last) if last is not None else None,
@@ -151,16 +160,19 @@ def _run_on(
 
 
 def _ensure_runs(con: sqlite3.Connection, owner_id: str, build: Build | None) -> None:
-    """Run every saved screen without a run on the current build (the "on a new build" path)."""
+    """Run every saved screen with no run of its current filters on the current build (the
+    "on a new build" path). One screen failing never fails the list: it keeps its last run and
+    the reason goes to the log."""
     if build is None:
         return
-    runs = ScreenRuns(con, owner_id)
     for row in SavedScreens(con, owner_id).all():
-        if runs.on_build(row.id, build.build_id) is not None:
-            continue
         try:
             _run_on(con, owner_id, row, build)
-        except ContractError as exc:  # InvalidScreenError: keep the last run, say why in the log
+        except ContractError as exc:  # InvalidScreenError: no longer fits the registry
+            log_event(log, "saved_screen_not_run", screen=row.id, error=str(exc))
+        except NotFoundError:  # deleted while the list was being refreshed
+            continue
+        except duckdb.Error as exc:
             log_event(log, "saved_screen_not_run", screen=row.id, error=str(exc))
 
 
@@ -176,7 +188,7 @@ def list_screens(
     with _user(db) as con:
         _ensure_runs(con, owner.id, build)
         runs = ScreenRuns(con, owner.id)
-        screens = [_saved(r, runs.latest(r.id)) for r in SavedScreens(con, owner.id).all()]
+        screens = [_saved(r, runs) for r in SavedScreens(con, owner.id).all()]
     return SavedScreenListResponse(build_id=response_build_id(request), screens=screens)
 
 
@@ -217,7 +229,7 @@ def import_screens(
 def get_screen(screen_id: str, db: UserDb, owner: CurrentOwner) -> SavedScreen:
     with _user(db) as con:
         row = SavedScreens(con, owner.id).get(screen_id)
-        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
+        return _saved(row, ScreenRuns(con, owner.id))
 
 
 @router.put("/api/screens/{screen_id}")
@@ -226,7 +238,7 @@ def update_screen(
 ) -> SavedScreen:
     with _user(db) as con:
         row = SavedScreens(con, owner.id).replace(screen_id, body.name, _screen_json(body.screen))
-        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
+        return _saved(row, ScreenRuns(con, owner.id))
 
 
 @router.patch("/api/screens/{screen_id}")
@@ -235,7 +247,7 @@ def rename_screen(
 ) -> SavedScreen:
     with _user(db) as con:
         row = SavedScreens(con, owner.id).rename(screen_id, body.name)
-        return _saved(row, ScreenRuns(con, owner.id).latest(screen_id))
+        return _saved(row, ScreenRuns(con, owner.id))
 
 
 @router.delete("/api/screens/{screen_id}", status_code=204)

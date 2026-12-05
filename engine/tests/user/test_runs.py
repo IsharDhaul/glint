@@ -116,8 +116,14 @@ def test_deciding_conditions_match_the_engines_near_misses(build_a: Path) -> Non
         assert leaves[str(leaf)]["metric"] == nm.metric
         entry = item["x"][str(leaf)]
         assert entry[0] is False and entry[1] == nm.value
-        threshold = leaves[str(leaf)].get("threshold", entry[2] if len(entry) > 2 else None)
+        rest = list(entry[2:])
+        threshold = (
+            leaves[str(leaf)]["threshold"] if "threshold" in leaves[str(leaf)] else rest.pop(0)
+        )
         assert threshold == nm.threshold
+        note = ev.detail["notes"][rest.pop(0)] if rest else None
+        expected = nm.note.model_dump(mode="json") if nm.note is not None else None
+        assert note == expected, nm.ticker
 
 
 def test_first_run_has_nothing_to_compare(build_a: Path) -> None:
@@ -274,7 +280,7 @@ def test_a_group_filter_reports_its_deciding_condition(build_a: Path, tmp_path: 
 def test_previous_run_without_detail_still_gives_exact_sets(build_a: Path) -> None:
     current = run(build_a, "b")
     previous_tickers = [*current.tickers[1:], "GONE"]
-    d = diff("s1", current, None, previous_tickers=previous_tickers)
+    d = diff("s1", current, None, previous_run=("old", "", previous_tickers))
     assert [e["ticker"] for e in d["entered"]] == [current.tickers[0]]
     assert [e["ticker"] for e in d["left"]] == ["GONE"]
     assert all(e["cause"] == "not_recorded" for e in d["entered"] + d["left"])
@@ -303,3 +309,61 @@ def test_vs_median_filters_keep_each_rows_own_threshold(build_a: Path, tmp_path:
     assert b["passed"] is True and a["passed"] is False and a["value"] == -0.9
     assert isinstance(b["threshold"], float) and isinstance(a["threshold"], float)
     assert b["value"] >= b["threshold"] and a["value"] < a["threshold"]
+
+
+def test_a_null_vs_median_threshold_carries_a_reason(build_a: Path, tmp_path: Path) -> None:
+    """Review fix: with too few peers the median (so the threshold) is null while the raw value
+    is present. The entry must still say why, as the engine's near misses do."""
+    screen = Screen.model_validate(
+        {
+            "filters": {
+                "op": "and",
+                "children": [{"metric": "roic", "cmp": "vs_sector_median_gte", "value": 0.0}],
+            }
+        }
+    )
+    before = run(build_a, "a", screen)
+    cik = next(c for c, item in before.detail["rows"].items() if "f" not in item)
+    with duckdb.connect(str(build_a), read_only=True) as con:
+        (sector,) = con.execute(
+            "SELECT sector FROM metrics_snapshot WHERE cik = ?", [cik]
+        ).fetchone() or ("",)
+
+    def edit(con: duckdb.DuckDBPyConnection) -> None:
+        # Leave only this company with a roic in its sector: fewer than small_peer_group_min.
+        con.execute(
+            "UPDATE metrics_snapshot SET roic = NULL WHERE sector = ? AND cik <> ?", [sector, cik]
+        )
+
+    d = diff("s1", run(plant(build_a, tmp_path, edit), "b", screen), before)
+    [left] = [e for e in d["left"] if e["cik"] == cik]
+    after = left["changes"][0]["after"]
+    assert after["passed"] is False and after["value"] is not None and after["threshold"] is None
+    assert after["note"]["code"] == "SMALL_PEER_GROUP"
+
+
+def test_an_edit_with_a_ticker_change_is_matched_by_cik(build_a: Path, tmp_path: Path) -> None:
+    before = run(build_a, "a")
+    cik = next(c for c, item in before.detail["rows"].items() if "f" not in item)
+
+    def edit(con: duckdb.DuckDBPyConnection) -> None:
+        con.execute("UPDATE metrics_snapshot SET ticker = 'ZZNEW' WHERE cik = ?", [cik])
+
+    edited: dict[str, Any] = SCREEN.model_dump(mode="json")
+    edited["filters"]["children"][1]["value"] = 0.049  # a filter edit: not comparable
+    after = run(plant(build_a, tmp_path, edit), "b", Screen.model_validate(edited))
+    d = diff("s1", after, before)
+    assert d["comparable"] is False
+    moved = {e["cik"] for e in d["entered"] + d["left"]}
+    assert cik not in moved, "the renamed company passed both runs: neither entered nor left"
+
+
+def test_no_detail_previous_run_never_invents_a_cik_and_checks_the_hash(build_a: Path) -> None:
+    current = run(build_a, "b")
+    d = diff("s1", current, None, previous_run=("old", "", [*current.tickers, "GONE"]))
+    [gone] = d["left"]
+    assert (gone["cik"], gone["ticker"], gone["name"]) == ("", "GONE", "")
+    assert "recorded no CIK or name" in gone["note"]
+    edited = diff("s1", current, None, previous_run=("old", "other-hash", current.tickers[1:]))
+    assert edited["comparable"] is False
+    assert [e["cause"] for e in edited["entered"]] == ["screen_edited"]

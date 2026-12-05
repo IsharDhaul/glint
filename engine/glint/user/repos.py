@@ -418,6 +418,17 @@ class ScreenRuns(_OwnerScoped):
         runs = self.all(screen_id)
         return runs[0] if runs else None
 
+    def latest_matching(self, screen_id: str, screen_hash: str) -> ScreenRunRow | None:
+        """The newest run made with these filters and universe (membership hash). After an
+        edit, an older run describes a different screen, so it isn't this screen's last run."""
+        self._screen(screen_id)
+        row = self.con.execute(
+            "SELECT * FROM screen_runs WHERE screen_id = ? AND screen_hash = ? AND owner_id = ?"
+            " ORDER BY run_at DESC, rowid DESC LIMIT 1",
+            (screen_id, screen_hash, self.owner_id),
+        ).fetchone()
+        return _run(row) if row is not None else None
+
     def on_build(self, screen_id: str, build_id: str) -> ScreenRunRow | None:
         row = self.con.execute(
             "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id = ? AND owner_id = ?",
@@ -429,9 +440,11 @@ class ScreenRuns(_OwnerScoped):
         """Store `ev` as this screen's run on `ev.build_id`, with its diff against the latest
         run on another build. Idempotent: the same build and the same membership hash return
         the stored run. A re-run after the screen's filters changed replaces that build's run
-        in place (UNIQUE (screen_id, build_id))."""
-        self._screen(screen_id)
+        in place (UNIQUE (screen_id, build_id)). The screen is checked inside the write
+        transaction, so a delete that lands while the screen was being evaluated gives
+        NotFound, not a foreign-key error."""
         with write(self.con):
+            self._screen(screen_id)
             existing = self.con.execute(
                 "SELECT * FROM screen_runs WHERE screen_id = ? AND build_id = ? AND owner_id = ?",
                 (screen_id, ev.build_id, self.owner_id),
@@ -450,13 +463,13 @@ class ScreenRuns(_OwnerScoped):
                     build_id=prev["build_id"],
                     screen_hash=prev["screen_hash"],
                     tickers=_loads(prev["tickers_json"]),
-                    universe_count=int(_loads(prev["counts_json"]).get("universe", 0)),
+                    universe_count=int(_loads(prev["counts_json"])["universe"]),
                     detail=_loads(prev["detail_json"]),
                 )
                 d = diff(screen_id, ev, previous)
             else:
-                d = diff(screen_id, ev, None, previous_tickers=_loads(prev["tickers_json"]))
-                d["previous_build_id"] = prev["build_id"]
+                previous_run = (prev["build_id"], prev["screen_hash"], _loads(prev["tickers_json"]))
+                d = diff(screen_id, ev, None, previous_run=previous_run)
             counts = {"universe": ev.universe_count, "total": len(ev.tickers)}
             self.con.execute(
                 "INSERT INTO screen_runs (id, owner_id, screen_id, build_id, tickers_json,"
