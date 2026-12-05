@@ -12,3 +12,7 @@ One dated line per non-obvious choice. Round 0 lifts the plumbing out of the `ui
 
 - 2026-12-06: **Tokens live in one shared file, `web/src/app/tokens.css`**, imported by `globals.css` right after Tailwind (the split from `ui-upgrade` ce04784, without its Almanac values). Colour values are unchanged from WT-23; WT-40 replaces them with HANDOFF.md §2. `tokens.test.ts` and `tokens.type.test.ts` read the new file.
 - 2026-12-06: **Colour mixes interpolate in oklab, not oklch** (`ui-upgrade` 8096737): `--row-hover`, the banner hatch and the skeleton sheen. Two near-grey surfaces mixed in oklch can come out with a powerless hue that Chrome paints as hue 0, a faint red cast. The midpoint is the same colour as intended.
+
+## Display names
+
+- 2026-12-06: **Company names show `display_name` (contract #113), falling back to the client cleanup of the SEC name** (`ui-upgrade` 824582e). One helper, `shownName()` in `lib/names.ts`, used in the results table, near misses, the drawer, the company page head, the ticker preview and the compare tray and sheet; the compare pin reads `display_name` from the same snapshot row as `name`. `name` stays the filed name (tooltips, Sources). Display only: no screen, rank or search changes. The contract note assigned this to WT-27, which is superseded by WT-40 to WT-51.

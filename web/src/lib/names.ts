@@ -17,6 +17,14 @@ function titleWord(w: string, first: boolean): string {
   return lower.replace(/(^|[-/&.])([a-z])/g, (_, sep: string, c: string) => sep + c.toUpperCase());
 }
 
+/**
+ * The name to show for a company: the build's cleaned `display_name` (contract #113), else this
+ * file's cleanup of the SEC name. `name` itself stays the name as filed (tooltips, Sources).
+ */
+export function shownName(c: { name: string; display_name?: string | null }): string {
+  return c.display_name ?? displayName(c.name);
+}
+
 /** "ADOBE INC." → "Adobe", "UPWORK, INC" → "Upwork", "Nutex Health Inc." → "Nutex Health". */
 export function displayName(name: string): string {
   // EDGAR state tags first ("BANK OF AMERICA CORP /DE/", "ALIGHT, INC. / DELAWARE").
