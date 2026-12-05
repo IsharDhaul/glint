@@ -77,8 +77,9 @@ export function MetricsDictionary() {
         </p>
       </div>
 
-      {/* The kit's tab look (components/ui/Tabs): one line that scrolls sideways on a phone, never wraps. */}
-      <div role="tablist" aria-label="Categories" className="flex gap-1 overflow-x-auto border-b border-line">
+      {/* The kit's tab look (components/ui/Tabs): one line that scrolls sideways on a phone, never wraps.
+          The tabs sit on the sheet they filter: its firm rule is their baseline (no gap, no second line). */}
+      <div role="tablist" aria-label="Categories" className="mb-0 flex gap-1 overflow-x-auto">
         {(["all", ...cats] as const).map((c) => (
           <button
             key={c}
