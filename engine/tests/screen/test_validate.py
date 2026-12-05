@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from glint.contracts.metrics import MetricRegistry
 from glint.contracts.screen import Screen
-from glint.screen.validate import InvalidScreenError, check_screen
+from glint.screen.validate import InvalidScreenError, check_screen, describe
 
 
 def _screen(**overrides: Any) -> Screen:
@@ -63,7 +63,7 @@ def test_neutral_and_duplicate_rank_factors_are_rejected(live_registry: MetricRe
     s = _screen(
         rank={"factors": [{"metric": "roic", "weight": 1}, {"metric": "roic", "weight": 2}]}
     )
-    with pytest.raises(InvalidScreenError, match="twice"):
+    with pytest.raises(InvalidScreenError, match="already a rank factor"):
         check_screen(s, live_registry)
 
 
@@ -150,7 +150,7 @@ def test_error_names_the_filter(live_registry: MetricRegistry) -> None:
 
 
 def test_rank_score_column_needs_a_rank(live_registry: MetricRegistry) -> None:
-    with pytest.raises(InvalidScreenError, match="rank_score needs a rank block") as exc:
+    with pytest.raises(InvalidScreenError, match="add a ranking to show this column") as exc:
         check_screen(_screen(columns=["ticker", "rank_score"]), live_registry)
     assert exc.value.issues[0].path == ["columns", 1]
 
@@ -163,10 +163,30 @@ def test_rank_sum_within_sector_is_rejected(live_registry: MetricRegistry) -> No
             "factors": [{"metric": "roic", "weight": 1}, {"metric": "fcf_yield", "weight": 1}],
         }
     )
-    with pytest.raises(InvalidScreenError, match="percentile_composite"):
+    with pytest.raises(InvalidScreenError, match="average percentile"):
         check_screen(s, live_registry)
 
 
 def test_empty_exchanges_is_rejected(live_registry: MetricRegistry) -> None:
     with pytest.raises(InvalidScreenError, match="at least one exchange"):
         check_screen(_screen(universe={"exchanges": []}), live_registry)
+
+
+def test_describe_odd_paths(live_registry: MetricRegistry) -> None:
+    """Every path gets words, never a crash: groups, out-of-range indexes, other sections."""
+    s = _screen(
+        filters={"op": "and", "children": [{"op": "or", "children": [_cond("roic", "gte", 0.1)]}]},
+        columns=["ticker", "roic"],
+    )
+    r = live_registry
+    assert describe(["filters"], s, r) == "Filters"
+    assert describe(["filters", "children", 0], s, r) == "a filter group"
+    assert describe(["filters", "children", 0, "children", 0, "value"], s, r) == "ROIC filter"
+    assert describe(["filters", "children", 9, "metric"], s, r) == "a filter group"
+    assert describe(["rank", "factors", 0, "metric"], s, r) == "Ranking"  # no rank block
+    assert describe(["columns", 1], s, r) == "column ROIC"
+    assert describe(["columns", 7], s, r) == "Columns"
+    assert describe(["sort", "then", 0, "by"], s, r) == "Sort order"
+    assert describe(["universe", "exchanges"], s, r) == "Exchanges"
+    assert describe(["limit"], s, r) == "Limit"
+    assert describe([], s, r) == "Screen"

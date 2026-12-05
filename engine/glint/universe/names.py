@@ -26,7 +26,8 @@ LEGAL_FORMS = (
     "l.l.c", "lp", "l.p", "llp", "l.l.p", "nv", "n.v", "sa", "s.a", "sab de cv", "s.a.b. de c.v",
     "sa de cv", "s.a. de c.v", "ag", "se", "asa", "ab", "oyj", "spa", "s.p.a", "a/s", "a s",
     "kk", "k.k", "bhd", "berhad", "tbk", "pt", "nl", "n.l", "public ltd co", "public ltd",
-    "public limited company", "public limited",
+    "public limited company", "public limited", "s a", "s p a", "s.a.b", "s.c.a", "s.a.a",
+    "s.a.p.i. de c.v", "sapi de cv", "l p", "n v", "b.v", "bv", "a.s", "a g", "p.l.c",
 )  # fmt: skip
 
 # Words an all-capitals name keeps in a set casing (acronyms with vowels, brand casing).
@@ -45,19 +46,20 @@ CASE_EXCEPTIONS: dict[str, str] = {
         "UnitedHealth", "NextEra", "PepsiCo", "ConocoPhillips", "GoDaddy", "AutoZone",
         "CarMax", "DexCom", "FirstEnergy", "CenterPoint", "WillScot", "McCormick", "USA",
         "XPO", "VICI", "L3Harris", "MetLife", "NiSource", "ResMed", "PulteGroup", "KeyCorp",
-        "VeriSign", "MercadoLibre", "STERIS",
+        "VeriSign", "MercadoLibre", "STERIS", "SAP", "ASML", "ING", "ICON",
     )
 }  # fmt: skip
 
 SMALL_WORDS = frozenset(
-    {"A", "AN", "AND", "AS", "AT", "BY", "DE", "DEL", "DES", "DI", "DU", "E", "EL", "EN", "FOR",
-     "IN", "LA", "LE", "OF", "ON", "OR", "THE", "TO", "UND", "VE", "VON", "Y"}
+    {"AN", "AND", "AS", "AT", "BY", "DE", "DEL", "DES", "DI", "DU", "EL", "EN", "FOR",
+     "IN", "LA", "LE", "OF", "ON", "OR", "THE", "TO", "UND", "VE", "VON"}
 )  # fmt: skip
 
 _VOWELS = frozenset("AEIOUY")
 _ROMAN = re.compile(r"^[IVX]+$")
 _DOMAIN = re.compile(r"^([A-Z0-9&-]+)\.(COM|NET|ORG|AI|IO)$")
-_SLASH_TAIL = re.compile(r"\s*[/\\]\s*[A-Za-z]{0,4}\.?\s*[/\\]?\s*$")
+# Not the "/S" of "A/S" (Danish and Norwegian companies): that is a legal form, stripped below.
+_SLASH_TAIL = re.compile(r"\s*(?<![\s,]A)[/\\]\s*[A-Za-z]{0,4}\.?\s*[/\\]?\s*$")
 _FORMS = "|".join(
     re.escape(f).replace(r"\ ", r"\s+") for f in sorted(LEGAL_FORMS, key=len, reverse=True)
 )
@@ -108,26 +110,40 @@ def _case_part(part: str) -> str:
     return part.capitalize()
 
 
-def _case_word(word: str, first: bool) -> str:
+def _after_hyphen(part: str) -> str:
+    """A piece after a hyphen: a short word is a word there ("SNAP-ON" → "Snap-On")."""
+    if part.isalpha() and len(part) <= 2 and _VOWELS & set(part):
+        return part.capitalize()
+    return _case_part(part)
+
+
+def _case_word(word: str, first: bool, keep_short: bool = False) -> str:
     if word in CASE_EXCEPTIONS:
         return CASE_EXCEPTIONS[word]
     if not first and word in SMALL_WORDS:
         return word.lower()
+    if keep_short and word.isalpha() and len(word) <= 3 and word not in SMALL_WORDS:
+        return word  # the filer wrote "APA Corp": a short capitalised word is an acronym
     out: list[str] = []
     for i, piece in enumerate(word.split("'")):
         if i and len(piece) <= 1:  # possessive or contraction: MACY'S → Macy's
             out.append(piece.lower())
             continue
-        out.append("-".join(_case_part(p) for p in piece.split("-")))
+        parts = piece.split("-")
+        out.append("-".join([_case_part(parts[0]), *(_after_hyphen(p) for p in parts[1:])]))
     return "'".join(out)
 
 
-def recase(name: str) -> str:
-    """Title case for a name written in capitals; a mixed-case name is returned unchanged."""
+def recase(name: str, keep_short: bool = False) -> str:
+    """Title case for a name written in capitals; a mixed-case name is returned unchanged.
+    `keep_short`: the SEC name had lower case only in its legal form ("APA Corp", "BALL Corp").
+    If every word left is three letters or fewer ("APA", "SES AI") it is kept as written;
+    otherwise it is re-cased as usual ("ELI LILLY & Co" → "Eli Lilly")."""
     if any(ch.islower() for ch in name):
         return name
     words = _DOT_COM.sub(".COM", name).split()
-    return " ".join(_case_word(w, i == 0) for i, w in enumerate(words))
+    keep_short = keep_short and all(len(w) <= 3 for w in words)
+    return " ".join(_case_word(w, i == 0, keep_short) for i, w in enumerate(words))
 
 
 def display_name(name: str | None) -> str | None:
@@ -137,7 +153,7 @@ def display_name(name: str | None) -> str | None:
     stripped = strip_suffixes(name)
     if not stripped:
         stripped = _SLASH_TAIL.sub("", " ".join(name.split())).strip() or name.strip()
-    return recase(stripped)
+    return recase(stripped, keep_short=any(ch.islower() for ch in name))
 
 
 def display_names(names: pl.Expr) -> pl.Expr:

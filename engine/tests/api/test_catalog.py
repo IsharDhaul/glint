@@ -40,6 +40,8 @@ def test_metrics_carry_coverage_from_the_build(client: TestClient, small_data_di
     con = duckdb.connect(str(small_data_dir / "builds" / "syn-small.duckdb"), read_only=True)
     with_value, total = con.execute(
         "SELECT count(roic), count(*) FROM metrics_snapshot WHERE has_facts"
+        " AND exchange IN ('NYSE', 'Nasdaq', 'NYSE American', 'TXSE')"
+        " AND kind IN ('operating', 'synthetic')"
     ).fetchone() or (0, 0)
     con.close()
     roic = next(m for m in metrics if m["id"] == "roic")

@@ -41,10 +41,14 @@ def coverage(con: duckdb.DuckDBPyConnection, metric_ids: Iterable[str]) -> dict[
     ).fetchone()
     assert row is not None
     total, values = int(row[0]), row[1:]
-    return {
-        i: (round(int(n) / total, DIGITS) if total else None)
-        for i, n in zip(ids, values, strict=True)
-    }
+    return {i: (_share(int(n), total) if total else None) for i, n in zip(ids, values, strict=True)}
+
+
+def _share(n: int, total: int) -> float:
+    """n / total rounded, but never 1.0 unless every company has a value, nor 0.0 unless none
+    does: "full coverage" is a claim, not a rounding."""
+    step = 10.0**-DIGITS
+    return min(max(round(n / total, DIGITS), step if n else 0.0), 1.0 - step if n < total else 1.0)
 
 
 def with_coverage(

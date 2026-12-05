@@ -1,5 +1,6 @@
 """Metric constants from `config/thresholds.yaml` (principle 8: thresholds live in config)."""
 
+import math
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -22,6 +23,15 @@ class Bound:
     high: float | None
 
 
+def _side(metric_id: object, v: object) -> float | None:
+    """One side of a bound: a finite number or null (not text, a bool, NaN or infinity)."""
+    if v is None:
+        return None
+    if isinstance(v, bool) or not isinstance(v, int | float) or not math.isfinite(v):
+        raise ContractError(f"plausibility.{metric_id}: {v!r} is not a finite number or null")
+    return float(v)
+
+
 def parse_bounds(doc: dict[str, Any] | None) -> tuple[Bound, ...]:
     """thresholds.yaml `plausibility`: `metric_id: [low, high]`, null for an open side."""
     out: list[Bound] = []
@@ -29,7 +39,7 @@ def parse_bounds(doc: dict[str, Any] | None) -> tuple[Bound, ...]:
         sides: list[Any] = cast(list[Any], pair) if isinstance(pair, list) else []
         if len(sides) != 2:
             raise ContractError(f"plausibility.{metric_id}: expected [low, high], got {pair!r}")
-        low, high = (None if v is None else float(v) for v in sides)
+        low, high = (_side(metric_id, v) for v in sides)
         if low is None and high is None:
             raise ContractError(f"plausibility.{metric_id}: both sides are null")
         if low is not None and high is not None and low >= high:

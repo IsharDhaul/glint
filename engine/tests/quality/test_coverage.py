@@ -4,7 +4,7 @@ import duckdb
 import pytest
 
 from glint.contracts.db import SNAPSHOT_FIXED_COLUMNS
-from glint.quality.coverage import coverage
+from glint.quality.coverage import _share, coverage  # pyright: ignore[reportPrivateUsage]
 
 FIXED = ", ".join(f"{name} {sql}" for name, sql in SNAPSHOT_FIXED_COLUMNS)
 
@@ -64,3 +64,12 @@ def test_an_id_the_snapshot_lacks_is_left_out() -> None:
 def test_order_does_not_matter(ids: list[str]) -> None:
     con = _snapshot([("1", "NYSE", "operating", True, 0.1, None)])
     assert coverage(con, ids)["roic"] == 1.0
+
+
+def test_rounding_never_claims_full_or_empty_coverage() -> None:
+
+    assert _share(29_999, 30_000) == 0.9999  # not 1.0
+    assert _share(1, 30_000) == 0.0001  # not 0.0
+    assert _share(30_000, 30_000) == 1.0
+    assert _share(0, 30_000) == 0.0
+    assert _share(2, 3) == 0.6667

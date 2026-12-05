@@ -128,7 +128,7 @@ def _rank_issues(screen: Screen, registry: MetricRegistry) -> list[ScreenIssue]:
     if screen.rank is None:
         if RANK_SCORE in screen.columns:
             i = screen.columns.index(RANK_SCORE)
-            return [ScreenIssue(path=["columns", i], message="rank_score needs a rank block")]
+            return [ScreenIssue(path=["columns", i], message="add a ranking to show this column")]
         return []
     issues: list[ScreenIssue] = []
     if screen.rank.method is RankMethod.RANK_SUM and screen.rank.within is Within.SECTOR:
@@ -137,22 +137,23 @@ def _rank_issues(screen: Screen, registry: MetricRegistry) -> list[ScreenIssue]:
         issues.append(
             ScreenIssue(
                 path=["rank", "within"],
-                message="rank_sum ranks aren't comparable across sectors; "
-                "use percentile_composite for within: sector",
+                message="sums of ranks aren't comparable across sectors of different "
+                "sizes; rank by average percentile to rank within each sector",
             )
         )
     seen: set[str] = set()
     for i, f in enumerate(screen.rank.factors):
         path: list[str | int] = ["rank", "factors", i, "metric"]
         if f.metric in seen:
-            issues.append(ScreenIssue(path=path, message=f"factor {f.metric!r} appears twice"))
+            issues.append(ScreenIssue(path=path, message="this metric is already a rank factor"))
         seen.add(f.metric)
         m = registry.get(f.metric)
         if m is not None and m.better is Better.NEUTRAL:
             issues.append(
                 ScreenIssue(
                     path=path,
-                    message=f"{f.metric!r} has no better direction, so it can't be a rank factor",
+                    message=f"{m.name} has no better direction (higher is neither better nor "
+                    "worse), so it can't be a rank factor",
                 )
             )
     return issues

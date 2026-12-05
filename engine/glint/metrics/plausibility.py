@@ -11,6 +11,7 @@ info notes on the same cell and keeps the one it displaces in its message, so no
 A null value is never extreme: its null reason stays.
 """
 
+import math
 from collections.abc import Iterable
 
 import polars as pl
@@ -54,20 +55,22 @@ def message(b: Bound, unit: Unit) -> str:
 
 def is_outside(b: Bound, x: float | None) -> bool:
     """The scalar form of `outside`, for builds written without polars (the synthetic build)."""
-    if x is None:
+    if x is None or math.isnan(x):
         return False
     return (b.low is not None and x < b.low) or (b.high is not None and x > b.high)
 
 
 def outside(b: Bound) -> pl.Expr:
-    """True where the value is present and below `low` or above `high` (the bounds are inside)."""
+    """True where the value is present and below `low` or above `high` (the bounds are inside).
+    NaN is never flagged (no metric should emit one; if one does, "outside the usual range"
+    would be the wrong message), matching `is_outside`."""
     v = pl.col(b.metric_id)
     cond = pl.lit(False)
     if b.low is not None:
         cond = cond | (v < b.low)
     if b.high is not None:
         cond = cond | (v > b.high)
-    return v.is_not_null() & cond
+    return v.is_not_null() & v.is_not_nan() & cond
 
 
 def apply_plausibility(

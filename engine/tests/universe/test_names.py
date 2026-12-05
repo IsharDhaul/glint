@@ -30,10 +30,63 @@ NAMES = Path(__file__).parent / "fixtures" / "sec_company_names.txt"
         ("Accenture plc", "Accenture"),
         ("Booking Holdings Inc.", "Booking Holdings"),
         ("HP INC", "HP"),
+        # Foreign legal forms (review findings): never "Genmab a" or "Telefonica S a".
+        ("GENMAB A/S", "Genmab"),
+        ("Ascendis Pharma A/S", "Ascendis Pharma"),
+        ("FLSMIDTH & CO. A/S", "Flsmidth"),
+        ("TELEFONICA S A", "Telefonica"),
+        ("SOLVAY S A /ADR/", "Solvay"),
+        ("NATUZZI S P A", "Natuzzi"),
+        ("GRUPO TELEVISA, S.A.B.", "Grupo Televisa"),
+        ("HERMES INTERNATIONAL S.C.A.", "Hermes International"),
+        ("BETTERWARE DE MEXICO, S.A.P.I. DE C.V", "Betterware de Mexico"),
+        ("Cia de Minas Buenaventura S.A.A.", "Cia de Minas Buenaventura"),
+        ("HEINEKEN HOLDING N V", "Heineken Holding"),
+        ("FERRELLGAS PARTNERS L P", "Ferrellgas Partners"),
+        ("InoBat B.V.", "InoBat"),
+        ("Turk Altin Isletmeleri A.S./ADR", "Turk Altin Isletmeleri"),
+        ("DEUTSCHE LUFTHANSA A G   /FI", "Deutsche Lufthansa"),
+        ("Unicaja Banco S.A/ADR", "Unicaja Banco"),  # "S.A/ADR" is not "A/S"
+        ("British American Tobacco p.l.c.", "British American Tobacco"),
+        # Capitals the filer chose, with only the legal form in lower case.
+        ("APA Corp", "APA"),
+        ("NIO Inc.", "NIO"),
+        ("SES AI Corp", "SES AI"),
+        ("BALL Corp", "Ball"),
+        ("ELI LILLY & Co", "Eli Lilly"),
+        ("PACIFIC GAS & ELECTRIC Co", "Pacific Gas & Electric"),
+        # Brand casing and hyphens.
+        ("SAP SE", "SAP"),
+        ("ASML HOLDING NV", "ASML Holding"),
+        ("ING GROEP NV", "ING Groep"),
+        ("SNAP-ON INC", "Snap-On"),
+        ("TRUSTCO BANK CORP N Y", "Trustco Bank Corp N Y"),
     ],
 )
 def test_known_names(sec: str, shown: str) -> None:
     assert display_name(sec) == shown
+
+
+# Independent of the cleaner's own LEGAL_FORMS list, so a form it doesn't know still fails.
+_LOWER_LETTER_TAIL = re.compile(r"\s[a-z]$")  # "Genmab a": a legal form cut in half
+_DOTTED_TAIL = re.compile(r"(?:\b[A-Za-z]\.){2,}[A-Za-z]?\.?$")  # "S.A.B.", "N.V."
+_SPACED_FORMS = re.compile(r"\s(?:S A|S P A|N V|L P|A G|A S|A/S)$", re.IGNORECASE)
+KEPT_DOTTED = {"B.C.", "N.A."}  # British Columbia, a US bank's "National Association"
+
+
+def test_no_display_name_ends_in_a_foreign_or_spaced_form() -> None:
+    names = [n for n in NAMES.read_text().splitlines() if n.strip()]
+    bad: list[tuple[str, str]] = []
+    for n in names:
+        shown = display_name(n) or ""
+        dotted = _DOTTED_TAIL.search(shown)
+        if (
+            _LOWER_LETTER_TAIL.search(shown)
+            or _SPACED_FORMS.search(shown)
+            or (dotted and dotted[0].split(",")[-1] not in KEPT_DOTTED)
+        ):
+            bad.append((n, shown))
+    assert bad == []
 
 
 def test_mixed_case_keeps_the_filers_casing() -> None:

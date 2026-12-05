@@ -66,6 +66,10 @@ def test_sizes_prices_returns_and_scores_have_no_bounds() -> None:
         ({"roic": [1.0, 1.0]}, "not below"),
         ({"roic": [1.0]}, "expected \\[low, high\\]"),
         ({"roic": 1.0}, "expected \\[low, high\\]"),
+        ({"roic": [float("nan"), 1.0]}, "not a finite number"),
+        ({"roic": [-1.0, float("inf")]}, "not a finite number"),
+        ({"roic": ["x", 1.0]}, "not a finite number"),
+        ({"roic": [True, 2.0]}, "not a finite number"),
     ],
 )
 def test_parse_bounds_rejects_bad_entries(doc: dict[str, object], error: str) -> None:
@@ -134,6 +138,19 @@ def test_outside_values_get_extreme_value_and_keep_their_value() -> None:
     assert msgs[0] == "outside the usual range (-100.0% to 100.0%): check the inputs"
     assert msgs[3] == msgs[0] + "; also: used the 21% rate"  # ... and keeps it in the message
     assert msgs[4:] == ["no ebit", "uses derived input: x"]
+
+
+def test_nan_and_infinity_are_treated_alike_in_both_forms() -> None:
+    """NaN is never flagged (polars would sort it above every bound); infinity is outside."""
+    b = Bound("roic", -1.0, 1.0)
+    frame = pl.DataFrame(
+        {"cik": ["1", "2", "3"], "roic": [float("nan"), float("inf"), float("-inf")],
+         "roic__code": [None, None, None], "roic__msg": [None, None, None]},
+        schema_overrides={"roic__code": pl.String, "roic__msg": pl.String},
+    )  # fmt: skip
+    codes = apply_plausibility(frame, load_registry(), [b])["roic__code"].to_list()
+    assert codes == [None, EXTREME, EXTREME]
+    assert [is_outside(b, x) for x in frame["roic"].to_list()] == [False, True, True]
 
 
 def test_a_bound_for_a_metric_not_in_the_frame_is_skipped() -> None:
