@@ -153,7 +153,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
           )}
         </p>
         {/* What the row does when clicked; the link above says it to screen readers. */}
-        <span aria-hidden className="inline-block text-label font-medium text-brand underline decoration-line-strong underline-offset-4 group-hover:decoration-brand">
+        <span aria-hidden className="inline-block text-label text-ink-soft underline decoration-line-strong underline-offset-4 group-hover:text-ink group-hover:decoration-ink">
           Open in the screener
         </span>
       </div>
@@ -198,7 +198,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
         {preset.misses && preset.misses.length > 0 && (
           <>
             <h4 className="pt-1 text-label font-medium text-muted">What it misses</h4>
-            <ul className="list-disc space-y-0.5 pl-4 text-label text-ink-soft">
+            <ul className="list-[square] space-y-0.5 pl-4 text-label text-ink-soft marker:text-muted">
               {preset.misses.map((m) => (
                 <li key={m}>{m}</li>
               ))}

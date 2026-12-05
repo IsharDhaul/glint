@@ -188,3 +188,4 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
 - 2026-12-05: **Research:**
   - the history charts no longer stand as four equal tiles (unslop's chart hierarchy; Almanac's "one chart, set large"). On the company page the first series, revenue, leads across the sheet at 160px, with the other three in a row beneath it. A container query decides it, so the narrow drawer keeps its two equal columns. The series are the same four.
   - a chart's legend drops under its name in a narrow column instead of breaking the name ("Share count / change" in the drawer).
+- 2026-12-05: **Presets:** each row had three emphasised things (the name, the count and a brand-coloured "Open in the screener" cue). The cue is the row's affordance, not its content, so it reads quiet in `ink-soft` and darkens with the row's hover. "What it misses" takes the same square marker as "Looks for", in `muted`, instead of a round disc.
