@@ -26,7 +26,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 77.299939
       },
@@ -2067,7 +2067,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 89.373065
       },
@@ -3066,7 +3066,7 @@
           "message": "Foreign filer: price basis not comparable until F20."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -8072,7 +8072,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 2.661619
       },
@@ -12177,7 +12177,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -13763,7 +13763,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -14014,7 +14014,7 @@
           "message": "Not meaningful for Banks."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -14285,7 +14285,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 26.967733
       },
@@ -14699,7 +14699,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 11.87972
       },
@@ -14994,7 +14994,7 @@
           "message": "Not meaningful for Capital Markets."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -16607,7 +16607,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 11.389366
       },
@@ -21079,7 +21079,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -21392,7 +21392,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 26.031073
       },
@@ -22044,7 +22044,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 77.064182
       },
@@ -22481,7 +22481,7 @@
           "message": "Not meaningful for Insurance."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -22696,7 +22696,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -24224,7 +24224,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 15.128869
       },
@@ -25681,7 +25681,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -27505,7 +27505,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 7.656776
       },
@@ -30994,7 +30994,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 69.400387
       },
@@ -31205,7 +31205,7 @@
           "message": "Not meaningful for Insurance."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -31841,7 +31841,7 @@
           "message": "Not meaningful for Banks."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -32076,7 +32076,7 @@
           "message": "Denominator ≤ 0: not meaningful."
         },
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": null
       },
@@ -33108,7 +33108,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 150.876707
       },
@@ -35496,7 +35496,7 @@
         "name": "ev_ebit",
         "note": null,
         "period_end": "2026-01-02",
-        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
+        "source": "metric ev_ebit: enterprise_value / ebit_ttm (EBIT = reported operating income; for a company that files no operating-income line, income before taxes + interest expense, marked DERIVED_INPUT; never for banks, insurers or capital-markets firms). Null (NEGATIVE_DENOMINATOR) if EBIT ≤ 0.",
         "unit": "x",
         "value": 110.160865
       },
