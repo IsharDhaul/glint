@@ -306,3 +306,30 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
   - on the company page, a single flag beside five key metrics leaves half a column empty; stack the flags under the metrics when there are one or two;
   - the stub page's figure floats beside the column; set it inside the column;
   - what the old pages did better: `/` opened straight into the Screener (your move, with redirects); three preset cards compared side by side in one fold; and a lone flag sat under full-width key metrics.
+
+## Summary (2026-12-05)
+
+- **Theme: Hallmark's Almanac**, dealt 1 of 3 for "a dense, data-heavy stock screener". It replaces the Night/Assay forest, sand and purple; the theme names stay, because `Theme` is a contract enum.
+  - Why: a reference book's register suits figures that have to be trusted. It has cool slate stock, a pale printed sheet, blue-black ink, two rule weights, square corners, mono figures right-aligned in columns, and one magenta for where the page points.
+  - IBM Plex stands in for Almanac's faces, because the brief allowed no new font packages.
+- **Per screen (Phase 3, then unslop in Phase 4):**
+  - **Shell:** Home in the rail, no worktree codes, the paper-only disclaimer without its pill, 32px controls, a favicon.
+  - **Home (new at `/`):** a short intro, then a ruled index with one row per feature. The Screener moved to `/screener`, and old links redirect.
+  - **Screener:** the sieve as a ruled sheet of trays (bars animate a clip), sheets under the firm rule, mono for figures only, 32px controls, the closed drawer clipped on phones.
+  - **Research:** the company as the head with figures in a ruled row, two columns of sheets, and the first history series leading.
+  - **Presets:** a ruled list instead of boxed cards.
+  - **Metrics:** a dictionary with a margin column, tabs standing on the sheet.
+  - **About:** a document with a sticky ruled contents column, 16px prose.
+  - **Stubs:** a statement under a firm rule, and one real action.
+- **What unslop added:** the working features lead on Home; the sheets' rules line up across columns; the Screener's name wraps instead of truncating on phones; one leading history chart; a quieter preset cue; square markers on every list; the tabs on their sheet; and the row-hover red-cast token fix it surfaced.
+- **What hairline added:**
+  - the figures: one per Home row, one per stub page, the sieve on the zero-result sheet, a basket in `EmptyState`, and a playing belt in the page-level loading states;
+  - their behaviour: aria-hidden, in token colours (their lit part in ink after the review), loaded on demand, and still under reduced motion.
+- **After the pause:** rebased onto main (#113–#116), and company names come from `display_name`.
+- **Leftovers and uncertainties:**
+  - the open review findings listed above;
+  - the three linter false positives;
+  - the hairline package and the ownership of the paths the branch touched, both to be settled in the PR;
+  - Atkinson unused but still installed;
+  - the verbatim copy that now reads slightly off;
+  - `origin/ui-upgrade` still holds the pre-rebase history.
