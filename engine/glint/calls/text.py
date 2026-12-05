@@ -1,16 +1,17 @@
 """Words and lexicon matches: one definition shared by the generator and the stress features.
 
-A word is a run of letters or digits, joined across an inner apostrophe, full stop or hyphen
-("don't", "4.2", "cold-chain" are one word each). A lexicon term is one or more words; it matches
-case-insensitively on whole words, with any whitespace between its words and either apostrophe
-(' or ’). Within one lexicon, matches never overlap: the longest term wins.
+A word is a run of letters or digits, joined across an inner apostrophe, full stop or hyphen,
+or a comma between digits ("don't", "4.2", "12,400", "cold-chain" are one word each). A lexicon
+term is one or more words; it matches case-insensitively on whole words, with any whitespace
+between its words and either apostrophe (' or ’). Within one lexicon, matches never overlap:
+the longest term wins.
 """
 
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’.\-][A-Za-z0-9]+)*")
+WORD_RE = re.compile(r"[A-Za-z0-9]+(?:(?:['’.\-]|(?<=\d),(?=\d))[A-Za-z0-9]+)*")
 _TERM_WORD_RE = re.compile(r"[a-z0-9]+(?:['.\-][a-z0-9]+)*")
 _LEFT = r"(?<![A-Za-z0-9'’.\-])"
 _RIGHT = r"(?![A-Za-z0-9]|['’.\-][A-Za-z0-9])"

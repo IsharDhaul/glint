@@ -124,3 +124,11 @@ def test_matcher_rules() -> None:
     assert m.find("") == [] and Matcher([]).find("anything") == []
     longest = Matcher(["too early", "too early to say"])
     assert [x.term for x in longest.find("It's too early to say.")] == ["too early to say"]
+
+
+def test_word_rule() -> None:
+    from glint.calls.text import word_count  # noqa: PLC0415
+
+    assert word_count("We shipped 12,400 units, up 4.2% at $1,240.5 million.") == 9
+    assert word_count("don't cold-chain I'll") == 3
+    assert word_count("one, two") == 2
