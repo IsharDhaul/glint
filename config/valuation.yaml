@@ -11,6 +11,6 @@ dcf:
   min_discount_minus_terminal: null   # smallest allowed gap between discount and terminal growth
 
 peers:
-  min_peers: null                     # below this, fall back to the whole sector (SMALL_PEER_GROUP)
-  size_band: null                     # peer market cap within [1/x, x] of the company's
+  min_peers: 5                        # below this, fall back to the whole sector (SMALL_PEER_GROUP)
+  size_band: 4                        # peer market cap within [1/x, x] of the company's
   metrics: [pe_ttm, ev_ebit, ev_sales, p_fcf, fcf_yield]   # registry ids (a test checks them)
