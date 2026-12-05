@@ -199,3 +199,15 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
 ## Hairline figures (Phase 5)
 
 - 2026-12-05: **`@lucasmarkes/hairline` 0.5.1 is added, pinned exactly like the rest of `web/`'s dependencies.** It is the one new dependency, the exception you chose. It is MIT-licensed, with no dependencies of its own and React 18+ as a peer. Its code makes no network calls (no `fetch`, XHR or beacon in `dist/`). No hairline skill is installed, so it is used as its README describes.
+- 2026-12-05: **One wrapper, `components/ui/Figure.tsx`, for every figure:**
+  - `aria-hidden` (decoration beside words that say it all; none of the figures used is focusable, so Riffle, the focusable one, is left out);
+  - drawn in the theme's tokens through the `.hairline` rule in `globals.css`: the lit part in the hand's magenta, silhouettes `ink-soft`, other strokes `muted`, what recedes `line-strong`, and the plate set to the surface the figure sits on (`on="paper" | "ground"`);
+  - loaded on its own with `next/dynamic`, so a page pays only when it shows one, with a 5:4 box held until it draws (and with scripting off);
+  - under reduced motion a figure ignores the pointer, and a playing one rests.
+- 2026-12-05: **Where the figures stand:**
+  - one per Home feature row, chosen for what the feature does: sieve (Screener), loupe (Research), drawer (Presets), format (Metrics), query (About), phone (Calls), laptop (Pitches), vault (Paper fund), hub (Agent room), lockers (Saved screens);
+  - each stub page shows its own figure, from `STUBS[route].figure` in `nav.ts`, so Home and the stub share one source (exploded for one pitch, relay for one debate, patch for Settings);
+  - the Screener's zero-result sheet shows the sieve;
+  - the shared `EmptyState` shows a bare basket by default (the kitchen sink's "No positions yet" shows the vault);
+  - the page-level loading states (screener results, company page, presets, metrics) show the belt figure playing.
+- 2026-12-05: **Hallmark gate 80 (the drawn illustration) is waived in the stamp,** because you asked for these figures.

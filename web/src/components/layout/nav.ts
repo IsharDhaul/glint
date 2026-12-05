@@ -1,3 +1,5 @@
+import type { FigureName } from "@/components/ui/Figure";
+
 // Every route and nav entry Glint will have (PLAN.md §4.9), registered once so later web
 // worktrees fill pages without touching the shell. An entry whose page isn't built yet points at
 // a stub page naming the worktree that builds it.
@@ -35,14 +37,15 @@ export const NAV_SETTINGS: NavEntry = { kind: "link", label: "Settings", href: "
 
 export const NAV_ALL: NavEntry[] = [...NAV_MAIN, ...NAV_LIBRARY, NAV_SETTINGS];
 
-/** The stub routes this worktree registers, with what each will hold (for the stub pages). */
-export const STUBS: Record<string, { title: string; builtIn: string; what: string }> = {
-  "/calls": { title: "Calls", builtIn: "WT-31", what: "Fictional earnings calls about fictional companies, with the stress reader. Real companies have no transcript source yet." },
-  "/pitches": { title: "Pitches", builtIn: "WT-32", what: "Long and short pitches made from a research report, with PPTX and print exports." },
-  "/pitches/[id]": { title: "Pitch", builtIn: "WT-32", what: "One pitch and its print layout. Every number comes from the research digest." },
-  "/fund": { title: "Paper fund", builtIn: "WT-34", what: "Positions, NAV against SPY, exposure against the mandate's limits, and the decision ledger. Paper money only." },
-  "/room": { title: "Agent room", builtIn: "WT-34", what: "Debates between the analyst, risk and PM agents, each turn shown after it passes grounding." },
-  "/room/[id]": { title: "Debate", builtIn: "WT-34", what: "One debate: the turns, the mandate checks, and your decision." },
-  "/settings": { title: "Settings", builtIn: "WT-34", what: "Theme, the mandate editor, and this month's model spend against the budget." },
-  "/saved": { title: "Saved screens", builtIn: "WT-27", what: "Saved screens and watchlists, with each screen's run history per build." },
+/** The stub routes this worktree registers, with what each will hold (for the stub pages), and
+ * the line figure Home and the stub page show for it (components/ui/Figure). */
+export const STUBS: Record<string, { title: string; builtIn: string; what: string; figure: FigureName }> = {
+  "/calls": { title: "Calls", builtIn: "WT-31", what: "Fictional earnings calls about fictional companies, with the stress reader. Real companies have no transcript source yet.", figure: "phone" },
+  "/pitches": { title: "Pitches", builtIn: "WT-32", what: "Long and short pitches made from a research report, with PPTX and print exports.", figure: "laptop" },
+  "/pitches/[id]": { title: "Pitch", builtIn: "WT-32", what: "One pitch and its print layout. Every number comes from the research digest.", figure: "exploded" },
+  "/fund": { title: "Paper fund", builtIn: "WT-34", what: "Positions, NAV against SPY, exposure against the mandate's limits, and the decision ledger. Paper money only.", figure: "vault" },
+  "/room": { title: "Agent room", builtIn: "WT-34", what: "Debates between the analyst, risk and PM agents, each turn shown after it passes grounding.", figure: "hub" },
+  "/room/[id]": { title: "Debate", builtIn: "WT-34", what: "One debate: the turns, the mandate checks, and your decision.", figure: "relay" },
+  "/settings": { title: "Settings", builtIn: "WT-34", what: "Theme, the mandate editor, and this month's model spend against the budget.", figure: "patch" },
+  "/saved": { title: "Saved screens", builtIn: "WT-27", what: "Saved screens and watchlists, with each screen's run history per build.", figure: "lockers" },
 };

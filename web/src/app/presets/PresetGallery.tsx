@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isRedFlagPreset } from "@/components/company/RedFlags";
 import { StatusBanner } from "@/components/screener/StatusBanner";
+import { Figure } from "@/components/ui/Figure";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets, useSnapshot } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
@@ -69,12 +70,15 @@ export function PresetGallery() {
       <StatusBanner error={list.error ?? metrics.error} />
 
       {list.isPending ? (
-        <div className="divide-y divide-line border-t-2 border-rule bg-paper" role="status" aria-label="Loading presets">
-          {Array.from({ length: 3 }, (_, k) => (
-            <div key={k} className="p-panel">
-              <div className="skeleton h-28" />
-            </div>
-          ))}
+        <div className="space-y-3" role="status" aria-label="Loading presets">
+          <Figure name="slow" play on="ground" className="w-20" />
+          <div className="divide-y divide-line border-t-2 border-rule bg-paper">
+            {Array.from({ length: 3 }, (_, k) => (
+              <div key={k} className="p-panel">
+                <div className="skeleton h-28" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         groups.map((g) => (

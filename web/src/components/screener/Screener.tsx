@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStableCallback } from "@/lib/useStableCallback";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
@@ -36,6 +36,7 @@ import { NearMisses } from "./NearMisses";
 import { RemovedPanel } from "./RemovedPanel";
 import { type Include } from "./NearMisses";
 import { Button } from "@/components/ui/Button";
+import { Figure } from "@/components/ui/Figure";
 import { relaxCondition } from "@/lib/screen/relax";
 import { describeThreshold } from "@/lib/screen/nearMiss";
 import { ResultsTable } from "./ResultsTable";
@@ -562,6 +563,7 @@ export function Screener() {
             </div>
           ) : result.isPending && !result.isError && !nothingComing ? (
             <div className="space-y-1" role="status" aria-label="Loading results">
+              <Figure name="slow" play on="ground" className="mb-3 w-20" />
               {Array.from({ length: 8 }, (_, k) => (
                 <div key={k} className="skeleton h-row" />
               ))}
@@ -652,9 +654,9 @@ function EmptyResult({
   const binding = funnel.find((s) => s.binding);
   if (filters === 0) {
     return (
-      <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
+      <EmptySheet>
         <p className="text-prose text-ink-soft">The universe itself is empty. Widen it with the universe rules above.</p>
-      </div>
+      </EmptySheet>
     );
   }
   if (best && best.inc) {
@@ -664,7 +666,7 @@ function EmptyResult({
     const added = best.inc.count - best.inc.current;
     const target = best.m.value === null ? "" : ` to ${describeThreshold({ ...best.m, threshold: best.m.value }, metrics).replace(/^(≥|≤|>|<|between|percentile ≥|percentile ≤)\s*/, "")}`;
     return (
-      <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
+      <EmptySheet>
         <p className="text-prose text-ink-soft">
           {noneLine(filters)} {verb} {name}
           {target} adds {formatCount(added)} {added === 1 ? "company" : "companies"}.
@@ -673,11 +675,11 @@ function EmptyResult({
           {{ Lowering: "Lower", Raising: "Raise", Widening: "Widen" }[verb]} {name}
           {target}
         </Button>
-      </div>
+      </EmptySheet>
     );
   }
   return (
-    <div className="space-y-3 border-t-2 border-rule bg-paper p-panel">
+    <EmptySheet>
       <p className="text-prose text-ink-soft">
         {noneLine(filters)}
         {binding && filters > 1
@@ -686,6 +688,16 @@ function EmptyResult({
             ? " Most of the companies it removes have no value for it, so try letting missing values pass."
             : ""}
       </p>
+    </EmptySheet>
+  );
+}
+
+/** The sheet a zero-result answer sits on, with the sieve's line figure beside the words. */
+function EmptySheet({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-5 border-t-2 border-rule bg-paper p-panel">
+      <Figure name="sieve" className="hidden w-20 sm:block" />
+      <div className="min-w-0 space-y-3">{children}</div>
     </div>
   );
 }

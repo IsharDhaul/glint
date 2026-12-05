@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { CompanyView } from "@/components/company/CompanyView";
 import { RedFlags } from "@/components/company/RedFlags";
+import { Figure } from "@/components/ui/Figure";
 import { Icon } from "@/components/ui/Icon";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useCompany, useMetrics, useSnapshot } from "@/lib/api/hooks";
@@ -56,6 +57,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
         <StatusBanner error={err} />
       ) : !company.data || !metrics.data ? (
         <div className="space-y-2" role="status" aria-label="Loading company">
+          <Figure name="slow" play on="ground" className="mb-3 w-20" />
           {Array.from({ length: 8 }, (_, k) => (
             <div key={k} className="skeleton h-6" />
           ))}

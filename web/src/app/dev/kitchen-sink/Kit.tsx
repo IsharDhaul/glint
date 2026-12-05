@@ -163,7 +163,7 @@ function KitColumn({ theme }: { theme: Theme }) {
         </div>
       </Panel>
 
-      <EmptyState title="No positions yet" action={<Button variant="primary">Start the paper fund</Button>}>
+      <EmptyState title="No positions yet" figure="vault" on="ground" action={<Button variant="primary">Start the paper fund</Button>}>
         An empty state says what isn&apos;t here and offers the next action.
       </EmptyState>
 

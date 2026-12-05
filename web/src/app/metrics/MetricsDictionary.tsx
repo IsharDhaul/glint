@@ -3,6 +3,7 @@
 import { Formula } from "@/components/ui/Formula";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
+import { Figure } from "@/components/ui/Figure";
 import { useMetrics } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
@@ -97,6 +98,9 @@ export function MetricsDictionary() {
 
       {metrics.isPending ? (
         <div className="divide-y divide-line border-t-2 border-rule bg-paper" role="status" aria-label="Loading metrics">
+          <div className="p-panel">
+            <Figure name="slow" play className="w-20" />
+          </div>
           {Array.from({ length: 6 }, (_, k) => (
             <div key={k} className="p-panel">
               <div className="skeleton h-24" />
