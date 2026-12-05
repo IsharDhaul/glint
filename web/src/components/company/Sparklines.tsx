@@ -22,10 +22,15 @@ export default function Sparklines({ history, metrics }: { history: Record<strin
   const ids = Object.keys(history).filter((id) => (history[id]?.length ?? 0) > 0);
   if (ids.length === 0) return <p className="text-prose text-ink-soft">This build keeps no history for this company.</p>;
   return (
-    <div className="grid gap-x-8 gap-y-5 border-t-2 border-rule bg-paper p-panel sm:grid-cols-2">
-      {ids.map((id) => (
-        <Chart key={id} def={metrics.get(id) ?? { id, name: id, unit: "score" }} points={history[id] ?? []} />
-      ))}
+    // Where there is room (the company page), the first series leads, set large across the sheet,
+    // and the rest sit in a row beneath it; a narrow sheet (the drawer) keeps two equal columns.
+    // Container queries, so each place gets what fits its own width.
+    <div className="@container border-t-2 border-rule bg-paper p-panel">
+      <div className="grid gap-x-8 gap-y-5 @sm:grid-cols-2 @4xl:grid-cols-3">
+        {ids.map((id, i) => (
+          <Chart key={id} lead={i === 0} def={metrics.get(id) ?? { id, name: id, unit: "score" }} points={history[id] ?? []} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -33,7 +38,7 @@ export default function Sparklines({ history, metrics }: { history: Record<strin
 const periodLabel = (p: { basis: "fy" | "ttm"; period_end: string }) =>
   p.basis === "fy" ? `FY${p.period_end.slice(0, 4)}` : `TTM to ${formatDate(p.period_end).slice(0, 7)}`;
 
-function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
+function Chart({ def, points, lead = false }: { def: Def; points: HistoryPoint[]; lead?: boolean }) {
   const pts: Pt[] = points.map((p) => ({ ...p, t: Date.parse(`${p.period_end}T00:00:00Z`) }));
   const fy = pts.filter((p) => p.basis === "fy").sort((a, b) => a.t - b.t);
   const ttm = pts.filter((p) => p.basis === "ttm").sort((a, b) => a.t - b.t);
@@ -63,8 +68,9 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
   const patternId = `gap-${def.id}`;
 
   return (
-    <figure aria-label={summary} className="space-y-1">
-      <figcaption className="flex items-baseline justify-between gap-2">
+    <figure aria-label={summary} className={`min-w-0 space-y-1 ${lead ? "@4xl:col-span-3" : ""}`}>
+      {/* In a narrow column the legend drops under the name rather than breaking it. */}
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <span className="text-label font-medium text-ink">{def.name}</span>
         <span aria-hidden className="flex items-center gap-3 text-meta text-muted">
           <span className="inline-flex items-center gap-1">
@@ -78,7 +84,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
         </span>
       </figcaption>
       {present.length > 1 ? (
-        <div className="h-20">
+        <div className={lead ? "h-20 @4xl:h-40" : "h-20"}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }} accessibilityLayer>
               <defs>
@@ -116,7 +122,7 @@ function Chart({ def, points }: { def: Def; points: HistoryPoint[] }) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="flex h-20 items-center text-meta text-muted">Not enough history to draw.</p>
+        <p className={`flex items-center text-meta text-muted ${lead ? "h-20 @4xl:h-40" : "h-20"}`}>Not enough history to draw.</p>
       )}
       {first && last && (
         <p aria-hidden className="flex justify-between gap-3 text-meta text-muted tabular-nums">

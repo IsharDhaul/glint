@@ -185,3 +185,6 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
 - 2026-12-05: **Screener:**
   - the Sieve head is 32px tall like the Filters head beside it, so the two sheets' firm rules line up (they sat 8px apart);
   - on phones the screen's name wraps onto a second line instead of truncating ("Quality comp…" beside the Presets and More menus); wide screens still truncate a very long name, with the full name in its title.
+- 2026-12-05: **Research:**
+  - the history charts no longer stand as four equal tiles (unslop's chart hierarchy; Almanac's "one chart, set large"). On the company page the first series, revenue, leads across the sheet at 160px, with the other three in a row beneath it. A container query decides it, so the narrow drawer keeps its two equal columns. The series are the same four.
+  - a chart's legend drops under its name in a narrow column instead of breaking the name ("Share count / change" in the drawer).
