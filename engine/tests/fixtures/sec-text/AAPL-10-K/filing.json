@@ -1,0 +1,17 @@
+{
+  "documents": [
+    {
+      "description": "10-K",
+      "name": "aapl-20260926.htm",
+      "type": "10-K"
+    }
+  ],
+  "filing": {
+    "accession": "0000320193-26-000026",
+    "cik": "0000320193",
+    "filed": "2026-11-03",
+    "form": "10-K",
+    "primary_document": "aapl-20260926.htm",
+    "report_date": "2026-09-26"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "documents": [
+    {
+      "description": "20-F",
+      "name": "asml-20251231.htm",
+      "type": "20-F"
+    }
+  ],
+  "filing": {
+    "accession": "0001628280-26-011378",
+    "cik": "0000937966",
+    "filed": "2026-02-25",
+    "form": "20-F",
+    "primary_document": "asml-20251231.htm",
+    "report_date": "2025-12-31"
+  }
+}

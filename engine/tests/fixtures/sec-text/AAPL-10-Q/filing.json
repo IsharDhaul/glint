@@ -1,0 +1,17 @@
+{
+  "documents": [
+    {
+      "description": "10-Q",
+      "name": "aapl-20260627.htm",
+      "type": "10-Q"
+    }
+  ],
+  "filing": {
+    "accession": "0000320193-26-000020",
+    "cik": "0000320193",
+    "filed": "2026-07-31",
+    "form": "10-Q",
+    "primary_document": "aapl-20260627.htm",
+    "report_date": "2026-06-27"
+  }
+}
