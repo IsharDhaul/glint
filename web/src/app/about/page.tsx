@@ -57,7 +57,7 @@ export default function Page() {
 function Overrides() {
   if (SECTOR_OVERRIDES.length === 0) return <p className="max-w-measure text-muted">There are no manual sector overrides at the moment.</p>;
   return (
-    <ul className="max-w-measure list-disc space-y-1 pl-5">
+    <ul className="max-w-measure list-[square] space-y-1 pl-5 marker:text-muted">
       {SECTOR_OVERRIDES.map((o) => (
         <li key={o.ticker}>
           <span className="num font-semibold text-brand">{o.ticker}</span>: {o.sector ?? o.kind}. {o.reason}
@@ -83,7 +83,7 @@ function BlockView({ block }: { block: Block }) {
             <Inline text={block.lead} />
           </p>
         )}
-        <ul className="list-disc space-y-1.5 pl-5 marker:text-muted">
+        <ul className="list-[square] space-y-1.5 pl-5 marker:text-muted">
           {block.items.map((item, i) => (
             <li key={i}>
               <Inline text={item} />
@@ -141,7 +141,7 @@ function Inline({ text }: { text: string }) {
   const parts: ReactNode[] = text.split(TOKEN).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="text-ink-soft">
+        <strong key={i} className="font-semibold text-ink">
           {part.slice(2, -2)}
         </strong>
       );
