@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from glint.api.lzstring import LzStringError, decompress_from_encoded_uri_component
 from glint.api.routers.companies import sec_filing_url
 from glint.api.search import Entry, SearchIndex, ticker_key
-from glint.contracts.enums import Kind, Sector
+from glint.contracts.enums import Exchange, Kind, Sector
 from glint.contracts.metrics import MetricRegistry
 from glint.universe.names import display_name
 from tests.api.conftest import ClientFor, write_test_build
@@ -54,7 +54,8 @@ def search_data_dir(
                 list(row.values()),
             )
             s = dict(zip(snap_cols, snap, strict=True))
-            s |= {"cik": cik, "name": name, "ticker": tickers[0], "market_cap": mcap}
+            s |= {"cik": cik, "name": name, "display_name": display_name(name),
+                  "ticker": tickers[0], "market_cap": mcap}  # fmt: skip
             con.execute(
                 f"INSERT INTO metrics_snapshot ({', '.join(snap_cols)}) "
                 f"VALUES ({', '.join('?' * len(snap_cols))})",
@@ -136,6 +137,92 @@ def test_blank_query_is_invalid(search_client: TestClient) -> None:
     r = search_client.get("/api/search", params={"q": "   "})
     assert r.status_code == 422
     assert r.json()["error"] == "INVALID_REQUEST"
+
+
+# --- display names (contract 2026-12-05): display_name beside the SEC name, never instead ----
+
+SYNOR_SEC_NAME, SYNOR_DISPLAY = "Synthetic Orchard Inc.", "Synthetic Orchard"
+# SYNOR passes the ticker filter and misses the market-cap one: a result row for the first
+# screen, a near miss for the second. The extra companies copy one synthetic row's universe
+# fields, so the universe is wide open.
+EVERYONE: dict[str, Any] = {
+    "exchanges": [e.value for e in Exchange],
+    "include_stale": True,
+    "include_no_facts": True,
+    "avg_dollar_volume_min": None,
+}
+ONLY_SYNOR: dict[str, Any] = {
+    "universe": EVERYONE,
+    "filters": {"op": "and", "children": [{"metric": "ticker", "cmp": "in", "value": ["SYNOR"]}]},
+}
+SYNOR_NEAR_MISS: dict[str, Any] = {
+    "universe": EVERYONE,
+    "filters": {
+        "op": "and",
+        "children": [
+            {"metric": "ticker", "cmp": "in", "value": ["SYNOR"]},
+            {"metric": "market_cap", "cmp": "gte", "value": 1e15},
+        ],
+    },
+}
+
+
+def _names(entry: dict[str, Any]) -> tuple[str, str | None]:
+    return entry["name"], entry["display_name"]
+
+
+def test_company_header_has_the_display_name(search_client: TestClient) -> None:
+    r = search_client.get("/api/companies/SYNOR")
+    assert r.status_code == 200, r.text
+    assert _names(r.json()["company"]) == (SYNOR_SEC_NAME, SYNOR_DISPLAY)
+
+
+def test_screen_rows_and_near_misses_have_the_display_name(search_client: TestClient) -> None:
+    r = search_client.post("/api/screen", json=ONLY_SYNOR)
+    assert r.status_code == 200, r.text
+    [row] = r.json()["results"]
+    assert row["ticker"] == "SYNOR" and _names(row) == (SYNOR_SEC_NAME, SYNOR_DISPLAY)
+
+    r = search_client.post("/api/screen", json=SYNOR_NEAR_MISS)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["results"] == []
+    [miss] = [m for m in body["near_misses"] if m["ticker"] == "SYNOR"]
+    assert _names(miss) == (SYNOR_SEC_NAME, SYNOR_DISPLAY)
+
+
+def test_snapshot_meta_has_the_display_name(search_client: TestClient) -> None:
+    rows = search_client.get("/api/snapshot/meta").json()["rows"]
+    assert len(rows["display_name"]) == len(rows["cik"])
+    i = rows["ticker"].index("SYNOR")
+    assert (rows["name"][i], rows["display_name"][i]) == (SYNOR_SEC_NAME, SYNOR_DISPLAY)
+
+
+def test_a_missing_display_name_stays_null(
+    client_for: ClientFor, tmp_path: Path, live_registry: MetricRegistry
+) -> None:
+    """Null is passed through as null (the UI falls back to `name`); `name` is never touched."""
+    data = tmp_path / "data"
+    db = write_test_build(data, "syn-null-name", live_registry, 60)
+    with duckdb.connect(str(db)) as con:
+        (sec_name,) = con.execute("SELECT name FROM companies WHERE cik = (SELECT cik FROM "
+                                  "metrics_snapshot WHERE ticker = 'SYN0007')").fetchone() or ("",)  # fmt: skip
+        for table in ("companies", "metrics_snapshot"):
+            con.execute(
+                f"UPDATE {table} SET display_name = NULL WHERE cik = "
+                "(SELECT cik FROM metrics_snapshot WHERE ticker = 'SYN0007')"
+            )
+    c = client_for(data)
+    assert _names(c.get("/api/companies/SYN0007").json()["company"]) == (sec_name, None)
+    only = {"universe": EVERYONE, "filters": {"op": "and", "children": [
+        {"metric": "ticker", "cmp": "in", "value": ["SYN0007"]}]}}  # fmt: skip
+    [row] = c.post("/api/screen", json=only).json()["results"]
+    assert _names(row) == (sec_name, None)
+    rows = c.get("/api/snapshot/meta").json()["rows"]
+    i = rows["ticker"].index("SYN0007")
+    assert (rows["name"][i], rows["display_name"][i]) == (sec_name, None)
+    j = rows["ticker"].index("SYN0008")
+    assert rows["display_name"][j] == display_name(rows["name"][j])  # the others keep theirs
 
 
 def test_exact_stored_ticker_beats_a_punctuation_match() -> None:

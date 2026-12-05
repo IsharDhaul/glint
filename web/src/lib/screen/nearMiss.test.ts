@@ -22,6 +22,7 @@ const nm = (p: Partial<NearMiss>): NearMiss => ({
   cik: "1",
   ticker: "SYN1",
   name: "Synthetic 1",
+  display_name: "Synthetic 1",
   sector: "Technology",
   failed_filter_path: ["filters", "children", 0],
   failed_label: "x",

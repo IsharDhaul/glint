@@ -4,6 +4,7 @@ import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
 import { loadPresetFiles } from "./presetFiles";
+import { mockSnapshot } from "./store";
 
 const MOCK_PRESETS = await loadPresetFiles();
 
@@ -159,6 +160,23 @@ describe("other mocks", () => {
   it("search ranks exact before prefix", () => {
     const t = MOCK_DATA.rows[0]!.ticker;
     expect(mockSearch(MOCK_DATA, t).results[0]?.match).toBe("exact");
+  });
+
+  it("serves display_name beside the SEC name wherever the API does", () => {
+    const shown = new Map(MOCK_DATA.rows.map((r) => [r.cik, r.display_name]));
+    const sec = new Map(MOCK_DATA.rows.map((r) => [r.cik, r.name]));
+    expect([...shown.values()].every((d) => typeof d === "string" && d.length > 0)).toBe(true);
+    const res = mockScreen(MOCK_DATA, screen);
+    for (const r of [...res.results, ...res.near_misses]) {
+      expect(r.display_name).toBe(shown.get(r.cik));
+      expect(r.name).toBe(sec.get(r.cik));
+    }
+    expect(res.near_misses.length).toBeGreaterThan(0);
+    const { meta } = mockSnapshot(MOCK_DATA);
+    expect(meta.rows.display_name).toEqual(meta.rows.cik.map((c) => shown.get(c)));
+    const first = MOCK_DATA.rows[0]!;
+    const c = mockCompany(MOCK_DATA, first.ticker)!;
+    expect([c.company.name, c.company.display_name]).toEqual([first.name, first.display_name]);
   });
 
   it("csv has visible columns, as-of stamps and notes", () => {

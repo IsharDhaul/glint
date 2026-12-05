@@ -1253,6 +1253,11 @@ export interface components {
             cik: string;
             /** Name */
             name: string;
+            /**
+             * Display Name
+             * @description Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC
+             */
+            display_name: string | null;
             /** Tickers */
             tickers: string[];
             /** Primary Ticker */
@@ -1566,6 +1571,11 @@ export interface components {
             ticker: string;
             /** Name */
             name: string;
+            /**
+             * Display Name
+             * @description Cleaned name for display (WT-19 cleaner); null when the run recorded none (runs stored before it was kept, a build without one). `name` stays the name as filed with the SEC
+             */
+            display_name?: string | null;
             cause: components["schemas"]["DiffCause"];
             /**
              * Changes
@@ -2362,6 +2372,11 @@ export interface components {
             ticker: string;
             /** Name */
             name: string;
+            /**
+             * Display Name
+             * @description Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC
+             */
+            display_name: string | null;
             sector: components["schemas"]["Sector"];
             /** Failed Filter Path */
             failed_filter_path: (string | number)[];
@@ -2831,6 +2846,11 @@ export interface components {
             ticker: string;
             /** Name */
             name: string;
+            /**
+             * Display Name
+             * @description Cleaned name for display (WT-19 cleaner); null when the build has none. `name` stays the name as filed with the SEC
+             */
+            display_name: string | null;
             sector: components["schemas"]["Sector"];
             /** Rank */
             rank: number | null;
@@ -3215,6 +3235,11 @@ export interface components {
             ticker: string[];
             /** Name */
             name: string[];
+            /**
+             * Display Name
+             * @description Cleaned names for display (WT-19 cleaner); null where the build has none. `name` stays the name as filed with the SEC
+             */
+            display_name: (string | null)[];
             /** Sector */
             sector: components["schemas"]["Sector"][];
             /** Exchange */

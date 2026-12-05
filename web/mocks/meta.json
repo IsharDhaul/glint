@@ -1,7 +1,7 @@
 {
   "build_id": "synthetic",
   "synthetic": true,
-  "db_schema_version": 5,
+  "db_schema_version": 6,
   "built_at": "2026-01-02T00:00:00Z",
   "as_of": {
     "fundamentals": "2026-01-02T08:00:00Z",

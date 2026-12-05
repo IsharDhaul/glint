@@ -130,6 +130,7 @@ def snapshot_frame(frame: pl.DataFrame, live: list[MetricDefinition], p: Params)
         pl.col("price_as_of").alias("as_of_prices"),
         pl.col("primary_ticker").alias("ticker"),
         "name",
+        "display_name",
         "sector",
         "kind",
         "exchange",

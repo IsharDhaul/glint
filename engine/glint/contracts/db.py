@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricDefinition
 
-DB_SCHEMA_VERSION = 5  # 5: companies.display_name, prices_daily, price_splits (WT-18)
+DB_SCHEMA_VERSION = 6  # 6: metrics_snapshot.display_name (WT-27 needs it; WT-19 hand-off)
 
 # --- Build database (data/builds/<build_id>.duckdb) -------------------------------------------
 
@@ -165,7 +165,8 @@ SNAPSHOT_FIXED_COLUMNS: tuple[tuple[str, str], ...] = (
     ("as_of_fundamentals", "DATE"),
     ("as_of_prices", "DATE"),
     ("ticker", "VARCHAR NOT NULL"),
-    ("name", "VARCHAR NOT NULL"),
+    ("name", "VARCHAR NOT NULL"),  # as filed with the SEC
+    ("display_name", "VARCHAR"),  # companies.display_name (WT-19 cleaner), null stays null
     ("sector", "VARCHAR NOT NULL"),
     ("kind", "VARCHAR NOT NULL"),
     ("exchange", "VARCHAR"),

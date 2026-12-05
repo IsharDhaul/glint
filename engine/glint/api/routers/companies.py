@@ -63,9 +63,10 @@ def _cik_for(build: Build, ticker: str) -> tuple[str, str]:
 
 def _header(build: Build, cik: str) -> CompanyHeader:
     cur = build.cursor().execute(
-        "SELECT cik, name, tickers, primary_ticker, exchange, sector, sic, sic_description, kind,"
-        " is_foreign_filer, is_reit, has_facts, filer_category, fiscal_year_end,"
-        " reporting_currency, last_annual_date, last_quarterly_date FROM companies WHERE cik = ?",
+        "SELECT cik, name, display_name, tickers, primary_ticker, exchange, sector, sic,"
+        " sic_description, kind, is_foreign_filer, is_reit, has_facts, filer_category,"
+        " fiscal_year_end, reporting_currency, last_annual_date, last_quarterly_date"
+        " FROM companies WHERE cik = ?",
         [cik],
     )
     row = cur.fetchone()
