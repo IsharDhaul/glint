@@ -5,6 +5,7 @@
 import json
 from pathlib import Path
 
+import duckdb
 import pytest
 from fastapi.testclient import TestClient
 from rich.console import Console
@@ -34,7 +35,13 @@ TICKER = "SYN0001"
 @pytest.fixture
 def data(tmp_path: Path) -> Path:
     folder = tmp_path / "data"
-    write_suite_build(folder / "builds" / f"{BUILD}.duckdb")
+    db = folder / "builds" / f"{BUILD}.duckdb"
+    write_suite_build(db)
+    with duckdb.connect(str(db)) as con:  # a second share class for the suite company
+        con.execute(
+            "UPDATE companies SET tickers = list_append(tickers, ?) WHERE primary_ticker = ?",
+            [f"{TICKER}B", TICKER],
+        )
     point_at(folder, BUILD)
     return folder
 
@@ -95,6 +102,14 @@ def test_post_no_llm_makes_the_plain_report(client: TestClient, user_db: UserDat
     body = report.json()["report"]
     assert body["mode"] == "plain" and "--no-llm" in body["plain_reason"]
     assert body["claims"], "the plain report carries every claim"
+
+
+def test_any_share_class_finds_the_latest_report(
+    data: Path, client: TestClient, user_db: UserDatabase
+) -> None:
+    report_id = _make(client, user_db, {"no_llm": True})
+    second = client.get(f"/api/research/{TICKER}B").json()
+    assert second["report"]["id"] == report_id
 
 
 def test_unknown_ticker_and_report_are_404(client: TestClient) -> None:

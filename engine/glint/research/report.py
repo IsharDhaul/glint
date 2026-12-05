@@ -63,11 +63,13 @@ def section_claim_ids(
 
 
 def plain_reason_text(narrative: Narrative) -> str:
+    """Why no section has prose: the sections' own reasons, in order, each said once."""
     if narrative.unreachable is not None:
-        base = PLAIN_MESSAGES.get(narrative.unreachable, narrative.unreachable)
+        reasons = [narrative.unreachable]
     else:
-        base = "No section's narrative passed Glint's checks."
-    return base + PLAIN_SUFFIX
+        reasons = list(dict.fromkeys(s.plain_reason for s in narrative.sections if s.plain_reason))
+    messages = [PLAIN_MESSAGES.get(r, r) for r in reasons] or ["No section has a narrative."]
+    return " ".join(messages) + PLAIN_SUFFIX
 
 
 def assemble(

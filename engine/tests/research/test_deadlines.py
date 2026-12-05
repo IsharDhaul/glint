@@ -108,3 +108,24 @@ def test_month_end_fiscal_year_with_friday_quarters() -> None:
         date(2026, 12, 31),
         date(2027, 3, 1),
     )
+
+
+def test_friday_quarters_after_a_month_end_year_are_an_estimate() -> None:
+    """KO, Q1 after the Dec 31 year end: quarters end on Fridays, so the date is 'about'."""
+    got, _ = nf(date(2024, 12, 31), "1231", recent_period_ends=[date(2024, 9, 27)])
+    assert got is not None and got.form == "10-Q" and got.weekly
+    assert "about" in got.describe()
+
+
+def test_a_saturday_quarter_on_the_30th_is_still_weekly() -> None:
+    """AAPL 2018: Q3 ended Saturday 2018-06-30; the year ended 2018-09-29, not 09-30."""
+    got, _ = nf(
+        date(2018, 6, 30), "0929", recent_period_ends=[date(2017, 12, 30), date(2018, 3, 31)],
+        as_of=date(2018, 8, 1),
+    )  # fmt: skip
+    assert got is not None and got.weekly
+    assert (got.form, got.period_end, got.deadline) == (
+        "10-K",
+        date(2018, 9, 29),
+        date(2018, 11, 28),
+    )

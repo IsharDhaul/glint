@@ -47,13 +47,16 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ("catalysts", "Catalysts"),
 )
 
-# Reasons that mean no section can reach the model: stop asking after the first.
+# Reasons that mean the next section won't reach the model either: stop asking after the first.
+# A model error is taken as an outage (retrying seven more sections only repeats it); a refusal
+# or a grounding failure is about one section's text, so the next section is still asked.
 UNREACHABLE = frozenset(
     {
         PlainReason.NO_API_KEY,
         PlainReason.MONTHLY_BUDGET,
         PlainReason.RUN_BUDGET,
         PlainReason.UNPRICED,
+        PlainReason.MODEL_ERROR,
     }
 )
 
@@ -238,20 +241,24 @@ class Narrative:
         return any(s.text is not None for s in self.sections)
 
     def grounding(self) -> GroundingResult | None:
-        checked = [s for s in self.sections if s.grounding is not None]
-        if not checked:
+        """One result for the report: passed only if every section has text; the reasons name
+        each empty section and why (a refusal, a budget, a grounding failure). None when no
+        section reached the model at all (the plain report's `plain_reason` says why)."""
+        if not any(s.grounding is not None or s.cache_hit for s in self.sections):
             return None
         reasons = [
-            f"{s.key}: {r}" for s in checked for r in (s.grounding.reasons if s.grounding else [])
+            f"{s.key}: {r}"
+            for s in self.sections
+            for r in (s.grounding.reasons if s.grounding else [])
         ]
-        reasons += [
-            f"{s.key}: {s.message}" for s in self.sections if s.plain_reason == "unresolved"
-        ]
+        reasons += [f"{s.key}: {s.message}" for s in self.sections if s.text is None and s.message]
+        attempts = [s.grounding.attempts for s in self.sections if s.grounding is not None]
+        empty = any(s.text is None for s in self.sections)
         return GroundingResult(
-            passed=all(s.text is not None for s in checked),
-            attempts=max(s.grounding.attempts for s in checked if s.grounding),
-            reasons=reasons,
-            fallback=any(s.text is None for s in checked),
+            passed=not empty,
+            attempts=max(attempts, default=1),
+            reasons=list(dict.fromkeys(reasons)),
+            fallback=empty,
         )
 
 

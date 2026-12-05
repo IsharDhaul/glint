@@ -39,7 +39,7 @@ from glint.filingtext.models import Excerpt, FilingText
 from glint.llm import format as fmt
 from glint.research.deadlines import NextFiling
 
-DIGEST_VERSION = "2"  # 2: a line item no longer reported at the latest period is null
+DIGEST_VERSION = "3"  # 2: stale line items null; 3: history gaps kept, evidence sourced
 
 # --- What the digest shows, in order (a choice of view, not a threshold; decisions/WT-29.md) ----
 
@@ -369,8 +369,8 @@ class DigestInputs:
     filing_null_reason: str | None
     next_filing: NextFiling | None
     next_filing_null_reason: str | None
-    metric_sources: Callable[[str], Source] = field(
-        default=lambda _m: Source(None, None, None)
+    metric_sources: Callable[[str, dict[str, object]], Source] = field(
+        default=lambda _k, _e: Source(None, None, None)
     )  # where a flag-evidence metric was filed
 
 
@@ -450,6 +450,8 @@ def _key_figures(i: DigestInputs) -> list[FigureGroup]:
                 f"{item} isn't reported at the latest {basis.value.upper()} period; "
                 f"last reported for {lv.last_reported.isoformat()}"
             )
+        elif lv is not None:
+            note = _missing(f"{item} is filed without a value at the latest period")
         else:
             note = _missing(f"{item} ({basis.value.upper()}) is not in this build's filings")
         src = f"financials {item} {basis.value}"
@@ -506,9 +508,10 @@ def _history(i: DigestInputs) -> list[HistorySeries]:
     out: list[HistorySeries] = []
     for mid in HISTORY_METRICS:
         d = i.registry.get(mid)
-        points = [p for p in i.history.get(mid, []) if p.value is not None][-HISTORY_POINTS:]
-        if d is None or len(points) < 2:
-            continue  # a trend needs two points; one point is already a key figure
+        # The last HISTORY_POINTS years, gaps kept: a missing year shows "—", never disappears.
+        points = i.history.get(mid, [])[-HISTORY_POINTS:]
+        if d is None or sum(p.value is not None for p in points) < 2:
+            continue  # a trend needs two values; one value is already a key figure
         label = "Revenue" if mid == "revenue_ttm" else d.name
         out.append(
             HistorySeries(
@@ -525,6 +528,9 @@ def _history(i: DigestInputs) -> list[HistorySeries]:
                         source_id=f"metric_history {mid} fy",
                         basis=Basis.FY,
                         source=p.source,
+                        note=None
+                        if p.value is not None
+                        else _missing("no value for this fiscal year in the build"),
                     )
                     for p in points
                 ],
@@ -551,6 +557,15 @@ def evidence_unit(key: str) -> Unit | None:
     return None
 
 
+def evidence_kind(key: str, is_metric: bool) -> ClaimSource:
+    """A filed line item (item_fy0, a restated value), else a metric or a flag-rule ratio."""
+    if is_metric:
+        return ClaimSource.METRIC
+    if key in ("value", "first_filed_value") or key.endswith(("_fy0", "_fy1", "_mrq")):
+        return ClaimSource.LINE_ITEM
+    return ClaimSource.METRIC
+
+
 def _flags(i: DigestInputs) -> list[DigestFlag]:
     out: list[DigestFlag] = []
     for fl in i.flags:
@@ -568,10 +583,14 @@ def _flags(i: DigestInputs) -> list[DigestFlag]:
                     k.replace("_", " "),
                     float(v),
                     unit,
-                    kind=ClaimSource.METRIC if d else ClaimSource.LINE_ITEM,
+                    kind=evidence_kind(k, d is not None),
                     source_id=f"flag {fl.flag_id.value} evidence {k}",
-                    basis=d.basis if d else None,
-                    source=i.metric_sources(k),
+                    basis=d.basis
+                    if d
+                    else (
+                        None if evidence_kind(k, False) is ClaimSource.LINE_ITEM else Basis.BUILD
+                    ),
+                    source=i.metric_sources(k, fl.evidence),
                 )
             )
         out.append(

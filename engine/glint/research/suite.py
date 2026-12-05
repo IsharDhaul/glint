@@ -27,6 +27,7 @@ from glint.research.read import read_digest_inputs
 SUITE = "research_suite_run"  # the recordings folder `resolve_suite` names for this module
 N, SEED = 60, 7
 BUILD_ID = "synthetic"
+NO_FILING = "synthetic build: no filing text"  # part of the model view, so of every request
 ACCN_10K = "0009000001-25-000010"
 ACCN_10Q = "0009000001-25-000031"
 TTM_END = date(2025, 9, 30)
@@ -133,7 +134,7 @@ def suite_inputs(path: Path, cik: str) -> DigestInputs:
             build_id=BUILD_ID,
             valuation=load_valuation(),
             filing=None,
-            filing_null_reason="synthetic build: no filing text",
+            filing_null_reason=NO_FILING,
         )
     finally:
         con.close()

@@ -39,6 +39,9 @@ from glint.valuation.comps import build_comps
 from glint.valuation.service import AssumptionError, build_dcf, defaults
 
 LINE_ITEM_IDS = frozenset(i.value for i in LineItem)
+SHOWN: dict[Basis, frozenset[str]] = {
+    b: frozenset(i for i, basis, _ in LINE_ITEMS if basis is b) for b in (Basis.TTM, Basis.MRQ)
+}
 PRICE_FIELDS = frozenset({"close", "volume"})
 NO_SOURCE = Source(None, None, None)
 
@@ -53,12 +56,13 @@ class FinRow:
     accn: str | None
     filed: date | None
     derived: bool
+    first_filed: date | None = None
 
 
 def _fin_rows(cur: duckdb.DuckDBPyConnection, cik: str) -> list[FinRow]:
     rows = cur.execute(
-        "SELECT line_item, basis, period_end, value, source_tag, source_accn, filed, derived"
-        " FROM financials WHERE cik = ? ORDER BY period_end",
+        "SELECT line_item, basis, period_end, value, source_tag, source_accn, filed, derived,"
+        " first_filed_date FROM financials WHERE cik = ? ORDER BY period_end",
         [cik],
     ).fetchall()
     return [FinRow(*r) for r in rows]
@@ -76,11 +80,10 @@ class Financials:
     def latest(self, item: str, basis: str) -> FinRow | None:
         return self._latest.get((item, basis))
 
-    def current_end(self, basis: str) -> date | None:
-        """The company's latest period end on a basis (cover-page share counts left out)."""
-        ends = [
-            r.period_end for r in self.rows if r.basis == basis and r.item != "shares_outstanding"
-        ]
+    def current_end(self, basis: str, items: frozenset[str]) -> date | None:
+        """The company's latest period end on a basis, among `items` (the ones the digest shows),
+        so a stray row for some other item can't make every shown item look stale."""
+        ends = [r.period_end for r in self.rows if r.basis == basis and r.item in items]
         return max(ends, default=None)
 
     def at(self, items: Iterable[str], basis: str, end: date) -> list[FinRow]:
@@ -158,12 +161,39 @@ def metric_source(
     return src
 
 
+# Flag evidence computed by the flag rule from other build values: the metric it rests on.
+_EVIDENCE_BASIS = {
+    "dso_change_yoy": "dso",
+    "inventory_minus_revenue_growth": "revenue_growth_yoy",
+    "market_cap_to_adv": "market_cap",
+    "avg_dollar_volume_recent": "avg_dollar_volume_3m",
+    "adv_sessions": "avg_dollar_volume_3m",
+}
+
+
 def evidence_source(
-    fin: Financials, registry: MetricRegistry, key: str, price_date: date | None
+    fin: Financials,
+    registry: MetricRegistry,
+    key: str,
+    evidence: dict[str, object],
+    price_date: date | None,
 ) -> Source:
-    """Where a flag's evidence value was filed, from its key (metric id or item_fy0/_mrq)."""
+    """Where a flag's evidence value was filed: a metric's source, an item_fy0/_fy1/_mrq row,
+    a restated line item's row (`value` now, `first_filed_value` when first filed), or the
+    metric a flag-computed ratio rests on."""
     if key in registry:
         return metric_source(fin, registry, key, price_date)
+    if key in ("value", "first_filed_value", "change"):
+        item, end = evidence.get("line_item"), evidence.get("period_end")
+        if isinstance(item, str) and isinstance(end, str):
+            when = date.fromisoformat(end)
+            rows = [r for r in fin.rows if r.item == item and r.period_end == when]
+            if rows:
+                r = max(rows, key=lambda r: r.filed or date.min)
+                if key == "first_filed_value":
+                    return Source(when, None, r.first_filed)
+                return Source(when, r.accn, r.filed)
+            return Source(when, None, None)
     for suffix, basis in (("_fy0", "fy"), ("_fy1", "fy"), ("_mrq", "mrq")):
         if key.endswith(suffix) and (item := key.removesuffix(suffix)) in LINE_ITEM_IDS:
             rows = sorted(
@@ -175,6 +205,8 @@ def evidence_source(
             if rows:
                 r = rows[-1]
                 return Source(r.period_end, r.accn, r.filed)
+    if (base := _EVIDENCE_BASIS.get(key)) is not None:
+        return metric_source(fin, registry, base, price_date)
     return NO_SOURCE
 
 
@@ -264,7 +296,7 @@ def read_digest_inputs(
         r = fin.latest(item, basis.value)
         if r is None:
             continue
-        current = fin.current_end(basis.value)
+        current = fin.current_end(basis.value, SHOWN[basis])
         if current is not None and r.period_end < current:
             # Stopped being reported: never show an old period's value as today's.
             line_items[(item, basis)] = LineValue(
@@ -327,6 +359,13 @@ def read_digest_inputs(
         filer_category=company.filer_category,
         is_foreign_filer=company.is_foreign_filer,
         as_of=as_of_f.date() if as_of_f else None,
+        recent_period_ends=sorted(
+            {
+                r.period_end
+                for r in fin.rows
+                if r.basis in ("mrq", "q") and r.item != "shares_outstanding"
+            }
+        ),
     )
 
     return DigestInputs(
@@ -347,5 +386,5 @@ def read_digest_inputs(
         filing_null_reason=None if filing is not None else filing_null_reason,
         next_filing=nf,
         next_filing_null_reason=nf_reason,
-        metric_sources=lambda key: evidence_source(fin, registry, key, price_date),
+        metric_sources=lambda key, ev: evidence_source(fin, registry, key, ev, price_date),
     )

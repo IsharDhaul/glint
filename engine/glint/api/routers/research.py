@@ -49,11 +49,12 @@ def _index(build: Build) -> SearchIndex:
     return build.cached("search", lambda b: SearchIndex.from_connection(b.cursor()))
 
 
-def _symbol(build: Build, ticker: str) -> str:
+def _company(build: Build, ticker: str) -> tuple[str, str]:
+    """(CIK, the ticker as stored) for any of a company's tickers; 404 if none."""
     found = _index(build).lookup(ticker.strip().upper())
     if found is None:
         raise ApiError(404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {ticker!r}")
-    return found[1]
+    return found[0].cik, found[1]
 
 
 def _user_db_error(exc: Exception) -> ApiError:
@@ -78,10 +79,10 @@ def get_report(report_id: str, owner: CurrentOwner, db: UserDb) -> ResearchRespo
 def get_latest_report(
     ticker: str, build: CurrentBuild, owner: CurrentOwner, db: UserDb
 ) -> ResearchResponse:
-    symbol = _symbol(build, ticker)
+    cik, _ = _company(build, ticker)
     try:
         with closing(db.connect()) as con:
-            report = latest_report(con, owner.id, symbol)
+            report = latest_report(con, owner.id, cik)
     except (sqlite3.Error, UserDbError) as exc:
         raise _user_db_error(exc) from exc
     return ResearchResponse(build_id=report.build_id if report else build.build_id, report=report)
@@ -91,17 +92,17 @@ def get_latest_report(
 def generate_report(
     ticker: str, body: ResearchRequest, build: CurrentBuild, owner: CurrentOwner, db: UserDb
 ) -> ResearchJobResponse:
-    symbol = _symbol(build, ticker)
+    _, symbol = _company(build, ticker)
     paths = Paths.from_settings()
 
     def run() -> JobOutput:
-        cur = build.cursor()  # its own cursor: the job runs on a worker thread
         gateway = None if body.no_llm else make_gateway(db)
-        made = report_on_build(
-            cur, symbol, build_id=build.build_id, synthetic=build.synthetic,
-            index=_index(build), paths=paths, user_db=db, gateway=gateway,
-            no_llm=body.no_llm, filing=filing_text,
-        )  # fmt: skip
+        with closing(build.cursor()) as cur:  # its own cursor: the job runs on a worker thread
+            made = report_on_build(
+                cur, symbol, build_id=build.build_id, synthetic=build.synthetic,
+                index=_index(build), paths=paths, user_db=db, gateway=gateway,
+                no_llm=body.no_llm, filing=filing_text,
+            )  # fmt: skip
         return JobOutput(ref_kind="research_report", ref_id=made.report.id)
 
     try:

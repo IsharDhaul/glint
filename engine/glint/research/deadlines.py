@@ -5,7 +5,8 @@ The deadlines are SEC rules, not tuning thresholds: Form 10-K General Instructio
 10-Q General Instruction A.1 (40, 40 or 45 days after the quarter end). They're cited here so
 the number has its source beside it (decisions/WT-29.md).
 
-The next period end is worked out from the latest period the build has filings for:
+The next period end is worked out from the latest period the build has filings for, and the
+company's recent period ends tell month-end quarters from weekly ones:
 
 - a calendar month-end filer's next quarter ends three months later, on the month's last day;
 - a 52/53-week filer's next quarter ends 13 weeks later (a 53-week year moves it a week; the
@@ -39,6 +40,7 @@ TEN_Q_DAYS: dict[FilerClass, int] = {
 TEN_K_RULE = "Form 10-K General Instruction A(2)"
 TEN_Q_RULE = "Form 10-Q General Instruction A.1"
 WEEKS_PER_QUARTER = 13
+RECENT_PERIODS = 4  # period ends looked at to tell weekly quarters from month-end ones
 FY_END_WINDOW_DAYS = 7  # a 52/53-week year ends within a week of its stated MMDD
 FEBRUARY, FEBRUARY_28 = 2, 28  # "0228" names February's last day in any year
 
@@ -141,6 +143,7 @@ def next_filing(
     filer_category: str | None,
     is_foreign_filer: bool,
     as_of: date | None,
+    recent_period_ends: list[date] | None = None,
 ) -> tuple[NextFiling | None, str | None]:
     """(the next deadline, None) or (None, why it isn't stated)."""
     if is_foreign_filer:
@@ -154,7 +157,11 @@ def next_filing(
         return None, f"filer category {filer_category!r} doesn't name a deadline class"
     if not fiscal_year_end:
         return None, "no fiscal year end on the company's cover page"
-    weekly = not _month_end(last_period_end)
+    # Weekly quarters if any recent period end isn't a month's last day: one date can mislead
+    # (KO's year ends Dec 31 but its quarters on Fridays; AAPL's Saturday can fall on the 30th).
+    ends: set[date] = {*(recent_period_ends or []), last_period_end}
+    recent = sorted(d for d in ends if d <= last_period_end)[-RECENT_PERIODS:]
+    weekly = any(not _month_end(d) for d in recent)
     period = (
         last_period_end + timedelta(weeks=WEEKS_PER_QUARTER)
         if weekly

@@ -158,7 +158,7 @@ def test_reports_are_immutable_versions(
     owner = user_db.ensure().id
     con = _con(user_db)
     try:
-        latest = latest_report(con, owner, first.report.ticker)
+        latest = latest_report(con, owner, first.report.cik)
         old = get_report(con, owner, first.report.id)
         with pytest.raises(sqlite3.IntegrityError, match="insert-only"):
             con.execute("UPDATE research_reports SET mode = 'full'")

@@ -150,11 +150,12 @@ def get_report(con: sqlite3.Connection, owner_id: str, report_id: str) -> Resear
     return None if row is None else _report(con, owner_id, row)
 
 
-def latest_report(con: sqlite3.Connection, owner_id: str, ticker: str) -> ResearchReport | None:
+def latest_report(con: sqlite3.Connection, owner_id: str, cik: str) -> ResearchReport | None:
+    """The newest report on a company, by CIK: any of its share-class tickers finds it."""
     row = con.execute(
-        "SELECT * FROM research_reports WHERE owner_id = ? AND ticker = ?"
+        "SELECT * FROM research_reports WHERE owner_id = ? AND cik = ?"
         " ORDER BY created_at DESC, rowid DESC LIMIT 1",
-        [owner_id, ticker.upper()],
+        [owner_id, cik],
     ).fetchone()
     return None if row is None else _report(con, owner_id, row)
 
