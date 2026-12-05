@@ -181,3 +181,6 @@ Its audit (`references/signs.md`) found no mechanical slop: no pulsing loops, `t
 - 2026-12-05: **Home:**
   - the "Not built yet" list reads one step quieter than the working features (names in `ink-soft` at 500, descriptions in `muted`, links in `ink-soft`), so the working list leads;
   - the page uses the same padding as every other page, so the content's left edge lines up with the band's text on a phone (it had sat 8px further in) and the first heading sits at the same place on every page.
+- 2026-12-05: **Screener:**
+  - the Sieve head is 32px tall like the Filters head beside it, so the two sheets' firm rules line up (they sat 8px apart);
+  - on phones the screen's name wraps onto a second line instead of truncating ("Quality comp…" beside the Presets and More menus); wide screens still truncate a very long name, with the full name in its title.

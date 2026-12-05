@@ -480,7 +480,8 @@ export function Screener() {
 
           {!phone && !nothingComing && (
           <section aria-labelledby="sieve-h" className="space-y-2">
-            <div className="flex items-center gap-2">
+            {/* 32px like the Filters head beside it, so the two sheets' rules line up. */}
+            <div className="flex min-h-8 items-center gap-2">
               <h2 id="sieve-h" className="text-section font-semibold text-ink">
                 Sieve
               </h2>
