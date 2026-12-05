@@ -151,3 +151,8 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **A document with its contents beside it.** On wide screens the section list is a ruled contents column (a firm rule at its head, a hairline under each entry) that stays in view as you read. On phones it is the same ruled list above the text, in two columns from `sm`. The reading order is unchanged: the heading, the intro, the contents, the sections. The contents moved out of the `<header>` element to sit beside it, with the same words and links.
 - 2026-12-05: **The prose goes from 13px at about 108 characters a line to 16px at the 36rem measure** (Hallmark 25). Tables keep their own width (a table may run past the measure) on paper under the firm rule. The closing note sits at 65ch of its 13px size.
 - 2026-12-05: **Jumping to a section no longer hides its heading under the band.** The anchor offset was a fixed 4rem against a 7.3rem sticky band; it now reads the banner and header tokens.
+
+## Stub pages
+
+- 2026-12-05: **The dashed "ghost card" box is gone.** A stub states what the page will hold on the ground under the firm rule, then gives its one action, "Run a screen in the meantime", as a real link in the secondary button's look. The page sits at the measure, left-aligned like every other page.
+- 2026-12-05: **"WT-31 builds it (see PLAN.md §5.2)" stays word for word,** though the audit had planned to drop it. The e2e stub tests assert it, the copy is verbatim, and on the stub page it is the page's own statement of who builds it. The worktree code loses its mono figure styling, since it is not a figure.
