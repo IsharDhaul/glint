@@ -271,3 +271,8 @@ The UI upgrade is moving into its own worktree. A new session continues from thi
 ## Resumed in the worktree
 
 - 2026-12-05: **Rebased onto `origin/main` at `767130b`.** That brings in #113 (CONTRACT: display names), #114 and #115 (WT-28 fictional calls) and #116 (WT-29 research). All 25 commits applied with no conflicts. `npm run lint`, `typecheck` and `test` pass (575 tests). The branch was already pushed as a backup, so `origin/ui-upgrade` now has the pre-rebase history; a later push needs `--force-with-lease`, and none has been made.
+- 2026-12-05: **Company names now come from `display_name` (contract #113).**
+  - One helper, `shownName()` in `lib/names.ts`, shows the build's `display_name` and falls back to the existing client cleanup of the SEC `name` when it is null. A row the build hasn't cleaned looks exactly as before; `name` stays the filed name (row tooltips, Sources).
+  - Used for the results table, near misses, the drawer's title and its position line, the company page head, the ticker preview and the compare tray and sheet.
+  - The compare pin reads `display_name` from the same snapshot row as `name`.
+  - This is display only: no screen, rank or search changes. The contract note assigns this to WT-27; it is done here because the pause note asked for it, so the PR should say so.

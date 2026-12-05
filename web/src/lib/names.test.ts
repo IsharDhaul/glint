@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName } from "./names";
+import { displayName, shownName } from "./names";
 
 describe("displayName", () => {
   it.each([
@@ -16,5 +16,15 @@ describe("displayName", () => {
     ["Synthetic Co 0001", "Synthetic Co 0001"],
   ])("%s → %s", (raw, want) => {
     expect(displayName(raw)).toBe(want);
+  });
+});
+
+describe("shownName", () => {
+  it("shows the build's display name when it has one", () => {
+    expect(shownName({ name: "ADOBE INC.", display_name: "Adobe" })).toBe("Adobe");
+  });
+  it("falls back to the cleaned SEC name when the display name is null or absent", () => {
+    expect(shownName({ name: "ADOBE INC.", display_name: null })).toBe("Adobe");
+    expect(shownName({ name: "UPWORK, INC" })).toBe("Upwork");
   });
 });

@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import dynamic from "next/dynamic";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { Figures } from "./Figures";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { CATEGORY_LABEL } from "@/lib/labels";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
@@ -179,7 +179,7 @@ function Header({ data, defs, screen }: { data: Company; defs: Map<string, Metri
     <header className="space-y-4 lg:col-span-2">
       <div className="space-y-1">
         <h1 className="text-title font-semibold text-ink sm:text-display">
-          <span className="num font-medium text-brand">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {displayName(c.name)}
+          <span className="num font-medium text-brand">{c.primary_ticker ?? c.tickers[0] ?? c.cik}</span> {shownName(c)}
         </h1>
         <p className="text-label text-ink-soft">{[c.sector, c.exchange].filter(Boolean).join(", ")}</p>
       </div>

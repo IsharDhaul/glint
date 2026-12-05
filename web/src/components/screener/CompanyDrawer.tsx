@@ -9,7 +9,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { useCompany, useMetrics } from "@/lib/api/hooks";
 import { formatCount } from "@/lib/format";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 
@@ -79,7 +79,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
       title={
         <>
           <span className="num text-title font-semibold text-brand">{ticker}</span>{" "}
-          <span className="text-section text-ink">{data ? displayName(data.company.name) : null}</span>
+          <span className="text-section text-ink">{data ? shownName(data.company) : null}</span>
         </>
       }
       subtitle={data ? [data.company.sector, data.company.exchange].filter(Boolean).join(", ") : null}
@@ -103,7 +103,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
           <div className="flex items-center gap-2">
             <span className="text-label text-ink-soft tabular-nums" aria-live="polite">
               <span className="sr-only">
-                {ticker}, {data ? displayName(data.company.name) : ""},{" "}
+                {ticker}, {data ? shownName(data.company) : ""},{" "}
               </span>
               {formatCount(index + 1)} of {formatCount(order.length)}
             </span>

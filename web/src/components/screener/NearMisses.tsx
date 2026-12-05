@@ -9,7 +9,7 @@ import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
 import { InfoTip } from "@/components/ui/Tooltip";
 import { formatCount } from "@/lib/format";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { describeDistance, describeThreshold, gapOf, nearMissNote, nearMissUnit } from "@/lib/screen/nearMiss";
 import type { MetricDefinition, NearMiss } from "@/lib/screen/types";
 
@@ -146,7 +146,7 @@ function Row({ m, metrics, onOpen, include }: { m: NearMiss; metrics: Map<string
         {m.ticker}
       </button>
       <span className="min-w-0 truncate text-label text-ink-soft" title={m.name}>
-        {displayName(m.name)} <span className="ml-1 text-meta text-muted">{m.sector}</span>
+        {shownName(m)} <span className="ml-1 text-meta text-muted">{m.sector}</span>
       </span>
       <span className="col-start-2 flex items-baseline gap-2 text-cell tabular-nums md:col-start-auto md:justify-end">
         <span className="font-medium text-ink">
