@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isRedFlagPreset } from "@/components/company/RedFlags";
 import { StatusBanner } from "@/components/screener/StatusBanner";
-import { Icon } from "@/components/ui/Icon";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets, useSnapshot } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
@@ -25,10 +24,11 @@ const DEFAULT_RULES = universeChips(DEFAULT_UNIVERSE).map((c) => c.label);
 const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label);
 
 /**
- * Preset gallery (docs/glint-ui-upgrade.md Phase 4.10). Each card is one link to the screener: its
- * name, what it looks for, how many companies pass in this build (the browser engine over the
- * build's columns), and what to keep in mind, which is where each preset says what it misses.
- * Red-flag screens sit in their own group, since they're checks to run, not lists to browse.
+ * Preset gallery (docs/glint-ui-upgrade.md Phase 4.10), set as a ruled list on the sheet: one
+ * preset per row, its facts in three columns (the name and its count, what it looks for, what to
+ * keep in mind). Each row is one link to the screener. The count is the browser engine over the
+ * build's columns. Red-flag screens sit in their own group, since they're checks to run, not
+ * lists to browse.
  */
 export function PresetGallery() {
   const list = usePresets();
@@ -55,13 +55,13 @@ export function PresetGallery() {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-      <header className="space-y-1">
+    <main className="mx-auto w-full max-w-page space-y-8 px-4 py-6 lg:px-gutter lg:py-8">
+      <header className="max-w-measure space-y-2">
         <h1 className="text-title font-semibold text-ink">Presets</h1>
-        <p className="max-w-3xl text-prose text-ink-soft">
+        <p className="text-prose text-ink-soft">
           Starting points from published screens and common heuristics. Open one to adjust its thresholds.
         </p>
-        <p className="max-w-3xl text-label text-muted">
+        <p className="max-w-prose text-label text-muted">
           Every preset screens the default universe ({DEFAULT_RULES.map(inSentence).join(", ")}) unless its card says otherwise.
         </p>
       </header>
@@ -69,22 +69,24 @@ export function PresetGallery() {
       <StatusBanner error={list.error ?? metrics.error} />
 
       {list.isPending ? (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading presets">
+        <div className="divide-y divide-line border-t-2 border-rule bg-paper" role="status" aria-label="Loading presets">
           {Array.from({ length: 3 }, (_, k) => (
-            <div key={k} className="h-64 animate-pulse rounded-panel bg-dune" />
+            <div key={k} className="p-panel">
+              <div className="skeleton h-28" />
+            </div>
           ))}
         </div>
       ) : (
         groups.map((g) => (
-          <section key={g.id} aria-labelledby={`g-${g.id}`} className="space-y-2">
+          <section key={g.id} aria-labelledby={`g-${g.id}`} className="space-y-3">
             <div className="flex items-baseline gap-2">
-              <h2 id={`g-${g.id}`} className="text-section font-semibold text-ink-soft">
+              <h2 id={`g-${g.id}`} className="text-section font-semibold text-ink">
                 {g.title}
               </h2>
-              <span className="num text-meta text-muted">{formatCount(g.items.length)}</span>
+              <span className="text-label text-muted tabular-nums">{formatCount(g.items.length)}</span>
             </div>
-            {g.note && <p className="max-w-3xl text-label text-ink-soft">{g.note}</p>}
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {g.note && <p className="max-w-prose text-label text-ink-soft">{g.note}</p>}
+            <ul className="divide-y divide-line border-t-2 border-rule bg-paper">
               {g.items.map(({ p, i }) => {
                 const preset = details[i]?.data?.preset;
                 return (
@@ -92,7 +94,9 @@ export function PresetGallery() {
                     {preset ? (
                       <PresetCard preset={preset} defs={defs} engine={engine} risk={g.id === "risk"} />
                     ) : (
-                      <div className="h-64 animate-pulse rounded-panel bg-dune" role="status" aria-label={`Loading ${p.name}`} />
+                      <div className="p-panel" role="status" aria-label={`Loading ${p.name}`}>
+                        <div className="skeleton h-28" />
+                      </div>
                     )}
                   </li>
                 );
@@ -119,33 +123,40 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
   const id = `p-${preset.id}`;
 
   return (
-    // The title's link stretches over the whole card (after:inset-0); the one other control sits above it.
+    // The title's link stretches over the whole row (after:inset-0); the one other control sits above it.
+    // Three columns from lg: the name, its summary and count; what it looks for; what to keep in mind.
     <article
       aria-labelledby={id}
-      className="group relative flex h-full flex-col gap-3 rounded-panel bg-paper p-panel transition-colors duration-150 ease-out hover:bg-dune/50 has-[a:focus-visible]:shadow-[var(--focus-ring)]"
+      className="group relative grid gap-x-8 gap-y-4 px-panel py-5 transition-colors duration-150 ease-out hover:bg-row-hover has-[a:focus-visible]:shadow-[var(--focus-ring)] lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1.25fr)]"
     >
-      <div className="space-y-1">
-        <h3 id={id} className="text-prose font-semibold text-ink">
-          <Link href={`/screener?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 after:rounded-panel focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`}>
-            {name}
-          </Link>
-        </h3>
-        <p className="text-label text-ink-soft">{preset.summary}</p>
-      </div>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <h3 id={id} className="text-prose font-semibold text-ink">
+            <Link href={`/screener?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`}>
+              {name}
+            </Link>
+          </h3>
+          <p className="text-label text-ink-soft">{preset.summary}</p>
+        </div>
 
-      <p className="text-label text-ink-soft" aria-live="polite">
-        {count === null ? (
-          <span className="text-muted">Counting…</span>
-        ) : filters.length === 0 ? (
-          <>
-            Ranks <span className="num font-semibold text-ink">{formatCount(count)}</span> {count === 1 ? "company" : "companies"} in this build
-          </>
-        ) : (
-          <>
-            <span className="num font-semibold text-ink">{formatCount(count)}</span> {count === 1 ? "company matches" : "companies match"} in this build
-          </>
-        )}
-      </p>
+        <p className="text-label text-ink-soft" aria-live="polite">
+          {count === null ? (
+            <span className="text-muted">Counting…</span>
+          ) : filters.length === 0 ? (
+            <>
+              Ranks <span className="num font-semibold text-ink">{formatCount(count)}</span> {count === 1 ? "company" : "companies"} in this build
+            </>
+          ) : (
+            <>
+              <span className="num font-semibold text-ink">{formatCount(count)}</span> {count === 1 ? "company matches" : "companies match"} in this build
+            </>
+          )}
+        </p>
+        {/* What the row does when clicked; the link above says it to screen readers. */}
+        <span aria-hidden className="inline-block text-label font-medium text-brand underline decoration-line-strong underline-offset-4 group-hover:decoration-brand">
+          Open in the screener
+        </span>
+      </div>
 
       <div className="space-y-1">
         <h4 className="text-label font-medium text-muted">Looks for</h4>
@@ -155,7 +166,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
           <ul className="space-y-0.5 text-label text-ink-soft">
             {filters.map((f, i) => (
               <li key={i} className="flex gap-1.5">
-                <span aria-hidden className="mt-2 inline-block size-1 shrink-0 rounded-full bg-brand" />
+                <span aria-hidden className="mt-2 inline-block size-1 shrink-0 bg-muted" />
                 <span>{describeNode(f, defs)}</span>
               </li>
             ))}
@@ -180,7 +191,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
           onClick={() => setMore((m) => !m)}
           aria-expanded={more}
           aria-controls={`${id}-read`}
-          className="relative z-10 rounded-control text-label text-brand underline underline-offset-2"
+          className="relative z-10 inline-flex min-h-8 items-center rounded-control text-label text-brand underline underline-offset-4"
         >
           {more ? "Show less" : "Read more"}
         </button>
@@ -194,13 +205,8 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
             </ul>
           </>
         )}
+        <p className="pt-2 text-meta text-muted">Source: {preset.source}</p>
       </div>
-
-      <p className="mt-auto text-meta text-muted">Source: {preset.source}</p>
-      <span aria-hidden className="inline-flex items-center gap-1 text-label font-medium text-brand">
-        Open in the screener
-        <Icon name="chevron-right" className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
-      </span>
     </article>
   );
 }

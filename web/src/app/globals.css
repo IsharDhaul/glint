@@ -6,7 +6,8 @@
 /* Hallmark · dismissed 56 · the results head sticks inside its own scroller (ResultsTable max-h overflow-auto), never against the banner */
 /* Hallmark · dismissed 63 · "Paper only · no real money" is the paper fund's disclaimer (CLAUDE.md principle 14), kept word for word; only its pill went */
 /* Hallmark · waive 39b · app screen: every control on the screener stands 32px, 44px on phones · the sieve's trays are tiles (label, count, bar) that open their removed list, not controls */
-/* Hallmark · dismissed 73 · rows the results table virtualises past its scroller's edge are clipped by its overflow, not covered */
+/* Hallmark · dismissed 73 · clipped, not covered: rows the results table virtualises past its scroller's edge, and the lines a preset's Keep in mind note clamps past three */
+/* Hallmark · waive 25 · Presets: a Keep in mind note shows three lines of a 30rem column, about 70 characters each · the linter counts the clamped note's full text against its three visible lines; Read more opens the full note at the same measure */
 /* Hallmark · dismissed 49 · SieveBar: a tray's long text is its tooltip, set to wrap in a 15rem box; the tray's own label truncates */
 /* Hallmark · answered F25 · on phones and tablets the filter panel moves into the Filters sheet, one tap from the bar that counts its filters */
 

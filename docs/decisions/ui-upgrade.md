@@ -129,3 +129,12 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
 - 2026-12-05: **Flags drop the coloured side stripe** (Hallmark 3). A caution flag, and a red-flag preset the company matches, now carry the warning mark in `caution`; other flags carry the info mark in `muted`. Severity is no longer colour alone.
 - 2026-12-05: **History charts go from 64 to 80px tall,** and the fiscal-year line from 1.75 to 2px. Their end labels never break inside a period: the drawer had wrapped "TTM to 2025-12" at its hyphen. The chart placeholder is a 12rem sheen, close to the height of the charts that replace it.
 - 2026-12-05: **The page runs to the shared `max-w-page`** (80rem) with the `gutter`, like Home, instead of its own `max-w-6xl`.
+
+## Presets
+
+- 2026-12-05: **The three boxed cards across became a ruled list on the sheet** (Hallmark 3, three equal boxed columns). Each preset is one row with its facts in three columns from `lg`: the name, summary and count; what it looks for; what to keep in mind, with what it misses and the source. The whole row still opens the preset in the screener (the stretched link). Every word, count and test hook is unchanged; the e2e test's "card" is now a row (`role="article"`).
+- 2026-12-05: **"Open in the screener" loses the chevron glued to it** (Hallmark 63, an arrow glued to link text). It is an underlined cue that darkens with the row's hover, still `aria-hidden`, because the link itself says it.
+- 2026-12-05: **The page's measures:** the lede at 36rem (about 62 characters at 16px), the 13px notes at 65ch of their own size (Hallmark 25; they had run 97 to 110 characters a line).
+- 2026-12-05: **"Read more" stands 32px** (Hallmark 39b). List bullets are small squares in `muted`, not brand dots. Loading rows are sheen bars inside the same sheet.
+- 2026-12-05: **On the record:** waiver 25, because the linter counts a clamped note's full text against its three visible lines (opened, the note runs about 70 characters a line); 73 dismissed, because the lines a note clamps are clipped, not covered, by the Read more button below them.
+- 2026-12-05: **Left as found, because of `copy: verbatim`:** the lede still says "unless its card says otherwise", though a preset is now a row.
