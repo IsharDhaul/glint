@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Glint's wordmark glyph on the band: a sieve tray with its kept share filled. Hex because a
+       favicon can't read the page's tokens: band #0E171F = oklch(20% 0.02 245), band-ink #E5EAEF. -->
+  <rect width="32" height="32" fill="#0E171F"/>
+  <rect x="8.5" y="8.5" width="15" height="15" fill="none" stroke="#E5EAEF" stroke-width="3"/>
+  <rect x="12" y="16" width="8" height="4" fill="#E5EAEF"/>
+</svg>

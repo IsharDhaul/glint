@@ -4,7 +4,8 @@
 
 export type NavEntry =
   | { kind: "link"; label: string; href: string; match: (path: string) => boolean; builtIn?: string }
-  /** No page yet and no route to stub (the dashboard replaces `/` in WT-34). */
+  /** No page yet and no route to stub. (None today: Home took "/", where WT-34 planned the
+   * dashboard; WT-34 can grow Home into it.) */
   | { kind: "pending"; label: string; builtIn: string }
   /** Research has no index page: the entry opens ⌘K to pick a company. */
   | { kind: "search"; label: string; match: (path: string) => boolean };
@@ -13,7 +14,7 @@ const under = (prefix: string) => (path: string) => path === prefix || path.star
 
 /** The rail's main entries, in the order PLAN.md §5.2 (WT-23 step 3) lists them. */
 export const NAV_MAIN: NavEntry[] = [
-  { kind: "pending", label: "Dashboard", builtIn: "WT-34" },
+  { kind: "link", label: "Home", href: "/", match: (p) => p === "/" },
   { kind: "link", label: "Screener", href: "/screener", match: under("/screener") },
   { kind: "search", label: "Research", match: under("/company") },
   { kind: "link", label: "Calls", href: "/calls", match: under("/calls"), builtIn: "WT-31" },

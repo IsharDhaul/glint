@@ -46,7 +46,7 @@ export function AppHeader() {
           <Glyph />
           Glint
         </Link>
-        <span className="hidden rounded-full border border-band-soft/50 px-2 text-meta text-band-soft lg:inline">Paper only · no real money</span>
+        <span className="hidden border-l border-band-soft/40 pl-4 text-meta text-band-soft lg:inline">Paper only · no real money</span>
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
           <div className="hidden md:block">
@@ -71,7 +71,7 @@ export function AppFooter() {
   return (
     <footer className="border-t border-line px-4 py-4 text-meta text-muted">
       Educational tool. Not investment advice. Fundamentals come from SEC XBRL filings; prices are a labelled second tier.{" "}
-      <Link href="/about" className="text-ink-soft underline underline-offset-2">
+      <Link href="/about" className="whitespace-nowrap text-ink-soft underline decoration-line-strong underline-offset-4 hover:decoration-ink">
         How Glint works
       </Link>
     </footer>

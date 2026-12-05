@@ -11,12 +11,13 @@ test.describe("wide screens", () => {
     const rail = page.getByRole("navigation", { name: "Main" });
     await expect(rail).toBeVisible();
     const main = rail.getByRole("list").first().getByRole("listitem");
-    await expect(main).toHaveText([/^Dashboard/, /^Screener/, /^Research/, /^Calls/, /^Pitches/, /^Fund/, /^Agent room/]);
+    await expect(main).toHaveText([/^Home/, /^Screener/, /^Research/, /^Calls/, /^Pitches/, /^Fund/, /^Agent room/]);
     await expect(rail.getByRole("link", { name: "Presets" })).toHaveAttribute("aria-current", "page");
     await expect(rail.getByRole("link", { name: /^Screener/ })).not.toHaveAttribute("aria-current", /.+/);
-    // The dashboard has no page until WT-34 replaces "/", so it isn't a link.
-    await expect(rail.getByRole("link", { name: /Dashboard/ })).toHaveCount(0);
-    await expect(rail.getByText("Dashboard")).toBeVisible();
+    // Home is the page at "/"; a page that isn't built yet says so to a screen reader.
+    await expect(rail.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    await expect(rail.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current", /.+/);
+    await expect(rail.getByRole("link", { name: "Calls (not built yet)" })).toHaveAttribute("href", "/calls");
     // No Menu button: the rail is the navigation here.
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
   });

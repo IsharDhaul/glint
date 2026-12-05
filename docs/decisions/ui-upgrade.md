@@ -72,3 +72,12 @@ One dated line for each non-obvious choice in the Hallmark, unslop and hairline 
   - the home fetches nothing.
 - 2026-12-05: **Research has no index page, so its way in is "Find a company"**, which opens the command palette. That is the same entry point the rail's Research item already uses.
 - 2026-12-05: **`buttonClass()` is exported from `Button.tsx`,** so a link that leads somewhere can wear the button look without copying its class string.
+
+## Navigation
+
+- 2026-12-05: **Home replaces the rail's Dashboard entry.** WT-34 planned a dashboard at `/`; Home now holds `/`, so the entry is a link to it. The `pending` entry kind stays in `nav.ts` for later worktrees, with nothing using it today. WT-34 can grow Home into its dashboard.
+- 2026-12-05: **The rail drops the worktree codes** (WT-31, WT-34 and so on). They are build-process language, not something a reader acts on. An unbuilt entry reads muted and its link says "(not built yet)" to screen readers. The stub pages still name the worktree that builds them, because their e2e test asserts it and that is the page's own statement.
+- 2026-12-05: **The rail sits on `ground`, not `paper`,** so the sheet is the only raised surface. The current entry's hand mark is square (Almanac).
+- 2026-12-05: **The band keeps "Paper only · no real money" word for word** (principle 14; `shell.spec` asserts it). Only its pill outline goes, for a hairline divider (Hallmark 63, pill badge).
+- 2026-12-05: **The footer's "How Glint works" link never wraps mid-phrase** (Hallmark 49a), and its underline follows the home page's link style.
+- 2026-12-05: **Favicon: `app/icon.svg`,** the wordmark's tray glyph in the band's colours. It is hex because a favicon can't read the page's tokens; `no-raw-style.test.ts` checks `.tsx` only. It also removes the `/favicon.ico` 404 from every page's console.
