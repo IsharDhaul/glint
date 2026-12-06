@@ -42,7 +42,7 @@
 | 43 | screener-list | UI | ✅ | #127 | 2026-12-06 | 2026-12-06 | 1 | Forest-floor band with the screen's name as the title; display-face section titles; filters, sieve and results as cards; layout and behaviour unchanged. docs/decisions/WT-43.md |
 | 44 | screener-detail | UI | ⬜ | |  | | | Needs 40, 43; size L; docs/design/HANDOFF.md |
 | 45 | research-report and annual report | UI | ⬜ | |  | | | Needs 40, 41; size L; docs/design/HANDOFF.md |
-| 46 | call-reader | UI | 🔄 | | 2026-12-06 | | 1 | In review. /calls and /calls/[id] on the mist photo: four read cards (API figures, nulls with reasons), the call drawn as fog and speaker lanes from the evidence spans, questions list, transcript with one lexicon marked; Fictional labels; mock handlers for the calls routes. Mock mode only so far. docs/decisions/WT-46.md |
+| 46 | call-reader | UI | 🔄 | #128 | 2026-12-06 | | 1 | In review. /calls and /calls/[id] on the mist photo: four read cards (API figures, nulls with reasons), the call drawn as fog and speaker lanes from the evidence spans, questions list, transcript with one lexicon marked; Fictional labels; mock handlers for the calls routes. Mock mode only so far. docs/decisions/WT-46.md |
 | 47 | pitch canvas | UI | ⬜ | |  | | | Needs 40, 45; size L; docs/design/HANDOFF.md |
 | 48 | fund and agent room | UI | ⬜ | |  | | | Needs 40, 41; size L; docs/design/HANDOFF.md |
 | 49 | lab previews | UI | ⬜ | |  | | | Needs 40, 42; size M; docs/design/HANDOFF.md |
