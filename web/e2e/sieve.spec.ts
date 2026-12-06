@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ }).getByRole("listitem")).toHaveCount(6); // universe + 5 filters

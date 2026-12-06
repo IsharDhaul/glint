@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const palette = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Search and commands" });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
 });
 

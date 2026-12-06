@@ -10,7 +10,7 @@ const tickerOf = async (page: Page, i: number) =>
   ((await page.locator("tbody tr[data-index]").nth(i).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
