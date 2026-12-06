@@ -24,7 +24,7 @@ test("presets gallery: a card per preset with a live count; the whole card opens
   const summary = qc.getByText("High returns on capital");
   await summary.evaluate((el) => el.scrollIntoView({ block: "center" })); // clear of the sticky banner
   await summary.click({ force: true });
-  await expect(page).toHaveURL(/\/\?s=/);
+  await expect(page).toHaveURL(/\/screener\?s=/);
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("Gross margin ≥ 40.0%");
 });

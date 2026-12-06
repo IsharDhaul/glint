@@ -1,5 +1,5 @@
 // The design tokens' names, for code that can't use a class: canvas charts (Lightweight Charts),
-// SVG attributes, tests. Values live only in globals.css (one source); tokens.test.ts checks that
+// SVG attributes, tests. Values live only in app/tokens.css (one source); tokens.test.ts checks that
 // both themes define every name here and that every contrast rule holds in both.
 
 import type { components } from "@/lib/api/types";

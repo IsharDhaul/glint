@@ -5,14 +5,15 @@ import { describe, expect, it } from "vitest";
 // Type as in PLAN.md §4.9: Atkinson for words, Plex Sans (tabular) for numbers and dates, Plex
 // Mono for ids. Fonts are self-hosted, so the page never waits on a font CDN.
 
+const tokens = readFileSync(path.resolve(__dirname, "../app/tokens.css"), "utf8");
 const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 const layout = readFileSync(path.resolve(__dirname, "../app/layout.tsx"), "utf8");
 
 describe("type", () => {
   it("maps each family to its token", () => {
-    expect(css).toMatch(/--font-words: "Atkinson Hyperlegible Next"/);
-    expect(css).toMatch(/--font-numbers: "IBM Plex Sans"/);
-    expect(css).toMatch(/--font-code: "IBM Plex Mono"/);
+    expect(tokens).toMatch(/--font-words: "Atkinson Hyperlegible Next"/);
+    expect(tokens).toMatch(/--font-numbers: "IBM Plex Sans"/);
+    expect(tokens).toMatch(/--font-code: "IBM Plex Mono"/);
   });
 
   it("sets numbers, tables and dates in Plex Sans with tabular figures", () => {

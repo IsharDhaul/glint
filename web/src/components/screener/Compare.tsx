@@ -12,7 +12,7 @@ import { NullValue } from "@/components/ui/NullValue";
 import { PercentileTick } from "@/components/ui/PercentileTick";
 import { noteAt } from "@/lib/data/snapshot";
 import { describePercentile, formatCount, formatPrice } from "@/lib/format";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { NOTE_DISPLAY, type CellNote } from "@/lib/notes";
 import { useScrollEdges } from "@/lib/useScrollEdges";
 import { describeCondition } from "@/lib/screen/describe";
@@ -21,15 +21,15 @@ import { MAX_PINNED } from "@/lib/screen/url";
 import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
 
 /** A pinned ticker found in the build: its row in the snapshot plus the facts the header shows. */
-export type Pinned = { ticker: string; row: number | null; name: string | null; sector: string | null; exchange: string | null; foreign: boolean };
+export type Pinned = { ticker: string; row: number | null; name: string | null; display_name: string | null; sector: string | null; exchange: string | null; foreign: boolean };
 
 /** Look pinned tickers up in the build's snapshot (null row: not in this build). */
 export function resolvePinned(engine: ScreenEngine | null, tickers: readonly string[]): Pinned[] {
   const rows = engine?.store.rows;
   return tickers.map((ticker) => {
     const i = rows ? rows.ticker.findIndex((t) => t.toUpperCase() === ticker.toUpperCase()) : -1;
-    if (!rows || i < 0) return { ticker, row: null, name: null, sector: null, exchange: null, foreign: false };
-    return { ticker, row: i, name: rows.name[i] ?? null, sector: rows.sector[i] ?? null, exchange: rows.exchange[i] ?? null, foreign: rows.is_foreign_filer[i] ?? false };
+    if (!rows || i < 0) return { ticker, row: null, name: null, display_name: null, sector: null, exchange: null, foreign: false };
+    return { ticker, row: i, name: rows.name[i] ?? null, display_name: rows.display_name[i] ?? null, sector: rows.sector[i] ?? null, exchange: rows.exchange[i] ?? null, foreign: rows.is_foreign_filer[i] ?? false };
   });
 }
 
@@ -59,7 +59,7 @@ export function CompareTray({
             <li key={p.ticker}>
               <Chip onRemove={() => onRemove(p.ticker)} removeLabel={`Unpin ${p.ticker}`}>
                 <span className="num font-medium text-ink">{p.ticker}</span>
-                {p.name && <span className="hidden truncate text-muted sm:inline">{displayName(p.name)}</span>}
+                {p.name && <span className="hidden truncate text-muted sm:inline">{shownName({ name: p.name, display_name: p.display_name })}</span>}
               </Chip>
             </li>
           ))}
@@ -242,7 +242,7 @@ export function CompareSheet({
                         <Icon name="close" />
                       </IconButton>
                     </div>
-                    <div className="truncate text-label text-ink-soft">{p.name ? displayName(p.name) : "Not in this build"}</div>
+                    <div className="truncate text-label text-ink-soft">{p.name ? shownName({ name: p.name, display_name: p.display_name }) : "Not in this build"}</div>
                     {p.sector && <div className="text-meta text-muted">{[p.sector, p.exchange].filter(Boolean).join(", ")}</div>}
                   </th>
                 ))}

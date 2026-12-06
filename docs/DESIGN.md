@@ -2,7 +2,7 @@
 
 This page is the short reference for anyone touching the UI. The direction is in `docs/design-direction.md`, and the reference for the shell and the fund-era screens is `explore/mockups/app.html` (PLAN.md §4.9). The v0.1 **Visual standard** (`docs/glint-ui-upgrade.md`) and the component handoff (`docs/ui-spec.md`) still bind where this page doesn't override them.
 
-The tokens live in `web/src/app/globals.css`, with their names in `web/src/lib/tokens.ts`. The living reference is `/dev/kitchen-sink`, which draws the kit and the charts in both themes side by side. Every token value's source, and every nudge made for contrast, is in `docs/decisions/WT-23.md`.
+The tokens live in `web/src/app/tokens.css` (imported by `globals.css`), with their names in `web/src/lib/tokens.ts`. The living reference is `/dev/kitchen-sink`, which draws the kit and the charts in both themes side by side. Every token value's source, and every nudge made for contrast, is in `docs/decisions/WT-23.md`.
 
 Components use token classes only (`bg-paper`, `text-ink-soft`, `text-label`, `rounded-panel`, …), never a raw colour, size, `uppercase` or `tracking-*`. `web/src/lib/no-raw-style.test.ts` enforces this, alongside `no-stray-formatting.test.ts` for numbers.
 

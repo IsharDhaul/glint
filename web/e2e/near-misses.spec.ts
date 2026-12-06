@@ -14,7 +14,7 @@ test("null comparisons show — or n/m with the reason from NearMiss.note (CONTR
   // a sector whose median net debt is ≤ 0 (a ratio to it is n/m), and sectors too small to rank.
   const open = async (filter: object, universe: object) => {
     const screen = { dsl_version: 1, name: "Note check", filters: { op: "and", children: [filter] }, universe, limit: 100, near_misses: true };
-    await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
+    await page.goto(`/screener?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
     const panel = page.getByRole("region", { name: "Near misses" });
     await expect(panel.getByRole("listitem").first()).toBeVisible();
     return panel;
@@ -39,7 +39,7 @@ test("null comparisons show — or n/m with the reason from NearMiss.note (CONTR
 });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/?mock=ok");
+  await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();
   await page.getByRole("menuitem", { name: /Quality compounders/ }).click();
   await expect(page.getByRole("region", { name: "Near misses" })).toBeVisible();
@@ -101,7 +101,7 @@ test("zero results: the advice comes from the closest near miss, and its button 
     limit: 100,
     near_misses: true,
   };
-  await page.goto(`/?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
+  await page.goto(`/screener?mock=ok&s=${lz.compressToEncodedURIComponent(JSON.stringify(screen))}`);
   const advice = page.getByText(/^No company passes all 2 filters\. Lowering ROIC to .* adds \d+ compan/);
   await expect(advice).toBeVisible();
   await page.getByRole("button", { name: /^Lower ROIC to/ }).click();

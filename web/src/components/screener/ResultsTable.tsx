@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { memo } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { MetricValue } from "@/components/ui/MetricValue";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue } from "@/lib/format";
@@ -302,7 +302,7 @@ export const ResultsTable = memo(function ResultsTable({
                         if (id === "name") {
                           return (
                             <td key={cell.id} className={`${compact ? "max-w-[9rem]" : "max-w-64"} truncate px-cell whitespace-nowrap font-words text-ink-soft`} title={r.name}>
-                              {displayName(r.name)}
+                              {shownName(r)}
                             </td>
                           );
                         }

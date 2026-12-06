@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCompany } from "@/lib/api/hooks";
 import { formatDate, formatPrice, formatUsdShort } from "@/lib/format";
-import { displayName } from "@/lib/names";
+import { shownName } from "@/lib/names";
 import { MISSING_GLYPH, NOTE_DISPLAY, NOT_MEANINGFUL_GLYPH, type CellNote } from "@/lib/notes";
 import { Popover } from "./Popover";
 import { Skeleton } from "./Skeleton";
@@ -70,7 +70,7 @@ function PreviewBody({ ticker }: { ticker: string }) {
   return (
     <div className="w-60 space-y-2">
       <p>
-        <span className="num font-semibold text-brand">{ticker}</span> <span className="text-label text-ink">{displayName(company.name)}</span>
+        <span className="num font-semibold text-brand">{ticker}</span> <span className="text-label text-ink">{shownName(company)}</span>
       </p>
       <p className="text-muted">{company.sector}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">

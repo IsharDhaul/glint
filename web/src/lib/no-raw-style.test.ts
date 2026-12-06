@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Acceptance (docs/ui-spec.md §1.6): components style with tokens only. Colours, sizes and type
-// come from globals.css; the Visual standard bans all-caps labels and letter-spacing.
+// come from app/tokens.css; the Visual standard bans all-caps labels and letter-spacing.
 
 const SRC = path.resolve(__dirname, "..");
 const RULES: [RegExp, string][] = [
