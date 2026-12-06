@@ -14,6 +14,7 @@ import { SieveBar, type FunnelStep } from "@/components/ui/SieveBar";
 import { PriceChart } from "@/components/charts/PriceChart";
 import { ChartSamples, ONE } from "./Charts";
 import { KitBothThemes } from "./Kit";
+import { Lamplight } from "./Lamplight";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue, type Unit } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
@@ -117,6 +118,10 @@ export function KitchenSink() {
         <h1 className="text-title font-semibold text-ink">Kitchen sink</h1>
         <p className="max-w-prose text-prose">Every value here is a hand-written sample, drawn with the same tokens and formatters as the app.</p>
       </div>
+
+      <Section title="Lamplight">
+        <Lamplight />
+      </Section>
 
       <Section title="Kit in both themes">
         <KitBothThemes />

@@ -1,0 +1,41 @@
+import type { ReactNode } from "react";
+import { Backdrop } from "@/components/ui/Backdrop";
+import type { ForestPhoto } from "@/lib/forest";
+
+/**
+ * A module page opens with its part of the forest (HANDOFF.md §3): a photo band with the title
+ * in Fraunces, fading into the ground. `crumb` is the trail and any provenance label; `actions`
+ * sit beside or under the title.
+ */
+export function PageHeader({
+  photo,
+  crumb,
+  title,
+  lead,
+  actions,
+  children,
+}: {
+  photo: ForestPhoto;
+  crumb?: ReactNode;
+  title: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+  /** Above the title block, inside the photo (the shell's top bar on photo pages). */
+  children?: ReactNode;
+}) {
+  return (
+    <Backdrop photo={photo} shade="header" priority>
+      {children}
+      <header className="mx-auto w-full max-w-290 px-10 pt-18 pb-14">
+        {crumb && <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">{crumb}</div>}
+        <div className="mt-3.5 flex flex-wrap items-end gap-6">
+          <div className="min-w-0 flex-1 basis-96">
+            <h1 className="max-w-215 font-display text-display font-medium text-ink">{title}</h1>
+            {lead && <p className="mt-2.5 max-w-160 text-prose text-ink">{lead}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+        </div>
+      </header>
+    </Backdrop>
+  );
+}

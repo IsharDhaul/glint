@@ -37,6 +37,28 @@ html {
   }
 }
 
+/* Photo shades (components/ui/Backdrop): the ground laid over forest photography so text passes
+   contrast (docs/design/HANDOFF.md §4). Never put text on an unshaded photo. */
+.shade-header {
+  background: linear-gradient(180deg in oklab, var(--shade), var(--shade-soft) 45%, var(--ground) 97%);
+}
+.shade-tile {
+  background: linear-gradient(180deg in oklab, var(--shade-soft), var(--shade));
+}
+.shade-side {
+  background: linear-gradient(90deg in oklab, var(--shade-strong), var(--shade-soft));
+}
+.shade-closing {
+  background: linear-gradient(180deg in oklab, var(--ground), var(--shade-soft) 38%, var(--shade));
+}
+
+/* The deck's canvas: a dotted grid on the well. */
+.dotted-canvas {
+  background-color: var(--well);
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
 /* Nested corners: panels inside a sheet (the drawer's content, bottom sheets) take the sheet's
    inner radius, so their corners stay concentric with the sheet's. */
 .in-sheet .rounded-panel {

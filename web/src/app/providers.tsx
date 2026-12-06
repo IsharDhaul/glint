@@ -1,8 +1,10 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
+import { Toasts } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/config";
 
@@ -26,7 +28,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       {isMockMode() && <MockWorker />}
-      {children}
+      {/* Motion rule 4 (HANDOFF.md §2): reduced motion removes every Motion animation too. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <Toasts />
     </QueryClientProvider>
   );
 }

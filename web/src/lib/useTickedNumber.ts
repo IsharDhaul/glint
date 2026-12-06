@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 /**
  * A count that ticks to its new value over `ms` (≤ 200ms, Visual standard) instead of jumping,
  * and reports whether it just changed (for a short purple underline). The first value shows at
- * once; reduced motion shows every value at once.
+ * once; reduced motion shows every value at once. Counts step through whole numbers; pass
+ * `integer = false` for a figure with decimals (a price, a percentage).
  */
-export function useTickedNumber(value: number, ms = 200): { shown: number; changed: boolean } {
+export function useTickedNumber(value: number, ms = 200, integer = true): { shown: number; changed: boolean } {
   const [shown, setShown] = useState(value);
   const [changed, setChanged] = useState(false);
   const from = useRef(value);
@@ -28,7 +29,8 @@ export function useTickedNumber(value: number, ms = 200): { shown: number; chang
     const step = (t: number) => {
       const p = reduce ? 1 : Math.min(1, (t - t0) / ms);
       const eased = 1 - (1 - p) ** 3;
-      setShown(Math.round(start + (value - start) * eased));
+      const next = start + (value - start) * eased;
+      setShown(p >= 1 ? value : integer ? Math.round(next) : next);
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -38,7 +40,7 @@ export function useTickedNumber(value: number, ms = 200): { shown: number; chang
       cancelAnimationFrame(raf);
       clearTimeout(off);
     };
-  }, [value, ms]);
+  }, [value, ms, integer]);
 
   return { shown, changed };
 }
