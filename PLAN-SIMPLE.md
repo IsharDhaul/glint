@@ -1,5 +1,7 @@
 # Glint: the plan, simply
 
+**Your personal agentic hedge fund.**
+
 Glint today finds companies. It sifts every US company that files with the SEC (the US markets regulator), shows why each one passed your filters, and links every number to the filing it came from.
 
 The plan turns it into a pretend hedge fund. AI agents research companies, pitch trades, argue about them, and run a portfolio of $1,000,000 in paper money. Every decision is written down with its reasons, so you can see whether the agents are any good. No real money is involved at any point.
