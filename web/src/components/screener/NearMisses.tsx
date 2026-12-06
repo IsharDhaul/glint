@@ -85,7 +85,7 @@ export const NearMisses = memo(function NearMisses({
           <span aria-hidden className={`text-meta text-muted transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
             <Icon name="chevron-right" />
           </span>
-          <h2 id="nm-h" className="text-section font-semibold text-ink-soft">
+          <h2 id="nm-h" className="font-display text-title font-medium text-ink">
             Near misses
           </h2>
           {enabled && <span className="num text-label text-muted">{formatCount(items.length)}</span>}

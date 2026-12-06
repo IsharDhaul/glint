@@ -144,7 +144,7 @@ export const ResultsTable = memo(function ResultsTable({
   return (
     <section aria-labelledby="results-h" className="space-y-2">
       <div className="flex items-center gap-2">
-        <h2 id="results-h" className="text-section font-semibold text-ink-soft">
+        <h2 id="results-h" className="font-display text-title font-medium text-ink">
           Results
         </h2>
         <p className="num text-meta text-muted" aria-live="polite">
@@ -159,7 +159,7 @@ export const ResultsTable = memo(function ResultsTable({
       </div>
       <div
         ref={scrollRef}
-        className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
+        className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper shadow-card ring-1 ring-line transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
         <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>

@@ -109,7 +109,7 @@ function Stage({
       aria-label={spoken}
       aria-describedby={tipId}
       aria-expanded={isUniverse ? undefined : selected}
-      className={`group relative flex w-full max-w-64 flex-col gap-1.5 rounded-panel bg-paper px-3 py-2 text-left transition-colors duration-150 ease-out enabled:hover:bg-dune/50 ${
+      className={`group relative flex w-full max-w-64 flex-col gap-1.5 rounded-panel bg-paper px-3 py-2 text-left ring-1 ring-line ring-inset transition-colors duration-150 ease-out enabled:hover:bg-dune/50 ${
         selected ? "shadow-[inset_0_-2px_0_var(--hand)]" : ""
       }`}
     >
