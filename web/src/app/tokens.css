@@ -135,19 +135,17 @@
 
   --banner-h: 0px;
   --touch: 44px;
-  /* the app rail (wide screens only) */
-  --rail-w: 13rem;
 }
 
-/* The sticky app header (band + as-of line; the as-of line wraps on phones). The filter bar sticks
+/* The sticky top bar (bar + as-of line; the as-of line wraps on phones). The filter bar sticks
    under it, and scrolling to a focused or anchored element stops below it and the banner, so
    focus is never hidden (WCAG 2.4.11). */
 :root {
-  --header-h: 5.5625rem;
+  --header-h: 6.0625rem;
 }
 @media (min-width: 48rem) {
   :root {
-    --header-h: 4.625rem;
+    --header-h: 5.125rem;
   }
 }
 
@@ -225,7 +223,6 @@
   --spacing-cell: var(--cell-x);
   --spacing-panel: var(--panel-pad);
   --spacing-touch: var(--touch);
-  --spacing-rail: var(--rail-w);
 
   /* Words: Atkinson Hyperlegible Next. Numbers and dates: IBM Plex Sans. Ids: IBM Plex Mono. */
   --font-words: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;

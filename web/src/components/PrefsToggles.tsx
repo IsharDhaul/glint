@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Menu } from "@/components/ui/Menu";
 import { sendCommand } from "@/lib/commands";
-import { applyPref, applyTheme, DENSITY_KEY, type Density } from "@/lib/prefs";
-import { DEFAULT_THEME, THEME_LABEL, THEMES, type Theme } from "@/lib/tokens";
+import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
+import { DEFAULT_THEME, type Theme } from "@/lib/tokens";
 
 function useHtmlAttr<T extends string>(attr: "density" | "theme", fallback: T): T {
   return useSyncExternalStore(
@@ -66,25 +67,20 @@ export function DensityToggle() {
   );
 }
 
-/** Night or Assay, on the band (wide screens); phones switch it in the Settings menu. */
-export function ThemeToggle() {
-  const theme = useTheme();
-  return <Segmented label="Theme" value={theme} options={THEMES.map((t) => ({ value: t, label: THEME_LABEL[t] }))} onChange={applyTheme} />;
-}
-
-/** Settings on the header band: theme, row density and the keyboard map. */
+/** Settings on the top bar: row density, the keyboard map and the settings page. The light theme
+ * is parked (docs/decisions/WT-41.md): it has no switch, and a stored choice still applies. */
 export function SettingsMenu() {
   const density = useHtmlAttr<Density>("density", "compact");
-  const theme = useTheme();
+  const router = useRouter();
   return (
     <Menu
       label="Settings"
       variant="band"
       items={[
-        ...THEMES.map((t) => ({ id: t, label: `${THEME_LABEL[t]} theme`, checked: theme === t, onSelect: () => applyTheme(t) })),
         { id: "compact", label: "Compact rows", checked: density === "compact", onSelect: () => applyPref("density", "compact", DENSITY_KEY) },
         { id: "comfortable", label: "Comfortable rows", checked: density === "comfortable", onSelect: () => applyPref("density", "comfortable", DENSITY_KEY) },
         { id: "shortcuts", label: "Keyboard shortcuts", hint: "Press ? anywhere", onSelect: () => sendCommand({ kind: "show-shortcuts" }) },
+        { id: "all", label: "All settings", onSelect: () => router.push("/settings") },
       ]}
     />
   );

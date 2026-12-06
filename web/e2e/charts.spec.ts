@@ -35,7 +35,9 @@ test("the chart repaints, not redraws, when the page theme changes", async ({ pa
   await expect(chart).toHaveAttribute("data-painted-theme", "night");
   // Tag the live canvas: a rebuild would replace it with an untagged one.
   await chart.locator("canvas").first().evaluate((el) => el.setAttribute("data-original", "1"));
-  await page.getByRole("radiogroup", { name: "Theme" }).getByRole("radio", { name: "Assay" }).click();
+  // The light theme has no switch (parked, docs/decisions/WT-41.md): change it the way a stored
+  // choice does, on the root element.
+  await page.evaluate(() => (document.documentElement.dataset.theme = "assay"));
   await expect(page.locator("html")).toHaveAttribute("data-theme", "assay");
   await expect(chart).toHaveAttribute("data-painted-theme", "assay");
   await expect(chart.locator("canvas[data-original]")).toHaveCount(1);

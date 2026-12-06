@@ -62,7 +62,7 @@ export function openPalette(): void {
   window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 }
 
-/** Header trigger plus the palette dialog. One instance, in AppHeader. */
+/** Header trigger plus the palette dialog. One instance, in TopBar. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
@@ -106,7 +106,7 @@ export function CommandPalette() {
         className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-band-soft/60 px-3 text-label text-band-ink hover:border-band-ink sm:w-72"
       >
         <Icon name="search" />
-        <span className="hidden truncate sm:inline">Search ticker or company</span>
+        <span className="hidden truncate sm:inline">Search a company</span>
         <span className="sr-only sm:hidden">Search</span>
         <kbd aria-hidden className="ml-auto hidden rounded-control border border-band-soft/50 px-1.5 text-meta sm:inline">
           ⌘K
@@ -209,7 +209,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
     switch (it.kind) {
       case "company": {
         remember({ ticker: it.ticker, name: it.name, sector: it.sector });
-        if (fullPage || !onScreener) router.push(`/company/${encodeURIComponent(it.ticker)}`);
+        if (fullPage || !onScreener) router.push(`/screener/${encodeURIComponent(it.ticker)}`);
         else sendCommand({ kind: "open-company", ticker: it.ticker });
         return;
       }
@@ -269,8 +269,8 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-activedescendant={current ? optionId(current) : undefined}
             aria-autocomplete="list"
-            aria-label="Search ticker or company, or type a command"
-            placeholder="Search ticker or company, or type a command"
+            aria-label="Search a company, or type a command"
+            placeholder="Search a company, or type a command"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);

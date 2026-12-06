@@ -45,7 +45,7 @@ test("a ticker previews its company on focus and links to its page", async ({ pa
   await expect(tip).toContainText("Synthetic Co 0001");
   await expect(tip).toContainText("Market cap");
   await expect(tip).toContainText(/Close of/);
-  await expect(link).toHaveAttribute("href", "/company/SYN0001");
+  await expect(link).toHaveAttribute("href", "/screener/SYN0001");
 });
 
 test("tabs follow the arrow keys and skip disabled tabs", async ({ page }) => {

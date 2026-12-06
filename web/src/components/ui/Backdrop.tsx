@@ -22,6 +22,7 @@ export function Backdrop({
   shade = "tile",
   video,
   priority = false,
+  sizes = "100vw",
   className = "",
   children,
 }: {
@@ -31,13 +32,15 @@ export function Backdrop({
   video?: string;
   /** Load eagerly: only for the first screen (the Home hero, a page header). */
   priority?: boolean;
+  /** How wide the photo is drawn, for next/image (default: the full viewport). */
+  sizes?: string;
   className?: string;
   children?: ReactNode;
 }) {
   const reduced = useReducedMotion();
   return (
     <div data-forest={photo} title={undefined} className={`relative isolate overflow-hidden ${className}`}>
-      <Image src={forestSrc(photo)} alt="" fill sizes="100vw" priority={priority} className="-z-20 object-cover" data-forest-label={FOREST[photo]} />
+      <Image src={forestSrc(photo)} alt="" fill sizes={sizes} priority={priority} className="-z-20 object-cover" data-forest-label={FOREST[photo]} />
       {video && !reduced && (
         <video aria-hidden autoPlay muted loop playsInline preload="none" poster={forestSrc(photo)} className="absolute inset-0 -z-20 size-full object-cover">
           <source src={video} />

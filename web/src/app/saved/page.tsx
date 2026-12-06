@@ -1,6 +1,6 @@
 import { StubPage } from "@/components/layout/StubPage";
 
-// Stub registered by WT-23; WT-27 builds the page on WT-12's API.
+// Stub; WT-51 builds the page on the saved-screens API (docs/design/HANDOFF.md §7).
 export const metadata = { title: "Saved screens · Glint" };
 
 export default function SavedPage() {

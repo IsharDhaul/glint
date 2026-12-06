@@ -691,7 +691,7 @@ function EmptyResult({
 
 /** The full company page, carrying the screen so the page can show its screen check. */
 function companyHref(ticker: string, screen: Screen): string {
-  return `/company/${encodeURIComponent(ticker)}${screen.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}`;
+  return `/screener/${encodeURIComponent(ticker)}${screen.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}`;
 }
 
 /** "No company passes the filter." or "No company passes all 3 filters." */

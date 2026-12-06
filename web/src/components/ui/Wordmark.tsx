@@ -4,6 +4,6 @@
  */
 const SIZE = { bar: "text-wordmark", footer: "text-title", display: "text-hero" } as const;
 
-export function Wordmark({ size = "bar", className = "" }: { size?: keyof typeof SIZE; className?: string }) {
-  return <span className={`font-wordmark leading-none font-bold text-ink ${SIZE[size]} ${className}`}>Glint</span>;
+export function Wordmark({ size = "bar", on = "page", className = "" }: { size?: keyof typeof SIZE; /** "band": on the top bar, which keeps its own ink in both themes. */ on?: "page" | "band"; className?: string }) {
+  return <span className={`font-wordmark leading-none font-bold ${on === "band" ? "text-band-ink" : "text-ink"} ${SIZE[size]} ${className}`}>Glint</span>;
 }
