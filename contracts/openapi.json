@@ -5035,6 +5035,7 @@
           "room"
         ],
         "summary": "Create Proposal",
+        "description": "Open a debate and run it in the background. 404 for an unknown ticker or no fund; 422\nwhen the name has no research report on the current build.",
         "operationId": "create_proposal_api_room_proposals_post",
         "requestBody": {
           "content": {
@@ -5352,6 +5353,7 @@
           "room"
         ],
         "summary": "Decide",
+        "description": "Your decision. 422 when the debate isn't awaiting one or the size is past the checked\nsize; the response is the debate with the decision (and the final check) in it.",
         "operationId": "decide_api_room_decisions__debate_id__post",
         "parameters": [
           {
