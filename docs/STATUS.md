@@ -33,7 +33,7 @@
 | 30 | call-classifier | 8 | ⬜ | |  | | |  |
 | 31 | research-calls-ui | 8 | ⬜ | |  | | |  |
 | 32 | pitch | 9 | ⬜ | |  | | |  |
-| 33 | agent-room ★ | 9 | ⬜ | |  | | |  |
+| 33 | agent-room ★ | 9 | ✅ | #118 | 2026-12-05 | 2026-12-06 | 1 | Analyst → limit check → risk → one revision → PM → you; final check at decision time, fill at the next close. Every turn grounded (fails twice → withheld, debate stops); ledger DECISION names every turn, check and cost. /api/room (202 + job, SSE), `glint fund run`, recorded suite, `make eval-agents` 5/5 ($0.2965). Debate ~$0.15–0.18 cold, ~$0.08 warm; live spend $0.549. Review: pending orders in the checker's book, one decision per debate, 4 bugs fixed. Hand-offs: `glint fund ledger` detail for new events (WT-26), cross-role caching, autonomy gate (WT-35) |
 | 34 | fund-ui ★ | 9 | ⬜ | |  | | |  |
 | 35 | autonomous | 10 | ⬜ | |  | | | Gate first (D8) |
 
