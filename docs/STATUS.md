@@ -37,7 +37,7 @@
 | 34 | fund-ui ★ | 9 | ↪ | |  | | | Superseded by WT-40 to WT-51 (docs/design/HANDOFF.md §7, 2026-12-06) |
 | 35 | autonomous | 10 | ⬜ | |  | | | Gate first (D8) |
 | 40 | design-system-v3 | UI | ✅ | #125 | 2026-12-06 | 2026-12-06 | 1 | Lamplight tokens (Night replaced in place; Assay parked), Cormorant wordmark, Fraunces display, 22 self-hosted forest photos, 14 new ui components (Surface, Backdrop, PhotoTile, PageHeader, Figure, PreviewFrame, SplitView, Toast, Slider, Dialog, Select, ToggleGroup, ScrollArea, Wordmark), table fence test, kitchen-sink section + e2e. Hand-offs: remove the theme switch (WT-41), Sparklines off recharts (WT-44). docs/decisions/WT-40.md |
-| 41 | shell-and-moves | UI | 🔄 | | 2026-12-06 | | 1 | In review. Top bar with the wordmark replaces the rail; Library and Lab routes; agent room under /fund/room; company page at /screener/[ticker]; redirects from /company, /room; /research/[ticker] forwards to the detail page until WT-45; theme switch removed; footer with credits; stubs on forest photos. docs/decisions/WT-41.md |
+| 41 | shell-and-moves | UI | 🔄 | #126 | 2026-12-06 | | 1 | In review. Top bar with the wordmark replaces the rail; Library and Lab routes; agent room under /fund/room; company page at /screener/[ticker]; redirects from /company, /room; /research/[ticker] forwards to the detail page until WT-45; theme switch removed; footer with credits; stubs on forest photos. docs/decisions/WT-41.md |
 | 42 | home | UI | ⬜ | |  | | | Needs 40, 41, module components; size L; docs/design/HANDOFF.md |
 | 43 | screener-list | UI | ⬜ | |  | | | Needs 40; size M; docs/design/HANDOFF.md |
 | 44 | screener-detail | UI | ⬜ | |  | | | Needs 40, 43; size L; docs/design/HANDOFF.md |
