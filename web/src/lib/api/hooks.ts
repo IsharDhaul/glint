@@ -26,6 +26,11 @@ export const queryKeys = {
   snapshot: ["snapshot"] as const,
   prices: (ticker: string) => ["prices", ticker] as const,
   research: (ticker: string) => ["research", ticker] as const,
+  fund: ["fund"] as const,
+  fundPositions: ["fund", "positions"] as const,
+  fundNav: ["fund", "nav"] as const,
+  fundLedger: ["fund", "ledger"] as const,
+  fundMandate: ["fund", "mandate"] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -198,4 +203,27 @@ export function usePrices(ticker: string | null) {
 /** The latest saved research report for a ticker (null when none exists). Reading never calls a model. */
 export function useResearch(ticker: string) {
   return useQuery({ queryKey: queryKeys.research(ticker), queryFn: () => unwrap(api.GET("/api/research/{ticker}", { params: { path: { ticker } } })), ...STATIC });
+}
+
+/** The paper fund and its summary at the last session (both null before `glint fund init`). */
+export function useFund() {
+  return useQuery({ queryKey: queryKeys.fund, queryFn: () => unwrap(api.GET("/api/fund")), ...STATIC });
+}
+
+export function useFundPositions(enabled = true) {
+  return useQuery({ queryKey: queryKeys.fundPositions, queryFn: () => unwrap(api.GET("/api/fund/positions")), enabled, ...STATIC });
+}
+
+/** Fund value and SPY's close per session. */
+export function useFundNav(enabled = true) {
+  return useQuery({ queryKey: queryKeys.fundNav, queryFn: () => unwrap(api.GET("/api/fund/nav")), enabled, ...STATIC });
+}
+
+/** The hash-chained ledger, oldest first, with whether the chain verifies. */
+export function useFundLedger(enabled = true) {
+  return useQuery({ queryKey: queryKeys.fundLedger, queryFn: () => unwrap(api.GET("/api/fund/ledger")), enabled, ...STATIC });
+}
+
+export function useFundMandate(enabled = true) {
+  return useQuery({ queryKey: queryKeys.fundMandate, queryFn: () => unwrap(api.GET("/api/fund/mandate")), enabled, ...STATIC });
 }
