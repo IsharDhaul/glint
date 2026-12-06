@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const THEMES = ["night", "assay"] as const;
 // Every route in the app, including the stubs the shell registers (components/layout/nav.ts).
-const PAGES = ["/presets", "/metrics", "/about", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0001/filing", "/dev/kitchen-sink", "/saved", "/calls", "/calls/fict-03-2026q3", "/pitches", "/pitches/p-1", "/fund", "/fund/room", "/fund/room/d-1", "/library", "/lab", "/settings"];
+const PAGES = ["/", "/presets", "/metrics", "/about", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0001/filing", "/dev/kitchen-sink", "/saved", "/calls", "/calls/fict-03-2026q3", "/pitches", "/pitches/p-1", "/fund", "/fund/room", "/fund/room/d-1", "/library", "/lab", "/settings"];
 
 async function scan(page: Page, label: string) {
   const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

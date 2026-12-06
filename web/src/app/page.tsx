@@ -1,7 +1,9 @@
-import { redirect } from "next/navigation";
+import { Home } from "@/components/home/Home";
 
-// The screener lives at /screener; "/" becomes the home page in WT-42 (docs/design/HANDOFF.md §3).
-// Until then "/" forwards to the screener, so nothing that links to "/" lands on an empty page.
+export const metadata = { title: "Glint · Your personal agentic hedge fund" };
+
+// Home (docs/design/HANDOFF.md §5, WT-42). Old screener links (/?s=…) are redirected to
+// /screener in next.config.ts before this page is reached.
 export default function Root() {
-  redirect("/screener");
+  return <Home />;
 }
