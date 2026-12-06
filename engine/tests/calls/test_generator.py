@@ -1,12 +1,14 @@
 """The fictional generator: same seed, same bytes; the shape and labels of what it writes."""
 
 import os
+import re
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 from glint.calls import corpus as corpus_io
+from glint.calls import templates as tpl
 from glint.calls.cli import corpus_digest
 from glint.calls.corpus import Corpus
 from glint.calls.generator import MIN_EARLIER_CALLS, N_CONTROLS, QUARTERS, generate
@@ -166,3 +168,24 @@ def test_stress_history_floor_matches_config() -> None:
     from glint.contracts.config import load_stress  # noqa: PLC0415
 
     assert load_stress().min_history_calls <= MIN_EARLIER_CALLS
+
+
+def _pattern(template: str) -> re.Pattern[str]:
+    """A template as a regex: literal text, any slot filled with anything."""
+    parts = re.split(r"\{[a-zA-Z0-9_]+\}", template)
+    return re.compile(".+?".join(re.escape(p) for p in parts))
+
+
+def test_answers_respond_to_the_question_asked(corpus: Corpus) -> None:
+    """An answered question contains the lead written for exactly that question; a partly
+    answered one, its partial answer. Topic sentences alone don't count as an answer."""
+    for cid, call in corpus.calls.items():
+        segs = {s.order: s for s in call.segments}
+        for t in corpus.labels[cid].questions:
+            if t.label is AnswerLabel.DEFLECTED:
+                continue
+            q_text, a_text = segs[t.question_order].text, segs[t.answer_order].text
+            asked = [q for q in tpl.TOPICS[t.topic][0] if _pattern(q.text).fullmatch(q_text)]
+            assert len(asked) == 1, (cid, t.question_order, q_text)
+            want = asked[0].lead if t.label is AnswerLabel.ANSWERED else asked[0].partial
+            assert _pattern(want).search(a_text), (cid, t.question_order, a_text)

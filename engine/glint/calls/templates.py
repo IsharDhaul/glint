@@ -11,6 +11,8 @@ Two kinds of sentence:
 Slots in braces are filled from the call's fictional figures and cast (`generator.figures`).
 """
 
+from typing import NamedTuple
+
 # --- Call furniture (operator and investor relations) -------------------------------------------
 
 OPERATOR_OPEN = (
@@ -104,12 +106,36 @@ CFO_NEUTRAL: tuple[str, ...] = (
 
 # --- Q&A ----------------------------------------------------------------------------------------
 
-# topic -> (analyst questions, management answer sentences)
-TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+
+class Question(NamedTuple):
+    """One analyst question and the two ways management responds to it.
+
+    `lead` answers exactly what was asked (an answered question opens with it); `partial`
+    responds to part of it, or gives the direction without the figure, and is followed by a
+    deflection phrase (a partly answered question). Supporting sentences on the topic follow the
+    lead; on their own they may not answer the question asked, which is why the lead exists.
+    """
+
+    text: str
+    lead: str
+    partial: str
+
+
+# topic -> (analyst questions, supporting answer sentences on the topic)
+TOPICS: dict[str, tuple[tuple[Question, ...], tuple[str, ...]]] = {
     "margins": (
         (
-            "Can you walk us through the gross margin in the quarter and what drove it?",
-            "What is the margin outlook for {p1} next year?",
+            Question(
+                "Can you walk us through the gross margin in the quarter and what drove it?",
+                "Gross margin was {gm} percent, and most of the change came from the mix of "
+                "{p1} and {p2}.",
+                "Gross margin was {gm} percent.",
+            ),
+            Question(
+                "What is the margin outlook for {p1} next year?",
+                "We plan for gross margin on {p1} of about {gm} percent next year.",
+                "We expect margin on {p1} to be higher next year.",
+            ),
         ),
         (
             "Gross margin was {gm} percent, up from {gm_prior} percent a year ago.",
@@ -121,8 +147,18 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "demand": (
         (
-            "What are you seeing in order trends for {p1} in {region}?",
-            "How did orders for {p2} trend through the quarter?",
+            Question(
+                "What are you seeing in order trends for {p1} in {region}?",
+                "Orders for {p1} in {region} were {orders_region} for the quarter, and they "
+                "picked up in the final month.",
+                "Orders for {p1} picked up in the final month.",
+            ),
+            Question(
+                "How did orders for {p2} trend through the quarter?",
+                "Orders for {p2} were {orders_p2} in the quarter, and most came in the final "
+                "month.",
+                "Orders for {p2} were higher in the final month than in the first.",
+            ),
         ),
         (
             "Orders for {p1} in {region} were {orders_region} for the quarter.",
@@ -134,8 +170,16 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "pricing": (
         (
-            "Can you talk about pricing on {p2}?",
-            "Did the price increase on {p1} stick with customers?",
+            Question(
+                "Can you talk about pricing on {p2}?",
+                "Average prices on {p2} rose {price_up} percent from a year ago.",
+                "Prices on {p2} are higher than a year ago.",
+            ),
+            Question(
+                "Did the price increase on {p1} stick with customers?",
+                "Yes, customers accepted the new price list on {p1} in the first month.",
+                "Some customers on {p1} have accepted it so far.",
+            ),
         ),
         (
             "Average prices on {p2} rose {price_up} percent from a year ago.",
@@ -147,8 +191,18 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "costs": (
         (
-            "What happened with input costs this quarter?",
-            "Where are you on the cost programme?",
+            Question(
+                "What happened with input costs this quarter?",
+                "Input costs were {input_pct} percent of revenue, and we moved two suppliers "
+                "to fixed-price contracts.",
+                "Input costs went up in the quarter.",
+            ),
+            Question(
+                "Where are you on the cost programme?",
+                "The cost programme saved {savings} in the quarter, and we closed two older "
+                "sites as part of it.",
+                "The cost programme is under way.",
+            ),
         ),
         (
             "Input costs were {input_pct} percent of revenue.",
@@ -160,8 +214,17 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "capital": (
         (
-            "How are you thinking about capital spending and buybacks?",
-            "Any update on the second facility?",
+            Question(
+                "How are you thinking about capital spending and buybacks?",
+                "We expect capital spending of about {capex_year} for the year, and the buyback "
+                "has {buyback_left} left under the current authorization.",
+                "We expect capital spending of about {capex_year} for the year.",
+            ),
+            Question(
+                "Any update on the second facility?",
+                "The second facility is on schedule and will cost about {facility} over two years.",
+                "Work on the second facility has started.",
+            ),
         ),
         (
             "Capital spending was {capex} in the quarter.",
@@ -173,8 +236,16 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "guidance": (
         (
-            "Can you give us more detail on the full-year outlook?",
-            "What does the guidance assume for {region}?",
+            Question(
+                "Can you give us more detail on the full-year outlook?",
+                "Our range for the year is {guide_lo} to {guide_hi}, unchanged from last quarter.",
+                "We left the range unchanged from last quarter.",
+            ),
+            Question(
+                "What does the guidance assume for {region}?",
+                "The range assumes orders in {region} stay at the current run rate.",
+                "The range includes {region}.",
+            ),
         ),
         (
             "Our range for the year is {guide_lo} to {guide_hi}.",
@@ -186,8 +257,18 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "competition": (
         (
-            "Are you seeing new competitors in {p1}?",
-            "How are you winning against larger rivals in {region}?",
+            Question(
+                "Are you seeing new competitors in {p1}?",
+                "Yes, two new competitors entered {p1} this year, and we won {wins} of the "
+                "{bids} bids we entered in the quarter.",
+                "There are new names in {p1}.",
+            ),
+            Question(
+                "How are you winning against larger rivals in {region}?",
+                "Our win rate in {region} was {winrate} percent, and customers choose us for "
+                "service and delivery times.",
+                "Customers in {region} choose us for service.",
+            ),
         ),
         (
             "We won {wins} of the {bids} bids we entered in the quarter.",
@@ -199,8 +280,17 @@ TOPICS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     ),
     "staffing": (
         (
-            "How is hiring going?",
-            "Can you update us on headcount plans?",
+            Question(
+                "How is hiring going?",
+                "We added {hires} people in the quarter, most of them in field service.",
+                "We are hiring in field service.",
+            ),
+            Question(
+                "Can you update us on headcount plans?",
+                "Headcount ended the quarter at {headcount}, and we plan to keep it flat next "
+                "year.",
+                "Headcount ended the quarter at {headcount}.",
+            ),
         ),
         (
             "We added {hires} people in the quarter.",

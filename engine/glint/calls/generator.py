@@ -35,7 +35,7 @@ from glint.calls.text import word_count
 from glint.contracts.calls import Call, Participant, Segment
 from glint.contracts.enums import AnswerLabel, CallSection, ParticipantSide
 
-GENERATOR_VERSION = "glint-fictional-calls/1"
+GENERATOR_VERSION = "glint-fictional-calls/2"
 QUARTERS: tuple[str, ...] = (
     "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2", "2026Q3",
 )  # fmt: skip
@@ -213,13 +213,34 @@ def _plan(
 ) -> dict[str, int]:
     """How many sentences of each lexicon to plant so that, counted over the section's words
     after planting, each rate lands as close to its target as whole sentences allow."""
+
+    def words(k: dict[str, int]) -> int:
+        return base_words + sum(word_count(s) for lex in targets for s in pools[lex][: k[lex]])
+
+    def error(k: dict[str, int]) -> float:
+        """The worst lexicon's distance from its target, in sentences."""
+        w = words(k)
+        return max(abs(k[lex] - targets[lex] * w / 1000) for lex in targets)
+
     k = dict.fromkeys(targets, 0)
     for _ in range(50):
-        words = base_words + sum(word_count(s) for lex in targets for s in pools[lex][: k[lex]])
-        new = {lex: round(targets[lex] * words / 1000) for lex in targets}
+        new = {lex: round(targets[lex] * words(k) / 1000) for lex in targets}
         if new == k:
             break
         k = new
+    # Rounding against a word count that moves with k can leave a lexicon more than half a
+    # sentence from its target; step one lexicon by one sentence while that shrinks the worst
+    # lexicon's distance.
+    for _ in range(50):
+        best, best_err = k, error(k)
+        for lex in targets:
+            for step in (-1, 1):
+                trial = {**k, lex: k[lex] + step}
+                if trial[lex] >= 0 and (e := error(trial)) < best_err - 1e-12:
+                    best, best_err = trial, e
+        if best == k:
+            break
+        k = best
     return k
 
 
@@ -298,17 +319,20 @@ def _questions(
     deflections = _pool(tpl.DEFLECTION, r, slots, len(tpl.DEFLECTION))
     out: list[_Question] = []
     for i, (topic, label) in enumerate(zip(topics, labels, strict=True)):
-        qs, answers = tpl.TOPICS[topic]
+        qs, support = tpl.TOPICS[topic]
+        q = r.choice(qs)
         analyst = analysts[i % len(analysts)]
         responder = r.choice([c.ceo, c.cfo])
         answer: list[_Sentence]
         if label is AnswerLabel.ANSWERED:
-            answer = [(_fill(s, slots), None) for s in r.sample(answers, r.randint(3, 5))]
+            # The lead answers exactly what was asked; supporting sentences on the topic follow.
+            answer = [(_fill(q.lead, slots), None)]
+            answer += [(_fill(s, slots), None) for s in r.sample(support, r.randint(2, 4))]
         elif label is AnswerLabel.PARTLY_ANSWERED:
-            answer = [(_fill(r.choice(answers), slots), None), (deflections.pop(), "deflection")]
+            answer = [(_fill(q.partial, slots), None), (deflections.pop(), "deflection")]
         else:
             answer = [(deflections.pop(), "deflection"), (r.choice(tpl.NON_ANSWER_FILLER), None)]
-        out.append(_Question(analyst, responder, topic, _fill(r.choice(qs), slots), label, answer))
+        out.append(_Question(analyst, responder, topic, _fill(q.text, slots), label, answer))
     return out
 
 

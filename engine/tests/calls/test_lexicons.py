@@ -62,8 +62,8 @@ def _neutral_templates() -> list[str]:
         tpl.OPERATOR_CLOSE, tpl.CEO_OPEN, tpl.CEO_CLOSE, tpl.CFO_OPEN, tpl.CFO_CLOSE,
         *tpl.CEO_NEUTRAL, *tpl.CFO_NEUTRAL, *tpl.NON_ANSWER_FILLER,
     ]  # fmt: skip
-    for questions, answers in tpl.TOPICS.values():
-        out += [*questions, *answers]
+    for questions, support in tpl.TOPICS.values():
+        out += [t for q in questions for t in q] + list(support)
     for c in COMPANIES:
         out += [c.name, c.industry, *c.products, c.unit, c.ceo, c.cfo, c.ir]
     return out
