@@ -1,9 +1,9 @@
 /* Glint's design tokens: the one shared file every screen uses. globals.css imports it after
    Tailwind; components use token classes only (no-raw-style.test.ts). */
 
-/* Design tokens: two themes from one set of roles (PLAN.md D11, §4.9). Night is the default;
-   Assay is the light theme. Values come from explore/mockups/app.html, converted to OKLCH and
-   nudged only where a contrast rule failed (each nudge is in docs/decisions/WT-23.md).
+/* Design tokens: two themes from one set of roles (PLAN.md D11, §4.9). Night is the default and
+   carries the Lamplight direction (docs/design/HANDOFF.md, decisions in docs/decisions/WT-40.md);
+   Assay, the light theme, is parked: it still works and passes every contrast rule.
    Components use token classes only (no-raw-style.test.ts); tokens.test.ts checks every rule
    for both themes. A [data-theme] attribute on any element re-themes everything inside it
    (the kitchen sink shows both side by side). */
@@ -12,41 +12,55 @@
 [data-theme="night"] {
   color-scheme: dark;
 
-  /* surfaces: forest's hue (~157), stepped in lightness */
-  --ground: oklch(20.4% 0.022 158.1);
-  --paper: oklch(23.9% 0.027 157.3);
-  --dune: oklch(27.8% 0.031 156.8);
-  /* the top band: darker than the ground */
-  --band: oklch(17.9% 0.019 157.4);
-  --band-ink: oklch(92.7% 0.028 86.6);
-  --band-soft: oklch(65.4% 0.029 116.4);
-  /* text tiers: sand's hue, stepped in lightness; muted leans olive */
-  --ink: oklch(92.7% 0.028 86.6);
-  --ink-soft: oklch(80.7% 0.033 87.3);
-  --muted: oklch(65.4% 0.029 116.4);
-  /* brand (tickers, kept, primary buttons) and the user's hand (focus, selection, edits) */
-  --brand: oklch(84.5% 0.047 87.8);
-  --on-brand: oklch(23.9% 0.027 157.3);
-  --hand: oklch(70.9% 0.159 293.5);
-  --hand-ink: oklch(81.1% 0.101 293.6);
+  /* Lamplight (docs/design/HANDOFF.md §2): a green-black desk under a warm lamp. Surfaces rise
+     toward the light: well (inset), ground, paper, dune, raised. */
+  --well: oklch(12% 0.016 160);
+  --ground: oklch(15% 0.018 160);
+  --paper: oklch(19% 0.02 160);
+  --dune: oklch(23% 0.022 160);
+  --raised: oklch(26% 0.024 160);
+  /* the top bar: the well's tone, darker than the ground */
+  --band: oklch(12% 0.016 160);
+  --band-ink: oklch(94% 0.025 90);
+  --band-soft: oklch(70% 0.025 100);
+  /* text tiers: sand ink, stepped in lightness */
+  --ink: oklch(94% 0.025 90);
+  --ink-soft: oklch(84% 0.03 90);
+  --muted: oklch(70% 0.025 100);
+  /* brand: the glint, a pale gold that behaves like light (tickers, kept, primary buttons);
+     the hand: violet, only for focus, selection and the user's edits */
+  --brand: oklch(88% 0.075 92);
+  --on-brand: oklch(19% 0.02 160);
+  --hand: oklch(74% 0.14 295);
+  --hand-ink: oklch(82% 0.1 295);
   /* data: up, down and caution share one lightness, so none reads heavier than another */
-  --pos: oklch(74% 0.1 252.3);
-  --neg: oklch(74% 0.118 37.3);
-  --caution: oklch(74% 0.13 79.8);
-  --caution-wash: oklch(26.8% 0.029 96.5);
-  --nodata: oklch(58% 0.028 96.9);
-  /* lines: ink with alpha, so they blend into ground, paper and dune alike */
-  --line: oklch(92.7% 0.028 86.6 / 0.1);
-  --line-strong: oklch(92.7% 0.028 86.6 / 0.4);
+  --pos: oklch(76% 0.1 250);
+  --neg: oklch(76% 0.13 38);
+  --caution: oklch(76% 0.13 72);
+  --caution-wash: oklch(24% 0.03 85);
+  --nodata: oklch(58% 0.028 97);
+  /* lines: ink with alpha, so they blend into every surface */
+  --line: oklch(94% 0.025 90 / 0.09);
+  --line-strong: oklch(94% 0.025 90 / 0.4);
   /* a chart series beyond brand and pos */
-  --chart-b: oklch(60.9% 0.043 155.3);
+  --chart-b: oklch(62% 0.045 155);
+  /* the three agents' lanes (fund and agent room only), always with a role label */
+  --agent-analyst: oklch(79% 0.07 210);
+  --agent-risk: oklch(80% 0.08 25);
+  --agent-pm: oklch(81% 0.09 125);
   /* synthetic banner and the Fictional label: ochre with dark text in both themes */
   --banner: oklch(75.1% 0.13 79.8);
-  --on-banner: oklch(25.1% 0.029 156.2);
-  /* overlays */
-  --scrim: oklch(10% 0.01 157 / 0.6);
+  --on-banner: oklch(19% 0.02 160);
+  /* overlays and depth: a top highlight plus a soft shadow lifts a surface toward the lamp */
+  --scrim: oklch(8% 0.01 160 / 0.6);
   --shadow-overlay: 0 10px 30px oklch(0% 0 0 / 0.45);
   --shadow-edge: oklch(0% 0 0 / 0.5);
+  --shadow-card: inset 0 1px 0 oklch(94% 0.025 90 / 0.06);
+  --shadow-lift: inset 0 1px 0 oklch(94% 0.025 90 / 0.1), 0 0 0 1px oklch(94% 0.025 90 / 0.1), 0 30px 80px oklch(0% 0 0 / 0.6);
+  /* photo shade: the ground at three strengths, laid over forest photography */
+  --shade-soft: oklch(15% 0.018 160 / 0.3);
+  --shade: oklch(15% 0.018 160 / 0.55);
+  --shade-strong: oklch(15% 0.018 160 / 0.85);
 }
 
 [data-theme="assay"] {
@@ -79,6 +93,18 @@
   --scrim: oklch(25.1% 0.029 156.2 / 0.3);
   --shadow-overlay: 0 8px 24px oklch(25.1% 0.029 156.2 / 0.18);
   --shadow-edge: oklch(25.1% 0.029 156.2 / 0.3);
+  /* Lamplight's added roles, given light-theme values so both themes define every token.
+     Assay is parked (HANDOFF.md §2): it works and passes contrast, but is not being designed. */
+  --well: oklch(86.5% 0.04 85);
+  --raised: oklch(97.5% 0.01 84.6);
+  --agent-analyst: oklch(45% 0.08 210);
+  --agent-risk: oklch(45% 0.1 25);
+  --agent-pm: oklch(45% 0.09 125);
+  --shadow-card: inset 0 1px 0 oklch(100% 0 0 / 0.5);
+  --shadow-lift: 0 0 0 1px oklch(25.1% 0.029 156.2 / 0.12), 0 24px 60px oklch(25.1% 0.029 156.2 / 0.2);
+  --shade-soft: oklch(89.8% 0.035 84.6 / 0.3);
+  --shade: oklch(89.8% 0.035 84.6 / 0.55);
+  --shade-strong: oklch(89.8% 0.035 84.6 / 0.85);
 }
 
 /* Derived from the theme tokens, so they follow whichever theme is in force. */
@@ -96,6 +122,10 @@
 :root {
   /* motion */
   --dur-quick: 120ms;
+  --dur-move: 220ms;
+  --dur-shared: 320ms;
+  --dur-count: 400ms;
+  --dur-reveal: 500ms;
   --dur-sheet: 160ms;
   --dur-tick: 200ms;
   --dur-changed: 1500ms;
@@ -156,6 +186,14 @@
   --color-ground: var(--ground);
   --color-paper: var(--paper);
   --color-dune: var(--dune);
+  --color-well: var(--well);
+  --color-raised: var(--raised);
+  --color-agent-analyst: var(--agent-analyst);
+  --color-agent-risk: var(--agent-risk);
+  --color-agent-pm: var(--agent-pm);
+  --color-shade-soft: var(--shade-soft);
+  --color-shade: var(--shade);
+  --color-shade-strong: var(--shade-strong);
   --color-row-hover: var(--row-hover);
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
@@ -193,10 +231,25 @@
   --font-words: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --font-numbers: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-code: "IBM Plex Mono", ui-monospace, monospace;
+  /* Headlines and report prose: Fraunces. The wordmark: Cormorant Garamond (HANDOFF.md §2). */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-wordmark: "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-words);
   --font-mono: var(--font-code);
 
   /* Type scale (docs/ui-spec.md §1.3). Weight and family are set where used. */
+  --text-hero: 5.5rem;
+  --text-hero--line-height: 5.5rem;
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.75rem;
+  --text-headline: 2.75rem;
+  --text-headline--line-height: 3.125rem;
+  --text-report: 1.125rem;
+  --text-report--line-height: 1.875rem;
+  --text-figure-xl: 2.5rem;
+  --text-figure-xl--line-height: 2.75rem;
+  --text-wordmark: 2.125rem;
+  --text-wordmark--line-height: 1;
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
   --text-section: 1rem;
@@ -215,17 +268,21 @@
   --text-figure--line-height: 1.75rem;
 
   /* Radius by hierarchy. */
-  --radius-control: 2px;
-  --radius-panel: 4px;
-  --radius-sheet: 8px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-sheet: 14px;
+  --radius-tile: 18px;
   /* Nested corners: an inner radius is the outer radius minus the padding between them, so the
      two curves stay concentric. With Glint's small radii most inner corners come out square. */
   --radius-in-sheet: max(0px, calc(var(--radius-sheet) - var(--pad-sheet)));
   --radius-in-panel: max(0px, calc(var(--radius-panel) - var(--panel-pad)));
 
   --shadow-overlay: var(--shadow-overlay);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
   --animate-changed: changed var(--dur-changed) var(--ease-out) 1;
 
   @keyframes changed {

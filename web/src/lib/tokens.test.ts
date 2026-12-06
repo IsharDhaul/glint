@@ -53,7 +53,7 @@ const ratio = (theme: Theme, fg: string, bg: string) => contrast(over(token(them
 
 const SURFACES = ["ground", "paper", "dune"];
 const TEXT = ["ink", "ink-soft", "muted", "brand", "hand-ink", "pos", "neg", "caution"];
-const NON_TEXT = ["line-strong", "nodata", "chart-b"];
+const NON_TEXT = ["line-strong", "nodata", "chart-b", "agent-analyst", "agent-risk", "agent-pm"];
 
 describe.each(THEMES)("%s theme", (theme) => {
   it("defines every colour token as oklch()", () => {
@@ -113,11 +113,30 @@ describe.each(THEMES)("%s theme", (theme) => {
     }
   });
 
+  it("text is ≥ 4.5:1 on the well and on raised surfaces too (chart beds, lifted panels)", () => {
+    for (const s of ["well", "raised"]) for (const name of ["ink", "ink-soft", "muted", "brand"]) expect(ratio(theme, name, s), `${name} on ${s}`).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("surfaces step in one direction: ground, paper, dune", () => {
     const [g, p, d] = SURFACES.map((s) => token(theme, s).L) as [number, number, number];
     if (theme === "night") expect(g < p && p < d).toBe(true);
     else expect(p > g && g > d).toBe(true);
   });
+});
+
+it("Lamplight's depth: the well sits below the ground, and raised above dune", () => {
+  expect(token("night", "well").L).toBeLessThan(token("night", "ground").L);
+  expect(token("night", "raised").L).toBeGreaterThan(token("night", "dune").L);
+});
+
+it("the glint stays a pale gold: light, low chroma, never a status colour", () => {
+  const b = token("night", "brand");
+  expect(b.L).toBeGreaterThanOrEqual(0.85);
+  expect(b.C).toBeLessThanOrEqual(0.09);
+  for (const status of ["pos", "neg", "caution"]) {
+    const d = Math.abs(b.H - token("night", status).H);
+    expect(Math.min(d, 360 - d), `brand vs ${status}`).toBeGreaterThanOrEqual(15);
+  }
 });
 
 it("Night is darker than Assay on every surface", () => {

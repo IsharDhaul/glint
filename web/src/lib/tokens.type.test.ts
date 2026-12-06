@@ -16,6 +16,13 @@ describe("type", () => {
     expect(tokens).toMatch(/--font-code: "IBM Plex Mono"/);
   });
 
+  it("adds Lamplight's display face and the wordmark face (HANDOFF.md §2)", () => {
+    expect(tokens).toMatch(/--font-display: "Fraunces Variable"/);
+    expect(tokens).toMatch(/--font-wordmark: "Cormorant Garamond"/);
+    expect(layout).toContain("@fontsource-variable/fraunces/opsz.css");
+    expect(layout).toContain("@fontsource/cormorant-garamond/700.css");
+  });
+
   it("sets numbers, tables and dates in Plex Sans with tabular figures", () => {
     const rule = /\.num,\s*table,\s*time,\s*input\[inputmode="decimal"\]\s*\{([^}]*)\}/.exec(css);
     expect(rule, "the .num / table / time rule").not.toBeNull();

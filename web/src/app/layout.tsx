@@ -7,6 +7,8 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource/cormorant-garamond/700.css";
 import { InlineScript } from "@/components/InlineScript";
 import { AppFooter, AppHeader } from "@/components/layout/AppHeader";
 import { Rail } from "@/components/layout/Rail";
