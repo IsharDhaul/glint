@@ -50,6 +50,11 @@ BUILT: set[tuple[str, str]] = {
     ("GET", "/api/research/{ticker}"),  # WT-29
     ("POST", "/api/research/{ticker}"),  # WT-29
     ("GET", "/api/research/reports/{report_id}"),  # WT-29
+    ("POST", "/api/room/proposals"),  # WT-33
+    ("GET", "/api/room/debates"),  # WT-33
+    ("GET", "/api/room/debates/{debate_id}"),  # WT-33
+    ("GET", "/api/room/debates/{debate_id}/events"),  # WT-33
+    ("POST", "/api/room/decisions/{debate_id}"),  # WT-33
 }
 STILL_STUBBED = [s for s in PLAN_STUBS if (s[0], s[1]) not in BUILT]
 

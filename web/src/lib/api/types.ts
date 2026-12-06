@@ -945,7 +945,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Proposal */
+        /**
+         * Create Proposal
+         * @description Open a debate and run it in the background. 404 for an unknown ticker or no fund; 422
+         *     when the name has no research report on the current build.
+         */
         post: operations["create_proposal_api_room_proposals_post"];
         delete?: never;
         options?: never;
@@ -1013,7 +1017,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide */
+        /**
+         * Decide
+         * @description Your decision. 422 when the debate isn't awaiting one or the size is past the checked
+         *     size; the response is the debate with the decision (and the final check) in it.
+         */
         post: operations["decide_api_room_decisions__debate_id__post"];
         delete?: never;
         options?: never;

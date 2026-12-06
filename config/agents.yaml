@@ -3,9 +3,9 @@
 version: 1
 
 debate:
-  max_turns: null                 # WT-33
+  max_turns: 4                    # analyst, risk, one analyst revision, PM (decisions/WT-33.md)
   max_revisions: 1                # at most one analyst revision (PLAN.md WT-33 step 2)
-  max_proposals_per_day: null     # WT-33
+  max_proposals_per_day: 3        # about $0.45 a session at list prices (decisions/WT-33.md)
   correlation_sessions: 120       # a name's return correlation with each holding
 
 review_horizons_days: [30, 90]
