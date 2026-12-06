@@ -47,6 +47,7 @@ test("next steps: C pins the company for comparison in the screener", async ({ p
   await page.goto("/screener/SYN0001?mock=ok");
   const bar = page.getByRole("navigation", { name: "Next steps" });
   await expect(bar.getByRole("link", { name: /Compare in the screener/ })).toHaveAttribute("href", "/screener?c=SYN0001");
+  await expect(bar.getByRole("link", { name: /Open research report/ })).toHaveAttribute("href", "/research/SYN0001");
   await page.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("c");
   await expect(page).toHaveURL(/\/screener\?c=SYN0001/);

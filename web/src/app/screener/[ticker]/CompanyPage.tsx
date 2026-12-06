@@ -60,16 +60,18 @@ export function CompanyPage({ ticker }: { ticker: string }) {
   const backHref = screen ? `/screener?s=${sParam}` : "/screener";
   const compareHref = `/screener?${screen ? `s=${sParam}&` : ""}c=${encodeURIComponent(shown)}`;
 
-  // C opens the screener with this company pinned for comparison (HANDOFF.md §5, next-step bar).
+  const researchHref = `/research/${encodeURIComponent(shown)}`;
+
+  // R opens the research report; C opens the screener with this company pinned for comparison (HANDOFF.md §5, next-step bar).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (e.key !== "c" || e.metaKey || e.ctrlKey || e.altKey || el?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
-      router.push(compareHref);
+      if ((e.key !== "c" && e.key !== "r") || e.metaKey || e.ctrlKey || e.altKey || el?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      router.push(e.key === "c" ? compareHref : researchHref);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, compareHref]);
+  }, [router, compareHref, researchHref]);
 
   return (
     <main className="flex min-h-[calc(100dvh-var(--banner-h)-var(--header-h))] flex-col">
@@ -132,9 +134,15 @@ export function CompanyPage({ ticker }: { ticker: string }) {
       </div>
       <nav aria-label="Next steps" className="sticky bottom-0 z-10 border-t border-line bg-ground/95 backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-290 flex-wrap items-center gap-2 px-4 py-2.5 sm:px-10">
-          <Link href={compareHref} aria-keyshortcuts="c" className="inline-flex h-ctl items-center gap-2 rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
-            Compare in the screener
+          <Link href={researchHref} aria-keyshortcuts="r" className="inline-flex h-ctl items-center gap-2 rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
+            Open research report
             <kbd aria-hidden className="rounded-control border border-on-brand/40 px-1 text-meta">
+              R
+            </kbd>
+          </Link>
+          <Link href={compareHref} aria-keyshortcuts="c" className="inline-flex h-ctl items-center gap-2 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft">
+            Compare in the screener
+            <kbd aria-hidden className="rounded-control border border-line-strong px-1 text-meta">
               C
             </kbd>
           </Link>

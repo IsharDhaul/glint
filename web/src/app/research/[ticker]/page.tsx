@@ -1,8 +1,12 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { ResearchReport } from "@/components/research/ResearchReport";
 
-// The research report is built in WT-45 (docs/design/HANDOFF.md §5). Until then a research link
-// opens the company's screener detail, so no link lands on an empty page.
+export async function generateMetadata({ params }: { params: Promise<{ ticker: string }> }): Promise<Metadata> {
+  const { ticker } = await params;
+  return { title: `${decodeURIComponent(ticker).toUpperCase()} research · Glint` };
+}
+
 export default async function ResearchPage({ params }: { params: Promise<{ ticker: string }> }) {
   const { ticker } = await params;
-  redirect(`/screener/${encodeURIComponent(decodeURIComponent(ticker))}`);
+  return <ResearchReport ticker={decodeURIComponent(ticker).toUpperCase()} />;
 }
