@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo } from "react";
 import { CompanyView } from "@/components/company/CompanyView";
+import { Figures } from "@/components/company/Figures";
+import { PriceSection } from "@/components/company/PriceSection";
 import { RedFlags } from "@/components/company/RedFlags";
 import { Icon } from "@/components/ui/Icon";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useCompany, useMetrics, useSnapshot } from "@/lib/api/hooks";
+import { formatCount } from "@/lib/format";
+import { shownName } from "@/lib/names";
+import { screenCheck } from "@/lib/screen/check";
 import { decodeScreen } from "@/lib/screen/codec";
 import { metricMap } from "@/lib/screen/describe";
 import { ScreenEngine } from "@/lib/screen/engine";
@@ -20,6 +26,7 @@ import { isGroup, type Condition, type Group } from "@/lib/screen/types";
  */
 export function CompanyPage({ ticker }: { ticker: string }) {
   const params = useSearchParams();
+  const router = useRouter();
   const sParam = params.get("s");
   const screen = useMemo(() => decodeScreen(sParam), [sParam]);
   const company = useCompany(ticker, screen);
@@ -46,31 +53,93 @@ export function CompanyPage({ ticker }: { ticker: string }) {
     return ids;
   }, [screen]);
 
+  const c = company.data?.company;
+  const shown = c ? (c.primary_ticker ?? c.tickers[0] ?? c.cik) : ticker.toUpperCase();
+  const check = screen && company.data?.why_passed ? screenCheck(screen, company.data.why_passed) : null;
+  const filterName = (n: Condition | Group): string => (isGroup(n) ? [...new Set((n.children ?? []).map(filterName))].join(" or ") : (defs.get(n.metric)?.name ?? n.metric));
+  const backHref = screen ? `/screener?s=${sParam}` : "/screener";
+  const compareHref = `/screener?${screen ? `s=${sParam}&` : ""}c=${encodeURIComponent(shown)}`;
+
+  // C opens the screener with this company pinned for comparison (HANDOFF.md §5, next-step bar).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key !== "c" || e.metaKey || e.ctrlKey || e.altKey || el?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      router.push(compareHref);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [router, compareHref]);
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-      <Link href={screen ? `/screener?s=${sParam}` : "/screener"} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
-        <Icon name="chevron-right" className="rotate-180" />
-        Back to {screen ? screen.name : "the screener"}
-      </Link>
-      {err ? (
-        <StatusBanner error={err} />
-      ) : !company.data || !metrics.data ? (
-        <div className="space-y-2" role="status" aria-label="Loading company">
-          {Array.from({ length: 8 }, (_, k) => (
-            <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
-          ))}
+    <main className="flex min-h-[calc(100dvh-var(--banner-h)-var(--header-h))] flex-col">
+      <PageHeader
+        compact
+        photo="screener-floor"
+        crumb={
+          <Link href={backHref} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
+            <Icon name="chevron-right" className="rotate-180" />
+            Back to {screen ? screen.name : "the screener"}
+          </Link>
+        }
+        title={
+          c ? (
+            <>
+              <span className="num">{shown}</span> {shownName(c)}
+            </>
+          ) : (
+            shown
+          )
+        }
+        lead={c ? [c.sector, c.exchange].filter(Boolean).join(", ") : undefined}
+      />
+      <div className="mx-auto w-full max-w-290 flex-1 space-y-6 px-4 pb-10 sm:px-10">
+        {err ? (
+          <StatusBanner error={err} />
+        ) : !company.data || !metrics.data ? (
+          <div className="space-y-2" role="status" aria-label="Loading company">
+            {Array.from({ length: 8 }, (_, k) => (
+              <div key={k} className="h-6 animate-pulse rounded-panel bg-dune" />
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+              <Figures data={company.data} defs={defs} screen={null} />
+              {check && check.filters.length > 0 && screen && (
+                <p data-verdict className="min-w-0 flex-1 basis-96 font-display text-headline font-medium text-ink">
+                  {!check.inUniverse
+                    ? `Outside the universe of ${screen.name}, so its filters weren't checked.`
+                    : check.failed.length === 0
+                      ? `Passes all ${formatCount(check.filters.length)} of ${screen.name}'s filters.`
+                      : `Passes ${formatCount(check.passedCount)} of ${formatCount(check.filters.length)} in ${screen.name}. Fails ${check.failed.map((f) => filterName(f.node)).join(", ")}.`}
+                </p>
+              )}
+            </div>
+            <CompanyView
+              data={company.data}
+              metrics={metrics.data.metrics}
+              screen={screen}
+              variant="page"
+              header={false}
+              stats={stats}
+              screened={screened}
+              extraFlags={<RedFlags engine={engine} row={row} defs={defs} />}
+              afterFlags={<PriceSection ticker={shown} />}
+            />
+          </>
+        )}
+      </div>
+      <nav aria-label="Next steps" className="sticky bottom-0 z-10 border-t border-line bg-ground/95 backdrop-blur-sm">
+        <div className="mx-auto flex w-full max-w-290 flex-wrap items-center gap-2 px-4 py-2.5 sm:px-10">
+          <Link href={compareHref} aria-keyshortcuts="c" className="inline-flex h-ctl items-center gap-2 rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
+            Compare in the screener
+            <kbd aria-hidden className="rounded-control border border-on-brand/40 px-1 text-meta">
+              C
+            </kbd>
+          </Link>
         </div>
-      ) : (
-        <CompanyView
-          data={company.data}
-          metrics={metrics.data.metrics}
-          screen={screen}
-          variant="page"
-          stats={stats}
-          screened={screened}
-          extraFlags={<RedFlags engine={engine} row={row} defs={defs} />}
-        />
-      )}
+      </nav>
     </main>
   );
 }

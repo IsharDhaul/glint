@@ -24,6 +24,7 @@ export const queryKeys = {
   company: (ticker: string, screen: string | null) => ["company", ticker, screen] as const,
   history: (ticker: string, metric: string) => ["history", ticker, metric] as const,
   snapshot: ["snapshot"] as const,
+  prices: (ticker: string) => ["prices", ticker] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -179,6 +180,16 @@ export function useCallStress(id: string) {
   return useQuery({
     queryKey: queryKeys.callStress(id),
     queryFn: () => unwrap(api.GET("/api/calls/{call_id}/stress", { params: { path: { call_id: id } } })),
+    ...STATIC,
+  });
+}
+
+/** Daily bars for one ticker from the build (tier 2, labelled). SPY is the comparison. */
+export function usePrices(ticker: string | null) {
+  return useQuery({
+    queryKey: queryKeys.prices(ticker ?? ""),
+    queryFn: () => unwrap(api.GET("/api/prices/{ticker}", { params: { path: { ticker: ticker ?? "" } } })),
+    enabled: ticker !== null,
     ...STATIC,
   });
 }

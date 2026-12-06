@@ -120,6 +120,15 @@ export const handlers: HttpHandler[] = [
     return all[String(params.id)] ? HttpResponse.json(all[String(params.id)]) : error(404, "NOT_FOUND", `no call ${String(params.id)}`);
   }),
 
+  // Daily bars (WT-20) for SPY and the first synthetic tickers the fixture writes; loaded on demand.
+  http.get("*/api/prices/:ticker", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/prices.json")).default.tickers as unknown as Record<string, S["PricesResponse"]>;
+    const hit = all[String(params.ticker).toUpperCase()];
+    return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `no prices for ${String(params.ticker)} in the mock`);
+  }),
+
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
 
   http.get("*/api/metrics", async () => (await gate()) ?? HttpResponse.json<S["MetricsResponse"]>({ build_id: buildId, metrics: data.metrics })),
