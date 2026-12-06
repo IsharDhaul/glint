@@ -29,7 +29,7 @@
 | 26 | fund-core ★ | 7 | ✅ | #103 | 2026-12-05 | 2026-12-05 | 1 | Paper broker, fills-derived book, NAV vs SPY per session, risk, outcome reviews, drawdown brake, hash-chained ledger; `glint fund init/nav/ledger/replay` and the five /api/fund routes (descriptions-only contracts diff). Audit: NAV identity, fills at closes, cash ≥ 0, chain, rows = hashed events, holdings = fills × build splits. Hand-checked spreadsheet (8 sessions, pycel). Hand-offs: risk fields in /api/fund are a contract change (WT-34); exit triggers grammar for WT-33; MSW handlers WT-34 |
 | 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
 | 28 | fictional-calls | 7 | ✅ | #114 | 2026-12-05 | 2026-12-05 | 1 | 12 fictional companies × 8 calls (seed-deterministic, planted labels), own lexicons, model-free stress features + reads, /api/calls, mocks for WT-31 |
-| 29 | research ★ | 8 | ⬜ | |  | | |  |
+| 29 | research ★ | 8 | ✅ | #116 | 2026-12-05 | 2026-12-05 | 1 | Digest where every valued figure is a claim (period, accession, filed date); eight narrative sections through the gateway, every number resolving to a claim; plain report without a key or budget, saying why. `glint research`, GET/POST /api/research. Hand-checked ADBE, KO, MSFT against filings; ~$0.079 per report (est. $0.13). Review fixes (CIK lookup, model error stops the run). Hand-offs: ADBE total_debt misses DebtCurrent (WT-03), KO OtherShortTermInvestments (concepts), digest on ResearchReport is a CONTRACT (WT-31) |
 | 30 | call-classifier | 8 | ⬜ | |  | | |  |
 | 31 | research-calls-ui | 8 | ⬜ | |  | | |  |
 | 32 | pitch | 9 | ⬜ | |  | | |  |
