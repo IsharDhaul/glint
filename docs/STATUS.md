@@ -46,7 +46,7 @@
 | 47 | pitch canvas | UI | ⬜ | |  | | | Needs 40, 45; size L; docs/design/HANDOFF.md |
 | 48 | fund and agent room | UI | 🟡 | #131 | 2026-12-06 | 2026-12-06 | 1 | Fund page merged; the agent room is still to build. Fund page: four figures with context, value against SPY, positions as rows, mandate gauges, hash-chained ledger table; read-only, paper money only. Agent room not built yet (no debate mock; needs the stream and decision write path). docs/decisions/WT-48.md |
 | 49 | lab previews | UI | ⬜ | |  | | | Needs 40, 42; size M; docs/design/HANDOFF.md |
-| 50 | hardening | UI | 🔄 | | 2026-12-06 | | 1 | First piece in review: the screener's URL writers stop once a link away is clicked ("Full page" could be dropped). More to come when the other pages are in. docs/decisions/WT-50.md |
+| 50 | hardening | UI | 🔄 | #132 | 2026-12-06 | | 1 | First piece in review: the screener's URL writers stop once a link away is clicked ("Full page" could be dropped). More to come when the other pages are in. docs/decisions/WT-50.md |
 | 51 | library, saved, presets, metrics, settings | UI | ⬜ | |  | | | Needs 40, 41; size M; docs/design/HANDOFF.md |
 
 ## Follow-ups after WT-09
