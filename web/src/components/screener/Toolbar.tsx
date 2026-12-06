@@ -2,6 +2,7 @@
 
 import { IconSwap } from "@/components/ui/IconSwap";
 import { useId, useState, memo } from "react";
+import { Backdrop } from "@/components/ui/Backdrop";
 import { Button } from "@/components/ui/Button";
 import { Menu } from "@/components/ui/Menu";
 import type { components } from "@/lib/api/types";
@@ -63,12 +64,19 @@ export const Toolbar = memo(function Toolbar({
 
   return (
     // A region named by the screen, so the title and universe sit in a landmark (main starts below).
-    <section aria-labelledby={titleId} className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2">
-      <h1 id={titleId} className={`mr-1 truncate text-section font-semibold text-ink ${compact ? "min-w-0 flex-1" : ""}`} title={name}>
+    // The screener's part of the forest is the floor (HANDOFF.md §4): the photo is its own clipped
+    // layer, so the Presets and Universe panels can open over the page below.
+    <section aria-labelledby={titleId} className="relative isolate z-10 flex flex-wrap items-end gap-x-3 gap-y-2 px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-5">
+      <Backdrop photo="screener-floor" shade="header" priority className="absolute! inset-0 -z-10" />
+      <h1
+        id={titleId}
+        className={`mr-1 truncate font-display text-title font-medium text-ink sm:text-headline ${compact ? "min-w-0 basis-full" : "max-w-[60%]"}`}
+        title={name}
+      >
         {name}
       </h1>
       {/* Phones: the title and actions share the first row, the universe takes the second. */}
-      <div className={compact ? "order-last basis-full" : "contents"}>
+      <div className={compact ? "order-last basis-full" : "flex items-center gap-2 pb-1.5"}>
         <UniverseControl
           universe={universe}
           onUniverse={onUniverse}
@@ -78,7 +86,7 @@ export const Toolbar = memo(function Toolbar({
           onOpenChange={onUniverseOpen}
         />
       </div>
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1 sm:pb-1.5">
         <span aria-live="polite" className="mr-1 text-meta text-muted">
           {notice}
         </span>

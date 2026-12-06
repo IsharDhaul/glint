@@ -454,9 +454,9 @@ export function Screener() {
         onUniverseOpen={setUniverseOpen}
       />
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid flex-1 gap-5 px-4 pt-2 pb-6 sm:px-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         {wide && (
-          <aside aria-label="Screen definition" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+          <aside aria-label="Screen definition" className="lg:sticky lg:top-[calc(var(--banner-h)+var(--header-h)+0.75rem)] lg:max-h-[calc(100dvh-var(--banner-h)-var(--header-h)-1.5rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
             {filterPanel}
           </aside>
         )}
@@ -481,7 +481,7 @@ export function Screener() {
           {!phone && !nothingComing && (
           <section aria-labelledby="sieve-h" className="space-y-2">
             <div className="flex items-center gap-2">
-              <h2 id="sieve-h" className="text-section font-semibold text-ink-soft">
+              <h2 id="sieve-h" className="font-display text-title font-medium text-ink">
                 Sieve
               </h2>
               <Tooltip

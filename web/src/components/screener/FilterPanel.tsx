@@ -69,7 +69,7 @@ export function FilterPanel({
       <section aria-labelledby="filters-h" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <h2 id="filters-h" className="text-section font-semibold text-ink-soft">
+            <h2 id="filters-h" className="font-display text-title font-medium text-ink">
               Filters
             </h2>
             <InfoTip label="About filters">
@@ -88,14 +88,14 @@ export function FilterPanel({
           </div>
         </div>
         {top.length === 0 ? (
-          <div className="space-y-2 rounded-panel bg-paper p-panel">
+          <div className="space-y-2 rounded-panel bg-paper p-panel shadow-card ring-1 ring-line">
             <p className="text-prose text-ink-soft">Add a filter to start narrowing the universe.</p>
             <p className="text-meta text-muted">
               Or pick a preset. Press <kbd className="font-code">f</kbd> to add a filter, <kbd className="font-code">/</kbd> to search.
             </p>
           </div>
         ) : (
-          <ol className="divide-y divide-line rounded-panel bg-paper px-2">
+          <ol className="divide-y divide-line rounded-panel bg-paper px-2 shadow-card ring-1 ring-line">
             {top.map((node, i) => {
               const step = steps[i] ?? null;
               const lit = highlight === i;
