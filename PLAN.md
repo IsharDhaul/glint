@@ -38,7 +38,7 @@ Agreed with Ishar on 2 Dec 2026:
 | D8 | Autonomous mode is earned: it can be switched on only after at least 90 days of human-approved decisions and at least 20 decisions with a 30-day review. A −15% drawdown switches the fund back to human mode. |
 | D9 | No transcript purchase. The stress detector is built and tested on fictional transcripts about fictional companies. It's a reading aid; agents don't see a stress score until a study on real transcripts says it predicts something. |
 | D10 | Claude API. $50 a month hard cap (set in the Anthropic Console and enforced in code). Tests replay recorded answers and cost nothing. |
-| D11 | Forest and sand stay. Night (dark) is the default theme; Assay (light) is the other. The front end is rebuilt inside `web/`; the plumbing stays. |
+| D11 | Forest and sand stay. Night (dark) is the default theme; Assay (light) is the other. The front end is rebuilt inside `web/`; the plumbing stays. **Amended 6 Dec 2026:** the design source of truth is `docs/design/HANDOFF.md` (Night tokens on a forest-green ground, one forest photograph per page; Assay undecided). Where they disagree, HANDOFF.md wins. |
 | D12 | Charts: Lightweight Charts for time series (with TradingView's attribution), visx for custom marks. Recharts goes once nothing uses it. |
 | D13 | A pitch deck is an export of the research digest (PPTX, plus a print layout for PDF), so deck and report can't disagree. |
 | D14 | A paid, multi-user Glint is possible if it goes public. Design for it now (owner ids, per-owner LLM metering, a swappable price provider). Build none of it now. Showing price data to other people needs a business data licence. |
@@ -52,7 +52,7 @@ New in this plan (engineering calls; change any of them through the decisions lo
 | D17 | Builds carry daily bars and splits (`prices_daily`, `price_splits`). `DB_SCHEMA_VERSION` 4 → 5. | Charts, comparisons and NAV then read the same build as every other number, and every response keeps one `build_id`. |
 | D18 | Fund prices are price return only, for the fund and for SPY, and labelled as such. | No dividend data yet. Comparing like with like beats a half-adjusted benchmark. |
 | D19 | The Wave 4 rule ("use v0.1 for 2 weeks first") is replaced by this plan. | v0.1.0 was tagged on 26 Nov and the direction is now set. |
-| D20 | The screener moves to `/screener`; `/` becomes the dashboard; old links with `s=`, `t=`, `d=` or `c=` redirect. | The dashboard is the home of a fund. Shared v0.1 links must keep working. |
+| D20 | The screener moves to `/screener`; `/` becomes the dashboard; old links with `s=`, `t=`, `d=` or `c=` redirect. **Amended 6 Dec 2026 (`docs/design/HANDOFF.md` §3):** `/` becomes Home (WT-42), not the dashboard; the fund lives at `/fund`. `/company/[ticker]` redirects to `/research/[ticker]` (or `/screener/[ticker]` with a screen parameter) and `/room` to `/fund/room` (WT-41). Round 0 moved the screener and its redirects. | The dashboard is the home of a fund. Shared v0.1 links must keep working. |
 | D21 | The agent room shows a turn only after it passes grounding. No token-by-token streaming. | Text that might fail the check must never reach the screen. |
 | D22 | Per-run LLM cap of $1.00 on top of the monthly cap. | One runaway loop can't spend a month's budget. |
 
@@ -193,6 +193,8 @@ Principle 8 covers every new threshold. New files, each with a pydantic model an
 New in `.env.example`: `GLINT_LLM_FAST_MODEL`, `GLINT_LLM_MONTHLY_BUDGET_USD=50`, `GLINT_LLM_RUN_BUDGET_USD=1.00`, `GLINT_LLM_CACHE_DIR=~/GlintData/llm-cache`, `GLINT_LLM_MODE=live|record|replay`. `ANTHROPIC_API_KEY` and `GLINT_LLM_MODEL` exist already. `TAPROOT_URL` is retired: research now lives in Glint (F25 dropped). Glint runs without a key: the model sections show the plain view and say why.
 
 ### 4.9 Web
+
+> **Amended 6 Dec 2026:** `docs/design/HANDOFF.md` is the design source of truth for WT-40 to WT-51: positioning, tokens and type (§2), shell and routes (§3), the forest photographs (§4), page specs (§5), libraries (§6) and worktrees (§7). Where this section disagrees, HANDOFF.md wins. WT-27, WT-31 and WT-34 are superseded. The tables and rules below are kept as history.
 
 **Routes**
 

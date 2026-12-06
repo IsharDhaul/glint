@@ -27,15 +27,27 @@
 | 24 | filing-text | 7 | ✅ | #108 | 2026-12-05 | 2026-12-05 | 1 | Sections (Item, or headings for integrated 20-F and 40-F exhibits) and verbatim excerpts with offsets; 40-F reads EX-99 by content; cache keyed by code+config fingerprint. Review: 8 bugs fixed (cell offsets, Item 405, missing exhibits, cache) |
 | 25 | valuation | 7 | ✅ | #111 | 2026-12-05 | 2026-12-05 | 1 | Golden DCF cases built first as a cited .xlsx (Ishar's change); code matches all five within 1e-9; reverse DCF round-trips. Inputs from the build with sources (net debt keeps its note); comps by sector + SIC group in a ¼–4× band, sector fallback (SMALL_PEER_GROUP); config ranges set; n/m on FCF ≤ 0; POST /dcf stored with set_by; `glint valuation`. Review: 7 fixes. Hand-offs: WT-31 slider debounce, Unit has no shares, implied-growth note field |
 | 26 | fund-core ★ | 7 | ✅ | #103 | 2026-12-05 | 2026-12-05 | 1 | Paper broker, fills-derived book, NAV vs SPY per session, risk, outcome reviews, drawdown brake, hash-chained ledger; `glint fund init/nav/ledger/replay` and the five /api/fund routes (descriptions-only contracts diff). Audit: NAV identity, fills at closes, cash ≥ 0, chain, rows = hashed events, holdings = fills × build splits. Hand-checked spreadsheet (8 sessions, pycel). Hand-offs: risk fields in /api/fund are a contract change (WT-34); exit triggers grammar for WT-33; MSW handlers WT-34 |
-| 27 | screener-company-ui | 7 | ⬜ | |  | | |  |
+| 27 | screener-company-ui | 7 | ↪ | |  | | | Superseded by WT-40 to WT-51 (docs/design/HANDOFF.md §7, 2026-12-06) |
 | 28 | fictional-calls | 7 | ✅ | #114 | 2026-12-05 | 2026-12-05 | 1 | 12 fictional companies × 8 calls (seed-deterministic, planted labels), own lexicons, model-free stress features + reads, /api/calls, mocks for WT-31 |
 | 29 | research ★ | 8 | ✅ | #116 | 2026-12-05 | 2026-12-05 | 1 | Digest where every valued figure is a claim (period, accession, filed date); eight narrative sections through the gateway, every number resolving to a claim; plain report without a key or budget, saying why. `glint research`, GET/POST /api/research. Hand-checked ADBE, KO, MSFT against filings; ~$0.079 per report (est. $0.13). Review fixes (CIK lookup, model error stops the run). Hand-offs: ADBE total_debt misses DebtCurrent (WT-03), KO OtherShortTermInvestments (concepts), digest on ResearchReport is a CONTRACT (WT-31) |
 | 30 | call-classifier | 8 | ✅ | #119 | 2026-12-05 | 2026-12-06 | 1 | Fast-model labels (answered / partly answered / deflected) with verbatim quotes; non-answer rate in the stress read from saved labels (no model on read), agent_visible false; `glint calls eval` + 30 hard cases; run 3 deflected P 98% / R 90% (prompt v2, tuned on run 2: upper bound); $0.24 spent. Generator fix #117 (answers respond to the question). Study design in docs/research/stress-validation.md. Hand-offs: null-reason for the rate is a CONTRACT (WT-31), verbatim-quote exemption from verdict phrases (WT-21), labels in shared raw need `glint calls synth` + `glint calls eval --save` |
-| 31 | research-calls-ui | 8 | ⬜ | |  | | |  |
+| 31 | research-calls-ui | 8 | ↪ | |  | | | Superseded by WT-40 to WT-51 (docs/design/HANDOFF.md §7, 2026-12-06) |
 | 32 | pitch | 9 | ⬜ | |  | | |  |
 | 33 | agent-room ★ | 9 | ✅ | #118 | 2026-12-05 | 2026-12-06 | 1 | Analyst → limit check → risk → one revision → PM → you; final check at decision time, fill at the next close. Every turn grounded (fails twice → withheld, debate stops); ledger DECISION names every turn, check and cost. /api/room (202 + job, SSE), `glint fund run`, recorded suite, `make eval-agents` 5/5 ($0.2965). Debate ~$0.15–0.18 cold, ~$0.08 warm; live spend $0.549. Review: pending orders in the checker's book, one decision per debate, 4 bugs fixed. Hand-offs: `glint fund ledger` detail for new events (WT-26), cross-role caching, autonomy gate (WT-35) |
-| 34 | fund-ui ★ | 9 | ⬜ | |  | | |  |
+| 34 | fund-ui ★ | 9 | ↪ | |  | | | Superseded by WT-40 to WT-51 (docs/design/HANDOFF.md §7, 2026-12-06) |
 | 35 | autonomous | 10 | ⬜ | |  | | | Gate first (D8) |
+| 40 | design-system-v3 | UI | ⬜ | |  | | | Needs round 0; size L; docs/design/HANDOFF.md |
+| 41 | shell-and-moves | UI | ⬜ | |  | | | Needs 40; size M; docs/design/HANDOFF.md |
+| 42 | home | UI | ⬜ | |  | | | Needs 40, 41, module components; size L; docs/design/HANDOFF.md |
+| 43 | screener-list | UI | ⬜ | |  | | | Needs 40; size M; docs/design/HANDOFF.md |
+| 44 | screener-detail | UI | ⬜ | |  | | | Needs 40, 43; size L; docs/design/HANDOFF.md |
+| 45 | research-report and annual report | UI | ⬜ | |  | | | Needs 40, 41; size L; docs/design/HANDOFF.md |
+| 46 | call-reader | UI | ⬜ | |  | | | Needs 40; size M; docs/design/HANDOFF.md |
+| 47 | pitch canvas | UI | ⬜ | |  | | | Needs 40, 45; size L; docs/design/HANDOFF.md |
+| 48 | fund and agent room | UI | ⬜ | |  | | | Needs 40, 41; size L; docs/design/HANDOFF.md |
+| 49 | lab previews | UI | ⬜ | |  | | | Needs 40, 42; size M; docs/design/HANDOFF.md |
+| 50 | hardening | UI | ⬜ | |  | | | Needs all; size M; docs/design/HANDOFF.md |
+| 51 | library, saved, presets, metrics, settings | UI | ⬜ | |  | | | Needs 40, 41; size M; docs/design/HANDOFF.md |
 
 ## Follow-ups after WT-09
 
@@ -84,4 +96,4 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #87 | WT-06 | ✅ | 2026-11-24 | fix: Great Elm (GEG) priced at its common stock, not the GEGGL notes (`non_common_symbols`); $763.5M → $66.3M |
 | #88 | WT-03, WT-06 | ✅ | 2026-11-24 | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
 
-Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what) · ⏸ deferred (PLAN.md §9.2)
+Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what) · ⏸ deferred (PLAN.md §9.2) · ↪ superseded (say by what)

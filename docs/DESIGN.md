@@ -1,5 +1,7 @@
 # Glint design
 
+> **6 Dec 2026:** `docs/design/HANDOFF.md` is now the design source of truth (WT-40 to WT-51). Where this page disagrees with it, HANDOFF.md wins; WT-40 rewrites this page to match.
+
 This page is the short reference for anyone touching the UI. The direction is in `docs/design-direction.md`, and the reference for the shell and the fund-era screens is `explore/mockups/app.html` (PLAN.md §4.9). The v0.1 **Visual standard** (`docs/glint-ui-upgrade.md`) and the component handoff (`docs/ui-spec.md`) still bind where this page doesn't override them.
 
 The tokens live in `web/src/app/globals.css`, with their names in `web/src/lib/tokens.ts`. The living reference is `/dev/kitchen-sink`, which draws the kit and the charts in both themes side by side. Every token value's source, and every nudge made for contrast, is in `docs/decisions/WT-23.md`.
