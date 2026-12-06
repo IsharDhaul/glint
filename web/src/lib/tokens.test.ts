@@ -3,11 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLOR_TOKENS, THEMES, type Theme } from "@/lib/tokens";
 
-// The colour tokens in globals.css for both themes, checked as the browser will render them:
+// The colour tokens in app/tokens.css for both themes, checked as the browser will render them:
 // OKLCH → sRGB, alpha tokens composited over each surface, WCAG 2.x contrast. The tables in
 // docs/DESIGN.md must stay true of these numbers.
 
-const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
+const css = readFileSync(path.resolve(__dirname, "../app/tokens.css"), "utf8");
 
 const SELECTOR: Record<Theme, string> = { night: ':root,\n[data-theme="night"] {', assay: '[data-theme="assay"] {' };
 
@@ -83,7 +83,8 @@ describe.each(THEMES)("%s theme", (theme) => {
   it("text stays ≥ 4.5:1 on the washes the UI uses: hand/10, brand/10 and row-hover", () => {
     const paper = toLinear(token(theme, "paper"));
     const wash = (name: string, a: number) => over({ ...token(theme, name), alpha: a }, paper);
-    // row-hover is color-mix(in oklch, dune 50%, paper): the midpoint in L, C and H.
+    // row-hover is color-mix(in oklab, dune 50%, paper); dune and paper share a hue to within a
+    // degree, so that midpoint is the midpoint in L, C and H.
     const d = token(theme, "dune");
     const p = token(theme, "paper");
     const rowHover = toLinear({ L: (d.L + p.L) / 2, C: (d.C + p.C) / 2, H: (d.H + p.H) / 2, alpha: 1 });
