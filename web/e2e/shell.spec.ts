@@ -53,7 +53,6 @@ test.describe("wide screens", () => {
   });
 
   for (const [label, path, wt] of [
-    ["Calls", "/calls", "WT-46"],
     ["Pitches", "/pitches", "WT-47"],
     ["Fund", "/fund", "WT-48"],
     ["Lab", "/lab", "WT-49"],

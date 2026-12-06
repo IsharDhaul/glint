@@ -24,6 +24,9 @@ export const queryKeys = {
   company: (ticker: string, screen: string | null) => ["company", ticker, screen] as const,
   history: (ticker: string, metric: string) => ["history", ticker, metric] as const,
   snapshot: ["snapshot"] as const,
+  calls: ["calls"] as const,
+  call: (id: string) => ["call", id] as const,
+  callStress: (id: string) => ["call-stress", id] as const,
 };
 
 export function useMeta() {
@@ -160,3 +163,22 @@ export function useSnapshot() {
   });
 }
 
+
+/** Every fictional call, newest data per build (WT-28). */
+export function useCalls() {
+  return useQuery({ queryKey: queryKeys.calls, queryFn: () => unwrap(api.GET("/api/calls")), ...STATIC });
+}
+
+/** One fictional call: participants and the transcript's turns. */
+export function useCall(id: string) {
+  return useQuery({ queryKey: queryKeys.call(id), queryFn: () => unwrap(api.GET("/api/calls/{call_id}", { params: { path: { call_id: id } } })), ...STATIC });
+}
+
+/** The stress read of one call: rates, percentiles, evidence spans, question labels. No model runs on read. */
+export function useCallStress(id: string) {
+  return useQuery({
+    queryKey: queryKeys.callStress(id),
+    queryFn: () => unwrap(api.GET("/api/calls/{call_id}/stress", { params: { path: { call_id: id } } })),
+    ...STATIC,
+  });
+}

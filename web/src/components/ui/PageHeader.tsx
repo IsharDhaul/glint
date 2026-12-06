@@ -26,11 +26,11 @@ export function PageHeader({
   return (
     <Backdrop photo={photo} shade="header" priority>
       {children}
-      <header className="mx-auto w-full max-w-290 px-10 pt-18 pb-14">
+      <header className="mx-auto w-full max-w-290 px-4 pt-10 pb-10 sm:px-10 sm:pt-18 sm:pb-14">
         {crumb && <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">{crumb}</div>}
         <div className="mt-3.5 flex flex-wrap items-end gap-6">
           <div className="min-w-0 flex-1 basis-96">
-            <h1 className="max-w-215 font-display text-display font-medium text-ink">{title}</h1>
+            <h1 className="max-w-215 font-display text-headline font-medium text-ink sm:text-display">{title}</h1>
             {lead && <p className="mt-2.5 max-w-160 text-prose text-ink">{lead}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}

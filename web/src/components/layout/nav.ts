@@ -40,7 +40,6 @@ export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; w
 
 /** Routes registered ahead of their pages: title, forest photo, what the page will hold. */
 export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn: string; what: string }> = {
-  "/calls": { title: "Calls", photo: "calls-mist", builtIn: "WT-46", what: "Fictional earnings calls about fictional companies, with the stress reader. Real companies have no transcript source yet." },
   "/pitches": { title: "Pitches", photo: "pitch-clearing", builtIn: "WT-47", what: "Long and short pitches made from a research report, with PowerPoint and print exports." },
   "/pitches/[id]": { title: "Pitch", photo: "pitch-clearing", builtIn: "WT-47", what: "One pitch on its canvas. Every number comes from the research digest." },
   "/fund": { title: "Your fund", photo: "home-tall-trees", builtIn: "WT-48", what: "Positions, value against SPY, exposure against the mandate's limits, and the decision ledger. Paper money only." },

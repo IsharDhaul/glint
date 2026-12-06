@@ -111,6 +111,17 @@ export function formatPercentilePoints(gap: number): string {
   return `${fixed1.format(Math.abs(gap) * 100)} pts`;
 }
 
+/** A rate per 1,000 words (call reader): 9.43 → "9.4". The unit is said in words beside it. */
+export function formatRate(v: number): string {
+  return signed(noNegZero(fixed1.format(v)));
+}
+
+/** A difference between two rates per 1,000 words, always signed: 5.14 → "+5.1", −9.47 → "−9.5". */
+export function formatRateGap(v: number): string {
+  const s = noNegZero(fixed1.format(v));
+  return s.startsWith("-") ? MINUS + s.slice(1) : s === "0.0" ? s : "+" + s;
+}
+
 /** A share price: always two decimals ("$512.40", "$9.38", "$1,204.00"). */
 export function formatPrice(v: number): string {
   return `${v < 0 ? MINUS : ""}$${fixed2.format(Math.abs(v))}`;

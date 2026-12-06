@@ -96,6 +96,30 @@ export const handlers: HttpHandler[] = [
   ...userHandlers,
   http.get("*/api/health", async () => (await gate()) ?? HttpResponse.json<S["HealthResponse"]>({ build_id: buildId, status: "ok" })),
 
+  // Fictional calls (WT-28). The mock holds the transcripts and reads of two companies, so the
+  // list is cut to the calls it can open; the JSON loads only when a calls route is asked.
+  http.get("*/api/calls", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const [list, detail] = await Promise.all([import("../../mocks/calls.json"), import("../../mocks/calls_detail.json")]);
+    const have = detail.default as Record<string, unknown>;
+    return HttpResponse.json({ build_id: buildId, calls: list.default.calls.filter((c) => c.id in have) });
+  }),
+
+  http.get("*/api/calls/:id/stress", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/calls_stress.json")).default as unknown as Record<string, S["StressResponse"]>;
+    return all[String(params.id)] ? HttpResponse.json(all[String(params.id)]) : error(404, "NOT_FOUND", `no call ${String(params.id)}`);
+  }),
+
+  http.get("*/api/calls/:id", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/calls_detail.json")).default as unknown as Record<string, S["CallResponse"]>;
+    return all[String(params.id)] ? HttpResponse.json(all[String(params.id)]) : error(404, "NOT_FOUND", `no call ${String(params.id)}`);
+  }),
+
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
 
   http.get("*/api/metrics", async () => (await gate()) ?? HttpResponse.json<S["MetricsResponse"]>({ build_id: buildId, metrics: data.metrics })),
