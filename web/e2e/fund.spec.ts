@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+
+// The fund page (docs/design/HANDOFF.md, WT-48): value against SPY, positions, the mandate's
+// limits as gauges, and the append-only ledger. Paper money only.
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/fund?mock=ok");
+});
+
+test("the header says paper money only; the four figures carry their context", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 1, name: "Your fund" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Paper money only: nothing here can move real money.");
+  await expect(page.getByRole("region", { name: "Fund value" })).toContainText("$1.09M");
+  await expect(page.getByRole("region", { name: "Fund value" })).toContainText("At the close of 2026-01-01.");
+  const ret = page.getByRole("region", { name: "Return since the start" });
+  await expect(ret).toContainText("9.0%");
+  await expect(ret).toContainText("SPY over the same sessions: 17.0%");
+  await expect(ret).toContainText("Behind SPY by 8.0 pp. Price only, no dividends.");
+  await expect(page.getByRole("region", { name: "Drawdown" })).toContainText("−5.4%");
+  await expect(page.getByRole("region", { name: "Drawdown" })).toContainText("The brake stops new buys at −15.0%.");
+  await expect(page.getByRole("region", { name: "Cash", exact: true })).toContainText("42.1% of the fund.");
+});
+
+test("value against SPY is drawn from the fund's own sessions", async ({ page }) => {
+  const chart = page.getByRole("region", { name: "Value against SPY" });
+  await expect(chart.locator("[data-price-chart]")).toHaveAttribute("data-ready", "true");
+});
+
+test("positions link to their companies; the mandate's limits are gauges in words", async ({ page }) => {
+  const positions = page.getByRole("list", { name: "Positions" });
+  await expect(positions.getByRole("listitem")).toHaveCount(5);
+  await expect(positions.getByRole("listitem").first().getByRole("link")).toHaveAttribute("href", /\/screener\/SYN\d{4}/);
+  const limits = page.getByRole("list", { name: "Limits" });
+  await expect(limits.locator('[data-gauge="single_name"]')).toContainText(/Largest position: SYN\d{4}/);
+  await expect(limits.locator('[data-gauge="cash"]')).toContainText("42.1%, floor 5.0%");
+  await expect(limits.locator('[data-gauge="drawdown"]')).toContainText("−5.4%, brake at −15.0%");
+  // In the sample fund two holdings have grown past their limits since they were bought: said in words, not only colour.
+  await expect(limits.locator('[data-gauge="single_name"]')).toContainText("Above the limit: 20.5% of a 15.0% limit");
+  await expect(limits.locator('[data-gauge="sector"]')).toContainText("Largest sector: Health Care");
+  await expect(limits.locator('[data-breached="true"]')).toHaveCount(2);
+  await expect(page.getByRole("region", { name: "Mandate" })).toContainText("a holding that has grown since it was bought can sit above a limit here");
+  await expect(page.getByRole("region", { name: "Mandate" })).toContainText("Limits are enforced in code.");
+});
+
+test("the ledger is newest first, says the chain verifies, and can show everything", async ({ page }) => {
+  const ledger = page.getByRole("region", { name: "Ledger" });
+  await expect(ledger.getByRole("status")).toContainText("18 of 18 records, newest first. The hash chain verifies: no record has been changed.");
+  const rows = ledger.getByRole("table").locator("tbody tr");
+  await expect(rows).toHaveCount(18);
+  await expect(rows.last()).toContainText("Started with $1.00M, paper money only.");
+  await expect(ledger.getByRole("table")).toContainText("Bought 3,532 SYN0001 at $33.25 (close $33.23, 5.0 bps slippage).");
+  await ledger.getByRole("radio", { name: "Everything" }).click();
+  await expect(ledger.getByRole("status")).toContainText("25 of 138 records");
+  await ledger.getByRole("button", { name: "Show 50 more" }).click();
+  await expect(rows).toHaveCount(75);
+});
+
+test("phones: no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fund?mock=ok");
+  await expect(page.getByRole("list", { name: "Positions" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

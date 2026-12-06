@@ -1,8 +1,7 @@
-import { StubPage } from "@/components/layout/StubPage";
+import { FundPage } from "@/components/fund/FundPage";
 
-// Stub; WT-48 builds the page (docs/design/HANDOFF.md §7).
-export const metadata = { title: "Paper fund · Glint" };
+export const metadata = { title: "Your fund · Glint" };
 
-export default function FundPage() {
-  return <StubPage route="/fund" />;
+export default function Page() {
+  return <FundPage />;
 }

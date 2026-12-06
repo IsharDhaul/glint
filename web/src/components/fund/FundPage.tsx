@@ -1,0 +1,269 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useMemo, type ReactNode } from "react";
+import { PriceChart, type PriceSeries } from "@/components/charts/PriceChart";
+import { Icon } from "@/components/ui/Icon";
+import { NullValue } from "@/components/ui/NullValue";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState, ErrorState } from "@/components/ui/States";
+import { DateText, Id } from "@/components/ui/Type";
+import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions } from "@/lib/api/hooks";
+import { gauges, gaugeText, type Gauge, type Position } from "@/lib/fund";
+import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatUsd } from "@/lib/format";
+import { Ledger } from "./Ledger";
+
+function Card({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="space-y-4 rounded-panel border border-line bg-paper p-5 shadow-card">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id={id} className="font-display text-title font-medium text-ink">
+          {title}
+        </h2>
+        {note && <p className="text-meta text-muted">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Kpi({ label, value, lines }: { label: string; value: ReactNode; lines: ReactNode[] }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="rounded-panel border border-line bg-paper p-5 shadow-card">
+      <h2 id={id} className="text-label text-ink-soft">
+        {label}
+      </h2>
+      <p className="num mt-2 text-figure-xl font-semibold text-ink">{value}</p>
+      <ul className="mt-2 space-y-1 text-meta text-ink-soft">
+        {lines.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Up is blue with an up arrow, down is vermilion with a down arrow; the sign is in the number too. */
+function Change({ v }: { v: number }) {
+  return (
+    <span className={v > 0 ? "text-pos" : v < 0 ? "text-neg" : "text-ink"}>
+      {v !== 0 && <Icon name={v > 0 ? "arrow-up" : "arrow-down"} className="mr-1" />}
+      {formatFrac(v)}
+    </span>
+  );
+}
+
+function GaugeRow({ g }: { g: Gauge }) {
+  return (
+    <li data-gauge={g.id} data-breached={g.breached}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <p className="text-label text-ink">
+          {g.label}
+          {g.subject && <span className="text-muted">: {g.subject}</span>}
+        </p>
+        <p className={`num text-label ${g.breached ? "font-semibold text-neg" : "text-ink-soft"}`}>
+          {g.breached && (
+            <>
+              <Icon name="warning" className="mr-1" />
+              Above the limit:{" "}
+            </>
+          )}
+          {gaugeText(g)}
+        </p>
+      </div>
+      <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-well ring-1 ring-line ring-inset">
+        <div className={`h-full rounded-full ${g.breached ? "bg-neg" : "bg-ink-soft"}`} style={{ width: `${(g.used ?? 0) * 100}%` }} />
+      </div>
+    </li>
+  );
+}
+
+function PositionRow({ p, limit }: { p: Position; limit: number | null }) {
+  const gain = p.value !== null ? p.value - p.cost_basis : null;
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1 py-3 sm:grid-cols-[9rem_minmax(0,1fr)_7rem_9rem]">
+      <div className="min-w-0">
+        <Link href={`/screener/${encodeURIComponent(p.ticker)}`} className="num font-semibold text-brand underline-offset-2 hover:underline">
+          {p.ticker}
+        </Link>
+        <p className="truncate text-meta text-muted">{p.sector ?? "Unclassified"}</p>
+      </div>
+      <div className="order-last col-span-2 sm:order-none sm:col-span-1">
+        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-well ring-1 ring-line ring-inset">
+          <div className="h-full rounded-full bg-ink-soft" style={{ width: `${Math.min(1, limit && p.weight !== null ? p.weight / limit : 0) * 100}%` }} />
+        </div>
+        <p className="mt-1 text-meta text-muted">
+          {p.weight !== null ? <span className="num text-ink-soft">{formatFrac(p.weight)}</span> : <NullValue note={p.notes?.weight} fallbackReason="No close for this session, so no weight." />} of the fund
+          {limit !== null && <>; the bar is full at the {formatFrac(limit)} single-name limit</>}
+          {p.frozen && <span className="ml-2 font-semibold text-caution">Frozen: no fresh price</span>}
+        </p>
+      </div>
+      <p className="num text-right text-label font-semibold text-ink sm:text-right">{p.value !== null ? formatUsd(p.value) : <NullValue note={p.notes?.value} fallbackReason="No close for this session." />}</p>
+      <p className="num hidden text-right text-meta text-ink-soft sm:block">
+        {formatCount(p.quantity)} at {p.close !== null ? formatPrice(p.close) : "—"}
+        <span className="block">{gain !== null ? <>{gain >= 0 ? "Up" : "Down"} {formatUsd(Math.abs(gain))} on cost</> : "—"}</span>
+      </p>
+    </li>
+  );
+}
+
+/**
+ * The fund (HANDOFF.md §3, WT-48): value against SPY, positions, the mandate's limits as gauges,
+ * and the ledger. Paper money only (principle 14); the page reads and never trades. Figures
+ * change only when a close lands (motion rule 2), so nothing here animates on its own.
+ */
+export function FundPage() {
+  const fund = useFund();
+  const has = Boolean(fund.data?.fund);
+  const positions = useFundPositions(has);
+  const nav = useFundNav(has);
+  const ledger = useFundLedger(has);
+  const mandate = useFundMandate(has);
+
+  const f = fund.data?.fund ?? null;
+  const s = fund.data?.summary ?? null;
+  const limits = mandate.data?.mandate.limits ?? null;
+  const series = useMemo<PriceSeries[]>(() => {
+    const pts = nav.data?.points ?? [];
+    if (pts.length === 0) return [];
+    const out: PriceSeries[] = [{ id: "fund", label: "Your fund", points: pts.map((p) => ({ time: p.session, value: p.nav })) }];
+    const spy = pts.filter((p) => p.spy_close !== null).map((p) => ({ time: p.session, value: p.spy_close! }));
+    if (spy.length === pts.length) out.push({ id: "SPY", label: "SPY", color: "chart-b", points: spy });
+    return out;
+  }, [nav.data]);
+  const held = positions.data?.positions ?? [];
+  const gap = s?.return_since_inception != null && s.spy_return_since_inception != null ? s.return_since_inception - s.spy_return_since_inception : null;
+
+  return (
+    <main>
+      <PageHeader
+        photo="home-tall-trees"
+        title="Your fund"
+        lead={
+          f ? (
+            <>
+              {f.name}. Started <DateText iso={f.inception}>{formatDate(f.inception)}</DateText> with {formatUsd(f.starting_capital)}. Paper money only: nothing here can move real money.
+            </>
+          ) : (
+            "A paper fund run inside a written mandate. Paper money only: nothing here can move real money."
+          )
+        }
+        actions={
+          <Link href="/fund/room" className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft">
+            Agent room
+          </Link>
+        }
+      />
+      <div className="mx-auto w-full max-w-290 space-y-6 px-4 pb-16 sm:px-10">
+        {fund.error ? (
+          <ErrorState source="The fund" onRetry={() => void fund.refetch()} />
+        ) : !fund.data ? (
+          <div role="status" aria-label="Loading the fund" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((k) => (
+              <Skeleton key={k} shape="block" className="h-36" />
+            ))}
+          </div>
+        ) : !f ? (
+          <EmptyState title="No fund yet">Run glint fund init to start a paper fund at the build&apos;s last session, then glint fund replay.</EmptyState>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <Kpi
+                label="Fund value"
+                value={s?.nav != null ? formatUsd(s.nav) : <NullValue note={s?.notes?.nav} fallbackReason="No session processed yet. Run glint fund replay." />}
+                lines={[<>At the close of {s?.session ? <DateText iso={s.session}>{formatDate(s.session)}</DateText> : "—"}.</>, "Changes only when a close lands."]}
+              />
+              <Kpi
+                label="Return since the start"
+                value={s?.return_since_inception != null ? <Change v={s.return_since_inception} /> : <NullValue note={s?.notes?.return_since_inception} />}
+                lines={[
+                  <>SPY over the same sessions: <span className="num text-ink">{s?.spy_return_since_inception != null ? formatFrac(s.spy_return_since_inception) : "—"}</span></>,
+                  gap !== null ? <>{gap >= 0 ? "Ahead of" : "Behind"} SPY by <span className="num text-ink">{formatPp(Math.abs(gap)).replace("+", "")}</span>. Price only, no dividends.</> : "Price only, no dividends.",
+                ]}
+              />
+              <Kpi
+                label="Drawdown"
+                value={s?.drawdown != null ? formatFrac(s.drawdown) : <NullValue note={s?.notes?.drawdown} />}
+                lines={[limits ? <>The brake stops new buys at <span className="num text-ink">{formatFrac(limits.drawdown_brake)}</span>.</> : "From the fund's highest value so far."]}
+              />
+              <Kpi
+                label="Cash"
+                value={s?.cash != null ? formatUsd(s.cash) : <NullValue note={s?.notes?.cash} />}
+                lines={[s?.cash != null && s.nav ? <><span className="num text-ink">{formatFrac(s.cash / s.nav)}</span> of the fund.</> : "—", limits ? <>The mandate keeps at least <span className="num text-ink">{formatFrac(limits.cash_floor)}</span>.</> : ""]}
+              />
+            </div>
+
+            <Card title="Value against SPY" note="Both lines are % change from the fund's first session. Price only.">
+              {nav.error ? (
+                <ErrorState source="The fund's value history" onRetry={() => void nav.refetch()} />
+              ) : !nav.data ? (
+                <Skeleton shape="block" className="h-72" />
+              ) : series.length === 0 ? (
+                <p className="text-label text-ink-soft">No sessions processed yet. Run glint fund replay.</p>
+              ) : (
+                <div className="rounded-control bg-well p-2">
+                  <PriceChart label={`Fund value${series.length > 1 ? " against SPY, as % change from the first session" : ""}`} series={series} percent height={300} />
+                </div>
+              )}
+            </Card>
+
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+              <Card title="Positions" note={positions.data ? `${formatCount(held.length)} held at the close of ${formatDate(positions.data.session)}` : undefined}>
+                {positions.error ? (
+                  <ErrorState source="Positions" onRetry={() => void positions.refetch()} />
+                ) : !positions.data ? (
+                  <Skeleton shape="block" className="h-48" />
+                ) : held.length === 0 ? (
+                  <p className="text-label text-ink-soft">The fund holds only cash. Positions appear after an approved order fills at the next close.</p>
+                ) : (
+                  <ul aria-label="Positions" className="divide-y divide-line border-t border-line">
+                    {[...held].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).map((p) => (
+                      <PositionRow key={p.ticker} p={p} limit={limits?.single_name_max ?? null} />
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card title="Mandate" note={mandate.data ? <>Version <span className="num">{formatCount(mandate.data.mandate.version)}</span>. Limits are enforced in code.</> : undefined}>
+                {mandate.error ? (
+                  <ErrorState source="The mandate" onRetry={() => void mandate.refetch()} />
+                ) : !limits || !positions.data ? (
+                  <Skeleton shape="block" className="h-48" />
+                ) : (
+                  <>
+                    <ul aria-label="Limits" className="space-y-4">
+                      {gauges(held, s, limits).map((g) => (
+                        <GaugeRow key={g.id} g={g} />
+                      ))}
+                    </ul>
+                    <p className="text-meta text-muted">
+                      {limits.allow_shorts ? "Shorts allowed." : "No shorts."} An order is at most {formatFrac(limits.order_max_adv_fraction)} of a day&apos;s volume; turnover at most{" "}
+                      {formatFrac(limits.daily_turnover_max)} a day. The gauges add up the weights above. The engine checks the mandate when an order is proposed and again when it is
+                      decided, so a holding that has grown since it was bought can sit above a limit here.
+                    </p>
+                  </>
+                )}
+              </Card>
+            </div>
+
+            <Card title="Ledger" note="Every order, fill and change, in order. Records are never edited; corrections are new records.">
+              {ledger.error ? (
+                <ErrorState source="The fund's ledger" onRetry={() => void ledger.refetch()} />
+              ) : !ledger.data ? (
+                <Skeleton shape="block" className="h-48" />
+              ) : (
+                <Ledger events={ledger.data.events} verified={ledger.data.chain_verified} />
+              )}
+            </Card>
+            <p className="text-meta text-muted">
+              Fund <Id>{f.id}</Id>, {f.mode === "human" ? "every order needs your approval" : `mode ${f.mode}`}. Educational tool, not investment advice.
+            </p>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

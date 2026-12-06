@@ -137,6 +137,22 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json<S["ResearchResponse"]>(all[String(params.ticker).toUpperCase()] ?? { build_id: buildId, report: null });
   }),
 
+  // The paper fund (WT-26): the illustrative fund the fixture writes. Read-only in mock mode.
+  http.get("*/api/fund/positions", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_positions.json")).default)),
+  http.get("*/api/fund/nav", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_nav.json")).default)),
+  http.get("*/api/fund/ledger", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_ledger.json")).default)),
+  http.get("*/api/fund/mandate", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    // The mandate in force is the ledger's latest mandate_version event (the fixture writes no separate file).
+    const [fund, ledger] = await Promise.all([import("../../mocks/fund.json"), import("../../mocks/fund_ledger.json")]);
+    const event = [...ledger.default.events].reverse().find((e) => e.event_type === "mandate_version");
+    if (!event) return error(404, "NOT_FOUND", "no mandate in the mock ledger");
+    const payload = event.payload as unknown as { version: number; limits: S["MandateLimits"] };
+    return HttpResponse.json<S["MandateResponse"]>({ build_id: buildId, mandate: { fund_id: fund.default.fund.id, version: payload.version, limits: payload.limits, created_at: event.created_at } });
+  }),
+  http.get("*/api/fund", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund.json")).default)),
+
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
 
   http.get("*/api/metrics", async () => (await gate()) ?? HttpResponse.json<S["MetricsResponse"]>({ build_id: buildId, metrics: data.metrics })),

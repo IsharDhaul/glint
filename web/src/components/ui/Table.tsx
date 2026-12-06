@@ -4,9 +4,10 @@ import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } fr
 // virtualised ResultsTable keeps its own markup; these match it: Plex Sans tabular figures,
 // sentence-case muted headers on dune, hairline rows, numbers right-aligned on the decimal.
 
-export function Table({ caption, children, className = "" }: { caption?: ReactNode; children: ReactNode; className?: string }) {
+/** `scroll={false}` when the caller already wraps the table in its own (focusable) scroller. */
+export function Table({ caption, children, className = "", scroll = true }: { caption?: ReactNode; children: ReactNode; className?: string; scroll?: boolean }) {
   return (
-    <div className="overflow-x-auto">
+    <div className={scroll ? "overflow-x-auto" : undefined}>
       <table className={`w-full border-collapse text-cell text-ink-soft ${className}`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
