@@ -52,6 +52,8 @@ export function CompanyView({
   stats,
   screened,
   extraFlags,
+  header = true,
+  afterFlags,
 }: {
   data: Company;
   metrics: MetricDefinition[];
@@ -64,6 +66,10 @@ export function CompanyView({
   screened?: ReadonlySet<string>;
   /** More flag rows (red-flag presets this company trips). */
   extraFlags?: ReactNode;
+  /** The page draws its own photo header (WT-44); the drawer never shows one. */
+  header?: boolean;
+  /** Extra sections after Flags (the page's price chart). */
+  afterFlags?: ReactNode;
 }) {
   const defs = useMemo(() => new Map(metrics.map((m) => [m.id, m])), [metrics]);
   const c = data.company;
@@ -71,10 +77,10 @@ export function CompanyView({
   return (
     <SectionLevel.Provider value={variant === "page" ? 2 : 3}>
     <div className="space-y-6 text-label">
-      {variant === "page" && <Header data={data} defs={defs} screen={screen} />}
+      {variant === "page" && header && <Header data={data} defs={defs} screen={screen} />}
 
       {data.why_passed && data.why_passed.length > 0 && screen ? (
-        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} sector={c.sector} verdictInHeader />
+        <ScreenCheckSection outcomes={data.why_passed} screen={screen} defs={defs} cells={data.metrics} sector={c.sector} verdictInHeader tiles={variant === "page"} />
       ) : (
         <KeyMetrics data={data} defs={defs} />
       )}
@@ -100,6 +106,8 @@ export function CompanyView({
           </ul>
         )}
       </Section>
+
+      {afterFlags}
 
       <Section title="History" note="Last 10 fiscal years and last 12 trailing-twelve-month points.">
         <Sparklines history={data.history} metrics={defs} />
@@ -240,10 +248,12 @@ function EvidenceRow({ label, value }: { label: string; value: string }) {
 }
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  // On the page (level 2) a section is a card with a display-face title; in the drawer it is plain.
+  const page = useContext(SectionLevel) === 2;
   return (
-    <section className="space-y-2" aria-label={title}>
+    <section className={page ? "space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card" : "space-y-2"} aria-label={title}>
       <div className="flex items-center gap-1">
-        <SectionHeading className="text-section font-semibold text-ink-soft">{title}</SectionHeading>
+        <SectionHeading className={page ? "font-display text-title font-medium text-ink" : "text-section font-semibold text-ink-soft"}>{title}</SectionHeading>
         {note && <InfoTip label={`About ${title.toLowerCase()}`}>{note}</InfoTip>}
       </div>
       {children}
@@ -268,6 +278,7 @@ function ScreenCheckSection({
   cells,
   sector,
   verdictInHeader = false,
+  tiles = false,
 }: {
   outcomes: components["schemas"]["FilterOutcome"][];
   screen: Screen;
@@ -276,6 +287,8 @@ function ScreenCheckSection({
   sector: string;
   /** The drawer shows the verdict in its header: here the section is just the screen's metrics. */
   verdictInHeader?: boolean;
+  /** The page lays the filters out as verdict tiles; the drawer keeps rows. */
+  tiles?: boolean;
 }) {
   const check = screenCheck(screen, outcomes);
   const total = check.filters.length;
@@ -284,7 +297,7 @@ function ScreenCheckSection({
   return (
     <section className="space-y-2" aria-label="Screen check">
       {verdictInHeader ? (
-        <SectionHeading className="text-section font-semibold text-ink-soft">This screen&apos;s metrics</SectionHeading>
+        <SectionHeading className={tiles ? "font-display text-title font-medium text-ink" : "text-section font-semibold text-ink-soft"}>This screen&apos;s metrics</SectionHeading>
       ) : (
       <div className="space-y-0.5">
         <SectionHeading className={`text-label font-semibold ${check.inUniverse && total > 0 ? (check.failed.length === 0 ? "text-brand" : "text-neg") : ""}`}>{title}</SectionHeading>
@@ -295,7 +308,7 @@ function ScreenCheckSection({
         ) : null}
       </div>
       )}
-      <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} sector={sector} />
+      <WhyPassed outcomes={outcomes} screen={screen} defs={defs} cells={cells} sector={sector} tiles={tiles} />
     </section>
   );
 }
@@ -306,6 +319,7 @@ function WhyPassed({
   defs,
   cells,
   sector,
+  tiles = false,
 }: {
   outcomes: components["schemas"]["FilterOutcome"][];
   screen: Screen | null;
@@ -314,18 +328,22 @@ function WhyPassed({
   cells: Company["metrics"];
   /** The company's sector, for "better than 87% of Technology". */
   sector: string;
+  tiles?: boolean;
 }) {
   // A pass is the check alone (the verdict above already says "Passes all"); a failure keeps its word.
   const anyFailed = outcomes.some((o) => !o.passed);
   return (
-    <ul className="divide-y divide-line rounded-panel bg-paper">
+    <ul className={tiles ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "divide-y divide-line rounded-panel bg-paper"}>
       {outcomes.map((o) => {
         const node = screen ? nodeAtPath(screen, o.filter_path) : null;
         const label = o.filter_path[0] === "universe" ? "In the screen's universe" : node ? describeNode(node, defs) : o.label;
         const metric = node && !isGroup(node) ? node.metric : null;
         const def = metric ? (defs.get(metric) ?? { id: metric, unit: "text" as const }) : null;
         return (
-          <li key={o.filter_path.join(".")} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-cell py-1.5">
+          <li
+            key={o.filter_path.join(".")}
+            className={`flex flex-wrap items-baseline gap-x-3 gap-y-0.5 ${tiles ? `rounded-panel border bg-paper p-4 shadow-card ${o.passed ? "border-line" : "border-neg/50"}` : "px-cell py-1.5"}`}
+          >
             <span className={`${anyFailed ? "w-16" : "w-4"} shrink-0 text-meta font-semibold ${o.passed ? "text-brand" : "text-neg"}`}>
               <Icon name={o.passed ? "check" : "cross"} weight={600} className="mr-1" />
               {o.passed ? <span className="sr-only">Passed</span> : "Failed"}

@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+// The screener's company detail (docs/design/HANDOFF.md §5, WT-44): photo header, a verdict
+// sentence and one tile per filter when opened from a screen, the price chart against SPY, and
+// the next-step bar.
+
+async function openFromScreen(page: import("@playwright/test").Page) {
+  await page.goto("/screener?mock=ok&preset=cash-rich-smallcaps");
+  await page.locator("tbody tr[data-index]").first().click();
+  await page.getByRole("link", { name: "Full page" }).click();
+  await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
+}
+
+test("opened from a screen: a verdict sentence and one tile per filter", async ({ page }) => {
+  await openFromScreen(page);
+  await expect(page.locator("[data-verdict]")).toHaveText(/^Passes all \d+ of Cash-rich small caps's filters\.$/);
+  const check = page.getByRole("region", { name: "Screen check" });
+  await expect(check.getByRole("listitem").filter({ hasText: "Cash / market cap ≥ 30.0%" })).toBeVisible();
+  await expect(check.getByRole("listitem").filter({ hasText: "FCF margin > 0.0%" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Back to Cash-rich small caps/ }).first()).toBeVisible();
+});
+
+test("opened on its own: no verdict, the header on the forest floor, sections as cards", async ({ page }) => {
+  await page.goto("/screener/SYN0001?mock=ok");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
+  await expect(page.locator('[data-forest="screener-floor"]')).toBeVisible();
+  await expect(page.locator("[data-verdict]")).toHaveCount(0);
+  for (const name of ["Flags", "Price", "History", "All metrics", "Company details", "Sources"]) await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
+});
+
+test("the price chart draws the build's closes against SPY and says prices are tier 2", async ({ page }) => {
+  await page.goto("/screener/SYN0001?mock=ok");
+  const price = page.getByRole("region", { name: "Price", exact: true });
+  await expect(price.locator("[data-price-chart]")).toHaveAttribute("data-ready", "true");
+  await expect(price).toContainText("a labelled second tier");
+  await expect(price).toContainText(/\d+ sessions to 2026-01-01\. Closes are unadjusted\./);
+});
+
+test("a company without prices in the build says so instead of drawing a chart", async ({ page }) => {
+  await page.goto("/screener/SYN0186?mock=ok");
+  const price = page.getByRole("region", { name: "Price", exact: true });
+  await expect(price).toContainText("This build has no daily prices for SYN0186, so there is no chart.");
+  await expect(price.locator("[data-price-chart]")).toHaveCount(0);
+});
+
+test("next steps: C pins the company for comparison in the screener", async ({ page }) => {
+  await page.goto("/screener/SYN0001?mock=ok");
+  const bar = page.getByRole("navigation", { name: "Next steps" });
+  await expect(bar.getByRole("link", { name: /Compare in the screener/ })).toHaveAttribute("href", "/screener?c=SYN0001");
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("c");
+  await expect(page).toHaveURL(/\/screener\?c=SYN0001/);
+});

@@ -13,6 +13,7 @@ export function PageHeader({
   title,
   lead,
   actions,
+  compact = false,
   children,
 }: {
   photo: ForestPhoto;
@@ -20,13 +21,15 @@ export function PageHeader({
   title: ReactNode;
   lead?: ReactNode;
   actions?: ReactNode;
+  /** A shorter band, for pages whose content should start high (a company's detail). */
+  compact?: boolean;
   /** Above the title block, inside the photo (the shell's top bar on photo pages). */
   children?: ReactNode;
 }) {
   return (
     <Backdrop photo={photo} shade="header" priority>
       {children}
-      <header className="mx-auto w-full max-w-290 px-4 pt-10 pb-10 sm:px-10 sm:pt-18 sm:pb-14">
+      <header className={`mx-auto w-full max-w-290 px-4 sm:px-10 ${compact ? "pt-8 pb-8 sm:pt-10 sm:pb-9" : "pt-10 pb-10 sm:pt-18 sm:pb-14"}`}>
         {crumb && <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">{crumb}</div>}
         <div className="mt-3.5 flex flex-wrap items-end gap-6">
           <div className="min-w-0 flex-1 basis-96">
