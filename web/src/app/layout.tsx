@@ -10,8 +10,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource-variable/fraunces/opsz.css";
 import "@fontsource/cormorant-garamond/700.css";
 import { InlineScript } from "@/components/InlineScript";
-import { AppFooter, AppHeader } from "@/components/layout/AppHeader";
-import { Rail } from "@/components/layout/Rail";
+import { AppFooter, TopBar } from "@/components/layout/TopBar";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 import { SyntheticBuildBanner } from "@/components/SyntheticBuildBanner";
 import { isMockMode } from "@/lib/api/config";
@@ -21,7 +20,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Glint",
-  description: "Fundamentals-first US stock screener and a paper fund. Educational tool. Not investment advice.",
+  description: "Your personal agentic hedge fund. Runs on paper money. Educational tool. Not investment advice.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -40,14 +39,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {isMockMode() && <SyntheticBanner />}
         <Providers>
           {!isMockMode() && <SyntheticBuildBanner />}
-          <AppHeader />
-          <div className="flex flex-1">
-            <Rail />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex-1">{children}</div>
-              <AppFooter />
-            </div>
-          </div>
+          <TopBar />
+          <div className="min-w-0 flex-1">{children}</div>
+          <AppFooter />
         </Providers>
       </body>
     </html>

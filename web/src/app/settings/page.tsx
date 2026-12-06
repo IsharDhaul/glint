@@ -1,6 +1,6 @@
 import { StubPage } from "@/components/layout/StubPage";
 
-// Stub registered by WT-23; WT-34 builds the page. Theme and density live in the band's
+// Stub; WT-51 builds the page (docs/design/HANDOFF.md §7). Row density lives in the top bar's
 // Settings menu until then.
 export const metadata = { title: "Settings · Glint" };
 

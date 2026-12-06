@@ -1,6 +1,6 @@
 import { StubPage } from "@/components/layout/StubPage";
 
-// Stub registered by WT-23; WT-31 builds the page.
+// Stub; WT-46 builds the page (docs/design/HANDOFF.md §7).
 export const metadata = { title: "Calls · Glint" };
 
 export default function CallsPage() {

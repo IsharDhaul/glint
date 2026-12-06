@@ -32,7 +32,7 @@ test("⌘K / Ctrl+K opens it even while typing; ⌘Enter opens the full page", a
   await palette(page).getByRole("combobox").fill("SYN0042");
   await expect(palette(page).getByRole("option").first()).toContainText("SYN0042");
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(page).toHaveURL(/\/company\/SYN0042/);
+  await expect(page).toHaveURL(/\/screener\/SYN0042/);
 });
 
 test("runs commands: apply a preset, add a filter", async ({ page }) => {

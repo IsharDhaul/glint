@@ -11,12 +11,19 @@ const nextConfig: NextConfig = {
   // The dev badge isn't part of Glint; compile and runtime errors still surface.
   devIndicators: false,
   async redirects() {
-    return SCREENER_PARAMS.map((key) => ({
-      source: "/",
-      has: [{ type: "query" as const, key }],
-      destination: "/screener",
-      permanent: false,
-    }));
+    return [
+      ...SCREENER_PARAMS.map((key) => ({
+        source: "/",
+        has: [{ type: "query" as const, key }],
+        destination: "/screener",
+        permanent: false,
+      })),
+      // WT-41 moves (docs/design/HANDOFF.md §3). The company page is the screener's detail until
+      // WT-45 builds the research report; then a /company link without a screen goes to /research.
+      { source: "/company/:ticker", destination: "/screener/:ticker", permanent: false },
+      { source: "/room", destination: "/fund/room", permanent: false },
+      { source: "/room/:id", destination: "/fund/room/:id", permanent: false },
+    ];
   },
 };
 

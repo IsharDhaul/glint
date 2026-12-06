@@ -66,6 +66,6 @@ test("the header band is one row: nav folds into a menu", async ({ page }) => {
   await page.goto("/presets?mock=ok");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("menuitem", { name: "Metrics" }).click();
-  await expect(page).toHaveURL(/\/metrics/);
+  await page.getByRole("menuitem", { name: "Library" }).click();
+  await expect(page).toHaveURL(/\/library/);
 });

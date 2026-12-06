@@ -42,7 +42,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
   const c = company.data?.company;
   const same = c && ticker && c.tickers.some((t) => t.toUpperCase() === ticker.toUpperCase());
   const pageHref = useMemo(
-    () => (ticker ? `/company/${encodeURIComponent(ticker)}${screen?.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}` : "#"),
+    () => (ticker ? `/screener/${encodeURIComponent(ticker)}${screen?.filters?.children?.length ? `?s=${encodeScreen(screen)}` : ""}` : "#"),
     [ticker, screen],
   );
   const index = ticker ? order.indexOf(ticker) : -1;

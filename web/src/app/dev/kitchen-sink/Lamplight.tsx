@@ -181,7 +181,7 @@ export function Lamplight() {
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {PARTS.map((p) => (
             <li key={p}>
-              <Backdrop photo={p} shade="tile" className="flex h-36 items-end rounded-panel p-3 ring-1 ring-line">
+              <Backdrop photo={p} shade="tile" sizes="(min-width: 64rem) 25vw, 50vw" className="flex h-36 items-end rounded-panel p-3 ring-1 ring-line">
                 <span className="text-label text-ink">{FOREST[p]}</span>
               </Backdrop>
             </li>

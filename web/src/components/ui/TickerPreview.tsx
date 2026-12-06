@@ -22,7 +22,7 @@ export function TickerPreview({ ticker, children, className = "" }: { ticker: st
       trigger={(props) => (
         <Link
           {...(props as object)}
-          href={`/company/${encodeURIComponent(ticker)}`}
+          href={`/screener/${encodeURIComponent(ticker)}`}
           className={`num rounded-control font-semibold text-brand underline decoration-dotted decoration-1 underline-offset-2 ${className}`}
         >
           {children ?? ticker}

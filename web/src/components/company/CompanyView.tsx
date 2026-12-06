@@ -34,7 +34,7 @@ const Sparklines = dynamic(() => import("./Sparklines"), {
 const DRAWER_OPEN: Category[] = ["size_liquidity", "valuation", "profitability"];
 const KIND_LABEL: Record<Kind, string> = { spac: "SPAC", fund: "Fund", shell: "Shell company", no_common_equity: "No listed common stock", synthetic: "Synthetic", operating: "Operating" };
 
-/** SPEC §2.9 company view: the drawer body and the /company/[ticker] page. Display only. */
+/** SPEC §2.9 company view: the drawer body and the /screener/[ticker] page. Display only. */
 // Section headings sit one level under the company's own: h2 on the page (under its h1), h3 in
 // the drawer (under the drawer's h2 title).
 const SectionLevel = createContext<2 | 3>(3);

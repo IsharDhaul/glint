@@ -64,7 +64,7 @@ test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
 });
 
 test("metric names on the company page link to their dictionary entries", async ({ page }) => {
-  await page.goto("/company/SYN0186?mock=ok");
+  await page.goto("/screener/SYN0186?mock=ok");
   await page.getByRole("region", { name: "All metrics" }).getByRole("link", { name: "ROIC", exact: true }).click();
   await expect(page).toHaveURL(/\/metrics#roic$/);
   await expect(page.locator("#roic")).toBeInViewport();
@@ -79,7 +79,7 @@ test("about page states the principles and the disclaimer", async ({ page }) => 
 
 test("no horizontal page scroll at 390 px on any page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  for (const path of ["/", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
+  for (const path of ["/", "/presets", "/metrics", "/about", "/screener/SYN0001"]) {
     await page.goto(`${path}?mock=ok`);
     await page.waitForLoadState("networkidle");
     const width = await page.evaluate(() => document.documentElement.scrollWidth);

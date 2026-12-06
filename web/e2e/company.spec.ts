@@ -42,7 +42,7 @@ test("company page is shareable and keeps the screen for why-it-passed", async (
   await page.locator("tbody tr[data-index]").first().click();
   await page.getByRole("link", { name: "Full page" }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/company/${ticker}\\?s=`));
+  await expect(page).toHaveURL(new RegExp(`/screener/${ticker}\\?s=`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText(ticker);
   await expect(page.getByRole("region", { name: "Screen check" })).toContainText("Gross margin ≥ 40.0%");
   await expect(page.getByRole("link", { name: /Back to Quality compounders/ })).toBeVisible();
@@ -54,7 +54,7 @@ test("company page is shareable and keeps the screen for why-it-passed", async (
 });
 
 test("unknown ticker shows the API's error", async ({ page }) => {
-  await page.goto("/company/NOPE?mock=ok");
+  await page.goto("/screener/NOPE?mock=ok");
   await expect(page.getByRole("alert").filter({ hasText: "No company" })).toBeVisible();
 });
 

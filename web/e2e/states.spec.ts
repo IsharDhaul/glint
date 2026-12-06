@@ -128,7 +128,7 @@ test.describe("keyboard and accessibility (SPEC §3.3, §3.5)", () => {
   });
 
   test("the synthetic banner can't be hidden and is on every page", async ({ page }) => {
-    for (const path of ["/", "/screener", "/presets", "/metrics", "/about", "/company/SYN0001"]) {
+    for (const path of ["/", "/screener", "/presets", "/metrics", "/about", "/screener/SYN0001"]) {
       await page.goto(`${path}?mock=ok`);
       const banner = page.getByTestId("synthetic-banner");
       await expect(banner, path).toHaveText("Synthetic data: these are not real companies");
