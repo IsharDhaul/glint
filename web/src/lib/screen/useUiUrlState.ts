@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
+import { isLeaving } from "./leaving";
 import { uiFromSearch, withUiParams, type UiParams } from "./url";
 
 /**
@@ -13,6 +14,8 @@ export function useUiUrlState(): UiParams & { set: (ui: UiParams) => void; updat
   const params = useSearchParams();
   const ui = useMemo(() => uiFromSearch(`?${params.toString()}`), [params]);
   const set = useCallback((next: UiParams) => {
+    // A link away was just clicked: writing now would make the router drop it (see leaving.ts).
+    if (isLeaving()) return;
     const url = `${window.location.pathname}${withUiParams(window.location.search, next)}`;
     // null state: Next.js syncs useSearchParams only for history entries it didn't write itself.
     window.history.replaceState(null, "", url);
