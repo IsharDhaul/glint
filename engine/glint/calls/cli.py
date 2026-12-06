@@ -1,4 +1,4 @@
-"""`glint calls`: fictional transcripts and stress reads (WT-28); `eval` lives in WT-30's module.
+"""`glint calls`: fictional transcripts and stress reads (WT-28); `eval` is WT-30's module.
 
 Everything this command prints about a call says it is fictional (principle 13).
 """
@@ -11,19 +11,20 @@ import typer
 
 from glint.calls import corpus as corpus_io
 from glint.calls import eval_cli
+from glint.calls.classifier import classified_dir, load_classification
 from glint.calls.features import DIFF_SUFFIX
 from glint.calls.fiction import collisions
 from glint.calls.generator import generate
 from glint.calls.model import CallModelError, parse_call_id
 from glint.calls.read import default_detector, save_read, stress_read
 from glint.contracts.calls import Call, StressRead
-from glint.contracts.enums import CallSection
+from glint.contracts.enums import AnswerLabel, CallSection
 from glint.core.log import configure_logging
 from glint.core.paths import Paths
 from glint.user.db import UserDatabase
 
 app = typer.Typer(
-    help="Fictional earnings calls and stress reads (eval planned: WT-30)",
+    help="Fictional earnings calls, stress reads and the question-classifier eval",
     no_args_is_help=True,
 )
 
@@ -142,7 +143,24 @@ def _print_read(call: Call, read: StressRead, evidence_per_feature: int) -> None
         typer.echo(f"{name:<12} " + " ".join(cells))
     for message, code in notes.items():
         typer.echo(f"— {code}: {message}")
-    typer.echo("non-answer rate: — (WT-30's question classifier has not run)")
+    if read.non_answer_rate is not None:
+        deflected = sum(1 for q in read.questions if q.label is AnswerLabel.DEFLECTED)
+        typer.echo(
+            f"non-answer rate: {read.non_answer_rate:.2f} ({deflected} of {len(read.questions)}"
+            " questions deflected; question classifier, fast model)"
+        )
+    elif read.questions:
+        typer.echo(
+            f"non-answer rate: — ({len(read.questions)} questions labelled; the rest weren't, "
+            "so no rate)"
+        )
+    else:
+        typer.echo(
+            "non-answer rate: — (no question labels for this transcript yet: "
+            "`glint calls eval` makes them)"
+        )
+    for q in read.questions:
+        typer.echo(f"  Q #{q.question_order:<3} {q.label.value:<16} “{q.span.text}”")
     typer.echo("")
     typer.echo(f"evidence: {len(read.evidence)} spans; first {evidence_per_feature} per feature")
     seg = {s.order: s for s in call.segments}
@@ -181,7 +199,11 @@ def read(
     if call is None:
         typer.echo(f"{call_id}: no such fictional call (see `glint calls synth` output)", err=True)
         raise typer.Exit(1)
-    result = stress_read(call, corpus.company_calls(call.company_id), default_detector())
+    source = folder or corpus_io.corpus_dir(paths)
+    classified = load_classification(classified_dir(source), call)
+    result = stress_read(
+        call, corpus.company_calls(call.company_id), default_detector(), classified
+    )
     _print_read(call, result, evidence)
     if save:
         db = UserDatabase(paths.user_db)
