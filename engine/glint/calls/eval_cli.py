@@ -20,6 +20,7 @@ glint.calls.eval_cli:suite`): the hard cases plus one generated call.
 """
 
 import json
+import threading
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -39,6 +40,7 @@ from glint.calls.classifier import (
     Unclassified,
     classified_dir,
     classify_text,
+    load_classification,
     load_classifier_prompt,
     save_classification,
     transcript_sha256,
@@ -64,6 +66,14 @@ SUITE_CALL = "fict-01-2026q3"
 """The one generated call (seed 7) the recording suite classifies beside the hard cases."""
 
 LABELS: tuple[AnswerLabel, ...] = tuple(AnswerLabel)
+ERROR_PREFIX = "error:"
+"""Reason for a question whose classification raised (e.g. `error:APIStatusError`)."""
+STOPPED_EXIT_CODE = 1
+"""`glint calls eval` exit code when any question got no answer for a reason other than a quote
+that wasn't verbatim (budget, model error, refusal, an exception): the record is written, but
+the scores aren't a clean run."""
+
+
 Source = Literal["generator", "hard"]
 
 
@@ -142,6 +152,11 @@ class Prediction:
     cache_hits: int
 
 
+def stopped(predictions: Sequence[Prediction]) -> list[Prediction]:
+    """Questions with no label because the run was cut short, not because the model misquoted."""
+    return [p for p in predictions if p.reason is not None and p.reason != NOT_VERBATIM]
+
+
 def classify_items(
     gateway: Gateway,
     items: Sequence[Item],
@@ -152,12 +167,19 @@ def classify_items(
     on_done: Callable[[Prediction], None] | None = None,
 ) -> tuple[list[Prediction], list[Completion[Any]]]:
     completions: list[Completion[Any]] = []
+    lock = threading.Lock()
 
     def one(item: Item) -> Prediction:
-        answer, span, reason, done = classify_text(
-            gateway, item.question, item.answer, prompt=prompt, run_id=run_id, ref_id=item.id
-        )
-        completions.extend(done)  # list.extend is atomic under the GIL
+        try:
+            answer, span, reason, done = classify_text(
+                gateway, item.question, item.answer, prompt=prompt, run_id=run_id, ref_id=item.id
+            )
+        except Exception as exc:  # one failed question must not lose the run
+            # The gateway has already metered whatever was sent (its llm_calls row keeps the
+            # reserved estimate when the outcome is unknown); this question just has no label.
+            answer, span, reason, done = None, None, f"{ERROR_PREFIX}{type(exc).__name__}", []
+        with lock:
+            completions.extend(done)
         p = Prediction(
             id=item.id,
             source=item.source,
@@ -171,7 +193,8 @@ def classify_items(
             cache_hits=sum(1 for c in done if c.cache_hit),
         )
         if on_done is not None:
-            on_done(p)
+            with lock:
+                on_done(p)
         return p
 
     if workers <= 1:
@@ -291,6 +314,21 @@ def saved_labels(
     return out
 
 
+def save_labels(folder: Path, corpus: Corpus, files: Sequence[SavedClassification]) -> int:
+    """Write each call's labels, except where that would replace complete labels for the same
+    transcript with incomplete ones (a run cut short by the budget or an outage). Returns how
+    many files were written."""
+    written = 0
+    for f in files:
+        if f.unclassified:
+            old = load_classification(folder, corpus.calls[f.call_id])
+            if old is not None and not old.unclassified:
+                continue
+        save_classification(folder, f)
+        written += 1
+    return written
+
+
 # --- the record of a run ------------------------------------------------------------------------
 
 
@@ -350,7 +388,13 @@ def write_record(record: dict[str, Any], folder: Path = RUNS_DIR) -> Path:
     stamp = record["started"].replace(":", "").replace("-", "")[:15]
     version = record["prompt"]["version"].replace("+", "_")
     path = folder / f"{stamp}-call_classifier-{version}.json"
-    path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    n = 1
+    while path.exists():  # two runs in the same second keep both records
+        n += 1
+        path = folder / f"{stamp}-call_classifier-{version}-{n}.json"
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
     return path
 
 
@@ -404,9 +448,10 @@ def eval_(
     ] = DEFAULT_SEED,
     only: Annotated[str | None, typer.Option(help="Only one set: generator or hard")] = None,
     limit: Annotated[
-        int | None, typer.Option(help="At most this many generator calls (a cheaper check)")
+        int | None,
+        typer.Option(min=1, help="At most this many generator calls (a cheaper check)"),
     ] = None,
-    workers: Annotated[int, typer.Option(help="Questions sent at once")] = 4,
+    workers: Annotated[int, typer.Option(min=1, help="Questions sent at once")] = 4,
     yes: Annotated[bool, typer.Option("--yes", help="Don't ask before spending")] = False,
     out: Annotated[Path, typer.Option(help="Where the run's record goes")] = RUNS_DIR,
     save: Annotated[
@@ -473,20 +518,25 @@ def eval_(
         files = saved_labels(
             corpus, predictions, model=record["model"], prompt_version=prompt.version
         )
-        for f in files:
-            save_classification(folder, f)
+        written = save_labels(folder, corpus, files)
         typer.echo(
-            f"saved labels for {len(files)} calls to {folder} (used by stress reads of the "
-            f"seed-{seed} corpus)",
+            f"saved labels for {written} of {len(files)} calls to {folder} (used by stress "
+            f"reads of the seed-{seed} corpus; complete labels are never replaced by "
+            "incomplete ones)",
             err=True,
         )
     for line in report_lines(record):
         typer.echo(line)
-    stopped = [p for p in predictions if p.reason not in (None, NOT_VERBATIM)]
-    if stopped:
-        typer.echo(f"{len(stopped)} questions got no answer: {stopped[0].reason} (first reason)")
+    cut = stopped(predictions)
+    if cut:
+        typer.echo(
+            f"NOT A CLEAN RUN: {len(cut)} questions got no answer ({cut[0].reason}, first "
+            "reason); they count against recall above."
+        )
     typer.echo(f"record: {path}")
     typer.echo("Add a dated line with the cost to docs/decisions/WT-30.md.")
+    if cut:
+        raise typer.Exit(STOPPED_EXIT_CODE)
 
 
 # --- the recording suite the replay tests use ---------------------------------------------------

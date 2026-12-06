@@ -1,7 +1,7 @@
 """The question classifier (WT-30 step 1): labels, verbatim spans, the retry on a missed quote.
 
 The model's answers here are scripted (a transport that hands back queued responses, never the
-network). The replay tests over real recordings are in test_classifier_replay.py.
+network). The replay tests over real recordings are in test_eval.py.
 """
 
 import json

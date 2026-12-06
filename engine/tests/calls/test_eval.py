@@ -17,6 +17,7 @@ from glint.calls.corpus import Corpus
 from glint.calls.model import qa_pairs
 from glint.cli import app
 from glint.contracts.enums import AnswerLabel, LlmMode
+from glint.core.settings import Settings
 from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import recordings_dir
@@ -149,9 +150,8 @@ def replayed(tmp_path_factory: pytest.TempPathFactory) -> list[ev.Prediction]:
 def test_every_recorded_label_has_a_verbatim_span(replayed: list[ev.Prediction]) -> None:
     items = {i.id: i for i in ev.suite_items()}
     assert len(replayed) == len(items)
+    assert [p.id for p in replayed if p.predicted is None] == []  # every recording grounded
     for p in replayed:
-        if p.predicted is None:
-            continue
         assert p.span is not None and p.quote
         assert items[p.id].answer[p.span[0] : p.span[1]] == p.quote
 
@@ -201,3 +201,109 @@ def test_eval_without_a_key_says_so_and_spends_nothing(
     result = runner.invoke(app, ["calls", "eval", "--yes"])
     assert result.exit_code == 2
     assert "needs ANTHROPIC_API_KEY" in result.output
+
+
+# --- review fixes: saved labels, failures, the CLI over replay ----------------------------------
+
+
+def test_an_incomplete_run_never_replaces_complete_labels(
+    replayed: list[ev.Prediction], corpus: Corpus, tmp_path: Path
+) -> None:
+    good = ev.saved_labels(corpus, replayed, model="m", prompt_version="v")
+    assert ev.save_labels(tmp_path, corpus, good) == 1
+    cut = [
+        replace_prediction(p, predicted=None, span=None, quote=None, reason="run_budget")
+        if p.source == "generator"
+        else p
+        for p in replayed
+    ]
+    bad = ev.saved_labels(corpus, cut, model="m", prompt_version="v")
+    assert bad[0].unclassified and ev.save_labels(tmp_path, corpus, bad) == 0
+    kept = load_classification(tmp_path, corpus.calls[ev.SUITE_CALL])
+    assert kept is not None and not kept.unclassified and kept.non_answer_rate is not None
+
+
+def replace_prediction(p: ev.Prediction, **changes: object) -> ev.Prediction:
+    return replace(p, **changes)  # type: ignore[arg-type]
+
+
+def test_an_exception_costs_one_question_not_the_run(tmp_path: Path) -> None:
+    gw = replay_gateway(tmp_path)
+    items = ev.suite_items()[:6]
+    real = gw.complete
+    calls = {"n": 0}
+
+    def flaky(**kw: object) -> object:
+        calls["n"] += 1
+        if kw.get("ref_id") == items[2].id:
+            raise RuntimeError("socket closed")
+        return real(**kw)  # type: ignore[arg-type]
+
+    gw.complete = flaky  # type: ignore[method-assign]
+    preds, completions = ev.classify_items(
+        gw, items, prompt=ev.load_classifier_prompt(), run_id="t", workers=3
+    )
+    assert [p.id for p in preds] == [i.id for i in items]
+    assert preds[2].predicted is None and preds[2].reason == "error:RuntimeError"
+    assert ev.stopped(preds) == [preds[2]]
+    assert len(completions) == 5  # every other question's completion is collected
+
+
+def _cli_settings(tmp_path: Path, key: str | None) -> Settings:
+    return make_settings(
+        db_dir=tmp_path / "data",
+        raw_dir=tmp_path / "raw",
+        llm_cache_dir=tmp_path / "llm-cache",
+        llm_mode=LlmMode.REPLAY.value,
+        anthropic_api_key=key,
+    )
+
+
+def test_cli_over_replay_writes_a_record_and_exits_0(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ev, "get_settings", lambda: _cli_settings(tmp_path, "replay-only"))
+
+    def replay(*_a: object, **_k: object) -> Gateway:
+        return replay_gateway(tmp_path)
+
+    monkeypatch.setattr(ev, "open_gateway", replay)
+    out = tmp_path / "runs"
+    result = runner.invoke(app, ["calls", "eval", "--only", "hard", "--yes", "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "hard: 30 questions" in result.output and "NOT A CLEAN RUN" not in result.output
+    (record,) = out.glob("*.json")
+    assert json.loads(record.read_text())["scores"]["hard"]["n"] == 30
+
+
+def test_cli_run_cut_short_exits_1_and_still_writes_its_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ev, "get_settings", lambda: _cli_settings(tmp_path, "replay-only"))
+
+    def no_model(*_a: object, **_k: object) -> Gateway:
+        gw = replay_gateway(tmp_path)
+        gw.transport = None  # every question gets the plain view
+        return gw
+
+    monkeypatch.setattr(ev, "open_gateway", no_model)
+    out = tmp_path / "runs"
+    result = runner.invoke(app, ["calls", "eval", "--only", "hard", "--yes", "--out", str(out)])
+    assert result.exit_code == ev.STOPPED_EXIT_CODE
+    assert "NOT A CLEAN RUN: 30 questions" in result.output
+    assert len(list(out.glob("*.json"))) == 1
+
+
+@pytest.mark.parametrize("args", [["--only", "both"], ["--limit", "0"], ["--workers", "0"]])
+def test_cli_rejects_bad_options(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, args: list[str]
+) -> None:
+    monkeypatch.setattr(ev, "get_settings", lambda: _cli_settings(tmp_path, "replay-only"))
+    result = runner.invoke(app, ["calls", "eval", "--yes", *args])
+    assert result.exit_code == 2
+
+
+def test_two_records_in_the_same_second_both_survive(tmp_path: Path) -> None:
+    record = {"started": "2026-12-06T03:00:00+00:00", "prompt": {"version": "2+rules.2"}}
+    a, b = ev.write_record(record, tmp_path), ev.write_record(record, tmp_path)
+    assert a != b and a.exists() and b.exists()
