@@ -58,9 +58,11 @@ test("virtualised rows: End reaches the last row", async ({ page }) => {
   await rows.first().focus();
   await page.keyboard.press("End");
   const focused = page.locator("tbody tr[data-index]:focus");
+  // The move scrolls first and focuses once the last row is rendered, so wait for focus to land
+  // there (reading it straight after the key press saw the first row still focused).
+  await expect.poll(async () => Number(await focused.getAttribute("data-index").catch(() => null))).toBeGreaterThan(20);
   await expect(focused).toBeVisible();
   const idx = Number(await focused.getAttribute("data-index"));
-  expect(idx).toBeGreaterThan(20);
   expect(await page.locator("tbody tr[data-index]").count()).toBeLessThan(idx + 1); // not every row is in the DOM
 });
 

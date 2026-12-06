@@ -1,0 +1,68 @@
+// The research report's pure helpers (WT-45): naming a claim, saying where it came from, and
+// grouping a section's claims for reading. Values are never changed here, only labelled.
+
+import type { components } from "./api/types";
+import { formatCount, formatDate, formatValue } from "./format";
+
+type S = components["schemas"];
+export type Report = S["ResearchReport"];
+export type Claim = S["Claim"];
+export type Section = S["ReportSection"];
+type Names = ReadonlyMap<string, { name: string }>;
+
+const BASIS: Record<string, string> = { ttm: "trailing twelve months", fy: "fiscal year", mrq: "latest quarter", q: "quarter", daily: "daily close", mixed: "price and filings" };
+const COMPS_PART: Record<string, string> = { company: "this company", median: "peer median", percentile: "percentile among peers" };
+const DCF_ASSUMPTION: Record<string, string> = { growth: "Growth", discount_rate: "Discount rate", terminal_growth: "Terminal growth", years: "Years" };
+const SOURCE_KIND: Record<S["ClaimSource"], string> = { metric: "Glint metric", line_item: "Filing line item", price: "Market price (tier 2)", valuation: "Valuation calculation", filing_text: "Filing text" };
+
+const metricName = (id: string, names: Names) => names.get(id)?.name ?? id.replaceAll("_", " ");
+
+/** What a claim is, in words: "Gross margin", "Revenue (TTM), fiscal year to 2021-12-04", "P/E, peer median". */
+export function claimLabel(c: Claim, names: Names): string {
+  const [kind, a, b, d] = c.key.split(".");
+  if (kind === "metric" && a) return metricName(a, names);
+  if (kind === "history" && a) return `${metricName(a, names)}, ${BASIS[b ?? ""] ?? b} to ${formatDate(d ?? c.period_end)}`;
+  if (kind === "comps" && a) return `${metricName(a, names)}, ${COMPS_PART[b ?? ""] ?? b}`;
+  if (kind === "dcf" && a === "assumption") return `DCF assumption: ${(DCF_ASSUMPTION[b ?? ""] ?? b ?? "").toLowerCase()}`;
+  if (kind === "dcf" && a === "input" && b) return `DCF input: ${metricName(b, names).toLowerCase()}`;
+  if (kind === "dcf" && b) return `DCF ${a}: ${b.replaceAll("_", " ")}`;
+  if (kind === "flag" && a) return `Flag evidence (${a.replaceAll("_", " ")}): ${metricName(b ?? "", names)}`;
+  return c.key;
+}
+
+/** A claim's value in its own unit. A count of years is a count, not a score. */
+export function claimValue(c: Claim): string {
+  if (c.key === "dcf.assumption.years") return `${formatCount(c.value)} years`;
+  return formatValue(c.unit, c.value);
+}
+
+/** Where a claim's figure comes from, as one line: kind, basis, period, filing. */
+export function claimSource(c: Claim): string {
+  const parts = [SOURCE_KIND[c.source_kind], c.basis ? BASIS[c.basis] : null, c.period_end ? `as of ${formatDate(c.period_end)}` : null, c.filed ? `filed ${formatDate(c.filed)}` : null];
+  return parts.filter(Boolean).join(", ");
+}
+
+export const isAssumption = (c: Claim) => c.key.startsWith("dcf.assumption.");
+
+/** A section's claims in report order, with fiscal-year history pulled out per metric (oldest first). */
+export function sectionClaims(section: Section, report: Report): { figures: Claim[]; history: { metric: string; points: Claim[] }[] } {
+  const byId = new Map(report.claims.map((c) => [c.id, c]));
+  const claims = section.claim_ids.map((id) => byId.get(id)).filter((c): c is Claim => c !== undefined);
+  const figures: Claim[] = [];
+  const series = new Map<string, Claim[]>();
+  for (const c of claims) {
+    const [kind, metric] = c.key.split(".");
+    if (kind === "history" && metric) series.set(metric, [...(series.get(metric) ?? []), c]);
+    else figures.push(c);
+  }
+  const history = [...series.entries()].map(([metric, points]) => ({ metric, points: [...points].sort((x, y) => (x.period_end ?? "").localeCompare(y.period_end ?? "")) }));
+  return { figures, history };
+}
+
+/** The figure for a metric anywhere in the report (the key figures at the top). */
+export const metricClaim = (report: Report, id: string): Claim | null => report.claims.find((c) => c.key === `metric.${id}`) ?? null;
+
+/** Fiscal-year revenue, oldest first (the growth rings). */
+export function revenueYears(report: Report): Claim[] {
+  return report.claims.filter((c) => c.key.startsWith("history.revenue_ttm.fy.")).sort((x, y) => (x.period_end ?? "").localeCompare(y.period_end ?? ""));
+}

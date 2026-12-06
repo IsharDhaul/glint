@@ -110,11 +110,6 @@ test.describe("old URLs redirect (HANDOFF.md §3)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
   });
 
-  test("/research/[ticker] opens the detail page until the report is built", async ({ page }) => {
-    await page.goto("/research/SYN0001");
-    await expect(page).toHaveURL(/\/screener\/SYN0001$/);
-  });
-
   test("/room and /room/[id] move under the fund", async ({ page }) => {
     await page.goto("/room?mock=ok");
     await expect(page).toHaveURL(/\/fund\/room\?mock=ok$/);

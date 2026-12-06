@@ -45,6 +45,12 @@ export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn:
   "/fund": { title: "Your fund", photo: "home-tall-trees", builtIn: "WT-48", what: "Positions, value against SPY, exposure against the mandate's limits, and the decision ledger. Paper money only." },
   "/fund/room": { title: "Agent room", photo: "room-mushrooms", builtIn: "WT-48", what: "Debates between the analyst, the risk manager and the portfolio manager, each turn shown after it passes grounding." },
   "/fund/room/[id]": { title: "Debate", photo: "room-mushrooms", builtIn: "WT-48", what: "One debate: the turns, the mandate checks, and your decision." },
+  "/research/[ticker]/filing": {
+    title: "Annual report",
+    photo: "filing-falls",
+    builtIn: "A follow-up to WT-45",
+    what: "The company's latest 10-K read from most to least important: what moved this year, where revenue comes from, cash and debt, risk factors, and the filing's own text. The engine reads filings already (glint text); it needs an API route before this page can show them.",
+  },
   "/settings": { title: "Settings", photo: "settings-roots", builtIn: "WT-51", what: "The mandate, the autonomy gate, this month's model spend against the budget, appearance and data." },
   "/saved": { title: "Saved screens", photo: "saved-trail", builtIn: "WT-51", what: "Saved screens and watchlists, with each screen's run history per build." },
   "/lab": { title: "Lab", photo: "home-teal-mist", builtIn: "WT-49", what: "Labelled previews of what is being built next, replaying recorded sample data." },

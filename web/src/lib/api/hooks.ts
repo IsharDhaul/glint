@@ -25,6 +25,7 @@ export const queryKeys = {
   history: (ticker: string, metric: string) => ["history", ticker, metric] as const,
   snapshot: ["snapshot"] as const,
   prices: (ticker: string) => ["prices", ticker] as const,
+  research: (ticker: string) => ["research", ticker] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -192,4 +193,9 @@ export function usePrices(ticker: string | null) {
     enabled: ticker !== null,
     ...STATIC,
   });
+}
+
+/** The latest saved research report for a ticker (null when none exists). Reading never calls a model. */
+export function useResearch(ticker: string) {
+  return useQuery({ queryKey: queryKeys.research(ticker), queryFn: () => unwrap(api.GET("/api/research/{ticker}", { params: { path: { ticker } } })), ...STATIC });
 }

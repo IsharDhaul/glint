@@ -129,6 +129,14 @@ export const handlers: HttpHandler[] = [
     return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `no prices for ${String(params.ticker)} in the mock`);
   }),
 
+  // Research reports (WT-29): the plain reports the fixture writes for the first synthetic tickers.
+  http.get("*/api/research/:ticker", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/research.json")).default as unknown as Record<string, S["ResearchResponse"]>;
+    return HttpResponse.json<S["ResearchResponse"]>(all[String(params.ticker).toUpperCase()] ?? { build_id: buildId, report: null });
+  }),
+
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
 
   http.get("*/api/metrics", async () => (await gate()) ?? HttpResponse.json<S["MetricsResponse"]>({ build_id: buildId, metrics: data.metrics })),
