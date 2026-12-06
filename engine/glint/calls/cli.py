@@ -1,4 +1,4 @@
-"""`glint calls`: fictional transcripts and stress reads (WT-28); `eval` lives in WT-30's module.
+"""`glint calls`: fictional transcripts and stress reads (WT-28); `eval` is WT-30's module.
 
 Everything this command prints about a call says it is fictional (principle 13).
 """
@@ -24,7 +24,7 @@ from glint.core.paths import Paths
 from glint.user.db import UserDatabase
 
 app = typer.Typer(
-    help="Fictional earnings calls and stress reads (eval planned: WT-30)",
+    help="Fictional earnings calls, stress reads and the question-classifier eval",
     no_args_is_help=True,
 )
 

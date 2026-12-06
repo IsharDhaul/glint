@@ -1,0 +1,237 @@
+# Hand-written hard cases for the question classifier (WT-30 step 3).
+#
+# FICTIONAL. Every question and answer here was written for this file. The companies, people,
+# products and figures are invented and describe no real company (principle 13). They exist to
+# test the classifier where the generator's templates are easy: answers that sound evasive but
+# answer, deflections that sound helpful, and partial answers in between.
+#
+# Labels are a person's judgement against the definitions in
+# engine/glint/calls/prompts/call_classifier.md. `why` says what makes the case hard.
+# Ten of each label. Ids are stable: an eval run reports misses by id.
+version: 1
+fictional: true
+# Invented proper nouns; a test checks none is a word of a real SEC company name or a real ticker.
+invented_names: [Halvern, Tavrin, Mark II, Corvo, Brennick, Ilsabet, Pell, Ledgerline, Kesh]
+cases:
+  # --- answered, but sounds like a deflection ----------------------------------------------------
+  - id: hc-01
+    label: answered
+    why: Hedged and cautious, but gives the figure asked for.
+    question: What was churn in the enterprise segment this quarter?
+    answer: >-
+      I want to be careful not to over-read one quarter, and we don't usually split it this way,
+      but since you ask: enterprise churn was 2.1 percent, a little better than last quarter. I
+      wouldn't extrapolate that.
+  - id: hc-02
+    label: answered
+    why: Opens with "we don't guide", then answers the actual question with a range.
+    question: Should we expect gross margin to stay above 40 percent next year?
+    answer: >-
+      We don't give formal guidance for next year until February. That said, nothing we can see
+      today would take gross margin below 40 percent; our planning assumption is 41 to 43
+      percent.
+  - id: hc-03
+    label: answered
+    why: A direct "no", short and unadorned; a short answer is not a deflection.
+    question: Are you considering an equity raise to fund the new plant?
+    answer: No. The plant is funded from cash on hand and the existing credit line.
+  - id: hc-04
+    label: answered
+    why: Declines a detail nobody asked for after answering what was asked.
+    question: Did the Halvern contract renew, and on what term?
+    answer: >-
+      It renewed in October for three years. We won't go into pricing on individual contracts,
+      but the term is three years with an option for two more.
+  - id: hc-05
+    label: answered
+    why: Answers with a qualitative but specific reason, no figure; still substance.
+    question: Why did inventory build in the quarter?
+    answer: >-
+      Two reasons. We pulled forward purchases of the Mark II housings ahead of the supplier's
+      January price increase, and the Rotterdam warehouse opened, which needed its first fill.
+      Neither is a demand signal.
+  - id: hc-06
+    label: answered
+    why: Long and rambling preamble about strategy, but the answer to the timing question is in it.
+    question: When does the Tavrin line start shipping?
+    answer: >-
+      Tavrin is a big part of how we think about the next five years, and the team has done
+      remarkable work on it, so let me give them credit. We've been through qualification with
+      the two anchor customers and the feedback has been very good. First shipments are
+      scheduled for the second week of March.
+  - id: hc-07
+    label: answered
+    why: Uses deflection vocabulary ("too early") about a side point but answers the question.
+    question: How many stores did you close in the quarter?
+    answer: >-
+      We closed fourteen, all in the northern region. It's too early to say whether we'll close
+      more next year; that depends on the leases.
+  - id: hc-08
+    label: answered
+    why: The answer is "we don't know yet, here's when we will", which is the honest full answer to a yes/no about a decision not yet made.
+    question: Has the board decided on the dividend for next year?
+    answer: >-
+      Not yet. The board takes that decision at its January meeting, and we'll announce it with
+      the full-year results.
+  - id: hc-09
+    label: answered
+    why: Gives the figure in different units from the question; still answers it.
+    question: What was capex as a share of revenue this year?
+    answer: >-
+      Capex was 61 million dollars on revenue of about 870 million, so a touch over 7 percent,
+      down from 9 last year.
+  - id: hc-10
+    label: answered
+    why: Corrects the analyst's premise, then answers.
+    question: Given the price cuts, how much did average selling price fall?
+    answer: >-
+      Just to correct the premise, we didn't cut list prices; we changed the discount schedule
+      for distributors. Average selling price was down 3 percent year on year, almost all of it
+      mix.
+
+  # --- deflected, but sounds helpful -------------------------------------------------------------
+  - id: hc-11
+    label: deflected
+    why: Full of figures, none of which is the one asked for.
+    question: What was the operating margin in the services business?
+    answer: >-
+      Services had a great quarter. Revenue was up 18 percent, we added 240 new accounts and
+      bookings were a record 54 million. The team is executing very well.
+  - id: hc-12
+    label: deflected
+    why: Warm, long and on-topic in vocabulary, but never says whether pricing will hold.
+    question: Can you hold pricing next year if the two new competitors come in lower?
+    answer: >-
+      I appreciate the question, and it's one we spend a lot of time on. We have a strong
+      franchise, our customers value the reliability and service, and we've always competed on
+      value rather than price. We'll keep doing what we've always done, which is to earn the
+      business every day.
+  - id: hc-13
+    label: deflected
+    why: Answers a different, easier question (last year instead of next year).
+    question: What do you expect free cash flow conversion to be next year?
+    answer: >-
+      Conversion this year was 92 percent, which we're proud of, and it's been above 85 percent
+      in each of the last four years. Working capital discipline is part of the culture here.
+  - id: hc-14
+    label: deflected
+    why: Polite deferral with a promise, no substance now.
+    question: How large is the restructuring charge going to be?
+    answer: >-
+      That's a fair question and we owe you a good answer. We're finishing the work with the
+      board and we'll give you the full picture, with numbers, at the investor day in May.
+  - id: hc-15
+    label: deflected
+    why: Refers the analyst to a document without saying what it shows.
+    question: How much of the backlog is cancellable?
+    answer: >-
+      The backlog disclosures are in the quarterly filing, and the definitions haven't changed.
+      I'd point you there.
+  - id: hc-16
+    label: deflected
+    why: Restates the question back with confidence, but adds nothing.
+    question: Is the delay at the Corvo site going to push revenue out of the fourth quarter?
+    answer: >-
+      Corvo is an important site for us, and we understand why people are focused on the timing.
+      We're working closely with the contractor and we're confident in the plan.
+  - id: hc-17
+    label: deflected
+    why: Pivots to a different topic the CEO prefers to talk about.
+    question: What happened to the customer that cut its orders in half?
+    answer: >-
+      I'd rather focus on the pipeline, because that's where the story is. We signed six new
+      logos this quarter and the pipeline is the strongest it's been in three years.
+  - id: hc-18
+    label: deflected
+    why: Uses specific-sounding process language ("a number of scenarios") with no answer.
+    question: What leverage ratio are you comfortable with after the acquisition?
+    answer: >-
+      We've modelled a number of scenarios with our advisers and we're comfortable with all of
+      them. Our approach to the balance sheet has always been prudent and that won't change.
+  - id: hc-19
+    label: deflected
+    why: Cites a legal reason for not answering; still no answer.
+    question: Can you size the potential liability in the Brennick lawsuit?
+    answer: >-
+      Given that it's ongoing litigation, I can't comment beyond what's in our filings. We
+      believe the claims are without merit and we'll defend ourselves vigorously.
+  - id: hc-20
+    label: deflected
+    why: Hands the question to a colleague who also doesn't answer it (one answer turn).
+    question: Why did the gross margin guide come down by a point?
+    answer: >-
+      I'll let Ilsabet take that one. Thanks. Look, there's a lot of moving parts in any given
+      quarter, and we always try to be balanced in how we set expectations. We'll keep you
+      updated as the year goes on.
+
+  # --- partly answered ---------------------------------------------------------------------------
+  - id: hc-21
+    label: partly_answered
+    why: Two-part question; the easy half is answered, the hard half isn't.
+    question: What was organic growth, and how much of it was price?
+    answer: >-
+      Organic growth was 6 percent. We don't split that between price and volume, but we were
+      pleased with it.
+  - id: hc-22
+    label: partly_answered
+    why: Gives direction without the magnitude that was asked.
+    question: By how much will the tariff raise your cost of goods next year?
+    answer: >-
+      It will raise it, and we've built that into the plan. We'll give you the number when we
+      give full-year guidance.
+  - id: hc-23
+    label: partly_answered
+    why: Answers for one region when asked about all regions.
+    question: How did demand trend across your regions in October?
+    answer: >-
+      North America was strong, up high single digits in October. Elsewhere it's a mixed
+      picture and I wouldn't want to characterise it on one month.
+  - id: hc-24
+    label: partly_answered
+    why: Gives a range so wide it says little, then declines to narrow it.
+    question: What's the expected cost of the recall?
+    answer: >-
+      Somewhere between 5 and 40 million dollars depending on how many units come back. We
+      won't narrow that until the return rate is clearer.
+  - id: hc-25
+    label: partly_answered
+    why: Confirms the fact but declines the "why" that was the point of the question.
+    question: Did you lose the Pell account, and why?
+    answer: >-
+      Yes, Pell moved to another supplier at the end of the quarter. We don't discuss the
+      reasons behind individual customer decisions.
+  - id: hc-26
+    label: partly_answered
+    why: Answers a narrower question (one product) than the one asked (the whole portfolio).
+    question: How are attach rates trending across the software portfolio?
+    answer: >-
+      On Ledgerline, attach rates went from 31 to 38 percent over the year. The other products
+      are earlier in their life and we don't track them the same way yet.
+  - id: hc-27
+    label: partly_answered
+    why: Says what will happen but not when, which was asked.
+    question: When will the Kesh plant reach full utilisation?
+    answer: >-
+      It will get there. Ramp-up has gone well, yields are where we wanted them, and we're
+      adding the second shift. I won't put a date on full utilisation.
+  - id: hc-28
+    label: partly_answered
+    why: Mostly answered but the key condition asked about is skipped.
+    question: Is the buyback still on, and would you pause it if you did a deal?
+    answer: >-
+      The buyback is on; we bought back 40 million dollars of stock in the quarter and have 160
+      million left on the authorisation. On M&A, we don't comment on hypotheticals.
+  - id: hc-29
+    label: partly_answered
+    why: Gives a qualitative answer where a figure was asked, with some substance.
+    question: What percentage of revenue now comes from recurring contracts?
+    answer: >-
+      It's the majority now, comfortably more than half, and rising every quarter. We'll start
+      disclosing the exact share next year.
+  - id: hc-30
+    label: partly_answered
+    why: Answers the past part of the question, deflects the forward part.
+    question: How did the price increase land with customers, and are you planning another?
+    answer: >-
+      It landed well: we saw almost no pushback and churn didn't move. As for further increases,
+      that's not something we'd talk about on a public call.

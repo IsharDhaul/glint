@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "note": "recorded live",
+  "request": {
+    "max_tokens": 1000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<inputs>\n{\n  \"answer\": \"Two reasons. We pulled forward purchases of the Mark II housings ahead of the supplier's January price increase, and the Rotterdam warehouse opened, which needed its first fill. Neither is a demand signal.\",\n  \"question\": \"Why did inventory build in the quarter?\"\n}\n</inputs>",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "claude-haiku-5-5",
+    "output_config": {
+      "format": {
+        "schema": {
+          "$defs": {
+            "AnswerLabel": {
+              "description": "The call classifier's label for one analyst question (WT-30).",
+              "enum": [
+                "answered",
+                "partly_answered",
+                "deflected"
+              ],
+              "title": "AnswerLabel"
+            }
+          },
+          "additionalProperties": false,
+          "description": "What the model returns for one question.",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/AnswerLabel"
+            },
+            "quote": {
+              "description": "One continuous passage copied character for character from the answer",
+              "title": "Quote",
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "quote"
+          ],
+          "title": "ClassifierAnswer",
+          "type": "object"
+        },
+        "type": "json_schema"
+      }
+    },
+    "system": [
+      {
+        "cache_control": {
+          "type": "ephemeral"
+        },
+        "text": "You read one question an analyst asked on a company's earnings call and the answer management gave. You decide how fully the answer responds to what was asked, and you quote the words in the answer that show it.\n\nThe inputs hold `question` and `answer`, exactly as said on the call.\n\nChoose one label:\n\n- `answered`: the answer responds to what was asked with substance: a figure, a direct yes or no, a specific plan, date or reason. Hedged or cautious wording still counts as answered if the substance is there. An answer that gives the substance and then adds a refusal about some other detail the analyst did not ask for is still answered.\n- `partly_answered`: the answer responds to part of the question but leaves out a material part of what was asked, or answers a narrower or easier question than the one asked, or gives some substance and then declines the rest.\n- `deflected`: the answer gives no substance on what was asked. It declines (\"we don't break that out\"), defers (\"we'll share more next quarter\"), redirects to a different topic, or repeats general statements (priorities, strategy, confidence) without responding. A long or friendly answer can still be a deflection. An answer full of figures can still be a deflection if none of them is what was asked.\n\nJudge only against the question that was actually asked. If the analyst asked two things, an answer that covers one is `partly_answered`.\n\nThen give `quote`: the one passage from the answer that best shows your label.\n\n- For `deflected`, quote where management declines, defers or turns away from the question.\n- For `partly_answered`, quote where the answer stops short or declines the rest.\n- For `answered`, quote the sentence that carries the substance.\n\nCopy the quote character for character from the answer: one continuous passage, usually one sentence, with the same spelling, punctuation and capitals. Do not add or remove words, do not use \"…\" to join pieces, do not put quotation marks around it, and do not paraphrase. Glint finds the quote in the answer; a quote it cannot find is discarded.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "type": "text"
+      }
+    ]
+  },
+  "response": {
+    "model": "claude-haiku-5-5",
+    "stop_reason": "end_turn",
+    "text": "{\"label\":\"answered\",\"quote\":\"Two reasons. We pulled forward purchases of the Mark II housings ahead of the supplier's January price increase, and the Rotterdam warehouse opened, which needed its first fill.\"}",
+    "usage": {
+      "cache_read_tokens": 1421,
+      "cache_write_tokens": 0,
+      "input_tokens": 119,
+      "output_tokens": 75
+    }
+  }
+}
