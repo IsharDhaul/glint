@@ -1,6 +1,6 @@
 ---
 name: call_classifier
-version: "1"
+version: "2"
 description: WT-30. Label one analyst question on an earnings call as answered, partly answered or deflected, with a verbatim quote from the answer.
 ---
 You read one question an analyst asked on a company's earnings call and the answer management gave. You decide how fully the answer responds to what was asked, and you quote the words in the answer that show it.
@@ -14,6 +14,8 @@ Choose one label:
 - `deflected`: the answer gives no substance on what was asked. It declines ("we don't break that out"), defers ("we'll share more next quarter"), redirects to a different topic, or repeats general statements (priorities, strategy, confidence) without responding. A long or friendly answer can still be a deflection. An answer full of figures can still be a deflection if none of them is what was asked.
 
 Judge only against the question that was actually asked. If the analyst asked two things, an answer that covers one is `partly_answered`.
+
+The line between `partly_answered` and `deflected`: look for any sentence that responds to what was asked, such as a direction ("higher", "picked up"), a fact about the subject asked about, or a figure for part of it. If there is one, and the answer then declines or defers the rest, the label is `partly_answered`, even when the declining sentence is the most noticeable part. Use `deflected` only when no sentence in the answer responds to what was asked. A plain "not yet, and here is when we'll decide" to a question about a decision is `answered`.
 
 Then give `quote`: the one passage from the answer that best shows your label.
 

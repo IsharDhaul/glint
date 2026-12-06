@@ -5,6 +5,7 @@ network). The replay tests over real recordings are in test_classifier_replay.py
 """
 
 import json
+import re
 from collections import deque
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -231,7 +232,7 @@ def test_non_answer_rate_is_null_when_any_question_is_missing_or_none_were_asked
 
 def test_the_prompt_is_versioned_and_carries_the_grounding_rules() -> None:
     p = load_classifier_prompt()
-    assert p.name == "call_classifier" and p.version.startswith("1+rules.")
+    assert p.name == "call_classifier" and re.fullmatch(r"\d+\+rules\.\d+", p.version)
     assert "character for character" in p.system
 
 
