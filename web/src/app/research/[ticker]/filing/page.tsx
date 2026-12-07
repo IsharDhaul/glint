@@ -1,8 +1,12 @@
-import { StubPage } from "@/components/layout/StubPage";
+import type { Metadata } from "next";
+import { FilingView } from "@/components/filing/FilingView";
 
-// Stub: the annual report page needs an API route over `glint text` first (docs/decisions/WT-45.md).
-export const metadata = { title: "Annual report · Glint" };
+export async function generateMetadata({ params }: { params: Promise<{ ticker: string }> }): Promise<Metadata> {
+  const { ticker } = await params;
+  return { title: `${decodeURIComponent(ticker).toUpperCase()} annual report · Glint` };
+}
 
-export default function FilingPage() {
-  return <StubPage route="/research/[ticker]/filing" />;
+export default async function FilingPage({ params }: { params: Promise<{ ticker: string }> }) {
+  const { ticker } = await params;
+  return <FilingView ticker={decodeURIComponent(ticker).toUpperCase()} />;
 }

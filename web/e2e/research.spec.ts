@@ -48,9 +48,3 @@ test("contents jump to a section; a ticker with no report says how to write one"
   await expect(page.getByRole("main")).toContainText("No research report for SYN0186 yet");
   await expect(page.getByRole("main")).toContainText("Opening this page never starts a model.");
 });
-
-test("the annual report page says what it needs before it can be built", async ({ page }) => {
-  await page.goto("/research/SYN0001/filing?mock=ok");
-  await expect(page.getByRole("heading", { level: 1, name: "Annual report" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("it needs an API route before this page can show them");
-});

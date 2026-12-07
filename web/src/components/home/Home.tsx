@@ -509,8 +509,8 @@ export function Home() {
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
-              ["Here now", "The screener, company pages, research reports, the call reader, the agent room and the fund with its ledger."],
-              ["Being built", "Pitch decks, and the annual report read from most to least important."],
+              ["Here now", "The screener, company pages, research reports, annual reports in the filing's own words, the call reader, the agent room and the fund with its ledger."],
+              ["Being built", "Pitch decks, and starting a debate or a report from the page."],
               ["Later, behind gates", "Agents acting on their own inside the mandate, once a track record earns it. Real capital only after a separate, written gate."],
             ].map(([t, b]) => (
               <li key={t} className="rounded-panel bg-paper/80 p-6 ring-1 ring-line">

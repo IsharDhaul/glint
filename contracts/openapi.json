@@ -5520,6 +5520,88 @@
           }
         }
       }
+    },
+    "/api/filings/{ticker}/text": {
+      "get": {
+        "tags": [
+          "filings"
+        ],
+        "summary": "Filing Text",
+        "operationId": "filing_text_api_filings__ticker__text_get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilingTextResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6540,6 +6622,27 @@
         ],
         "title": "Condition"
       },
+      "CustomerMention": {
+        "properties": {
+          "excerpt": {
+            "$ref": "#/components/schemas/Excerpt"
+          },
+          "percents": {
+            "items": {
+              "$ref": "#/components/schemas/Excerpt"
+            },
+            "type": "array",
+            "title": "Percents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "excerpt",
+          "percents"
+        ],
+        "title": "CustomerMention"
+      },
       "DcfAssumptions": {
         "properties": {
           "growth": {
@@ -7146,6 +7249,45 @@
         ],
         "title": "DistributionResponse"
       },
+      "DocumentInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "read",
+          "reason",
+          "chars",
+          "sha256"
+        ],
+        "title": "DocumentInfo"
+      },
       "ErrorCode": {
         "type": "string",
         "enum": [
@@ -7256,6 +7398,52 @@
         ],
         "title": "EvidenceSpan"
       },
+      "Excerpt": {
+        "properties": {
+          "accession": {
+            "type": "string",
+            "title": "Accession"
+          },
+          "document": {
+            "type": "string",
+            "title": "Document"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "accession",
+          "document",
+          "section",
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "Excerpt"
+      },
       "Exchange": {
         "type": "string",
         "enum": [
@@ -7267,6 +7455,23 @@
           "OTC"
         ],
         "title": "Exchange"
+      },
+      "Expiry": {
+        "properties": {
+          "excerpt": {
+            "$ref": "#/components/schemas/Excerpt"
+          },
+          "date": {
+            "$ref": "#/components/schemas/Excerpt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "excerpt",
+          "date"
+        ],
+        "title": "Expiry"
       },
       "Factor": {
         "properties": {
@@ -7287,6 +7492,279 @@
           "weight"
         ],
         "title": "Factor"
+      },
+      "FilingText": {
+        "properties": {
+          "cik": {
+            "type": "string",
+            "title": "Cik"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "accession": {
+            "type": "string",
+            "title": "Accession"
+          },
+          "form": {
+            "type": "string",
+            "title": "Form"
+          },
+          "filed": {
+            "type": "string",
+            "format": "date",
+            "title": "Filed"
+          },
+          "report_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Date"
+          },
+          "primary_document": {
+            "type": "string",
+            "title": "Primary Document"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "extractor_version": {
+            "type": "string",
+            "title": "Extractor Version"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentInfo"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionInfo"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "one_liner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Excerpt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "one_liner_null_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_section",
+                  "not_in_form",
+                  "not_found",
+                  "too_long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "One Liner Null Reason"
+          },
+          "risk_headings": {
+            "items": {
+              "$ref": "#/components/schemas/RiskHeading"
+            },
+            "type": "array",
+            "title": "Risk Headings"
+          },
+          "risk_headings_null_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_section",
+                  "not_in_form",
+                  "not_found",
+                  "too_long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Headings Null Reason"
+          },
+          "customers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CustomerMention"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customers"
+          },
+          "expiries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Expiry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiries"
+          },
+          "keywords": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KeywordCount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keywords"
+          },
+          "searched_null_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_section",
+                  "not_in_form",
+                  "not_found",
+                  "too_long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Searched Null Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cik",
+          "company_name",
+          "accession",
+          "form",
+          "filed",
+          "report_date",
+          "primary_document",
+          "url",
+          "extractor_version",
+          "documents",
+          "sections",
+          "one_liner",
+          "one_liner_null_reason",
+          "risk_headings",
+          "risk_headings_null_reason",
+          "customers",
+          "expiries",
+          "keywords",
+          "searched_null_reason"
+        ],
+        "title": "FilingText"
+      },
+      "FilingTextResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "filing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "null_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "synthetic_build",
+                  "not_fetched",
+                  "unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Null Reason",
+            "description": "Why `filing` is null; else null"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "What to do about it, in a sentence; else null"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "ticker",
+          "filing",
+          "null_reason",
+          "message"
+        ],
+        "title": "FilingTextResponse"
       },
       "FilterChange": {
         "properties": {
@@ -8158,6 +8636,38 @@
           "failed"
         ],
         "title": "JobStatus"
+      },
+      "KeywordCount": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "by_section": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Section"
+          },
+          "boilerplate_skipped": {
+            "type": "integer",
+            "title": "Boilerplate Skipped"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "keyword",
+          "total",
+          "by_section",
+          "boilerplate_skipped"
+        ],
+        "title": "KeywordCount"
       },
       "Kind": {
         "type": "string",
@@ -10680,6 +11190,24 @@
         ],
         "title": "ResultRow"
       },
+      "RiskHeading": {
+        "properties": {
+          "excerpt": {
+            "$ref": "#/components/schemas/Excerpt"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "excerpt",
+          "level"
+        ],
+        "title": "RiskHeading"
+      },
       "RoomEvent": {
         "properties": {
           "kind": {
@@ -11355,6 +11883,54 @@
           "results"
         ],
         "title": "SearchResponse"
+      },
+      "SectionInfo": {
+        "properties": {
+          "document": {
+            "type": "string",
+            "title": "Document"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "body_start": {
+            "type": "integer",
+            "title": "Body Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "item",
+              "heading"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document",
+          "key",
+          "title",
+          "start",
+          "body_start",
+          "end",
+          "mode"
+        ],
+        "title": "SectionInfo"
       },
       "Sector": {
         "type": "string",

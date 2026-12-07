@@ -133,6 +133,18 @@ export const handlers: HttpHandler[] = [
     return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `no prices for ${String(params.ticker)} in the mock`);
   }),
 
+  // Annual report text (WT-45): one real filing, the Apple 10-K the engine's tests use. Every other
+  // ticker in the mock is synthetic and has no filing; the answer says so.
+  http.get("*/api/filings/:ticker/text", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const ticker = String(params.ticker).toUpperCase();
+    const all = (await import("../../mocks/filing_text.json")).default as unknown as Record<string, S["FilingTextResponse"]>;
+    return HttpResponse.json<S["FilingTextResponse"]>(
+      all[ticker] ?? { build_id: buildId, ticker, filing: null, null_reason: "synthetic_build", message: "Synthetic companies have no filings." },
+    );
+  }),
+
   // Research reports (WT-29): the plain reports the fixture writes for the first synthetic tickers.
   http.get("*/api/research/:ticker", async ({ params }) => {
     const blocked = await gate();

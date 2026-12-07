@@ -55,6 +55,7 @@ from glint.contracts.screen import Screen
 from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
+from glint.filingtext import mock as filing_mock
 from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
 from glint.fund import mock as fund_mock
@@ -899,5 +900,7 @@ def run(
         from glint.agents import mock as room_mock  # noqa: PLC0415
 
         room_mock.export_mocks(mocks_dir)
+        # WT-45: a real annual report (the committed Apple 10-K fixture) for the filing page
+        filing_mock.export_mocks(mocks_dir, BUILD_ID)
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

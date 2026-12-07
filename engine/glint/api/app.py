@@ -17,6 +17,7 @@ from glint.api.routers import (
     calls,
     catalog,
     companies,
+    filings,
     fund,
     health,
     jobs,
@@ -89,7 +90,7 @@ def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None 
     # Waves 5–10 (PLAN.md §4.7): 501 stubs from WT-18, each naming the worktree that builds it.
     for module in (me, usage, jobs, prices, valuation, research, calls, pitches, fund, mandate):
         app.include_router(module.router, responses=ERROR_RESPONSES)
-    for module in (room, mode):
+    for module in (room, mode, filings):
         app.include_router(module.router, responses=ERROR_RESPONSES)
 
     @app.middleware("http")
