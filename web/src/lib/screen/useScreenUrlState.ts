@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { isLeaving, watchLeaving } from "./leaving";
 import { useDebounced } from "@/lib/useDebounced";
 import type { Screen } from "./types";
 import { decodeScreen } from "./codec";
@@ -32,7 +33,10 @@ export function useScreenUrlState(delay = 400): [Screen, Dispatch<SetStateAction
   // replaces rather than pushes: otherwise Back would just return to the same screen.
   const settled = useDebounced(screen, delay);
   const first = useRef(true);
+  // Stop writing once a link away has been clicked (see leaving.ts).
+  useEffect(() => watchLeaving(), []);
   useEffect(() => {
+    if (isLeaving()) return;
     const current = new URLSearchParams(window.location.search).get("s");
     const replace = first.current;
     // An unreadable ?s= stays in the address bar (review fix: never erase a link silently); the
