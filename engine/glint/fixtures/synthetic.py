@@ -906,6 +906,10 @@ def run(
         from glint.pitch import mock as pitch_mock  # noqa: PLC0415  (same cycle as the room mock)
 
         pitch_mock.export_mocks(db_path, build.companies[0].ticker, mocks_dir)
+        # WT-49: the recorded written report the Lab replays (lab.json)
+        from glint.research import lab_mock  # noqa: PLC0415  (same cycle as the room mock)
+
+        lab_mock.export_mocks(mocks_dir)
         # WT-51: three presets saved and run on four builds, and two watchlists (saved.json)
         from glint.user import mock as saved_mock  # noqa: PLC0415  (user.repos imports the api)
 

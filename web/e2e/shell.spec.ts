@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The app shell (docs/design/HANDOFF.md §3, WT-41): a top bar on every page with the wordmark,
-// the modules, ⌘K search and the way into the fund; no side rail; the as-of line; stub pages on
+// the modules, ⌘K search and the way into the fund; no side rail; the as-of line; every page on
 // their forest photo; old URLs redirecting to the new routes.
 
 test.describe("wide screens", () => {
@@ -52,19 +52,14 @@ test.describe("wide screens", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fund" })).toHaveAttribute("aria-current", "page");
   });
 
-  for (const [label, path, wt] of [
-    ["Lab", "/lab", "WT-49"],
-  ] as const) {
-    test(`${label} opens a stub on its forest photo that names ${wt}`, async ({ page }) => {
-      await page.goto("/presets?mock=ok");
-      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label }).click();
-      await expect(page).toHaveURL(new RegExp(`${path}(\\?|$)`));
-      await expect(page.getByRole("main").locator("[data-forest]")).toHaveCount(1);
-      const stub = page.getByRole("region", { name: "Not built yet" });
-      await expect(stub).toContainText(`${wt} builds it`);
-      await expect(stub.getByRole("link", { name: "Run a screen in the meantime" })).toHaveAttribute("href", "/screener");
-    });
-  }
+  test("Lab opens from the bar, on its forest photo; no route is a stub any more", async ({ page }) => {
+    await page.goto("/presets?mock=ok");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Lab" }).click();
+    await expect(page).toHaveURL(/\/lab(\?|$)/);
+    await expect(page.getByRole("heading", { level: 1, name: "Lab" })).toBeVisible();
+    await expect(page.getByRole("main").locator("[data-forest]")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Not built yet" })).toHaveCount(0);
+  });
 
   test("the Library has four doors, each on its own photo", async ({ page }) => {
     await page.goto("/library?mock=ok");

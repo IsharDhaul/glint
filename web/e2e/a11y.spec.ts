@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 // violations; minor/moderate are printed for review.
 
 const THEMES = ["night", "assay"] as const;
-// Every route in the app, including the stubs the shell registers (components/layout/nav.ts).
+// Every route in the app.
 const PAGES = ["/", "/presets", "/metrics", "/about", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0001/filing", "/research/AAPL/filing", "/dev/kitchen-sink", "/saved", "/calls", "/calls/fict-03-2026q3", "/pitches", "/pitches/mock-pitch-long", "/pitches/mock-pitch-short", "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/lab", "/settings"];
 
 async function scan(page: Page, label: string) {
