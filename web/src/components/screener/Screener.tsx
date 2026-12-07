@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useStableCallback } from "@/lib/useStableCallback";
 import { SieveBar } from "@/components/ui/SieveBar";
 import { api, unwrap } from "@/lib/api/client";
@@ -40,6 +40,7 @@ import { relaxCondition } from "@/lib/screen/relax";
 import { describeThreshold } from "@/lib/screen/nearMiss";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
+import { SaveScreenDialog } from "./SaveScreenDialog";
 import { Toolbar } from "./Toolbar";
 
 type Universe = components["schemas"]["Universe"];
@@ -53,6 +54,8 @@ function typingIn(el: EventTarget | null): boolean {
 export function Screener() {
   // The screen lives in ?s=: shared links open it, each settled edit is a history entry.
   const [screen, setScreen, { brokenLink }] = useScreenUrlState();
+  const [saving, setSaving] = useState(false);
+  const openSave = useCallback(() => setSaving(true), []);
   // The selected ticker and open drawer live in ?t= and ?d=1 (replace, not push).
   const ui = useUiUrlState();
   const ticker = ui.drawer ? ui.ticker : null;
@@ -439,6 +442,7 @@ export function Screener() {
 
   return (
     <div className={`flex min-h-[calc(100dvh-7rem)] flex-col ${pinnedList.length > 0 ? "pb-24 sm:pb-16" : ""}`}>
+      {saving && <SaveScreenDialog open onOpenChange={setSaving} screen={screen} />}
       <Toolbar
         name={screen.name}
         universe={screen.universe}
@@ -449,6 +453,7 @@ export function Screener() {
         excluded={data?.funnel[0]?.removed ?? null}
         onExport={exportCsv}
         onShare={shareLink}
+        onSave={openSave}
         compact={phone}
         universeOpen={universeOpen}
         onUniverseOpen={setUniverseOpen}

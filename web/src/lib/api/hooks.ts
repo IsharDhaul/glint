@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { decodeSnapshot, type Store } from "@/lib/data/snapshot";
 import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen, Sector } from "@/lib/screen/types";
-import { api, ApiError, unwrap } from "./client";
+import { api, ApiError, unwrap, unwrapEmpty } from "./client";
 import type { components } from "./types";
 
 type Within = components["schemas"]["Within"];
@@ -34,6 +34,11 @@ export const queryKeys = {
   debates: ["room", "debates"] as const,
   debate: (id: string) => ["room", "debate", id] as const,
   filingText: (ticker: string) => ["filing-text", ticker] as const,
+  savedScreens: ["saved-screens"] as const,
+  screenRuns: (id: string) => ["saved-screens", id, "runs"] as const,
+  screenDiff: (id: string) => ["saved-screens", id, "diff"] as const,
+  watchlists: ["watchlists"] as const,
+  usage: ["usage"] as const,
   report: (id: string) => ["research-report", id] as const,
   pitches: ["pitches"] as const,
   pitch: (id: string) => ["pitch", id] as const,
@@ -297,6 +302,87 @@ export function useMakePitch() {
     onSuccess: (res) => {
       client.setQueryData(queryKeys.pitch(res.pitch.id), res);
       void client.invalidateQueries({ queryKey: queryKeys.pitches });
+    },
+  });
+}
+
+// --- Saved screens and watchlists (WT-12 routes, WT-51 pages) ---------------------------------
+
+/** Every saved screen with its latest run. The API runs each on the current build first. */
+export function useSavedScreens() {
+  return useQuery({ queryKey: queryKeys.savedScreens, queryFn: () => unwrap(api.GET("/api/screens")), ...STATIC });
+}
+
+/** One saved screen's runs, newest first. */
+export function useScreenRuns(id: string | null) {
+  return useQuery({ queryKey: queryKeys.screenRuns(id ?? ""), queryFn: () => unwrap(api.GET("/api/screens/{screen_id}/runs", { params: { path: { screen_id: id! } } })), enabled: !!id, ...STATIC });
+}
+
+/** Who entered and who left between the latest run and the one before, with the filter responsible. */
+export function useScreenDiff(id: string | null) {
+  return useQuery({ queryKey: queryKeys.screenDiff(id ?? ""), queryFn: () => unwrap(api.GET("/api/screens/{screen_id}/diff", { params: { path: { screen_id: id! } } })), enabled: !!id, ...STATIC });
+}
+
+export function useSaveScreen() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["SavedScreenIn"]) => unwrap(api.POST("/api/screens", { body })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens }),
+  });
+}
+
+/** Delete a saved screen. The API wants its exact name back as confirmation. */
+export function useDeleteScreen() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => unwrapEmpty(api.DELETE("/api/screens/{screen_id}", { params: { path: { screen_id: id }, query: { confirm: name } } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens }),
+  });
+}
+
+export function useWatchlists() {
+  return useQuery({ queryKey: queryKeys.watchlists, queryFn: () => unwrap(api.GET("/api/watchlists")), ...STATIC });
+}
+
+export function useCreateWatchlist() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => unwrap(api.POST("/api/watchlists", { body: { name } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+export function useAddWatchlistItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ticker }: { id: string; ticker: string }) => unwrap(api.POST("/api/watchlists/{watchlist_id}/items", { params: { path: { watchlist_id: id } }, body: { ticker } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+export function useRemoveWatchlistItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ticker }: { id: string; ticker: string }) => unwrap(api.DELETE("/api/watchlists/{watchlist_id}/items/{ticker}", { params: { path: { watchlist_id: id, ticker } } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+// --- Settings (WT-51) -------------------------------------------------------------------------
+
+/** Month-to-date model spend against the budget. Reads the meter; never calls a model. */
+export function useUsage() {
+  return useQuery({ queryKey: queryKeys.usage, queryFn: () => unwrap(api.GET("/api/usage")), ...STATIC });
+}
+
+/** Set new mandate limits. A change is a new version; nothing is edited in place. */
+export function usePutMandate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["MandateLimits"]) => unwrap(api.PUT("/api/fund/mandate", { body })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.fundMandate, res);
+      void client.invalidateQueries({ queryKey: queryKeys.fund });
     },
   });
 }

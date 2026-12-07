@@ -66,16 +66,6 @@ test.describe("wide screens", () => {
     });
   }
 
-  test("detail and settings stubs exist", async ({ page }) => {
-    for (const [path, wt] of [
-      ["/saved", "WT-51"],
-      ["/settings", "WT-51"],
-    ]) {
-      await page.goto(`${path}?mock=ok`);
-      await expect(page.getByRole("region", { name: "Not built yet" })).toContainText(`${wt} builds it`);
-    }
-  });
-
   test("the Library has four doors, each on its own photo", async ({ page }) => {
     await page.goto("/library?mock=ok");
     await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();

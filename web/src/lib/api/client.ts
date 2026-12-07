@@ -49,6 +49,19 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
   throw new ApiError(kind, res.response.status, body, body?.message ?? `${res.response.status} ${res.response.statusText}`);
 }
 
+/** As `unwrap`, for a route that answers 204 with no body (a delete). */
+export async function unwrapEmpty(call: Promise<Result<unknown>>): Promise<void> {
+  let res: Result<unknown>;
+  try {
+    res = await call;
+  } catch {
+    throw new ApiError("network", null, null, `Can't reach the API at ${apiBaseUrl()}.`);
+  }
+  if (res.response.ok) return;
+  const body = isErrorResponse(res.error) ? res.error : null;
+  throw new ApiError(body?.error === "NO_BUILD" ? "no_build" : "http", res.response.status, body, body?.message ?? `${res.response.status} ${res.response.statusText}`);
+}
+
 function isErrorResponse(x: unknown): x is ErrorResponse {
   return typeof x === "object" && x !== null && "error" in x && "message" in x;
 }

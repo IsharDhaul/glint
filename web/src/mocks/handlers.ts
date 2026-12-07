@@ -7,7 +7,7 @@ import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, 
 import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
 import { mockSnapshot } from "./store";
-import { mockUserStore, type MockResult } from "./user";
+import { type SavedSample, mockUserStore, type MockResult } from "./user";
 
 type S = components["schemas"];
 
@@ -31,6 +31,9 @@ async function gate() {
 /** Mock mode's user data (WT-12 routes), in memory for the page's lifetime. Runs use the mock's
  * own screen engine, so a saved screen's total equals the same screen run on /screen. */
 const userStore = mockUserStore(data);
+let seeding: Promise<void> | null = null;
+/** Seed the store with the engine's sample (web/mocks/saved.json) before the first user route. */
+const seeded = () => (seeding ??= import("../../mocks/saved.json").then((m) => userStore.seed(m.default as unknown as SavedSample)));
 
 function reply<T>(res: MockResult<T>) {
   if ("error" in res) {
@@ -46,6 +49,7 @@ function user(method: "get" | "post" | "put" | "patch" | "delete", path: string,
   return http[method](`*${path}`, async ({ params, request }) => {
     const blocked = await gate();
     if (blocked) return blocked;
+    await seeded();
     let body: unknown = null;
     if (method === "post" || method === "put" || method === "patch") {
       try {
@@ -63,6 +67,8 @@ const confirmOf = (url: URL) => url.searchParams.get("confirm");
 // Fixed paths (export, import) come before /:id so they aren't read as an id.
 type PitchMock = { list: S["PitchListResponse"]; pitches: Record<string, S["PitchResponse"]> };
 type RoomMock = { debates: S["DebateListResponse"]; debate: Record<string, S["DebateResponse"]> };
+/** A mandate version set in this tab (mock mode only). Cleared on reload. */
+let mandate: S["Mandate"] | null = null;
 /** Decisions taken in this tab (mock mode only). Cleared on reload. */
 const decided = new Map<string, S["DebateResponse"]>();
 
@@ -253,6 +259,7 @@ export const handlers: HttpHandler[] = [
   http.get("*/api/fund/mandate", async () => {
     const blocked = await gate();
     if (blocked) return blocked;
+    if (mandate) return HttpResponse.json<S["MandateResponse"]>({ build_id: buildId, mandate });
     // The mandate in force is the ledger's latest mandate_version event (the fixture writes no separate file).
     const [fund, ledger] = await Promise.all([import("../../mocks/fund.json"), import("../../mocks/fund_ledger.json")]);
     const event = [...ledger.default.events].reverse().find((e) => e.event_type === "mandate_version");
@@ -260,6 +267,27 @@ export const handlers: HttpHandler[] = [
     const payload = event.payload as unknown as { version: number; limits: S["MandateLimits"] };
     return HttpResponse.json<S["MandateResponse"]>({ build_id: buildId, mandate: { fund_id: fund.default.fund.id, version: payload.version, limits: payload.limits, created_at: event.created_at } });
   }),
+  // A change is a new version, kept for this tab (mock mode only). The engine's rule: every
+  // limit set, and no shorts.
+  http.put("*/api/fund/mandate", async ({ request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const limits = (await request.json()) as S["MandateLimits"];
+    if (limits.allow_shorts) return error(422, "INVALID_REQUEST", "mandate refused: shorts are not allowed in fund v1");
+    if (limits.stale_price_max_sessions === null) return error(422, "INVALID_REQUEST", "mandate refused: the stale price limit must be set");
+    const [fund, ledger] = await Promise.all([import("../../mocks/fund.json"), import("../../mocks/fund_ledger.json")]);
+    const first = [...ledger.default.events].reverse().find((e) => e.event_type === "mandate_version")?.payload as unknown as { version: number } | undefined;
+    mandate = { fund_id: fund.default.fund.id, version: (mandate?.version ?? first?.version ?? 0) + 1, limits, created_at: new Date().toISOString() };
+    return HttpResponse.json<S["MandateResponse"]>({ build_id: buildId, mandate });
+  }),
+
+  // Month-to-date model spend (WT-21): what the recorded sample debate cost, from the engine.
+  http.get("*/api/usage", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    return HttpResponse.json(((await import("../../mocks/room.json")).default as unknown as { usage: S["UsageResponse"] }).usage);
+  }),
+
   http.get("*/api/fund", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund.json")).default)),
 
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
