@@ -21,6 +21,7 @@ All photos are from Unsplash, used under the Unsplash License, resized and compr
 | pitch-clearing.webp | Lukasz Szmigiel | https://images.unsplash.com/photo-1426170042593-200f250dfdaf |
 | calls-mist.webp | Dejan Zakic | https://images.unsplash.com/photo-1758023822490-d67991c886ca |
 | room-mushrooms.webp | Jesse Bauer | https://images.unsplash.com/photo-1600995942515-98058aab6ed1 |
+| fund-canopy.webp | Chris Linnett | https://images.unsplash.com/photo-1658615324653-00fbdaee8a3f |
 | library-old-growth.webp | Renée Nicole | https://images.unsplash.com/photo-1776724985148-83df280d6c47 |
 | saved-trail.webp | Dylan Taylor | https://images.unsplash.com/photo-1786748012490-1fdddb1b52dd |
 | presets-cones.webp | Robert Zunikoff | https://images.unsplash.com/photo-1603068547984-b6281629e086 |

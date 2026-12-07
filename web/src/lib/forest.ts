@@ -20,6 +20,7 @@ export const FOREST = {
   "pitch-clearing": "Sunlight in a clearing",
   "calls-mist": "Mist over evergreens",
   "room-mushrooms": "Mushrooms on moss",
+  "fund-canopy": "Looking up into the canopy",
   "library-old-growth": "Old-growth trunks",
   "saved-trail": "A trail through redwoods",
   "presets-cones": "Pine cones",
@@ -35,5 +36,5 @@ export const forestSrc = (name: ForestPhoto): string => `/forest/${name}.webp`;
 export const FOREST_CREDITS = [
   "Landon Parenteau", "elias falero", "Jens Riesenberg", "Sophie N", "Jérémie Crausaz", "Marvin Zettl", "Anya Akbari",
   "Tom Wood", "Diego Romeo", "Intricate Explorer", "Zheng Z", "Eric Brehm", "Maarten Reinders", "Bryce Evans",
-  "Lukasz Szmigiel", "Dejan Zakic", "Jesse Bauer", "Renée Nicole", "Dylan Taylor", "Robert Zunikoff", "Oscar McGlone", "Matteo Grando",
+  "Lukasz Szmigiel", "Dejan Zakic", "Jesse Bauer", "Renée Nicole", "Dylan Taylor", "Robert Zunikoff", "Oscar McGlone", "Matteo Grando", "Chris Linnett",
 ] as const;

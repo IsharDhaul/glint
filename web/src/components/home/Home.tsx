@@ -13,7 +13,7 @@ import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { DateText } from "@/components/ui/Type";
 import { useMeta, useMetrics } from "@/lib/api/hooks";
 import type { ForestPhoto } from "@/lib/forest";
-import { formatCount, formatDate, formatFrac, formatUsd } from "@/lib/format";
+import { formatCount, formatDate, formatDateEt, formatFrac, formatUsd } from "@/lib/format";
 
 // Home (docs/design/HANDOFF.md §5, WT-42): the whole forest, top to bottom. Product panels here
 // are samples about a fictional company, each labelled Illustrative (principle 13); the only
@@ -283,7 +283,7 @@ function Roots() {
   const figures: { label: string; value: ReactNode; note: string }[] = [
     { label: "Companies in this build", value: m ? formatCount(m.universe_counts?.companies ?? 0) : null, note: "Each one screened from its own filings." },
     { label: "Metrics, each with its formula", value: metrics.data ? formatCount(metrics.data.metrics.length) : null, note: "Inputs, period and unit are shown wherever a metric is." },
-    { label: "Filings read up to", value: m ? <DateText iso={m.as_of.fundamentals}>{formatDate(m.as_of.fundamentals)}</DateText> : null, note: "SEC XBRL filings are the first tier." },
+    { label: "Filings read up to", value: m ? <DateText iso={m.as_of.fundamentals}>{formatDateEt(m.as_of.fundamentals)}</DateText> : null, note: "SEC XBRL filings are the first tier." },
     { label: "Prices at the close of", value: m ? <DateText iso={m.as_of.prices}>{formatDate(m.as_of.prices)}</DateText> : null, note: "Market prices are a labelled second tier." },
   ];
   return (
@@ -396,7 +396,7 @@ export function Home() {
           <Step n={4} title="Debate" body="The analyst proposes, the risk manager pushes back, the portfolio manager sizes. Between turns a pure function checks the mandate; no agent or prompt can override it." href="/fund/room" cta="Open the agent room" photo="room-mushrooms">
             <DebateSample />
           </Step>
-          <Step n={5} title="Fund" body="Approved orders fill at the next close. Value is tracked against SPY, and every decision goes into a ledger that can't be edited." href="/fund" cta="Open your fund" photo="home-tall-trees">
+          <Step n={5} title="Fund" body="Approved orders fill at the next close. Value is tracked against SPY, and every decision goes into a ledger that can't be edited." href="/fund" cta="Open your fund" photo="fund-canopy">
             <FundSample />
           </Step>
         </ol>
