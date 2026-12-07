@@ -894,5 +894,10 @@ def run(
         research_mock.export_mocks(
             db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
+        # WT-48: the recorded agent-room debate, replayed (web/mocks/room.json). Imported here:
+        # the recording suite builds its world with this module, so a top-level import is a cycle.
+        from glint.agents import mock as room_mock  # noqa: PLC0415
+
+        room_mock.export_mocks(mocks_dir)
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

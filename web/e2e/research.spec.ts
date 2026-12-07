@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 
 test("R on a company's detail page opens its report on the tree-rings photo", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
+  await expect(page.getByRole("region", { name: "Flags", exact: true })).toBeVisible();
   await page.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("r");
   await expect(page).toHaveURL(/\/research\/SYN0001$/);

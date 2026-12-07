@@ -1,0 +1,335 @@
+{
+  "debate": {
+    "00000000000000000000000000000062": {
+      "build_id": "synthetic",
+      "debate": {
+        "checks": [
+          {
+            "mandate_version": 1,
+            "max_size": 0.14998799999999998,
+            "passed": true,
+            "results": [
+              {
+                "limit": "single_name",
+                "note": null,
+                "passed": true,
+                "sentence": "SYN0001 would be 6.0% against a 15% limit.",
+                "threshold": 0.15,
+                "value": 0.06000180005400162
+              },
+              {
+                "limit": "sector",
+                "note": null,
+                "passed": true,
+                "sentence": "Health Care would be 8.8% against a 35% limit.",
+                "threshold": 0.35,
+                "value": 0.08815904115698302
+              },
+              {
+                "limit": "cash_floor",
+                "note": null,
+                "passed": true,
+                "sentence": "Cash would be 91.2% against a 5% floor.",
+                "threshold": 0.05,
+                "value": 0.911840958843017
+              },
+              {
+                "limit": "order_vs_adv",
+                "note": null,
+                "passed": true,
+                "sentence": "The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.",
+                "threshold": 0.01,
+                "value": 0.0013400642451090483
+              },
+              {
+                "limit": "daily_turnover",
+                "note": null,
+                "passed": true,
+                "sentence": "Trading this session would be 6.0% of NAV against a 20% limit.",
+                "threshold": 0.2,
+                "value": 0.06
+              },
+              {
+                "limit": "no_shorts",
+                "note": null,
+                "passed": true,
+                "sentence": "The trade opens no short position.",
+                "threshold": 0.0,
+                "value": 0.06
+              },
+              {
+                "limit": "stale_price",
+                "note": null,
+                "passed": true,
+                "sentence": "SYN0001's last close (2025-12-31) is 0 sessions old against a 1-session limit.",
+                "threshold": 1.0,
+                "value": 0.0
+              },
+              {
+                "limit": "drawdown_brake",
+                "note": null,
+                "passed": true,
+                "sentence": "The fund is 0.0% below its peak; the drawdown brake is at 15%.",
+                "threshold": -0.15,
+                "value": -0.000014077999999972945
+              }
+            ],
+            "stage": "proposal"
+          },
+          {
+            "mandate_version": 1,
+            "max_size": 0.14998799999999998,
+            "passed": true,
+            "results": [
+              {
+                "limit": "single_name",
+                "note": null,
+                "passed": true,
+                "sentence": "SYN0001 would be 4.0% against a 15% limit.",
+                "threshold": 0.15,
+                "value": 0.04000080001600032
+              },
+              {
+                "limit": "sector",
+                "note": null,
+                "passed": true,
+                "sentence": "Health Care would be 6.8% against a 35% limit.",
+                "threshold": 0.35,
+                "value": 0.06815775954093913
+              },
+              {
+                "limit": "cash_floor",
+                "note": null,
+                "passed": true,
+                "sentence": "Cash would be 93.2% against a 5% floor.",
+                "threshold": 0.05,
+                "value": 0.9318422404590608
+              },
+              {
+                "limit": "order_vs_adv",
+                "note": null,
+                "passed": true,
+                "sentence": "The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.",
+                "threshold": 0.01,
+                "value": 0.0008933761634060323
+              },
+              {
+                "limit": "daily_turnover",
+                "note": null,
+                "passed": true,
+                "sentence": "Trading this session would be 4.0% of NAV against a 20% limit.",
+                "threshold": 0.2,
+                "value": 0.04
+              },
+              {
+                "limit": "no_shorts",
+                "note": null,
+                "passed": true,
+                "sentence": "The trade opens no short position.",
+                "threshold": 0.0,
+                "value": 0.04
+              },
+              {
+                "limit": "stale_price",
+                "note": null,
+                "passed": true,
+                "sentence": "SYN0001's last close (2025-12-31) is 0 sessions old against a 1-session limit.",
+                "threshold": 1.0,
+                "value": 0.0
+              },
+              {
+                "limit": "drawdown_brake",
+                "note": null,
+                "passed": true,
+                "sentence": "The fund is 0.0% below its peak; the drawdown brake is at 15%.",
+                "threshold": -0.15,
+                "value": -0.000014077999999972945
+              }
+            ],
+            "stage": "revision"
+          }
+        ],
+        "created_at": "2026-12-05T12:00:11Z",
+        "decision": null,
+        "id": "00000000000000000000000000000062",
+        "proposal": {
+          "action": "buy",
+          "cik": "9000000001",
+          "created_at": "2026-12-05T12:00:11Z",
+          "direction": "long",
+          "fund_id": "00000000000000000000000000000057",
+          "id": "00000000000000000000000000000062",
+          "pitch_id": null,
+          "report_id": "00000000000000000000000000000056",
+          "size": 0.0,
+          "ticker": "SYN0001"
+        },
+        "status": "awaiting_decision",
+        "ticker": "SYN0001",
+        "turns": [
+          {
+            "agent": "analyst",
+            "created_at": "2026-12-05T12:00:13Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 1,
+            "output": {
+              "action": "buy",
+              "cited_claims": [
+                "metric.revenue_growth_yoy",
+                "metric.revenue_cagr_3y",
+                "metric.fcf_margin",
+                "metric.fcf_growth_yoy",
+                "comps.fcf_yield.company",
+                "comps.fcf_yield.median",
+                "comps.ev_ebit.company",
+                "comps.ev_ebit.median",
+                "comps.ev_ebit.percentile",
+                "comps.pe_ttm.company",
+                "comps.pe_ttm.percentile",
+                "metric.cash_conversion",
+                "metric.accruals_ratio",
+                "metric.net_debt_to_ebitda",
+                "metric.interest_coverage",
+                "metric.share_count_change_yoy",
+                "metric.sbc_to_revenue",
+                "metric.operating_margin_change_yoy",
+                "metric.current_ratio"
+              ],
+              "conviction": 0.5,
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.15
+                },
+                {
+                  "kind": "lag_spy",
+                  "threshold": -0.1
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.3
+                }
+              ],
+              "review_horizon_days": 90,
+              "size": 0.06,
+              "thesis": "The company is growing fast and the cash flow is real. Revenue growth (YoY) is 38.1% and the three-year revenue CAGR is 32.2%. The FCF margin is 12.7%, up from 9.0% two fiscal years ago. FCF growth (YoY) is 81.8%, and the FCF yield is 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x, and EV/Sales is 3.8x against 4.4x. The balance sheet is manageable: net debt / EBITDA is 0.7x and interest coverage is 11.0x. The DCF value per share is missing (—) because diluted shares are not reported, so I do not lean on a DCF. The size is my choice, and it sits well inside the limit the inputs give as 15.0%. The book is almost all cash, and the one holding has a correlation of 0.22 with this name, so the trade adds little overlap.",
+              "ticker": "SYN0001",
+              "variant_view": "The obvious reading is expensive, because P/E (TTM) is 93.3x, the highest percentile among peers at 100.0%. I read it differently. On operating profit the stock is the cheapest among peers (EV/EBIT percentile 0.0%), and cash earnings are well above reported earnings: cash conversion is 4.6x and the accruals ratio is −7.2%. So the P/E overstates how expensive the stock is. The risks are real: operating margin change is −0.3 pp, the share count change is 2.4% after several years of shrinking, stock-based compensation is 8.1% of revenue, and the current ratio is 0.8x. That is why conviction is moderate, which is my choice, and the size is modest."
+            },
+            "prompt_version": "1+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "risk",
+            "created_at": "2026-12-05T12:00:15Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 2,
+            "output": {
+              "concerns": [
+                "The DCF value per share is missing (—) because diluted shares are not reported, so there is no intrinsic-value cross-check on a name with P/E (TTM) of 93.3x.",
+                "The filing text is missing (synthetic build: no filing text), so the thesis rests on computed figures alone, with no read of risks or footnotes.",
+                "The next 10-K deadline is 58 d away, inside the review horizon, so new filing information could land while the position is open.",
+                "The share count change of 2.4% reverses several years of shrinkage, and stock-based compensation is 8.1% of revenue, so dilution erodes the cash-flow case.",
+                "The current ratio is 0.8x, and operating margin change is −0.3 pp, so liquidity and profitability trends are not clean.",
+                "The cheap EV/EBIT reading (percentile 0.0%) leans on a peer median of 63.7x, and the peers are a wide sector band, not a true industry group, so the comparison is weak.",
+                "Cash conversion of 4.6x and FCF growth of 81.8% come from a modest net income base, and ROE, buybacks and dividends paid are missing (—), so earnings quality is only partly verified.",
+                "The stop_loss:-0.15 trigger is loose against 24.0% one-year volatility only if the stop is read as a hard exit, so it may fire on noise and the lag_spy:-0.1 trigger adds a second whipsaw path."
+              ],
+              "max_size": 0.04,
+              "reasons": "My choice is to accept a smaller position than the proposal. The limits are not the issue: the book is mostly cash, the sector exposure is low, and the correlation with the one holding is 0.22, so concentration is not a problem. The reason to cut is evidence quality. There is no DCF, no filing text, and the peer set is a broad sector band. Dilution has turned up, stock-based compensation is heavy, and the current ratio is below one. A 10-K deadline falls inside the review horizon. Growth and cash generation are strong, so I still accept a real position, but moderate conviction and these gaps justify a size below what was proposed."
+            },
+            "prompt_version": "1+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "analyst",
+            "created_at": "2026-12-05T12:00:16Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 3,
+            "output": {
+              "action": "buy",
+              "cited_claims": [
+                "metric.revenue_growth_yoy",
+                "metric.revenue_cagr_3y",
+                "metric.fcf_margin",
+                "metric.fcf_growth_yoy",
+                "comps.fcf_yield.company",
+                "comps.fcf_yield.median",
+                "comps.ev_ebit.company",
+                "comps.ev_ebit.median",
+                "comps.ev_ebit.percentile",
+                "comps.pe_ttm.company",
+                "comps.pe_ttm.percentile",
+                "metric.cash_conversion",
+                "metric.accruals_ratio",
+                "metric.net_debt_to_ebitda",
+                "metric.interest_coverage",
+                "metric.share_count_change_yoy",
+                "metric.sbc_to_revenue",
+                "metric.current_ratio",
+                "metric.volatility_1y",
+                "catalyst.next_filing.days"
+              ],
+              "conviction": 0.4,
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.2
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.3
+                }
+              ],
+              "review_horizon_days": 90,
+              "size": 0.04,
+              "thesis": "Growth is fast and the cash flow looks real. Revenue growth (YoY) is 38.1% and the three-year revenue CAGR is 32.2%. The FCF margin is 12.7%, up from 9.0% in the fiscal year ending 2023-12-04, and FCF growth (YoY) is 81.8%. The FCF yield is 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x. Net debt / EBITDA is 0.7x and interest coverage is 11.0x, so the balance sheet is manageable. I accept the risk manager's point that the evidence is thin. The DCF value per share is missing (—), there is no filing text, and the peer set is a wide sector band. I therefore cut the size to the level the risk manager accepted and lowered my conviction, both my choice. The book is mostly cash and the one holding has a correlation of 0.22 with this name, so overlap is small.",
+              "ticker": "SYN0001",
+              "variant_view": "The obvious reading is expensive: P/E (TTM) is 93.3x, at the 100.0% percentile among peers. On operating profit the stock ranks cheapest among peers (EV/EBIT percentile 0.0%), and cash earnings run well above reported earnings (cash conversion 4.6x, accruals ratio −7.2%). So the P/E probably overstates how expensive it is. That reading rests on a weak peer comparison and a modest net income base, so I hold it loosely. The risks are real: the share count change is 2.4% after years of shrinking, stock-based compensation is 8.1% of revenue, the current ratio is 0.8x, and the operating margin change is −0.3 pp. I have dropped the relative-to-SPY exit and widened the stop, my choice, because one-year volatility is 24.0% and tight triggers could fire on noise. I chose the longer horizon so the review falls after the annual report deadline, which is 58 d away."
+            },
+            "prompt_version": "1+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "pm",
+            "created_at": "2026-12-05T12:00:18Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 4,
+            "output": {
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.2
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.3
+                }
+              ],
+              "outcome": "approve",
+              "reasons": "I approve the analyst's revised size as checked, which is my choice. The risk manager's case for cutting the first proposal was evidence quality, not limits, and the analyst accepted it. The revision lowered conviction and widened the stop. Limits are not binding, since the largest size every limit allows is 15.0%, the book is mostly cash, and the one holding has a correlation of 0.22 with this name. The business case is real: revenue growth (YoY) is 38.1%, the FCF margin is 12.7%, FCF growth (YoY) is 81.8%, and net debt / EBITDA is 0.7x. The risk manager's gaps still matter. The DCF value is missing (—), there is no filing text, the peer set is a wide sector band, the share count change is 2.4%, SBC / revenue is 8.1% and the current ratio is 0.8x. P/E (TTM) of 93.3x also keeps me from sizing up. A small position fits those gaps. I keep the stop wide, my choice, because one-year volatility is 24.0% and a tight stop could fire on noise. I drop the relative-to-SPY exit for the same reason. The take-profit locks in gains if the growth story is rewarded before the annual report deadline, which is 58 d away.",
+              "size": 0.04
+            },
+            "prompt_version": "1+rules.2",
+            "withheld": false
+          }
+        ]
+      }
+    }
+  },
+  "debates": {
+    "build_id": "synthetic",
+    "debates": [
+      {
+        "created_at": "2026-12-05T12:00:11Z",
+        "id": "00000000000000000000000000000062",
+        "status": "awaiting_decision",
+        "ticker": "SYN0001"
+      }
+    ]
+  }
+}

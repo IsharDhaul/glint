@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { decodeSnapshot, type Store } from "@/lib/data/snapshot";
 import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen, Sector } from "@/lib/screen/types";
@@ -31,6 +31,8 @@ export const queryKeys = {
   fundNav: ["fund", "nav"] as const,
   fundLedger: ["fund", "ledger"] as const,
   fundMandate: ["fund", "mandate"] as const,
+  debates: ["room", "debates"] as const,
+  debate: (id: string) => ["room", "debate", id] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -226,4 +228,35 @@ export function useFundLedger(enabled = true) {
 
 export function useFundMandate(enabled = true) {
   return useQuery({ queryKey: queryKeys.fundMandate, queryFn: () => unwrap(api.GET("/api/fund/mandate")), enabled, ...STATIC });
+}
+
+/** Every debate, newest first. */
+export function useDebates() {
+  return useQuery({ queryKey: queryKeys.debates, queryFn: () => unwrap(api.GET("/api/room/debates")), ...STATIC });
+}
+
+/**
+ * One debate: its turns (shown only after they pass grounding), mandate checks and decision.
+ * While it is running the page asks again every two seconds; a finished debate is read once.
+ */
+export function useDebate(id: string) {
+  return useQuery({
+    queryKey: queryKeys.debate(id),
+    queryFn: () => unwrap(api.GET("/api/room/debates/{debate_id}", { params: { path: { debate_id: id } } })),
+    ...STATIC,
+    refetchInterval: (q) => (q.state.data?.debate.status === "running" ? 2000 : false),
+  });
+}
+
+/** Your decision on a debate. The engine checks the mandate again before anything is ordered. */
+export function useDecide(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["DecisionRequest"]) => unwrap(api.POST("/api/room/decisions/{debate_id}", { params: { path: { debate_id: id } }, body })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.debate(id), res);
+      void client.invalidateQueries({ queryKey: queryKeys.debates });
+      void client.invalidateQueries({ queryKey: queryKeys.fund });
+    },
+  });
 }
