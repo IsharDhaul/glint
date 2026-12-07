@@ -17,6 +17,7 @@ from glint.api.owner import CurrentOwner, UserDb
 from glint.api.search import SearchIndex
 from glint.contracts.api import ErrorCode
 from glint.contracts.config import Range, ValuationConfig, load_valuation
+from glint.contracts.enums import AssumptionSetter
 from glint.contracts.valuation import (
     AssumptionRange,
     CompsResponse,
@@ -27,7 +28,7 @@ from glint.contracts.valuation import (
 )
 from glint.user.db import UserDbError
 from glint.valuation.comps import build_comps
-from glint.valuation.service import AssumptionError, build_dcf
+from glint.valuation.service import AssumptionError, build_dcf, defaults
 from glint.valuation.store import record_dcf
 
 router = APIRouter(tags=["valuation"])
@@ -87,6 +88,23 @@ def get_comps(build: CurrentBuild, ticker: str) -> CompsResponse:
     except KeyError:
         raise ApiError(
             404, ErrorCode.UNKNOWN_TICKER, f"{ticker!r} has no metrics in this build"
+        ) from None
+
+
+@router.get("/api/valuation/{ticker}/dcf")
+def get_default_dcf(build: CurrentBuild, ticker: str) -> DcfResponse:
+    """The DCF on the configured defaults (`set_by: default`), with its inputs and sources, or n/m
+    with the reason. A read: nothing is stored, so a page can show it on load. Choosing other
+    assumptions is the POST."""
+    cik = _cik(build, ticker)
+    try:
+        return build_dcf(
+            build.cursor(), cik, assumptions=defaults(config().dcf),
+            set_by=AssumptionSetter.DEFAULT, cfg=config().dcf, build_id=build.build_id,
+        )  # fmt: skip
+    except KeyError:
+        raise ApiError(
+            404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {ticker!r}"
         ) from None
 
 

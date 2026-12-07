@@ -61,10 +61,15 @@ def client(data_dir: tuple[Path, str], tmp_path: Path) -> TestClient:
 
 
 def _stored(tmp_path: Path) -> list[sqlite3.Row]:
-    con = sqlite3.connect(tmp_path / "user" / "user.sqlite")
+    path = tmp_path / "user" / "user.sqlite"
+    if not path.exists():  # nothing has opened the user database: nothing was stored
+        return []
+    con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     try:
         return con.execute("SELECT * FROM valuations ORDER BY created_at").fetchall()
+    except sqlite3.OperationalError:  # opened but no table yet
+        return []
     finally:
         con.close()
 
@@ -88,6 +93,44 @@ def test_dcf_computes_lists_inputs_and_is_stored_with_set_by(
     )  # fmt: skip
     assert '"growth":0.08' in rows[0]["assumptions_json"]
     assert rows[0]["owner_id"]
+
+
+def test_default_dcf_is_a_read_that_stores_nothing_and_matches_the_post(
+    client: TestClient, data_dir: tuple[Path, str], tmp_path: Path
+) -> None:
+    """A page can show the default case on load: GET answers what POST would on the configured
+    defaults (set_by default), and writes no row."""
+    _, ticker = data_dir
+    got = client.get(f"/api/valuation/{ticker}/dcf")
+    assert got.status_code == 200, got.text
+    body = DcfResponse.model_validate(got.json())
+    assert body.set_by is AssumptionSetter.DEFAULT and body.result.value_per_share is not None
+    assert body.assumptions.years == 10
+    assert _stored(tmp_path) == []
+    cfg = client.get("/api/valuation/config").json()
+    posted = client.post(
+        f"/api/valuation/{ticker}/dcf",
+        json={
+            "assumptions": {
+                "growth": cfg["growth"]["default"],
+                "discount_rate": cfg["discount_rate"]["default"],
+                "terminal_growth": cfg["terminal_growth"]["default"],
+                "years": cfg["years"]["default"],
+            },
+            "set_by": "default",
+        },
+    )
+    assert posted.json() == got.json()
+    assert len(_stored(tmp_path)) == 1  # only the POST wrote
+
+
+def test_default_dcf_without_inputs_says_why_and_unknown_tickers_404(client: TestClient) -> None:
+    other = client.get("/api/search?q=SYN0090").json()["results"][0]["ticker"]
+    r = client.get(f"/api/valuation/{other}/dcf")
+    assert r.status_code == 200, r.text
+    res = r.json()["result"]
+    assert res["value_per_share"] is None and res["note"]["code"]
+    assert client.get("/api/valuation/NOPE/dcf").status_code == 404
 
 
 def test_dcf_outside_the_ranges_is_422_in_words(
