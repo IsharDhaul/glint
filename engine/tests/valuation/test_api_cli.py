@@ -20,6 +20,7 @@ from glint.contracts.enums import AssumptionSetter, NoteCode
 from glint.contracts.metrics import load_registry
 from glint.contracts.valuation import CompsResponse, DcfConfigResponse, DcfResponse
 from glint.core.paths import Paths
+from glint.fixtures import dcf_mock
 from glint.user.db import UserDatabase
 from glint.valuation import cli as valuation_cli
 from tests.api.conftest import write_test_build
@@ -93,6 +94,12 @@ def test_dcf_computes_lists_inputs_and_is_stored_with_set_by(
     )  # fmt: skip
     assert '"growth":0.08' in rows[0]["assumptions_json"]
     assert rows[0]["owner_id"]
+
+
+def test_the_mock_config_is_what_the_route_answers(client: TestClient) -> None:
+    """Mock mode's `valuation_config.json` is built by the same rule as the route (WT-53)."""
+    mock = dcf_mock.config_response(load_valuation().dcf, "syn-val").model_dump(mode="json")
+    assert client.get("/api/valuation/config").json() == mock
 
 
 def test_default_dcf_is_a_read_that_stores_nothing_and_matches_the_post(

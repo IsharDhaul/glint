@@ -1,0 +1,3853 @@
+[
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": 0.8381179007562104,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($46.7M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.6648067430790308,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": 2.5465795875071304,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($8.3M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.5625703771581005,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($72.0M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.980952380952381,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": 1.083430021587907,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($4.5M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.14869059373774224,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": 0.8243363464368063,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($29.0M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.6221206541385818,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 1152579.370138
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1834839789.15427
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 21896465.042053
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0006 (tier 2: market data)",
+          "unit": "usd",
+          "value": 94.502139
+        }
+      ],
+      "result": {
+        "implied_growth": 0.6791521272341035,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($219.1M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.863551474981082,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0006"
+    },
+    "ticker": "SYN0006"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.2023221746765707,
+        "note": null,
+        "terminal_share": 0.6648067430790308,
+        "value_per_share": 36.66850889302152
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.5422437834149008,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.1B) exceeds the DCF's enterprise value ($359.9M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.5625703771581005,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.1977515073371992,
+        "note": null,
+        "terminal_share": 0.980952380952381,
+        "value_per_share": 78.03588824339619
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.34988489255635463,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($1.1B) exceeds the DCF's enterprise value ($194.1M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.1486905937377422,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.1942355310188762,
+        "note": null,
+        "terminal_share": 0.6221206541385818,
+        "value_per_share": 7.720778554053211
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "equity_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 50221966.513732
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 1057909924.326124
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 26666743.079691
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0008 (tier 2: market data)",
+          "unit": "usd",
+          "value": 73.115861
+        }
+      ],
+      "result": {
+        "implied_growth": 0.105141693629109,
+        "note": null,
+        "terminal_share": 0.863551474981082,
+        "value_per_share": 318.26825344670175
+      },
+      "set_by": "person",
+      "ticker": "SYN0008"
+    },
+    "ticker": "SYN0008"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -16946100.548095
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 570834964.150393
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 54680791.313288
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0001 (tier 2: market data)",
+          "unit": "usd",
+          "value": 27.939918
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0001"
+    },
+    "ticker": "SYN0001"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "fcf_not_positive",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": -526519.58695
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 5525539.689335
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 14886008.139006
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0002 (tier 2: market data)",
+          "unit": "usd",
+          "value": 17.338284
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0002"
+    },
+    "ticker": "SYN0002"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "foreign_price_basis",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "fcf_ttm: no TTM figures filed"
+          },
+          "period_end": null,
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 2906326221.937747
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": {
+            "code": "MISSING_INPUT",
+            "message": "diluted_shares: not reported"
+          },
+          "period_end": null,
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": null
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0003 (tier 2: market data)",
+          "unit": "usd",
+          "value": 123.74858
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "FOREIGN_PRICE_BASIS",
+          "message": "Foreign filer: price basis not comparable until F20."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0003"
+    },
+    "ticker": "SYN0003"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 4262725808.4821
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 10705039346.00259
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 366050098.965566
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0007 (tier 2: market data)",
+          "unit": "usd",
+          "value": 28.686922
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Banks."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0007"
+    },
+    "ticker": "SYN0007"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "not_applicable_sector",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 181898981.625271
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": -281610036.80971
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 238516806.295391
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0010 (tier 2: market data)",
+          "unit": "usd",
+          "value": 19.915531
+        }
+      ],
+      "result": {
+        "implied_growth": null,
+        "note": {
+          "code": "NOT_APPLICABLE_SECTOR",
+          "message": "Not meaningful for Capital Markets."
+        },
+        "terminal_share": null,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0010"
+    },
+    "ticker": "SYN0010"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.2102646642138647,
+        "note": null,
+        "terminal_share": 0.6648067430790308,
+        "value_per_share": 8094.198074092664
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.23819871023421602,
+        "note": null,
+        "terminal_share": 0.5625703771581005,
+        "value_per_share": 1231.0596340587645
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.9369225699378191,
+        "note": null,
+        "terminal_share": 0.980952380952381,
+        "value_per_share": 12611.888698143117
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.14092593141250276,
+        "note": null,
+        "terminal_share": 0.14869059373774227,
+        "value_per_share": 551.9734229902216
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.2132393691403346,
+        "note": null,
+        "terminal_share": 0.6221206541385818,
+        "value_per_share": 4932.8450468138535
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 119661375.890546
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 141271924.31797
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 581797.401203
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0004 (tier 2: market data)",
+          "unit": "usd",
+          "value": 405.853788
+        }
+      ],
+      "result": {
+        "implied_growth": -0.2552445518387246,
+        "note": null,
+        "terminal_share": 0.863551474981082,
+        "value_per_share": 38847.42793015899
+      },
+      "set_by": "person",
+      "ticker": "SYN0004"
+    },
+    "ticker": "SYN0004"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.15,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.15,
+        "terminal_growth": 0.025,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": -0.046182166923156055,
+        "note": null,
+        "terminal_share": 0.6648067430790308,
+        "value_per_share": 100.55712862579693
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.12,
+      "growth": -0.05,
+      "terminal_growth": 0.01,
+      "years": 5
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.12,
+        "growth": -0.05,
+        "terminal_growth": 0.01,
+        "years": 5
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": 0.013451124068545484,
+        "note": null,
+        "terminal_share": 0.5625703771581004,
+        "value_per_share": 7.892423638367767
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.05,
+      "growth": 0.25,
+      "terminal_growth": 0.03,
+      "years": 1
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.05,
+        "growth": 0.25,
+        "terminal_growth": 0.03,
+        "years": 1
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": -0.8137690496029021,
+        "note": null,
+        "terminal_share": 0.9809523809523809,
+        "value_per_share": 161.55407230686345
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.15,
+      "growth": -0.1,
+      "terminal_growth": 0.0,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.15,
+        "growth": -0.1,
+        "terminal_growth": 0.0,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": 0.05643204293770076,
+        "note": {
+          "code": "NEGATIVE_DENOMINATOR",
+          "message": "Net debt ($326.7M) exceeds the DCF's enterprise value ($292.0M): no value is left per share, so it's not meaningful"
+        },
+        "terminal_share": 0.1486905937377422,
+        "value_per_share": null
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.08,
+      "terminal_growth": 0.03,
+      "years": null
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.09,
+        "growth": 0.08,
+        "terminal_growth": 0.03,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": -0.05144873187353687,
+        "note": null,
+        "terminal_share": 0.6221206541385819,
+        "value_per_share": 57.873180430157724
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.07,
+      "growth": 0.25,
+      "terminal_growth": 0.04,
+      "years": 10
+    },
+    "kind": "value",
+    "response": {
+      "assumptions": {
+        "discount_rate": 0.07,
+        "growth": 0.25,
+        "terminal_growth": 0.04,
+        "years": 10
+      },
+      "build_id": "synthetic",
+      "inputs": [
+        {
+          "accession": null,
+          "name": "fcf_ttm",
+          "note": {
+            "code": "DERIVED_INPUT",
+            "message": "fcf_ttm = CFO − capex, TTM (derived)"
+          },
+          "period_end": "2025-09-30",
+          "source": "financials: fcf (CFO − capex), TTM",
+          "unit": "usd",
+          "value": 75555890.064363
+        },
+        {
+          "accession": null,
+          "name": "net_debt",
+          "note": null,
+          "period_end": null,
+          "source": "metric net_debt: total debt − cash − short-term investments, MRQ",
+          "unit": "usd",
+          "value": 326701144.795443
+        },
+        {
+          "accession": null,
+          "name": "diluted_shares",
+          "note": null,
+          "period_end": "2025-09-30",
+          "source": "financials: diluted_shares (diluted weighted average), latest period",
+          "unit": "score",
+          "value": 27207868.681132
+        },
+        {
+          "accession": null,
+          "name": "price",
+          "note": null,
+          "period_end": "2026-01-01",
+          "source": "close of SYN0011 (tier 2: market data)",
+          "unit": "usd",
+          "value": 13.850446
+        }
+      ],
+      "result": {
+        "implied_growth": -0.11434815923389607,
+        "note": null,
+        "terminal_share": 0.863551474981082,
+        "value_per_share": 515.7810086221489
+      },
+      "set_by": "person",
+      "ticker": "SYN0011"
+    },
+    "ticker": "SYN0011"
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.5,
+      "terminal_growth": 0.025,
+      "years": 10
+    },
+    "kind": "refused",
+    "refused": "Growth 50% is outside the allowed range -10% to 25%",
+    "ticker": ""
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.05,
+      "terminal_growth": 0.08,
+      "years": 10
+    },
+    "kind": "refused",
+    "refused": "Terminal growth 8% is outside the allowed range 0% to 4%; The discount rate (9%) must exceed terminal growth (8%) by at least 2%",
+    "ticker": ""
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.09,
+      "growth": 0.05,
+      "terminal_growth": 0.025,
+      "years": 11
+    },
+    "kind": "refused",
+    "refused": "Explicit years must be between 1 and 10",
+    "ticker": ""
+  },
+  {
+    "assumptions": {
+      "discount_rate": 0.03,
+      "growth": 0.05,
+      "terminal_growth": 0.025,
+      "years": 0
+    },
+    "kind": "refused",
+    "refused": "Discount rate 3% is outside the allowed range 5% to 15%; The discount rate (3%) must exceed terminal growth (2.5%) by at least 2%; Explicit years must be between 1 and 10",
+    "ticker": ""
+  }
+]

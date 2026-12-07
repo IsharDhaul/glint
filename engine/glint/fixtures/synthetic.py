@@ -56,6 +56,7 @@ from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
 from glint.filingtext import mock as filing_mock
+from glint.fixtures import dcf_mock
 from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
 from glint.fund import mock as fund_mock
@@ -932,6 +933,11 @@ def run(
         )
         # WT-25: comps and a default DCF for the same companies (web/mocks/valuation_*.json)
         valuation_mock.export_mocks(
+            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
+        )
+        # WT-53: the sliders' ranges and engine-computed DCF cases (valuation_config.json,
+        # valuation_dcf_cases.json) that pin the browser mock's port of the DCF
+        dcf_mock.export_mocks(
             db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
         # WT-28: fictional calls and their stress reads (web/mocks/calls*.json)

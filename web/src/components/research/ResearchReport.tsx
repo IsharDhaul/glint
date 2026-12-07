@@ -19,6 +19,7 @@ import { shownName } from "@/lib/names";
 import { type Claim, claimLabel, claimSource, claimValue, isAssumption, metricClaim, type Report, revenueYears, type Section, sectionClaims } from "@/lib/research";
 import { GenerateReport } from "./GenerateReport";
 import { GrowthRings } from "./GrowthRings";
+import { ValuationPanel } from "./ValuationPanel";
 
 type Names = ReadonlyMap<string, { name: string }>;
 const KEY_FIGURES = ["market_cap", "revenue_growth_yoy", "operating_margin", "pe_ttm"];
@@ -70,6 +71,7 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
           ))}
         </ul>
       )}
+      {section.key === "valuation" && <ValuationPanel ticker={report.ticker} />}
       {history.map((h) => (
         <div key={h.metric}>
           <h3 className="text-label font-semibold text-ink">{names.get(h.metric)?.name ?? h.metric.replaceAll("_", " ")}, by fiscal year</h3>

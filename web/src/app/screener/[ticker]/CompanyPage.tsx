@@ -128,7 +128,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
               stats={stats}
               screened={screened}
               extraFlags={<RedFlags engine={engine} row={row} defs={defs} />}
-              afterFlags={<PriceSection ticker={shown} />}
+              afterFlags={<PriceSection ticker={shown} current={company.data.metrics} defs={defs} />}
             />
           </>
         )}

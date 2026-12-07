@@ -187,3 +187,24 @@ def test_the_mock_dcf_has_values_and_every_nm_has_its_reason(
     assert values and nm
     assert all(r["result"]["note"] is not None for r in nm)
     assert any(r["result"]["note"]["code"] == "NEGATIVE_DENOMINATOR" for r in nm)
+
+
+def test_the_dcf_cases_reach_every_branch_and_every_refusal(
+    built: tuple[Path, Path, synthetic.SyntheticBuild],
+) -> None:
+    """The web's port of the DCF must reproduce every one of these (web/src/mocks/dcf.test.ts)."""
+    _, mocks, _ = built
+    cases = orjson.loads((mocks / "valuation_dcf_cases.json").read_bytes())
+    kinds = {c["kind"] for c in cases}
+    assert {"value", "fcf_not_positive", "equity_not_positive", "not_applicable_sector"} <= kinds
+    assert "refused" in kinds
+    assert all("refused" in c for c in cases if c["kind"] == "refused")
+    assert all(c["response"]["set_by"] == "person" for c in cases if c["kind"] != "refused")
+    # A higher growth rate cures a company whose equity is not positive at the defaults.
+    cured = [
+        c for c in cases
+        if c["kind"] == "equity_not_positive" and c["response"]["result"]["value_per_share"]
+    ]  # fmt: skip
+    assert cured
+    cfg = orjson.loads((mocks / "valuation_config.json").read_bytes())
+    assert (cfg["growth"]["min"], cfg["growth"]["max"]) == (-0.1, 0.25)

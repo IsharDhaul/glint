@@ -52,7 +52,7 @@ export function AddToWatchlist({ ticker }: { ticker: string }) {
         onClick={() => setOpen(true)}
         className="inline-flex h-ctl items-center gap-2 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft">
         Add to watchlist
-        <kbd aria-hidden className="rounded-control border border-line-strong px-1 text-meta">
+        <kbd aria-hidden className="hidden rounded-control border border-line-strong px-1 text-meta sm:inline-block">
           W
         </kbd>
       </button>
