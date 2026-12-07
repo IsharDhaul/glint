@@ -10,10 +10,13 @@ The look is Lamplight's paper: sand pages, forest ink, one gold accent, serif ti
 A deck is an export of the digest (PLAN.md D13). Every figure on a slide is one of the report's
 claims, written exactly as the digest displays it, so the deck can't state a number the report
 doesn't. Flag questions and the peer rule are the build's own text. Sizing comes from the limit
-checker. Nothing here is written by a model: a section without prose and without figures is
-listed as not written yet, never filled with a sentence.
+checker. The only words a model wrote are a section's `text` (WT-54), shown above its exhibit
+and checked before they were stored: every figure in them is one of the report's. A section
+without words and without figures is listed as not written yet, never filled with a sentence.
 """
 
+import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
@@ -30,6 +33,7 @@ from glint.contracts.enums import Direction
 from glint.contracts.pitch import Pitch, PitchSection
 from glint.contracts.research import ResearchReport
 from glint.llm import format as fmt
+from glint.pitch.writer import WRITTEN
 from glint.research.digest import Digest, Figure
 
 # Lamplight's paper (docs/design/HANDOFF.md): the slide in the pitch artboard.
@@ -52,6 +56,9 @@ SANS = "Arial"
 WIDTH, HEIGHT = 13.333, 7.5
 LEFT, RIGHT = 0.7, WIDTH - 0.7
 TOP = 1.95  # where a slide's exhibits start, under the title rule
+BOTTOM = 6.42  # where they must end, above the source line
+PROSE_PT = 12.5  # a section's words, in the serif
+PROSE_CHARS = 130  # characters a line of words holds across the slide at PROSE_PT (an estimate)
 
 MAX_LINES = 9  # figures per slide in the terminal view; the rest are counted
 TILES = 6  # figures a slide shows as tiles
@@ -59,6 +66,11 @@ FLAGS = 3  # flags the risks slide shows
 FILINGS = 10  # filings the sources slide lists
 
 NO_PROSE = "No narrative: this pitch was made without a model. The figures are the case."
+WORDS = (
+    "The words on each slide are a model's argument for one side, checked before they were"
+    " kept: every figure in them is one of the report's. They are not facts."
+)
+NO_WORDS = "No words, because the model's failed Glint's checks or couldn't be written:"
 DISCLAIMER = "Educational tool. Not investment advice. Paper money only."
 SYNTHETIC = "Synthetic data: not a real company"
 
@@ -75,6 +87,7 @@ SUBTITLES = {
 CHROME = "glint:chrome"  # footers, page numbers, dates and ids of the deck itself
 AXIS = "glint:axis"  # fiscal years under a chart, from the claims' own period ends
 SOURCES = "glint:sources"  # accessions, filing dates, build and report ids
+PROSE = "glint:prose"  # a section's words, written by the model and checked (WT-54)
 
 
 def side(direction: Direction) -> str:
@@ -113,20 +126,27 @@ def slide_lines(pitch: Pitch, report: ResearchReport, digest: Digest) -> dict[st
 
 
 def section_figures(
-    pitch: Pitch, report: ResearchReport, digest: Digest
+    sections: Sequence[PitchSection], report: ResearchReport, digest: Digest
 ) -> dict[str, list[Figure]]:
     """Each section's figures: the digest's figure for every claim the section holds."""
     by_key = {f.key: f for f in digest.figures() if f.value is not None}
     by_id = {c.id: c.key for c in report.claims}
     return {
-        s.key: [by_key[by_id[i]] for i in s.claim_ids if by_id.get(i) in by_key]
-        for s in pitch.sections
+        s.key: [by_key[by_id[i]] for i in s.claim_ids if by_id.get(i) in by_key] for s in sections
     }
 
 
 def unwritten(pitch: Pitch) -> list[PitchSection]:
     """Sections with neither words nor figures: arguments nobody has written yet."""
     return [s for s in pitch.sections if s.key != "sizing" and not s.text and not s.claim_ids]
+
+
+def wordless(pitch: Pitch) -> list[PitchSection]:
+    """Sections the model was asked to write whose words weren't used (they failed a check or
+    couldn't be written). Empty for a plain pitch, where no section was asked for."""
+    if pitch.prompt_version is None:
+        return []
+    return [s for s in pitch.sections if s.key in WRITTEN and not s.text]
 
 
 # --- Drawing ----------------------------------------------------------------------------------
@@ -197,11 +217,13 @@ def _hairline(slide: Any, left: float, top: float, width: float, colour: RGBColo
 
 
 def _tiles(slide: Any, box: Box, figures: list[Figure], cols: int) -> None:
-    """Figures as tiles: the value large in the serif, its label under it, a hairline above."""
-    left, top, width, _ = box
+    """Figures as tiles: the value large in the serif, its label under it, a hairline above. As
+    many rows as the box's height holds (at least one); the rest stay in the report."""
+    left, top, width, height = box
     gap, row_h = 0.35, 1.45
     w = (width - gap * (cols - 1)) / cols
-    for i, f in enumerate(figures):
+    rows = max(1, int(height // row_h))
+    for i, f in enumerate(figures[: rows * cols]):
         x, y = left + (i % cols) * (w + gap), top + (i // cols) * row_h
         _hairline(slide, x, y, w)
         _text(slide, (x, y + 0.16, w, 0.6), [Run(f.display, 30, INK, font=SERIF)])
@@ -297,7 +319,7 @@ def _rows(slide: Any, box: Box, title: str, figures: list[Figure], note: str | N
 class _Deck:
     def __init__(self, pitch: Pitch, report: ResearchReport, digest: Digest) -> None:
         self.pitch, self.report, self.digest = pitch, report, digest
-        self.figures = section_figures(pitch, report, digest)
+        self.figures = section_figures(pitch.sections, report, digest)
         self.name = digest.company.display_name or digest.company.name or pitch.ticker
         self.call = f"{side(pitch.direction)} {pitch.ticker}"
         self.synthetic = digest.company.kind == "synthetic"
@@ -363,11 +385,20 @@ class _Deck:
         return slide
 
     def _lead(self, slide: Any, section: PitchSection) -> float:
-        """A section's words, when it has any, above its exhibit. Returns where exhibits start."""
+        """A section's words, when it has any, above its exhibit. Returns where exhibits start:
+        the box is as tall as the words need at PROSE_PT, so the exhibit under it moves down."""
         if not section.text:
             return TOP
-        _text(slide, (LEFT, TOP, RIGHT - LEFT, 1.0), [Run(section.text, 14, INK, font=SERIF)])
-        return TOP + 1.15
+        paras = [p.strip() for p in section.text.split("\n\n") if p.strip()]
+        lines = sum(math.ceil(len(p) / PROSE_CHARS) for p in paras)
+        height = lines * PROSE_PT * 1.25 / 72 + 0.08 * (len(paras) - 1)
+        _text(
+            slide,
+            (LEFT, TOP, RIGHT - LEFT, height),
+            [Run(p, PROSE_PT, INK, font=SERIF, after=5) for p in paras],
+            name=PROSE,
+        )
+        return TOP + height + 0.3
 
     # --- Slides -------------------------------------------------------------------------------
 
@@ -424,10 +455,10 @@ class _Deck:
         revenue = [f for f in figures if f.key.startswith("history.revenue_ttm.")]
         tiles = [f for f in figures if not f.key.startswith("history.")][:TILES]
         if len(revenue) >= 2:
-            _tiles(slide, (LEFT, top, 5.9, 4.4), tiles, 2)
+            _tiles(slide, (LEFT, top, 5.9, BOTTOM - top), tiles, 2)
             _bars(slide, (7.2, top, RIGHT - 7.2, 6.3 - top), "Revenue by fiscal year", revenue)
         else:
-            _tiles(slide, (LEFT, top, RIGHT - LEFT, 4.4), tiles, 3)
+            _tiles(slide, (LEFT, top, RIGHT - LEFT, BOTTOM - top), tiles, 3)
 
     def variant_view(self, s: PitchSection) -> None:
         slide = self.page(s, s.title)
@@ -450,6 +481,8 @@ class _Deck:
                         ),
                     ]
                 )
+        if s.text:  # words above the table: keep the rows that fit above the peer note
+            rows = rows[: max(1, int((BOTTOM - 0.75 - top) // 0.46) - 1)]
         if rows:
             _table(
                 slide,
@@ -479,7 +512,7 @@ class _Deck:
         figures = self.figures[s.key]
         _tiles(
             slide,
-            (LEFT, top, 5.9, 4.4),
+            (LEFT, top, 5.9, BOTTOM - top),
             [f for f in figures if f.key.startswith("metric.")][:TILES],
             2,
         )
@@ -504,8 +537,9 @@ class _Deck:
         slide = self.page(s, s.title)
         top = self._lead(slide, s)
         flags = self.digest.flags
+        fit = max(1, min(FLAGS, int((BOTTOM - 0.35 - top) // 1.35)))  # room for "And N more"
         y = top
-        for flag in flags[:FLAGS]:
+        for flag in flags[:fit]:
             _rect(slide, (LEFT, y, 0.06, 1.05), GOLD)
             evidence = ", ".join(
                 f"{_cap(e.label)} {e.display}" for e in flag.evidence if e.value is not None
@@ -522,15 +556,15 @@ class _Deck:
                 (LEFT, y, 6.0, 0.5),
                 [Run("This build raises no flags.", 15, INK, font=SERIF)],
             )
-        elif len(flags) > FLAGS:
+        elif len(flags) > fit:
             _text(
                 slide,
                 (LEFT + 0.3, y, 6.0, 0.3),
-                [Run(f"And {len(flags) - FLAGS} more in the report.", 11.5, SOFT)],
+                [Run(f"And {len(flags) - fit} more in the report.", 11.5, SOFT)],
                 name=CHROME,
             )
         balance = [f for f in self.figures[s.key] if f.key.startswith("metric.")][:TILES]
-        _tiles(slide, (7.2, top, RIGHT - 7.2, 4.4), balance, 2)
+        _tiles(slide, (7.2, top, RIGHT - 7.2, BOTTOM - top), balance, 2)
 
     def sizing(self, s: PitchSection) -> None:
         slide = self.page(s, s.title, sourced=False)
@@ -571,7 +605,7 @@ class _Deck:
         """A section this module has no exhibit for: its words, then its figures as tiles."""
         slide = self.page(s, s.title)
         top = self._lead(slide, s)
-        _tiles(slide, (LEFT, top, RIGHT - LEFT, 4.4), self.figures[s.key][:TILES], 3)
+        _tiles(slide, (LEFT, top, RIGHT - LEFT, BOTTOM - top), self.figures[s.key][:TILES], 3)
 
     def sources(self) -> None:
         """Where the numbers come from, and what this deck doesn't hold yet."""
@@ -616,6 +650,11 @@ class _Deck:
         ]
         if not p.prompt_version:
             notes.append(Run(NO_PROSE, 11, INK, after=6))
+        else:
+            notes.append(Run(WORDS, 11, INK, after=6))
+            if empty := wordless(p):
+                names = ", ".join(s.title for s in empty)
+                notes.append(Run(f"{NO_WORDS} {names}.", 11, INK, after=6))
         missing = unwritten(p)
         if missing:
             names = ", ".join(s.title for s in missing)

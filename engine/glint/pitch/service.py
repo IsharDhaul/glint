@@ -3,13 +3,16 @@ the size the mandate allows.
 
 A pitch is an export of the report's digest (PLAN.md D13): it holds claim ids, never numbers of
 its own, so a pitch and its report can't disagree. Sizing comes from the fund's limit checker,
-never a model (principle 11). This module makes the *plain* pitch: every section has its claims
-and no prose (`text` null, `prompt_version` null). The prose path (a model writing each section
-over the same claims, through the gateway) is the rest of WT-32 and is not built yet.
+never a model (principle 11). `make_pitch` makes the *plain* pitch: every section has its claims
+and no prose (`text` null, `prompt_version` null). `write_pitch` (WT-54) makes the same pitch and
+asks the model for the words of five sections through the gateway (`pitch.writer`); a section
+whose words fail grounding twice, or resolve to no claim, keeps its figures and no words, and the
+result says why.
 """
 
 import sqlite3
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import orjson
@@ -22,7 +25,11 @@ from glint.core.errors import GlintError
 from glint.fund import store as funds
 from glint.fund.mandate import MandateError
 from glint.fund.prices import PriceBook
-from glint.research.store import get_report
+from glint.llm.client import Gateway
+from glint.llm.grounding import TickerResolver
+from glint.pitch.deck import section_figures
+from glint.pitch.writer import Writing, write_sections
+from glint.research.store import get_digest, get_report
 from glint.user.db import new_id
 
 
@@ -130,6 +137,55 @@ def make_pitch(
         sizing=sizing(con, owner_id, prices, report.ticker, direction),
         prompt_version=None, created_at=clock(),
     )  # fmt: skip
+    _store(con, owner_id, pitch)
+    return pitch
+
+
+@dataclass(frozen=True)
+class WrittenPitch:
+    pitch: Pitch
+    writing: Writing  # each written section's words or why it has none; cost; completions
+
+
+def write_pitch(
+    con: sqlite3.Connection,
+    owner_id: str,
+    report_id: str,
+    direction: Direction,
+    *,
+    prices: PriceBook | None,
+    gateway: Gateway,
+    tickers: TickerResolver | None,
+    run_id: str | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    make_id: Callable[[], str] = new_id,
+) -> WrittenPitch:
+    """Make and store a pitch whose sections have words where the model's pass every check.
+
+    The model calls run before anything is written, under one run id (the pitch's unless one is
+    given), so the $1.00 run cap bounds one pitch. `prompt_version` is set when any section
+    reached the model or the answer cache; without a key it stays null: the plain pitch."""
+    report = get_report(con, owner_id, report_id)
+    digest = get_digest(con, owner_id, report_id)
+    if report is None or digest is None:
+        raise PitchError(f"no research report {report_id!r}")
+    pitch_id = make_id()
+    plain = sections(report)
+    writing = write_sections(
+        gateway, digest, plain, section_figures(plain, report, digest), direction,
+        run_id=run_id or pitch_id, pitch_id=pitch_id, tickers=tickers,
+    )  # fmt: skip
+    pitch = Pitch(
+        id=pitch_id, report_id=report.id, ticker=report.ticker, direction=direction,
+        sections=[s.model_copy(update={"text": writing.text(s.key)}) for s in plain],
+        sizing=sizing(con, owner_id, prices, report.ticker, direction),
+        prompt_version=writing.prompt_version, created_at=clock(),
+    )  # fmt: skip
+    _store(con, owner_id, pitch)
+    return WrittenPitch(pitch, writing)
+
+
+def _store(con: sqlite3.Connection, owner_id: str, pitch: Pitch) -> None:
     con.execute(
         "INSERT INTO pitches (id, owner_id, report_id, ticker, direction, content_json,"
         " sizing_json, prompt_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -137,11 +193,10 @@ def make_pitch(
             pitch.id, owner_id, pitch.report_id, pitch.ticker, pitch.direction.value,
             orjson.dumps([s.model_dump(mode="json") for s in pitch.sections]).decode(),
             orjson.dumps(pitch.sizing.model_dump(mode="json") if pitch.sizing else None).decode(),
-            None, pitch.created_at.isoformat(),
+            pitch.prompt_version, pitch.created_at.isoformat(),
         ),
     )  # fmt: skip
     con.commit()
-    return pitch
 
 
 def _pitch(row: sqlite3.Row) -> Pitch:
