@@ -16,10 +16,10 @@ export function AsOfLine() {
       </p>
     );
   }
-  if (!meta.data) return <p className="text-meta text-muted">Loading build info…</p>;
+  if (!meta.data) return <p className="text-meta text-ink-soft">Loading build info…</p>;
   const m = meta.data;
   return (
-    <p className="text-meta text-muted">
+    <p className="text-meta text-ink-soft">
       Filings as of <DateText iso={m.as_of.fundamentals}>{formatDateTimeEt(m.as_of.fundamentals)}</DateText>. Prices at the close of{" "}
       <DateText iso={m.as_of.prices}>{formatDate(m.as_of.prices)}</DateText>. Build <Id>{m.build_id ?? "—"}</Id>, built{" "}
       <DateText iso={m.built_at}>{formatDateTimeEt(m.built_at)}</DateText>.

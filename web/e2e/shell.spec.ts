@@ -147,5 +147,19 @@ test("phones: the bar is one row and nothing scrolls sideways", async ({ page })
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
   }
-  expect((await page.getByRole("banner").locator("> div").first().boundingBox())!.height).toBe(56);
+  expect((await page.locator("[data-topbar]").boundingBox())!.height).toBe(64);
+});
+
+test("the bar is see-through over the page's photo and takes the ground colour once the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?mock=ok");
+  const bar = page.locator("[data-topbar]");
+  await expect(bar).toHaveAttribute("data-solid", "false");
+  // The hero photo starts at the very top of the page, under the bar.
+  const hero = await page.locator('main [data-forest="home-hero"]').boundingBox();
+  const top = await bar.boundingBox();
+  expect(hero!.y).toBeLessThanOrEqual(top!.y);
+  await page.mouse.wheel(0, 600);
+  await expect(bar).toHaveAttribute("data-solid", "true");
+  await expect(bar).toBeInViewport();
 });

@@ -103,12 +103,12 @@ export function CommandPalette() {
           opener.current = e.currentTarget;
           setOpen(true);
         }}
-        className="inline-flex h-8 min-w-0 items-center gap-3 rounded-control border border-band-soft/60 px-3 text-label text-band-ink hover:border-band-ink sm:w-72"
+        className="inline-flex h-10 min-w-0 items-center gap-3 rounded-control border border-line-strong bg-well/40 px-3.5 text-label text-ink-soft transition-colors duration-150 ease-out hover:border-ink-soft hover:text-ink sm:w-56"
       >
         <Icon name="search" />
         <span className="hidden truncate sm:inline">Search a company</span>
         <span className="sr-only sm:hidden">Search</span>
-        <kbd aria-hidden className="ml-auto hidden rounded-control border border-band-soft/50 px-1.5 text-meta sm:inline">
+        <kbd aria-hidden className="ml-auto hidden rounded-control border border-line-strong px-1.5 text-meta sm:inline">
           ⌘K
         </kbd>
       </button>

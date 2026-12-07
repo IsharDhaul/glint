@@ -94,7 +94,8 @@ export function Home() {
   return (
     <main>
       {/* 1. Hero */}
-      <Backdrop photo="home-hero" shade="header" priority>
+      <Backdrop photo="home-hero" shade="header" priority className="-mt-shell">
+        <div aria-hidden className="h-shell bg-linear-to-b/oklab from-ground/80 to-transparent" />
         <div className={`${WRAP} grid items-center gap-10 pt-14 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-24 lg:pb-28`}>
           <div>
             <h1 className="font-display text-headline font-medium text-ink sm:text-display lg:text-hero">Your personal agentic hedge fund</h1>
