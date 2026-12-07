@@ -34,6 +34,9 @@ export const queryKeys = {
   debates: ["room", "debates"] as const,
   debate: (id: string) => ["room", "debate", id] as const,
   filingText: (ticker: string) => ["filing-text", ticker] as const,
+  report: (id: string) => ["research-report", id] as const,
+  pitches: ["pitches"] as const,
+  pitch: (id: string) => ["pitch", id] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -265,4 +268,35 @@ export function useDecide(id: string) {
 /** The latest annual report's sections and verbatim excerpts, from documents already fetched. Never fetches. */
 export function useFilingText(ticker: string) {
   return useQuery({ queryKey: queryKeys.filingText(ticker), queryFn: () => unwrap(api.GET("/api/filings/{ticker}/text", { params: { path: { ticker } } })), ...STATIC });
+}
+
+/** One stored research report by its id (the report a pitch was made from). Never calls a model. */
+export function useReport(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.report(id ?? ""),
+    queryFn: () => unwrap(api.GET("/api/research/reports/{report_id}", { params: { path: { report_id: id! } } })),
+    enabled: !!id,
+    ...STATIC,
+  });
+}
+
+/** Every pitch, newest first. */
+export function usePitches() {
+  return useQuery({ queryKey: queryKeys.pitches, queryFn: () => unwrap(api.GET("/api/pitches")), ...STATIC });
+}
+
+export function usePitch(id: string) {
+  return useQuery({ queryKey: queryKeys.pitch(id), queryFn: () => unwrap(api.GET("/api/pitches/{pitch_id}", { params: { path: { pitch_id: id } } })), ...STATIC });
+}
+
+/** Make a pitch from a stored report. Code picks the figures and the size; no model is called. */
+export function useMakePitch() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["PitchRequest"]) => unwrap(api.POST("/api/pitches", { body })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.pitch(res.pitch.id), res);
+      void client.invalidateQueries({ queryKey: queryKeys.pitches });
+    },
+  });
 }

@@ -44,5 +44,17 @@ class Pitch(_Model):
     created_at: datetime
 
 
+class PitchSummary(_Model):
+    id: str
+    report_id: str
+    ticker: str
+    direction: Direction
+    created_at: datetime
+
+
 class PitchResponse(ApiResponse):
     pitch: Pitch
+
+
+class PitchListResponse(ApiResponse):
+    pitches: list[PitchSummary]

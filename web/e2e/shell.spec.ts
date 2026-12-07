@@ -53,7 +53,6 @@ test.describe("wide screens", () => {
   });
 
   for (const [label, path, wt] of [
-    ["Pitches", "/pitches", "WT-47"],
     ["Lab", "/lab", "WT-49"],
   ] as const) {
     test(`${label} opens a stub on its forest photo that names ${wt}`, async ({ page }) => {
@@ -69,7 +68,6 @@ test.describe("wide screens", () => {
 
   test("detail and settings stubs exist", async ({ page }) => {
     for (const [path, wt] of [
-      ["/pitches/p-1", "WT-47"],
       ["/saved", "WT-51"],
       ["/settings", "WT-51"],
     ]) {

@@ -1,0 +1,96 @@
+import { expect, test } from "@playwright/test";
+
+// The pitch canvas (docs/design/HANDOFF.md §5, WT-47): a pitch the engine makes from a stored
+// research report. Every figure on a slide is one of the report's claims, the size is the limit
+// checker's, and no model is called to make or open one.
+
+test("pitches lists both sides and opens the long one", async ({ page }) => {
+  await page.goto("/pitches?mock=ok");
+  await expect(page.getByRole("heading", { level: 1, name: "Pitches" })).toBeVisible();
+  const rows = page.getByRole("list", { name: "Pitches" }).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await rows.filter({ hasText: "Long SYN0001" }).getByRole("link").click();
+  await expect(page).toHaveURL(/\/pitches\/mock-pitch-long/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Long SYN0001");
+  await expect(page.getByRole("note")).toContainText("No narrative. This pitch was made without a model.");
+  await expect(page.getByRole("main").locator('[data-provenance="real"]')).toContainText("figures from the report, no narrative");
+});
+
+test("the deck opens on the call, and every figure on a slide has a source in the panel", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
+  // The cover: the recommendation, the price and the size, as on an analyst's first slide.
+  await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");
+  await expect(slide).toContainText("Stock pitch");
+  const call = slide.getByRole("list", { name: "The call in figures" }).getByRole("listitem");
+  await expect(call).toHaveCount(4);
+  await expect(call.last()).toContainText("15.0%");
+  await expect(call.last()).toContainText("Largest size the mandate allows");
+
+  // Thesis: tiles beside revenue by fiscal year. The slide is paper, whatever the page's theme.
+  await page.keyboard.press("ArrowRight");
+  await expect(slide.getByRole("heading")).toHaveText("Thesis: growth, margins and returns");
+  await expect(slide).toHaveAttribute("data-theme", "assay");
+  const figures = slide.getByRole("list", { name: "Thesis: figures" }).getByRole("listitem");
+  await expect(figures).toHaveCount(6);
+  const bars = slide.getByRole("list", { name: "Revenue by fiscal year" }).getByRole("listitem");
+  await expect(bars).toHaveCount(5);
+  const sources = page.getByRole("list", { name: "Sources on this slide" }).getByRole("listitem");
+  await expect(sources).toHaveCount(11);
+  await expect(sources.first()).toContainText("Glint metric");
+  // The value on the slide is the value in the panel, tile and bar alike.
+  await expect(sources.first()).toContainText((await figures.first().locator("p").first().textContent())!);
+  await expect(sources.last()).toContainText((await bars.last().locator("span").first().textContent())!);
+  await expect(slide).toContainText("Educational tool. Not investment advice. Paper money only.");
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");
+});
+
+test("the strip walks the deck: peers table, valuation, risks, sizing; unwritten sections have no slide", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
+  const strip = page.getByRole("navigation", { name: "Slides" });
+  await expect(strip.getByRole("button")).toHaveCount(6);
+  await expect(page.getByRole("note")).toContainText("Not written yet, so without a slide: Catalysts, What would change our mind.");
+
+  await strip.getByRole("button", { name: /Variant view/ }).click();
+  const table = slide.getByRole("table", { name: "SYN0001 against its peers" });
+  await expect(table.getByRole("columnheader")).toHaveText(["Measure", "SYN0001", "Peer median", "Percentile among peers"]);
+  await expect(table.getByRole("row")).toHaveCount(5);
+
+  await strip.getByRole("button", { name: /Valuation/ }).click();
+  const dcf = slide.getByRole("list", { name: "Discounted cash flow" });
+  await expect(dcf.getByRole("listitem").first()).toContainText("(a choice)");
+  await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("A choice, not a fact");
+
+  await strip.getByRole("button", { name: /Risks/ }).click();
+  await expect(slide.getByRole("list", { name: "Flags" })).toContainText("Thin coverage");
+
+  await strip.getByRole("button", { name: /Sizing/ }).click();
+  await expect(strip.getByRole("button", { name: /Sizing/ })).toHaveAttribute("aria-current", "true");
+  await expect(slide).toContainText("15.0%");
+  await expect(slide).toContainText("of the fund is the largest size every limit allows.");
+});
+
+test("Short switches to the other side, which the fund can't act on", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  await page.getByRole("radiogroup", { name: "Side of the pitch" }).getByRole("radio", { name: "Short" }).click();
+  await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+  await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("The fund can't act on this pitch: mandate version 1 allows no shorts.");
+});
+
+test("the research report makes a pitch", async ({ page }) => {
+  await page.goto("/research/SYN0001?mock=ok");
+  await expect(page.getByRole("note")).toContainText("Plain view.");
+  await page.getByRole("navigation", { name: "Next steps" }).getByRole("button", { name: "Pitch it short" }).click();
+  await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+});
+
+test("an unknown pitch says so", async ({ page }) => {
+  await page.goto("/pitches/nope?mock=ok");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("No such pitch");
+  await expect(page.getByRole("main").getByRole("link", { name: "See every pitch" })).toHaveAttribute("href", "/pitches");
+});
