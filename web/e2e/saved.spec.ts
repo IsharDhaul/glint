@@ -97,3 +97,64 @@ test("the screener saves the screen on the page, and it shows up under Saved", a
   await expect(screens.last()).toContainText("My first screen");
   await expect(screens.last()).toContainText("first run");
 });
+
+test("a screen and a watchlist are renamed; a note is added to a company and cleared", async ({ page }) => {
+  await page.goto("/saved?mock=ok");
+  await page.getByRole("button", { name: "Rename", exact: true }).click();
+  let dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Rename" })).toBeDisabled(); // same name: nothing to do
+  await dialog.getByLabel("Name").fill("Compounders I trust");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Compounders I trust, run by run" })).toBeVisible();
+  // Renaming keeps the runs: the trail is still the engine's four.
+  await expect(page.getByRole("list", { name: "Compounders I trust: runs, newest first" }).getByRole("listitem")).toHaveCount(4);
+
+  await page.getByRole("list", { name: "Watchlists" }).getByRole("button", { name: /Waiting for a better price/ }).click();
+  await page.getByRole("button", { name: "Rename", exact: true }).click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Too dear for now");
+  await dialog.getByRole("button", { name: "Rename" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Too dear for now" })).toBeVisible();
+
+  const first = page.getByRole("list", { name: "Too dear for now: companies" }).getByRole("listitem").first();
+  await first.getByRole("button", { name: /Add a note to/ }).click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Note").fill("Wait for the next annual report.");
+  await dialog.getByRole("button", { name: "Save note" }).click();
+  await expect(first).toContainText("Wait for the next annual report.");
+  await first.getByRole("button", { name: /Edit the note on/ }).click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Note").fill("");
+  await dialog.getByRole("button", { name: "Save note" }).click();
+  await expect(first).not.toContainText("Wait for the next annual report.");
+});
+
+test("deleting a watchlist needs its exact name", async ({ page }) => {
+  await page.goto("/saved?mock=ok");
+  await page.getByRole("list", { name: "Watchlists" }).getByRole("button", { name: /Fund candidates/ }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const confirm = dialog.getByRole("button", { name: "Delete watchlist" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel("Watchlist name").fill("Fund candidates");
+  await confirm.click();
+  await expect(page.getByRole("list", { name: "Watchlists" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("screens export to a file that imports back as new screens", async ({ page }) => {
+  await page.goto("/saved?mock=ok");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export screens" }).click()]);
+  expect(download.suggestedFilename()).toBe("glint-saved-screens.json");
+  const file = await download.path();
+  const body = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8")) as { format: string; screens: { name: string }[] };
+  expect(body.format).toBe("glint.saved-screens");
+  expect(body.screens.map((s) => s.name)).toEqual(["Quality compounders", "Dilution watch (red flags)", "Cash-rich small caps"]);
+
+  await page.getByLabel("A Glint saved-screens file").setInputFiles(file);
+  await expect(page.getByRole("list", { name: "Saved screens" }).getByRole("listitem")).toHaveCount(6);
+
+  // A file that isn't an export is refused, and nothing is added.
+  await page.getByLabel("A Glint saved-screens file").setInputFiles({ name: "notes.json", mimeType: "application/json", buffer: Buffer.from("not json") });
+  await expect(page.getByText("That file isn't a Glint export")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Saved screens" }).getByRole("listitem")).toHaveCount(6);
+});

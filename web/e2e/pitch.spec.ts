@@ -94,3 +94,19 @@ test("an unknown pitch says so", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("No such pitch");
   await expect(page.getByRole("main").getByRole("link", { name: "See every pitch" })).toHaveAttribute("href", "/pitches");
 });
+
+test("Print gives the whole deck, one slide to a 16:9 page, and nothing else", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
+  const deck = page.locator(".pitch-print");
+  await expect(deck).toBeHidden(); // on screen the print copy isn't rendered
+  await page.emulateMedia({ media: "print" });
+  await expect(deck).toBeVisible();
+  await expect(deck.locator("[data-slide]")).toHaveCount(6);
+  await expect(page.getByRole("banner")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Slides" })).toBeHidden();
+  // Synthetic data is labelled on every printed slide (the page's banner doesn't print).
+  await expect(deck.getByText("Synthetic data: not a real company")).toHaveCount(6);
+  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length).toBe(6);
+});

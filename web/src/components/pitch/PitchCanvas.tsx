@@ -13,7 +13,7 @@ import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { DateText, Id } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
 import { apiBaseUrl, isMockMode } from "@/lib/api/config";
-import { useCompany, useMakePitch, useMetrics, usePitch, usePitches, useReport } from "@/lib/api/hooks";
+import { useCompany, useMakePitch, useMeta, useMetrics, usePitch, usePitches, useReport } from "@/lib/api/hooks";
 import { formatCount, formatDateTimeEt, formatFrac } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { type CompRow, deck, type Direction, otherSide, type Pitch, SIDE, sizingLines, type Slide, slideCount } from "@/lib/pitch";
@@ -26,6 +26,8 @@ const SIDES = [
 ] as const;
 // A peer figure the report has no claim for (missing, or not meaningful: the report says which).
 const NO_FIGURE = "no figure";
+// A synthetic build is labelled on every slide, as in the PowerPoint file (principle 13).
+const SYNTHETIC = "Synthetic data: not a real company";
 const DISCLAIMER = "Educational tool. Not investment advice. Paper money only.";
 
 const flagName = (c: Claim) => (c.key.split(".")[1] ?? "").replaceAll("_", " ");
@@ -133,13 +135,16 @@ function Panel({ title, claims, names }: { title: string; claims: Claim[]; names
 }
 
 /** The recommendation up front, as on the deck's cover: the call, the company, the price and the size. */
-function Cover({ s, pitch, company }: { s: Slide; pitch: Pitch; company: string | null }) {
+function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; company: string | null; synthetic: boolean }) {
   const id = useId();
   const names: Record<string, string> = { "metric.price": "Price", "metric.market_cap": "Market cap", "metric.pe_ttm": "P/E (TTM)" };
   const size = pitch.sizing;
   return (
     <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
-      <p className="font-display text-title font-semibold text-ink">Glint</p>
+      <p className="flex items-baseline justify-between gap-4">
+        <span className="font-display text-title font-semibold text-ink">Glint</span>
+        {synthetic && <span className="text-meta font-semibold text-brand">{SYNTHETIC}</span>}
+      </p>
       <p className="mt-auto pt-6 text-label font-semibold text-brand">Stock pitch</p>
       <h2 id={id} className="font-display text-headline text-ink sm:text-display">
         {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
@@ -170,16 +175,19 @@ function Cover({ s, pitch, company }: { s: Slide; pitch: Pitch; company: string 
  * theme is), laid out as the PowerPoint deck lays it out. It holds the report's figures and
  * nothing a model wrote unless the pitch has prose.
  */
-function SlideCard({ s, pitch, company, nth, names }: { s: Slide; pitch: Pitch; company: string | null; nth: number; names: Names }) {
+function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pitch: Pitch; company: string | null; nth: number; names: Names; synthetic: boolean }) {
   const id = useId();
-  if (s.key === "cover") return <Cover s={s} pitch={pitch} company={company} />;
+  if (s.key === "cover") return <Cover s={s} pitch={pitch} company={company} synthetic={synthetic} />;
   const size = pitch.sizing;
   const lines = sizingLines(pitch);
   return (
     <article data-theme="assay" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
-      <p className="text-meta font-semibold text-caution">
-        {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
-        {company && `, ${company}`}
+      <p className="flex justify-between gap-4 text-meta font-semibold text-caution">
+        <span>
+          {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
+          {company && `, ${company}`}
+        </span>
+        {synthetic && <span>{SYNTHETIC}</span>}
       </p>
       <h2 id={id} className="mt-1 font-display text-title text-ink">
         {s.title}
@@ -339,6 +347,7 @@ export function PitchCanvas({ id }: { id: string }) {
   const metrics = useMetrics();
   const company = useCompany(pitch?.ticker ?? null);
   const make = useMakePitch();
+  const synthetic = useMeta().data?.synthetic === true;
   const names = useMemo<Names>(() => new Map((metrics.data?.metrics ?? []).map((m) => [m.id, m])), [metrics.data]);
   const { slides, unwritten } = useMemo(() => (pitch && report ? deck(pitch, report) : { slides: [], unwritten: [] }), [pitch, report]);
   const [at, setAt] = useState(0);
@@ -402,6 +411,7 @@ export function PitchCanvas({ id }: { id: string }) {
             <>
               <ToggleGroup label="Side of the pitch" value={pitch.direction} onChange={switchSide} options={SIDES} />
               <Button onClick={() => void stage.current?.requestFullscreen?.()}>Present</Button>
+              <Button onClick={() => window.print()}>Print</Button>
               {isMockMode() ? (
                 <Button disabled title="The PowerPoint file is written by the engine, which mock mode doesn't run.">
                   Download PowerPoint
@@ -469,13 +479,19 @@ export function PitchCanvas({ id }: { id: string }) {
                 </ol>
               </nav>
               <div ref={stage} role="region" aria-label="Slide" className="dotted-canvas flex min-w-0 items-center justify-center rounded-panel p-4 sm:p-8">
-                <SlideCard s={current} pitch={pitch} company={c ? shownName(c) : null} nth={at + 1} names={names} />
+                <SlideCard s={current} pitch={pitch} company={c ? shownName(c) : null} nth={at + 1} names={names} synthetic={synthetic} />
               </div>
               <div className="lg:col-start-2 xl:col-start-3">
                 <Inspector s={current} pitch={pitch} report={report} names={names} />
               </div>
             </div>
-            <p className="text-meta text-muted">Left and right arrow keys move between slides.</p>
+            <p className="text-meta text-muted">Left and right arrow keys move between slides. Print gives every slide, one to a page.</p>
+            {/* The print layout: the whole deck, one slide per page. Not rendered on screen (globals.css). */}
+            <div className="pitch-print" aria-hidden>
+              {slides.map((s, i) => (
+                <SlideCard key={s.key} s={s} pitch={pitch} company={c ? shownName(c) : null} nth={i + 1} names={names} synthetic={synthetic} />
+              ))}
+            </div>
           </div>
         )}
       </div>

@@ -425,3 +425,53 @@ export function useStartFund() {
     onSuccess: () => void client.invalidateQueries({ queryKey: ["fund"] }),
   });
 }
+
+// --- Saved work: rename, notes, delete, export and import (WT-12 routes) ----------------------
+
+export function useRenameScreen() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => unwrap(api.PATCH("/api/screens/{screen_id}", { params: { path: { screen_id: id } }, body: { name } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens, exact: true }),
+  });
+}
+
+export function useRenameWatchlist() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => unwrap(api.PATCH("/api/watchlists/{watchlist_id}", { params: { path: { watchlist_id: id } }, body: { name } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+/** Delete a watchlist. The API wants its exact name back as confirmation. */
+export function useDeleteWatchlist() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => unwrapEmpty(api.DELETE("/api/watchlists/{watchlist_id}", { params: { path: { watchlist_id: id }, query: { confirm: name } } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+/** Set or clear the note on one company of a watchlist. */
+export function useNoteWatchlistItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ticker, note }: { id: string; ticker: string; note: string | null }) => unwrap(api.PATCH("/api/watchlists/{watchlist_id}/items/{ticker}", { params: { path: { watchlist_id: id, ticker } }, body: { note } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.watchlists }),
+  });
+}
+
+/** Every saved screen as one portable file's content (names and filters; no ids, no runs). */
+export function useExportScreens() {
+  return useMutation({ mutationFn: async () => (await unwrap(api.GET("/api/screens/export"))).export });
+}
+
+/** Add the screens in an exported file. An import always creates new screens. */
+export function useImportScreens() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["SavedScreensExport"]) => unwrap(api.POST("/api/screens/import", { body })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens, exact: true }),
+  });
+}
