@@ -163,3 +163,27 @@ html {
     box-shadow: inset 3px 0 0 var(--hand);
   }
 }
+
+/* Home hero: one slow push into the photo, then it holds. Never loops (motion rule 3). */
+@keyframes forest-drift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.07;
+  }
+}
+.forest-drift {
+  animation: forest-drift 40s var(--ease-out) forwards;
+}
+
+/* Page changes don't cross-fade; only a shared forest photo morphs into its place on the next
+   page (Backdrop `shared`). The reduced-motion rule above already stills these. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--dur-shared);
+  animation-timing-function: var(--ease-in-out);
+}
