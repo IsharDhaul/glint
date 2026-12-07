@@ -2,7 +2,7 @@
 
 Fundamentals-first US stock screener. Python engine (uv, DuckDB, polars, FastAPI) + Next.js UI.
 Full spec: docs/SPEC.md · Worktree rules: docs/worktrees/README.md · Status: docs/STATUS.md
-**Start here:** PLAN.md is the working plan after v0.1.0 (waves 5–10: research, pitches, a paper fund run by agents); each worktree's brief is in docs/worktrees/.
+**Start here:** PLAN.md is the working plan after v0.1.0 (waves 5–10: research, pitches, a paper fund run by agents); each worktree's brief is in docs/worktrees/. After the Lamplight UI (WT-40 to WT-51): WT-52 to WT-56, rows in docs/STATUS.md.
 
 ## Principles (never break)
 1. **If a number matters, it comes from the source document.** SEC XBRL filings are tier 1. Market prices are a labelled tier 2. AI never supplies numbers.
@@ -41,8 +41,8 @@ Educational tool. Not investment advice.
 | glint fixtures synthetic [--n 6000] [--seed 7] | synthetic build + data/current.json + web/mocks | live |
 | glint ingest sec [--no-download] [--force-extract] [--covers-only] | download + extract SEC bulk files, fetch cover-page share classes of new 10-K/10-Qs (raw/sec-covers), build companies.parquet; --covers-only: just the covers | live |
 | glint universe --summary / glint universe TICKER / --up-c-candidates | universe counts / one company / multi-class covers the Up-C logic leaves alone (review list) | live |
-| glint ingest prices [--backfill N] | daily bars | (planned WT-02) |
-| glint price TICKER | bars + price stats | (planned WT-02) |
+| glint ingest prices [--backfill N] | daily bars | live |
+| glint price TICKER | bars + price stats | live |
 | glint financials TICKER [--basis fy\|q\|ttm\|mrq] [--periods N] [--sources] / --coverage [--write DB] [--facts-dir DIR] | normalized series / universe coverage | live |
 | glint screen PRESET-OR-FILE [--synthetic] [--explain] [--show N] | run a screen in the terminal (funnel, results, near misses; --explain prints SQL + params) | live |
 | glint metrics TICKER [--category c] [--explain id] [--db PATH] | metrics from a build, by category; --explain: formula, inputs (value, period, tag, accession), result | live |
@@ -51,17 +51,17 @@ Educational tool. Not investment advice.
 | make schedule-install / schedule-remove | optional launchd job: glint refresh at 09:15 London | live |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
 | glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases on the current build; exit 1 on failure | live |
-| glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | (planned WT-12) |
-| glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | (planned WT-21) |
+| glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | live |
+| glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | live |
 | glint text TICKER [--10q] [--accession A] [--json] [--all] | latest annual report (or 10-Q) as sections and verbatim excerpts with offsets: business one-liner, risk headings, customers at 10%+, dated expiries, keyword counts; fetched once into raw/sec-text, cached per extractor version | live |
 | glint valuation TICKER [--dcf growth=8 discount=9 terminal=3 years=10] [--no-comps] [--db PATH] | DCF inputs with sources, DCF and reverse DCF (percent; config defaults for any left out), comps | live |
-| glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | (planned WT-29) |
+| glint research TICKER [--no-llm] | a sourced research report (plain view without a model) | live |
 | glint calls synth [--seed 7] [--out DIR] / glint calls read CALL_ID [--from DIR] [--no-save] | fictional transcripts (12 companies × 8 calls, true labels beside each) in raw/calls/fictional, name-checked against the build / a stress read: rates per 1,000 management words by section, Q&A − prepared, percentile against the company's own earlier calls, evidence spans; saved to user.sqlite | live |
 | glint calls eval [--seed 7] [--only generator\|hard] [--limit N] [--no-save] | question classifier (fast model) on every fictional question plus evals/calls/hard_cases.yaml: precision and recall per label, misses, cost; writes evals/calls/runs/<time>.json and saves each call's labels for the stress read (raw/calls/classified). Costs money (~$0.07) | live |
 | glint pitch TICKER [--long\|--short] [--pptx FILE] | a plain pitch from the latest stored research report (figures and sizing per slide, no prose yet), optional PowerPoint deck | live |
 | glint fund init [--capital N] / nav [--tail N] / ledger [--tail N] / replay [--scenario FILE] | the paper fund: start it at the build's last session; NAV against SPY with positions and risk; the hash-chained ledger; process every unprocessed session and audit the invariants (--scenario: a throwaway fund, never data/user.sqlite) | live |
-| glint fund run | one agent-room run over the fund's saved screens | (planned WT-33) |
-| make eval-agents | agent eval set (manual, costs money) | (planned WT-33) |
+| glint fund run | one agent-room run over the fund's saved screens | live |
+| make eval-agents | agent eval set (manual, costs money) | live |
 
 ## Conventions
 - Percentages are fractions everywhere (0.15). pp stored as fractions. Multiples are x.
