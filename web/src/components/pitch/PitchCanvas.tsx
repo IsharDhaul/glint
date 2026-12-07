@@ -277,7 +277,7 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
                   <span className="num font-semibold text-ink">{claimValue(c)}</span>
                 </p>
                 <p className="mt-0.5 text-meta text-muted">
-                  {claimSource(c)}
+                  {claimSource(c, names)}
                   {c.accession && (
                     <>
                       , accession <Id>{c.accession}</Id>

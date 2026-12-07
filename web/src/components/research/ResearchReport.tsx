@@ -35,7 +35,7 @@ function ClaimRow({ c, names }: { c: Claim; names: Names }) {
       </span>
       <span className="num text-label font-semibold text-ink">{claimValue(c)}</span>
       <span className="col-span-2 text-meta text-muted">
-        {claimSource(c)}
+        {claimSource(c, names)}
         {c.accession && (
           <>
             , accession <Id>{c.accession}</Id>
@@ -83,7 +83,7 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
               </li>
             ))}
           </ol>
-          <p className="mt-1 text-meta text-muted">{claimSource(h.points.at(-1)!)}</p>
+          <p className="mt-1 text-meta text-muted">{claimSource(h.points.at(-1)!, names)}</p>
         </div>
       ))}
     </section>
@@ -208,7 +208,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                     <li key={id}>
                       <p className="text-meta text-muted">{names.get(id)?.name ?? id.replaceAll("_", " ")}</p>
                       <p className="num text-figure-xl font-semibold text-ink">{k ? claimValue(k) : <span className="text-muted" title="Not in this report">—</span>}</p>
-                      <p className="text-meta text-muted">{k ? claimSource(k) : "Not in this report"}</p>
+                      <p className="text-meta text-muted">{k ? claimSource(k, names) : "Not in this report"}</p>
                     </li>
                   );
                 })}

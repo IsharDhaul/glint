@@ -197,6 +197,15 @@ export function formatDateTimeEt(iso: string | null | undefined): string {
 }
 
 /**
+ * The calendar date of an instant in New York, as the as-of line gives it: 2026-12-04 04:52 UTC is
+ * "2026-12-03". A bare date is already a calendar date and is returned as is.
+ */
+export function formatDateEt(iso: string | null | undefined): string {
+  if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  return formatDateTimeEt(iso).slice(0, 10);
+}
+
+/**
  * Format any non-null metric value by unit. Null handling ("—" / "n/m") belongs to NullValue,
  * because it needs the reason code.
  */

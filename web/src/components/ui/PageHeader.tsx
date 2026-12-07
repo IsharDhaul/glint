@@ -32,7 +32,8 @@ export function PageHeader({
       <div aria-hidden className="h-shell bg-linear-to-b/oklab from-ground/80 to-transparent" />
       {children}
       <header className={`mx-auto w-full max-w-290 px-4 sm:px-10 ${compact ? "pt-8 pb-8 sm:pt-10 sm:pb-9" : "pt-10 pb-10 sm:pt-18 sm:pb-14"}`}>
-        {crumb && <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">{crumb}</div>}
+        {/* Small text on the photo gets its own shade, as the as-of line does (HANDOFF §4). */}
+        {crumb && <div className="flex w-fit flex-wrap items-center gap-2.5 rounded-control bg-ground/80 px-2 py-0.5 text-meta text-ink-soft backdrop-blur-sm">{crumb}</div>}
         <div className="mt-3.5 flex flex-wrap items-end gap-6">
           <div className="min-w-0 flex-1 basis-96">
             <h1 className="max-w-215 font-display text-headline font-medium text-ink sm:text-display">{title}</h1>

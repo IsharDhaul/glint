@@ -28,6 +28,20 @@ describe("flag evidence", () => {
     expect(evidenceLabel("share_count_change_yoy", metrics)).toBe("Share count change (YoY)");
     expect(evidenceLabel("prior_fy_end", metrics)).toBe("prior fy end");
   });
+
+  // Every non-metric key the engine's flags write (engine/glint/flags/engine.py), as found on a
+  // real build (WT-52): a name in words and a value in its unit, never "dso change yoy 43.22".
+  it("names and formats every flag's own evidence keys", () => {
+    expect(evidenceLabel("dso_change_yoy", metrics)).toBe("Days sales outstanding, change in a year");
+    expect(formatEvidence("dso_change_yoy", 0.4322, metrics)).toBe("43.2%");
+    expect(formatEvidence("inventory_minus_revenue_growth", 0.25, metrics)).toBe("+25.0 pp");
+    expect(evidenceLabel("cfo_fy0", metrics)).toBe("Operating cash flow, latest fiscal year");
+    expect(formatEvidence("cfo_fy1", -2_500_000, metrics)).toBe(formatValue("usd", -2_500_000));
+    expect(evidenceLabel("equity_mrq", metrics)).toBe("Shareholders' equity, latest quarter");
+    expect(evidenceLabel("market_cap_to_adv", metrics)).toBe("Market cap as a share of a day's dollar volume");
+    expect(evidenceLabel("adv_sessions", metrics)).toBe("Sessions in that average");
+    expect(formatEvidence("change", -0.31, metrics)).toBe("−31.0%");
+  });
 });
 
 describe("sources", () => {

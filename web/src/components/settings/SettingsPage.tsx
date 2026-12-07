@@ -13,7 +13,7 @@ import { DateText, Id } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
 import { useFund, useFundMandate, useMeta, usePutMandate, useUsage } from "@/lib/api/hooks";
 import { sendCommand } from "@/lib/commands";
-import { formatCount, formatDate, formatDateTimeEt, formatFrac, formatUsd } from "@/lib/format";
+import { formatCount, formatDate, formatDateEt, formatDateTimeEt, formatFrac, formatUsd } from "@/lib/format";
 import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
 import { LIMIT_ROWS, limitInput, limitsFrom, limitText, limitUnit, type Limits, sameLimits, spendGroups, spentShare } from "@/lib/settings";
 
@@ -307,7 +307,7 @@ function DataSection() {
             }
             value={<DateText iso={m.built_at}>{formatDateTimeEt(m.built_at)}</DateText>}
           />
-          <Row label="Filings as of" hint="SEC filings, the first tier of source" value={<DateText iso={m.as_of.fundamentals}>{formatDate(m.as_of.fundamentals)}</DateText>} />
+          <Row label="Filings as of" hint="SEC filings, the first tier of source" value={<DateText iso={m.as_of.fundamentals}>{formatDateEt(m.as_of.fundamentals)}</DateText>} />
           <Row label="Prices at the close of" hint="market data, a second tier of source" value={<DateText iso={m.as_of.prices}>{formatDate(m.as_of.prices)}</DateText>} />
           <Row label="Companies in the build" value={m.universe_counts ? formatCount(m.universe_counts.companies) : "unknown"} />
           <Row label="Refresh" hint="the daily job runs it at 09:15 London once installed with make schedule-install" value={<Id>glint refresh</Id>} />

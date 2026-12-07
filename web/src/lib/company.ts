@@ -4,10 +4,45 @@ import type { MetricDefinition } from "./screen/types";
 
 type HistoryPoint = components["schemas"]["HistoryPoint"];
 
-/** Units for flag-evidence keys that aren't registry metric ids (market_cap_implausible). */
+/**
+ * Flag-evidence keys that aren't registry metric ids (engine/glint/flags/engine.py): their unit
+ * and their name. `fy0` is the latest fiscal year, `fy1` the one before (metrics/inputs.py).
+ */
 const EVIDENCE_UNITS: Record<string, Unit> = {
   avg_dollar_volume_recent: "usd",
   market_cap_to_adv: "frac",
+  dso_change_yoy: "frac",
+  inventory_minus_revenue_growth: "pp",
+  equity_mrq: "usd",
+  cfo_fy0: "usd",
+  cfo_fy1: "usd",
+  net_income_fy0: "usd",
+  net_income_fy1: "usd",
+  change: "frac",
+  value: "usd",
+  first_filed_value: "usd",
+};
+const EVIDENCE_NAMES: Record<string, string> = {
+  avg_dollar_volume_recent: "Average daily dollar volume, recent sessions",
+  adv_sessions: "Sessions in that average",
+  market_cap_to_adv: "Market cap as a share of a day's dollar volume",
+  shares_as_of: "Share count as of",
+  price_as_of: "Price as of",
+  dso_change_yoy: "Days sales outstanding, change in a year",
+  inventory_minus_revenue_growth: "Inventory growth minus revenue growth",
+  equity_mrq: "Shareholders' equity, latest quarter",
+  cfo_fy0: "Operating cash flow, latest fiscal year",
+  cfo_fy1: "Operating cash flow, fiscal year before",
+  net_income_fy0: "Net income, latest fiscal year",
+  net_income_fy1: "Net income, fiscal year before",
+  last_annual_date: "Last annual report",
+  nt_filing_12m: "Late-filing notice in the last 12 months",
+  fy_end_changed: "Fiscal year-end changed",
+  line_item: "Line item",
+  period_end: "Period end",
+  value: "Value as filed now",
+  first_filed_value: "Value as first filed",
+  change: "Change since first filed",
 };
 
 /**
@@ -26,9 +61,9 @@ export function formatEvidence(key: string, value: unknown, metrics: Map<string,
   return JSON.stringify(value);
 }
 
-/** Readable evidence key: the metric's name, else the key with underscores as spaces. */
+/** Readable evidence key: the metric's name, else the flag's own name for it, else the key with spaces. */
 export function evidenceLabel(key: string, metrics: Map<string, MetricDefinition>): string {
-  return metrics.get(key)?.name ?? key.replace(/_/g, " ");
+  return metrics.get(key)?.name ?? EVIDENCE_NAMES[key] ?? key.replace(/_/g, " ");
 }
 
 /** Only real EDGAR archive URLs become links (mock and malformed ones stay plain text). */
