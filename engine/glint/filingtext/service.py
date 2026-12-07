@@ -154,3 +154,28 @@ async def read_filing_text(
         async with gateway() as gw:
             fetched = await fetch_filing(gw, paths.raw_dir, filing)
     return company, extract_folder(fetched, cfg, company.name), folder
+
+
+def cached_filing_text(
+    ticker: str, paths: Paths, cfg: FilingTextConfig | None = None
+) -> tuple[FilingText | None, bool, str | None]:
+    """The latest annual report's extraction from documents already on disk: never the network.
+
+    Returns `(filing, fetched, message)`. `fetched` is False when the filing is known but its
+    documents haven't been fetched (`glint text TICKER` fetches them once); `message` says what
+    is missing when `filing` is None."""
+    cfg = cfg or load_config()
+    try:
+        company = resolve_company(ticker, paths)
+        filing = find_filing(company, paths, cfg.forms.annual)
+    except FilingTextError as exc:
+        return None, True, exc.message
+    fetched = cached_filing(paths.raw_dir, filing)
+    if fetched is None:
+        return (
+            None,
+            False,
+            f"{company.ticker}'s {filing.form} ({filing.accession}) hasn't been fetched yet:"
+            f" run `glint text {company.ticker}` once.",
+        )
+    return extract_folder(fetched, cfg, company.name), True, None

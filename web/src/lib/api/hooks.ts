@@ -33,6 +33,7 @@ export const queryKeys = {
   fundMandate: ["fund", "mandate"] as const,
   debates: ["room", "debates"] as const,
   debate: (id: string) => ["room", "debate", id] as const,
+  filingText: (ticker: string) => ["filing-text", ticker] as const,
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
@@ -259,4 +260,9 @@ export function useDecide(id: string) {
       void client.invalidateQueries({ queryKey: queryKeys.fund });
     },
   });
+}
+
+/** The latest annual report's sections and verbatim excerpts, from documents already fetched. Never fetches. */
+export function useFilingText(ticker: string) {
+  return useQuery({ queryKey: queryKeys.filingText(ticker), queryFn: () => unwrap(api.GET("/api/filings/{ticker}/text", { params: { path: { ticker } } })), ...STATIC });
 }

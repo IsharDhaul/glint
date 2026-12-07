@@ -177,6 +177,7 @@ def test_every_openapi_path_is_covered() -> None:
         "/api/fund/positions",
         "/api/fund/nav",
         "/api/fund/ledger",
+        "/api/filings/{ticker}/text",
     }
     assert paths == covered
 

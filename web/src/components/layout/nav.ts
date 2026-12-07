@@ -42,12 +42,6 @@ export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; w
 export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn: string; what: string }> = {
   "/pitches": { title: "Pitches", photo: "pitch-clearing", builtIn: "WT-47", what: "Long and short pitches made from a research report, with PowerPoint and print exports." },
   "/pitches/[id]": { title: "Pitch", photo: "pitch-clearing", builtIn: "WT-47", what: "One pitch on its canvas. Every number comes from the research digest." },
-  "/research/[ticker]/filing": {
-    title: "Annual report",
-    photo: "filing-falls",
-    builtIn: "A follow-up to WT-45",
-    what: "The company's latest 10-K read from most to least important: what moved this year, where revenue comes from, cash and debt, risk factors, and the filing's own text. The engine reads filings already (glint text); it needs an API route before this page can show them.",
-  },
   "/settings": { title: "Settings", photo: "settings-roots", builtIn: "WT-51", what: "The mandate, the autonomy gate, this month's model spend against the budget, appearance and data." },
   "/saved": { title: "Saved screens", photo: "saved-trail", builtIn: "WT-51", what: "Saved screens and watchlists, with each screen's run history per build." },
   "/lab": { title: "Lab", photo: "home-teal-mist", builtIn: "WT-49", what: "Labelled previews of what is being built next, replaying recorded sample data." },

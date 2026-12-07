@@ -1,0 +1,877 @@
+{
+  "AAPL": {
+    "build_id": "synthetic",
+    "filing": {
+      "accession": "0000320193-26-000026",
+      "cik": "0000320193",
+      "company_name": "Apple Inc.",
+      "customers": [
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 173851,
+            "section": "8",
+            "start": 173665,
+            "text": "As of both September 26, 2026 and September 27, 2025, the Company had one customer that represented 10% or more of total trade receivables, which accounted for 13% and 12%, respectively."
+          },
+          "percents": [
+            {
+              "accession": "0000320193-26-000026",
+              "document": "aapl-20260926.htm",
+              "end": 173768,
+              "section": "8",
+              "start": 173765,
+              "text": "10%"
+            },
+            {
+              "accession": "0000320193-26-000026",
+              "document": "aapl-20260926.htm",
+              "end": 173828,
+              "section": "8",
+              "start": 173825,
+              "text": "13%"
+            },
+            {
+              "accession": "0000320193-26-000026",
+              "document": "aapl-20260926.htm",
+              "end": 173836,
+              "section": "8",
+              "start": 173833,
+              "text": "12%"
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "chars": 232461,
+          "name": "aapl-20260926.htm",
+          "read": true,
+          "reason": "primary document",
+          "sha256": "0075b97f25536b0191f03f6a9041989a23186b824a96072c8c42ebdbba02894a",
+          "type": "10-K"
+        }
+      ],
+      "expiries": [
+        {
+          "date": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 216870,
+            "section": "9B",
+            "start": 216853,
+            "text": "December 31, 2027"
+          },
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 216942,
+            "section": "9B",
+            "start": 216819,
+            "text": "Ms. O’Brien’s plan will expire on December 31, 2027, subject to early termination in accordance with the terms of the plan."
+          }
+        },
+        {
+          "date": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 217050,
+            "section": "9B",
+            "start": 217033,
+            "text": "November 24, 2025"
+          },
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 217106,
+            "section": "9B",
+            "start": 216943,
+            "text": "Trading will not commence under the plan until Ms. O’Brien’s previous trading plan, dated November 24, 2025, is terminated or expires in accordance with its terms."
+          }
+        }
+      ],
+      "extractor_version": "v2-51518789-7f3669a5",
+      "filed": "2026-11-03",
+      "form": "10-K",
+      "keywords": [
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {},
+          "keyword": "going concern",
+          "total": 0
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "8": 1
+          },
+          "keyword": "material weakness",
+          "total": 1
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {},
+          "keyword": "restatement",
+          "total": 0
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 3
+          },
+          "keyword": "impairment",
+          "total": 3
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "7": 1
+          },
+          "keyword": "goodwill",
+          "total": 1
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 22,
+            "3": 2,
+            "8": 1
+          },
+          "keyword": "litigation",
+          "total": 25
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 16,
+            "3": 9,
+            "7": 3
+          },
+          "keyword": "investigation",
+          "total": 28
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {},
+          "keyword": "covenant",
+          "total": 0
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 1
+          },
+          "keyword": "default",
+          "total": 1
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 11,
+            "7": 14
+          },
+          "keyword": "tariff",
+          "total": 25
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 2
+          },
+          "keyword": "export control",
+          "total": 2
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 1
+          },
+          "keyword": "sanction",
+          "total": 1
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 3,
+            "1A": 6,
+            "7": 5,
+            "8": 8
+          },
+          "keyword": "China",
+          "total": 22
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 1,
+            "1A": 10,
+            "7": 1
+          },
+          "keyword": "supply chain",
+          "total": 12
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 2,
+            "1A": 5,
+            "8": 1
+          },
+          "keyword": "shortage",
+          "total": 8
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 1,
+            "1A": 9,
+            "1C": 10
+          },
+          "keyword": "cybersecurity",
+          "total": 20
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {},
+          "keyword": "restructuring",
+          "total": 0
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {},
+          "keyword": "layoff",
+          "total": 0
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 1,
+            "8": 2
+          },
+          "keyword": "concentration",
+          "total": 3
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 2,
+            "7": 1
+          },
+          "keyword": "inflation",
+          "total": 3
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1A": 1
+          },
+          "keyword": "recession",
+          "total": 1
+        },
+        {
+          "boilerplate_skipped": 0,
+          "by_section": {
+            "1": 7,
+            "1A": 45,
+            "7": 1,
+            "8": 2
+          },
+          "keyword": "artificial intelligence",
+          "total": 55
+        }
+      ],
+      "one_liner": {
+        "accession": "0000320193-26-000026",
+        "document": "aapl-20260926.htm",
+        "end": 8679,
+        "section": "1",
+        "start": 8524,
+        "text": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+      },
+      "one_liner_null_reason": null,
+      "primary_document": "aapl-20260926.htm",
+      "report_date": "2026-09-26",
+      "risk_headings": [
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 30330,
+            "section": "1A",
+            "start": 30298,
+            "text": "Macroeconomic and Industry Risks"
+          },
+          "level": 1
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 30436,
+            "section": "1A",
+            "start": 30331,
+            "text": "The Company’s operations and performance depend significantly on global and regional economic conditions."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 32356,
+            "section": "1A",
+            "start": 32117,
+            "text": "The Company’s business can be impacted by political events, trade and other international disputes, geopolitical tensions, conflict, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 39463,
+            "section": "1A",
+            "start": 39272,
+            "text": "Global markets for the Company’s products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 43904,
+            "section": "1A",
+            "start": 43890,
+            "text": "Business Risks"
+          },
+          "level": 1
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 44073,
+            "section": "1A",
+            "start": 43905,
+            "text": "To remain competitive and stimulate customer demand, the Company must successfully manage frequent introductions and transitions of products, services and technologies."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 46604,
+            "section": "1A",
+            "start": 46442,
+            "text": "The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 48576,
+            "section": "1A",
+            "start": 48394,
+            "text": "Future operating results depend upon the Company’s ability to obtain components, compute capacity and storage resources in sufficient quantities and on commercially reasonable terms."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 53388,
+            "section": "1A",
+            "start": 53206,
+            "text": "The Company’s products, services and technologies, including artificial intelligence technologies and features, may be affected from time to time by design and manufacturing defects."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 56789,
+            "section": "1A",
+            "start": 56638,
+            "text": "The Company is exposed to the risk of write-downs on the value of its inventory and other assets, in addition to purchase commitment cancellation risk."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 58188,
+            "section": "1A",
+            "start": 58035,
+            "text": "The Company relies on access to third-party intellectual property, which may not be available to the Company on commercially reasonable terms, or at all."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 59863,
+            "section": "1A",
+            "start": 59766,
+            "text": "The Company’s future performance depends in part on support from third-party software developers."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 63786,
+            "section": "1A",
+            "start": 63617,
+            "text": "The Company may be unable to obtain or create digital content that appeals to the Company’s customers or to make such content available on commercially reasonable terms."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 65248,
+            "section": "1A",
+            "start": 64994,
+            "text": "The Company’s success depends largely on the talents and efforts of its team members, the continued service and availability of highly skilled employees, including key personnel, and the Company’s ability to nurture its distinctive and inclusive culture."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 67076,
+            "section": "1A",
+            "start": 67005,
+            "text": "The Company depends on the performance of carriers and other resellers."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 68410,
+            "section": "1A",
+            "start": 68293,
+            "text": "The Company’s business and reputation are impacted by information technology system failures and network disruptions."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 69963,
+            "section": "1A",
+            "start": 69793,
+            "text": "The Company experiences cybersecurity incidents and inadvertent losses and unauthorized access to or releases of confidential information, including personal information."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 75182,
+            "section": "1A",
+            "start": 75010,
+            "text": "Investment in new business strategies, commercial relationships and acquisitions could disrupt the Company’s ongoing business and present risks not originally contemplated."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 77087,
+            "section": "1A",
+            "start": 76882,
+            "text": "Issues related to artificial intelligence may result in reputational, competitive and financial harm to the Company, regulatory action, legal liability, and other adverse effects to the Company’s business."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 81550,
+            "section": "1A",
+            "start": 81513,
+            "text": "Legal and Regulatory Compliance Risks"
+          },
+          "level": 1
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 81659,
+            "section": "1A",
+            "start": 81551,
+            "text": "The Company is subject to the risks of adverse impacts from legal proceedings and government investigations."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 88070,
+            "section": "1A",
+            "start": 87969,
+            "text": "The Company is subject to the risks and costs of complex and changing laws and regulations worldwide."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 92186,
+            "section": "1A",
+            "start": 91991,
+            "text": "Varied stakeholder expectations about social and other issues expose the Company to potential liabilities, increased costs, reputational harm, and other adverse effects on the Company’s business."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 93851,
+            "section": "1A",
+            "start": 93612,
+            "text": "The technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 101279,
+            "section": "1A",
+            "start": 101090,
+            "text": "The Company’s business is subject to a variety of U.S. and international laws, rules, policies and other obligations regarding the collection, use, protection and transfer of personal data."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 105443,
+            "section": "1A",
+            "start": 105428,
+            "text": "Financial Risks"
+          },
+          "level": 1
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 105585,
+            "section": "1A",
+            "start": 105444,
+            "text": "The Company’s net sales, gross margins and results of operations are subject to volatility and downward pressure due to a variety of factors."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 108151,
+            "section": "1A",
+            "start": 108010,
+            "text": "The Company’s financial performance is subject to risks associated with changes in the value of the U.S. dollar relative to local currencies."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 110151,
+            "section": "1A",
+            "start": 110054,
+            "text": "The Company is exposed to credit risk and fluctuations in the values of its investment portfolio."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 111089,
+            "section": "1A",
+            "start": 110857,
+            "text": "The Company is exposed to credit risk on its trade accounts receivable, vendor non-trade receivables and prepayments related to long-term supply agreements, and this risk is heightened during periods when economic conditions worsen."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 112716,
+            "section": "1A",
+            "start": 112567,
+            "text": "The Company is subject to changes in tax rates, the adoption of new U.S. or international tax legislation and exposure to additional tax liabilities."
+          },
+          "level": 2
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 114361,
+            "section": "1A",
+            "start": 114348,
+            "text": "General Risks"
+          },
+          "level": 1
+        },
+        {
+          "excerpt": {
+            "accession": "0000320193-26-000026",
+            "document": "aapl-20260926.htm",
+            "end": 114420,
+            "section": "1A",
+            "start": 114362,
+            "text": "The price of the Company’s stock is subject to volatility."
+          },
+          "level": 2
+        }
+      ],
+      "risk_headings_null_reason": null,
+      "searched_null_reason": null,
+      "sections": [
+        {
+          "body_start": 8504,
+          "document": "aapl-20260926.htm",
+          "end": 29229,
+          "key": "1",
+          "mode": "item",
+          "start": 8488,
+          "title": "Item 1. Business"
+        },
+        {
+          "body_start": 29250,
+          "document": "aapl-20260926.htm",
+          "end": 115782,
+          "key": "1A",
+          "mode": "item",
+          "start": 29229,
+          "title": "Item 1A. Risk Factors"
+        },
+        {
+          "body_start": 115816,
+          "document": "aapl-20260926.htm",
+          "end": 115823,
+          "key": "1B",
+          "mode": "item",
+          "start": 115782,
+          "title": "Item 1B. Unresolved Staff Comments"
+        },
+        {
+          "body_start": 115845,
+          "document": "aapl-20260926.htm",
+          "end": 118522,
+          "key": "1C",
+          "mode": "item",
+          "start": 115823,
+          "title": "Item 1C. Cybersecurity"
+        },
+        {
+          "body_start": 118540,
+          "document": "aapl-20260926.htm",
+          "end": 119006,
+          "key": "2",
+          "mode": "item",
+          "start": 118522,
+          "title": "Item 2. Properties"
+        },
+        {
+          "body_start": 119031,
+          "document": "aapl-20260926.htm",
+          "end": 124212,
+          "key": "3",
+          "mode": "item",
+          "start": 119006,
+          "title": "Item 3. Legal Proceedings"
+        },
+        {
+          "body_start": 124243,
+          "document": "aapl-20260926.htm",
+          "end": 124301,
+          "key": "4",
+          "mode": "item",
+          "start": 124212,
+          "title": "Item 4. Mine Safety Disclosures"
+        },
+        {
+          "body_start": 124417,
+          "document": "aapl-20260926.htm",
+          "end": 127408,
+          "key": "5",
+          "mode": "item",
+          "start": 124301,
+          "title": "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities"
+        },
+        {
+          "body_start": 127426,
+          "document": "aapl-20260926.htm",
+          "end": 127460,
+          "key": "6",
+          "mode": "item",
+          "start": 127408,
+          "title": "Item 6. [Reserved]"
+        },
+        {
+          "body_start": 127553,
+          "document": "aapl-20260926.htm",
+          "end": 145075,
+          "key": "7",
+          "mode": "item",
+          "start": 127460,
+          "title": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations"
+        },
+        {
+          "body_start": 145142,
+          "document": "aapl-20260926.htm",
+          "end": 148093,
+          "key": "7A",
+          "mode": "item",
+          "start": 145075,
+          "title": "Item 7A. Quantitative and Qualitative Disclosures About Market Risk"
+        },
+        {
+          "body_start": 148144,
+          "document": "aapl-20260926.htm",
+          "end": 211661,
+          "key": "8",
+          "mode": "item",
+          "start": 148093,
+          "title": "Item 8. Financial Statements and Supplementary Data"
+        },
+        {
+          "body_start": 211753,
+          "document": "aapl-20260926.htm",
+          "end": 211760,
+          "key": "9",
+          "mode": "item",
+          "start": 211661,
+          "title": "Item 9. Changes in and Disagreements with Accountants on Accounting and Financial Disclosure"
+        },
+        {
+          "body_start": 211792,
+          "document": "aapl-20260926.htm",
+          "end": 216256,
+          "key": "9A",
+          "mode": "item",
+          "start": 211760,
+          "title": "Item 9A. Controls and Procedures"
+        },
+        {
+          "body_start": 216282,
+          "document": "aapl-20260926.htm",
+          "end": 217107,
+          "key": "9B",
+          "mode": "item",
+          "start": 216256,
+          "title": "Item 9B. Other Information"
+        },
+        {
+          "body_start": 217183,
+          "document": "aapl-20260926.htm",
+          "end": 217209,
+          "key": "9C",
+          "mode": "item",
+          "start": 217107,
+          "title": "Item 9C. Disclosure Regarding Foreign Jurisdictions that Prevent Inspections"
+        },
+        {
+          "body_start": 217272,
+          "document": "aapl-20260926.htm",
+          "end": 217607,
+          "key": "10",
+          "mode": "item",
+          "start": 217209,
+          "title": "Item 10. Directors, Executive Officers and Corporate Governance"
+        },
+        {
+          "body_start": 217638,
+          "document": "aapl-20260926.htm",
+          "end": 217764,
+          "key": "11",
+          "mode": "item",
+          "start": 217607,
+          "title": "Item 11. Executive Compensation"
+        },
+        {
+          "body_start": 217867,
+          "document": "aapl-20260926.htm",
+          "end": 217993,
+          "key": "12",
+          "mode": "item",
+          "start": 217764,
+          "title": "Item 12. Security Ownership of Certain Beneficial Owners and Management and Related Stockholder Matters"
+        },
+        {
+          "body_start": 218075,
+          "document": "aapl-20260926.htm",
+          "end": 218201,
+          "key": "13",
+          "mode": "item",
+          "start": 217993,
+          "title": "Item 13. Certain Relationships and Related Transactions, and Director Independence"
+        },
+        {
+          "body_start": 218248,
+          "document": "aapl-20260926.htm",
+          "end": 218415,
+          "key": "14",
+          "mode": "item",
+          "start": 218201,
+          "title": "Item 14. Principal Accountant Fees and Services"
+        },
+        {
+          "body_start": 218465,
+          "document": "aapl-20260926.htm",
+          "end": 230295,
+          "key": "15",
+          "mode": "item",
+          "start": 218415,
+          "title": "Item 15. Exhibit and Financial Statement Schedules"
+        },
+        {
+          "body_start": 230321,
+          "document": "aapl-20260926.htm",
+          "end": 232461,
+          "key": "16",
+          "mode": "item",
+          "start": 230295,
+          "title": "Item 16. Form 10-K Summary"
+        }
+      ],
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    },
+    "message": null,
+    "null_reason": null,
+    "ticker": "AAPL"
+  }
+}

@@ -1046,6 +1046,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/filings/{ticker}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filing Text */
+        get: operations["filing_text_api_filings__ticker__text_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1407,6 +1424,12 @@ export interface components {
             /** @default fail */
             missing: components["schemas"]["MissingPolicy"];
         };
+        /** CustomerMention */
+        CustomerMention: {
+            excerpt: components["schemas"]["Excerpt"];
+            /** Percents */
+            percents: components["schemas"]["Excerpt"][];
+        };
         /**
          * DcfAssumptions
          * @description Fractions. Allowed ranges come from config/valuation.yaml.
@@ -1636,6 +1659,21 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** DocumentInfo */
+        DocumentInfo: {
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Read */
+            read: boolean;
+            /** Reason */
+            reason: string;
+            /** Chars */
+            chars: number;
+            /** Sha256 */
+            sha256: string;
+        };
         /**
          * ErrorCode
          * @enum {string}
@@ -1676,17 +1714,101 @@ export interface components {
             /** Feature */
             feature: string;
         };
+        /** Excerpt */
+        Excerpt: {
+            /** Accession */
+            accession: string;
+            /** Document */
+            document: string;
+            /** Section */
+            section: string | null;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Text */
+            text: string;
+        };
         /**
          * Exchange
          * @enum {string}
          */
         Exchange: "NYSE" | "Nasdaq" | "NYSE American" | "TXSE" | "CBOE" | "OTC";
+        /** Expiry */
+        Expiry: {
+            excerpt: components["schemas"]["Excerpt"];
+            date: components["schemas"]["Excerpt"];
+        };
         /** Factor */
         Factor: {
             /** Metric */
             metric: string;
             /** Weight */
             weight: number;
+        };
+        /** FilingText */
+        FilingText: {
+            /** Cik */
+            cik: string;
+            /** Company Name */
+            company_name: string | null;
+            /** Accession */
+            accession: string;
+            /** Form */
+            form: string;
+            /**
+             * Filed
+             * Format: date
+             */
+            filed: string;
+            /** Report Date */
+            report_date: string | null;
+            /** Primary Document */
+            primary_document: string;
+            /** Url */
+            url: string;
+            /** Extractor Version */
+            extractor_version: string;
+            /** Documents */
+            documents: components["schemas"]["DocumentInfo"][];
+            /** Sections */
+            sections: components["schemas"]["SectionInfo"][];
+            one_liner: components["schemas"]["Excerpt"] | null;
+            /** One Liner Null Reason */
+            one_liner_null_reason: ("no_section" | "not_in_form" | "not_found" | "too_long") | null;
+            /** Risk Headings */
+            risk_headings: components["schemas"]["RiskHeading"][];
+            /** Risk Headings Null Reason */
+            risk_headings_null_reason: ("no_section" | "not_in_form" | "not_found" | "too_long") | null;
+            /** Customers */
+            customers: components["schemas"]["CustomerMention"][] | null;
+            /** Expiries */
+            expiries: components["schemas"]["Expiry"][] | null;
+            /** Keywords */
+            keywords: components["schemas"]["KeywordCount"][] | null;
+            /** Searched Null Reason */
+            searched_null_reason: ("no_section" | "not_in_form" | "not_found" | "too_long") | null;
+        };
+        /** FilingTextResponse */
+        FilingTextResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Ticker */
+            ticker: string;
+            filing: components["schemas"]["FilingText"] | null;
+            /**
+             * Null Reason
+             * @description Why `filing` is null; else null
+             */
+            null_reason: ("synthetic_build" | "not_fetched" | "unavailable") | null;
+            /**
+             * Message
+             * @description What to do about it, in a sentence; else null
+             */
+            message: string | null;
         };
         /**
          * FilterChange
@@ -1981,6 +2103,19 @@ export interface components {
          * @enum {string}
          */
         JobStatus: "queued" | "running" | "done" | "failed";
+        /** KeywordCount */
+        KeywordCount: {
+            /** Keyword */
+            keyword: string;
+            /** Total */
+            total: number;
+            /** By Section */
+            by_section: {
+                [key: string]: number;
+            };
+            /** Boilerplate Skipped */
+            boilerplate_skipped: number;
+        };
         /**
          * Kind
          * @enum {string}
@@ -2892,6 +3027,12 @@ export interface components {
                 [key: string]: components["schemas"]["CellNote"];
             };
         };
+        /** RiskHeading */
+        RiskHeading: {
+            excerpt: components["schemas"]["Excerpt"];
+            /** Level */
+            level: number;
+        };
         /**
          * RoomEvent
          * @description One SSE event per finished turn, check or decision; a turn only after grounding (D21).
@@ -3171,6 +3312,26 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHit"][];
+        };
+        /** SectionInfo */
+        SectionInfo: {
+            /** Document */
+            document: string;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Start */
+            start: number;
+            /** Body Start */
+            body_start: number;
+            /** End */
+            end: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "item" | "heading";
         };
         /**
          * Sector
@@ -8114,6 +8275,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModeResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    filing_text_api_filings__ticker__text_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilingTextResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
