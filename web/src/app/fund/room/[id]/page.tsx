@@ -1,8 +1,8 @@
-import { StubPage } from "@/components/layout/StubPage";
+import { DebateView } from "@/components/room/DebateView";
 
-// Stub; WT-48 builds the page (docs/design/HANDOFF.md §7).
 export const metadata = { title: "Debate · Glint" };
 
-export default function DebatePage() {
-  return <StubPage route="/fund/room/[id]" />;
+export default async function DebatePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <DebateView id={decodeURIComponent(id)} />;
 }

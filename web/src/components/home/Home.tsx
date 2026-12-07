@@ -393,7 +393,7 @@ export function Home() {
           <Step n={3} title="Pitch" body="Turn a report into a long or short pitch, with the source of every number on the slide and a size taken from the mandate." href="/pitches" cta="See what the pitch page will hold" photo="pitch-clearing">
             <PitchSample />
           </Step>
-          <Step n={4} title="Debate" body="The analyst proposes, the risk manager pushes back, the portfolio manager sizes. Between turns a pure function checks the mandate; no agent or prompt can override it." href="/fund/room" cta="See what the agent room will hold" photo="room-mushrooms">
+          <Step n={4} title="Debate" body="The analyst proposes, the risk manager pushes back, the portfolio manager sizes. Between turns a pure function checks the mandate; no agent or prompt can override it." href="/fund/room" cta="Open the agent room" photo="room-mushrooms">
             <DebateSample />
           </Step>
           <Step n={5} title="Fund" body="Approved orders fill at the next close. Value is tracked against SPY, and every decision goes into a ledger that can't be edited." href="/fund" cta="Open your fund" photo="home-tall-trees">
@@ -509,8 +509,8 @@ export function Home() {
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
-              ["Here now", "The screener, company pages, research reports, the call reader and the fund with its ledger."],
-              ["Being built", "The agent room, pitch decks, and the annual report read from most to least important."],
+              ["Here now", "The screener, company pages, research reports, the call reader, the agent room and the fund with its ledger."],
+              ["Being built", "Pitch decks, and the annual report read from most to least important."],
               ["Later, behind gates", "Agents acting on their own inside the mandate, once a track record earns it. Real capital only after a separate, written gate."],
             ].map(([t, b]) => (
               <li key={t} className="rounded-panel bg-paper/80 p-6 ring-1 ring-line">

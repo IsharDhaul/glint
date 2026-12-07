@@ -61,6 +61,10 @@ function user(method: "get" | "post" | "put" | "patch" | "delete", path: string,
 const confirmOf = (url: URL) => url.searchParams.get("confirm");
 
 // Fixed paths (export, import) come before /:id so they aren't read as an id.
+type RoomMock = { debates: S["DebateListResponse"]; debate: Record<string, S["DebateResponse"]> };
+/** Decisions taken in this tab (mock mode only). Cleared on reload. */
+const decided = new Map<string, S["DebateResponse"]>();
+
 const userHandlers: HttpHandler[] = [
   user("get", "/api/me", () => userStore.me()),
   user("get", "/api/me/settings", () => userStore.getSettings()),
@@ -135,6 +139,63 @@ export const handlers: HttpHandler[] = [
     if (blocked) return blocked;
     const all = (await import("../../mocks/research.json")).default as unknown as Record<string, S["ResearchResponse"]>;
     return HttpResponse.json<S["ResearchResponse"]>(all[String(params.ticker).toUpperCase()] ?? { build_id: buildId, report: null });
+  }),
+
+  // The agent room (WT-33): one recorded debate, replayed by the engine into web/mocks/room.json.
+  // A decision made in mock mode lives in this tab's memory only: nothing is ordered anywhere.
+  http.get("*/api/room/debates", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const room = (await import("../../mocks/room.json")).default as unknown as RoomMock;
+    return HttpResponse.json({ ...room.debates, debates: room.debates.debates.map((d) => ({ ...d, status: decided.get(d.id)?.debate.status ?? d.status })) });
+  }),
+
+  http.get("*/api/room/debates/:id", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const id = String(params.id);
+    const room = (await import("../../mocks/room.json")).default as unknown as RoomMock;
+    const hit = decided.get(id) ?? room.debate[id];
+    return hit ? HttpResponse.json(hit) : error(404, "NOT_FOUND", `No debate '${id}'`);
+  }),
+
+  http.post("*/api/room/decisions/:id", async ({ params, request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const id = String(params.id);
+    const room = (await import("../../mocks/room.json")).default as unknown as RoomMock;
+    const hit = decided.get(id) ?? room.debate[id];
+    if (!hit) return error(404, "NOT_FOUND", `No debate '${id}'`);
+    if (hit.debate.status !== "awaiting_decision") return error(422, "INVALID_REQUEST", "This debate isn't waiting for a decision.");
+    const body = (await request.json()) as S["DecisionRequest"];
+    // The engine's rule: approve at any size up to the checked size (the latest proposal, within
+    // every limit); a size under the portfolio manager's is recorded as a resize.
+    const turns = [...hit.debate.turns].sort((a, b) => a.order - b.order);
+    const size = (agent: S["AgentRole"]) => turns.filter((t) => t.agent === agent).at(-1)?.output?.size as number | undefined;
+    const check = hit.debate.checks.at(-1);
+    const checked = Math.min(size("analyst") ?? 0, check?.max_size ?? 0);
+    const pm = Math.min(size("pm") ?? checked, checked);
+    const asked = body.size ?? pm;
+    if (body.outcome === "approve" && asked > checked + 1e-9) return error(422, "INVALID_REQUEST", "That size is past the checked size.");
+    const triggers = (turns.filter((t) => t.agent === "pm").at(-1)?.output?.exit_triggers ?? []) as { kind: string; threshold: number }[];
+    const next: S["DebateResponse"] = {
+      ...hit,
+      debate: {
+        ...hit.debate,
+        status: "decided",
+        decision: {
+          mode: "human",
+          actor: "you",
+          outcome: body.outcome === "reject" ? "reject" : asked < pm - 1e-9 ? "resize" : "approve",
+          size: body.outcome === "reject" ? null : asked,
+          reason: body.reason ?? null,
+          exit_triggers: body.outcome === "reject" ? [] : triggers.map((t) => `${t.kind}:${t.threshold}`),
+          created_at: hit.debate.created_at,
+        },
+      },
+    };
+    decided.set(id, next);
+    return HttpResponse.json<S["DecisionResponse"]>(next);
   }),
 
   // The paper fund (WT-26): the illustrative fund the fixture writes. Read-only in mock mode.

@@ -41,6 +41,7 @@ from glint.fund import engine
 from glint.fund import store as funds
 from glint.fund.broker import PaperBroker
 from glint.fund.clock import ReplayClock
+from glint.fund.ledger import WALL, Recorder
 from glint.fund.prices import PriceBook
 from glint.llm.budget import month_to_date
 from glint.llm.client import Completion, Gateway
@@ -86,10 +87,17 @@ def suite_holding(cur: duckdb.DuckDBPyConnection, cik: str) -> str:
 
 @contextmanager
 def suite_world(
-    gateway: Gateway, folder: Path, *, holding_weight: float | None = None
+    gateway: Gateway,
+    folder: Path,
+    *,
+    holding_weight: float | None = None,
+    rec: Recorder = WALL,
 ) -> Generator[SuiteWorld]:
     """Build everything in `folder`; `gateway` answers the debate (its user db is replaced).
-    `holding_weight`: buy the holding to about this weight instead of `HOLDING_SHARES` (evals)."""
+    `holding_weight`: buy the holding to about this weight instead of `HOLDING_SHARES` (evals).
+    `rec`: where row ids and stamps come from; mock mode passes a deterministic one so the
+    exported debate regenerates byte for byte. Ids and stamps aren't in any request, so the
+    recordings replay under either."""
     path = folder / "suite.duckdb"
     cik = write_suite_build(path)
     cur = duckdb.connect(str(path), read_only=True)
@@ -106,22 +114,22 @@ def suite_world(
             cur, cik, registry=load_registry(treat_all_as_live=True), build_id=BUILD_ID,
             valuation=load_valuation(), filing=None, filing_null_reason=NO_FILING,
             user_db=user_db, gateway=None, tickers=None, no_llm=True,
-            clock=lambda: REPORT_CLOCK,
+            clock=lambda: REPORT_CLOCK, make_id=rec.new_id,
         )  # fmt: skip
         start, debate_at = prices.calendar[-3], prices.calendar[-2]
         with closing(user_db.connect()) as con:
-            f = funds.start(con, owner, inception=start)
-            engine.advance(con, owner, f.id, prices, start)
+            f = funds.start(con, owner, inception=start, rec=rec)
+            engine.advance(con, owner, f.id, prices, start, rec=rec)
             shares = HOLDING_SHARES
             if holding_weight is not None:
                 close = prices.close(holding, start)
                 assert close is not None
                 shares = float(math.floor(holding_weight * f.starting_capital / close))
-            PaperBroker(con, owner, prices, ReplayClock(prices.calendar, start)).submit(
+            PaperBroker(con, owner, prices, ReplayClock(prices.calendar, start), rec).submit(
                 OrderRequest(fund_id=f.id, ticker=holding, side=OrderSide.BUY,
                              quantity=shares)
             )  # fmt: skip
-            engine.advance(con, owner, f.id, prices, debate_at)  # the holding fills
+            engine.advance(con, owner, f.id, prices, debate_at, rec=rec)  # the holding fills
         known = synthetic_tickers(path)
         local = _local_gateway(gateway, user_db)
         room = Room(
@@ -130,6 +138,7 @@ def suite_world(
             gateway=local,
             clock=ReplayClock(prices.calendar, debate_at),
             tickers=lambda t: t in known,
+            rec=rec,
         )
         yield SuiteWorld(path, cur, user_db, prices, room, f.id, ticker, holding)
     finally:

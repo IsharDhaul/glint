@@ -42,8 +42,6 @@ export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; w
 export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn: string; what: string }> = {
   "/pitches": { title: "Pitches", photo: "pitch-clearing", builtIn: "WT-47", what: "Long and short pitches made from a research report, with PowerPoint and print exports." },
   "/pitches/[id]": { title: "Pitch", photo: "pitch-clearing", builtIn: "WT-47", what: "One pitch on its canvas. Every number comes from the research digest." },
-  "/fund/room": { title: "Agent room", photo: "room-mushrooms", builtIn: "The second half of WT-48", what: "Debates between the analyst, the risk manager and the portfolio manager, each turn shown after it passes grounding. The engine and API are built (glint fund run); this page is next." },
-  "/fund/room/[id]": { title: "Debate", photo: "room-mushrooms", builtIn: "The second half of WT-48", what: "One debate: the turns, the mandate checks, and your decision." },
   "/research/[ticker]/filing": {
     title: "Annual report",
     photo: "filing-falls",

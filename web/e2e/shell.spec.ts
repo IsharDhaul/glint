@@ -70,8 +70,6 @@ test.describe("wide screens", () => {
   test("detail and settings stubs exist", async ({ page }) => {
     for (const [path, wt] of [
       ["/pitches/p-1", "WT-47"],
-      ["/fund/room", "The second half of WT-48"],
-      ["/fund/room/d-1", "The second half of WT-48"],
       ["/saved", "WT-51"],
       ["/settings", "WT-51"],
     ]) {
