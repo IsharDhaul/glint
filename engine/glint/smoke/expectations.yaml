@@ -52,6 +52,10 @@ search:
   - {q: microsoft, top: MSFT}
   - {q: coca cola, top: KO}
 
+# The newer pages (WT-52): each ticker's latest stored report is checked when one exists (none is
+# made here); pitches, the fund, the agent room's debates and the fictional calls are always read.
+research: [AAPL, JPM, TSM]
+
 # `glint smoke --perf`: the §5.10 API budgets on this build, through the app in-process (the
 # HTTP layer, validation and JSON, but no socket). The screen is tests/api/test_perf.py's.
 perf:
