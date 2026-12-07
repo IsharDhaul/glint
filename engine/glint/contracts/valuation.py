@@ -79,3 +79,32 @@ class DcfResponse(ApiResponse):
     set_by: AssumptionSetter
     result: DcfResult
     inputs: list[ValuationInput]
+
+
+class AssumptionRange(_Model):
+    """One assumption's configured default and the range a person may choose it from (fractions)."""
+
+    default: float
+    min: float
+    max: float
+
+
+class YearsRange(_Model):
+    """Explicit years: the default is also the most a request may ask for."""
+
+    default: int
+    min: int
+    max: int
+
+
+class DcfConfigResponse(ApiResponse):
+    """The DCF's defaults and allowed ranges, as `config/valuation.yaml` has them (principle 8), so
+    the page limits its sliders to what the server will accept and never copies the numbers."""
+
+    growth: AssumptionRange
+    discount_rate: AssumptionRange
+    terminal_growth: AssumptionRange
+    years: YearsRange
+    min_discount_minus_terminal: float = Field(
+        description="Smallest allowed gap between the discount rate and terminal growth"
+    )

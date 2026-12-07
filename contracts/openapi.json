@@ -3580,6 +3580,78 @@
         }
       }
     },
+    "/api/valuation/config": {
+      "get": {
+        "tags": [
+          "valuation"
+        ],
+        "summary": "Get Dcf Config",
+        "description": "The DCF's default assumptions and the ranges a request may choose from, read from\n`config/valuation.yaml` (fractions). The page limits its sliders to these.",
+        "operationId": "get_dcf_config_api_valuation_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DcfConfigResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/valuation/{ticker}/comps": {
       "get": {
         "tags": [
@@ -3664,6 +3736,87 @@
       }
     },
     "/api/valuation/{ticker}/dcf": {
+      "get": {
+        "tags": [
+          "valuation"
+        ],
+        "summary": "Get Default Dcf",
+        "description": "The DCF on the configured defaults (`set_by: default`), with its inputs and sources, or n/m\nwith the reason. A read: nothing is stored, so a page can show it on load. Choosing other\nassumptions is the POST.",
+        "operationId": "get_default_dcf_api_valuation__ticker__dcf_get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DcfResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "valuation"
@@ -5827,6 +5980,31 @@
         ],
         "title": "AsOf"
       },
+      "AssumptionRange": {
+        "properties": {
+          "default": {
+            "type": "number",
+            "title": "Default"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "default",
+          "min",
+          "max"
+        ],
+        "title": "AssumptionRange",
+        "description": "One assumption's configured default and the range a person may choose it from (fractions)."
+      },
       "AssumptionSetter": {
         "type": "string",
         "enum": [
@@ -6748,6 +6926,51 @@
         ],
         "title": "DcfAssumptions",
         "description": "Fractions. Allowed ranges come from config/valuation.yaml."
+      },
+      "DcfConfigResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "growth": {
+            "$ref": "#/components/schemas/AssumptionRange"
+          },
+          "discount_rate": {
+            "$ref": "#/components/schemas/AssumptionRange"
+          },
+          "terminal_growth": {
+            "$ref": "#/components/schemas/AssumptionRange"
+          },
+          "years": {
+            "$ref": "#/components/schemas/YearsRange"
+          },
+          "min_discount_minus_terminal": {
+            "type": "number",
+            "title": "Min Discount Minus Terminal",
+            "description": "Smallest allowed gap between the discount rate and terminal growth"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "growth",
+          "discount_rate",
+          "terminal_growth",
+          "years",
+          "min_discount_minus_terminal"
+        ],
+        "title": "DcfConfigResponse",
+        "description": "The DCF's defaults and allowed ranges, as `config/valuation.yaml` has them (principle 8), so\nthe page limits its sliders to what the server will accept and never copies the numbers."
       },
       "DcfRequest": {
         "properties": {
@@ -13175,6 +13398,31 @@
           "sector"
         ],
         "title": "Within"
+      },
+      "YearsRange": {
+        "properties": {
+          "default": {
+            "type": "integer",
+            "title": "Default"
+          },
+          "min": {
+            "type": "integer",
+            "title": "Min"
+          },
+          "max": {
+            "type": "integer",
+            "title": "Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "default",
+          "min",
+          "max"
+        ],
+        "title": "YearsRange",
+        "description": "Explicit years: the default is also the most a request may ask for."
       }
     }
   }

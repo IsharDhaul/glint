@@ -16,11 +16,19 @@ from glint.api.errors import ApiError
 from glint.api.owner import CurrentOwner, UserDb
 from glint.api.search import SearchIndex
 from glint.contracts.api import ErrorCode
-from glint.contracts.config import ValuationConfig, load_valuation
-from glint.contracts.valuation import CompsResponse, DcfRequest, DcfResponse
+from glint.contracts.config import Range, ValuationConfig, load_valuation
+from glint.contracts.enums import AssumptionSetter
+from glint.contracts.valuation import (
+    AssumptionRange,
+    CompsResponse,
+    DcfConfigResponse,
+    DcfRequest,
+    DcfResponse,
+    YearsRange,
+)
 from glint.user.db import UserDbError
 from glint.valuation.comps import build_comps
-from glint.valuation.service import AssumptionError, build_dcf
+from glint.valuation.service import AssumptionError, build_dcf, defaults
 from glint.valuation.store import record_dcf
 
 router = APIRouter(tags=["valuation"])
@@ -40,6 +48,35 @@ def _cik(build: Build, ticker: str) -> str:
     return found[0].cik
 
 
+def _range(name: str, r: Range) -> AssumptionRange:
+    if r.default is None or r.min is None or r.max is None:
+        raise ApiError(
+            500, ErrorCode.INTERNAL, f"config/valuation.yaml: dcf.{name} needs default, min and max"
+        )
+    return AssumptionRange(default=r.default, min=r.min, max=r.max)
+
+
+@router.get("/api/valuation/config")
+def get_dcf_config(build: CurrentBuild) -> DcfConfigResponse:
+    """The DCF's default assumptions and the ranges a request may choose from, read from
+    `config/valuation.yaml` (fractions). The page limits its sliders to these."""
+    dcf = config().dcf
+    gap, years = dcf.min_discount_minus_terminal, dcf.explicit_years
+    if gap is None or years is None:
+        raise ApiError(
+            500, ErrorCode.INTERNAL,
+            "config/valuation.yaml: dcf.explicit_years and min_discount_minus_terminal are needed",
+        )  # fmt: skip
+    return DcfConfigResponse(
+        build_id=build.build_id,
+        growth=_range("growth", dcf.growth),
+        discount_rate=_range("discount_rate", dcf.discount_rate),
+        terminal_growth=_range("terminal_growth", dcf.terminal_growth),
+        years=YearsRange(default=years, min=1, max=years),
+        min_discount_minus_terminal=gap,
+    )
+
+
 @router.get("/api/valuation/{ticker}/comps")
 def get_comps(build: CurrentBuild, ticker: str) -> CompsResponse:
     """Peers in the same sector and SIC group within a size band (or the whole sector in the band,
@@ -51,6 +88,23 @@ def get_comps(build: CurrentBuild, ticker: str) -> CompsResponse:
     except KeyError:
         raise ApiError(
             404, ErrorCode.UNKNOWN_TICKER, f"{ticker!r} has no metrics in this build"
+        ) from None
+
+
+@router.get("/api/valuation/{ticker}/dcf")
+def get_default_dcf(build: CurrentBuild, ticker: str) -> DcfResponse:
+    """The DCF on the configured defaults (`set_by: default`), with its inputs and sources, or n/m
+    with the reason. A read: nothing is stored, so a page can show it on load. Choosing other
+    assumptions is the POST."""
+    cik = _cik(build, ticker)
+    try:
+        return build_dcf(
+            build.cursor(), cik, assumptions=defaults(config().dcf),
+            set_by=AssumptionSetter.DEFAULT, cfg=config().dcf, build_id=build.build_id,
+        )  # fmt: skip
+    except KeyError:
+        raise ApiError(
+            404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {ticker!r}"
         ) from None
 
 
