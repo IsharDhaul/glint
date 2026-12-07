@@ -24,7 +24,7 @@ test("a plain report says why it has no narrative and shows every figure with it
   const gross = numbers.getByRole("listitem").filter({ hasText: "Gross margin" }).first();
   await expect(gross).toContainText("64.4%");
   await expect(gross).toContainText("Glint metric, trailing twelve months");
-  await expect(page.getByRole("complementary", { name: "About this report" })).toContainText("68 sourced figures");
+  await expect(page.getByRole("complementary", { name: "About this report" })).toContainText("71 sourced figures");
   // A DCF assumption is labelled as a choice (principle 10).
   await expect(page.getByRole("region", { name: "Valuation" }).getByRole("listitem").filter({ hasText: "DCF assumption: growth" })).toContainText("A choice, not a fact");
 });

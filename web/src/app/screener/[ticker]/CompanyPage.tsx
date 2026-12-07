@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
+import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { CompanyView } from "@/components/company/CompanyView";
 import { Figures } from "@/components/company/Figures";
 import { PriceSection } from "@/components/company/PriceSection";
@@ -146,6 +147,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
               C
             </kbd>
           </Link>
+          <AddToWatchlist ticker={shown} />
         </div>
       </nav>
     </main>

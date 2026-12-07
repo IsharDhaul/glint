@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+
+// "Add to watchlist" from a company's pages (WT-53 step 4, HANDOFF.md §5): the W key opens a
+// chooser, a list is picked or made, and the Saved page shows the company. Mock mode keeps the
+// user's lists in memory for the page's lifetime, so the Saved page is reached by in-app links.
+
+for (const [name, path] of [
+  ["detail page", "/screener/SYN0010?mock=ok"],
+  ["research report", "/research/SYN0010?mock=ok"],
+] as const) {
+  test(`W on the ${name} adds the company to a chosen list, and Saved shows it`, async ({ page }) => {
+    const writes: string[] = [];
+    page.on("request", (r) => {
+      const u = new URL(r.url());
+      if (u.pathname.startsWith("/api/watchlists") && r.method() !== "GET") writes.push(`${r.method()} ${u.pathname}`);
+    });
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0010");
+    await page.waitForLoadState("networkidle");
+    expect(writes).toEqual([]); // loading writes nothing
+
+    await page.getByRole("heading", { level: 1 }).click(); // focus off any field
+    await page.keyboard.press("w");
+    const dialog = page.getByRole("dialog", { name: "Add SYN0010 to a watchlist" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).not.toContainText("SYN0010 is already on it");
+    const lists = dialog.getByRole("list", { name: "Your watchlists" });
+    await expect(lists.getByRole("listitem").first()).toBeVisible();
+    const first = lists.getByRole("listitem").first();
+    const listName = (await first.locator("span").first().textContent()) ?? "";
+    await first.getByRole("button").click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(`Added SYN0010 to ${listName}`)).toBeVisible();
+    expect(writes).toEqual(["POST /api/watchlists/" + writes[0]!.split("/")[3] + "/items"]);
+
+    // The toast's action goes to Saved (in the page, so the in-memory lists survive); the list
+    // now holds the company, which the sample lists did not.
+    await page.getByRole("button", { name: "Open Saved" }).click();
+    await expect(page).toHaveURL(/\/saved$/);
+    await page.getByRole("list", { name: "Watchlists" }).getByRole("button", { name: new RegExp(listName) }).click();
+    await expect(page.getByRole("main")).toContainText("SYN0010");
+  });
+}
+
+test("the dialog can make a new list and add to it", async ({ page }) => {
+  await page.goto("/screener/SYN0010?mock=ok");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0010");
+  await page.getByRole("button", { name: "Add to watchlist" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add SYN0010 to a watchlist" });
+  await expect(dialog).toBeVisible();
+  const field = dialog.getByLabel("Or start a new watchlist");
+  await field.fill("Quiet compounders");
+  await field.press("w"); // typing a w in the field is typing: the dialog stays and the letter lands
+  await expect(field).toHaveValue("Quiet compoundersw");
+  await field.fill("Quiet compounders");
+  await dialog.getByRole("button", { name: "Make it and add" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Added SYN0010 to Quiet compounders")).toBeVisible();
+  await page.getByRole("button", { name: "Open Saved" }).click();
+  await expect(page.getByRole("main")).toContainText("Quiet compounders");
+});
+
+test("a list the company is already on says so; adding again changes nothing", async ({ page }) => {
+  await page.goto("/screener/SYN0010?mock=ok");
+  await page.getByRole("button", { name: "Add to watchlist" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add SYN0010 to a watchlist" });
+  await dialog.getByRole("list", { name: "Your watchlists" }).getByRole("button").first().click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Add to watchlist" }).click();
+  await expect(dialog.getByRole("list", { name: "Your watchlists" }).getByRole("listitem").first()).toContainText("SYN0010 is already on it");
+});

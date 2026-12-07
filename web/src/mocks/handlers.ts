@@ -161,7 +161,14 @@ export const handlers: HttpHandler[] = [
   }),
 
   // Making a report is the engine's work: mock mode holds plain reports for its first companies only.
-  http.post("*/api/research/:ticker", async () => (await gate()) ?? error(422, "INVALID_REQUEST", "Mock mode can't make a report: it holds sample reports for its first 25 companies only.")),
+  http.post("*/api/research/:ticker", async ({ request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const body = (await request.json().catch(() => null)) as { no_llm?: boolean } | null;
+    // A written report is a model run (WT-53): mock mode never calls one, whatever the meter shows.
+    if (body?.no_llm === false) return error(422, "INVALID_REQUEST", "Mock mode never calls a model, so it can't write a report. Run the API on a build with a model key to try it.");
+    return error(422, "INVALID_REQUEST", "Mock mode can't make a report: it holds sample reports for its first 25 companies only.");
+  }),
 
   // One stored report by its id (WT-29): the pitch page reads its report this way.
   http.get("*/api/research/reports/:id", async ({ params }) => {
