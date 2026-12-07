@@ -23,9 +23,14 @@ The checks, over every string in the answer ("prose") and the answer's own field
    ("SG&A", "S&P") aren't tickers. Fields named `ticker` or `…_tickers` are always checked.
    Without an index, such a token is rejected: it can't be shown to exist.
 3. **Verdicts.** On the research surface, none of the configured verdict phrases may appear
-   (principle 5: research asks questions; the fund makes calls).
+   (principle 5: research asks questions; the fund makes calls). A verbatim quote of the inputs is
+   exempt: a phrase lying wholly inside text in double quotes ("…" or “…”), or inside a field named
+   `quote`/`…_quote`/`quotes`, passes when that text appears word for word in one of the strings
+   the model read (whitespace may differ, case may not) and says more than the phrase itself (a
+   scare-quoted "undervalued" is still a verdict). Everything outside the quote is still checked.
 """
 
+import json
 import re
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -216,6 +221,66 @@ def _verdict_patterns(phrases: tuple[str, ...]) -> list[tuple[str, re.Pattern[st
     return out
 
 
+# --- the verbatim-quote exemption (verdicts only) ------------------------------------------------
+
+_QUOTED = (re.compile(r'"([^"]+)"'), re.compile(r"“([^”]+)”"))
+_JSON_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
+_SPACE = re.compile(r"\s+")
+_LETTER = re.compile(r"[A-Za-z]")
+
+
+def _collapse(text: str) -> str:
+    return _SPACE.sub(" ", text).strip()
+
+
+def _quotable(source_text: str) -> list[str]:
+    """What a verbatim quote may come from, whitespace collapsed: every string the model read
+    (the JSON string literals of the rendered inputs, unescaped, so a filing's own quotation marks
+    and line breaks read as written) and the source text as a whole (for plain-text sources)."""
+    out = [_collapse(source_text)]
+    for m in _JSON_STRING.finditer(source_text):
+        try:
+            out.append(_collapse(json.loads(m.group(0))))
+        except ValueError:
+            continue
+    return out
+
+
+def _is_quote_field(path: str) -> bool:
+    leaf = re.sub(r"\[\d+\]$", "", path).rsplit(".", 1)[-1]
+    return leaf in ("quote", "quotes") or leaf.endswith(("_quote", "_quotes"))
+
+
+def _verbatim(quote: str, quotable: list[str]) -> bool:
+    q = _collapse(quote)
+    return bool(q) and any(q in s for s in quotable)
+
+
+def _quote_spans(f: Field, quotable: list[str]) -> list[tuple[int, int]]:
+    """Spans of a prose field that are verbatim quotes of what the model read."""
+    text = cast(str, f.value)
+    if _is_quote_field(f.path):
+        inner = text.strip().strip('"“”')
+        start = text.find(inner)
+        return [(start, start + len(inner))] if _verbatim(inner, quotable) else []
+    return [
+        (m.start(1), m.end(1))
+        for pattern in _QUOTED
+        for m in pattern.finditer(text)
+        if _verbatim(m.group(1), quotable)
+    ]
+
+
+def _quoted(m: re.Match[str], text: str, spans: list[tuple[int, int]]) -> bool:
+    """A verdict match lies wholly inside a verbatim quote that says more than the phrase."""
+    for start, end in spans:
+        if start <= m.start() and m.end() <= end:
+            rest = text[start : m.start()] + text[m.end() : end]
+            if _LETTER.search(rest):
+                return True
+    return False
+
+
 def check(answer: BaseModel, source_text: str, rules: GroundingRules) -> list[str]:
     """Reasons the answer isn't grounded; empty when it is. `source_text` is what the model read."""
     leaves = list(walk(answer.model_dump(mode="json")))
@@ -259,9 +324,18 @@ def check(answer: BaseModel, source_text: str, rules: GroundingRules) -> list[st
                 reasons.append(f"unknown ticker {t} in {f.path}: not in the inputs or the index")
 
     if rules.surface is LlmSurface.RESEARCH:
+        quotable: list[str] | None = None  # built only when a verdict phrase turns up
+        spans: dict[str, list[tuple[int, int]]] = {}
         for phrase, pattern in _verdict_patterns(rules.verdict_phrases):
             for f in prose:
-                if pattern.search(f.value):
+                hits = list(pattern.finditer(f.value))
+                if not hits:
+                    continue
+                if quotable is None:
+                    quotable = _quotable(source_text)
+                if f.path not in spans:
+                    spans[f.path] = _quote_spans(f, quotable)
+                if any(not _quoted(m, f.value, spans[f.path]) for m in hits):
                     reasons.append(
                         f'verdict phrase "{phrase}" in {f.path}: research describes and asks, '
                         "it doesn't judge"
