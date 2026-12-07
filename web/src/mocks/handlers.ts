@@ -6,7 +6,7 @@ import { MOCK_DATA } from "./data";
 import { AssumptionError, mockDcf } from "./dcf";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
-import { readScenario } from "./scenario";
+import { noFundYet, readScenario, startFreshFund } from "./scenario";
 import { mockSnapshot } from "./store";
 import { type SavedSample, mockUserStore, type MockResult } from "./user";
 
@@ -18,6 +18,9 @@ const buildId = data.meta.build_id;
 function error(status: number, code: S["ErrorCode"], message: string) {
   return HttpResponse.json<S["ErrorResponse"]>({ build_id: buildId, error: code, message }, { status });
 }
+
+/** The engine's answer to a fund route before the fund is started (?mock=fresh only). */
+const noFund = () => (noFundYet() ? error(404, "NOT_FOUND", "No fund yet: start one with POST /api/fund/init") : undefined);
 
 /** Applies the ?mock= scenario before every handler. Returns a response to short-circuit with. */
 async function gate() {
@@ -303,13 +306,24 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json<S["DecisionResponse"]>(next);
   }),
 
-  // The paper fund (WT-26): the illustrative fund the fixture writes. Read-only in mock mode.
-  http.get("*/api/fund/positions", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_positions.json")).default)),
-  http.get("*/api/fund/nav", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_nav.json")).default)),
-  http.get("*/api/fund/ledger", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund_ledger.json")).default)),
+  // The paper fund (WT-26): the illustrative fund the fixture writes. Read-only in mock mode,
+  // except ?mock=fresh, a first run with no fund until "Start the paper fund" (WT-52).
+  http.get("*/api/fund/positions", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_positions.json")).default)),
+  http.get("*/api/fund/nav", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_nav.json")).default)),
+  http.get("*/api/fund/ledger", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_ledger.json")).default)),
+  http.post("*/api/fund/init", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    // As the engine answers: one fund per owner. Only the first-run scenario has none.
+    if (!noFundYet()) return error(422, "INVALID_REQUEST", "The fund 'Illustrative paper fund (synthetic data)' was started on 2025-07-18; v1 runs one fund");
+    startFreshFund();
+    return HttpResponse.json((await import("../../mocks/fund.json")).default);
+  }),
   http.get("*/api/fund/mandate", async () => {
     const blocked = await gate();
     if (blocked) return blocked;
+    const none = noFund();
+    if (none) return none;
     if (mandate) return HttpResponse.json<S["MandateResponse"]>({ build_id: buildId, mandate });
     // The mandate in force is the ledger's latest mandate_version event (the fixture writes no separate file).
     const [fund, ledger] = await Promise.all([import("../../mocks/fund.json"), import("../../mocks/fund_ledger.json")]);
@@ -323,6 +337,8 @@ export const handlers: HttpHandler[] = [
   http.put("*/api/fund/mandate", async ({ request }) => {
     const blocked = await gate();
     if (blocked) return blocked;
+    const none = noFund();
+    if (none) return none;
     const limits = (await request.json()) as S["MandateLimits"];
     if (limits.allow_shorts) return error(422, "INVALID_REQUEST", "mandate refused: shorts are not allowed in fund v1");
     if (limits.stale_price_max_sessions === null) return error(422, "INVALID_REQUEST", "mandate refused: the stale price limit must be set");
@@ -339,7 +355,12 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json(((await import("../../mocks/room.json")).default as unknown as { usage: S["UsageResponse"] }).usage);
   }),
 
-  http.get("*/api/fund", async () => (await gate()) ?? HttpResponse.json((await import("../../mocks/fund.json")).default)),
+  http.get("*/api/fund", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    if (noFundYet()) return HttpResponse.json<S["FundResponse"]>({ build_id: buildId, fund: null, summary: null });
+    return HttpResponse.json((await import("../../mocks/fund.json")).default);
+  }),
 
   http.get("*/api/meta", async () => (await gate()) ?? HttpResponse.json<S["MetaResponse"]>(data.meta)),
 

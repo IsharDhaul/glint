@@ -3,10 +3,11 @@
 //   ?mock=nobuild  every call returns 503 NO_BUILD ("run glint refresh first")
 //   ?mock=empty    screens return zero results
 //   ?mock=slow     every call waits 1.5 s (loading states)
+//   ?mock=fresh    a first run: no fund yet, until "Start the paper fund" (then the mock fund)
 //   ?mock=ok       back to normal
 // The choice sticks for the tab (sessionStorage) so client navigation keeps it.
 
-export const SCENARIOS = ["ok", "down", "nobuild", "empty", "slow"] as const;
+export const SCENARIOS = ["ok", "down", "nobuild", "empty", "slow", "fresh"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 
 const KEY = "glint.mockScenario";
@@ -26,3 +27,27 @@ export function readScenario(): Scenario {
   }
   return "ok";
 }
+
+// ?mock=fresh: whether this tab has started its fund (POST /api/fund/init). Once started, the
+// fund routes serve the engine's illustrative fund, as in every other scenario: mock mode has no
+// engine to open a new one, and a hand-made "new fund" would be invented data.
+const FRESH_FUND_KEY = "glint.mockFreshFundStarted";
+
+export function freshFundStarted(): boolean {
+  try {
+    return sessionStorage.getItem(FRESH_FUND_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function startFreshFund(): void {
+  try {
+    sessionStorage.setItem(FRESH_FUND_KEY, "1");
+  } catch {
+    // Storage blocked: the fund appears for this page only.
+  }
+}
+
+/** The first-run scenario, before its fund is started: the fund routes answer as with no fund. */
+export const noFundYet = (): boolean => readScenario() === "fresh" && !freshFundStarted();

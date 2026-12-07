@@ -700,9 +700,10 @@ serve    →   FastAPI (read-only connection) → Next.js UI
 | ROIC, Greenblatt ROC | n/m | n/m | n/m | ok | ok | ok |
 | Altman Z | n/m | n/m | n/m | n/m | ok | n/m* |
 | Piotroski F | n/m | n/m | ok | ok | ok | ok |
-| P/E, P/B, ROE, dividend metrics | ok | ok | ok | ok (note: P/E is a weak REIT measure) | ok | n/m* |
+| P/E, P/B and other price-based ratios and yields (dividend, buyback, shareholder yield; FCF yield, P/FCF, cash or NCAV to market cap) | ok | ok | ok | ok (note: P/E is a weak REIT measure) | ok | n/m* |
+| ROE, payout ratios, dividend history (no price involved) | ok | ok | ok | ok | ok | ok |
 
-\* Until F20 lands. The matrix lives in `config/metrics.yaml` (`applicability`) and is enforced in WT-06.
+\* Until F20 lands. A 40-F filer reporting in USD gets them. The matrix lives in `config/metrics.yaml` (`applicability`) and is enforced in WT-06. (Until 2026-12-07 one row put ROE and the dividend metrics with P/E; the code has always computed ROE and payout ratios for foreign filers: WT-06.md 2026-10-30, user decision.)
 
 ## 4.6 Data quality
 
