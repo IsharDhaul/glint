@@ -61,6 +61,7 @@ function user(method: "get" | "post" | "put" | "patch" | "delete", path: string,
 const confirmOf = (url: URL) => url.searchParams.get("confirm");
 
 // Fixed paths (export, import) come before /:id so they aren't read as an id.
+type PitchMock = { list: S["PitchListResponse"]; pitches: Record<string, S["PitchResponse"]> };
 type RoomMock = { debates: S["DebateListResponse"]; debate: Record<string, S["DebateResponse"]> };
 /** Decisions taken in this tab (mock mode only). Cleared on reload. */
 const decided = new Map<string, S["DebateResponse"]>();
@@ -151,6 +152,41 @@ export const handlers: HttpHandler[] = [
     if (blocked) return blocked;
     const all = (await import("../../mocks/research.json")).default as unknown as Record<string, S["ResearchResponse"]>;
     return HttpResponse.json<S["ResearchResponse"]>(all[String(params.ticker).toUpperCase()] ?? { build_id: buildId, report: null });
+  }),
+
+  // One stored report by its id (WT-29): the pitch page reads its report this way.
+  http.get("*/api/research/reports/:id", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const id = String(params.id);
+    const all = (await import("../../mocks/research.json")).default as unknown as Record<string, S["ResearchResponse"]>;
+    const hit = Object.values(all).find((r) => r.report?.id === id);
+    return hit ? HttpResponse.json(hit) : error(404, "NOT_FOUND", `No report '${id}'`);
+  }),
+
+  // Pitches (WT-32): the long and short pitch the engine makes from the first synthetic report.
+  // Making one in mock mode returns the sample for that side; nothing is stored anywhere.
+  http.get("*/api/pitches", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    return HttpResponse.json(((await import("../../mocks/pitch.json")).default as unknown as PitchMock).list);
+  }),
+
+  http.get("*/api/pitches/:id", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const id = String(params.id);
+    const hit = ((await import("../../mocks/pitch.json")).default as unknown as PitchMock).pitches[id];
+    return hit ? HttpResponse.json(hit) : error(404, "NOT_FOUND", `No pitch '${id}'`);
+  }),
+
+  http.post("*/api/pitches", async ({ request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const body = (await request.json()) as S["PitchRequest"];
+    const all = Object.values(((await import("../../mocks/pitch.json")).default as unknown as PitchMock).pitches);
+    const hit = all.find((p) => p.pitch.report_id === body.report_id && p.pitch.direction === body.direction);
+    return hit ? HttpResponse.json(hit) : error(404, "NOT_FOUND", "The mock has sample pitches for its first company only.");
   }),
 
   // The agent room (WT-33): one recorded debate, replayed by the engine into web/mocks/room.json.

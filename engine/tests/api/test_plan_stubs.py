@@ -50,6 +50,9 @@ BUILT: set[tuple[str, str]] = {
     ("GET", "/api/research/{ticker}"),  # WT-29
     ("POST", "/api/research/{ticker}"),  # WT-29
     ("GET", "/api/research/reports/{report_id}"),  # WT-29
+    ("POST", "/api/pitches"),  # WT-32
+    ("GET", "/api/pitches/{pitch_id}"),  # WT-32
+    ("GET", "/api/pitches/{pitch_id}/deck.pptx"),  # WT-32
     ("POST", "/api/room/proposals"),  # WT-33
     ("GET", "/api/room/debates"),  # WT-33
     ("GET", "/api/room/debates/{debate_id}"),  # WT-33

@@ -768,7 +768,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Pitches */
+        get: operations["list_pitches_api_pitches_get"];
         put?: never;
         /** Create Pitch */
         post: operations["create_pitch_api_pitches_post"];
@@ -2626,6 +2627,16 @@ export interface components {
              */
             created_at: string;
         };
+        /** PitchListResponse */
+        PitchListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Pitches */
+            pitches: components["schemas"]["PitchSummary"][];
+        };
         /** PitchRequest */
         PitchRequest: {
             /** Report Id */
@@ -2672,6 +2683,21 @@ export interface components {
              * @description False for shorts in fund v1 (PLAN.md D5)
              */
             fund_can_act: boolean;
+        };
+        /** PitchSummary */
+        PitchSummary: {
+            /** Id */
+            id: string;
+            /** Report Id */
+            report_id: string;
+            /** Ticker */
+            ticker: string;
+            direction: components["schemas"]["Direction"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** Position */
         Position: {
@@ -7198,6 +7224,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StressResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_pitches_api_pitches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitchListResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */

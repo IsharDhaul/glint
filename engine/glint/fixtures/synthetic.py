@@ -902,5 +902,9 @@ def run(
         room_mock.export_mocks(mocks_dir)
         # WT-45: a real annual report (the committed Apple 10-K fixture) for the filing page
         filing_mock.export_mocks(mocks_dir, BUILD_ID)
+        # WT-32: a long and a short plain pitch from the first company's research report
+        from glint.pitch import mock as pitch_mock  # noqa: PLC0415  (same cycle as the room mock)
+
+        pitch_mock.export_mocks(db_path, build.companies[0].ticker, mocks_dir)
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

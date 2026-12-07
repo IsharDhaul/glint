@@ -390,7 +390,7 @@ export function Home() {
           <Step n={2} title="Research" body="One report per company. Every figure sits beside the filing or price it came from; the narrative is written over those figures and nothing else." href="/screener" cta="Pick a company to research" photo="research-rings">
             <ResearchSample />
           </Step>
-          <Step n={3} title="Pitch" body="Turn a report into a long or short pitch, with the source of every number on the slide and a size taken from the mandate." href="/pitches" cta="See what the pitch page will hold" photo="pitch-clearing">
+          <Step n={3} title="Pitch" body="Turn a report into a long or short pitch, with the source of every number on the slide and a size taken from the mandate." href="/pitches" cta="Open your pitches" photo="pitch-clearing">
             <PitchSample />
           </Step>
           <Step n={4} title="Debate" body="The analyst proposes, the risk manager pushes back, the portfolio manager sizes. Between turns a pure function checks the mandate; no agent or prompt can override it." href="/fund/room" cta="Open the agent room" photo="room-mushrooms">
@@ -510,7 +510,7 @@ export function Home() {
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
               ["Here now", "The screener, company pages, research reports, annual reports in the filing's own words, the call reader, the agent room and the fund with its ledger."],
-              ["Being built", "Pitch decks, and starting a debate or a report from the page."],
+              ["Being built", "The pitch written out in words, and starting a debate or a report from the page."],
               ["Later, behind gates", "Agents acting on their own inside the mandate, once a track record earns it. Real capital only after a separate, written gate."],
             ].map(([t, b]) => (
               <li key={t} className="rounded-panel bg-paper/80 p-6 ring-1 ring-line">

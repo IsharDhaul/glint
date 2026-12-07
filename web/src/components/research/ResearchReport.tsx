@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
+import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { notify } from "@/components/ui/Toast";
 import { DateText, Id } from "@/components/ui/Type";
-import { useCompany, useMetrics, useResearch } from "@/lib/api/hooks";
+import { ApiError } from "@/lib/api/client";
+import { useCompany, useMakePitch, useMetrics, useResearch } from "@/lib/api/hooks";
 import { sourceHref } from "@/lib/company";
 import { formatCount, formatDateTimeEt } from "@/lib/format";
 import { shownName } from "@/lib/names";
@@ -96,6 +99,18 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   const names = useMemo<Names>(() => new Map((metrics.data?.metrics ?? []).map((m) => [m.id, m])), [metrics.data]);
   const report = research.data?.report ?? null;
   const c = company.data?.company;
+  const make = useMakePitch();
+  // A pitch is made in code from this report's figures and the mandate: no model is called.
+  const pitchIt = (direction: "long" | "short") => {
+    if (!report || make.isPending) return;
+    make.mutate(
+      { report_id: report.id, direction },
+      {
+        onSuccess: (res) => router.push(`/pitches/${encodeURIComponent(res.pitch.id)}`),
+        onError: (e) => notify("The pitch wasn't made", { description: e instanceof ApiError ? e.message : undefined }),
+      },
+    );
+  };
   const detail = `/screener/${encodeURIComponent(ticker)}`;
 
   // D goes back to the detail page (the pair of the detail page's R).
@@ -237,6 +252,16 @@ export function ResearchReport({ ticker }: { ticker: string }) {
           <Link href={`/research/${encodeURIComponent(ticker)}/filing`} className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft">
             Annual report
           </Link>
+          {report && (
+            <>
+              <Button variant="primary" className="ml-auto" disabled={make.isPending} onClick={() => pitchIt("long")}>
+                Pitch it long
+              </Button>
+              <Button disabled={make.isPending} onClick={() => pitchIt("short")}>
+                Pitch it short
+              </Button>
+            </>
+          )}
         </div>
       </nav>
     </main>
