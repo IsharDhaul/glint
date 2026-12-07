@@ -622,6 +622,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/valuation/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dcf Config
+         * @description The DCF's default assumptions and the ranges a request may choose from, read from
+         *     `config/valuation.yaml` (fractions). The page limits its sliders to these.
+         */
+        get: operations["get_dcf_config_api_valuation_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/valuation/{ticker}/comps": {
         parameters: {
             query?: never;
@@ -1137,6 +1158,18 @@ export interface components {
             prices: string | null;
         };
         /**
+         * AssumptionRange
+         * @description One assumption's configured default and the range a person may choose it from (fractions).
+         */
+        AssumptionRange: {
+            /** Default */
+            default: number;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+        };
+        /**
          * AssumptionSetter
          * @description Who chose a valuation's assumptions. Choices are labelled as choices (principle 10).
          * @enum {string}
@@ -1447,6 +1480,27 @@ export interface components {
              * @description Explicit years; config default if null
              */
             years?: number | null;
+        };
+        /**
+         * DcfConfigResponse
+         * @description The DCF's defaults and allowed ranges, as `config/valuation.yaml` has them (principle 8), so
+         *     the page limits its sliders to what the server will accept and never copies the numbers.
+         */
+        DcfConfigResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            growth: components["schemas"]["AssumptionRange"];
+            discount_rate: components["schemas"]["AssumptionRange"];
+            terminal_growth: components["schemas"]["AssumptionRange"];
+            years: components["schemas"]["YearsRange"];
+            /**
+             * Min Discount Minus Terminal
+             * @description Smallest allowed gap between the discount rate and terminal growth
+             */
+            min_discount_minus_terminal: number;
         };
         /** DcfRequest */
         DcfRequest: {
@@ -3811,6 +3865,18 @@ export interface components {
          * @enum {string}
          */
         Within: "universe" | "sector";
+        /**
+         * YearsRange
+         * @description Explicit years: the default is also the most a request may ask for.
+         */
+        YearsRange: {
+            /** Default */
+            default: number;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -6682,6 +6748,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PricesResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_dcf_config_api_valuation_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DcfConfigResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */

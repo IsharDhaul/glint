@@ -16,8 +16,15 @@ from glint.api.errors import ApiError
 from glint.api.owner import CurrentOwner, UserDb
 from glint.api.search import SearchIndex
 from glint.contracts.api import ErrorCode
-from glint.contracts.config import ValuationConfig, load_valuation
-from glint.contracts.valuation import CompsResponse, DcfRequest, DcfResponse
+from glint.contracts.config import Range, ValuationConfig, load_valuation
+from glint.contracts.valuation import (
+    AssumptionRange,
+    CompsResponse,
+    DcfConfigResponse,
+    DcfRequest,
+    DcfResponse,
+    YearsRange,
+)
 from glint.user.db import UserDbError
 from glint.valuation.comps import build_comps
 from glint.valuation.service import AssumptionError, build_dcf
@@ -38,6 +45,35 @@ def _cik(build: Build, ticker: str) -> str:
     if found is None:
         raise ApiError(404, ErrorCode.UNKNOWN_TICKER, f"No company with ticker {ticker!r}")
     return found[0].cik
+
+
+def _range(name: str, r: Range) -> AssumptionRange:
+    if r.default is None or r.min is None or r.max is None:
+        raise ApiError(
+            500, ErrorCode.INTERNAL, f"config/valuation.yaml: dcf.{name} needs default, min and max"
+        )
+    return AssumptionRange(default=r.default, min=r.min, max=r.max)
+
+
+@router.get("/api/valuation/config")
+def get_dcf_config(build: CurrentBuild) -> DcfConfigResponse:
+    """The DCF's default assumptions and the ranges a request may choose from, read from
+    `config/valuation.yaml` (fractions). The page limits its sliders to these."""
+    dcf = config().dcf
+    gap, years = dcf.min_discount_minus_terminal, dcf.explicit_years
+    if gap is None or years is None:
+        raise ApiError(
+            500, ErrorCode.INTERNAL,
+            "config/valuation.yaml: dcf.explicit_years and min_discount_minus_terminal are needed",
+        )  # fmt: skip
+    return DcfConfigResponse(
+        build_id=build.build_id,
+        growth=_range("growth", dcf.growth),
+        discount_rate=_range("discount_rate", dcf.discount_rate),
+        terminal_growth=_range("terminal_growth", dcf.terminal_growth),
+        years=YearsRange(default=years, min=1, max=years),
+        min_discount_minus_terminal=gap,
+    )
 
 
 @router.get("/api/valuation/{ticker}/comps")

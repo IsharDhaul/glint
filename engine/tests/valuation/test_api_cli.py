@@ -15,9 +15,10 @@ from typer.testing import CliRunner
 from glint.api.app import create_app
 from glint.api.build import BuildManager
 from glint.cli import app
+from glint.contracts.config import load_valuation
 from glint.contracts.enums import AssumptionSetter, NoteCode
 from glint.contracts.metrics import load_registry
-from glint.contracts.valuation import CompsResponse, DcfResponse
+from glint.contracts.valuation import CompsResponse, DcfConfigResponse, DcfResponse
 from glint.core.paths import Paths
 from glint.user.db import UserDatabase
 from glint.valuation import cli as valuation_cli
@@ -101,6 +102,37 @@ def test_dcf_outside_the_ranges_is_422_in_words(
     assert "Growth 50% is outside the allowed range" in body["message"]
     assert "Terminal growth 8%" in body["message"]
     assert _stored(tmp_path) == []
+
+
+def test_dcf_config_serves_the_yaml_and_the_server_accepts_its_edges(
+    client: TestClient, data_dir: tuple[Path, str]
+) -> None:
+    """The page limits its sliders to this: every bound is config's, and every bound is accepted."""
+    r = client.get("/api/valuation/config")
+    assert r.status_code == 200, r.text
+    got = DcfConfigResponse.model_validate(r.json())
+    cfg = load_valuation().dcf
+    assert got.build_id == "syn-val"
+    assert (got.growth.min, got.growth.default, got.growth.max) == (
+        cfg.growth.min, cfg.growth.default, cfg.growth.max,
+    )  # fmt: skip
+    assert (got.discount_rate.min, got.discount_rate.max) == (
+        cfg.discount_rate.min, cfg.discount_rate.max,
+    )  # fmt: skip
+    assert (got.terminal_growth.min, got.terminal_growth.max) == (
+        cfg.terminal_growth.min, cfg.terminal_growth.max,
+    )  # fmt: skip
+    assert (got.years.min, got.years.default, got.years.max) == (1, 10, cfg.explicit_years)
+    assert got.min_discount_minus_terminal == cfg.min_discount_minus_terminal
+    _, ticker = data_dir
+    edges = {  # the corners a slider can reach: all inside what POST accepts
+        "assumptions": {"growth": got.growth.max, "discount_rate": got.discount_rate.max,
+                        "terminal_growth": got.terminal_growth.min, "years": got.years.min},
+    }  # fmt: skip
+    assert client.post(f"/api/valuation/{ticker}/dcf", json=edges).status_code == 200
+    low = {"assumptions": {"growth": got.growth.min, "discount_rate": got.discount_rate.min,
+                           "terminal_growth": got.terminal_growth.min, "years": got.years.max}}  # fmt: skip
+    assert client.post(f"/api/valuation/{ticker}/dcf", json=low).status_code == 200
 
 
 def test_dcf_without_filing_inputs_is_null_with_a_reason(client: TestClient) -> None:
