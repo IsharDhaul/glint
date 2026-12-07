@@ -14,8 +14,8 @@ test("the headline, the two ways in, and paper money stated once at the top", as
 
 test("every sample panel is labelled Illustrative; the only real figures come from the build", async ({ page }) => {
   await page.goto("/?mock=ok");
-  // The hero debate and the five steps' panels.
-  await expect(page.getByRole("main").locator('[data-provenance="illustrative"]')).toHaveCount(6);
+  // The hero debate, the five steps' panels and the call sample.
+  await expect(page.getByRole("main").locator('[data-provenance="illustrative"]')).toHaveCount(7);
   const roots = page.getByRole("list", { name: "From this build" });
   await expect(roots.getByRole("listitem").filter({ hasText: "Companies in this build" })).toContainText("300");
   await expect(roots.getByRole("listitem").filter({ hasText: "Metrics, each with its formula" })).toContainText("71");
@@ -53,4 +53,63 @@ test("phones: no sideways scroll", async ({ page }) => {
   await page.goto("/?mock=ok");
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("the Screen sample plays when reached and answers the slider with real counts over its sample", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?mock=ok");
+  const step = page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("list").first().locator("> li").first();
+  const trays = step.locator("ol > li");
+  await step.getByRole("slider", { name: "ROIC at least" }).scrollIntoViewIfNeeded();
+  await expect(trays.nth(0)).toContainText("60");
+  // Once seen, the filters apply and the counts settle below the universe.
+  await expect(trays.nth(1)).toContainText("ROIC at least 15.0%");
+  await expect.poll(async () => Number((await trays.nth(1).locator(".sr-only").innerText()).trim())).toBeLessThan(60);
+  const before = Number(await trays.nth(1).locator(".sr-only").innerText());
+  const slider = step.getByRole("slider", { name: "ROIC at least" });
+  await slider.focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight");
+  await expect(trays.nth(1)).toContainText("ROIC at least 25.0%");
+  await expect(slider).toHaveAttribute("aria-valuetext", "25.0%");
+  const after = Number(await trays.nth(1).locator(".sr-only").innerText());
+  expect(after).toBeLessThan(before);
+  // The second filter can only narrow the first.
+  expect(Number(await trays.nth(2).locator(".sr-only").innerText())).toBeLessThanOrEqual(after);
+});
+
+test("the call sample moves its fog when the word list changes", async ({ page }) => {
+  await page.goto("/?mock=ok");
+  const band = page.getByRole("region", { name: "Hear what management didn't quite say" });
+  await expect(band.getByRole("status")).toHaveText("6 hedging words from management");
+  await band.getByRole("radio", { name: "Positive" }).click();
+  await expect(band.getByRole("status")).toHaveText("8 positive words from management");
+});
+
+test("a step's photo is shared with the page it opens", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vt: number };
+    w.__vt = 0;
+    const start = document.startViewTransition?.bind(document);
+    if (start) document.startViewTransition = ((...a: Parameters<typeof start>) => (w.__vt++, start(...a))) as typeof document.startViewTransition;
+  });
+  await page.goto("/?mock=ok");
+  await page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("link", { name: "Open your fund" }).click();
+  await expect(page).toHaveURL(/\/fund/);
+  await expect(page.locator('main [data-forest="home-tall-trees"]')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBeGreaterThan(0);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("samples show their final state: gauges filled, rows present, nothing waiting to arrive", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?mock=ok");
+    const steps = page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("list").first().locator("> li");
+    await steps.nth(3).scrollIntoViewIfNeeded();
+    await expect(steps.nth(3)).toContainText("34.1% of a 35.0% limit");
+    await steps.nth(1).scrollIntoViewIfNeeded();
+    await expect(steps.nth(1).getByText("Operating margin")).toBeVisible();
+    expect(await page.locator(".forest-drift").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
 });

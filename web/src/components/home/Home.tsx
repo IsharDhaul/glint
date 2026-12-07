@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { NullValue } from "@/components/ui/NullValue";
 import { PreviewFrame } from "@/components/ui/PreviewFrame";
 import { Provenance } from "@/components/ui/Provenance";
 import { Surface } from "@/components/ui/Surface";
+import { Figure } from "@/components/ui/Figure";
+import { Slider } from "@/components/ui/Slider";
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { DateText } from "@/components/ui/Type";
 import { useMeta, useMetrics } from "@/lib/api/hooks";
 import type { ForestPhoto } from "@/lib/forest";
-import { formatCount, formatDate } from "@/lib/format";
+import { formatCount, formatDate, formatFrac, formatUsd } from "@/lib/format";
 
 // Home (docs/design/HANDOFF.md §5, WT-42): the whole forest, top to bottom. Product panels here
 // are samples about a fictional company, each labelled Illustrative (principle 13); the only
@@ -29,6 +32,212 @@ const DEBATE: { who: string; tone: string; line: string }[] = [
   { who: "Portfolio manager", tone: "bg-agent-pm", line: "Approves 2.5%, to review after the next 10-Q." },
   { who: "You", tone: "bg-brand", line: "Approve, resize or reject. Nothing is ordered until you decide." },
 ];
+
+/** True once the element has been on screen: a sample plays once when you reach it, then holds. */
+function useSeen(): [(el: Element | null) => void, boolean] {
+  const [node, setNode] = useState<Element | null>(null);
+  // Without the observer (very old browsers) a sample simply shows its final state.
+  const [seen, setSeen] = useState(() => typeof window !== "undefined" && typeof IntersectionObserver !== "function");
+  useEffect(() => {
+    if (!node || seen) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setSeen(true), { threshold: 0.35 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [node, seen]);
+  return [setNode, seen];
+}
+
+/** A part of a sample that arrives in turn once the sample is seen (stilled by the reduced-motion rule). */
+const arrive = (seen: boolean, i: number) => ({
+  className: `transition-[opacity,translate] duration-500 ease-out ${seen ? "opacity-100" : "translate-y-2 opacity-0"}`,
+  style: { transitionDelay: seen ? `${i * 140}ms` : "0ms" },
+});
+
+// Sixty fictional companies for the Screen sample, from a fixed seed so every visit shows the
+// same sample. The counts in the panel are real counts over this list, nothing more.
+const SAMPLE = (() => {
+  let x = 7;
+  const next = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 60 }, () => ({ roic: -0.05 + next() * 0.45, debt: -1 + next() * 6 }));
+})();
+
+function ScreenSample() {
+  const [ref, seen] = useSeen();
+  const [min, setMin] = useState(15);
+  const passRoic = useMemo(() => SAMPLE.filter((c) => c.roic >= min / 100), [min]);
+  const passBoth = passRoic.filter((c) => c.debt < 2);
+  // Before the sample is seen no filter is applied, so the counts fall as you arrive.
+  const trays: [string, number, string][] = [
+    ["Sample universe", SAMPLE.length, "fictional companies"],
+    [`ROIC at least ${formatFrac(min / 100)}`, seen ? passRoic.length : SAMPLE.length, `removes ${formatCount(SAMPLE.length - passRoic.length)}`],
+    ["Net debt under 2x EBITDA", seen ? passBoth.length : SAMPLE.length, `removes ${formatCount(passRoic.length - passBoth.length)}`],
+  ];
+  return (
+    <div ref={ref}>
+      <Sample detail="a sample screen over 60 fictional companies; drag the filter">
+        <ol className="grid gap-2 sm:grid-cols-3">
+          {trays.map(([label, n, sub]) => (
+            <li key={label.slice(0, 8)} className="rounded-control bg-well p-3">
+              <p className="text-meta text-ink-soft">{label}</p>
+              <Figure value={n} format={formatCount} size="md" />
+              <p className="text-meta text-muted">{sub}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4">
+          <Slider label="ROIC at least" value={min} min={5} max={30} step={1} onChange={setMin} valueText={formatFrac(min / 100)} />
+        </div>
+      </Sample>
+    </div>
+  );
+}
+
+// Where the marked words fall along a fictional call (0..1), per word list.
+const CALL_MARKS = { hedging: [0.12, 0.47, 0.52, 0.55, 0.71, 0.9], positive: [0.05, 0.09, 0.14, 0.2, 0.31, 0.38, 0.66, 0.83] } as const;
+type CallFeature = keyof typeof CALL_MARKS;
+
+function CallSample() {
+  const [feature, setFeature] = useState<CallFeature>("hedging");
+  const marks = CALL_MARKS[feature];
+  return (
+    <Sample detail="a sample call; choose the words to mark">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ToggleGroup
+          label="Words to mark"
+          value={feature}
+          onChange={setFeature}
+          options={[
+            { value: "hedging", label: "Hedging" },
+            { value: "positive", label: "Positive" },
+          ]}
+        />
+        <p className="text-label text-ink-soft" role="status">
+          <span className="num text-ink">{formatCount(marks.length)}</span> {feature} words from management
+        </p>
+      </div>
+      <div aria-hidden className="relative mt-4 h-24 overflow-hidden rounded-control bg-well">
+        {/* Eight wisps, reused across lists so they drift to their new places instead of popping. */}
+        {Array.from({ length: 8 }, (_, i) => {
+          const at = marks[i];
+          return (
+            <span key={i} style={{ left: `${(at ?? marks[marks.length - 1]!) * 100}%` }} className={`absolute bottom-0 transition-[left,opacity] duration-700 ease-out ${at === undefined ? "opacity-0" : "opacity-100"}`}>
+              <span className="absolute bottom-1 -left-9 h-14 w-18 rounded-full bg-ink/30 blur-md" />
+              <span className="absolute bottom-0 -left-px h-2 w-0.5 rounded-full bg-brand" />
+            </span>
+          );
+        })}
+        <span className="absolute inset-y-0 left-[42%] w-px bg-line-strong" />
+      </div>
+      <p className="mt-2 flex justify-between text-meta text-muted">
+        <span>Prepared remarks</span>
+        <span>Questions and answers</span>
+      </p>
+    </Sample>
+  );
+}
+
+function ResearchSample() {
+  const [ref, seen] = useSeen();
+  const rows: [string, string, string][] = [
+    ["Operating margin", "18.4%", "Glint metric, trailing twelve months"],
+    ["Revenue, fiscal year", "$2.31B", "Filing line item, 10-K"],
+    ["Largest customer", "18% of revenue", "Filing text, customers at 10% or more"],
+  ];
+  return (
+    <div ref={ref}>
+      <Sample detail="a sample report about a fictional company">
+        <p className="font-display text-title text-ink">QLMR Quillmere Instruments</p>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
+          {rows.map(([a, b, sub], i) => (
+            <li key={a} {...arrive(seen, i)}>
+              <ul>
+                <Row a={a} b={b} sub={sub} />
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </Sample>
+    </div>
+  );
+}
+
+function PitchSample() {
+  const [ref, seen] = useSeen();
+  return (
+    <div ref={ref}>
+      <Sample detail="a sample slide">
+        <div className="dotted-canvas rounded-control p-4">
+          <div className="rounded-control bg-paper p-4 ring-1 ring-line">
+            <p {...arrive(seen, 0)} className={`text-meta text-muted ${arrive(seen, 0).className}`}>
+              Long, 2.5% of the fund
+            </p>
+            <p {...arrive(seen, 1)} className={`mt-1 font-display text-title text-ink ${arrive(seen, 1).className}`}>
+              Margins are widening and the buyback is paid from cash
+            </p>
+            <p {...arrive(seen, 2)} className={`mt-2 text-meta text-ink-soft ${arrive(seen, 2).className}`}>
+              3 figures on this slide, each with its source
+            </p>
+          </div>
+        </div>
+      </Sample>
+    </div>
+  );
+}
+
+function DebateSample() {
+  const [ref, seen] = useSeen();
+  const limits: [string, string, number][] = [
+    ["Single name", "2.5% of a 15.0% limit", 2.5 / 15],
+    ["Sector: Industrials", "34.1% of a 35.0% limit", 34.1 / 35],
+    ["Cash after the trade", "9.2%, floor 5.0%", 0.092],
+  ];
+  return (
+    <div ref={ref}>
+      <Sample detail="a sample mandate check">
+        <ul className="space-y-3 text-label">
+          {limits.map(([label, text, used], i) => (
+            <li key={label}>
+              <p className="flex justify-between gap-3">
+                <span className="text-ink">{label}</span>
+                <span className="num text-ink-soft">{text}</span>
+              </p>
+              <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-well ring-1 ring-line ring-inset">
+                <div className="h-full rounded-full bg-ink-soft transition-[width] duration-700 ease-out" style={{ width: seen ? `${used * 100}%` : "0%", transitionDelay: `${i * 160}ms` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Sample>
+    </div>
+  );
+}
+
+function FundSample() {
+  const [ref, seen] = useSeen();
+  return (
+    <div ref={ref}>
+      <Sample detail="a sample fund">
+        <ul className="grid gap-4 sm:grid-cols-3">
+          <li>
+            <p className="text-meta text-muted">Fund value</p>
+            {/* Starts at the sample's opening capital and counts to its value when you reach it. */}
+            <Figure value={seen ? 1_040_000 : 1_000_000} format={formatUsd} size="md" />
+          </li>
+          {[
+            ["Against SPY", "1.8 pp ahead"],
+            ["Drawdown", "−3.1%"],
+          ].map(([label, v], i) => (
+            <li key={label} {...arrive(seen, i + 1)}>
+              <p className="text-meta text-muted">{label}</p>
+              <p className="num text-figure font-semibold text-ink">{v}</p>
+            </li>
+          ))}
+        </ul>
+      </Sample>
+    </div>
+  );
+}
+
 
 function Sample({ children, detail }: { children: ReactNode; detail: string }) {
   return (
@@ -52,7 +261,7 @@ function Step({ n, title, body, href, cta, photo, children }: { n: number; title
           </Link>
         </p>
       </div>
-      <Backdrop photo={photo} shade="tile" sizes="(min-width: 64rem) 60vw, 100vw" className="rounded-tile px-5 py-8 ring-1 ring-line sm:px-9 sm:py-11">
+      <Backdrop photo={photo} shade="tile" shared sizes="(min-width: 64rem) 60vw, 100vw" className="rounded-tile px-5 py-8 ring-1 ring-line sm:px-9 sm:py-11">
         {children}
       </Backdrop>
     </li>
@@ -94,7 +303,7 @@ export function Home() {
   return (
     <main>
       {/* 1. Hero */}
-      <Backdrop photo="home-hero" shade="header" priority className="-mt-shell">
+      <Backdrop photo="home-hero" shade="header" priority drift className="-mt-shell">
         <div aria-hidden className="h-shell bg-linear-to-b/oklab from-ground/80 to-transparent" />
         <div className={`${WRAP} grid items-center gap-10 pt-14 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-24 lg:pb-28`}>
           <div>
@@ -176,98 +385,41 @@ export function Home() {
         <p className="mt-3 max-w-160 text-prose text-ink-soft">Five steps, each on its own page. The panels below are samples about a fictional company.</p>
         <ol className="mt-12 space-y-20">
           <Step n={1} title="Screen" body="Start from every company, add filters, and watch the sieve narrow. Near misses are listed with how far they fell short." href="/screener" cta="Open the screener" photo="screener-floor">
-            <Sample detail="a sample screen">
-              <ol className="grid gap-2 sm:grid-cols-3">
-                {[
-                  ["Universe", "4,812", "companies"],
-                  ["ROIC at least 15%", "611", "removes 4,201"],
-                  ["Net debt under 2x EBITDA", "388", "removes 223"],
-                ].map(([label, n, sub]) => (
-                  <li key={label} className="rounded-control bg-well p-3">
-                    <p className="text-meta text-ink-soft">{label}</p>
-                    <p className="num text-figure font-semibold text-ink">{n}</p>
-                    <p className="text-meta text-muted">{sub}</p>
-                  </li>
-                ))}
-              </ol>
-            </Sample>
+            <ScreenSample />
           </Step>
           <Step n={2} title="Research" body="One report per company. Every figure sits beside the filing or price it came from; the narrative is written over those figures and nothing else." href="/screener" cta="Pick a company to research" photo="research-rings">
-            <Sample detail="a sample report about a fictional company">
-              <p className="font-display text-title text-ink">QLMR Quillmere Instruments</p>
-              <ul className="mt-2 divide-y divide-line border-y border-line">
-                <Row a="Operating margin" b="18.4%" sub="Glint metric, trailing twelve months" />
-                <Row a="Revenue, fiscal year" b="$2.31B" sub="Filing line item, 10-K" />
-                <Row a="Largest customer" b="18% of revenue" sub="Filing text, customers at 10% or more" />
-              </ul>
-            </Sample>
+            <ResearchSample />
           </Step>
           <Step n={3} title="Pitch" body="Turn a report into a long or short pitch, with the source of every number on the slide and a size taken from the mandate." href="/pitches" cta="See what the pitch page will hold" photo="pitch-clearing">
-            <Sample detail="a sample slide">
-              <div className="dotted-canvas rounded-control p-4">
-                <div className="rounded-control bg-paper p-4 ring-1 ring-line">
-                  <p className="text-meta text-muted">Long, 2.5% of the fund</p>
-                  <p className="mt-1 font-display text-title text-ink">Margins are widening and the buyback is paid from cash</p>
-                  <p className="mt-2 text-meta text-ink-soft">3 figures on this slide, each with its source</p>
-                </div>
-              </div>
-            </Sample>
+            <PitchSample />
           </Step>
           <Step n={4} title="Debate" body="The analyst proposes, the risk manager pushes back, the portfolio manager sizes. Between turns a pure function checks the mandate; no agent or prompt can override it." href="/fund/room" cta="See what the agent room will hold" photo="room-mushrooms">
-            <Sample detail="a sample mandate check">
-              <ul className="space-y-3 text-label">
-                {[
-                  ["Single name", "2.5% of a 15.0% limit", "w-1/6"],
-                  ["Sector: Industrials", "34.1% of a 35.0% limit", "w-11/12"],
-                  ["Cash after the trade", "9.2%, floor 5.0%", "w-1/4"],
-                ].map(([label, text, w]) => (
-                  <li key={label}>
-                    <p className="flex justify-between gap-3">
-                      <span className="text-ink">{label}</span>
-                      <span className="num text-ink-soft">{text}</span>
-                    </p>
-                    <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-well ring-1 ring-line ring-inset">
-                      <div className={`h-full rounded-full bg-ink-soft ${w}`} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Sample>
+            <DebateSample />
           </Step>
           <Step n={5} title="Fund" body="Approved orders fill at the next close. Value is tracked against SPY, and every decision goes into a ledger that can't be edited." href="/fund" cta="Open your fund" photo="home-tall-trees">
-            <Sample detail="a sample fund">
-              <ul className="grid gap-4 sm:grid-cols-3">
-                {[
-                  ["Fund value", "$1.04M"],
-                  ["Against SPY", "1.8 pp ahead"],
-                  ["Drawdown", "−3.1%"],
-                ].map(([label, v]) => (
-                  <li key={label}>
-                    <p className="text-meta text-muted">{label}</p>
-                    <p className="num text-figure font-semibold text-ink">{v}</p>
-                  </li>
-                ))}
-              </ul>
-            </Sample>
+            <FundSample />
           </Step>
         </ol>
       </section>
 
       {/* 5. Call reader */}
       <Backdrop photo="calls-mist" shade="side" className="my-8">
-        <section aria-labelledby="calls-h" className={`${WRAP} py-20`}>
-          <h2 id="calls-h" className={`${H2} max-w-160`}>
-            Hear what management didn&apos;t quite say
-          </h2>
-          <p className="mt-4 max-w-140 text-prose text-ink">
-            The call reader counts hedging, measures tone, and marks questions that went unanswered, against the same company&apos;s earlier calls. For now it reads fictional calls
-            written to test it; real companies have no transcript source yet.
-          </p>
-          <p className="mt-6">
-            <Link href="/calls" className={SECONDARY}>
-              Read a call
-            </Link>
-          </p>
+        <section aria-labelledby="calls-h" className={`${WRAP} grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]`}>
+          <div>
+            <h2 id="calls-h" className={`${H2} max-w-160`}>
+              Hear what management didn&apos;t quite say
+            </h2>
+            <p className="mt-4 max-w-140 text-prose text-ink">
+              The call reader counts hedging, measures tone, and marks questions that went unanswered, against the same company&apos;s earlier calls. For now it reads fictional
+              calls written to test it; real companies have no transcript source yet.
+            </p>
+            <p className="mt-6">
+              <Link href="/calls" className={SECONDARY}>
+                Read a call
+              </Link>
+            </p>
+          </div>
+          <CallSample />
         </section>
       </Backdrop>
 
