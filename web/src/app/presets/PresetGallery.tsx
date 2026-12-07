@@ -46,12 +46,12 @@ export function PresetGallery() {
   });
   const summaries = list.data?.presets ?? [];
   const groups = [
-    { id: "screens", title: "Screens", note: null, items: summaries.map((p, i) => ({ p, i })).filter(({ p }) => !isRedFlagPreset(p.name)) },
+    { id: "screens", title: "Screens", note: null, items: summaries.map((p, i) => ({ p, i })).filter(({ p }) => !isRedFlagPreset(p)) },
     {
       id: "risk",
       title: "Risk checks",
-      note: "Red-flag screens. Run candidates against them: each match is a question worth looking into. The company page shows which ones a company matches.",
-      items: summaries.map((p, i) => ({ p, i })).filter(({ p }) => isRedFlagPreset(p.name)),
+      note: "Risk screens. Run candidates against them: each match is a question worth looking into. The company page shows which ones a company matches.",
+      items: summaries.map((p, i) => ({ p, i })).filter(({ p }) => isRedFlagPreset(p)),
     },
   ].filter((g) => g.items.length > 0);
 
@@ -91,7 +91,7 @@ export function PresetGallery() {
                 return (
                   <li key={p.id}>
                     {preset ? (
-                      <PresetCard preset={preset} defs={defs} engine={engine} risk={g.id === "risk"} />
+                      <PresetCard preset={preset} defs={defs} engine={engine} />
                     ) : (
                       <div className="h-64 animate-pulse rounded-panel bg-dune" role="status" aria-label={`Loading ${p.name}`} />
                     )}
@@ -106,7 +106,7 @@ export function PresetGallery() {
   );
 }
 
-function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<string, MetricDefinition>; engine: ScreenEngine | null; risk: boolean }) {
+function PresetCard({ preset, defs, engine }: { preset: Preset; defs: Map<string, MetricDefinition>; engine: ScreenEngine | null }) {
   const s = preset.screen;
   const filters = s.filters?.children ?? [];
   const narrowing = universeChips(s.universe).filter((c) => !DEFAULT_RULES.includes(c.label));
@@ -116,7 +116,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
     const funnel = engine.evaluate(s, { nearMisses: false, rank: false }).funnel;
     return funnel[funnel.length - 1]?.remaining ?? null;
   }, [engine, s]);
-  const name = risk ? preset.name.replace(/\s*\(red flags\)\s*$/i, "") : preset.name;
+  const name = preset.name;
   const id = `p-${preset.id}`;
 
   return (

@@ -6,19 +6,16 @@ import { describeNode } from "@/lib/screen/describe";
 import type { ScreenEngine } from "@/lib/screen/engine";
 import { isGroup, type MetricDefinition } from "@/lib/screen/types";
 
-/**
- * Presets written as red-flag screens: their names end "(red flags)" in config/presets. This is a
- * naming convention, pinned by a test, until the Preset contract gets a `kind` field.
- */
-export function isRedFlagPreset(name: string): boolean {
-  return /\(red flags\)\s*$/i.test(name);
+/** Risk screens: presets with `kind: red_flags` in config/presets (each match is a question). */
+export function isRedFlagPreset(preset: { kind: string }): boolean {
+  return preset.kind === "red_flags";
 }
 
-/** Flag rows for every red-flag preset this company passes, with the rules it tripped. */
+/** Flag rows for every risk screen this company passes, with the rules it tripped. */
 export function RedFlags({ engine, row, defs }: { engine: ScreenEngine | null; row: number | null; defs: Map<string, MetricDefinition> }) {
   const presets = usePresets();
   if (!engine || row === null) return null;
-  const ids = (presets.data?.presets ?? []).filter((p) => isRedFlagPreset(p.name)).map((p) => p.id);
+  const ids = (presets.data?.presets ?? []).filter(isRedFlagPreset).map((p) => p.id);
   return (
     <>
       {ids.map((id) => (
@@ -38,7 +35,7 @@ function RedFlagPreset({ id, engine, row, defs }: { id: string; engine: ScreenEn
   return (
     <div className="mb-2 border-l-2 border-caution py-1 pl-3">
       <p className="max-w-prose text-prose text-ink-soft">
-        Matches the <span className="text-ink">{p.name.replace(/\s*\(red flags\)\s*$/i, "")}</span> red-flag screen. Worth a closer look?
+        Passes the <span className="text-ink">{p.name}</span> risk screen. What explains it?
       </p>
       <p className="text-meta text-muted">{rules.join("; ")}</p>
     </div>

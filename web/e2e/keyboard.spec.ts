@@ -24,7 +24,7 @@ test("saved: a screen is picked, and the delete dialog opened and left, without 
   const row = page.getByRole("list", { name: "Saved screens" }).getByRole("button", { name: /Dilution watch/ });
   await row.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 2, name: "Dilution watch (red flags), run by run" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Dilution watch, run by run" })).toBeVisible();
   const del = page.getByRole("button", { name: "Delete", exact: true });
   await del.focus();
   await page.keyboard.press("Enter");
