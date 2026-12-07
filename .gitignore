@@ -37,3 +37,7 @@ web/next-env.d.ts
 
 # Test coverage data
 .coverage
+
+# Local outputs kept beside the repo, never committed
+/Claude outputs/
+/brag-output/
