@@ -1,6 +1,7 @@
 // Mock mode's user data (WT-12 endpoints): saved screens, their runs and diffs, watchlists,
 // settings and the dashboard layout, held in memory for the page's lifetime (a reload starts
-// empty, like a fresh user.sqlite). It follows engine/glint/api/routers/{saved,me}.py:
+// again from the engine's sample, web/mocks/saved.json, when the handlers seed one; a store
+// that is never seeded starts empty, like a fresh user.sqlite). It follows engine/glint/api/routers/{saved,me}.py:
 //
 // - lists keep insertion order; a run is stored once per build and membership hash, and a run
 //   of edited filters on the same build replaces that build's run;
@@ -8,8 +9,10 @@
 // - a watchlist ticker must be a mock company and is stored as the mock lists it;
 // - runs are evaluated by the mock's screen engine (`run`), so totals match its screens.
 //
-// Mock mode has one build, so every diff is the first one: no previous build, nothing entered
-// or left. Nothing here invents a company, a value or a past run.
+// Mock mode has one build, so the diff of a screen saved here is the first one: no previous
+// build, nothing entered or left. Nothing here invents a company, a value or a past run: the
+// sample's earlier runs and its diffs are the engine's own (engine/glint/user/mock.py), served
+// as they are for as long as the sample screen's filters are unchanged.
 
 import type { components } from "@/lib/api/types";
 import type { Screen } from "@/lib/screen/types";
@@ -67,7 +70,19 @@ function badNote(note: unknown, path: (string | number)[]): MockResult<never> | 
   return null;
 }
 
+/** The engine's sample (web/mocks/saved.json): three saved screens with four runs each, the
+ * latest diff of each, and two watchlists. */
+export type SavedSample = {
+  screens: S["SavedScreenListResponse"];
+  runs: Record<string, S["ScreenRunListResponse"]>;
+  diffs: Record<string, S["ScreenRunDiffResponse"]>;
+  watchlists: S["WatchlistListResponse"];
+};
+
 export class MockUserStore {
+  /** Sample diffs by screen id, each good only while that screen's latest run is the sample's. */
+  private sampleDiffs = new Map<string, { runId: string; diff: S["ScreenRunDiff"] }>();
+  private seeded = false;
   private screens: StoredScreen[] = [];
   private runs = new Map<string, StoredRun[]>(); // screen id → newest first
   private watchlists: StoredWatchlist[] = [];
@@ -81,6 +96,23 @@ export class MockUserStore {
     this.now = deps.now ?? (() => new Date().toISOString());
     this.newId = deps.newId ?? (() => crypto.randomUUID().replaceAll("-", ""));
     this.owner = { id: "mock-local-owner", name: "local", is_local: true, created_at: this.now() };
+  }
+
+  /** Start from the engine's sample, once. Its runs keep the engine's totals (the whole
+   * synthetic universe), which the mock's 300 companies can't reproduce. */
+  seed(sample: SavedSample): void {
+    if (this.seeded) return;
+    this.seeded = true;
+    for (const s of sample.screens.screens) {
+      const screen = structuredClone(s.screen) as Screen;
+      this.screens.push({ id: s.id, name: s.name, screen, created: s.created, updated: s.updated });
+      const hash = membershipKey(screen);
+      const runs = sample.runs[s.id]?.runs ?? [];
+      this.runs.set(s.id, runs.map((r) => ({ ...structuredClone(r), hash })));
+      const diff = sample.diffs[s.id]?.diff;
+      if (diff && runs[0]) this.sampleDiffs.set(s.id, { runId: runs[0].id, diff: structuredClone(diff) });
+    }
+    for (const w of sample.watchlists.watchlists) this.watchlists.push(structuredClone(w));
   }
 
   // ---- /api/me ------------------------------------------------------------------------------
@@ -237,7 +269,9 @@ export class MockUserStore {
   diff(id: string): MockResult<S["ScreenRunDiffResponse"]> {
     const s = this.findScreen(id);
     if (!("id" in s)) return s;
-    this.runOn(s);
+    const run = this.runOn(s);
+    const sample = this.sampleDiffs.get(id);
+    if (sample && sample.runId === run.id) return ok({ build_id: this.deps.buildId, diff: structuredClone(sample.diff) });
     // One build in mock mode: there is never an earlier run on another build to compare with.
     return ok({
       build_id: this.deps.buildId,

@@ -22,6 +22,7 @@ export const Toolbar = memo(function Toolbar({
   excluded,
   onExport,
   onShare,
+  onSave,
   compact = false,
   universeOpen = false,
   onUniverseOpen = () => {},
@@ -36,6 +37,8 @@ export const Toolbar = memo(function Toolbar({
   excluded: number | null;
   onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
+  /** Open the save dialog: the screen is kept and runs again on every new build. */
+  onSave: () => void;
   /** Phones: CSV and Share move into a menu. */
   compact?: boolean;
   /** The universe panel, controlled so the sieve's universe tray can open it. */
@@ -99,12 +102,16 @@ export const Toolbar = memo(function Toolbar({
           <Menu
             label="More"
             items={[
+              { id: "save", label: "Save screen", onSelect: onSave },
               { id: "share", label: "Copy share link", onSelect: () => void run("share", onShare, "Link copied.") },
               { id: "export", label: "Download CSV", onSelect: () => void run("export", onExport, "CSV downloaded.") },
             ]}
           />
         ) : (
           <>
+            <Button onClick={onSave} aria-label="Save this screen">
+              Save
+            </Button>
             <Button onClick={() => run("export", onExport, "CSV downloaded.")} disabled={busy !== null} aria-label="Export CSV">
               <IconSwap name={done === "export" ? "check" : "download"} names={["download", "check"]} /> CSV
             </Button>

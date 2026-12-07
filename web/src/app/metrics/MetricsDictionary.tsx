@@ -6,6 +6,7 @@ import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useMetrics } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
+import { recordOpened } from "@/lib/recent";
 import { BASIS_LABEL, CATEGORY_LABEL, plainText, SCOPE_LABEL, TIER_LABEL, UNIT_LABEL } from "@/lib/labels";
 import { metricHref, splitDefinition } from "@/lib/metricText";
 import { Icon } from "@/components/ui/Icon";
@@ -139,7 +140,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id={`${m.id}-h`} className="text-section font-semibold text-ink">
-            <a href={`#${m.id}`} className="rounded-control underline-offset-2 hover:underline">
+            <a href={`#${m.id}`} onClick={() => recordOpened("Metric", m.name, `/metrics#${m.id}`)} className="rounded-control underline-offset-2 hover:underline">
               {m.name}
             </a>
           </h2>

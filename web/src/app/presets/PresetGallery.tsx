@@ -10,6 +10,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets, useSnapshot } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
+import { recordOpened } from "@/lib/recent";
 import { encodeScreen } from "@/lib/screen/codec";
 import { describeNode, metricMap } from "@/lib/screen/describe";
 import { ScreenEngine } from "@/lib/screen/engine";
@@ -126,7 +127,7 @@ function PresetCard({ preset, defs, engine, risk }: { preset: Preset; defs: Map<
     >
       <div className="space-y-1">
         <h3 id={id} className="text-prose font-semibold text-ink">
-          <Link href={`/screener?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 after:rounded-panel focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`}>
+          <Link href={`/screener?s=${encodeScreen(s)}`} className="after:absolute after:inset-0 after:rounded-panel focus-visible:shadow-none" aria-label={`Open ${preset.name} in the screener`} onClick={() => recordOpened("Preset", name, `/screener?s=${encodeScreen(s)}`)}>
             {name}
           </Link>
         </h3>

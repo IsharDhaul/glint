@@ -143,6 +143,11 @@ export function describePercentile(p: number, better: "higher" | "lower" | "neut
   return `better than ${countFmt.format(better === "higher" ? pct : 100 - pct)}% of ${scope}`;
 }
 
+/** A fraction as the number typed into a percent field: 0.15 → "15", 0.125 → "12.5". */
+export function percentInput(v: number): string {
+  return String(Math.round(Math.abs(v) * 10000) / 100);
+}
+
 /** Format a metric's non-null value using its definition (unit, score scale, counts). */
 export function formatMetric(def: { id: string; unit: Unit }, v: number | boolean | string): string {
   if (COUNT_METRICS.has(def.id) && typeof v === "number" && Number.isInteger(v)) return formatCount(v);

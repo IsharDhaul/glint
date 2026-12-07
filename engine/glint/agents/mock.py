@@ -28,6 +28,7 @@ from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig, LlmMode
 from glint.llm.gateway import recordings_dir
 from glint.llm.transport import ReplayTransport
+from glint.llm.usage import usage_summary
 from glint.research.suite import BUILD_ID
 from glint.user.db import UserDatabase
 
@@ -59,10 +60,13 @@ def responses(folder: Path) -> dict[str, object]:
         con = world.user_db.connect()
         try:
             listed = summaries(con, owner)
+            # What that debate cost, as `GET /api/usage` reports it: the recorded calls' costs.
+            usage = usage_summary(con, owner, MOCK_STAMP, gateway.cfg)
         finally:
             con.close()
     debate = record.debate()
     return {
+        "usage": usage.model_dump(mode="json"),
         "debates": DebateListResponse(build_id=BUILD_ID, debates=listed).model_dump(mode="json"),
         "debate": {
             debate.id: DebateResponse(build_id=BUILD_ID, debate=debate).model_dump(mode="json")

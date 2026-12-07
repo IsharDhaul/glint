@@ -906,5 +906,13 @@ def run(
         from glint.pitch import mock as pitch_mock  # noqa: PLC0415  (same cycle as the room mock)
 
         pitch_mock.export_mocks(db_path, build.companies[0].ticker, mocks_dir)
+        # WT-51: three presets saved and run on four builds, and two watchlists (saved.json)
+        from glint.user import mock as saved_mock  # noqa: PLC0415  (user.repos imports the api)
+
+        saved_mock.export_mocks(
+            db_path, BUILD_ID, research_mock.CREATED,
+            [c.ticker for c in build.companies[:MOCK_COMPANIES]],
+            registry=registry, out=mocks_dir,
+        )  # fmt: skip
     log_event(log, "synthetic_build_done", rows=n, seed=seed, path=str(db_path))
     return db_path, build

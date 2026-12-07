@@ -40,7 +40,5 @@ export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; w
 
 /** Routes registered ahead of their pages: title, forest photo, what the page will hold. */
 export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn: string; what: string }> = {
-  "/settings": { title: "Settings", photo: "settings-roots", builtIn: "WT-51", what: "The mandate, the autonomy gate, this month's model spend against the budget, appearance and data." },
-  "/saved": { title: "Saved screens", photo: "saved-trail", builtIn: "WT-51", what: "Saved screens and watchlists, with each screen's run history per build." },
   "/lab": { title: "Lab", photo: "home-teal-mist", builtIn: "WT-49", what: "Labelled previews of what is being built next, replaying recorded sample data." },
 };

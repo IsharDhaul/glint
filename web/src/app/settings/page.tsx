@@ -1,9 +1,7 @@
-import { StubPage } from "@/components/layout/StubPage";
+import { SettingsPage } from "@/components/settings/SettingsPage";
 
-// Stub; WT-51 builds the page (docs/design/HANDOFF.md §7). Row density lives in the top bar's
-// Settings menu until then.
 export const metadata = { title: "Settings · Glint" };
 
-export default function SettingsPage() {
-  return <StubPage route="/settings" />;
+export default function Page() {
+  return <SettingsPage />;
 }

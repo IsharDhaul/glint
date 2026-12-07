@@ -331,5 +331,33 @@
         "ticker": "SYN0001"
       }
     ]
+  },
+  "usage": {
+    "build_id": null,
+    "by_purpose": [
+      {
+        "calls": 2,
+        "cost_usd": 0.039888400000000004,
+        "purpose": "agent_analyst"
+      },
+      {
+        "calls": 1,
+        "cost_usd": 0.018252400000000002,
+        "purpose": "agent_pm"
+      },
+      {
+        "calls": 1,
+        "cost_usd": 0.0178505,
+        "purpose": "agent_risk"
+      }
+    ],
+    "cache_hits": 0,
+    "calls": 4,
+    "model_available": true,
+    "month": "2026-12-01",
+    "monthly_budget_usd": 50.0,
+    "run_budget_usd": 1.0,
+    "spent_usd": 0.07599130000000001,
+    "warn_fraction": 0.8
   }
 }
