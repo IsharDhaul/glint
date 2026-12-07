@@ -11,7 +11,7 @@ import { EmptyState, ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
 import { DateText, Id } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
-import { useCompany, useMakePitch, useMetrics, useResearch } from "@/lib/api/hooks";
+import { useCompany, useMakePitch, useMakePlainReport, useMetrics, useResearch } from "@/lib/api/hooks";
 import { sourceHref } from "@/lib/company";
 import { formatCount, formatDateTimeEt } from "@/lib/format";
 import { shownName } from "@/lib/names";
@@ -100,6 +100,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   const report = research.data?.report ?? null;
   const c = company.data?.company;
   const make = useMakePitch();
+  const plain = useMakePlainReport(ticker);
   // A pitch is made in code from this report's figures and the mandate: no model is called.
   const pitchIt = (direction: "long" | "short") => {
     if (!report || make.isPending) return;
@@ -154,8 +155,20 @@ export function ResearchReport({ ticker }: { ticker: string }) {
           </div>
         ) : !report ? (
           <div className="mx-auto max-w-165">
-            <EmptyState title={`No research report for ${ticker} yet`}>
-              Run glint research {ticker} to write one (add --no-llm for the figures alone, which costs nothing). Opening this page never starts a model.
+            <EmptyState
+              title={`No research report for ${ticker} yet`}
+              action={
+                <Button variant="primary" disabled={plain.isPending} onClick={() => plain.mutate()}>
+                  {plain.isPending ? "Making the report" : "Make the plain report"}
+                </Button>
+              }
+            >
+              The plain report is every figure with its source and no prose. It uses no model and costs nothing. For a report written by a model, run glint research {ticker}. Opening this page never starts a model.
+              {plain.error && (
+                <span role="alert" className="mt-2 block text-neg">
+                  {plain.error instanceof Error ? plain.error.message : "The report wasn't made. Try again."}
+                </span>
+              )}
             </EmptyState>
           </div>
         ) : (

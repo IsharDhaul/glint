@@ -48,3 +48,13 @@ test("contents jump to a section; a ticker with no report says how to write one"
   await expect(page.getByRole("main")).toContainText("No research report for SYN0186 yet");
   await expect(page.getByRole("main")).toContainText("Opening this page never starts a model.");
 });
+
+test("a company with no report offers the plain one, free, and says a model is never started by the page", async ({ page }) => {
+  await page.goto("/research/SYN0100?mock=ok");
+  const empty = page.getByRole("main");
+  await expect(empty.getByText("No research report for SYN0100 yet")).toBeVisible();
+  await expect(empty).toContainText("It uses no model and costs nothing.");
+  await empty.getByRole("button", { name: "Make the plain report" }).click();
+  // Mock mode can't make one: the engine's refusal is shown, in its own words.
+  await expect(empty.getByRole("alert")).toContainText("Mock mode can't make a report");
+});

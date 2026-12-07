@@ -160,6 +160,9 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json<S["ResearchResponse"]>(all[String(params.ticker).toUpperCase()] ?? { build_id: buildId, report: null });
   }),
 
+  // Making a report is the engine's work: mock mode holds plain reports for its first companies only.
+  http.post("*/api/research/:ticker", async () => (await gate()) ?? error(422, "INVALID_REQUEST", "Mock mode can't make a report: it holds sample reports for its first 25 companies only.")),
+
   // One stored report by its id (WT-29): the pitch page reads its report this way.
   http.get("*/api/research/reports/:id", async ({ params }) => {
     const blocked = await gate();
