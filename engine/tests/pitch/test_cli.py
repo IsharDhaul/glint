@@ -1,5 +1,7 @@
 """WT-32: `glint pitch` makes a plain pitch from the latest stored report."""
 
+import logging
+from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
 
@@ -14,6 +16,16 @@ from glint.research import cli as research_cli
 from tests.research.test_api_cli import BUILD, TICKER, point_at, write_suite_build
 
 runner = CliRunner()
+
+
+@pytest.fixture(autouse=True)
+def restore_glint_logging() -> Iterator[None]:
+    """The commands call configure_logging(), which stops "glint" records propagating; put the
+    logger back so later tests that read the log still can."""
+    logger = logging.getLogger("glint")
+    saved = (list(logger.handlers), logger.propagate, logger.level)
+    yield
+    logger.handlers[:], logger.propagate, logger.level = saved[0], saved[1], saved[2]
 
 
 @pytest.fixture
