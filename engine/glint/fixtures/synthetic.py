@@ -479,7 +479,12 @@ def _company_record(c: Company) -> dict[str, Any]:
     }
 
 
-def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) -> None:
+def write_build(
+    build: SyntheticBuild, registry: MetricRegistry, db_path: Path, *, dcf_inputs: bool = False
+) -> None:
+    """Write the build's tables. `dcf_inputs` adds the `fcf` and `diluted_shares` rows a DCF reads
+    (`_financials`); it is off by default because the research recording suite and many tests add
+    their own filing rows to this build and depend on it having none."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db_path.unlink(missing_ok=True)
     cs = build.companies
@@ -541,9 +546,49 @@ def write_build(build: SyntheticBuild, registry: MetricRegistry, db_path: Path) 
 
         _write_table(con, "metric_history", _history(build), work)
 
+        if dcf_inputs:
+            _write_table(con, "financials", _financials(build), work)
+
         bars, splits = price_frames(build)
         _write_table(con, "prices_daily", bars, work)
         _write_table(con, "price_splits", splits, work)
+
+
+def _financials(build: SyntheticBuild) -> pl.DataFrame:
+    """The two line items a DCF reads (WT-53), derived from the build's own synthetic metrics so
+    they agree with them and use no random numbers:
+
+    - `fcf` (TTM to TTM_END) = `fcf_yield` x `market_cap`; negative where the yield is, so some
+      synthetic companies show a DCF that is n/m (free cash flow <= 0).
+    - `diluted_shares` (the quarter to TTM_END) = `market_cap` / `price`.
+
+    A company missing either metric (the build nulls some at random) gets no row, so its DCF shows
+    the missing-input reason. The rows carry no accession: synthetic companies have no filings."""
+    rows: list[tuple[str, str, str, date, date, float, str, date, bool]] = []
+    filed = TTM_END + timedelta(days=40)
+    for c, v in zip(build.companies, build.values, strict=True):
+        cap, price, fcf_yield = (
+            _num(v.get("market_cap")),
+            _num(v.get("price")),
+            _num(v.get("fcf_yield")),
+        )
+        if cap is not None and fcf_yield is not None:
+            rows.append((c.cik, "fcf", "ttm", TTM_END, TTM_END - timedelta(days=364),
+                         _round(cap * fcf_yield), "USD", filed, True))  # fmt: skip
+        if cap is not None and price:
+            rows.append((c.cik, "diluted_shares", "q", TTM_END, TTM_END - timedelta(days=91),
+                         _round(cap / price), "shares", filed, False))  # fmt: skip
+    return pl.DataFrame(
+        rows,
+        schema=["cik", "line_item", "basis", "period_end", "period_start", "value", "unit",
+                "filed", "derived"],
+        orient="row",
+    ).with_columns(
+        pl.lit(None, pl.String).alias("source_tag"),
+        pl.lit(None, pl.String).alias("source_accn"),
+        pl.col("value").alias("first_filed_value"),
+        pl.col("filed").alias("first_filed_date"),
+    )  # fmt: skip
 
 
 def _num(v: float | bool | None) -> float | None:
@@ -875,7 +920,7 @@ def run(
     registry = load_registry(treat_all_as_live=True)
     build = generate(n, seed, registry)
     db_path = paths.build_db(BUILD_ID)
-    write_build(build, registry, db_path)
+    write_build(build, registry, db_path, dcf_inputs=True)
     pointer = write_pointer(paths, db_path)
     if mocks_dir is not None:
         meta = meta_from_build(pointer, db_path).model_dump(mode="json")

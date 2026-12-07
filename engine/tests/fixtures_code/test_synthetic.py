@@ -128,3 +128,62 @@ def test_meta_trusts_the_build_over_the_pointer(
     body = TestClient(create_app()).get("/api/meta").json()
     assert body["synthetic"] is True
     assert body["warnings"] == ["Synthetic data: not real companies or numbers."]
+
+
+# --- The DCF inputs (WT-53 step 0) -------------------------------------------------------------
+
+
+def test_dcf_inputs_follow_the_build_metrics(
+    built: tuple[Path, Path, synthetic.SyntheticBuild],
+) -> None:
+    """`fcf` and `diluted_shares` are the build's own metrics restated: FCF = fcf_yield x market
+    cap and shares x price = market cap, so a DCF on them agrees with the metrics beside it."""
+    db_path, _, build = built
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        fcf = dict(
+            con.execute("SELECT cik, value FROM financials WHERE line_item = 'fcf'").fetchall()
+        )
+        sh = dict(
+            con.execute(
+                "SELECT cik, value FROM financials WHERE line_item = 'diluted_shares'"
+            ).fetchall()
+        )
+        kinds = con.execute(
+            "SELECT DISTINCT line_item, basis, unit FROM financials ORDER BY 1"
+        ).fetchall()
+    assert kinds == [("diluted_shares", "q", "shares"), ("fcf", "ttm", "USD")]
+    checked = 0
+    for c, v in zip(build.companies, build.values, strict=True):
+        cap, price, y = v["market_cap"], v["price"], v["fcf_yield"]
+        has_cap = isinstance(cap, float)
+        # A missing metric leaves no row: FCF needs the cap and the yield, shares the cap and price.
+        assert (c.cik in fcf) == (has_cap and isinstance(y, float))
+        assert (c.cik in sh) == (has_cap and isinstance(price, float))
+        if isinstance(cap, float) and isinstance(y, float):
+            assert fcf[c.cik] == pytest.approx(cap * y, abs=1e-5)
+            checked += 1
+        if isinstance(cap, float) and isinstance(price, float):
+            assert sh[c.cik] * price == pytest.approx(cap, rel=1e-6)
+    assert checked > N * 0.8
+    assert any(x < 0 for x in fcf.values()), "some companies must have FCF <= 0 (a DCF n/m)"
+
+
+def test_dcf_inputs_are_off_by_default(tmp_path: Path) -> None:
+    """The research recording suite and many tests add their own filing rows to this build."""
+    registry = load_registry(treat_all_as_live=True)
+    path = tmp_path / "plain.duckdb"
+    synthetic.write_build(synthetic.generate(60, 7, registry), registry, path)
+    with duckdb.connect(str(path), read_only=True) as con:
+        assert con.execute("SELECT count(*) FROM financials").fetchone() == (0,)
+
+
+def test_the_mock_dcf_has_values_and_every_nm_has_its_reason(
+    built: tuple[Path, Path, synthetic.SyntheticBuild],
+) -> None:
+    _, mocks, _ = built
+    dcf = orjson.loads((mocks / "valuation_dcf.json").read_bytes())
+    values = [r for r in dcf.values() if r["result"]["value_per_share"] is not None]
+    nm = [r for r in dcf.values() if r["result"]["value_per_share"] is None]
+    assert values and nm
+    assert all(r["result"]["note"] is not None for r in nm)
+    assert any(r["result"]["note"]["code"] == "NEGATIVE_DENOMINATOR" for r in nm)
