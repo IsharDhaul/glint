@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useId, useMemo, useState } from "react";
+import { type ChangeEvent, type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -10,7 +10,24 @@ import { EmptyState, ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
 import { DateText, Ticker } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
-import { useAddWatchlistItem, useCreateWatchlist, useDeleteScreen, useMetrics, useRemoveWatchlistItem, useSavedScreens, useScreenDiff, useScreenRuns, useWatchlists } from "@/lib/api/hooks";
+import {
+  useAddWatchlistItem,
+  useCreateWatchlist,
+  useDeleteScreen,
+  useDeleteWatchlist,
+  useExportScreens,
+  useImportScreens,
+  useMetrics,
+  useNoteWatchlistItem,
+  useRemoveWatchlistItem,
+  useRenameScreen,
+  useRenameWatchlist,
+  useSavedScreens,
+  useScreenDiff,
+  useScreenRuns,
+  useWatchlists,
+} from "@/lib/api/hooks";
+import type { components } from "@/lib/api/types";
 import { formatCount, formatDate } from "@/lib/format";
 import { recordOpened } from "@/lib/recent";
 import { change, filterLine, reasons, type SavedScreen, trail, type TrailStep, type Watchlist } from "@/lib/saved";
@@ -90,49 +107,158 @@ function Step({ step, latest }: { step: TrailStep; latest: boolean }) {
   );
 }
 
-function DeleteScreen({ screen, onDone }: { screen: SavedScreen; onDone: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState("");
-  const del = useDeleteScreen();
+const failed = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
+
+/** A dialog with one text field: a new name, or a note. `multiline` makes it a note. */
+function TextDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  label,
+  initial,
+  submitLabel,
+  maxLength,
+  multiline = false,
+  allowEmpty = false,
+  pending,
+  error,
+  onSubmit,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  label: string;
+  initial: string;
+  submitLabel: string;
+  maxLength: number;
+  multiline?: boolean;
+  allowEmpty?: boolean;
+  pending: boolean;
+  error: string | null;
+  onSubmit: (text: string) => void;
+}) {
+  const [text, setText] = useState(initial);
   const id = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (typed !== screen.name || del.isPending) return;
-    del.mutate(
-      { id: screen.id, name: screen.name },
-      {
-        onSuccess: () => {
-          setOpen(false);
-          notify(`Deleted ${screen.name}`);
-          onDone();
-        },
-      },
-    );
+    const t = text.trim();
+    if (pending || (!allowEmpty && !t)) return;
+    onSubmit(t);
   };
   return (
+    <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description}>
+      <form onSubmit={submit} className="space-y-3">
+        <label htmlFor={id} className="text-label text-ink">
+          {label}
+        </label>
+        {multiline ? (
+          <textarea id={id} value={text} onChange={(e) => setText(e.target.value)} maxLength={maxLength} rows={4} className="w-full rounded-control border border-line-strong bg-well px-3 py-2 text-label text-ink" />
+        ) : (
+          <input id={id} value={text} onChange={(e) => setText(e.target.value)} maxLength={maxLength} autoComplete="off" className={FIELD} />
+        )}
+        {error && (
+          <p role="alert" className="text-label text-neg">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={pending || (!allowEmpty && !text.trim()) || text.trim() === initial.trim()}>
+            {submitLabel}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Deleting needs the exact name typed back, as the API does. */
+function DeleteDialog({ open, onOpenChange, kind, name, consequence, pending, error, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; kind: "screen" | "watchlist"; name: string; consequence: string; pending: boolean; error: string | null; onConfirm: () => void }) {
+  const [typed, setTyped] = useState("");
+  const id = useId();
+  const noun = kind === "screen" ? "Screen" : "Watchlist";
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} title={`Delete ${name}?`} description={`${consequence} Type its name to confirm.`}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (typed === name && !pending) onConfirm();
+        }}
+        className="space-y-3"
+      >
+        <label htmlFor={id} className="text-label text-ink">
+          {noun} name
+        </label>
+        <input id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={FIELD} />
+        {error && (
+          <p role="alert" className="text-label text-neg">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button onClick={() => onOpenChange(false)}>Keep it</Button>
+          <Button type="submit" variant="primary" disabled={typed !== name || pending}>
+            Delete {kind}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Rename and delete for one saved screen. */
+function ScreenActions({ screen, onDeleted }: { screen: SavedScreen; onDeleted: () => void }) {
+  const [open, setOpen] = useState<"rename" | "delete" | null>(null);
+  const rename = useRenameScreen();
+  const del = useDeleteScreen();
+  return (
     <>
-      <Button variant="ghost" onClick={() => (setTyped(""), setOpen(true))}>
+      <Button variant="ghost" onClick={() => (rename.reset(), setOpen("rename"))}>
+        Rename
+      </Button>
+      <Button variant="ghost" onClick={() => (del.reset(), setOpen("delete"))}>
         Delete
       </Button>
-      <Dialog open={open} onOpenChange={setOpen} title={`Delete ${screen.name}?`} description="This removes the screen and its run history for good. Type its name to confirm.">
-        <form onSubmit={submit} className="space-y-3">
-          <label htmlFor={id} className="text-label text-ink">
-            Screen name
-          </label>
-          <input id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={FIELD} />
-          {del.error && (
-            <p role="alert" className="text-label text-neg">
-              {del.error instanceof ApiError ? del.error.message : "The screen wasn't deleted. Try again."}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => setOpen(false)}>Keep it</Button>
-            <Button type="submit" variant="primary" disabled={typed !== screen.name || del.isPending}>
-              Delete screen
-            </Button>
-          </div>
-        </form>
-      </Dialog>
+      {open === "rename" && (
+        <TextDialog
+          open
+          onOpenChange={() => setOpen(null)}
+          title="Rename this screen"
+          description="Its filters and run history stay as they are."
+          label="Name"
+          initial={screen.name}
+          submitLabel="Rename"
+          maxLength={120}
+          pending={rename.isPending}
+          error={rename.error ? failed(rename.error, "The screen wasn't renamed. Try again.") : null}
+          onSubmit={(name) => rename.mutate({ id: screen.id, name }, { onSuccess: () => setOpen(null) })}
+        />
+      )}
+      {open === "delete" && (
+        <DeleteDialog
+          open
+          onOpenChange={() => setOpen(null)}
+          kind="screen"
+          name={screen.name}
+          consequence="This removes the screen and its run history for good."
+          pending={del.isPending}
+          error={del.error ? failed(del.error, "The screen wasn't deleted. Try again.") : null}
+          onConfirm={() =>
+            del.mutate(
+              { id: screen.id, name: screen.name },
+              {
+                onSuccess: () => {
+                  setOpen(null);
+                  notify(`Deleted ${screen.name}`);
+                  onDeleted();
+                },
+              },
+            )
+          }
+        />
+      )}
     </>
   );
 }
@@ -150,7 +276,7 @@ function ScreenTrail({ screen, defs, onDeleted }: { screen: SavedScreen; defs: D
           {screen.name}, run by run
         </h2>
         <div className="flex gap-2">
-          <DeleteScreen screen={screen} onDone={onDeleted} />
+          <ScreenActions screen={screen} onDeleted={onDeleted} />
           <Link href={openHref(screen)} className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
             Open in the screener
           </Link>
@@ -193,10 +319,15 @@ function ScreenTrail({ screen, defs, onDeleted }: { screen: SavedScreen; defs: D
 }
 
 /** One watchlist: its companies, each with its note, and a field to add one by ticker. */
-function WatchlistPanel({ list }: { list: Watchlist }) {
+function WatchlistPanel({ list, onDeleted }: { list: Watchlist; onDeleted: () => void }) {
   const [ticker, setTicker] = useState("");
+  const [open, setOpen] = useState<"rename" | "delete" | { note: string } | null>(null);
   const add = useAddWatchlistItem();
   const remove = useRemoveWatchlistItem();
+  const rename = useRenameWatchlist();
+  const del = useDeleteWatchlist();
+  const note = useNoteWatchlistItem();
+  const noting = open !== null && typeof open === "object" ? list.items.find((i) => i.ticker === open.note) : undefined;
   const id = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -206,9 +337,19 @@ function WatchlistPanel({ list }: { list: Watchlist }) {
   };
   return (
     <section aria-labelledby="saved-list-h" className="rounded-panel border border-line bg-paper p-6 shadow-card">
-      <h2 id="saved-list-h" className="font-display text-title font-medium text-ink">
-        {list.name}
-      </h2>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 id="saved-list-h" className="font-display text-title font-medium text-ink">
+          {list.name}
+        </h2>
+        <div className="flex gap-2">
+          <Button variant="ghost" onClick={() => (rename.reset(), setOpen("rename"))}>
+            Rename
+          </Button>
+          <Button variant="ghost" onClick={() => (del.reset(), setOpen("delete"))}>
+            Delete
+          </Button>
+        </div>
+      </div>
       {list.items.length === 0 ? (
         <p className="mt-3 text-label text-ink-soft">No companies on this list yet. Add one by its ticker.</p>
       ) : (
@@ -222,6 +363,9 @@ function WatchlistPanel({ list }: { list: Watchlist }) {
               <span className="text-meta text-muted">
                 Added <DateText iso={item.added_at}>{formatDate(item.added_at)}</DateText>
               </span>
+              <Button variant="ghost" aria-label={`${item.note ? "Edit the note on" : "Add a note to"} ${item.ticker}`} onClick={() => (note.reset(), setOpen({ note: item.ticker }))}>
+                {item.note ? "Edit note" : "Add note"}
+              </Button>
               <Button variant="ghost" aria-label={`Remove ${item.ticker} from ${list.name}`} disabled={remove.isPending} onClick={() => remove.mutate({ id: list.id, ticker: item.ticker })}>
                 Remove
               </Button>
@@ -245,7 +389,108 @@ function WatchlistPanel({ list }: { list: Watchlist }) {
           {add.error instanceof ApiError ? add.error.message : "The company wasn't added. Try again."}
         </p>
       )}
+      {open === "rename" && (
+        <TextDialog
+          open
+          onOpenChange={() => setOpen(null)}
+          title="Rename this watchlist"
+          description="Its companies and notes stay as they are."
+          label="Name"
+          initial={list.name}
+          submitLabel="Rename"
+          maxLength={120}
+          pending={rename.isPending}
+          error={rename.error ? failed(rename.error, "The watchlist wasn't renamed. Try again.") : null}
+          onSubmit={(name) => rename.mutate({ id: list.id, name }, { onSuccess: () => setOpen(null) })}
+        />
+      )}
+      {open === "delete" && (
+        <DeleteDialog
+          open
+          onOpenChange={() => setOpen(null)}
+          kind="watchlist"
+          name={list.name}
+          consequence="This removes the list and its notes for good. The companies themselves are untouched."
+          pending={del.isPending}
+          error={del.error ? failed(del.error, "The watchlist wasn't deleted. Try again.") : null}
+          onConfirm={() =>
+            del.mutate(
+              { id: list.id, name: list.name },
+              {
+                onSuccess: () => {
+                  setOpen(null);
+                  notify(`Deleted ${list.name}`);
+                  onDeleted();
+                },
+              },
+            )
+          }
+        />
+      )}
+      {noting && (
+        <TextDialog
+          open
+          onOpenChange={() => setOpen(null)}
+          title={`Note on ${noting.ticker}`}
+          description="Your own words, kept with this list. Leave it empty to clear the note."
+          label="Note"
+          initial={noting.note ?? ""}
+          submitLabel="Save note"
+          maxLength={2000}
+          multiline
+          allowEmpty
+          pending={note.isPending}
+          error={note.error ? failed(note.error, "The note wasn't saved. Try again.") : null}
+          onSubmit={(text) => note.mutate({ id: list.id, ticker: noting.ticker, note: text || null }, { onSuccess: () => setOpen(null) })}
+        />
+      )}
     </section>
+  );
+}
+
+/** Export every saved screen as a file, or add the screens from one. */
+function Portability({ count }: { count: number }) {
+  const exporter = useExportScreens();
+  const importer = useImportScreens();
+  const file = useRef<HTMLInputElement>(null);
+  const download = () =>
+    exporter.mutate(undefined, {
+      onSuccess: (body) => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(body, null, 2)], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "glint-saved-screens.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      onError: (e) => notify("The screens weren't exported", { description: failed(e, "Try again.") }),
+    });
+  const chosen = async (e: ChangeEvent<HTMLInputElement>) => {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (!picked) return;
+    let body: components["schemas"]["SavedScreensExport"];
+    try {
+      body = JSON.parse(await picked.text()) as components["schemas"]["SavedScreensExport"];
+    } catch {
+      return notify("That file isn't a Glint export", { description: "It couldn't be read as JSON." });
+    }
+    importer.mutate(body, {
+      onSuccess: (res) => notify(`Imported ${res.screens.length === 1 ? "1 screen" : `${formatCount(res.screens.length)} screens`}`),
+      onError: (err) => notify("Nothing was imported", { description: failed(err, "The file isn't a Glint saved-screens export.") }),
+    });
+  };
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-2 text-meta text-muted">
+      <Button variant="ghost" disabled={count === 0 || exporter.isPending} onClick={download}>
+        Export screens
+      </Button>
+      <Button variant="ghost" disabled={importer.isPending} onClick={() => file.current?.click()}>
+        Import screens
+      </Button>
+      <input ref={file} type="file" accept="application/json,.json" aria-label="A Glint saved-screens file" className="sr-only" tabIndex={-1} onChange={(e) => void chosen(e)} />
+      <span>A file holds names and filters, not run history. Importing always adds new screens.</span>
+    </p>
   );
 }
 
@@ -370,6 +615,7 @@ export function SavedPage() {
                     ))}
                   </ul>
                 )}
+                <Portability count={screens.length} />
               </section>
               <section aria-labelledby="saved-lists-h" className="mt-9">
                 <div className="mb-2 flex items-center justify-between gap-3">
@@ -398,7 +644,7 @@ export function SavedPage() {
               </section>
             </div>
             <div className="min-w-0">
-              {screen ? <ScreenTrail key={screen.id} screen={screen} defs={defs} onDeleted={() => setPicked(null)} /> : list ? <WatchlistPanel key={list.id} list={list} /> : <p className="text-label text-ink-soft">Nothing saved yet.</p>}
+              {screen ? <ScreenTrail key={screen.id} screen={screen} defs={defs} onDeleted={() => setPicked(null)} /> : list ? <WatchlistPanel key={list.id} list={list} onDeleted={() => setPicked(null)} /> : <p className="text-label text-ink-soft">Nothing saved yet.</p>}
             </div>
           </div>
         )}

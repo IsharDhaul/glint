@@ -187,3 +187,45 @@ html {
   animation-duration: var(--dur-shared);
   animation-timing-function: var(--ease-in-out);
 }
+
+/* The pitch deck's print layout (WT-47): Print gives every slide, one per 16:9 page, and
+   nothing else. On screen the print copy of the deck is not rendered at all. In print, every
+   element that neither holds the deck, is the deck, nor is inside it is dropped, and the deck's
+   ancestors lose their spacing so the first slide starts at the top of the first page. */
+.pitch-print {
+  display: none;
+}
+@media print {
+  body:has(.pitch-print) :not(:has(.pitch-print)):not(.pitch-print):not(.pitch-print *) {
+    display: none !important;
+  }
+  body:has(.pitch-print),
+  body:has(.pitch-print) :has(.pitch-print) {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    background: none !important;
+  }
+  .pitch-print {
+    display: block;
+    page: deck;
+  }
+  .pitch-print > * {
+    width: 10in;
+    height: 5.625in;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+@page deck {
+  size: 10in 5.625in;
+  margin: 0;
+}
