@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Menu } from "@/components/ui/Menu";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { SettingsMenu } from "@/components/PrefsToggles";
@@ -11,10 +12,10 @@ import { AsOfLine } from "./AsOfLine";
 import { LIBRARY_DOORS, NAV_ALL, NAV_MAIN, type NavEntry } from "./nav";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 
-const ITEM = "relative inline-flex h-14 items-center px-2.5 text-label transition-colors duration-150 ease-out";
+const ITEM = "relative inline-flex h-10 items-center px-3 text-prose transition-colors duration-150 ease-out";
 // The current page: ink text and a short gold rule under it (brand stays a small mark).
-const CURRENT = "font-semibold text-band-ink after:absolute after:inset-x-2.5 after:bottom-3 after:h-0.5 after:rounded-full after:bg-brand";
-const REST = "text-band-soft hover:text-band-ink";
+const CURRENT = "text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-brand";
+const REST = "text-ink-soft hover:text-ink";
 
 function Entry({ entry, path }: { entry: NavEntry; path: string }) {
   const current = entry.match(path);
@@ -33,13 +34,22 @@ function Entry({ entry, path }: { entry: NavEntry; path: string }) {
 }
 
 /**
- * The top bar on every page (HANDOFF.md §3): the wordmark, the modules, ⌘K search, settings and
- * the way into the fund. There is no side rail. Below xl the modules fold into the Menu, so the
- * bar is one row at every width. The as-of line sits under it on every page (SPEC §2.11).
+ * The top bar on every page (HANDOFF.md §3, as on the design canvas): the wordmark, the modules,
+ * ⌘K search, settings and the way into the fund, with no band of its own. At the top of a page it
+ * is see-through and sits over the page's photo; once the page scrolls it takes the ground colour
+ * so text never runs under it. Below xl the modules fold into the Menu. The as-of line (SPEC
+ * §2.11) is in the page under the bar, part of the same banner, and scrolls away with the page.
  */
 export function TopBar() {
   const path = usePathname();
   const router = useRouter();
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const items = NAV_ALL.map((n) => {
     const current = n.match(path);
     return {
@@ -56,10 +66,14 @@ export function TopBar() {
     };
   });
   return (
-    <header className="sticky top-banner z-20">
-      <div className="flex h-14 items-center gap-x-3 border-b border-line bg-band px-4 sm:gap-x-5 sm:px-6">
-        <Link href="/" aria-label="Glint, home" className="inline-flex items-center pb-1">
-          <Wordmark on="band" />
+    <header className="contents">
+      <div
+        data-topbar
+        data-solid={solid}
+        className={`sticky top-banner z-30 flex h-(--header-h) items-center gap-x-3 px-4 transition-colors duration-200 ease-out sm:gap-x-5 sm:px-10 ${solid ? "bg-ground/90 shadow-card backdrop-blur-md" : ""}`}
+      >
+        <Link href="/" aria-label="Glint, home" className="mr-1 inline-flex items-center pb-1">
+          <Wordmark />
         </Link>
         <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center">
@@ -70,7 +84,7 @@ export function TopBar() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <CommandPalette />
           <SettingsMenu />
           {/* Below xl the modules are hidden, so the Menu is the page's navigation landmark. */}
@@ -80,13 +94,13 @@ export function TopBar() {
           <ShortcutsHelp />
           <Link
             href="/fund"
-            className="hidden h-8 items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand transition-colors duration-150 ease-out hover:bg-brand/90 md:inline-flex"
+            className="hidden h-10 items-center rounded-control bg-brand px-4 text-prose font-semibold text-on-brand transition-colors duration-150 ease-out hover:bg-brand/90 md:inline-flex"
           >
             Open your fund
           </Link>
         </div>
       </div>
-      <div className="border-b border-line bg-ground px-4 py-1 sm:px-6">
+      <div className="relative z-20 flex min-h-(--asof-h) items-center px-4 sm:px-10">
         <AsOfLine />
       </div>
     </header>

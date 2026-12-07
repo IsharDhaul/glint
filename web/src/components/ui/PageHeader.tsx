@@ -27,7 +27,9 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <Backdrop photo={photo} shade="header" priority>
+    // The photo starts under the see-through top bar and the as-of line (tokens.css --shell-h).
+    <Backdrop photo={photo} shade="header" priority className="-mt-shell">
+      <div aria-hidden className="h-shell bg-linear-to-b/oklab from-ground/80 to-transparent" />
       {children}
       <header className={`mx-auto w-full max-w-290 px-4 sm:px-10 ${compact ? "pt-8 pb-8 sm:pt-10 sm:pb-9" : "pt-10 pb-10 sm:pt-18 sm:pb-14"}`}>
         {crumb && <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">{crumb}</div>}

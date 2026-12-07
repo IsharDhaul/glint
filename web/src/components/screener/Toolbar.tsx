@@ -66,7 +66,8 @@ export const Toolbar = memo(function Toolbar({
     // A region named by the screen, so the title and universe sit in a landmark (main starts below).
     // The screener's part of the forest is the floor (HANDOFF.md §4): the photo is its own clipped
     // layer, so the Presets and Universe panels can open over the page below.
-    <section aria-labelledby={titleId} className="relative isolate z-10 flex flex-wrap items-end gap-x-3 gap-y-2 px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-5">
+    <section aria-labelledby={titleId} className="relative isolate z-10 -mt-shell flex flex-wrap items-end gap-x-3 gap-y-2 px-4 pt-6 pb-4 sm:px-10 sm:pt-10 sm:pb-5">
+      <div aria-hidden className="-mx-4 h-shell basis-full bg-linear-to-b/oklab from-ground/80 to-transparent sm:-mx-10" />
       <Backdrop photo="screener-floor" shade="header" priority className="absolute! inset-0 -z-10" />
       <h1
         id={titleId}

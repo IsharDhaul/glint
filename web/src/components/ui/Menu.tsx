@@ -74,7 +74,7 @@ export function Menu({
         }}
         className={
           variant === "band"
-            ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-label text-band-soft transition-colors duration-150 ease-out hover:text-band-ink"
+            ? "inline-flex h-10 items-center gap-1.5 rounded-control px-2 text-prose text-ink-soft transition-colors duration-150 ease-out hover:text-ink"
             : "inline-flex h-ctl items-center gap-1.5 rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft transition-colors duration-150 ease-out hover:border-ink-soft"
         }
       >

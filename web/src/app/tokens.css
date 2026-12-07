@@ -137,15 +137,19 @@
   --touch: 44px;
 }
 
-/* The sticky top bar (bar + as-of line; the as-of line wraps on phones). The filter bar sticks
-   under it, and scrolling to a focused or anchored element stops below it and the banner, so
-   focus is never hidden (WCAG 2.4.11). */
+/* The sticky top bar, and the as-of line that sits under it in the page (it wraps on phones).
+   The bar is see-through at the top of a page, so a photo header starts under both: --shell-h is
+   how far it pulls up. Sticky things stick under the bar, and scrolling to a focused or anchored
+   element stops below it and the banner, so focus is never hidden (WCAG 2.4.11). */
 :root {
-  --header-h: 6.0625rem;
+  --header-h: 4rem;
+  --asof-h: 2.75rem;
+  --shell-h: calc(var(--header-h) + var(--asof-h));
 }
 @media (min-width: 48rem) {
   :root {
-    --header-h: 5.125rem;
+    --header-h: 4.5rem;
+    --asof-h: 1.75rem;
   }
 }
 
@@ -218,6 +222,8 @@
   --color-scrim: var(--scrim);
 
   --spacing-banner: var(--banner-h);
+  --spacing-shell: var(--shell-h);
+  --spacing-asof: var(--asof-h);
   --spacing-row: var(--row-h);
   --spacing-ctl: var(--ctl-h);
   --spacing-cell: var(--cell-x);
