@@ -1,6 +1,5 @@
-// Every nav entry and route Glint has (docs/design/HANDOFF.md §3), registered once so later
-// worktrees fill pages without touching the shell. A route whose page isn't built yet shows a
-// stub that says what the page will hold and which worktree builds it.
+// Every nav entry Glint has (docs/design/HANDOFF.md §3), registered once. Every route has its
+// page now; the stub page that stood in for unbuilt ones went with the last of them (WT-49).
 
 import type { ForestPhoto } from "@/lib/forest";
 
@@ -37,8 +36,3 @@ export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; w
   { label: "Metrics", href: "/metrics", photo: "metrics-leaf", what: "All 71 metrics: formula, the filing tags behind it, what it tells you and how it can mislead." },
   { label: "How Glint works", href: "/about", photo: "library-old-growth", what: "Where the numbers come from, what is excluded and why, and what Glint will not do." },
 ];
-
-/** Routes registered ahead of their pages: title, forest photo, what the page will hold. */
-export const STUBS: Record<string, { title: string; photo: ForestPhoto; builtIn: string; what: string }> = {
-  "/lab": { title: "Lab", photo: "home-teal-mist", builtIn: "WT-49", what: "Labelled previews of what is being built next, replaying recorded sample data." },
-};

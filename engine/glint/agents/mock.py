@@ -37,7 +37,7 @@ MOCK_STAMP = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)  # when the suite was reco
 RUN_ID = "mock"
 
 
-def _config(folder: Path) -> GatewayConfig:
+def replay_config(folder: Path) -> GatewayConfig:
     """Replay only, with the repo's model settings: environment overrides (a different model, an
     API key) would miss the recordings, so they are left out."""
     settings = Settings.model_construct(
@@ -50,7 +50,7 @@ def _config(folder: Path) -> GatewayConfig:
 
 def responses(folder: Path) -> dict[str, object]:
     gateway = Gateway(
-        _config(folder), ReplayTransport(recordings_dir(suite.SUITE)),
+        replay_config(folder), ReplayTransport(recordings_dir(suite.SUITE)),
         UserDatabase(folder / "gateway.sqlite"), clock=lambda: MOCK_STAMP,
     )  # fmt: skip
     rec = deterministic_recorder(MOCK_STAMP)
