@@ -14,30 +14,93 @@ export type Direction = S["Direction"];
 
 export const SIDE: Record<Direction, string> = { long: "Long", short: "Short" };
 
-/** Figures a slide shows before it says how many more the report holds. */
-export const SLIDE_FIGURES = 6;
+/** Figures a slide shows as tiles. */
+export const SLIDE_TILES = 6;
+/** Rows a slide's valuation panel shows. */
+const PANEL_ROWS = 8;
 
-export type Slide = { section: PitchSection; shown: Claim[]; more: number };
+/** What each slide's exhibit is, said under the section's name. Fixed text, the deck's own (deck.py). */
+export const SUBTITLES: Record<string, string> = {
+  thesis: "Growth, margins and returns",
+  variant_view: "Against its peers",
+  valuation: "What the price is paid for",
+  risks: "Questions the filings raise",
+  sizing: "What the mandate allows",
+};
+
+/** One line of the peer comparison: the company, its peers' median, and where it ranks among them. */
+export type CompRow = { metric: string; company: Claim; median: Claim | null; percentile: Claim | null };
 
 /**
- * A slide's figures in report order. Fiscal-year history is one figure per metric (the latest
- * year), so a slide isn't ten rows of the same line item; the report has the whole series.
+ * One slide, laid out as the PowerPoint deck lays it out (engine/glint/pitch/deck.py): figures as
+ * tiles, revenue by fiscal year as bars, the peer comparison, and a panel of rows (the DCF, or a
+ * flag's evidence). `shown` is every claim on the slide, for the sources panel.
  */
-export function slide(section: PitchSection, report: Report): Slide {
-  const byId = new Map(report.claims.map((c) => [c.id, c]));
-  const latest = new Map<string, Claim>();
-  const order: string[] = [];
-  for (const id of section.claim_ids) {
-    const c = byId.get(id);
-    if (!c) continue;
-    const [kind, metric] = c.key.split(".");
-    const slot = kind === "history" ? `history.${metric}` : c.key;
-    const held = latest.get(slot);
-    if (!held) order.push(slot);
-    if (!held || (c.period_end ?? "") > (held.period_end ?? "")) latest.set(slot, c);
+export type Slide = {
+  key: string;
+  title: string;
+  subtitle: string | null;
+  section: PitchSection | null;
+  tiles: Claim[];
+  bars: Claim[];
+  comps: CompRow[];
+  rows: Claim[];
+  shown: Claim[];
+  more: number;
+};
+
+const kind = (c: Claim) => c.key.split(".")[0];
+const byPeriod = (x: Claim, y: Claim) => (x.period_end ?? "").localeCompare(y.period_end ?? "");
+
+function compRows(claims: Claim[]): CompRow[] {
+  const groups = new Map<string, Partial<Record<"company" | "median" | "percentile", Claim>>>();
+  for (const c of claims) {
+    const [k, metric, part] = c.key.split(".");
+    if (k !== "comps" || !metric || (part !== "company" && part !== "median" && part !== "percentile")) continue;
+    groups.set(metric, { ...groups.get(metric), [part]: c });
   }
-  const all = order.map((k) => latest.get(k)!);
-  return { section, shown: all.slice(0, SLIDE_FIGURES), more: section.claim_ids.length - Math.min(all.length, SLIDE_FIGURES) };
+  return [...groups.entries()].flatMap(([metric, g]) => (g.company ? [{ metric, company: g.company, median: g.median ?? null, percentile: g.percentile ?? null }] : []));
+}
+
+function sectionSlide(section: PitchSection, report: Report): Slide {
+  const byId = new Map(report.claims.map((c) => [c.id, c]));
+  const claims = section.claim_ids.map((id) => byId.get(id)).filter((c): c is Claim => c !== undefined);
+  const metrics = claims.filter((c) => kind(c) === "metric").slice(0, SLIDE_TILES);
+  const revenue = claims.filter((c) => c.key.startsWith("history.revenue_ttm.")).sort(byPeriod);
+  const s: Slide = { key: section.key, title: section.title, subtitle: SUBTITLES[section.key] ?? null, section, tiles: [], bars: [], comps: [], rows: [], shown: [], more: 0 };
+  if (section.key === "thesis") {
+    s.tiles = metrics;
+    s.bars = revenue.length >= 2 ? revenue : [];
+  } else if (section.key === "variant_view") {
+    s.comps = compRows(claims);
+  } else if (section.key === "valuation") {
+    s.tiles = metrics;
+    s.rows = claims.filter((c) => kind(c) === "dcf").slice(0, PANEL_ROWS);
+  } else if (section.key === "risks") {
+    s.tiles = metrics;
+    s.rows = claims.filter((c) => kind(c) === "flag");
+  } else if (section.key !== "sizing") {
+    s.tiles = claims.slice(0, SLIDE_TILES);
+  }
+  s.shown = [...s.tiles, ...s.bars, ...s.comps.flatMap((r) => [r.company, r.median, r.percentile].filter((c): c is Claim => c !== null)), ...s.rows];
+  s.more = claims.length - s.shown.length;
+  return s;
+}
+
+/** The facts on the cover: the price, the size of the company and what it trades at. */
+const COVER = ["metric.price", "metric.market_cap", "metric.pe_ttm"];
+
+/**
+ * The deck: the recommendation cover, then every section that has something to show. A section
+ * with neither words nor figures is an argument nobody has written; it gets no slide and is
+ * named in `unwritten`, as in the PowerPoint file.
+ */
+export function deck(pitch: Pitch, report: Report): { slides: Slide[]; unwritten: PitchSection[] } {
+  const facts = COVER.map((k) => report.claims.find((c) => c.key === k)).filter((c): c is Claim => c !== undefined);
+  const cover: Slide = { key: "cover", title: `${SIDE[pitch.direction]} ${pitch.ticker}`, subtitle: null, section: null, tiles: facts, bars: [], comps: [], rows: [], shown: facts, more: 0 };
+  const unwritten = pitch.sections.filter((s) => s.key !== "sizing" && !s.text && s.claim_ids.length === 0);
+  const slides = pitch.sections.filter((s) => !unwritten.includes(s)).map((s) => sectionSlide(s, report));
+  return { slides: [cover, ...slides], unwritten };
 }
 
 /** The sizing, as sentences. The size is the limit checker's, never a model's. */
@@ -53,9 +116,10 @@ export function otherSide(pitches: readonly PitchSummary[], pitch: Pick<Pitch, "
   return pitches.find((p) => p.report_id === pitch.report_id && p.direction !== pitch.direction) ?? null;
 }
 
-/** "3 figures, 7 more in the report", for the slide strip. */
+/** What a slide holds, for the slide strip. */
 export function slideCount(s: Slide): string {
-  if (s.section.key === "sizing") return "From the mandate";
+  if (s.key === "cover") return "The call";
+  if (s.key === "sizing") return "From the mandate";
   if (s.shown.length === 0) return "No figures";
   return `${formatCount(s.shown.length)} ${s.shown.length === 1 ? "figure" : "figures"}`;
 }

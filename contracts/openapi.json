@@ -4500,7 +4500,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The deck (Assay theme)",
+            "description": "The deck (Lamplight paper)",
             "content": {
               "application/vnd.openxmlformats-officedocument.presentationml.presentation": {}
             }

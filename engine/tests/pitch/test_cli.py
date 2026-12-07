@@ -50,6 +50,7 @@ def test_pitch_prints_slides_and_writes_the_deck(cli_data: Path, tmp_path: Path)
     assert result.exit_code == 0, result.output
     assert f"Short {TICKER}" in result.output and "No narrative:" in result.output
     assert "Thesis" in result.output and "Sizing" in result.output
+    # Cover, the six sections with something to show (this build has a catalyst), sources.
     assert len(Presentation(BytesIO(out.read_bytes())).slides) == 8
 
 

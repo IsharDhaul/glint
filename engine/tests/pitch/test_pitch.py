@@ -12,7 +12,6 @@ import pytest
 from fastapi.testclient import TestClient
 from pptx import Presentation
 
-from glint.agents.inputs import claims_view
 from glint.api.app import create_app
 from glint.api.search import SearchIndex
 from glint.contracts.enums import Direction
@@ -24,7 +23,17 @@ from glint.fund import store as funds
 from glint.fund.prices import PriceBook
 from glint.llm import format as fmt
 from glint.pitch import mock, service
-from glint.pitch.deck import DISCLAIMER, NO_PROSE, build_deck
+from glint.pitch.deck import (
+    AXIS,
+    CHROME,
+    DISCLAIMER,
+    NO_PROSE,
+    SOURCES,
+    SYNTHETIC,
+    build_deck,
+    side,
+    unwritten,
+)
 from glint.research.service import report_on_build
 from glint.research.store import get_digest, get_report
 from glint.user.db import UserDatabase
@@ -85,26 +94,68 @@ def test_every_number_in_the_deck_is_the_digests(world) -> None:  # type: ignore
         report, digest = get_report(con, owner, report_id), get_digest(con, owner, report_id)
         pitches = [service.get_pitch(con, owner, s.id) for s in service.list_pitches(con, owner)]
     assert report is not None and digest is not None
-    allowed = set(NUMBER.findall(" ".join(claims_view(digest).values())))
+    # What the digest displays: every figure's own text, and the build's own peer rule.
+    said = [f.display for f in digest.figures()] + [f.label for f in digest.figures()]
+    said += [fl.question for fl in digest.flags]
+    allowed = set(NUMBER.findall(" ".join(said)))
+    years = {f"FY{f.period_end.year}" for f in digest.figures() if f.period_end}
     for p in pitches:
         assert p is not None
         deck = Presentation(BytesIO(build_deck(p, report, digest)))
         shapes: list[Any] = [sh for sl in deck.slides for sh in sl.shapes]
-        texts = [sh.text_frame.text for sh in shapes if sh.has_text_frame]
-        assert len(deck.slides) == 1 + len(service.SECTIONS)
-        assert any(DISCLAIMER in t for t in texts) and any(NO_PROSE in t for t in texts)
+        texts = [(sh.name, sh.text_frame.text) for sh in shapes if sh.has_text_frame]
+        for sh in shapes:  # the comps table's cells are figures too
+            if sh.has_table:
+                texts += [("", c.text_frame.text) for row in sh.table.rows for c in row.cells]
+        # A cover, a slide per section that has something to show, and the sources.
+        assert len(deck.slides) == 2 + len(p.sections) - len(unwritten(p))
+        every = [t for _, t in texts]
+        assert sum(DISCLAIMER in t for t in every) == len(deck.slides)
+        assert any(NO_PROSE in t for t in every) and any("Not written yet" in t for t in every)
+        if digest.company.kind == "synthetic":  # illustrative content is labelled on every slide
+            assert sum(SYNTHETIC in t for t in every) == len(deck.slides)
         ok = set(allowed)
-        if p.sizing is not None:  # the checker's own numbers, and the count of figures left out
+        if p.sizing is not None:  # the checker's own numbers
             ok |= set(NUMBER.findall(fmt.format_frac(p.sizing.max_size))) | {
                 str(p.sizing.mandate_version)
             }
-        for t in texts:
+        for name, t in texts:
+            if name == AXIS:
+                assert t in years, t
+                continue
+            if name in {CHROME, SOURCES}:  # page numbers, dates, ids: the deck's own furniture
+                continue
             # The company's ticker and name are its identity, not figures (synthetic ones hold digits).
-            body = re.sub(r"And \d+ more in the report\.", "", t)
-            for name in (p.ticker, digest.company.name):
-                body = body.replace(name, "")
+            body = t
+            for ident in (p.ticker, digest.company.name):
+                body = body.replace(ident, "")
             for n in NUMBER.findall(body):
                 assert n in ok, (n, t)
+
+
+def test_the_deck_has_the_exhibits_an_analyst_expects(world) -> None:  # type: ignore[no-untyped-def]
+    user_db, owner, report_id, *_ = world
+    with closing(user_db.connect()) as con:
+        report, digest = get_report(con, owner, report_id), get_digest(con, owner, report_id)
+        p = service.get_pitch(con, owner, service.list_pitches(con, owner)[0].id)
+    assert report is not None and digest is not None and p is not None
+    deck = Presentation(BytesIO(build_deck(p, report, digest)))
+    slides: list[list[Any]] = [list(sl.shapes) for sl in deck.slides]
+    text = [" ".join(sh.text_frame.text for sh in sl if sh.has_text_frame) for sl in slides]
+    assert "Stock pitch" in text[0] and f"{side(p.direction)} {p.ticker}" in text[0]
+    by_title = {key: next(t for t in text if f"{title}: " in t) for key, title in service.SECTIONS
+                if any(f"{title}: " in t for t in text)}  # fmt: skip
+    # Thesis: a revenue exhibit with a labelled bar per fiscal year in the report.
+    revenue = [f for f in digest.figures() if f.key.startswith("history.revenue_ttm.") and f.value]
+    assert len(revenue) >= 2 and "Revenue by fiscal year" in by_title["thesis"]
+    assert all(f.display in by_title["thesis"] for f in revenue)
+    # Variant view: a real table of the company against its peer median.
+    tables = [sh.table for sl in slides for sh in sl if sh.has_table]
+    assert len(tables) == 1 and tables[0].cell(0, 1).text_frame.text == p.ticker
+    assert tables[0].cell(0, 2).text_frame.text == "Peer median"
+    # Risks: the build's own flag questions, word for word. Sources close the deck.
+    assert all(fl.question in by_title["risks"] for fl in digest.flags[:3])
+    assert "Sources and method" in text[-1] and digest.build_id in text[-1]
 
 
 def test_api_makes_reads_lists_and_exports(world, db_dir: Path) -> None:  # type: ignore[no-untyped-def]
@@ -124,7 +175,7 @@ def test_api_makes_reads_lists_and_exports(world, db_dir: Path) -> None:  # type
     assert deck.status_code == 200 and deck.headers["content-type"].startswith(
         "application/vnd.openxmlformats"
     )
-    assert len(Presentation(BytesIO(deck.content)).slides) == 8
+    assert len(Presentation(BytesIO(deck.content)).slides) == 7
     assert client.get("/api/pitches/nope").status_code == 404
     assert client.get("/api/pitches/nope/deck.pptx").status_code == 404
     bad = client.post("/api/pitches", json={"report_id": "nope", "direction": "long"})

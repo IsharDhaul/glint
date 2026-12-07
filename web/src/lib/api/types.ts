@@ -7485,7 +7485,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The deck (Assay theme) */
+            /** @description The deck (Lamplight paper) */
             200: {
                 headers: {
                     [name: string]: unknown;

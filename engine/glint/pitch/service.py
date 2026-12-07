@@ -42,6 +42,7 @@ THESIS = (
     "roic",
     "roe",
 )
+REVENUE = "revenue_ttm"
 PRICE = ("price", "market_cap", "pe_ttm", "ev_ebit", "ev_sales", "fcf_yield")
 BALANCE = ("net_debt_to_ebitda", "interest_coverage", "current_ratio", "share_count_change_yoy",
            "sbc_to_revenue", "accruals_ratio", "cash_conversion")  # fmt: skip
@@ -60,8 +61,8 @@ SECTIONS: tuple[tuple[str, str], ...] = (
 def _belongs(key: str, section: str) -> bool:
     kind, _, rest = key.partition(".")
     name = rest.split(".")[0]
-    if section == "thesis":
-        return kind == "metric" and name in THESIS
+    if section == "thesis":  # the headline metrics, and revenue by fiscal year for the exhibit
+        return (kind == "metric" and name in THESIS) or (kind == "history" and name == REVENUE)
     if section == "variant_view":
         return kind == "comps"
     if section == "valuation":

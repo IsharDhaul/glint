@@ -79,7 +79,9 @@ def get_pitch(request: Request, pitch_id: str, owner: CurrentOwner, db: UserDb) 
 @router.get(
     "/api/pitches/{pitch_id}/deck.pptx",
     response_class=Response,
-    responses={200: {"content": {PPTX_MEDIA_TYPE: {}}, "description": "The deck (Assay theme)"}},
+    responses={
+        200: {"content": {PPTX_MEDIA_TYPE: {}}, "description": "The deck (Lamplight paper)"}
+    },
 )
 def get_deck(pitch_id: str, owner: CurrentOwner, db: UserDb) -> Response:
     try:

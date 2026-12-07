@@ -16,34 +16,61 @@ test("pitches lists both sides and opens the long one", async ({ page }) => {
   await expect(page.getByRole("main").locator('[data-provenance="real"]')).toContainText("figures from the report, no narrative");
 });
 
-test("a slide's figures each have a source in the panel, and the strip and arrow keys move", async ({ page }) => {
+test("the deck opens on the call, and every figure on a slide has a source in the panel", async ({ page }) => {
   await page.goto("/pitches/mock-pitch-long?mock=ok");
-  const slide = page.getByRole("region", { name: "Slide" }).getByRole("article");
-  await expect(slide.getByRole("heading")).toHaveText("Thesis");
-  await expect(slide).toContainText("Long SYN0001, slide 1 of 7");
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
+  // The cover: the recommendation, the price and the size, as on an analyst's first slide.
+  await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");
+  await expect(slide).toContainText("Stock pitch");
+  const call = slide.getByRole("list", { name: "The call in figures" }).getByRole("listitem");
+  await expect(call).toHaveCount(4);
+  await expect(call.last()).toContainText("15.0%");
+  await expect(call.last()).toContainText("Largest size the mandate allows");
+
+  // Thesis: tiles beside revenue by fiscal year. The slide is paper, whatever the page's theme.
+  await page.keyboard.press("ArrowRight");
+  await expect(slide.getByRole("heading")).toHaveText("Thesis: growth, margins and returns");
+  await expect(slide).toHaveAttribute("data-theme", "assay");
   const figures = slide.getByRole("list", { name: "Thesis: figures" }).getByRole("listitem");
   await expect(figures).toHaveCount(6);
+  const bars = slide.getByRole("list", { name: "Revenue by fiscal year" }).getByRole("listitem");
+  await expect(bars).toHaveCount(5);
   const sources = page.getByRole("list", { name: "Sources on this slide" }).getByRole("listitem");
-  await expect(sources).toHaveCount(6);
+  await expect(sources).toHaveCount(11);
   await expect(sources.first()).toContainText("Glint metric");
-  // The value on the slide is the value in the panel.
-  const value = (await figures.first().locator("p").nth(1).textContent())!;
-  await expect(sources.first()).toContainText(value);
-  await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("more figure");
+  // The value on the slide is the value in the panel, tile and bar alike.
+  await expect(sources.first()).toContainText((await figures.first().locator("p").first().textContent())!);
+  await expect(sources.last()).toContainText((await bars.last().locator("span").first().textContent())!);
+  await expect(slide).toContainText("Educational tool. Not investment advice. Paper money only.");
 
-  await page.keyboard.press("ArrowRight");
-  await expect(slide.getByRole("heading")).toHaveText("Variant view");
   await page.keyboard.press("ArrowLeft");
-  await expect(slide.getByRole("heading")).toHaveText("Thesis");
+  await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");
+});
 
+test("the strip walks the deck: peers table, valuation, risks, sizing; unwritten sections have no slide", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
   const strip = page.getByRole("navigation", { name: "Slides" });
-  await expect(strip.getByRole("button")).toHaveCount(7);
-  await strip.getByRole("button", { name: /Catalysts/ }).click();
-  await expect(slide).toContainText("Nothing on this slide yet.");
+  await expect(strip.getByRole("button")).toHaveCount(6);
+  await expect(page.getByRole("note")).toContainText("Not written yet, so without a slide: Catalysts, What would change our mind.");
+
+  await strip.getByRole("button", { name: /Variant view/ }).click();
+  const table = slide.getByRole("table", { name: "SYN0001 against its peers" });
+  await expect(table.getByRole("columnheader")).toHaveText(["Measure", "SYN0001", "Peer median", "Percentile among peers"]);
+  await expect(table.getByRole("row")).toHaveCount(5);
+
+  await strip.getByRole("button", { name: /Valuation/ }).click();
+  const dcf = slide.getByRole("list", { name: "Discounted cash flow" });
+  await expect(dcf.getByRole("listitem").first()).toContainText("(a choice)");
+  await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("A choice, not a fact");
+
+  await strip.getByRole("button", { name: /Risks/ }).click();
+  await expect(slide.getByRole("list", { name: "Flags" })).toContainText("Thin coverage");
+
   await strip.getByRole("button", { name: /Sizing/ }).click();
   await expect(strip.getByRole("button", { name: /Sizing/ })).toHaveAttribute("aria-current", "true");
-  await expect(slide).toContainText("Largest size every limit allows: 15.0% of the fund.");
-  await expect(slide).toContainText("Educational tool. Not investment advice. Paper money only.");
+  await expect(slide).toContainText("15.0%");
+  await expect(slide).toContainText("of the fund is the largest size every limit allows.");
 });
 
 test("Short switches to the other side, which the fund can't act on", async ({ page }) => {

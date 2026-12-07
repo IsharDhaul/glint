@@ -14,56 +14,235 @@ import { DateText, Id } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
 import { apiBaseUrl, isMockMode } from "@/lib/api/config";
 import { useCompany, useMakePitch, useMetrics, usePitch, usePitches, useReport } from "@/lib/api/hooks";
-import { formatCount, formatDateTimeEt } from "@/lib/format";
+import { formatCount, formatDateTimeEt, formatFrac } from "@/lib/format";
 import { shownName } from "@/lib/names";
-import { type Direction, otherSide, type Pitch, SIDE, sizingLines, type Slide, slide, slideCount } from "@/lib/pitch";
-import { claimLabel, claimSource, claimValue, isAssumption, type Report } from "@/lib/research";
+import { type CompRow, deck, type Direction, otherSide, type Pitch, SIDE, sizingLines, type Slide, slideCount } from "@/lib/pitch";
+import { type Claim, claimLabel, claimSource, claimValue, isAssumption, type Report } from "@/lib/research";
 
 type Names = ReadonlyMap<string, { name: string }>;
 const SIDES = [
   { value: "long", label: "Long" },
   { value: "short", label: "Short" },
 ] as const;
+// A peer figure the report has no claim for (missing, or not meaningful: the report says which).
+const NO_FIGURE = "no figure";
 const DISCLAIMER = "Educational tool. Not investment advice. Paper money only.";
 
-/** One slide, 16:9 from the tablet up. It holds the report's figures and nothing a model wrote unless the pitch has prose. */
-function SlideCard({ s, pitch, nth, of, names }: { s: Slide; pitch: Pitch; nth: number; of: number; names: Names }) {
-  const id = useId();
-  const sizing = s.section.key === "sizing";
+const flagName = (c: Claim) => (c.key.split(".")[1] ?? "").replaceAll("_", " ");
+const fiscalYear = (c: Claim) => `FY${(c.period_end ?? "").slice(0, 4)}`;
+const cap = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
+
+/** Figures as tiles: the value in the serif, its label under it, a hairline above. */
+function Tiles({ claims, names, label }: { claims: Claim[]; names: Names; label: string }) {
   return (
-    <article aria-labelledby={id} aria-roledescription="slide" data-slide={s.section.key} className="flex w-full max-w-240 flex-col rounded-panel bg-paper p-6 shadow-card ring-1 ring-line sm:aspect-video sm:p-10">
-      <p className="text-meta text-muted">
-        {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>, slide {formatCount(nth)} of {formatCount(of)}
-      </p>
-      <h2 id={id} className="mt-1 font-display text-title font-medium text-ink sm:text-headline">
-        {s.section.title}
+    <ul aria-label={label} className="grid grid-cols-2 content-start gap-x-6 gap-y-4">
+      {claims.map((c) => (
+        <li key={c.id} className="min-w-0 border-t border-line pt-2">
+          <p className="num font-display text-title text-ink">{claimValue(c)}</p>
+          <p className="text-meta text-muted">{claimLabel(c, names)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Revenue by fiscal year: a bar per year, labelled with the report's own figure. The latest year is gold. */
+function Bars({ points }: { points: Claim[] }) {
+  const peak = Math.max(...points.map((c) => Math.abs(c.value ?? 0)), 0) || 1;
+  return (
+    <figure className="flex min-h-40 flex-col">
+      <figcaption className="text-meta font-semibold text-ink">Revenue by fiscal year</figcaption>
+      <ol aria-label="Revenue by fiscal year" className="mt-2 flex flex-1 items-stretch gap-2 border-b border-ink">
+        {points.map((c, i) => (
+          <li key={c.id} className="flex min-w-0 flex-1 flex-col items-center">
+            <span className="num text-meta font-semibold text-ink">{claimValue(c)}</span>
+            <div className="relative mt-1 min-h-16 w-3/5 flex-1">
+              <svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+                <rect x="0" y={100 - (Math.abs(c.value ?? 0) / peak) * 100} width="10" height={(Math.abs(c.value ?? 0) / peak) * 100} className={i === points.length - 1 ? "fill-banner" : "fill-brand"} />
+              </svg>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <ol aria-hidden className="mt-1 flex gap-2">
+        {points.map((c) => (
+          <li key={c.id} className="num min-w-0 flex-1 text-center text-meta text-muted">
+            {fiscalYear(c)}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+/** The company against its peers: the one table a pitch has, as an analyst's comps table. */
+function Comps({ rows, ticker, names }: { rows: CompRow[]; ticker: string; names: Names }) {
+  return (
+    <table className="w-full border-collapse text-label">
+      <caption className="sr-only">{ticker} against its peers</caption>
+      <thead>
+        <tr className="bg-brand text-meta text-on-brand">
+          <th scope="col" className="px-3 py-2 text-left font-semibold">
+            Measure
+          </th>
+          <th scope="col" className="num px-3 py-2 text-right font-semibold">
+            {ticker}
+          </th>
+          <th scope="col" className="px-3 py-2 text-right font-semibold">
+            Peer median
+          </th>
+          <th scope="col" className="px-3 py-2 text-right font-semibold">
+            Percentile among peers
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.metric} className="border-b border-line even:bg-dune">
+            <th scope="row" className="px-3 py-2 text-left font-normal text-ink">
+              {names.get(r.metric)?.name ?? r.metric.replaceAll("_", " ")}
+            </th>
+            <td className="num px-3 py-2 text-right font-semibold text-ink">{claimValue(r.company)}</td>
+            <td className="num px-3 py-2 text-right text-ink">{r.median ? claimValue(r.median) : NO_FIGURE}</td>
+            <td className="num px-3 py-2 text-right text-ink">{r.percentile ? claimValue(r.percentile) : NO_FIGURE}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** A panel of label and value rows: the DCF's assumptions (labelled as choices) and inputs. */
+function Panel({ title, claims, names }: { title: string; claims: Claim[]; names: Names }) {
+  return (
+    <div className="rounded-control bg-dune p-4">
+      <p className="text-meta font-semibold text-ink">{title}</p>
+      <ul aria-label={title} className="mt-2 divide-y divide-line border-t border-line">
+        {claims.map((c) => (
+          <li key={c.id} className="flex items-baseline justify-between gap-3 py-1.5 text-meta">
+            <span className="text-ink-soft">
+              {cap(claimLabel(c, names).replace(/^DCF (assumption|input|result): /, ""))}
+              {isAssumption(c) && " (a choice)"}
+            </span>
+            <span className="num text-label font-semibold text-ink">{claimValue(c)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The recommendation up front, as on the deck's cover: the call, the company, the price and the size. */
+function Cover({ s, pitch, company }: { s: Slide; pitch: Pitch; company: string | null }) {
+  const id = useId();
+  const names: Record<string, string> = { "metric.price": "Price", "metric.market_cap": "Market cap", "metric.pe_ttm": "P/E (TTM)" };
+  const size = pitch.sizing;
+  return (
+    <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
+      <p className="font-display text-title font-semibold text-ink">Glint</p>
+      <p className="mt-auto pt-6 text-label font-semibold text-brand">Stock pitch</p>
+      <h2 id={id} className="font-display text-headline text-ink sm:text-display">
+        {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
       </h2>
-      {s.section.text?.split(/\n{2,}/).map((para, i) => (
-        <p key={i} className="mt-3 max-w-160 font-display text-report text-ink-soft">
+      <div aria-hidden className="mt-3 h-0.5 w-16 bg-brand" />
+      {company && <p className="mt-3 text-title text-ink-soft">{company}</p>}
+      <ul aria-label="The call in figures" className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        {s.tiles.map((c) => (
+          <li key={c.id} className="border-t border-line-strong pt-2">
+            <p className="num font-display text-title text-ink">{claimValue(c)}</p>
+            <p className="text-meta text-muted">{names[c.key] ?? c.key}</p>
+          </li>
+        ))}
+        {size && (
+          <li className="border-t border-line-strong pt-2">
+            <p className="num font-display text-title text-ink">{size.fund_can_act ? formatFrac(size.max_size) : "No shorts"}</p>
+            <p className="text-meta text-muted">{size.fund_can_act ? "Largest size the mandate allows" : "The fund can't act: its mandate allows none"}</p>
+          </li>
+        )}
+      </ul>
+      <p className="mt-auto pt-6 text-meta text-muted">{DISCLAIMER}</p>
+    </article>
+  );
+}
+
+/**
+ * One slide, 16:9 from the tablet up, on Lamplight's paper (the light theme, whatever the page's
+ * theme is), laid out as the PowerPoint deck lays it out. It holds the report's figures and
+ * nothing a model wrote unless the pitch has prose.
+ */
+function SlideCard({ s, pitch, company, nth, names }: { s: Slide; pitch: Pitch; company: string | null; nth: number; names: Names }) {
+  const id = useId();
+  if (s.key === "cover") return <Cover s={s} pitch={pitch} company={company} />;
+  const size = pitch.sizing;
+  const lines = sizingLines(pitch);
+  return (
+    <article data-theme="assay" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
+      <p className="text-meta font-semibold text-caution">
+        {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
+        {company && `, ${company}`}
+      </p>
+      <h2 id={id} className="mt-1 font-display text-title text-ink">
+        {s.title}
+        {s.subtitle && `: ${s.subtitle.toLowerCase()}`}
+      </h2>
+      <div aria-hidden className="mt-2 border-t border-ink">
+        <div className="-mt-px h-0.5 w-12 bg-banner" />
+      </div>
+      {s.section?.text?.split(/\n{2,}/).map((para, i) => (
+        <p key={i} className="mt-3 max-w-160 font-display text-prose text-ink-soft">
           {para}
         </p>
       ))}
-      {sizing ? (
-        <div className="mt-5 max-w-160 space-y-2">
-          {sizingLines(pitch).map((line, i) => (
-            <p key={line} className={i === 0 ? "font-display text-title text-ink" : "text-label text-ink-soft"}>
-              {line}
-            </p>
-          ))}
-        </div>
-      ) : s.shown.length > 0 ? (
-        <ul aria-label={`${s.section.title}: figures`} className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5 lg:grid-cols-3">
-          {s.shown.map((c) => (
-            <li key={c.id} className="min-w-0">
-              <p className="text-meta text-muted">{claimLabel(c, names)}</p>
-              <p className="num text-figure font-semibold text-ink sm:text-title">{claimValue(c)}</p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        !s.section.text && <p className="mt-5 max-w-140 text-label text-ink-soft">Nothing on this slide yet. It is an argument rather than a figure, and this pitch was made without a model, so there are no words here.</p>
-      )}
-      <p className="mt-auto pt-6 text-meta text-muted">{DISCLAIMER}</p>
+      <div className="mt-4 grid flex-1 content-start gap-6 sm:grid-cols-2">
+        {s.key === "sizing" ? (
+          <div className="sm:col-span-2">
+            {size?.fund_can_act ? (
+              <>
+                <p className="num font-display text-display text-ink">{formatFrac(size.max_size)}</p>
+                <p className="font-display text-figure text-ink">of the fund is the largest size every limit allows.</p>
+              </>
+            ) : (
+              <p className="max-w-160 font-display text-title text-ink">{lines[0]}</p>
+            )}
+            <div className="mt-4 space-y-1 rounded-control bg-dune p-4 text-meta text-ink-soft">
+              {lines.slice(1).map((line) => (
+                <p key={line} className="text-ink">
+                  {line}
+                </p>
+              ))}
+              <p>The size is worked out by the limit checker from the mandate and the fund&apos;s holdings at its last session. No model sets it, and a pitch decides nothing: only the fund&apos;s agents do, inside the mandate.</p>
+            </div>
+          </div>
+        ) : s.comps.length > 0 ? (
+          <div className="sm:col-span-2">
+            <Comps rows={s.comps} ticker={pitch.ticker} names={names} />
+          </div>
+        ) : (
+          <>
+            {s.key === "risks" && (
+              <ul aria-label="Flags" className="content-start space-y-3">
+                {s.rows.length === 0 && <li className="font-display text-figure text-ink">This build raises no flags.</li>}
+                {s.rows.map((c) => (
+                  <li key={c.id} className="border-l-2 border-banner pl-3">
+                    <p className="font-display text-figure text-ink">{cap(flagName(c))}</p>
+                    <p className="text-meta text-muted">
+                      {cap(claimLabel(c, names).replace(/^Flag evidence \([^)]*\): /, ""))} <span className="num font-semibold text-ink">{claimValue(c)}</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.tiles.length > 0 && <Tiles claims={s.tiles} names={names} label={`${s.title}: figures`} />}
+            {s.bars.length > 0 && <Bars points={s.bars} />}
+            {s.key === "valuation" && s.rows.length > 0 && <Panel title="Discounted cash flow" claims={s.rows} names={names} />}
+          </>
+        )}
+      </div>
+      <div className="mt-4 flex items-baseline gap-4 border-t border-line pt-2 text-meta text-muted">
+        <span className="font-display text-label font-semibold text-ink">Glint</span>
+        <span className="min-w-0 flex-1">{DISCLAIMER}</span>
+        <span className="num font-semibold text-ink">{formatCount(nth)}</span>
+      </div>
     </article>
   );
 }
@@ -77,7 +256,7 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
         <h2 id="pitch-sources-h" className="text-label font-semibold text-ink">
           Sources on this slide
         </h2>
-        {s.section.key === "sizing" ? (
+        {s.key === "sizing" ? (
           <p className="mt-2 text-ink-soft">The size on this slide is worked out by the limit checker from the fund&apos;s mandate and its holdings at the last session. No model sets it.</p>
         ) : s.shown.length === 0 ? (
           <p className="mt-2 text-ink-soft">This slide shows no figures.</p>
@@ -161,7 +340,7 @@ export function PitchCanvas({ id }: { id: string }) {
   const company = useCompany(pitch?.ticker ?? null);
   const make = useMakePitch();
   const names = useMemo<Names>(() => new Map((metrics.data?.metrics ?? []).map((m) => [m.id, m])), [metrics.data]);
-  const slides = useMemo(() => (pitch && report ? pitch.sections.map((s) => slide(s, report)) : []), [pitch, report]);
+  const { slides, unwritten } = useMemo(() => (pitch && report ? deck(pitch, report) : { slides: [], unwritten: [] }), [pitch, report]);
   const [at, setAt] = useState(0);
   const current = slides[Math.min(at, Math.max(slides.length - 1, 0))];
   const stage = useRef<HTMLDivElement>(null);
@@ -258,6 +437,7 @@ export function PitchCanvas({ id }: { id: string }) {
             {!pitch.prompt_version && (
               <p role="note" className="max-w-200 rounded-panel border border-line bg-paper p-4 text-label text-ink-soft">
                 <span className="font-semibold text-ink">No narrative.</span> This pitch was made without a model. Each slide shows the report&apos;s figures for that part of the case; the argument in words isn&apos;t written yet.
+                {unwritten.length > 0 && ` Not written yet, so without a slide: ${unwritten.map((u) => u.title).join(", ")}.`}
               </p>
             )}
             {make.isPending && (
@@ -269,23 +449,27 @@ export function PitchCanvas({ id }: { id: string }) {
               <nav aria-label="Slides" className="min-w-0">
                 <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
                   {slides.map((s, i) => (
-                    <li key={s.section.key} className="shrink-0">
+                    <li key={s.key} className="flex shrink-0 items-start gap-2">
+                      <span aria-hidden className="num w-3 pt-1 text-meta text-muted">
+                        {formatCount(i + 1)}
+                      </span>
                       <button
                         type="button"
+                        data-theme={s.key === "cover" ? "night" : "assay"}
                         aria-current={i === at ? "true" : undefined}
+                        aria-label={`Slide ${formatCount(i + 1)}: ${s.title}, ${slideCount(s).toLowerCase()}`}
                         onClick={() => setAt(i)}
-                        className="block w-36 rounded-control border border-line bg-paper px-3 py-2 text-left transition-colors duration-150 ease-out hover:border-line-strong aria-[current]:border-brand aria-[current]:bg-dune lg:w-full"
+                        className={`flex aspect-video w-36 flex-col rounded-control p-2 text-left ring-1 ring-line transition-shadow duration-150 ease-out hover:ring-line-strong aria-[current]:ring-2 aria-[current]:ring-hand lg:w-full bg-paper`}
                       >
-                        <span className="block text-meta text-muted">{formatCount(i + 1)}</span>
-                        <span className="block text-label font-medium text-ink">{s.section.title}</span>
-                        <span className="block text-meta text-muted">{slideCount(s)}</span>
+                        <span className="font-display text-meta font-medium text-ink">{s.title}</span>
+                        <span className="mt-auto text-meta text-muted">{slideCount(s)}</span>
                       </button>
                     </li>
                   ))}
                 </ol>
               </nav>
               <div ref={stage} role="region" aria-label="Slide" className="dotted-canvas flex min-w-0 items-center justify-center rounded-panel p-4 sm:p-8">
-                <SlideCard s={current} pitch={pitch} nth={at + 1} of={slides.length} names={names} />
+                <SlideCard s={current} pitch={pitch} company={c ? shownName(c) : null} nth={at + 1} names={names} />
               </div>
               <div className="lg:col-start-2 xl:col-start-3">
                 <Inspector s={current} pitch={pitch} report={report} names={names} />
