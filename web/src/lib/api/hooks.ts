@@ -336,7 +336,12 @@ export function useDeleteScreen() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) => unwrapEmpty(api.DELETE("/api/screens/{screen_id}", { params: { path: { screen_id: id }, query: { confirm: name } } })),
-    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens }),
+    onSuccess: (_, { id }) => {
+      // Its runs and diff are gone with it: drop them so nothing asks for a deleted screen.
+      client.removeQueries({ queryKey: queryKeys.screenRuns(id) });
+      client.removeQueries({ queryKey: queryKeys.screenDiff(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.savedScreens, exact: true });
+    },
   });
 }
 
@@ -384,5 +389,39 @@ export function usePutMandate() {
       client.setQueryData(queryKeys.fundMandate, res);
       void client.invalidateQueries({ queryKey: queryKeys.fund });
     },
+  });
+}
+
+// --- First steps without the terminal (WT-50) -------------------------------------------------
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Make the plain research report for a company: the figures with their sources, no model
+ * (`no_llm`), so it costs nothing. The API answers with a job; this waits for it.
+ */
+export function useMakePlainReport(ticker: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const started = await unwrap(api.POST("/api/research/{ticker}", { params: { path: { ticker } }, body: { no_llm: true } }));
+      let job = started.job;
+      for (let i = 0; i < 240 && (job.status === "queued" || job.status === "running"); i++) {
+        await sleep(500);
+        job = (await unwrap(api.GET("/api/jobs/{job_id}", { params: { path: { job_id: job.id } } }))).job;
+      }
+      if (job.status !== "done") throw new Error(job.error ?? "The report is taking longer than expected. Reload in a moment.");
+      return job;
+    },
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.research(ticker) }),
+  });
+}
+
+/** Start the paper fund at the build's last session, with the config's capital and mandate. */
+export function useStartFund() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/fund/init", { body: { name: "Paper fund" } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["fund"] }),
   });
 }

@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
-import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions } from "@/lib/api/hooks";
+import { Button } from "@/components/ui/Button";
+import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions, useStartFund } from "@/lib/api/hooks";
 import { gauges, gaugeText, type Gauge, type Position } from "@/lib/fund";
 import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatUsd } from "@/lib/format";
 import { Ledger } from "./Ledger";
@@ -117,6 +118,7 @@ function PositionRow({ p, limit }: { p: Position; limit: number | null }) {
  */
 export function FundPage() {
   const fund = useFund();
+  const start = useStartFund();
   const has = Boolean(fund.data?.fund);
   const positions = useFundPositions(has);
   const nav = useFundNav(has);
@@ -167,7 +169,21 @@ export function FundPage() {
             ))}
           </div>
         ) : !f ? (
-          <EmptyState title="No fund yet">Run glint fund init to start a paper fund at the build&apos;s last session, then glint fund replay.</EmptyState>
+          <EmptyState
+            title="No fund yet"
+            action={
+              <Button variant="primary" disabled={start.isPending} onClick={() => start.mutate()}>
+                {start.isPending ? "Starting the fund" : "Start the paper fund"}
+              </Button>
+            }
+          >
+            A paper fund starts at the build&apos;s last session, all in cash, with the capital and the mandate from the config. Paper money only.
+            {start.error && (
+              <span role="alert" className="mt-2 block text-neg">
+                {start.error instanceof Error ? start.error.message : "The fund wasn't started. Try again."}
+              </span>
+            )}
+          </EmptyState>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -203,6 +219,8 @@ export function FundPage() {
                 <Skeleton shape="block" className="h-72" />
               ) : series.length === 0 ? (
                 <p className="text-label text-ink-soft">No sessions processed yet. Run glint fund replay.</p>
+              ) : (series[0]?.points.length ?? 0) < 2 ? (
+                <p className="text-label text-ink-soft">One session so far, so there is no line to draw yet. The chart starts when the next close lands.</p>
               ) : (
                 <div className="rounded-control bg-well p-2">
                   <PriceChart label={`Fund value${series.length > 1 ? " against SPY, as % change from the first session" : ""}`} series={series} percent height={300} />
