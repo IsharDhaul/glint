@@ -11,7 +11,7 @@ import numpy as np
 
 from glint.api.build import Build
 from glint.contracts.api import SnapshotMeta, SnapshotRows, SnapshotScreenConfig
-from glint.contracts.enums import Exchange, Kind, NoteCode, Sector, Unit
+from glint.contracts.enums import Exchange, Kind, NoteCode, Sector, Taxonomy, Unit
 from glint.contracts.metrics import MetricRegistry
 from glint.screen.config import load_screen_config
 
@@ -59,6 +59,12 @@ def build_snapshot(build: Build, registry: MetricRegistry) -> Snapshot:
     ).fetchall()
     n = len(rows)
     index = {r[0]: i for i, r in enumerate(rows)}
+    standards = {  # companies.taxonomy: the one column read outside metrics_snapshot
+        cik: Taxonomy(t)
+        for cik, t in cur.execute(
+            "SELECT cik, taxonomy FROM companies WHERE taxonomy IS NOT NULL"
+        ).fetchall()
+    }
 
     values = np.full((len(metric_ids), n), np.nan, dtype=np.float64)
     for i, r in enumerate(rows):
@@ -91,6 +97,7 @@ def build_snapshot(build: Build, registry: MetricRegistry) -> Snapshot:
             is_stale=[bool(r[7]) for r in rows],
             has_facts=[bool(r[8]) for r in rows],
             display_name=[r[9] for r in rows],
+            accounting_standard=[standards.get(r[0]) for r in rows],
         ),
         screen_config=SnapshotScreenConfig(
             float_tolerance=load_screen_config().float_tolerance,

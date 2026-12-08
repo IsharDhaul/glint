@@ -8,7 +8,17 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glint.contracts.enums import DiffCause, Exchange, FlagId, FlagSeverity, Kind, NoteCode, Sector
+from glint.contracts.enums import (
+    Basis,
+    DiffCause,
+    Exchange,
+    FlagId,
+    FlagSeverity,
+    Kind,
+    NoteCode,
+    Sector,
+    Taxonomy,
+)
 from glint.contracts.metrics import MetricDefinition
 from glint.contracts.screen import Comparator, Screen, Within
 
@@ -184,6 +194,15 @@ class FunnelStep(_Model):
     removed: int
     removed_missing: int = Field(description="Of `removed`, how many fell out for missing data")
     binding: bool = Field(description="The step with the largest `removed`")
+    removed_by: dict[str, int] | None = Field(
+        default=None,
+        description="Universe step (index 0) only: `removed` by universe rule, keyed by the "
+        "`Universe` field that sets it (exchanges, sectors_include, sectors_exclude, "
+        "exclude_kinds, include_foreign_filers, include_stale, include_no_facts, market_cap_min, "
+        "market_cap_max, avg_dollar_volume_min, max_days_since_filing). Only the rules the "
+        "screen applies; a company is counted under the first rule it fails, in that order, so "
+        "the counts add up to `removed`. Null on filter steps",
+    )
 
 
 class ResultRow(_Model):
@@ -195,6 +214,12 @@ class ResultRow(_Model):
         "`name` stays the name as filed with the SEC"
     )
     sector: Sector
+    accounting_standard: Taxonomy | None = Field(
+        default=None,
+        description="The taxonomy the financials were read from (`companies.taxonomy`: us-gaap "
+        "or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL "
+        "facts. The API always sends it",
+    )
     rank: int | None
     rank_score: float | None
     factor_contributions: dict[str, float | None]
@@ -268,6 +293,11 @@ class SnapshotRows(_Model):
         "`name` stays the name as filed with the SEC"
     )
     sector: list[Sector]
+    accounting_standard: list[Taxonomy | None] | None = Field(
+        default=None,
+        description="`companies.taxonomy` per company (us-gaap | ifrs-full); an entry is null only "
+        "where the company has no XBRL facts. The API always sends the list",
+    )
     exchange: list[Exchange | None]
     kind: list[Kind]
     is_foreign_filer: list[bool]
@@ -346,6 +376,12 @@ class CompanyHeader(_Model):
     is_foreign_filer: bool
     is_reit: bool
     has_facts: bool
+    accounting_standard: Taxonomy | None = Field(
+        default=None,
+        description="The taxonomy the financials were read from (`companies.taxonomy`: us-gaap "
+        "or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL "
+        "facts. The API always sends it",
+    )
     filer_category: str | None
     fiscal_year_end: str | None
     reporting_currency: str | None
@@ -407,6 +443,67 @@ class HistoryResponse(ApiResponse):
     ticker: str
     metric: str
     points: list[HistoryPoint]
+
+
+# --- GET /api/companies/{ticker}/metrics/{metric}/explain --------------------------------------
+
+
+class MetricInputSource(StrEnum):
+    FILING = "filing"  # a line item from `financials` (tier 1)
+    PRICE = "price"  # a price statistic (tier 2)
+    METRIC = "metric"  # another metric's value
+    AVERAGE = "average"  # the average of the two balance-sheet lines above it
+
+
+class MetricInput(_Model):
+    """One input to one company's metric, as `glint metrics TICKER --explain ID` shows it."""
+
+    label: str = Field(description="The input as the formula names it, e.g. revenue_ttm")
+    source: MetricInputSource
+    value: CellValue
+    unit: str | None = Field(
+        description="Filing input: the filing's unit (`financials.unit`, e.g. USD, shares); "
+        "metric input: the metric's unit; null for a price input (its label says what it is)"
+    )
+    line_item: str | None = Field(description="`financials.line_item`; null unless a filing input")
+    basis: Basis | None = Field(
+        description="fy | q | ttm | mrq for a filing input (q falls back to fy at a fiscal year "
+        "end, where Q4 isn't filed); null otherwise"
+    )
+    period_start: date | None = Field(description="null for an instant or a non-filing input")
+    period_end: date | None = Field(
+        description="Filing input: the period read; price input: the close date"
+    )
+    tag: str | None = Field(
+        description="The XBRL tag the value came from; null when derived or summed from quarters"
+    )
+    accession: str | None = Field(
+        description="The filing's accession (for a summed or derived value: the latest one)"
+    )
+    derived: bool = Field(description="Built from other line items (§4.3 rule 9)")
+    ticker: str | None = Field(description="Price input: the ticker the close is for")
+    metric_id: str | None = Field(description="Metric input: the metric read")
+    note: CellNote | None = Field(
+        description="Why `value` is null, or why the period has no row in the filings"
+    )
+
+
+class MetricExplainResponse(ApiResponse):
+    """The inputs behind one stored metric value: the company is recomputed from the build's
+    tables by the metrics stage's own functions (`metrics/explain.py`)."""
+
+    ticker: str
+    metric: str
+    value: CellValue = Field(description="The stored value (`metrics_snapshot`)")
+    note: CellNote | None = Field(description="The stored value's note (`metric_notes`)")
+    inputs: list[MetricInput] | None = Field(
+        description="null with `inputs_note` when they can't be shown for this build"
+    )
+    inputs_note: CellNote | None = Field(
+        description="Why `inputs` is null: MISSING_INPUT (a synthetic build, which has no "
+        "filings, or the raw files the build was made from are gone) or STALE_DATA (the "
+        "recomputed value no longer matches the stored one)"
+    )
 
 
 # --- v1 (WT-12): saved screens, run diffs and watchlists ----------------------------------------

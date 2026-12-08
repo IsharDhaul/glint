@@ -1178,6 +1178,98 @@
         }
       }
     },
+    "/api/companies/{ticker}/metrics/{metric}/explain": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Explain Metric",
+        "description": "The inputs behind one stored value: per input, the XBRL tag, period and accession (or the\nclose, or the metric it reads). The company is recomputed from the build's tables and the raw\nside inputs by the metrics stage's own functions, as `glint metrics TICKER --explain` does;\nif that no longer gives the stored value, the inputs are withheld (STALE_DATA).",
+        "operationId": "explain_metric_api_companies__ticker__metrics__metric__explain_get",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Metric"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricExplainResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/screens": {
       "get": {
         "tags": [
@@ -6432,6 +6524,17 @@
             "type": "boolean",
             "title": "Has Facts"
           },
+          "accounting_standard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Taxonomy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The taxonomy the financials were read from (`companies.taxonomy`: us-gaap or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL facts. The API always sends it"
+          },
           "filer_category": {
             "anyOf": [
               {
@@ -8517,6 +8620,66 @@
             ],
             "title": "Spy Return Since Inception"
           },
+          "cash_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Weight",
+            "description": "Cash ÷ NAV at `session`"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility",
+            "description": "Sample standard deviation of daily NAV returns × √252; null (with a note) below `MIN_RETURNS` returns"
+          },
+          "beta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beta",
+            "description": "Sample covariance of daily fund and SPY returns ÷ sample variance of SPY's, over sessions with both; null (with a note) below `MIN_RETURNS` such pairs"
+          },
+          "max_drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Drawdown",
+            "description": "Worst NAV ÷ highest NAV so far − 1 since inception"
+          },
+          "returns_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returns Used",
+            "description": "Daily NAV returns behind volatility; null with no NAV yet"
+          },
           "price_return_only": {
             "type": "boolean",
             "const": true,
@@ -8594,6 +8757,21 @@
             "type": "boolean",
             "title": "Binding",
             "description": "The step with the largest `removed`"
+          },
+          "removed_by": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed By",
+            "description": "Universe step (index 0) only: `removed` by universe rule, keyed by the `Universe` field that sets it (exchanges, sectors_include, sectors_exclude, exclude_kinds, include_foreign_filers, include_stale, include_no_facts, market_cap_min, market_cap_max, avg_dollar_volume_min, max_days_since_filing). Only the rules the screen applies; a company is counted under the first rule it fails, in that order, so the counts add up to `removed`. Null on filter steps"
           }
         },
         "additionalProperties": false,
@@ -9812,6 +9990,282 @@
         ],
         "title": "MetricDefinition"
       },
+      "MetricExplainResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "The stored value (`metrics_snapshot`)"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stored value's note (`metric_notes`)"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MetricInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs",
+            "description": "null with `inputs_note` when they can't be shown for this build"
+          },
+          "inputs_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `inputs` is null: MISSING_INPUT (a synthetic build, which has no filings, or the raw files the build was made from are gone) or STALE_DATA (the recomputed value no longer matches the stored one)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "ticker",
+          "metric",
+          "value",
+          "note",
+          "inputs",
+          "inputs_note"
+        ],
+        "title": "MetricExplainResponse",
+        "description": "The inputs behind one stored metric value: the company is recomputed from the build's\ntables by the metrics stage's own functions (`metrics/explain.py`)."
+      },
+      "MetricInput": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "The input as the formula names it, e.g. revenue_ttm"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MetricInputSource"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit",
+            "description": "Filing input: the filing's unit (`financials.unit`, e.g. USD, shares); metric input: the metric's unit; null for a price input (its label says what it is)"
+          },
+          "line_item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Item",
+            "description": "`financials.line_item`; null unless a filing input"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Basis"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "fy | q | ttm | mrq for a filing input (q falls back to fy at a fiscal year end, where Q4 isn't filed); null otherwise"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "null for an instant or a non-filing input"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "Filing input: the period read; price input: the close date"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag",
+            "description": "The XBRL tag the value came from; null when derived or summed from quarters"
+          },
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession",
+            "description": "The filing's accession (for a summed or derived value: the latest one)"
+          },
+          "derived": {
+            "type": "boolean",
+            "title": "Derived",
+            "description": "Built from other line items (§4.3 rule 9)"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker",
+            "description": "Price input: the ticker the close is for"
+          },
+          "metric_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Id",
+            "description": "Metric input: the metric read"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `value` is null, or why the period has no row in the filings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "source",
+          "value",
+          "unit",
+          "line_item",
+          "basis",
+          "period_start",
+          "period_end",
+          "tag",
+          "accession",
+          "derived",
+          "ticker",
+          "metric_id",
+          "note"
+        ],
+        "title": "MetricInput",
+        "description": "One input to one company's metric, as `glint metrics TICKER --explain ID` shows it."
+      },
+      "MetricInputSource": {
+        "type": "string",
+        "enum": [
+          "filing",
+          "price",
+          "metric",
+          "average"
+        ],
+        "title": "MetricInputSource"
+      },
       "MetricStatus": {
         "type": "string",
         "enum": [
@@ -10260,7 +10714,10 @@
           "DERIVED_INPUT",
           "ASSUMED_TAX_RATE",
           "INPUT_EXCLUDES",
-          "EXTREME_VALUE"
+          "EXTREME_VALUE",
+          "NOT_CLASSIFIED",
+          "NO_QUESTIONS",
+          "PARTIAL_LABELS"
         ],
         "title": "NoteCode",
         "description": "Null reason codes (§2.4), one per null cell, stored in `metric_notes`."
@@ -11464,6 +11921,17 @@
           "sector": {
             "$ref": "#/components/schemas/Sector"
           },
+          "accounting_standard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Taxonomy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The taxonomy the financials were read from (`companies.taxonomy`: us-gaap or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL facts. The API always sends it"
+          },
           "rank": {
             "anyOf": [
               {
@@ -12495,6 +12963,28 @@
             "type": "array",
             "title": "Sector"
           },
+          "accounting_standard": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Taxonomy"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounting Standard",
+            "description": "`companies.taxonomy` per company (us-gaap | ifrs-full); an entry is null only where the company has no XBRL facts. The API always sends the list"
+          },
           "exchange": {
             "items": {
               "anyOf": [
@@ -12769,7 +13259,18 @@
               }
             ],
             "title": "Non Answer Rate",
-            "description": "Null until WT-30's classifier runs"
+            "description": "Deflected questions ÷ questions, from the call's saved labels (WT-30); null with `non_answer_note`"
+          },
+          "non_answer_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `non_answer_rate` is null: NOT_CLASSIFIED (no saved labels), NO_QUESTIONS, or PARTIAL_LABELS (labels for some questions only); null when it is set"
           },
           "history_calls": {
             "type": "integer",
@@ -12826,6 +13327,15 @@
           "read"
         ],
         "title": "StressResponse"
+      },
+      "Taxonomy": {
+        "type": "string",
+        "enum": [
+          "us-gaap",
+          "ifrs-full",
+          "dei"
+        ],
+        "title": "Taxonomy"
       },
       "Theme": {
         "type": "string",

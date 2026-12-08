@@ -133,6 +133,7 @@ def test_the_read_carries_questions_and_the_rate(corpus: Corpus) -> None:
     )
     assert read.non_answer_rate is not None and read.non_answer_rate > 0
     assert read.non_answer_rate == expected_rate(corpus, STRESSED)
+    assert read.non_answer_note is None
     assert len(read.questions) == len(qa_pairs(call))
     assert read.agent_visible is False and read.fictional is True
     for q in read.questions:
@@ -149,6 +150,14 @@ def test_one_unlabelled_question_means_no_rate(corpus: Corpus) -> None:
         saved(corpus, STRESSED, drop=first),
     )
     assert read.non_answer_rate is None and len(read.questions) == len(qa_pairs(call)) - 1
+    assert read.non_answer_note is not None and read.non_answer_note.code == "PARTIAL_LABELS"
+
+
+def test_an_unclassified_call_says_so(corpus: Corpus) -> None:
+    call = corpus.calls[STRESSED]
+    read = stress_read(call, corpus.company_calls("fict-02"), default_detector())
+    assert read.non_answer_rate is None and read.questions == []
+    assert read.non_answer_note is not None and read.non_answer_note.code == "NOT_CLASSIFIED"
 
 
 def test_labels_for_another_call_are_refused(corpus: Corpus) -> None:

@@ -105,7 +105,8 @@ def test_universe_counts_report_null_bound_exclusions(
     c = compile_screen(s, live_registry, screen_config)
     with duckdb.connect(str(synthetic_db), read_only=True) as con:
         used = {k: v for k, v in c.params.items() if f"${k}" in c.counts_sql}
-        total, universe, if_nulls_passed = con.execute(c.counts_sql, used).fetchone() or (0, 0, 0)
+        row = con.execute(c.counts_sql, used).fetchone() or (0, 0, 0)
+        total, universe, if_nulls_passed = row[:3]
     null_mcap = sum(1 for r in snapshot(synthetic_db, "market_cap") if r["market_cap"] is None)
     assert null_mcap > 0  # foreign filers: FOREIGN_PRICE_BASIS
     assert universe == total - null_mcap
@@ -380,6 +381,7 @@ def test_null_exchange_counts_as_missing_in_the_universe(
     c = compile_screen(screen(universe=_open_universe()), live_registry, screen_config)
     with duckdb.connect(str(db), read_only=True) as con:
         used = {k: v for k, v in c.params.items() if f"${k}" in c.counts_sql}
-        total, universe, if_nulls_passed = con.execute(c.counts_sql, used).fetchone() or (0, 0, 0)
+        row = con.execute(c.counts_sql, used).fetchone() or (0, 0, 0)
+        total, universe, if_nulls_passed = row[:3]
     assert universe == total - 2
     assert if_nulls_passed == total

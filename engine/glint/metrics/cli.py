@@ -16,13 +16,10 @@ from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.contracts.enums import NOTE_DISPLAY, Category, NoteCode
 from glint.contracts.metrics import load_registry
 from glint.core.paths import Paths
-from glint.financials.concepts import load_concepts
-from glint.flags.engine import load_rules
 from glint.metrics.explain import explain, fmt_value
 from glint.metrics.io import read_sql
 from glint.metrics.params import load_params
-from glint.metrics.share_classes import load_share_classes
-from glint.metrics.stage import load_side_inputs, run_metrics
+from glint.metrics.trace import recompute, same_value
 from glint.universe.tickers import canonical_symbol
 
 app = typer.Typer(
@@ -92,17 +89,8 @@ def show(con: duckdb.DuckDBPyConnection, cik: str, category: Category | None) ->
 def show_explain(con: duckdb.DuckDBPyConnection, cik: str, metric_id: str) -> None:
     reg = load_registry()
     params = load_params()
-    companies = read_sql(con, "SELECT * FROM companies WHERE cik = ?", [cik])
-    fin = read_sql(con, "SELECT * FROM financials WHERE cik = ?", [cik])
-    tickers = companies["tickers"][0].to_list()
-    stats = read_sql(con, "SELECT * FROM price_stats WHERE list_contains(?, ticker)", [tickers])
-    side = load_side_inputs(con, Paths.from_settings(), companies)
-    out = run_metrics(
-        side["companies"], fin, stats, side["splits"],
-        as_of_fundamentals=side["as_of_fundamentals"], as_of_prices=side["as_of_prices"],
-        share_classes=load_share_classes(), registry=reg, params=params,
-        concepts=load_concepts(), flag_cfg=load_rules(),
-    )  # fmt: skip
+    out = recompute(con, Paths.from_settings(), cik, reg, params)
+    fin = out.fin
     try:
         m, lines, value, code, msg = explain(metric_id, out.frame, fin, reg, params)
     except KeyError:
@@ -123,7 +111,7 @@ def show_explain(con: duckdb.DuckDBPyConnection, cik: str, metric_id: str) -> No
     console.print(table)
     stored = read_sql(con, f"SELECT {metric_id} AS v FROM metrics_snapshot WHERE cik = ?", [cik])
     console.print(f"[bold]Result:[/bold] {fmt_value(value, m.unit)}  {_note(code, msg)}")
-    if stored.height and stored["v"][0] != value and not (stored["v"][0] is None and value is None):
+    if stored.height and not same_value(stored["v"][0], value):
         console.print(f"[red]stored snapshot value differs: {stored['v'][0]}[/red]")
 
 

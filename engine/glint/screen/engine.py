@@ -18,7 +18,7 @@ from glint.contracts.api import (
     ResultRow,
     ScreenResponse,
 )
-from glint.contracts.enums import NoteCode, Sector
+from glint.contracts.enums import NoteCode, Sector, Taxonomy
 from glint.contracts.metrics import MetricRegistry, load_registry
 from glint.contracts.screen import (
     CATEGORICAL_FIELDS,
@@ -82,12 +82,13 @@ def _bound(sql: str, params: dict[str, Any]) -> dict[str, Any]:
 def _funnel(
     compiled: CompiledScreen,
     agg: tuple[Any, ...],
-    counts: tuple[int, int, int],
+    counts: tuple[int, ...],
     registry: MetricRegistry,
 ) -> list[FunnelStep]:
     """`agg` is the `funnel_sql` row: n0, then (n_k, m_k) per step: survivors after step k,
-    and rows step k removed that would pass if every null passed."""
-    total, universe, universe_if_nulls_passed = counts
+    and rows step k removed that would pass if every null passed. `counts` is the `counts_sql`
+    row: total, universe, universe if nulls passed, then each universe rule's first failures."""
+    total, universe, universe_if_nulls_passed = counts[:3]
     steps = [
         FunnelStep(
             index=0,
@@ -97,6 +98,7 @@ def _funnel(
             removed=total - universe,
             removed_missing=universe_if_nulls_passed - universe,
             binding=False,
+            removed_by=dict(zip(compiled.universe_rules, counts[3:], strict=True)),
         )
     ]
     alive = int(agg[0])
@@ -376,6 +378,17 @@ def _cell(value: Any) -> CellValue:
     return value if value is None or isinstance(value, bool | str) else float(value)
 
 
+def _accounting_standards(con: duckdb.DuckDBPyConnection, ciks: list[str]) -> dict[str, Taxonomy]:
+    """`companies.taxonomy` for the page: the one column read outside `metrics_snapshot`."""
+    if not ciks:
+        return {}
+    rows = con.execute(
+        "SELECT cik, taxonomy FROM companies WHERE list_contains(?, cik) AND taxonomy IS NOT NULL",
+        [ciks],
+    ).fetchall()
+    return {cik: Taxonomy(t) for cik, t in rows}
+
+
 def run_screen(
     con: duckdb.DuckDBPyConnection,
     screen: Screen,
@@ -391,7 +404,7 @@ def run_screen(
     meta = build_meta(con)
 
     counts_row = _one(con, compiled.counts_sql, compiled.params)
-    counts = (int(counts_row[0]), int(counts_row[1]), int(counts_row[2]))
+    counts = tuple(int(v) for v in counts_row)
     cur = con.execute(compiled.rows_sql, _bound(compiled.rows_sql, compiled.params))
     rows = [dict(zip(compiled.narrow_columns, r, strict=True)) for r in cur.fetchall()]
     # The funnel counts ride along on every row; with no rows, ask for them directly.
@@ -416,6 +429,7 @@ def run_screen(
     page_ciks = [r["cik"] for r in page]
     notes = _notes(con, page_ciks, compiled.columns)
     page_values = _page_values(con, compiled, page_ciks)
+    standards = _accounting_standards(con, page_ciks)
     results: list[ResultRow] = []
     for r in page:
         sc = scores.get(r["cik"])
@@ -434,6 +448,7 @@ def run_screen(
                 name=r["name"],
                 display_name=r["display_name"],
                 sector=Sector(r["sector"]),
+                accounting_standard=standards.get(r["cik"]),
                 rank=positions.get(r["cik"]) if positions is not None else None,
                 rank_score=sc.score if sc else None,
                 factor_contributions=sc.contributions if sc else {},

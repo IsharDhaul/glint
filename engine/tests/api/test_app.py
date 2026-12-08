@@ -180,6 +180,8 @@ def test_every_openapi_path_is_covered() -> None:
         "/api/filings/{ticker}/text",
     }
     covered |= {"/api/valuation/config"}  # WT-53 contract: tests/valuation/test_api_cli.py
+    # WT-55 contract: tests/metrics/test_explain_api.py (real fixtures), test_companies.py
+    covered |= {"/api/companies/{ticker}/metrics/{metric}/explain"}
     assert paths == covered
 
 
