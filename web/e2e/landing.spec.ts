@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 // Home (docs/design/HANDOFF.md §5, WT-42): the positioning, the way into each module, labelled
 // samples, and four real figures from the build.
 
+// The call sample shows only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
+const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
+
 test("the headline, the two ways in, and paper money stated once at the top", async ({ page }) => {
   await page.goto("/?mock=ok");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your personal agentic hedge fund");
@@ -14,8 +17,8 @@ test("the headline, the two ways in, and paper money stated once at the top", as
 
 test("every sample panel is labelled Illustrative; the only real figures come from the build", async ({ page }) => {
   await page.goto("/?mock=ok");
-  // The hero debate, the five steps' panels and the call sample.
-  await expect(page.getByRole("main").locator('[data-provenance="illustrative"]')).toHaveCount(7);
+  // The hero debate, the five steps' panels and (with its flag on) the call sample.
+  await expect(page.getByRole("main").locator('[data-provenance="illustrative"]')).toHaveCount(CALLS ? 7 : 6);
   const roots = page.getByRole("list", { name: "From this build" });
   await expect(roots.getByRole("listitem").filter({ hasText: "Companies in this build" })).toContainText("300");
   await expect(roots.getByRole("listitem").filter({ hasText: "Metrics, each with its formula" })).toContainText("71");
@@ -78,6 +81,7 @@ test("the Screen sample plays when reached and answers the slider with real coun
 });
 
 test("the call sample moves its fog when the word list changes", async ({ page }) => {
+  test.skip(!CALLS, "the call reader is hidden (WT-61)");
   await page.goto("/?mock=ok");
   const band = page.getByRole("region", { name: "Hear what management didn't quite say" });
   await expect(band.getByRole("status")).toHaveText("6 hedging words from management");
