@@ -57,7 +57,7 @@
 | 58 | sky-engine ★ | 13 | ⬜ | | | | | The moving sky: cursor follow, depth on scroll, focus registry, reveals, route transitions, reduced motion, budgets. Spec: docs/design/MOTION.md |
 | 59 | home-nebula ★ | 13 | ⬜ | | | | | Home as a prompt: prompt bar, rule-based routing, four exhibits that grow under the cursor |
 | 60 | agent-room-session | 13 | ⬜ | | | | | Agent room laid out as a session: transcript, tool rows, plan, decision docked at the bottom |
-| 61 | hide-calls | 13 | ✅ | #160 | 2026-12-08 | | 1 | Call reader behind NEXT_PUBLIC_GLINT_CALLS (exactly "1"), default off in every mode: no nav entry, no Home section or copy naming calls, /calls and /calls/[id] not found. On: as before. no-calls.spec crawls every route; CI runs a second, flag-on Playwright pass. Engine untouched. docs/decisions/WT-61.md |
+| 61 | hide-calls | 13 | ✅ | #160 | 2026-12-08 | 2026-12-08 | 1 | Call reader behind NEXT_PUBLIC_GLINT_CALLS (exactly "1"), default off in every mode: no nav entry, no Home section or copy naming calls, /calls and /calls/[id] not found. On: as before. no-calls.spec crawls every route; CI runs a second, flag-on Playwright pass. Engine untouched. docs/decisions/WT-61.md |
 | 62 | dune-rollout | 13 | ⬜ | | | | | Remaining pages to their artboards (constellation chart, plain labels), then hardening |
 
 ## Follow-ups after WT-09
