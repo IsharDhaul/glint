@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// The app shell (docs/design/HANDOFF.md §3, WT-41): a top bar on every page with the wordmark,
-// the modules, ⌘K search and the way into the fund; no side rail; the as-of line; every page on
-// their forest photo; old URLs redirecting to the new routes.
+// The app shell (docs/design/HANDOFF.md §3, WT-41; Dune, WT-57): a top bar on every page with the
+// wordmark, the modules, ⌘K search, Settings and "Ask Nebula"; no side rail; the as-of line;
+// every page under the sky; a footer with the sky's credit and no disclaimer; old URLs
+// redirecting to the new routes.
 
 // The call reader is listed only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
 const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
@@ -13,7 +14,7 @@ test.describe("wide screens", () => {
     await page.goto("/presets?mock=ok");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("listitem")).toHaveText(["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library", "Lab"]);
+    await expect(nav.getByRole("listitem")).toHaveText(["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library"]);
     // Presets is one of the Library's pages.
     await expect(nav.getByRole("link", { name: "Library" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Screener" })).not.toHaveAttribute("aria-current", /.+/);
@@ -47,19 +48,20 @@ test.describe("wide screens", () => {
     await expect(nav.getByRole("link", { name: "Screener" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("Open your fund goes to the fund", async ({ page }) => {
+  test("Ask Nebula is the one primary action, and goes home to the prompt", async ({ page }) => {
     await page.goto("/presets?mock=ok");
-    await page.getByRole("banner").getByRole("link", { name: "Open your fund" }).click();
-    await expect(page).toHaveURL(/\/fund(\?|$)/);
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fund" })).toHaveAttribute("aria-current", "page");
+    const ask = page.getByRole("banner").getByRole("link", { name: "Ask Nebula" });
+    await expect(ask).toHaveAttribute("href", "/");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Open your fund" })).toHaveCount(0);
+    await ask.click();
+    await expect(page).toHaveURL(/\/(\?|$)/);
   });
 
-  test("Lab opens from the bar, on its forest photo; no route is a stub any more", async ({ page }) => {
-    await page.goto("/presets?mock=ok");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Lab" }).click();
-    await expect(page).toHaveURL(/\/lab(\?|$)/);
+  test("Lab is out of the bar; its page still answers, under the sky", async ({ page }) => {
+    await page.goto("/lab?mock=ok");
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Lab" })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "Lab" })).toBeVisible();
-    await expect(page.getByRole("main").locator("[data-backdrop]")).toHaveCount(1);
+    await expect(page.getByRole("main").locator('[data-backdrop][data-shade="header"]')).toHaveCount(1);
     await expect(page.getByRole("region", { name: "Not built yet" })).toHaveCount(0);
   });
 
@@ -72,16 +74,18 @@ test.describe("wide screens", () => {
     await expect(page).toHaveURL(/\/metrics/);
   });
 
-  test("the bar has ⌘K search and the as-of line; paper money is stated in the footer", async ({ page }) => {
+  test("the bar has ⌘K search and the as-of line; the footer credits the sky and gives no disclaimer", async ({ page }) => {
     await page.goto("/presets?mock=ok");
     const band = page.getByRole("banner");
     await expect(band.getByRole("button", { name: /Search/ })).toHaveAttribute("aria-keyshortcuts", /Meta\+K/);
     await expect(band.getByText(/^Filings as of/)).toBeVisible();
     await expect(band.locator("time").first()).toHaveAttribute("datetime", /\d{4}-\d{2}-\d{2}/);
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText("Educational tool. Not investment advice. Paper money only.");
-    await expect(footer).toContainText("Forest photographs from Unsplash");
-    await expect(footer.getByRole("link", { name: "How Glint works" })).toHaveAttribute("href", "/about");
+    await expect(footer).toContainText("Sky: NASA, ESA, CSA, STScI, JPL-Caltech");
+    await expect(footer.getByRole("link")).toHaveText(["Metrics", "Library", "Settings"]);
+    await expect(footer).not.toContainText(/investment advice|Paper money only|Unsplash/i);
+    // DUNE.md D6: no page says it, anywhere in the shell.
+    await expect(page.locator("body")).not.toContainText(/not investment advice|educational tool/i);
   });
 });
 
@@ -117,7 +121,7 @@ test("tablets get the modules from the bar's Menu", async ({ page }) => {
   // The Menu is the navigation landmark while the modules are hidden.
   await expect(page.getByRole("navigation", { name: "Site menu" })).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
-  for (const name of ["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library", "Lab", "Settings"])
+  for (const name of ["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library", "Settings", "Ask Nebula"])
     await expect(page.getByRole("menuitem", { name: new RegExp(`^${name}`) })).toBeVisible();
   await page.getByRole("menuitem", { name: /^Fund/ }).click();
   await expect(page).toHaveURL(/\/fund/);
@@ -133,12 +137,12 @@ test("phones: the bar is one row and nothing scrolls sideways", async ({ page })
   expect((await page.locator("[data-topbar]").boundingBox())!.height).toBe(64);
 });
 
-test("the bar is see-through over the page's photo and takes the ground colour once the page scrolls", async ({ page }) => {
+test("the bar is see-through over the sky and takes the ground colour once the page scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?mock=ok");
   const bar = page.locator("[data-topbar]");
   await expect(bar).toHaveAttribute("data-solid", "false");
-  // The hero photo starts at the very top of the page, under the bar.
+  // The hero's sky starts at the very top of the page, under the bar.
   const hero = await page.locator('main [data-backdrop="home-hero"]').boundingBox();
   const top = await bar.boundingBox();
   expect(hero!.y).toBeLessThanOrEqual(top!.y);

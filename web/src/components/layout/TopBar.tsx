@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { Menu } from "@/components/ui/Menu";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { SettingsMenu } from "@/components/PrefsToggles";
 import { SKY_CREDIT } from "@/lib/sky";
 import { CommandPalette, openPalette } from "./CommandPalette";
 import { AsOfLine } from "./AsOfLine";
-import { LIBRARY_DOORS, NAV_ALL, NAV_MAIN, type NavEntry } from "./nav";
+import { ASK_NEBULA, FOOTER_LINKS, NAV_ALL, NAV_MAIN, type NavEntry } from "./nav";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 
 const ITEM = "relative inline-flex h-10 items-center px-3 text-prose transition-colors duration-150 ease-out";
-// The current page: ink text and a short gold rule under it (brand stays a small mark).
+// The current page: ink text and a short copper rule under it (the accent stays a small mark).
 const CURRENT = "text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-brand";
 const REST = "text-ink-soft hover:text-ink";
 
@@ -34,11 +35,11 @@ function Entry({ entry, path }: { entry: NavEntry; path: string }) {
 }
 
 /**
- * The top bar on every page (HANDOFF.md §3, as on the design canvas): the wordmark, the modules,
- * ⌘K search, settings and the way into the fund, with no band of its own. At the top of a page it
- * is see-through and sits over the page's photo; once the page scrolls it takes the ground colour
- * so text never runs under it. Below xl the modules fold into the Menu. The as-of line (SPEC
- * §2.11) is in the page under the bar, part of the same banner, and scrolls away with the page.
+ * The top bar on every page (DUNE.md, as on the mock canvas): the wordmark, the modules, ⌘K
+ * search, Settings and one primary action, "Ask Nebula", which goes home to the prompt. At the
+ * top of a page it is see-through and sits over the sky; once the page scrolls it takes the
+ * ground colour so text never runs under it. Below xl the modules fold into the Menu, which also
+ * lists Settings and Ask Nebula. The as-of line (SPEC §2.11) is in the page under the bar and scrolls away with it.
  */
 export function TopBar() {
   const path = usePathname();
@@ -50,7 +51,7 @@ export function TopBar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const items = NAV_ALL.map((n) => {
+  const items = [...NAV_ALL, ASK_NEBULA].map((n) => {
     const current = n.match(path);
     return {
       id: n.label,
@@ -86,6 +87,7 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <CommandPalette />
+          {/* Settings: row density, shortcuts and the Settings page, one menu. */}
           <SettingsMenu />
           {/* Below xl the modules are hidden, so the Menu is the page's navigation landmark. */}
           <nav aria-label="Site menu" className="xl:hidden">
@@ -93,16 +95,17 @@ export function TopBar() {
           </nav>
           <ShortcutsHelp />
           <Link
-            href="/fund"
-            className="hidden h-10 items-center rounded-control bg-brand px-4 text-prose font-semibold text-on-brand transition-colors duration-150 ease-out hover:bg-brand/90 md:inline-flex"
+            href={ASK_NEBULA.href}
+            className="hidden h-10 items-center gap-2 rounded-control bg-brand px-4 text-prose font-semibold text-on-brand transition-colors duration-150 ease-out hover:bg-brand-soft md:inline-flex"
           >
-            Open your fund
+            <Icon name="spark" weight={600} />
+            {ASK_NEBULA.label}
           </Link>
         </div>
       </div>
       <div className="relative z-20 flex min-h-(--asof-h) items-center px-4 sm:px-10">
-        {/* Shaded, because on most pages this line sits on the header photo (HANDOFF §4: no text on
-            an unshaded photo). ground at 80% keeps ink-soft above 4.5:1 even over a white patch. */}
+        {/* Shaded, because on most pages this line sits over the sky. ground at 80% keeps
+            ink-soft above 4.5:1 even over the brightest star. */}
         <div className="w-fit rounded-control bg-ground/80 px-2 py-0.5 backdrop-blur-sm">
           <AsOfLine />
         </div>
@@ -111,26 +114,22 @@ export function TopBar() {
   );
 }
 
-/** Wordmark left; the disclaimer, the reference pages and the photo credits right (HANDOFF.md §3). */
+/** The wordmark, the sky's credit, and the reference pages (DUNE.md §6, the mock canvas). */
 export function AppFooter() {
   return (
     <footer className="border-t border-line px-4 py-8 sm:px-6">
-      <div className="mx-auto flex w-full max-w-290 flex-wrap items-start gap-x-12 gap-y-5">
+      <div className="mx-auto flex w-full max-w-290 flex-wrap items-center gap-x-10 gap-y-4">
         <Wordmark size="footer" />
-        <div className="min-w-0 flex-1 basis-80 space-y-2 text-meta text-muted">
-          <p className="text-ink-soft">Educational tool. Not investment advice. Paper money only.</p>
-          <p>Fundamentals come from SEC XBRL filings; prices are a labelled second tier.</p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1">
-            {LIBRARY_DOORS.map((d) => (
-              <li key={d.href}>
-                <Link href={d.href} className="text-ink-soft underline underline-offset-2">
-                  {d.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p>{SKY_CREDIT}</p>
-        </div>
+        <p className="min-w-0 flex-1 basis-60 text-meta text-muted">{SKY_CREDIT}</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-label">
+          {FOOTER_LINKS.map((d) => (
+            <li key={d.href}>
+              <Link href={d.href} className="text-ink-soft underline-offset-2 hover:text-ink hover:underline">
+                {d.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );
