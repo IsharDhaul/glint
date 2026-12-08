@@ -188,8 +188,8 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 
 ## Interface
 
-- **Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
-  with `rank` (WT-09.md, deferred).
+- ~~**Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
+  with `rank`~~: fixed (WT-55.md): the mock writes the API's columns, order and notes.
 
 ## Found in the v0.1 review, deferred to v1 (WT-11.md 2026-11-23; user decision)
 
@@ -201,11 +201,15 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   --sources`), not in the API or the drawer (principle 2).
 - **Universe defaults are in code** (the $1M average dollar volume floor and the excluded kinds,
   `contracts/screen.py`, mirrored in `web/src/lib/screen/defaults.ts`), not in `thresholds.yaml`.
-- **"Excluded" is a total.** The screener shows one count, not a split by reason; the refresh
-  report's default-universe count leaves out the dollar-volume and stale defaults.
+- ~~**"Excluded" is a total.**~~ The screener's universe panel now gives each rule's count, every
+  company under the first rule it fails, adding up to the total (`FunnelStep.removed_by`;
+  WT-55.md). Still open: the refresh report's default-universe count leaves out the
+  dollar-volume and stale defaults.
 - **"Every null has a reason" is enforced by tests** (fixture build, smoke), not by a check that
   fails a real build.
 - ~~**Some preset wording reads as a verdict**~~: fixed in v0.2 ("Accruals watch", "Dilution
   watch", Magic Formula's summary; a test now refuses verdict words; WT-52.md).
-- **Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it yet.**
+- ~~**Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it
+  yet.**~~ Wired (WT-55.md): shift-click (Shift+Enter) adds up to two tie-breakers. While one is
+  set, the results wait for the API's order; the browser preview sorts by the first key only.
 

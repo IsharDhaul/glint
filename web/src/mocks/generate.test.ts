@@ -51,6 +51,21 @@ describe("mockScreen", () => {
     expect(res.total).toBe(res.funnel.at(-1)!.remaining);
   });
 
+  it("splits the universe step's removed by the first rule each company fails (engine order)", () => {
+    const [u, ...filters] = res.funnel;
+    const by = u!.removed_by!;
+    expect(Object.keys(by)).toEqual(["exchanges", "exclude_kinds", "include_foreign_filers", "include_stale", "include_no_facts", "market_cap_min", "avg_dollar_volume_min"].filter((k) => k in by));
+    expect(Object.keys(by)[0]).toBe("exchanges");
+    expect(Object.values(by).reduce((a, b) => a + b, 0)).toBe(u!.removed);
+    for (const step of filters) expect(step.removed_by ?? null).toBeNull();
+    // A wider universe adds no rule for what it no longer applies.
+    const wide = mockScreen(MOCK_DATA, { ...screen, universe: { ...DEFAULT_UNIVERSE, include_foreign_filers: true, market_cap_min: null } });
+    const wideBy = wide.funnel[0]!.removed_by!;
+    expect(wideBy).not.toHaveProperty("include_foreign_filers");
+    expect(wideBy).not.toHaveProperty("market_cap_min");
+    expect(Object.values(wideBy).reduce((a, b) => a + b, 0)).toBe(wide.funnel[0]!.removed);
+  });
+
   it("returns synthetic rows carrying every requested column, nulls with a reason", () => {
     expect(res.results.length).toBeGreaterThan(0);
     expect(res.results.length).toBeLessThanOrEqual(Math.min(screen.limit, res.total));

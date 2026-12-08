@@ -9,7 +9,9 @@
 import type { components } from "@/lib/api/types";
 import { metricMap } from "@/lib/screen/describe";
 import type { MetricDefinition, Screen } from "@/lib/screen/types";
+import { effectiveUniverse } from "@/lib/screen/defaults";
 import { ScreenEngine } from "@/lib/screen/engine";
+import { universeRemovedBy } from "./removedBy";
 import { mockStore } from "./store";
 
 export type Profile = { header: S["CompanyHeader"]; is_stale: boolean; flags: S["FlagOut"][] };
@@ -138,7 +140,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
     build_id: data.meta.build_id,
     as_of: data.meta.as_of,
     universe_count: ev.universe.length,
-    funnel: ev.funnel,
+    funnel: ev.funnel.map((step, k) => (k === 0 ? { ...step, removed_by: universeRemovedBy(engine.store, effectiveUniverse(run.universe)) } : step)),
     total: ev.passing.length,
     results,
     near_misses: nearMisses,

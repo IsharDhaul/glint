@@ -25,6 +25,23 @@ test("screener layout: banner, as-of line, universe, sieve, results, drawer", as
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
+test("the universe panel splits the excluded count by rule, and the parts add up (principle 6)", async ({ page }) => {
+  await page.goto("/screener?mock=ok");
+  const total = page.getByText(/^[\d,]+ excluded$/);
+  await expect(total).toBeVisible();
+  const excluded = Number((await total.textContent())!.replace(/\D/g, ""));
+  await page.getByRole("button", { name: /^Universe \d+ rules/ }).click();
+  const rules = page.getByRole("list", { name: "Universe" });
+  const counts = rules.locator("[data-removed-by]");
+  await expect(counts.first()).toHaveText(/^[\d,]+ left out$/);
+  await expect(rules.locator('[data-removed-by="exchanges"]')).toBeVisible();
+  // The scope line is not a rule the API counts.
+  await expect(rules.getByRole("listitem").filter({ hasText: "US companies that file with the SEC" }).locator("[data-removed-by]")).toHaveCount(0);
+  const parts = (await counts.allTextContents()).map((t) => Number(t.replace(/\D/g, "")));
+  expect(parts.reduce((a, b) => a + b, 0)).toBe(excluded);
+  await expect(page.locator("#universe-chips + p")).toContainText("counted under the first rule it fails");
+});
+
 test("a preset loads its filters, sieve steps and ranking", async ({ page }) => {
   await page.goto("/screener?mock=ok");
   await page.getByRole("button", { name: "Presets" }).click();

@@ -457,6 +457,7 @@ export function Screener() {
         onPreset={applyPreset}
         buildCount={meta.data?.universe_counts?.companies ?? null}
         excluded={data?.funnel[0]?.removed ?? null}
+        removedBy={data?.funnel[0]?.removed_by ?? null}
         onExport={exportCsv}
         onShare={shareLink}
         onSave={openSave}

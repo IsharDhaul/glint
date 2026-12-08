@@ -13,13 +13,15 @@ type Universe = components["schemas"]["Universe"];
 
 /**
  * The universe behind one control (Phase 4.13): a button with the rule count, the excluded count
- * always beside it (principle 6), and a panel listing each rule in plain words. Removable rules
+ * always beside it (principle 6), and a panel listing each rule in plain words with the companies
+ * it leaves out (each counted under the first rule it fails, as the API counts them). Removable rules
  * have a remove button; locked ones a lock and the reason. Esc or a click outside closes it.
  */
 export function UniverseControl({
   universe,
   onUniverse,
   excluded,
+  removedBy = null,
   buildCount,
   open,
   onOpenChange,
@@ -27,6 +29,8 @@ export function UniverseControl({
   universe: Screen["universe"];
   onUniverse: (patch: Partial<Universe>) => void;
   excluded: number | null;
+  /** `excluded` by the first rule each company fails (FunnelStep.removed_by); adds up to it. */
+  removedBy?: Record<string, number> | null;
   buildCount: number | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -63,6 +67,8 @@ export function UniverseControl({
   }, [open]);
 
   const outside = excluded === null ? null : `${formatCount(excluded)}${buildCount !== null ? ` of ${formatCount(buildCount)}` : ""} companies in this build are outside the universe. The screen never covers them.`;
+  const byRule = removedBy ?? {};
+  const counted = removedBy !== null && rules.some((c) => c.key in byRule);
 
   return (
     <div ref={root} className="relative flex items-center gap-2">
@@ -92,6 +98,11 @@ export function UniverseControl({
                   <p className="text-label text-ink-soft">{c.label}</p>
                   {c.hint && c.hint !== `${c.label}.` && <p className="text-meta text-muted">{c.hint}</p>}
                 </div>
+                {c.key in byRule && (
+                  <span data-removed-by={c.key} className="num shrink-0 self-center text-meta text-muted">
+                    {formatCount(byRule[c.key] as number)} left out
+                  </span>
+                )}
                 {c.clear ? (
                   <button
                     type="button"
@@ -115,7 +126,12 @@ export function UniverseControl({
               </li>
             ))}
           </ul>
-          {outside && <p className="mt-1 border-t border-line px-2 pt-2 text-meta text-muted">{outside}</p>}
+          {outside && (
+            <p className="mt-1 border-t border-line px-2 pt-2 text-meta text-muted">
+              {outside}
+              {counted && " Each is counted under the first rule it fails, so the counts add up to that total."}
+            </p>
+          )}
         </div>
       )}
     </div>
