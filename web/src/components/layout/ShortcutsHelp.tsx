@@ -16,6 +16,11 @@ const SHORTCUTS: [string[], string][] = [
   [["x"], "Pin or unpin the focused row or open company for comparison (up to 3)"],
   [["c"], "Compare the pinned companies"],
   [["Esc"], "Close the drawer, palette, picker, menu or sheet"],
+  [["j", "k"], "Agent room: next / previous turn"],
+  [["e"], "Agent room: open or close every tool row"],
+  [["a"], "Agent room: approve at the size shown"],
+  [["r"], "Agent room: reject (asks first)"],
+  [["[", "]"], "Agent room: previous / next debate"],
   [["?"], "Show this list"],
 ];
 
