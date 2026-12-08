@@ -23,7 +23,7 @@ test("opened from a screen: a verdict sentence and one tile per filter", async (
 test("opened on its own: no verdict, the header on the forest floor, sections as cards", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
-  await expect(page.locator('[data-forest="screener-floor"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="screener-floor"]')).toBeVisible();
   await expect(page.locator("[data-verdict]")).toHaveCount(0);
   for (const name of ["Flags", "Price", "History", "All metrics", "Company details", "Sources"]) await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
 });

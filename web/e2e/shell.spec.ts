@@ -59,7 +59,7 @@ test.describe("wide screens", () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Lab" }).click();
     await expect(page).toHaveURL(/\/lab(\?|$)/);
     await expect(page.getByRole("heading", { level: 1, name: "Lab" })).toBeVisible();
-    await expect(page.getByRole("main").locator("[data-forest]")).toHaveCount(1);
+    await expect(page.getByRole("main").locator("[data-backdrop]")).toHaveCount(1);
     await expect(page.getByRole("region", { name: "Not built yet" })).toHaveCount(0);
   });
 
@@ -139,7 +139,7 @@ test("the bar is see-through over the page's photo and takes the ground colour o
   const bar = page.locator("[data-topbar]");
   await expect(bar).toHaveAttribute("data-solid", "false");
   // The hero photo starts at the very top of the page, under the bar.
-  const hero = await page.locator('main [data-forest="home-hero"]').boundingBox();
+  const hero = await page.locator('main [data-backdrop="home-hero"]').boundingBox();
   const top = await bar.boundingBox();
   expect(hero!.y).toBeLessThanOrEqual(top!.y);
   await page.mouse.wheel(0, 600);

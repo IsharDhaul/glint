@@ -21,7 +21,7 @@ describe("type", () => {
     expect(tokens).toMatch(/--font-wordmark: "Cormorant Garamond"/);
     expect(layout).toContain("@fontsource-variable/schibsted-grotesk/wght.css");
     expect(layout).toContain("@fontsource/cormorant-garamond/700.css");
-    expect(`${tokens}${layout}${css}`).not.toMatch(/Fraunces|fraunces/);
+    expect(`${tokens}${layout}${css}`).not.toMatch(new RegExp(["Fraun", "ces"].join(""), "i")); // the old display face
   });
 
   it("sizes display type against the page shell, within DUNE.md's clamps", () => {

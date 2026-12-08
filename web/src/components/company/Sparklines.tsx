@@ -13,7 +13,7 @@ type Pt = { t: number; value: number | null; basis: "fy" | "ttm"; period_end: st
 // render charts. Animation is off, so reduced motion needs nothing extra.
 
 /**
- * History (docs/ui-spec.md §4.8): one chart per metric, fiscal years (forest, with dots) and
+ * History (docs/ui-spec.md §4.8): one chart per metric, fiscal years (the accent, with dots) and
  * trailing twelve months (soft line) on one shared axis. A dashed zero line when the range
  * crosses zero (always for margins), start and end labels, a crosshair with the period and value
  * (←/→ when focused), and missing periods drawn as hatched gaps.

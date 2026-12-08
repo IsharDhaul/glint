@@ -12,7 +12,7 @@ export type { Distribution };
  * A filter's distribution with its threshold (docs/ui-spec.md §4.2).
  * - Bins are equal widths over p1–p99 of the universe; values beyond sit in labelled underflow and
  *   overflow bins, so an extreme outlier can't squash the chart into one spike.
- * - Kept bins are forest, removed bins a quiet neutral; a bin the threshold splits is drawn in two.
+ * - Kept bins are the accent, removed bins a quiet neutral; a bin the threshold splits is drawn in two.
  * - "No data" is its own hatched bar.
  * - With `onThreshold`, the purple handle drags (snapping to bin edges), and ←/→ move it one bin
  *   (Shift: ten), Home/End to the ends.

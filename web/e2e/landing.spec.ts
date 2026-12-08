@@ -26,13 +26,13 @@ test("every sample panel is labelled Illustrative; the only real figures come fr
   await expect(page.getByRole("main").locator('[data-provenance="real"]')).toHaveCount(1);
 });
 
-test("the five steps are in order and each links to its page; the photos cover the forest", async ({ page }) => {
+test("the five steps are in order and each links to its page; every band is drawn", async ({ page }) => {
   await page.goto("/?mock=ok");
   const steps = page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("list").first().locator("> li");
   await expect(steps.getByRole("heading", { level: 3 })).toHaveText(["Screen", "Research", "Pitch", "Debate", "Fund"]);
   await expect(steps.nth(0).getByRole("link")).toHaveAttribute("href", "/screener");
   await expect(steps.nth(4).getByRole("link")).toHaveAttribute("href", "/fund");
-  expect(await page.locator("main [data-forest]").count()).toBeGreaterThanOrEqual(12);
+  expect(await page.locator("main [data-backdrop]").count()).toBeGreaterThanOrEqual(12);
 });
 
 test("an old screener link still opens the screener; the wordmark comes home", async ({ page }) => {
@@ -100,7 +100,7 @@ test("a step's photo is shared with the page it opens", async ({ page }) => {
   await page.goto("/?mock=ok");
   await page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("link", { name: "Open your fund" }).click();
   await expect(page).toHaveURL(/\/fund/);
-  await expect(page.locator('main [data-forest="fund-canopy"]')).toBeVisible(); // Home's step 5 and the fund share it (WT-52)
+  await expect(page.locator('main [data-backdrop="fund-canopy"]')).toBeVisible(); // Home's step 5 and the fund share it (WT-52)
   expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBeGreaterThan(0);
 });
 
@@ -114,6 +114,6 @@ test.describe("reduced motion", () => {
     await expect(steps.nth(3)).toContainText("34.1% of a 35.0% limit");
     await steps.nth(1).scrollIntoViewIfNeeded();
     await expect(steps.nth(1).getByText("Operating margin")).toBeVisible();
-    expect(await page.locator(".forest-drift").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    expect(await page.locator(".sky-drift").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 });

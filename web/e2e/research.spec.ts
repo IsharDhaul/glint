@@ -10,7 +10,7 @@ test("R on a company's detail page opens its report on the tree-rings photo", as
   await page.keyboard.press("r");
   await expect(page).toHaveURL(/\/research\/SYN0001$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
-  await expect(page.locator('[data-forest="research-rings"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="research-rings"]')).toBeVisible();
 });
 
 test("a plain report says why it has no narrative and shows every figure with its source", async ({ page }) => {

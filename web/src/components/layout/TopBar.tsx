@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu } from "@/components/ui/Menu";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { SettingsMenu } from "@/components/PrefsToggles";
-import { FOREST_CREDITS } from "@/lib/forest";
+import { SKY_CREDIT } from "@/lib/sky";
 import { CommandPalette, openPalette } from "./CommandPalette";
 import { AsOfLine } from "./AsOfLine";
 import { LIBRARY_DOORS, NAV_ALL, NAV_MAIN, type NavEntry } from "./nav";
@@ -129,7 +129,7 @@ export function AppFooter() {
               </li>
             ))}
           </ul>
-          <p>Forest photographs from Unsplash, by {FOREST_CREDITS.join(", ")}.</p>
+          <p>{SKY_CREDIT}</p>
         </div>
       </div>
     </footer>

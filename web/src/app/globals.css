@@ -43,19 +43,49 @@ html {
   }
 }
 
-/* Photo shades (components/ui/Backdrop): the ground laid over forest photography so text passes
-   contrast (docs/design/HANDOFF.md §4). Never put text on an unshaded photo. */
-.shade-header {
-  background: linear-gradient(180deg in oklab, var(--shade), var(--shade-soft) 45%, var(--ground) 97%);
+/* The still sky (components/ui/Backdrop, docs/design/DUNE.md §3 and §6). WT-58 replaces it with
+   the moving sky; this is also what shows with no script.
+   - .sky-stars: a CSS star field. Each layer is one point, tiled at its own size, so the field never
+     repeats visibly; two layers are brighter. Points are ink at partial strength, no glow.
+   - .sky-photo: the graded Cliffs at 14%, screened onto the ground, fading in from the top and out
+     toward the bottom (the mock canvas's mask). `screen` needs the ground behind it: Backdrop
+     paints it and isolates the stack.
+   - .sky-text: a soft shadow under text on the sky, in the well's colour, as on the mock canvas. */
+.sky-stars {
+  --star: color-mix(in oklab, var(--ink) 55%, transparent);
+  --star-bright: color-mix(in oklab, var(--ink) 85%, transparent);
+  background-image:
+    radial-gradient(circle at 13% 21% in oklab, var(--star-bright) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 71% 64% in oklab, var(--star-bright) 0.9px, transparent 1.5px),
+    radial-gradient(circle at 37% 83% in oklab, var(--star) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 88% 12% in oklab, var(--star) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 54% 41% in oklab, var(--star) 0.5px, transparent 1.1px),
+    radial-gradient(circle at 23% 57% in oklab, var(--star) 0.5px, transparent 1.1px),
+    radial-gradient(circle at 64% 9% in oklab, var(--star) 0.5px, transparent 1.1px),
+    radial-gradient(circle at 6% 92% in oklab, var(--star) 0.5px, transparent 1.1px);
+  background-size:
+    317px 293px,
+    463px 389px,
+    211px 233px,
+    173px 197px,
+    131px 149px,
+    97px 113px,
+    251px 181px,
+    149px 271px;
 }
-.shade-tile {
-  background: linear-gradient(180deg in oklab, var(--shade-soft), var(--shade));
+.sky-stars-quiet {
+  opacity: 0.5;
 }
-.shade-side {
-  background: linear-gradient(90deg in oklab, var(--shade-strong), var(--shade-soft));
+.sky-photo {
+  opacity: 0.14;
+  mix-blend-mode: screen;
+  object-position: 50% 35%;
+  mask-image: linear-gradient(in oklab, transparent, #000 16%, #000 48%, transparent);
 }
-.shade-closing {
-  background: linear-gradient(180deg in oklab, var(--ground), var(--shade-soft) 38%, var(--shade));
+.sky-text {
+  text-shadow:
+    0 1px 22px color-mix(in oklab, var(--well) 90%, transparent),
+    0 0 3px color-mix(in oklab, var(--well) 55%, transparent);
 }
 
 /* The deck's canvas: a dotted grid on the well. */
@@ -170,8 +200,8 @@ html {
   }
 }
 
-/* Home hero: one slow push into the photo, then it holds. Never loops (motion rule 3). */
-@keyframes forest-drift {
+/* Home hero: one slow push into the sky, then it holds. Never loops. */
+@keyframes sky-drift {
   from {
     scale: 1;
   }
@@ -179,12 +209,12 @@ html {
     scale: 1.07;
   }
 }
-.forest-drift {
-  animation: forest-drift 40s var(--ease-out) forwards;
+.sky-drift {
+  animation: sky-drift 40s var(--ease-out) forwards;
 }
 
-/* Page changes don't cross-fade; only a shared forest photo morphs into its place on the next
-   page (Backdrop `shared`). The reduced-motion rule above already stills these. */
+/* Page changes don't cross-fade; only a shared band morphs into its place on the next page
+   (Backdrop `shared`). The reduced-motion rule above already stills these. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

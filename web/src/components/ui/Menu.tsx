@@ -18,7 +18,7 @@ export function Menu({
   label: ReactNode;
   items: MenuItem[];
   align?: "start" | "end";
-  /** "band": the trigger sits on the forest header band. */
+  /** "band": the trigger sits on the top bar, over the sky. */
   variant?: "default" | "band";
 }) {
   const [open, setOpen] = useState(false);

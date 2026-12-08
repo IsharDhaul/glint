@@ -2,7 +2,7 @@
 // page now; the stub page that stood in for unbuilt ones went with the last of them (WT-49).
 
 import { callsEnabled } from "@/lib/features";
-import type { ForestPhoto } from "@/lib/forest";
+import type { Place } from "@/lib/sky";
 
 export type NavEntry =
   | { kind: "link"; label: string; href: string; match: (path: string) => boolean }
@@ -38,7 +38,7 @@ export const NAV_SETTINGS: NavEntry = { kind: "link", label: "Settings", href: "
 export const NAV_ALL: NavEntry[] = [...NAV_MAIN, NAV_SETTINGS];
 
 /** The four doors of the Library (and the footer's links). */
-export const LIBRARY_DOORS: { label: string; href: string; photo: ForestPhoto; what: string }[] = [
+export const LIBRARY_DOORS: { label: string; href: string; photo: Place; what: string }[] = [
   { label: "Saved", href: "/saved", photo: "saved-trail", what: "Your screens and watchlists, and how each screen's results changed build by build." },
   { label: "Presets", href: "/presets", photo: "presets-cones", what: "Ready-made screens, each saying how much of the universe it keeps and what it misses." },
   { label: "Metrics", href: "/metrics", photo: "metrics-leaf", what: "All 71 metrics: formula, the filing tags behind it, what it tells you and how it can mislead." },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Backdrop } from "@/components/ui/Backdrop";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Figure } from "@/components/ui/Figure";
@@ -17,11 +17,12 @@ import { Surface } from "@/components/ui/Surface";
 import { notify } from "@/components/ui/Toast";
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { Wordmark } from "@/components/ui/Wordmark";
-import { FOREST, type ForestPhoto } from "@/lib/forest";
+import { SKY, skySrc, type SkyImage } from "@/lib/sky";
 import { formatFrac, formatUsd } from "@/lib/format";
 
-// Lamplight (docs/design/HANDOFF.md): the wordmark, depth, type, forest photography and the
-// shared components later worktrees build pages from. Every value is a hand-written sample.
+// The design system's shared parts (Dune, docs/design/DUNE.md; Lamplight's layouts): the
+// wordmark, depth, type, the sky and the components pages are built from. Every value is a
+// hand-written sample.
 
 const RANGES = [
   { value: "1y", label: "1Y" },
@@ -40,7 +41,7 @@ const AGENTS = [
   { name: "Risk manager", cls: "bg-agent-risk" },
   { name: "Portfolio manager", cls: "bg-agent-pm" },
 ];
-const PARTS: ForestPhoto[] = ["screener-floor", "research-rings", "filing-falls", "pitch-clearing", "calls-mist", "room-mushrooms", "library-old-growth", "saved-trail", "presets-cones", "metrics-leaf", "settings-roots", "home-river-aerial"];
+const SKIES = Object.keys(SKY) as SkyImage[];
 
 export function Lamplight() {
   const [nav, setNav] = useState(1_042_310);
@@ -91,8 +92,8 @@ export function Lamplight() {
               <Provenance kind="illustrative" detail="sample" />
             </>
           }
-          title="A page header on its part of the forest"
-          lead="The title sits on the photo under a shade, then the band fades into the ground."
+          title="A page header under the sky"
+          lead="The Cliffs sit faint behind the title, fading in from the top and out into the ground."
           actions={<Button variant="primary">Primary action</Button>}
         />
       </div>
@@ -177,13 +178,16 @@ export function Lamplight() {
       </div>
 
       <div>
-        <p className="mb-3 max-w-prose text-prose">Each page owns one part of the forest. Text never sits on an unshaded photo.</p>
+        <p className="mb-3 max-w-prose text-prose">
+          The sky: four telescope photographs graded to the palette (web/scripts/grade-sky.py). Page headers show the Cliffs at 14%; the others wait for the moving sky (WT-58).
+        </p>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {PARTS.map((p) => (
-            <li key={p}>
-              <Backdrop photo={p} shade="tile" sizes="(min-width: 64rem) 25vw, 50vw" className="flex h-36 items-end rounded-panel p-3 ring-1 ring-line">
-                <span className="text-label text-ink">{FOREST[p]}</span>
-              </Backdrop>
+          {SKIES.map((name) => (
+            <li key={name} className="space-y-1.5">
+              <div className="relative h-36 overflow-hidden rounded-panel bg-ground ring-1 ring-line">
+                <Image src={skySrc(name)} alt={SKY[name]} fill sizes="(min-width: 64rem) 25vw, 50vw" className="object-cover" />
+              </div>
+              <p className="text-meta text-muted">{SKY[name]}</p>
             </li>
           ))}
         </ul>
