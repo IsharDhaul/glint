@@ -61,6 +61,61 @@ def test_funnel_counts_and_binding(
     assert binding[0].removed == max(x.removed for x in f[1:])
     assert f[1].label == "ROIC ≥ 10.0%"
     assert f[2].label.startswith("Any of: ")
+    assert all(x.removed_by is None for x in f[1:])
+
+
+def test_universe_removals_by_rule(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    """Each company outside the universe is counted once, under the first rule it fails."""
+    s = screen(
+        filters=and_(cond("roic", "gte", 0.10)),
+        universe={"market_cap_min": 1e9, "include_foreign_filers": False},
+    )
+    u = s.universe
+    f0 = _run(con, s, live_registry).funnel[0]
+    assert f0.removed_by is not None
+    assert list(f0.removed_by) == [
+        "exchanges", "exclude_kinds", "include_foreign_filers", "include_stale",
+        "include_no_facts", "market_cap_min", "avg_dollar_volume_min",
+    ]  # fmt: skip
+    assert sum(f0.removed_by.values()) == f0.removed
+    rows: list[tuple[Any, ...]] = con.execute(
+        "SELECT exchange, kind, is_foreign_filer, is_stale, has_facts, market_cap,"
+        " avg_dollar_volume_3m FROM metrics_snapshot"
+    ).fetchall()
+    floor = u.avg_dollar_volume_min or 0
+
+    def passes(r: tuple[Any, ...]) -> list[bool]:
+        return [
+            r[0] in {e.value for e in u.exchanges},
+            r[1] not in {k.value for k in u.exclude_kinds},
+            not r[2],
+            not r[3],
+            bool(r[4]),
+            r[5] is not None and r[5] >= 1e9,
+            r[6] is not None and r[6] >= floor,
+        ]
+
+    expected = dict.fromkeys(f0.removed_by, 0)
+    for r in rows:
+        oks = passes(r)
+        first = next((k for k, ok in zip(f0.removed_by, oks, strict=True) if not ok), None)
+        if first is not None:
+            expected[first] += 1
+    assert f0.removed_by == expected
+    assert f0.removed_by["market_cap_min"] > 0 and f0.removed_by["include_foreign_filers"] > 0
+
+
+def test_result_rows_carry_the_accounting_standard(
+    con: duckdb.DuckDBPyConnection, live_registry: MetricRegistry
+) -> None:
+    r = _run(con, screen(filters=and_(cond("roic", "gte", 0.0)), limit=50), live_registry)
+    taxonomy = dict(con.execute("SELECT cik, taxonomy FROM companies").fetchall())
+    assert r.results
+    for row in r.results:
+        assert row.accounting_standard is not None
+        assert row.accounting_standard.value == taxonomy[row.cik]
 
 
 def test_removed_missing_is_exact(

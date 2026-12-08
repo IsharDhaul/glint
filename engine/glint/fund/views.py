@@ -11,7 +11,7 @@ from glint.contracts.api import CellNote
 from glint.contracts.enums import NoteCode
 from glint.contracts.fund import FundSummary, NavPoint, Position
 from glint.fund import book as books
-from glint.fund import store
+from glint.fund import risk, store
 from glint.fund.broker import positions_view
 from glint.fund.prices import PriceBook
 
@@ -45,6 +45,10 @@ def nav_points(
     return out
 
 
+RISK_FIELDS = ("cash_weight", "volatility", "beta", "max_drawdown", "returns_used")
+"""Summary fields from `risk.report` (contract 2026-12-08)."""
+
+
 def summary(con: sqlite3.Connection, owner_id: str, f: store.FundRecord) -> FundSummary:
     pts = nav_points(con, owner_id, f.id)
     if not pts:
@@ -67,6 +71,7 @@ def summary(con: sqlite3.Connection, owner_id: str, f: store.FundRecord) -> Fund
                     "drawdown",
                     "return_since_inception",
                     "spy_return_since_inception",
+                    *RISK_FIELDS,
                 ),
                 why,
             ),
@@ -81,6 +86,9 @@ def summary(con: sqlite3.Connection, owner_id: str, f: store.FundRecord) -> Fund
             code=NoteCode.MISSING_INPUT,
             message="SPY has no close at inception or at the latest session",
         )
+    # The fund-level figures only: exposure by name needs prices, and isn't part of the summary.
+    rr = risk.report(pts, [], last.cash)
+    notes.update({k: n for k, n in rr.notes.items() if k in RISK_FIELDS})
     return FundSummary(
         session=last.session,
         nav=last.nav,
@@ -88,6 +96,11 @@ def summary(con: sqlite3.Connection, owner_id: str, f: store.FundRecord) -> Fund
         drawdown=last.drawdown,
         return_since_inception=last.nav / f.starting_capital - 1,
         spy_return_since_inception=spy_ret,
+        cash_weight=rr.cash_weight,
+        volatility=rr.volatility,
+        beta=rr.beta,
+        max_drawdown=rr.max_drawdown,
+        returns_used=rr.returns_used,
         notes=notes,
     )
 

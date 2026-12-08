@@ -58,6 +58,13 @@ def test_api_before_and_after_init(data: Path, tmp_path: Path) -> None:
     assert body["fund"]["mandate_version"] == 1 and body["build_id"] == "syn-fund"
     assert body["summary"]["nav"] == 250_000 and body["summary"]["session"] == last
     assert body["summary"]["price_return_only"] is True
+    # One session: no daily return yet, so volatility and beta are null and say why.
+    summ = body["summary"]
+    assert summ["cash_weight"] == 1.0 and summ["max_drawdown"] == 0.0
+    assert summ["returns_used"] == 0
+    assert summ["volatility"] is None and summ["beta"] is None
+    assert summ["notes"]["volatility"]["code"] == "INSUFFICIENT_HISTORY"
+    assert summ["notes"]["beta"]["code"] == "INSUFFICIENT_HISTORY"
 
     again = c.post("/api/fund/init", json={"name": "Second"})
     assert again.status_code == 422 and "one fund" in again.json()["message"]
@@ -109,6 +116,9 @@ def test_api_positions_after_a_replayed_fill(data: Path, tmp_path: Path) -> None
     assert s["return_since_inception"] == pytest.approx(nav[-1]["nav"] / 100_000 - 1)
     first_spy, last_spy = nav[0]["spy_close"], nav[-1]["spy_close"]
     assert s["spy_return_since_inception"] == pytest.approx(last_spy / first_spy - 1)
+    assert s["cash_weight"] == pytest.approx(pos["cash"] / nav[-1]["nav"])
+    assert s["max_drawdown"] == pytest.approx(min(p["drawdown"] for p in nav))
+    assert s["returns_used"] == len(nav) - 1
 
 
 runner = CliRunner()

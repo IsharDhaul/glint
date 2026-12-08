@@ -87,7 +87,15 @@ class StressRead(_Model):
     features: list[StressFeature]
     evidence: list[EvidenceSpan]
     questions: list[QuestionLabel] = Field(default_factory=list[QuestionLabel])
-    non_answer_rate: float | None = Field(description="Null until WT-30's classifier runs")
+    non_answer_rate: float | None = Field(
+        description="Deflected questions ÷ questions, from the call's saved labels (WT-30); "
+        "null with `non_answer_note`"
+    )
+    non_answer_note: CellNote | None = Field(
+        default=None,
+        description="Why `non_answer_rate` is null: NOT_CLASSIFIED (no saved labels), "
+        "NO_QUESTIONS, or PARTIAL_LABELS (labels for some questions only); null when it is set",
+    )
     history_calls: int
     agent_visible: Literal[False] = Field(
         default=False, description="Agents never see a stress score (PLAN.md D9)"

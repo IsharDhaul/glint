@@ -335,6 +335,9 @@ F19 (saved screens) is now WT-12 rescoped onto `user.sqlite` (wave 6). F22–F24
 | `DERIVED_INPUT` | value plus ⓘ | Not a null: the value used a derived input (for example gross profit = revenue − COGS). |
 | `ASSUMED_TAX_RATE` | value plus ⓘ | Not a null: ROIC used the 21% statutory rate (see the `roic` row). |
 | `INPUT_EXCLUDES` | value plus ⓘ | Not a null: an input leaves out a known item the filing doesn't place (a finance lease whose balance-sheet line isn't stated). |
+| `NOT_CLASSIFIED` | — | Calls only (a stress read's non-answer rate): the call's questions have no saved labels. |
+| `NO_QUESTIONS` | n/m | Calls only: the call has no analyst questions. |
+| `PARTIAL_LABELS` | — | Calls only: some questions have no label, so no rate from part of the call. |
 
 ## 2.5 Filter comparators
 

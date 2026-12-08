@@ -15,7 +15,7 @@ from pathlib import Path
 import orjson
 
 from glint.calls import corpus as corpus_io
-from glint.calls.classifier import SavedClassification
+from glint.calls.classifier import SavedClassification, non_answer_note
 from glint.calls.corpus import Corpus
 from glint.calls.features import TONE_NET, Detector, features_for
 from glint.calls.model import is_fictional_id
@@ -49,6 +49,10 @@ def stress_read(
         evidence=[e for e in measures.evidence if e.feature in shown],
         questions=list(classified.questions) if classified else [],
         non_answer_rate=classified.non_answer_rate if classified else None,
+        non_answer_note=non_answer_note(
+            classified.questions if classified else None,
+            classified.question_count if classified else 0,
+        ),
         history_calls=history,
     )
 

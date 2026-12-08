@@ -115,6 +115,10 @@ class NoteCode(StrEnum):
     ASSUMED_TAX_RATE = "ASSUMED_TAX_RATE"
     INPUT_EXCLUDES = "INPUT_EXCLUDES"  # a real value whose input leaves out a known item
     EXTREME_VALUE = "EXTREME_VALUE"  # a real value outside its plausibility bounds (WT-19)
+    # A call's non-answer rate (StressRead.non_answer_note, WT-30's labels)
+    NOT_CLASSIFIED = "NOT_CLASSIFIED"  # no saved question labels: `glint calls eval` hasn't run
+    NO_QUESTIONS = "NO_QUESTIONS"  # the call has no analyst questions: a rate is not meaningful
+    PARTIAL_LABELS = "PARTIAL_LABELS"  # labels for some questions only
 
 
 class NoteDisplay(StrEnum):
@@ -136,6 +140,9 @@ NOTE_DISPLAY: dict[NoteCode, NoteDisplay] = {
     NoteCode.ASSUMED_TAX_RATE: NoteDisplay.VALUE_WITH_INFO,
     NoteCode.INPUT_EXCLUDES: NoteDisplay.VALUE_WITH_INFO,
     NoteCode.EXTREME_VALUE: NoteDisplay.VALUE_WITH_INFO,
+    NoteCode.NOT_CLASSIFIED: NoteDisplay.MISSING,
+    NoteCode.NO_QUESTIONS: NoteDisplay.NOT_MEANINGFUL,
+    NoteCode.PARTIAL_LABELS: NoteDisplay.MISSING,
 }
 
 # Codes that annotate a present value rather than explain a null.

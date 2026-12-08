@@ -547,6 +547,17 @@ export const METHODOLOGY: MethodologySection[] = [
             "`EXTREME_VALUE`",
             "The value is real, but it's outside the usual range for this metric, so check the inputs. Glint never changes the value.",
           ],
+          [
+            "—",
+            "`NOT_CLASSIFIED`",
+            "Calls only: the non-answer rate needs each analyst question classified, and this call's questions haven't been.",
+          ],
+          ["n/m", "`NO_QUESTIONS`", "Calls only: the call has no analyst questions, so a non-answer rate has nothing to measure."],
+          [
+            "—",
+            "`PARTIAL_LABELS`",
+            "Calls only: some of the call's questions have no label, so the non-answer rate isn't worked out from part of the call.",
+          ],
         ],
       },
       {

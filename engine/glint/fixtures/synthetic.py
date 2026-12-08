@@ -451,6 +451,10 @@ def _write_table(con: duckdb.DuckDBPyConnection, table: str, df: pl.DataFrame, w
     con.execute(f"INSERT INTO {table} BY NAME SELECT * FROM read_parquet(?)", [str(path)])
 
 
+_HEADER_COLUMN = {"accounting_standard": "taxonomy"}
+"""`CompanyHeader` fields read from a differently named `companies` column."""
+
+
 def _company_record(c: Company) -> dict[str, Any]:
     """One `companies` row. The API's company header and the web mocks both read from this."""
     return {
@@ -724,12 +728,14 @@ def export_mocks(
     profiles: dict[str, Any] = {}
     series: dict[str, Any] = {}
     for c, values, notes, flags in picked:
+        record = _company_record(c)
         row = ResultRow(
             cik=c.cik,
             ticker=c.ticker,
             name=c.name,
             display_name=display_name(c.name),
             sector=c.sector,
+            accounting_standard=record["taxonomy"],
             rank=None,
             rank_score=None,
             factor_contributions={},
@@ -737,8 +743,9 @@ def export_mocks(
             notes={k: CellNote(code=code, message=msg) for k, (code, msg) in sorted(notes.items())},
         )
         rows.append(row.model_dump(mode="json"))
-        record = _company_record(c)
-        header = CompanyHeader.model_validate({k: record[k] for k in CompanyHeader.model_fields})
+        header = CompanyHeader.model_validate(
+            {k: record[_HEADER_COLUMN.get(k, k)] for k in CompanyHeader.model_fields}
+        )
         profiles[c.cik] = {
             "header": header.model_dump(mode="json"),
             "is_stale": c.is_stale,

@@ -29,8 +29,9 @@ import orjson
 from pydantic import BaseModel, ConfigDict, Field
 
 from glint.calls.model import QaPair, qa_pairs
+from glint.contracts.api import CellNote
 from glint.contracts.calls import Call, EvidenceSpan, QuestionLabel
-from glint.contracts.enums import AnswerLabel, LlmSurface, ModelRole
+from glint.contracts.enums import AnswerLabel, LlmSurface, ModelRole, NoteCode
 from glint.llm.client import Completion, Gateway
 from glint.llm.prompts import Prompt, load_prompt
 
@@ -115,6 +116,25 @@ def non_answer_rate(labels: Sequence[QuestionLabel], questions: int) -> float | 
     if questions == 0 or len(labels) != questions:
         return None
     return sum(1 for q in labels if q.label is AnswerLabel.DEFLECTED) / questions
+
+
+def non_answer_note(labels: Sequence[QuestionLabel] | None, questions: int) -> CellNote | None:
+    """Why `non_answer_rate` is null; None when it has a value. `labels` None: never classified."""
+    if labels is None:
+        return CellNote(
+            code=NoteCode.NOT_CLASSIFIED,
+            message="No saved question labels for this call: run `glint calls eval`",
+        )
+    if questions == 0:
+        return CellNote(
+            code=NoteCode.NO_QUESTIONS, message="The call has no analyst questions to answer"
+        )
+    if len(labels) != questions:
+        return CellNote(
+            code=NoteCode.PARTIAL_LABELS,
+            message=f"{len(labels)} of {questions} questions have a label; the rate needs all",
+        )
+    return None
 
 
 def pair_inputs(question: str, answer: str, missed_quote: str | None = None) -> dict[str, Any]:

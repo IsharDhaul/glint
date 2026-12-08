@@ -57,6 +57,14 @@ def test_values_are_the_builds_numbers(client: TestClient, small_data_dir: Path)
     assert not np.any(np.isnan(values) & (codes == 0))
 
 
+def test_rows_carry_the_accounting_standard(client: TestClient, small_data_dir: Path) -> None:
+    rows = client.get("/api/snapshot/meta").json()["rows"]
+    db = small_data_dir / "builds" / "syn-small.duckdb"
+    with duckdb.connect(str(db), read_only=True) as con:
+        taxonomy = dict(con.execute("SELECT cik, taxonomy FROM companies").fetchall())
+    assert rows["accounting_standard"] == [taxonomy.get(c) for c in rows["cik"]]
+
+
 def test_meta_lists_live_metrics_and_every_note_code(client: TestClient) -> None:
     meta = client.get("/api/snapshot/meta").json()
     live = [m["id"] for m in client.get("/api/metrics").json()["metrics"]]

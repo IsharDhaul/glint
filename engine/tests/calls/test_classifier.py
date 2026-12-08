@@ -22,6 +22,7 @@ from glint.calls.classifier import (
     classify_call,
     load_classifier_prompt,
     locate,
+    non_answer_note,
     non_answer_rate,
 )
 from glint.calls.corpus import Corpus
@@ -239,3 +240,13 @@ def test_the_prompt_is_versioned_and_carries_the_grounding_rules() -> None:
 def test_the_answer_schema_is_a_closed_label_list() -> None:
     with pytest.raises(ValueError):
         ClassifierAnswer.model_validate({"label": "evasive", "quote": "x"})
+
+
+def test_non_answer_note_says_why_the_rate_is_null() -> None:
+    span = EvidenceSpan(segment_order=1, start=0, end=1, text="x", feature="non_answer")
+    one = QuestionLabel(question_order=0, answer_order=1, label=AnswerLabel.ANSWERED, span=span)
+    assert non_answer_note(None, 3) is not None
+    assert non_answer_note(None, 3).code == "NOT_CLASSIFIED"  # type: ignore[union-attr]
+    assert non_answer_note([], 0).code == "NO_QUESTIONS"  # type: ignore[union-attr]
+    assert non_answer_note([one], 2).code == "PARTIAL_LABELS"  # type: ignore[union-attr]
+    assert non_answer_note([one], 1) is None and non_answer_rate([one], 1) == 0.0

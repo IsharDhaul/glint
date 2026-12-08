@@ -77,6 +77,24 @@ class FundSummary(_Model):
     drawdown: float | None
     return_since_inception: float | None
     spy_return_since_inception: float | None
+    # Risk figures from `fund/risk.py` `report` over the NAV snapshots (contract 2026-12-08).
+    cash_weight: float | None = Field(default=None, description="Cash ÷ NAV at `session`")
+    volatility: float | None = Field(
+        default=None,
+        description="Sample standard deviation of daily NAV returns × √252; null (with a note) "
+        "below `MIN_RETURNS` returns",
+    )
+    beta: float | None = Field(
+        default=None,
+        description="Sample covariance of daily fund and SPY returns ÷ sample variance of SPY's, "
+        "over sessions with both; null (with a note) below `MIN_RETURNS` such pairs",
+    )
+    max_drawdown: float | None = Field(
+        default=None, description="Worst NAV ÷ highest NAV so far − 1 since inception"
+    )
+    returns_used: int | None = Field(
+        default=None, description="Daily NAV returns behind volatility; null with no NAV yet"
+    )
     price_return_only: Literal[True] = True
     notes: dict[str, CellNote] = Field(
         default_factory=dict[str, CellNote], description="Field name -> why it is null"

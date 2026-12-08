@@ -81,6 +81,7 @@ class CompiledScreen:
     row_columns: list[str] = field(default_factory=list[str])  # columns of `sql`
     narrow_columns: list[str] = field(default_factory=list[str])  # columns of `rows_sql`
     funnel_columns: list[str] = field(default_factory=list[str])  # columns of `funnel_sql`
+    universe_rules: list[str] = field(default_factory=list[str])  # keys of counts_sql's out_k
 
 
 def _unit(metric: str, registry: MetricRegistry) -> Unit:
@@ -104,50 +105,73 @@ class _Compiler:
 
     # --- 2. universe ---------------------------------------------------------------------
 
-    def universe_where(self, *, optimistic: bool = False) -> str:
-        """The universe `WHERE`. A null never satisfies a numeric bound (a company without a
-        market cap isn't "≥ $1B"); `optimistic` lets nulls pass, to count those exclusions."""
+    def universe_rules(self, *, optimistic: bool = False) -> list[tuple[str, str]]:
+        """The universe's rules in order, each keyed by the `Universe` field that sets it. A null
+        never satisfies a numeric bound (a company without a market cap isn't "≥ $1B");
+        `optimistic` lets nulls pass, to count those exclusions."""
         u, c, p = self.screen.universe, self.allow.ident, self.p.bind
         exchange_sql = f"list_contains({p([e.value for e in u.exchanges])}, {c('exchange')})"
         # A company with no known exchange is out of the universe, but counted as missing data.
-        where = [f"({c('exchange')} IS NULL OR {exchange_sql})" if optimistic else exchange_sql]
+        rules = [
+            (
+                "exchanges",
+                f"({c('exchange')} IS NULL OR {exchange_sql})" if optimistic else exchange_sql,
+            )
+        ]
         if u.sectors_include:
-            where.append(f"list_contains({p([s.value for s in u.sectors_include])}, {c('sector')})")
+            included_sql = p([s.value for s in u.sectors_include])
+            rules.append(("sectors_include", f"list_contains({included_sql}, {c('sector')})"))
         if u.sectors_exclude:
             excluded_sql = p([s.value for s in u.sectors_exclude])
-            where.append(f"NOT list_contains({excluded_sql}, {c('sector')})")
+            rules.append(("sectors_exclude", f"NOT list_contains({excluded_sql}, {c('sector')})"))
         if u.exclude_kinds:
-            where.append(f"NOT list_contains({p([k.value for k in u.exclude_kinds])}, {c('kind')})")
+            kinds_sql = p([k.value for k in u.exclude_kinds])
+            rules.append(("exclude_kinds", f"NOT list_contains({kinds_sql}, {c('kind')})"))
         if not u.include_foreign_filers:
-            where.append(f"NOT {c('is_foreign_filer')}")
+            rules.append(("include_foreign_filers", f"NOT {c('is_foreign_filer')}"))
         if not u.include_stale:
-            where.append(f"NOT {c('is_stale')}")
+            rules.append(("include_stale", f"NOT {c('is_stale')}"))
         if not u.include_no_facts:
-            where.append(c("has_facts"))
+            rules.append(("include_no_facts", c("has_facts")))
         bounds = (
-            ("market_cap", ">=", u.market_cap_min),
-            ("market_cap", "<=", u.market_cap_max),
-            ("avg_dollar_volume_3m", ">=", u.avg_dollar_volume_min),
-            ("days_since_filing", "<=", u.max_days_since_filing),
+            ("market_cap_min", "market_cap", ">=", u.market_cap_min),
+            ("market_cap_max", "market_cap", "<=", u.market_cap_max),
+            ("avg_dollar_volume_min", "avg_dollar_volume_3m", ">=", u.avg_dollar_volume_min),
+            ("max_days_since_filing", "days_since_filing", "<=", u.max_days_since_filing),
         )
-        for col, op_sql, bound in bounds:
+        for key, col, op_sql, bound in bounds:
             if bound is None:
                 continue
             col_sql = c(col)
             test_sql = f"{col_sql} {op_sql} {p(bound)}"
-            where.append(f"({col_sql} IS NULL OR {test_sql})" if optimistic else test_sql)
-        return "\n      AND ".join(where)
+            rules.append((key, f"({col_sql} IS NULL OR {test_sql})" if optimistic else test_sql))
+        return rules
 
-    def universe_counts_sql(self) -> str:
-        """Snapshot rows, rows in the universe, rows only a null bound kept out."""
+    def universe_where(self, *, optimistic: bool = False) -> str:
+        """The universe `WHERE`: every rule of `universe_rules`."""
+        return "\n      AND ".join(sql for _, sql in self.universe_rules(optimistic=optimistic))
+
+    def universe_counts_sql(self) -> tuple[str, list[str]]:
+        """Snapshot rows, rows in the universe, rows only a null bound kept out, then per rule
+        the rows it is the first to fail (`out_k`; a null test fails, as in the `WHERE`), and
+        the rule keys in that order."""
         strict_sql = self.universe_where()
         optimistic_sql = self.universe_where(optimistic=True)
-        return (
+        rules = self.universe_rules()
+        firsts: list[str] = []
+        for k, (_, rule_sql) in enumerate(rules):
+            passed = [f"coalesce({passed_sql}, false)" for _, passed_sql in rules[:k]]
+            cond_sql = " AND ".join([*passed, f"NOT coalesce({rule_sql}, false)"])
+            firsts.append(f",\n       count(*) FILTER (WHERE {cond_sql}) AS {alias('out_', k)}")
+        firsts_sql = "".join(firsts)
+        sql = (
             f"SELECT count(*) AS total,\n"
             f"       count(*) FILTER (WHERE {strict_sql}) AS universe,\n"
-            f"       count(*) FILTER (WHERE {optimistic_sql}) AS universe_if_nulls_passed\n"
+            f"       count(*) FILTER (WHERE {optimistic_sql}) AS universe_if_nulls_passed"
+            f"{firsts_sql}\n"
             f"FROM {SNAPSHOT_TABLE}"
         )
+        return sql, [key for key, _ in rules]
 
     # --- 3. relative stats ---------------------------------------------------------------
 
@@ -344,7 +368,7 @@ class _Compiler:
 
     def compile(self) -> CompiledScreen:
         where_sql = self.universe_where()
-        counts_sql = self.universe_counts_sql()
+        counts_sql, universe_rules = self.universe_counts_sql()
         self.collect()
         leaf_values = [(leaf, *self.leaf_value_sql(leaf)) for leaf in self.leaves]
         factors = self.factor_specs()
@@ -430,6 +454,7 @@ class _Compiler:
         return CompiledScreen(
             sql=sql,
             counts_sql=counts_sql,
+            universe_rules=universe_rules,
             funnel_sql=funnel_sql,
             rows_sql=rows_sql,
             page_sql=page_sql,

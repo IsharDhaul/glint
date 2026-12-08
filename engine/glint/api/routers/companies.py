@@ -1,13 +1,14 @@
 """Search, the company drawer (§2.9) and metric history."""
 
 import json
+from contextlib import closing
 from functools import cache
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
 
 from glint.api.build import Build
-from glint.api.deps import CurrentBuild
+from glint.api.deps import Builds, CurrentBuild
 from glint.api.errors import ApiError
 from glint.api.routers.meta import as_of
 from glint.api.search import SearchIndex
@@ -20,13 +21,18 @@ from glint.contracts.api import (
     FlagOut,
     HistoryPoint,
     HistoryResponse,
+    MetricExplainResponse,
+    MetricInput,
+    MetricInputSource,
     MetricValue,
     SearchResponse,
     SourceFiling,
 )
-from glint.contracts.enums import FlagId, FlagSeverity, NoteCode
+from glint.contracts.enums import Basis, FlagId, FlagSeverity, NoteCode
 from glint.core.log import get_logger, log_event
-from glint.metrics.params import load_thresholds
+from glint.metrics.explain import InputLine, explain
+from glint.metrics.params import load_params, load_thresholds
+from glint.metrics.trace import recompute, same_value
 
 log = get_logger(__name__)
 
@@ -64,7 +70,8 @@ def _cik_for(build: Build, ticker: str) -> tuple[str, str]:
 def _header(build: Build, cik: str) -> CompanyHeader:
     cur = build.cursor().execute(
         "SELECT cik, name, display_name, tickers, primary_ticker, exchange, sector, sic,"
-        " sic_description, kind, is_foreign_filer, is_reit, has_facts, filer_category,"
+        " sic_description, kind, is_foreign_filer, is_reit, has_facts,"
+        " taxonomy AS accounting_standard, filer_category,"
         " fiscal_year_end, reporting_currency, last_annual_date, last_quarterly_date"
         " FROM companies WHERE cik = ?",
         [cik],
@@ -190,3 +197,78 @@ def history(ticker: str, metric: str, build: CurrentBuild) -> HistoryResponse:
     cik, stored = _cik_for(build, ticker)
     points = _history(build, cik, metric).get(metric, [])
     return HistoryResponse(build_id=build.build_id, ticker=stored, metric=metric, points=points)
+
+
+def _metric_input(ln: InputLine) -> MetricInput:
+    note = None
+    if ln.value is None and ln.note_code is not None:
+        note = CellNote(code=NoteCode(ln.note_code), message=ln.note or "")
+    value = ln.value if ln.value is None or isinstance(ln.value, bool) else float(ln.value)
+    return MetricInput(
+        label=ln.label,
+        source=MetricInputSource(ln.kind),
+        value=value,
+        unit=ln.unit,
+        line_item=ln.line_item,
+        basis=Basis(ln.basis) if ln.basis is not None else None,
+        period_start=ln.period_start,
+        period_end=ln.period_end,
+        tag=ln.tag,
+        accession=ln.accession,
+        derived=ln.derived,
+        ticker=ln.ticker,
+        metric_id=ln.metric_id,
+        note=note,
+    )
+
+
+@router.get("/api/companies/{ticker}/metrics/{metric}/explain")
+def explain_metric(
+    ticker: str, metric: str, build: CurrentBuild, manager: Builds
+) -> MetricExplainResponse:
+    """The inputs behind one stored value: per input, the XBRL tag, period and accession (or the
+    close, or the metric it reads). The company is recomputed from the build's tables and the raw
+    side inputs by the metrics stage's own functions, as `glint metrics TICKER --explain` does;
+    if that no longer gives the stored value, the inputs are withheld (STALE_DATA)."""
+    if metric not in build.registry:
+        raise ApiError(404, ErrorCode.UNKNOWN_METRIC, f"No metric {metric!r}")
+    cik, stored_ticker = _cik_for(build, ticker)
+    stored = _metrics(build, cik).get(metric)
+    value, note = (stored.value, stored.note) if stored is not None else (None, None)
+
+    def answer(inputs: list[MetricInput] | None, why: CellNote | None) -> MetricExplainResponse:
+        return MetricExplainResponse(
+            build_id=build.build_id, ticker=stored_ticker, metric=metric, value=value, note=note,
+            inputs=inputs, inputs_note=why,
+        )  # fmt: skip
+
+    if build.synthetic:
+        return answer(None, CellNote(
+            code=NoteCode.MISSING_INPUT, message="A synthetic build has no filings to trace",
+        ))  # fmt: skip
+    registry, params = build.registry, load_params()
+    try:
+        with closing(build.cursor()) as cur:
+            out = recompute(cur, manager.paths, cik, registry, params)
+    except FileNotFoundError:
+        return answer(None, CellNote(
+            code=NoteCode.MISSING_INPUT,
+            message="The raw files this build was made from are gone: run `glint refresh`",
+        ))  # fmt: skip
+    try:
+        _, lines, recomputed, _, _ = explain(metric, out.frame, out.fin, registry, params)
+    except KeyError:  # in the registry, but no function computes it in this build
+        raise ApiError(404, ErrorCode.UNKNOWN_METRIC, f"No computation for {metric!r}") from None
+    if not same_value(value, recomputed):
+        log_event(log, "explain_mismatch", cik=cik, metric=metric)
+        return answer(None, CellNote(
+            code=NoteCode.STALE_DATA,
+            message="The raw files have changed since this build: its inputs can't be shown "
+            "until the next `glint refresh`",
+        ))  # fmt: skip
+    units = {m.id: m.unit.value for m in registry}
+    inputs = [_metric_input(ln) for ln in lines]
+    for i in inputs:
+        if i.metric_id is not None:
+            i.unit = units.get(i.metric_id)
+    return answer(inputs, None)

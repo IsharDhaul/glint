@@ -19,6 +19,10 @@ export const NOTE_DISPLAY: Record<NoteCode, { shown: "missing" | "n/m" | "info";
   ASSUMED_TAX_RATE: { shown: "info", label: "Uses the statutory tax rate" },
   INPUT_EXCLUDES: { shown: "info", label: "An input leaves out an item the filing doesn't place" },
   EXTREME_VALUE: { shown: "info", label: "Outside the usual range: check the inputs" },
+  // A call's non-answer rate (StressRead.non_answer_note), not a metric.
+  NOT_CLASSIFIED: { shown: "missing", label: "The call's questions haven't been classified yet" },
+  NO_QUESTIONS: { shown: "n/m", label: "Not meaningful: the call has no analyst questions" },
+  PARTIAL_LABELS: { shown: "missing", label: "Only some of the call's questions have a label" },
 };
 
 export const MISSING_GLYPH = "—";

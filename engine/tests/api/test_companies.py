@@ -268,6 +268,7 @@ def test_company_drawer(client: TestClient, live_registry: MetricRegistry) -> No
     assert b["build_id"] == "syn-small"
     assert b["company"]["tickers"] == ["SYN0007"]
     assert b["company"]["kind"] == "synthetic"
+    assert b["company"]["accounting_standard"] == "us-gaap"  # companies.taxonomy
     assert b["as_of"] == {"fundamentals": "2026-01-02T08:00:00Z", "prices": "2026-01-01"}
     assert list(b["metrics"]) == [m.id for m in live_registry]
     for mid, m in b["metrics"].items():
@@ -462,3 +463,15 @@ def test_history_unknown_metric_is_404(client: TestClient) -> None:
     r = client.get("/api/companies/SYN0003/history", params={"metric": "nope"})
     assert r.status_code == 404
     assert r.json()["error"] == "UNKNOWN_METRIC"
+
+
+def test_explain_on_a_synthetic_build_says_there_are_no_filings(client: TestClient) -> None:
+    r = client.get("/api/companies/SYN0007/metrics/operating_margin/explain")
+    assert r.status_code == 200, r.text
+    b = r.json()
+    stored = client.get("/api/companies/SYN0007").json()["metrics"]["operating_margin"]
+    assert b["value"] == stored["value"] and b["note"] == stored["note"]
+    assert b["inputs"] is None and b["inputs_note"]["code"] == "MISSING_INPUT"
+    assert "synthetic" in b["inputs_note"]["message"]
+    r = client.get("/api/companies/SYN0007/metrics/nope/explain")
+    assert r.status_code == 404 and r.json()["error"] == "UNKNOWN_METRIC"

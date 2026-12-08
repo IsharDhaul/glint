@@ -286,6 +286,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/companies/{ticker}/metrics/{metric}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Metric
+         * @description The inputs behind one stored value: per input, the XBRL tag, period and accession (or the
+         *     close, or the metric it reads). The company is recomputed from the build's tables and the raw
+         *     side inputs by the metrics stage's own functions, as `glint metrics TICKER --explain` does;
+         *     if that no longer gives the stored value, the inputs are withheld (STALE_DATA).
+         */
+        get: operations["explain_metric_api_companies__ticker__metrics__metric__explain_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screens": {
         parameters: {
             query?: never;
@@ -1349,6 +1372,8 @@ export interface components {
             is_reit: boolean;
             /** Has Facts */
             has_facts: boolean;
+            /** @description The taxonomy the financials were read from (`companies.taxonomy`: us-gaap or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL facts. The API always sends it */
+            accounting_standard?: components["schemas"]["Taxonomy"] | null;
             /** Filer Category */
             filer_category: string | null;
             /** Fiscal Year End */
@@ -2004,6 +2029,31 @@ export interface components {
             /** Spy Return Since Inception */
             spy_return_since_inception: number | null;
             /**
+             * Cash Weight
+             * @description Cash ÷ NAV at `session`
+             */
+            cash_weight?: number | null;
+            /**
+             * Volatility
+             * @description Sample standard deviation of daily NAV returns × √252; null (with a note) below `MIN_RETURNS` returns
+             */
+            volatility?: number | null;
+            /**
+             * Beta
+             * @description Sample covariance of daily fund and SPY returns ÷ sample variance of SPY's, over sessions with both; null (with a note) below `MIN_RETURNS` such pairs
+             */
+            beta?: number | null;
+            /**
+             * Max Drawdown
+             * @description Worst NAV ÷ highest NAV so far − 1 since inception
+             */
+            max_drawdown?: number | null;
+            /**
+             * Returns Used
+             * @description Daily NAV returns behind volatility; null with no NAV yet
+             */
+            returns_used?: number | null;
+            /**
              * Price Return Only
              * @default true
              * @constant
@@ -2045,6 +2095,13 @@ export interface components {
              * @description The step with the largest `removed`
              */
             binding: boolean;
+            /**
+             * Removed By
+             * @description Universe step (index 0) only: `removed` by universe rule, keyed by the `Universe` field that sets it (exchanges, sectors_include, sectors_exclude, exclude_kinds, include_foreign_filers, include_stale, include_no_facts, market_cap_min, market_cap_max, avg_dollar_volume_min, max_days_since_filing). Only the rules the screen applies; a company is counted under the first rule it fails, in that order, so the counts add up to `removed`. Null on filter steps
+             */
+            removed_by?: {
+                [key: string]: number;
+            } | null;
         };
         /**
          * GroundingResult
@@ -2491,6 +2548,104 @@ export interface components {
             coverage?: number | null;
         };
         /**
+         * MetricExplainResponse
+         * @description The inputs behind one stored metric value: the company is recomputed from the build's
+         *     tables by the metrics stage's own functions (`metrics/explain.py`).
+         */
+        MetricExplainResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Ticker */
+            ticker: string;
+            /** Metric */
+            metric: string;
+            /**
+             * Value
+             * @description The stored value (`metrics_snapshot`)
+             */
+            value: number | boolean | string | null;
+            /** @description The stored value's note (`metric_notes`) */
+            note: components["schemas"]["CellNote"] | null;
+            /**
+             * Inputs
+             * @description null with `inputs_note` when they can't be shown for this build
+             */
+            inputs: components["schemas"]["MetricInput"][] | null;
+            /** @description Why `inputs` is null: MISSING_INPUT (a synthetic build, which has no filings, or the raw files the build was made from are gone) or STALE_DATA (the recomputed value no longer matches the stored one) */
+            inputs_note: components["schemas"]["CellNote"] | null;
+        };
+        /**
+         * MetricInput
+         * @description One input to one company's metric, as `glint metrics TICKER --explain ID` shows it.
+         */
+        MetricInput: {
+            /**
+             * Label
+             * @description The input as the formula names it, e.g. revenue_ttm
+             */
+            label: string;
+            source: components["schemas"]["MetricInputSource"];
+            /** Value */
+            value: number | boolean | string | null;
+            /**
+             * Unit
+             * @description Filing input: the filing's unit (`financials.unit`, e.g. USD, shares); metric input: the metric's unit; null for a price input (its label says what it is)
+             */
+            unit: string | null;
+            /**
+             * Line Item
+             * @description `financials.line_item`; null unless a filing input
+             */
+            line_item: string | null;
+            /** @description fy | q | ttm | mrq for a filing input (q falls back to fy at a fiscal year end, where Q4 isn't filed); null otherwise */
+            basis: components["schemas"]["Basis"] | null;
+            /**
+             * Period Start
+             * @description null for an instant or a non-filing input
+             */
+            period_start: string | null;
+            /**
+             * Period End
+             * @description Filing input: the period read; price input: the close date
+             */
+            period_end: string | null;
+            /**
+             * Tag
+             * @description The XBRL tag the value came from; null when derived or summed from quarters
+             */
+            tag: string | null;
+            /**
+             * Accession
+             * @description The filing's accession (for a summed or derived value: the latest one)
+             */
+            accession: string | null;
+            /**
+             * Derived
+             * @description Built from other line items (§4.3 rule 9)
+             */
+            derived: boolean;
+            /**
+             * Ticker
+             * @description Price input: the ticker the close is for
+             */
+            ticker: string | null;
+            /**
+             * Metric Id
+             * @description Metric input: the metric read
+             */
+            metric_id: string | null;
+            /** @description Why `value` is null, or why the period has no row in the filings */
+            note: components["schemas"]["CellNote"] | null;
+        };
+        /**
+         * MetricInputSource
+         * @enum {string}
+         */
+        MetricInputSource: "filing" | "price" | "metric" | "average";
+        /**
          * MetricStatus
          * @enum {string}
          */
@@ -2639,7 +2794,7 @@ export interface components {
          * @description Null reason codes (§2.4), one per null cell, stored in `metric_notes`.
          * @enum {string}
          */
-        NoteCode: "MISSING_INPUT" | "NEGATIVE_DENOMINATOR" | "NOT_APPLICABLE_SECTOR" | "FOREIGN_PRICE_BASIS" | "INSUFFICIENT_HISTORY" | "STALE_DATA" | "NO_INTEREST_EXPENSE" | "SMALL_PEER_GROUP" | "DERIVED_INPUT" | "ASSUMED_TAX_RATE" | "INPUT_EXCLUDES" | "EXTREME_VALUE";
+        NoteCode: "MISSING_INPUT" | "NEGATIVE_DENOMINATOR" | "NOT_APPLICABLE_SECTOR" | "FOREIGN_PRICE_BASIS" | "INSUFFICIENT_HISTORY" | "STALE_DATA" | "NO_INTEREST_EXPENSE" | "SMALL_PEER_GROUP" | "DERIVED_INPUT" | "ASSUMED_TAX_RATE" | "INPUT_EXCLUDES" | "EXTREME_VALUE" | "NOT_CLASSIFIED" | "NO_QUESTIONS" | "PARTIAL_LABELS";
         /** Owner */
         Owner: {
             /** Id */
@@ -3090,6 +3245,8 @@ export interface components {
              */
             display_name: string | null;
             sector: components["schemas"]["Sector"];
+            /** @description The taxonomy the financials were read from (`companies.taxonomy`: us-gaap or ifrs-full, whichever has more mapped facts); null only for a company with no XBRL facts. The API always sends it */
+            accounting_standard?: components["schemas"]["Taxonomy"] | null;
             /** Rank */
             rank: number | null;
             /** Rank Score */
@@ -3506,6 +3663,11 @@ export interface components {
             display_name: (string | null)[];
             /** Sector */
             sector: components["schemas"]["Sector"][];
+            /**
+             * Accounting Standard
+             * @description `companies.taxonomy` per company (us-gaap | ifrs-full); an entry is null only where the company has no XBRL facts. The API always sends the list
+             */
+            accounting_standard?: (components["schemas"]["Taxonomy"] | null)[] | null;
             /** Exchange */
             exchange: (components["schemas"]["Exchange"] | null)[];
             /** Kind */
@@ -3598,9 +3760,11 @@ export interface components {
             questions?: components["schemas"]["QuestionLabel"][];
             /**
              * Non Answer Rate
-             * @description Null until WT-30's classifier runs
+             * @description Deflected questions ÷ questions, from the call's saved labels (WT-30); null with `non_answer_note`
              */
             non_answer_rate: number | null;
+            /** @description Why `non_answer_rate` is null: NOT_CLASSIFIED (no saved labels), NO_QUESTIONS, or PARTIAL_LABELS (labels for some questions only); null when it is set */
+            non_answer_note?: components["schemas"]["CellNote"] | null;
             /** History Calls */
             history_calls: number;
             /**
@@ -3626,6 +3790,11 @@ export interface components {
             build_id: string | null;
             read: components["schemas"]["StressRead"];
         };
+        /**
+         * Taxonomy
+         * @enum {string}
+         */
+        Taxonomy: "us-gaap" | "ifrs-full" | "dei";
         /**
          * Theme
          * @description The two themes (PLAN.md D11). Night is the default.
@@ -4784,6 +4953,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    explain_metric_api_companies__ticker__metrics__metric__explain_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+                metric: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricExplainResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
