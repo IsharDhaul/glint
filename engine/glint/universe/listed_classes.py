@@ -154,7 +154,7 @@ class AdsPriced(BaseModel):
 
     @model_validator(mode="after")
     def _says_adss(self) -> "AdsPriced":
-        if "depositary" not in self.quote.lower() and "ads" not in self.quote.lower():
+        if not re.search(r"depositary|\bADSs?\b", self.quote, re.IGNORECASE):
             raise ValueError(f"{self.ticker}: the quote doesn't mention depositary shares")
         return self
 

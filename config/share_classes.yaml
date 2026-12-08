@@ -2462,7 +2462,9 @@ cover_excluded:
 #     ordinary_per_ads: ordinary shares one ADS represents (2 or more)
 #     source: the filing and the page the quote comes from
 #     accn: that filing's accession number
-#     quote: the cover's "Title of each class" line, verbatim
+#     quote: the cover's "Title of each class" line, verbatim (QNRX: the filing's own sentence, its
+#       cover doesn't state the ratio)
+#   An entry is point-in-time (its accn): re-check it when a later filing changes the ratio.
 #     cross_check: optional; the filing's own count of ordinary shares held as ADSs, which must equal
 #       its ADS count times the ratio
 #     checked_by: who read the filing, and when

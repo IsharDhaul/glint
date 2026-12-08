@@ -155,14 +155,20 @@ def null_rates(frame: pl.DataFrame, metric_ids: list[str]) -> pl.DataFrame:
 
 
 def nulls_without_reason(frame: pl.DataFrame, metric_ids: list[str]) -> pl.DataFrame:
-    """Per metric, the cells that are null with no null reason code, and up to three tickers.
+    """Per metric, cells that are null (or NaN) with no null reason code, and up to three tickers.
 
     `{metric}__code` holds the cell's note (stage output); a null cell needs one of the null
-    codes (`NULL_CODES`). No code, or an info code that only annotates a value, is a hole."""
+    codes (`NULL_CODES`). No code, or an info code that only annotates a value, is a hole. A
+    metric with no `__code` column (no implementation yet) is skipped, not an error."""
     rows: list[dict[str, Any]] = []
     for m in metric_ids:
+        if f"{m}__code" not in frame.columns:
+            continue
         code = pl.col(f"{m}__code")
-        bad = frame.filter(pl.col(m).is_null() & (code.is_null() | ~code.is_in(NULL_CODES)))
+        empty = pl.col(m).is_null()
+        if frame.schema[m].is_float():
+            empty = empty | pl.col(m).is_nan() | pl.col(m).is_infinite()
+        bad = frame.filter(empty & (code.is_null() | ~code.is_in(NULL_CODES)))
         if bad.height:
             tickers = bad["primary_ticker"].fill_null(bad["cik"]).head(3).to_list()
             rows.append({"metric_id": m, "cells": bad.height, "examples": ", ".join(tickers)})

@@ -71,3 +71,18 @@ def test_nulls_without_a_reason_are_found(frame: pl.DataFrame) -> None:
     assert holes.rows() == [("m", 2, "B, 3")]  # no code, and an info code that isn't a reason
     # A value with an info note is fine, and a null with a null code is fine.
     assert nulls_without_reason(small.head(1), ["m"]).height == 0
+
+
+def test_nulls_without_reason_handles_nan_and_a_metric_with_no_code_column() -> None:
+    frame = pl.DataFrame(
+        {
+            "cik": ["1", "2"],
+            "primary_ticker": ["A", "B"],
+            "m": [float("nan"), 2.0],
+            "m__code": [None, None],
+            "flag": [None, True],  # a boolean metric
+            "flag__code": ["MISSING_INPUT", None],
+            "unbuilt": [None, None],  # a live metric nobody has implemented: no __code column
+        }
+    )
+    assert nulls_without_reason(frame, ["m", "flag", "unbuilt"]).rows() == [("m", 1, "A")]

@@ -475,7 +475,7 @@ line_items:
         evidence: "10-Q for the quarter ended 2026-10-03 (0001628280-26-071076) condensed consolidated balance sheet (R4.htm), $ millions: current liabilities, Short-term debt 245; Long-term debt 397. companyfacts tags 397 as LongTermDebt and 245 as DebtCurrent, so total debt is 642, not 397."
         keyed_by: "claude-code from R4.htm via core/http and companyfacts, 2026-12-08; not yet confirmed by Ishar Dhaul"
     tag_notes:
-      LongTermDebt: includes the current portion; don't add debt_current on top
+      LongTermDebt: includes the current portion; don't add debt_current on top, except for a company in excludes_current, whose LongTermDebt is the non-current line alone (ADBE, Viavi)
       LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities: long-term debt and finance leases, current portion included (last resort; within ±10% of the component sum on 94% of 1,994 non-financial dates since 2023)
       ConvertibleDebtNoncurrent: convertible notes, non-current; used only where no long-term debt tag is filed for the date, i.e. the filer's only tagged debt is convertible (PANW)
       ConvertibleLongTermNotesPayable: convertible notes, non-current (as ConvertibleDebtNoncurrent; DDOG)

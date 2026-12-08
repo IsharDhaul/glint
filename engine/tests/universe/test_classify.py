@@ -155,7 +155,15 @@ def test_operating_firms_under_sic_6221_stay_operating(name: str) -> None:
     assert classify_rec(named(name), ["X"], RULES).kind is Kind.OPERATING
 
 
+@pytest.mark.parametrize(
+    "name", ["Teucrium Commodity Funds", "Hashdex Bitcoin ETFs", "ETFS Physical Swiss Gold Trust"]
+)
+def test_plural_names_are_funds_too(name: str) -> None:
+    assert classify_rec(named(name), ["X"], RULES).kind is Kind.FUND
+
+
 def test_the_name_rule_is_only_for_its_sic_and_whole_words() -> None:
+    assert classify_rec(named("Bitcoin Fund", sic=7370), ["X"], RULES).kind is Kind.OPERATING
     assert (
         classify_rec(named("Wells Fargo Trust Co", sic=6021), ["X"], RULES).kind is Kind.OPERATING
     )

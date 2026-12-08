@@ -24,6 +24,10 @@ from glint.financials.select import Value
 
 SelectedItems = dict[LineItem, dict[Period, Value]]
 
+# The one tag an `excludes_current` company files for its non-current line alone. The other
+# `includes_current` tag says in its name that it includes the current maturities.
+LONG_TERM_DEBT = "LongTermDebt"
+
 
 def _describe(sign: int, v: Value) -> str:
     return f"{'−' if sign < 0 else '+'} {v.item.value} ({v.source_tag or 'derived'})"
@@ -73,7 +77,10 @@ def total_debt(
     out: dict[Period, Value] = {}
     for p in sorted(noncurrent):
         n, c = noncurrent[p], current.get(p)
-        if n.source_tag in includes_current and not excluded:
+        includes = n.source_tag in includes_current and not (
+            excluded and n.source_tag == LONG_TERM_DEBT
+        )
+        if includes:
             parts = [n] + ([short_term[p]] if p in short_term else [])
         else:
             parts = [x for x in (c, n) if x is not None]

@@ -119,7 +119,8 @@ def load_rules(sectors_path: Path = SECTORS_PATH, overrides_path: Path = OVERRID
         NameKind(
             frozenset(int(sic) for sic in k["sic"]),
             re.compile(
-                r"\b(?:" + "|".join(re.escape(w) for w in k["name_matches"]) + r")\b", re.IGNORECASE
+                r"\b(?:" + "|".join(re.escape(w) for w in k["name_matches"]) + r")s?\b",
+                re.IGNORECASE,
             ),
             Kind(k["kind"]),
         )

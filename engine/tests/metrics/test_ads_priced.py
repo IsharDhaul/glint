@@ -9,9 +9,10 @@ from datetime import date
 
 import polars as pl
 import pytest
+from pydantic import ValidationError
 
-from glint.metrics.share_classes import load_share_classes
-from glint.universe.listed_classes import load_ads_priced
+from glint.metrics.share_classes import ShareClass, ShareClassEntry, load_share_classes
+from glint.universe.listed_classes import AdsPriced, load_ads_priced
 from tests.metrics.frames import cell, run
 
 D = date
@@ -134,3 +135,57 @@ def test_the_whole_share_classes_file_loads_with_the_ads_section() -> None:
     """`load_share_classes` validates every top-level key of the file and the stage calls it, so a key
     it doesn't know stops `glint refresh` (found by running `glint audit` on the real build)."""
     load_share_classes()  # raises on a key the model doesn't declare
+
+
+def test_an_ads_company_on_the_share_class_path_fails_loudly() -> None:
+    """The class sum prices ordinary shares at the ADS close; it must never do that silently."""
+
+    def cls(ticker: str) -> ShareClass:
+        return ShareClass(
+            ticker=ticker,
+            shares_outstanding=1e6,
+            as_of=COVER,
+            accn="0000000000-26-000001",
+            reason="x",
+        )
+
+    entry = ShareClassEntry(
+        cik=ONC, name="BeOne", source="s", keyed_by="k", classes=[cls("ONC"), cls("ONCB")]
+    )
+    prices = [{"ticker": "ONC", "close": CLOSE}, {"ticker": "ONCB", "close": CLOSE}]
+    with pytest.raises(ValueError, match="ads_priced and share classes both apply"):
+        run(rows(ONC), [co(ONC, "ONC")], prices, share_classes={ONC: entry})
+
+
+def test_a_stale_ordinary_share_count_is_still_stale_for_an_ads_company() -> None:
+    old = D(2024, 1, 5)  # more than a year before the balance sheet
+    fin = [
+        (ONC, "revenue", "ttm", D(2026, 9, 30), 400),
+        (ONC, "equity", "mrq", D(2026, 9, 30), 200),
+        (ONC, "shares_outstanding", "mrq", old, SHARES, False, None, D(2024, 2, 1), None,
+         "EntityCommonStockSharesOutstanding"),
+    ]  # fmt: skip
+    value, code, _ = cell(
+        run(fin, [co(ONC, "ONC")], [{"ticker": "ONC", "close": CLOSE}]), ONC, "market_cap"
+    )
+    assert value is None and code == "STALE_DATA"
+
+
+def test_the_ads_entry_is_validated() -> None:
+    good = {
+        "cik": "0001651308", "ticker": "ONC", "ordinary_per_ads": 13, "source": "10-Q cover",
+        "accn": "0001628280-26-070477", "checked_by": "x",
+        "quote": "American Depositary Shares, each representing 13 Ordinary Shares",
+    }  # fmt: skip
+    assert AdsPriced.model_validate(good).ordinary_per_ads == 13
+    assert AdsPriced.model_validate(
+        {**good, "quote": "each ADS representing thirty-five (35) ordinary shares"}
+    )
+    for bad in (
+        {"ordinary_per_ads": 1},  # one ADS = one ordinary share needs no entry
+        {"quote": "he heads the ordinary shares of the company"},  # "ads" inside a word
+        {"accn": "70477"},
+        {"cik": "1651308"},
+    ):
+        with pytest.raises(ValidationError):
+            AdsPriced.model_validate({**good, **bad})

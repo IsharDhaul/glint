@@ -62,7 +62,15 @@ def prepare(
     frame = with_foreign_price_ok(frame)
     frame = with_ads_ratio(frame)
     frame = with_listing_kind(frame, non_common)
-    return with_share_classes(frame, share_classes, stats, splits)
+    frame = with_share_classes(frame, share_classes, stats, splits)
+    both = frame.filter(pl.col("has_share_classes") & pl.col("ads_ratio").is_not_null())
+    if both.height:  # the class sum would price ordinary shares at the ADS close, silently
+        raise ValueError(
+            "ads_priced and share classes both apply to "
+            f"{sorted(both['cik'].to_list())}: the class sum ignores the ADS ratio. "
+            "Remove one in config/share_classes.yaml, or give the class path the ratio."
+        )
+    return frame
 
 
 AFTER_FLAGS = frozenset({"flag_count"})  # needs the flag engine's output (`n_flags`)

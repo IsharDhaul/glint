@@ -3,12 +3,16 @@
 The numbers are the filings' own (the balance-sheet pages quoted in config/concepts.yaml), $ as filed.
 """
 
+import copy
 from datetime import date
+from typing import Any
 
 import pytest
+import yaml
 
 from glint.contracts.enums import Basis, LineItem, Taxonomy
-from glint.financials.concepts import CikNote
+from glint.core.errors import ContractError
+from glint.financials.concepts import DEFAULT_CONCEPTS_PATH, CikNote, parse_concepts
 from glint.financials.facts import Fact
 from glint.financials.normalize import normalize_company
 from tests.financials.conftest import concepts
@@ -114,3 +118,30 @@ def test_overrides_are_keyed_with_ten_digit_ciks(cik: str) -> None:
         cik in c[LineItem.DEBT_NONCURRENT].excludes_current
         or cik in c[LineItem.ST_INVESTMENTS].cik_sums
     )
+
+
+def test_the_override_is_for_the_long_term_debt_tag_only() -> None:
+    """The other `includes_current` tag says in its name that it includes the current maturities, so an
+    ADBE period filed with it keeps the rule: no double count (review of WT-56)."""
+    including = "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"
+    facts = (inst("DebtCurrent", 1_000_000_000), inst(including, 5_000_000_000))
+    assert total_debt(ADBE, *facts) == 5_000_000_000
+
+
+def test_adobes_long_term_debt_was_non_current_when_current_debt_was_larger() -> None:
+    """2019-05-31 (companyfacts): LongTermDebt 987.9M beside a current 3,145.7M: it cannot include it."""
+    d = date(2019, 5, 31)
+    facts = (inst("DebtCurrent", 3_145_668_000, d), inst("LongTermDebt", 987_938_000, d))
+    assert total_debt(ADBE, *facts) == 4_133_606_000
+
+
+def test_an_excludes_current_entry_needs_includes_current_and_its_evidence() -> None:
+    raw: dict[str, Any] = yaml.safe_load(DEFAULT_CONCEPTS_PATH.read_text())
+    no_includes = copy.deepcopy(raw)
+    no_includes["line_items"]["debt_noncurrent"]["includes_current"] = []
+    with pytest.raises(ContractError, match="excludes_current needs includes_current"):
+        parse_concepts(no_includes)
+    no_keyer = copy.deepcopy(raw)
+    del no_keyer["line_items"]["debt_noncurrent"]["excludes_current"]["0000796343"]["keyed_by"]
+    with pytest.raises(ContractError):
+        parse_concepts(no_keyer)
