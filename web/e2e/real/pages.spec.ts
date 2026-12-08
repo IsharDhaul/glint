@@ -9,9 +9,11 @@ import { expect, type Page, test } from "@playwright/test";
 // another build may need others (GLINT_E2E_TICKERS, comma-separated, replaces the screener list).
 
 const TICKERS = (process.env.GLINT_E2E_TICKERS ?? "AAPL,JPM,AVR,JLHL,PARA,AAC").split(",");
+// The call reader is listed only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
+const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
 const ROUTES = [
   "/", "/screener", ...TICKERS.map((t) => `/screener/${t}`), "/research/AAPL", "/research/TSM",
-  "/research/AAPL/filing", "/research/O/filing", "/pitches", "/calls", "/calls/fict-01-2026q3",
+  "/research/AAPL/filing", "/research/O/filing", "/pitches", ...(CALLS ? ["/calls", "/calls/fict-01-2026q3"] : []),
   "/fund", "/fund/room", "/library", "/saved", "/presets", "/metrics", "/settings", "/lab", "/about",
 ];
 

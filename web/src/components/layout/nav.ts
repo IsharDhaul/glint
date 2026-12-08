@@ -1,6 +1,7 @@
 // Every nav entry Glint has (docs/design/HANDOFF.md §3), registered once. Every route has its
 // page now; the stub page that stood in for unbuilt ones went with the last of them (WT-49).
 
+import { callsEnabled } from "@/lib/features";
 import type { ForestPhoto } from "@/lib/forest";
 
 export type NavEntry =
@@ -13,8 +14,8 @@ const under =
   (path: string) =>
     prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 
-/** The top bar, in HANDOFF.md §3 order. Library covers the reference pages under it. */
-export const NAV_MAIN: NavEntry[] = [
+/** Every top-bar entry, in HANDOFF.md §3 order. Library covers the reference pages under it. */
+const NAV_ENTRIES: NavEntry[] = [
   { kind: "link", label: "Screener", href: "/screener", match: under("/screener") },
   { kind: "search", label: "Research", match: under("/research") },
   { kind: "link", label: "Pitches", href: "/pitches", match: under("/pitches") },
@@ -23,6 +24,13 @@ export const NAV_MAIN: NavEntry[] = [
   { kind: "link", label: "Library", href: "/library", match: under("/library", "/saved", "/presets", "/metrics", "/about") },
   { kind: "link", label: "Lab", href: "/lab", match: under("/lab") },
 ];
+
+/** The top bar. Calls is listed only while its flag is on (WT-61, DUNE.md D8); tests pass the flag in. */
+export function navMain(calls: boolean = callsEnabled()): NavEntry[] {
+  return NAV_ENTRIES.filter((e) => calls || e.label !== "Calls");
+}
+
+export const NAV_MAIN: NavEntry[] = navMain();
 
 export const NAV_SETTINGS: NavEntry = { kind: "link", label: "Settings", href: "/settings", match: under("/settings") };
 
