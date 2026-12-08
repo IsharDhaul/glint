@@ -4,6 +4,14 @@ version: 1
 
 float_tolerance: 1.0e-9
 
+# The default universe a screen starts from (SPEC §2.3). `Universe` in contracts/screen.py takes its
+# defaults from here (contracts/config.py `load_universe_defaults`), so neither is a number or a list
+# in code (principle 8). The JSON Schema and the web's mirror (web/src/lib/screen/defaults.ts) carry the
+# same values; a change here needs `make contracts` and the mirror updated, and tests fail until it is.
+universe_defaults:
+  avg_dollar_volume_min: 1000000   # average daily traded value over 3 months; below it a price is not a market
+  exclude_kinds: [spac, fund, shell, no_common_equity]
+
 # Flags (SPEC §2.10): questions, not verdicts. `{x}` is filled from the evidence; `{key}` (with an
 # optional format spec, e.g. `{sbc_to_revenue_gte:.0%}`) from the flag's own keys, so the
 # wording follows the threshold (flags/engine.py `render_question`).
