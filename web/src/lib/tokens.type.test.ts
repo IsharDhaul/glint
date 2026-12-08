@@ -16,11 +16,21 @@ describe("type", () => {
     expect(tokens).toMatch(/--font-code: "IBM Plex Mono"/);
   });
 
-  it("adds Lamplight's display face and the wordmark face (HANDOFF.md §2)", () => {
-    expect(tokens).toMatch(/--font-display: "Fraunces Variable"/);
+  it("adds Dune's display face and keeps the wordmark face (DUNE.md §4)", () => {
+    expect(tokens).toMatch(/--font-display: "Schibsted Grotesk Variable"/);
     expect(tokens).toMatch(/--font-wordmark: "Cormorant Garamond"/);
-    expect(layout).toContain("@fontsource-variable/fraunces/opsz.css");
+    expect(layout).toContain("@fontsource-variable/schibsted-grotesk/wght.css");
     expect(layout).toContain("@fontsource/cormorant-garamond/700.css");
+    expect(`${tokens}${layout}${css}`).not.toMatch(/Fraunces|fraunces/);
+  });
+
+  it("sizes display type against the page shell, within DUNE.md's clamps", () => {
+    expect(tokens).toContain("--text-hero: clamp(60px, 9.6cqw, 140px)");
+    expect(tokens).toContain("--text-display: clamp(44px, 6.6cqw, 96px)");
+    expect(tokens).toContain("--text-scene: clamp(44px, 5.2cqw, 74px)");
+    expect(tokens).toContain("--text-stat: clamp(56px, 7.4cqw, 108px)");
+    for (const size of ["hero", "display", "scene", "stat"]) expect(tokens).toContain(`--text-${size}--letter-spacing: -0.035em`);
+    expect(layout).toMatch(/className="@container min-w-0 flex-1"/);
   });
 
   it("sets numbers, tables and dates in Plex Sans with tabular figures", () => {

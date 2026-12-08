@@ -79,7 +79,7 @@ export function Lamplight() {
 
       <div className="space-y-2">
         <p className="font-display text-headline font-medium text-ink">Sift 3,921 companies down to the few worth your time</p>
-        <p className="max-w-170 font-display text-report text-ink-soft">Report prose is set in Fraunces at this size. Interface text stays in Atkinson, figures in Plex Sans, and ids in Plex Mono.</p>
+        <p className="max-w-170 font-display text-report text-ink-soft">Titles are set in Schibsted Grotesk. Interface text stays in Atkinson, figures in Plex Sans, and ids in Plex Mono.</p>
       </div>
 
       <div className="overflow-hidden rounded-tile ring-1 ring-line">

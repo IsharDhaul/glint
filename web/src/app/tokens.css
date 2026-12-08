@@ -249,19 +249,34 @@
   --font-words: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --font-numbers: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-code: "IBM Plex Mono", ui-monospace, monospace;
-  /* Headlines and report prose: Fraunces. The wordmark: Cormorant Garamond (HANDOFF.md §2). */
-  --font-display: "Fraunces Variable", Georgia, serif;
+  /* Display (titles, scene titles, stats): Schibsted Grotesk, 600, tight (DUNE.md §4).
+     The wordmark: Cormorant Garamond. */
+  --font-display: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-wordmark: "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-words);
   --font-mono: var(--font-code);
 
-  /* Type scale (docs/ui-spec.md §1.3). Weight and family are set where used. */
-  --text-hero: 5.5rem;
-  --text-hero--line-height: 5.5rem;
-  --text-display: 3.5rem;
-  --text-display--line-height: 3.75rem;
+  /* Type scale (docs/ui-spec.md §1.3, display sizes from DUNE.md §4). Weight and family are set
+     where used. Display sizes are container-relative (cqw against the page shell in layout.tsx),
+     so a narrow pane scales the type, not the window; each carries its own tracking. */
+  --text-hero: clamp(60px, 9.6cqw, 140px); /* the home h1 */
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.035em;
+  --text-stat: clamp(56px, 7.4cqw, 108px); /* a headline figure */
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.035em;
+  --text-display: clamp(44px, 6.6cqw, 96px); /* a page h1 */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-scene: clamp(44px, 5.2cqw, 74px); /* a scene title (home sections) */
+  --text-scene--line-height: 1.02;
+  --text-scene--letter-spacing: -0.035em;
   --text-headline: 2.75rem;
   --text-headline--line-height: 3.125rem;
+  --text-headline--letter-spacing: -0.025em;
+  /* a page's lead, under its h1 */
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.75rem;
   --text-report: 1.125rem;
   --text-report--line-height: 1.875rem;
   --text-figure-xl: 2.5rem;
@@ -273,15 +288,16 @@
   --text-section: 1rem;
   --text-section--line-height: 1.5rem;
   --text-prose: 0.9375rem;
-  --text-prose--line-height: 1.5rem;
+  --text-prose--line-height: 1.375rem;
   --text-label: 0.8125rem;
   --text-label--line-height: 1.25rem;
   --text-cell: 0.8125rem;
   --text-cell--line-height: 1.25rem;
   --text-head: 0.75rem;
   --text-head--line-height: 1rem;
-  --text-meta: 0.75rem;
-  --text-meta--line-height: 1rem;
+  /* captions: 11/15 (DUNE.md §4, D10: captions and labels smaller) */
+  --text-meta: 0.6875rem;
+  --text-meta--line-height: 0.9375rem;
   --text-figure: 1.25rem;
   --text-figure--line-height: 1.75rem;
 

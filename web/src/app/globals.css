@@ -21,6 +21,12 @@ html {
     color: var(--ink-soft);
   }
 
+  /* Display type is set a little tight at every size (DUNE.md §4); the display sizes in the type
+     scale carry their own, tighter tracking, which wins (utilities beat base). */
+  .font-display {
+    letter-spacing: -0.015em;
+  }
+
   /* Every number: IBM Plex Sans with tabular figures. */
   .num,
   table,
