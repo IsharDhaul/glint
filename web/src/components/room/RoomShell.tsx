@@ -28,7 +28,9 @@ export function RoomShell({ list, main, side, count }: { list: ReactNode; main: 
           {open ? "Hide debates" : `Debates${count !== null ? ` (${count})` : ""}`}
         </button>
       </div>
-      <Group orientation="horizontal" className="h-full max-[1099px]:!block max-[1099px]:!h-auto">
+      {/* Narrow, the group's own inline overflow:hidden is lifted too, so the decision bar stays docked
+          to the window (a sticky element sticks to its nearest clipping ancestor). */}
+      <Group orientation="horizontal" className="h-full max-[1099px]:!block max-[1099px]:!h-auto max-[1099px]:!overflow-visible">
         <Panel id="room-debates" defaultSize={248} minSize={200} maxSize={380} className={`${narrow} ${open ? "" : "max-[1099px]:hidden"}`}>
           <div id={listId} className="h-full overflow-y-auto px-4 pt-2 pb-6 sm:px-10 min-[1100px]:pr-3 min-[1100px]:pl-6">
             {list}

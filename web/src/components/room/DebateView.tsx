@@ -14,7 +14,7 @@ import { ApiError } from "@/lib/api/client";
 import { isMockMode } from "@/lib/api/config";
 import { useDebates, useMetrics, useReport } from "@/lib/api/hooks";
 import { formatDateTimeEt } from "@/lib/format";
-import { STATUS_LABEL, terms, timeline } from "@/lib/room";
+import { STATUS_LABEL, timeline } from "@/lib/room";
 import { DebateList } from "./DebateList";
 import { DecisionDock, useDecision } from "./DecisionDock";
 import { RoomShell } from "./RoomShell";
@@ -84,12 +84,21 @@ export function DebateView({ id }: { id: string }) {
   const decision = useDecision(replay ? undefined : stored, () => {
     justDecided.current = true;
   });
+  // After you decide, focus goes to the receipt, or, if the check at decision time blocked the
+  // trade, to that check's row.
+  const blockedAtDecision = !!stored && stored.status === "blocked" && !stored.decision && stored.checks.some((c) => c.stage === "decision");
   useEffect(() => {
-    if (justDecided.current && stored?.decision) {
-      justDecided.current = false;
-      transcript.current?.querySelector<HTMLElement>("#receipt")?.focus();
-    }
-  }, [stored?.decision]);
+    if (!justDecided.current) return;
+    const target = stored?.decision ? "#receipt" : blockedAtDecision ? '[data-check="decision"]' : null;
+    if (!target) return;
+    justDecided.current = false;
+    transcript.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [stored?.decision, blockedAtDecision]);
+  const leaveDock = () => {
+    const last = [...(transcript.current?.querySelectorAll<HTMLElement>("[data-step]") ?? [])].at(-1);
+    if (last) last.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
+  };
 
   const working = debate ? workingLine(debate) : null;
   useEffect(() => setWork(q.dropped ? "failed" : working ? "streaming" : debate ? "done" : "idle"), [q.dropped, working, debate]);
@@ -191,6 +200,11 @@ export function DebateView({ id }: { id: string }) {
                   </Button>
                 </div>
               )}
+              {blockedAtDecision && !replay && (
+                <p role="alert" className="mt-5 rounded-panel bg-well px-4 py-3 text-label text-ink ring-1 ring-line">
+                  The limit check at decision time blocked this trade, so nothing was ordered. The fund changed since the debate&apos;s checks; start a new debate to try again.
+                </p>
+              )}
               {debate.decision && (
                 <div className="mt-5">
                   <Receipt debate={debate} />
@@ -203,7 +217,7 @@ export function DebateView({ id }: { id: string }) {
       {stored && !replay && decision.open && (
         <div className="sticky bottom-0 z-10 shrink-0">
           <div className="mx-auto w-full max-w-190">
-            <DecisionDock s={decision} pmSize={terms(stored).pmSize} />
+            <DecisionDock s={decision} onLeave={leaveDock} />
           </div>
         </div>
       )}

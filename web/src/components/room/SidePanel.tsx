@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { DateText, Id } from "@/components/ui/Type";
 import { sourceHref } from "@/lib/company";
-import { formatCount, formatDateEt, formatDateTimeEt } from "@/lib/format";
+import { formatCount, formatDateEt, formatDateTimeEt, formatFrac } from "@/lib/format";
 import { type Debate, stageLabel } from "@/lib/room";
-import { AGENT_NAME, gauges, latestCheck, plan, type PlanState, type Report, runFacts } from "./session";
+import { AGENT_NAME, checkedAt, gauges, latestCheck, plan, type PlanState, type Report, runFacts } from "./session";
 
 function Block({ title, children, label }: { title: string; children: ReactNode; label?: string }) {
   return (
@@ -64,9 +64,13 @@ const LIMIT_NAME: Record<string, string> = {
 function Mandate({ debate }: { debate: Debate }) {
   const c = latestCheck(debate);
   if (!c) return <p className="text-label text-muted">No limit check yet.</p>;
+  const at = checkedAt(debate, c);
   return (
     <>
-      <p className="text-meta text-muted">From the check on {stageLabel(c)}, mandate version <span className="num">{c.mandate_version}</span>. The mark is the limit; limits are code, and no agent can change them.</p>
+      <p className="text-meta text-muted">
+        Each limit {at !== null ? <>at <span className="num">{formatFrac(at)}</span>, </> : ""}from the check on {stageLabel(c)}
+        {!c.passed && c.stage !== "decision" ? <>, which cut the size to <span className="num">{formatFrac(c.max_size)}</span></> : null}; mandate version <span className="num">{c.mandate_version}</span>. The mark is the limit; limits are code, and no agent can change them.
+      </p>
       <ul className="mt-2 divide-y divide-line">
         {gauges(c).map((g) => (
           <li key={g.limit} data-limit={g.limit} className="py-2">

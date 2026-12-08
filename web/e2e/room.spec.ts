@@ -121,7 +121,7 @@ test.describe("desktop", () => {
   test("approve at a smaller size with a reason, by keyboard alone; focus returns to the transcript", async ({ page }) => {
     await page.goto(`/fund/room/${SUITE}?mock=ok`);
     const dock = page.getByRole("region", { name: "Your decision" });
-    await expect(dock).toContainText("Up to 3.0%, the most every limit allows. The portfolio manager chose 3.0%.");
+    await expect(dock).toContainText("Up to 3.0%, the checked size. The portfolio manager chose 3.0%.");
     const slider = dock.getByRole("slider", { name: "Size, as a share of the fund" });
     await slider.focus();
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
@@ -131,8 +131,8 @@ test.describe("desktop", () => {
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("Tab");
     await page.keyboard.type("Smaller until the 10-K lands");
-    await page.keyboard.press("Escape");
-    await page.locator("body").click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press("Escape"); // leaves the field: the keys belong to the page again
+    await expect(page.locator("[data-step]").last()).toBeFocused();
     await page.keyboard.press("a");
     const receipt = page.getByRole("region", { name: "The decision" });
     await expect(receipt).toContainText("Approved 2.0%. Fills at the next close.");
@@ -251,5 +251,32 @@ test.describe("phones", () => {
     await expect(slider).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await axe(page, "debate 390");
+  });
+
+  test("the decision bar stays docked to the bottom of the window while you read", async ({ page }) => {
+    await page.goto(`/fund/room/${SUITE}?mock=ok`);
+    const dock = page.getByRole("region", { name: "Your decision" });
+    await expect(dock).toBeVisible();
+    for (const y of [0, 600]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      const box = (await dock.boundingBox())!;
+      expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(844);
+      expect(box.y + box.height).toBeGreaterThan(844 - 4);
+    }
+  });
+});
+
+test.describe("tablets", () => {
+  test.use({ viewport: { width: 1024, height: 768 } });
+
+  test("one column under 1100 px, the decision bar docked to the window", async ({ page }) => {
+    await page.goto(`/fund/room/${SUITE}?mock=ok`);
+    await expect(page.getByRole("navigation", { name: "Debates" })).toBeHidden();
+    const dock = page.getByRole("region", { name: "Your decision" });
+    await expect(dock).toBeVisible();
+    const box = (await dock.boundingBox())!;
+    expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(768);
+    expect(box.y + box.height).toBeGreaterThan(768 - 4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
   });
 });

@@ -220,7 +220,7 @@ export function Receipt({ debate }: { debate: Debate }) {
       <p className="mt-1 text-label text-ink-soft">
         {d.outcome === "reject"
           ? null
-          : `${d.outcome === "resize" ? "At a smaller size than the portfolio manager's, on paper. " : "On paper. "}It fills at the close of the first trading session after the decision, never at an earlier close. `}
+          : `${d.outcome === "resize" ? "The limit check at decision time cut the size you chose. On paper. " : "On paper. "}It fills at the close of the first trading session after the decision, never at an earlier close. `}
         The decision and every turn above are in the fund&apos;s ledger, which can&apos;t be edited:{" "}
         <Link href="/fund" className="text-brand underline underline-offset-2">
           see the ledger

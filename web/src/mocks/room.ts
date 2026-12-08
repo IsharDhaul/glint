@@ -7,6 +7,7 @@
 // - a running one whose connection drops on its second read, to show "Reconnect".
 // A decision made in mock mode lives in this tab's memory only: nothing is ordered anywhere.
 
+import { decisionTerms } from "@/components/room/session";
 import type { components } from "@/lib/api/types";
 import { formatFrac } from "@/lib/format";
 
@@ -45,7 +46,8 @@ export async function listDebates(): Promise<S["DebateListResponse"]> {
   const room = await load();
   const all = { ...room.debate, ...planted(room) };
   const debates = Object.values(all)
-    .map(({ debate: x }) => ({ id: x.id, ticker: x.ticker, status: decided.get(x.id)?.debate.status ?? x.status, created_at: x.created_at }))
+    // The running debate has finished once its third read has answered (getDebate).
+    .map(({ debate: x }) => ({ id: x.id, ticker: x.ticker, status: decided.get(x.id)?.debate.status ?? (x.id === RUNNING_ID && runningReads > 2 ? "awaiting_decision" : x.status), created_at: x.created_at }))
     .sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
   return { ...room.debates, debates };
 }
@@ -96,15 +98,19 @@ export async function decide(id: string, body: S["DecisionRequest"]): Promise<S[
   const hit = await getDebate(id);
   if (!hit || hit === "dropped") return { status: 404, message: `No debate '${id}'` };
   if (hit.debate.status !== "awaiting_decision") return { status: 422, message: "This debate isn't waiting for a decision." };
-  // Approve at any size up to the checked size (the latest proposal, within every limit); a size
-  // under the portfolio manager's is recorded as a resize.
+  // The engine's terms (glint.agents.debate.terms and decide): any size between the current weight
+  // and the checked size, other than the current weight; the PM's size when you give none, and a
+  // size of your own when the PM rejected.
   const turns = [...hit.debate.turns].sort((a, b) => a.order - b.order);
-  const size = (agent: S["AgentRole"]) => turns.filter((t) => t.agent === agent).at(-1)?.output?.size as number | undefined;
   const check = hit.debate.checks.filter((c) => c.stage !== "decision").at(-1);
-  const checked = Math.min(size("analyst") ?? 0, check?.max_size ?? 0);
-  const pm = Math.min(size("pm") ?? checked, checked);
-  const asked = body.size ?? pm;
-  if (body.outcome === "approve" && asked > checked + 1e-9) return { status: 422, message: "That size is past the checked size." };
+  const t = decisionTerms(hit.debate);
+  if (!t) return { status: 422, message: "No size would trade: start a new debate." };
+  if (body.outcome === "approve" && body.size == null && t.pmRejected) return { status: 422, message: "The PM rejected the trade: give a size to approve it anyway" };
+  const asked = body.size ?? t.pm ?? t.checked;
+  const [lo, hi] = [Math.min(t.current, t.checked), Math.max(t.current, t.checked)];
+  if (body.outcome === "approve" && (asked < lo - 1e-9 || asked > hi + 1e-9 || Math.abs(asked - t.current) <= 1e-9))
+    return { status: 422, message: "The size must lie between the current weight and the checked size, and not equal the current weight." };
+  const checked = t.checked;
   const triggers = (turns.filter((t) => t.agent === "pm").at(-1)?.output?.exit_triggers ?? []) as { kind: string; threshold: number }[];
   const reject = body.outcome === "reject";
   const last = turns.at(-1)?.created_at ?? hit.debate.created_at;
@@ -118,7 +124,9 @@ export async function decide(id: string, body: S["DecisionRequest"]): Promise<S[
       decision: {
         mode: "human",
         actor: "you",
-        outcome: reject ? "reject" : asked < pm - 1e-9 ? "resize" : "approve",
+        // The engine records "resize" only when the check at decision time cuts the size; the
+        // mock's check never does, so any size you choose is an approval.
+        outcome: reject ? "reject" : "approve",
         size: reject ? null : asked,
         reason: body.reason ?? null,
         exit_triggers: reject ? [] : triggers.map((t) => `${t.kind}:${t.threshold}`),

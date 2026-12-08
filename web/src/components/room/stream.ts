@@ -15,6 +15,8 @@ type Usage = S["UsageResponse"];
 
 const EVENT_KINDS = ["turn", "check", "decision", "status"] as const;
 const POLL_MS = 2000;
+/** A stream that stays reconnecting this long has dropped: say so rather than wait forever. */
+const STALL_MS = 10_000;
 
 /**
  * A debate with one server-sent event applied (D21). The stream sends every stored item again
@@ -53,6 +55,9 @@ export function useLiveDebate(id: string) {
   // Mock mode has no event stream, and a browser without EventSource can't follow one.
   const noStream = () => isMockMode() || typeof EventSource === "undefined";
   const [polling, setPolling] = useState(noStream);
+  // The stream stalled while reconnecting; `attempt` reopens it on "Reconnect".
+  const [stalled, setStalled] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const q = useQuery({
     queryKey: queryKeys.debate(id),
     queryFn: () =>
@@ -72,7 +77,7 @@ export function useLiveDebate(id: string) {
   });
   const running = q.data?.debate.status === "running";
   useEffect(() => {
-    if (!running || polling) return;
+    if (!running || polling || stalled) return;
     const key = queryKeys.debate(id);
     const source = new EventSource(
       `${apiBaseUrl()}/api/room/debates/${encodeURIComponent(id)}/events`,
@@ -94,20 +99,38 @@ export function useLiveDebate(id: string) {
         void client.invalidateQueries({ queryKey: key });
     };
     for (const kind of EVENT_KINDS) source.addEventListener(kind, onEvent);
+    let stall: ReturnType<typeof setTimeout> | undefined;
+    source.onopen = () => clearTimeout(stall);
     source.onerror = () => {
       // CLOSED: it never opened, or the server refused it, so ask on a timer instead.
       // CONNECTING: the browser reconnects by itself, and the new stream sends every stored item
-      // again (applyEvent leaves the ones already here alone), so nothing is read meanwhile.
+      // again (applyEvent leaves the ones already here alone), so nothing is read meanwhile. If it
+      // is still reconnecting after STALL_MS, the connection has dropped: close it and say so.
       if (source.readyState === EventSource.CLOSED) setPolling(true);
+      else if (stall === undefined)
+        stall = setTimeout(() => {
+          source.close();
+          setStalled(true);
+        }, STALL_MS);
     };
-    return () => source.close();
-  }, [running, polling, id, client]);
-  // Dropped: the debate was running and the last read failed. The page keeps what it has (whole
-  // turns only, never half of one) and offers to reconnect: the stream again where there is one.
-  const dropped = running && q.isRefetchError;
+    return () => {
+      clearTimeout(stall);
+      source.close();
+    };
+  }, [running, polling, stalled, attempt, id, client]);
+  // Dropped: the debate was running and the stream stalled, or the last timed read failed. The
+  // page keeps what it has (whole turns only, never half of one) and offers to reconnect.
+  const dropped = running && (stalled || (polling && q.isRefetchError));
   const reconnect = () => {
-    setPolling(noStream());
-    void q.refetch();
+    if (polling && noStream()) {
+      void q.refetch();
+      return;
+    }
+    // The stream again: on connecting it sends every stored item, so nothing is read beside it
+    // (a read landing after a newer event would undo it).
+    setPolling(false);
+    setStalled(false);
+    setAttempt((a) => a + 1);
   };
   return {
     ...q,

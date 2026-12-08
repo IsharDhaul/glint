@@ -7,7 +7,7 @@
 import type { components } from "@/lib/api/types";
 import { formatDateEt, formatDateTimeEt, formatFrac } from "@/lib/format";
 import { type Claim, claimValue } from "@/lib/research";
-import { type Check, type Debate, ROLE_LABEL, terms, timeline, type Trigger, triggerText, type Turn, turnView } from "@/lib/room";
+import { type Check, type Debate, ROLE_LABEL, timeline, type Trigger, triggerText, type Turn, turnView } from "@/lib/room";
 import { applyEvent, type RoomEvent } from "./stream";
 
 type S = components["schemas"];
@@ -40,6 +40,13 @@ export function replayAt(d: Debate, n: number): Debate {
 
 /** Replay speeds: the pause before each event, in milliseconds. Whole turns, never typed out. */
 export const REPLAY_MS = { 1: 1600, 2: 800 } as const;
+
+/** The engine's size tolerance (glint.agents.roles.SIZE_TOLERANCE). */
+const TOL = 1e-9;
+
+/** The size a check lets through (glint.agents.debate.checked_size): the size itself if every limit
+ * passed, else the largest passing size. */
+export const checkedSize = (c: Check, size: number) => (c.passed ? size : c.max_size);
 export type Speed = keyof typeof REPLAY_MS;
 
 // ---------------------------------------------------------------------------------------------
@@ -72,6 +79,13 @@ export function plan(d: Debate): PlanStep[] {
   const check = (stage: S["LimitStage"]) => d.checks.find((c) => c.stage === stage);
   const checkFor: Partial<Record<PlanKey, Check>> = { "check-proposal": check("proposal"), "check-revision": check("revision"), "check-decision": check("decision") };
   const movedOn = d.status !== "running";
+  const current = d.proposal.size;
+  // The engine revises only when the risk manager accepts a size other than the checked one.
+  const risk = turnFor.risk;
+  const firstCheck = checkFor["check-proposal"];
+  const firstSize = analysts[0] ? turnView(analysts[0]).size : null;
+  const riskSize = risk ? turnView(risk).size : null;
+  const noRevision = !!risk && !turnFor.revise && firstCheck !== undefined && firstSize !== null && riskSize !== null && Math.abs(riskSize - checkedSize(firstCheck, firstSize)) <= TOL;
   const steps: PlanStep[] = [];
   let stopped = false;
   for (const { key, label } of PLAN) {
@@ -84,13 +98,19 @@ export function plan(d: Debate): PlanStep[] {
       state = t.withheld || !t.output ? "failed" : "done";
       if (state === "failed") note = "Withheld";
     } else if (c) {
-      state = c.passed || c.max_size > 0 ? "done" : "failed";
-      if (state === "failed") note = "No size passes";
+      // The engine's no_trade: a check that fails and lets nothing past the current weight. At
+      // decision time, a check that leaves the debate blocked stopped the trade.
+      const blocked = (!c.passed && Math.abs(c.max_size - current) <= TOL) || (c.stage === "decision" && d.status === "blocked" && !d.decision);
+      state = blocked ? "failed" : "done";
+      if (blocked) note = c.stage === "decision" ? "Blocked: nothing ordered" : "No size passes";
       else if (!c.passed) note = `Cut to ${formatFrac(c.max_size)}`;
     } else if (key === "decide" && d.decision) {
       state = "done";
       note = d.decision.outcome === "reject" ? "Rejected" : d.decision.size !== null ? formatFrac(d.decision.size) : null;
-    } else if ((key === "revise" || key === "check-revision") && turnFor.risk && !turnFor.revise && (turnFor.pm || movedOn)) {
+    } else if (key === "decide" && checkFor["check-decision"]) {
+      state = "done"; // you decided; the check at decision time answered
+      note = "Sent";
+    } else if ((key === "revise" || key === "check-revision") && turnFor.risk && !turnFor.revise && (turnFor.pm || movedOn || noRevision)) {
       state = "skipped";
       note = key === "revise" ? "Not needed" : null;
     } else if (key === "check-decision" && d.decision?.outcome === "reject") {
@@ -172,30 +192,45 @@ export function figuresWritten(text: string): string[] {
   return out;
 }
 
-/** The report's claims that a turn's text writes, matched on the report's own formatting. */
-export function figuresIn(text: string, claims: readonly Claim[]): { found: Figure[]; unmatched: string[] } {
-  const byText = new Map<string, Claim>();
+// Which claim a written figure is, when more than one claim formats the same: the current figure
+// (a metric, a comparison, a valuation, a dated catalyst) before a line item, and both before a
+// past year's history, because a turn's prose argues from today's figures.
+const KIND_RANK: Record<string, number> = { metric: 0, comps: 0, dcf: 0, catalyst: 0, flag: 1, line: 2, history: 3 };
+const kindRank = (c: Claim) => KIND_RANK[c.key.split(".")[0] ?? ""] ?? 2;
+
+/**
+ * The report's claims that a turn's text writes, matched by value on the report's own formatting.
+ * When claims share a figure, the one this turn cites wins, then the current figure over a line
+ * item or a past year (KIND_RANK), then the exact sign over a sign the text leaves out ("down 32.5%"
+ * writes −32.5% as 32.5%), then one with a filing. A match is by value, so the row says so.
+ */
+export function figuresIn(text: string, claims: readonly Claim[], cited: ReadonlySet<string> = new Set()): { found: Figure[]; unmatched: string[] } {
+  const candidates = new Map<string, { c: Claim; exact: boolean }[]>();
+  const add = (k: string, c: Claim, exact: boolean) => candidates.set(k, [...(candidates.get(k) ?? []), { c, exact }]);
   for (const c of claims) {
     const t = norm(claimValue(c));
-    const neg = t.startsWith("-") ? t.slice(1) : null;
-    // Two claims can share a figure (a metric and its comps row): prefer the one with a filing.
-    const better = (k: string) => {
-      const had = byText.get(k);
-      return !had || (!had.accession && !!c.accession);
-    };
-    if (better(t)) byText.set(t, c);
-    // "down 32.5%" writes −32.5% without its sign; take the bare form only if nothing else has it.
-    if (neg && !byText.has(neg)) byText.set(neg, c);
+    add(t, c, true);
+    if (t.startsWith("-")) add(t.slice(1), c, false);
   }
+  const score = ({ c, exact }: { c: Claim; exact: boolean }) => [cited.has(c.key) ? 0 : 1, kindRank(c), exact ? 0 : 1, c.accession ? 0 : 1];
+  const before = (a: number[], b: number[]) => {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
+    return 0;
+  };
   const found: Figure[] = [];
   const unmatched: string[] = [];
   const used = new Set<string>();
   for (const w of figuresWritten(text)) {
-    const c = byText.get(norm(w));
-    if (c && !used.has(c.id)) {
-      used.add(c.id);
-      found.push({ claim: c, text: claimValue(c) });
-    } else if (!c) unmatched.push(w);
+    const options = candidates.get(norm(w));
+    if (!options) {
+      unmatched.push(w);
+      continue;
+    }
+    const best = [...options].sort((a, b) => before(score(a), score(b)))[0]!.c;
+    if (!used.has(best.id)) {
+      used.add(best.id);
+      found.push({ claim: best, text: claimValue(best) });
+    }
   }
   return { found, unmatched };
 }
@@ -246,7 +281,7 @@ export function toolRows(t: Turn, d: Debate, report: Report | null): ToolRow[] {
   }
   const text = [v.prose, v.variantView, ...v.concerns].filter(Boolean).join("\n");
   if (report && text) {
-    const { found, unmatched } = figuresIn(text, claims);
+    const { found, unmatched } = figuresIn(text, claims, new Set(v.cited));
     const own = ownNumbers(t, d);
     const rest = unmatched.filter((w) => !own.has(norm(w)));
     const cited = new Set(v.cited);
@@ -259,7 +294,7 @@ export function toolRows(t: Turn, d: Debate, report: Report | null): ToolRow[] {
         detail:
           rest.length > 0
             ? "The rest come from the turn's other inputs (the fund as it stands, the report's digest): the engine's grounding check traced them there, and the report has no claim for them."
-            : "Each matches a claim in the report, as the report formats it.",
+            : "Each matches a claim in the report by value, as the report formats it; where two claims share a figure, the one it cites or today's figure is shown.",
         figures: found,
         unmatched: rest,
       });
@@ -316,6 +351,8 @@ export function receipt(d: Debate): string | null {
   if (!x) return null;
   if (x.outcome === "reject") return "Rejected. Nothing was ordered.";
   const size = x.size !== null ? formatFrac(x.size) : "the checked size";
+  // "resize": you approved, and the check at decision time cut the size (glint.agents.debate.decide).
+  if (x.outcome === "resize") return `Approved, cut to ${size} by the limit check at decision time. Fills at the next close.`;
   return `Approved ${size}. Fills at the next close.`;
 }
 
@@ -359,11 +396,55 @@ export function runFacts(d: Debate): { turns: number; checks: number; seconds: n
   return { turns: d.turns.length, checks: d.checks.length, seconds };
 }
 
-/** The size a decision may take: up to the checked size, starting at the portfolio manager's. */
-export function decisionTerms(d: Debate): { start: number; max: number } | null {
-  const { pmSize, checked } = terms(d);
-  if (checked === null || checked <= 0) return null;
-  return { start: pmSize ?? checked, max: checked };
+/** Your decision's terms, as the engine sets them (glint.agents.debate.terms and decide). */
+export type Terms = {
+  /** The fund's weight in the name now (the proposal's size). */
+  current: number;
+  /** The latest proposal, as its check let it through. */
+  checked: number;
+  /** The portfolio manager's size, inside the range; null when it rejected the trade. */
+  pm: number | null;
+  pmRejected: boolean;
+  /** The sizes you may choose: strictly past the current weight, up to the checked size. */
+  lo: number;
+  hi: number;
+  start: number;
+};
+
+/** The slider's step: a quarter of a percent. */
+export const SIZE_STEP = 0.0025;
+
+/**
+ * What a decision may be (brief step 6). The engine takes any size between the current weight and
+ * the checked size, other than the current weight itself; a buy or an add moves up, a trim or a
+ * sell moves down. Null when no size would trade (the checked size is the current weight).
+ */
+export function decisionTerms(d: Debate): Terms | null {
+  const turns = [...d.turns].sort((a, b) => a.order - b.order);
+  const analyst = turns.filter((t) => t.agent === "analyst" && t.output).at(-1);
+  const last = d.checks.filter((c) => c.stage === "proposal" || c.stage === "revision").at(-1);
+  const asked = analyst ? turnView(analyst).size : null;
+  if (!last || asked === null) return null;
+  const current = d.proposal.size;
+  const checked = checkedSize(last, asked);
+  if (Math.abs(checked - current) <= TOL) return null;
+  const up = checked > current;
+  const [lo, hi] = up ? [Math.min(current + SIZE_STEP, checked), checked] : [checked, Math.max(current - SIZE_STEP, checked)];
+  const pmTurn = turns.filter((t) => t.agent === "pm" && t.output).at(-1);
+  const pmView = pmTurn ? turnView(pmTurn) : null;
+  const pmRejected = pmView?.outcome === "reject";
+  const pm = pmView && !pmRejected && pmView.size !== null ? Math.min(Math.max(pmView.size, Math.min(current, checked)), Math.max(current, checked)) : null;
+  const start = pm !== null && Math.abs(pm - current) > TOL ? pm : checked;
+  return { current, checked, pm, pmRejected, lo, hi, start };
+}
+
+/** The size a check was taken at: the proposal's, the revision's, or the one you chose. */
+export function checkedAt(d: Debate, c: Check): number | null {
+  const analysts = [...d.turns].sort((a, b) => a.order - b.order).filter((t) => t.agent === "analyst");
+  if (c.stage === "proposal") return analysts[0] ? turnView(analysts[0]).size : null;
+  if (c.stage === "revision") return analysts[1] ? turnView(analysts[1]).size : null;
+  // After a cut ("resize") the stored size is the cut one, not the size that was checked.
+  return d.decision?.outcome === "approve" ? d.decision.size : null;
 }
 
 // ---------------------------------------------------------------------------------------------

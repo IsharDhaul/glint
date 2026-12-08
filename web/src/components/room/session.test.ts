@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import roomJson from "../../../mocks/room.json";
 import reportsJson from "../../../mocks/room_reports.json";
 import type { components } from "@/lib/api/types";
-import { byDay, eventsOf, figuresIn, figuresWritten, gauges, plan, receipt, replayAt, runFacts, toolRows, workingLine, type PlanStep, type Report } from "./session";
+import { byDay, checkedAt, decisionTerms, eventsOf, figuresIn, figuresWritten, gauges, plan, receipt, replayAt, runFacts, toolRows, workingLine, type PlanStep, type Report } from "./session";
 import type { Debate } from "@/lib/room";
 
 type S = components["schemas"];
@@ -101,6 +101,26 @@ describe("plan", () => {
     expect(s.risk).toBe("stopped");
   });
 
+  it("skips the revision as soon as the risk manager accepts the checked size, and says the PM is next", () => {
+    const [analyst, risk] = ADBE.turns;
+    const accepted = { ...risk!, output: { ...risk!.output, size: 0.07 } };
+    const running: Debate = { ...ADBE, status: "running", turns: [analyst!, accepted], checks: [ADBE.checks[0]!] };
+    const s = states(plan(running));
+    expect(s.revise).toBe("skipped");
+    expect(s["check-revision"]).toBe("skipped");
+    expect(s.pm).toBe("current");
+    expect(workingLine(running)).toBe("Portfolio manager is reading…");
+  });
+
+  it("stops at a check at decision time that blocks the trade: nothing ordered", () => {
+    const block = { ...ADBE.checks[1]!, stage: "decision" as const, passed: false, max_size: 0 };
+    const blocked: Debate = { ...ADBE, status: "blocked", checks: [...ADBE.checks, block], decision: null };
+    const steps = plan(blocked);
+    expect(states(steps).decide).toBe("done");
+    expect(states(steps)["check-decision"]).toBe("failed");
+    expect(steps.find((x) => x.key === "check-decision")?.note).toBe("Blocked: nothing ordered");
+  });
+
   it("skips the decision-time check after a rejection", () => {
     const rejected: Debate = { ...ADBE, status: "decided", decision: { mode: "human", actor: "you", outcome: "reject", size: null, reason: null, exit_triggers: [], created_at: ADBE.created_at } };
     const s = states(plan(rejected));
@@ -158,6 +178,80 @@ describe("tool rows", () => {
   });
 });
 
+describe("figures that more than one claim formats the same", () => {
+  it("takes today's figure over a line item's sign or a past year's", () => {
+    const report = reportOf(ADBE);
+    // 12.0% is revenue growth (+12.0%) and, sign left out, accruals (−12.0%); 39.1% is the price's
+    // distance below its 52-week high (−39.1%, no filing) and, rounded, ROIC in FY2022 (39.1%).
+    const { found } = figuresIn("Revenue up 12.0%, and the shares sit 39.1% below their 52-week high.", report.claims);
+    expect(found.map((f) => f.claim.key)).toEqual(["metric.revenue_growth_yoy", "metric.pct_from_52w_high"]);
+    expect(found[1]!.claim.accession).toBeNull();
+  });
+
+  it("takes a claim the turn cites before any other with the same figure", () => {
+    const report = reportOf(ADBE);
+    const { found } = figuresIn("ROIC was 39.1% in fiscal 2022.", report.claims, new Set(["history.roic.fy.2022-12-02"]));
+    expect(found[0]!.claim.key).toBe("history.roic.fy.2022-12-02");
+  });
+
+  it("matches every figure in the recorded ADBE turns to its claim, none to a past year by accident", () => {
+    for (const t of ADBE.turns) {
+      const figs = toolRows(t, ADBE, reportOf(ADBE)).find((r) => r.kind === "figures");
+      if (figs?.kind !== "figures") continue;
+      expect(figs.figures.filter((f) => f.claim.key.startsWith("history.")).map((f) => f.text)).toEqual([]);
+    }
+  });
+});
+
+describe("decision terms (the engine's range)", () => {
+  const withSizes = (current: number, asked: number, check: { passed: boolean; max_size: number }, pm: { size: number | null; outcome: string } | null): Debate => {
+    const [a0, risk, , p] = ADBE.turns;
+    const turns = [{ ...a0!, output: { ...a0!.output, size: asked } }, risk!];
+    if (pm) turns.push({ ...p!, output: { ...p!.output, size: pm.size, outcome: pm.outcome } });
+    return { ...ADBE, proposal: { ...ADBE.proposal, size: current }, turns, checks: [{ ...ADBE.checks[0]!, ...check }] };
+  };
+
+  it("buys from nothing up to the checked size, starting at the PM's", () => {
+    expect(decisionTerms(ADBE)).toMatchObject({ current: 0, checked: 0.05, pm: 0.05, pmRejected: false, lo: 0.0025, hi: 0.05, start: 0.05 });
+  });
+
+  it("adds from the current weight, never below it", () => {
+    const t = decisionTerms(withSizes(0.03, 0.05, { passed: true, max_size: 0.15 }, { size: 0.04, outcome: "approve" }))!;
+    expect([t.lo, t.hi, t.start]).toEqual([0.0325, 0.05, 0.04]);
+  });
+
+  it("trims down toward the checked size", () => {
+    const t = decisionTerms(withSizes(0.06, 0.02, { passed: true, max_size: 0.15 }, { size: 0.03, outcome: "approve" }))!;
+    expect(t.checked).toBe(0.02);
+    expect(t.lo).toBe(0.02);
+    expect(t.hi).toBeCloseTo(0.0575);
+    expect(t.start).toBe(0.03);
+  });
+
+  it("sells to nothing: a size of zero still trades", () => {
+    const t = decisionTerms(withSizes(0.04, 0, { passed: true, max_size: 0.15 }, { size: 0, outcome: "approve" }));
+    expect(t).toMatchObject({ checked: 0, lo: 0, start: 0 });
+  });
+
+  it("uses the cut size when a check cut the proposal, and never offers more", () => {
+    const t = decisionTerms(withSizes(0, 0.04, { passed: false, max_size: 0.025 }, { size: 0.04, outcome: "approve" }))!;
+    expect([t.checked, t.hi, t.pm]).toEqual([0.025, 0.025, 0.025]);
+  });
+
+  it("keeps a checked size under one step: the only size that trades, never above it", () => {
+    const t = decisionTerms(withSizes(0, 0.001, { passed: true, max_size: 0.15 }, null))!;
+    expect([t.lo, t.hi, t.start]).toEqual([0.001, 0.001, 0.001]);
+  });
+
+  it("says when the PM rejected, and starts at the checked size", () => {
+    expect(decisionTerms(withSizes(0, 0.05, { passed: true, max_size: 0.15 }, { size: null, outcome: "reject" }))).toMatchObject({ pmRejected: true, pm: null, start: 0.05 });
+  });
+
+  it("has no terms when nothing would trade", () => {
+    expect(decisionTerms(withSizes(0.03, 0.05, { passed: false, max_size: 0.03 }, null))).toBeNull();
+  });
+});
+
 describe("side panel and list", () => {
   it("draws a bar for limits with a scale and leaves the rest as sentences", () => {
     const g = gauges(ADBE.checks[1]!);
@@ -165,6 +259,14 @@ describe("side panel and list", () => {
     expect(g.find((x) => x.limit === "single_name")!.fill).toBeCloseTo(0.05 / 0.15, 3);
     expect(g.find((x) => x.limit === "cash_floor")).toMatchObject({ mark: 0.05 });
     expect(g.find((x) => x.limit === "no_shorts")).toMatchObject({ fill: null, mark: null });
+  });
+
+  it("says the size each check was taken at; none for a decision the check cut", () => {
+    expect(checkedAt(ADBE, ADBE.checks[0]!)).toBe(0.07);
+    expect(checkedAt(ADBE, ADBE.checks[1]!)).toBe(0.05);
+    const cut: Debate = { ...ADBE, status: "decided", decision: { mode: "human", actor: "you", outcome: "resize", size: 0.03, reason: null, exit_triggers: [], created_at: ADBE.created_at } };
+    expect(checkedAt(cut, { ...ADBE.checks[1]!, stage: "decision" })).toBeNull();
+    expect(receipt(cut)).toBe("Approved, cut to 3.0% by the limit check at decision time. Fills at the next close.");
   });
 
   it("states the run from the record: turns, checks and seconds", () => {
