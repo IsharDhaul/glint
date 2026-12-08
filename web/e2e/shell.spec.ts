@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 // the modules, ⌘K search and the way into the fund; no side rail; the as-of line; every page on
 // their forest photo; old URLs redirecting to the new routes.
 
+// The call reader is listed only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
+const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
 test.describe("wide screens", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -11,7 +13,7 @@ test.describe("wide screens", () => {
     await page.goto("/presets?mock=ok");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("listitem")).toHaveText(["Screener", "Research", "Pitches", "Calls", "Fund", "Library", "Lab"]);
+    await expect(nav.getByRole("listitem")).toHaveText(["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library", "Lab"]);
     // Presets is one of the Library's pages.
     await expect(nav.getByRole("link", { name: "Library" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Screener" })).not.toHaveAttribute("aria-current", /.+/);
@@ -115,7 +117,7 @@ test("tablets get the modules from the bar's Menu", async ({ page }) => {
   // The Menu is the navigation landmark while the modules are hidden.
   await expect(page.getByRole("navigation", { name: "Site menu" })).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
-  for (const name of ["Screener", "Research", "Pitches", "Calls", "Fund", "Library", "Lab", "Settings"])
+  for (const name of ["Screener", "Research", "Pitches", ...(CALLS ? ["Calls"] : []), "Fund", "Library", "Lab", "Settings"])
     await expect(page.getByRole("menuitem", { name: new RegExp(`^${name}`) })).toBeVisible();
   await page.getByRole("menuitem", { name: /^Fund/ }).click();
   await expect(page).toHaveURL(/\/fund/);

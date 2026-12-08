@@ -5,7 +5,9 @@ import { expect, test } from "@playwright/test";
 // aren't GETs may be the screener's own read of a screen (POST /api/screen, which computes and
 // stores nothing).
 
-const PAGES = ["/", "/screener", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0100", "/research/SYN0001/filing", "/pitches", "/pitches/mock-pitch-long", "/calls", "/calls/fict-03-2026q3", "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/saved", "/presets", "/metrics", "/about", "/settings", "/lab"];
+// The call reader is listed only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
+const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
+const PAGES = ["/", "/screener", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0100", "/research/SYN0001/filing", "/pitches", "/pitches/mock-pitch-long", ...(CALLS ? ["/calls", "/calls/fict-03-2026q3"] : []), "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/saved", "/presets", "/metrics", "/about", "/settings", "/lab"];
 const READS = new Set(["POST /api/screen"]);
 
 for (const path of PAGES) {
