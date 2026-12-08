@@ -20,7 +20,7 @@ from rich.console import Console
 from rich.table import Table
 
 from glint.agents import cli as agents_cli
-from glint.agents.store import LIMIT_CHECKER
+from glint.agents.store import LIMIT_CHECKER, ROOM_ERROR
 from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.core.paths import Paths
 from glint.fund import book as books
@@ -307,6 +307,8 @@ def _detail(kind: str, p: dict[str, object]) -> str:
             actor = (
                 "the limit checker"
                 if p.get("actor") == LIMIT_CHECKER
+                else "the room (stopped on an error)"
+                if p.get("actor") == ROOM_ERROR
                 else "you"
                 if p.get("mode") == "human"
                 else "the PM (autonomous)"

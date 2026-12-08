@@ -26,8 +26,11 @@ The checks, over every string in the answer ("prose") and the answer's own field
    (principle 5: research asks questions; the fund makes calls). A verbatim quote of the inputs is
    exempt: a phrase lying wholly inside text in double quotes ("…" or “…”), or inside a field named
    `quote`/`…_quote`/`quotes`, passes when that text appears word for word in one of the strings
-   the model read (whitespace may differ, case may not) and says more than the phrase itself (a
-   scare-quoted "undervalued" is still a verdict). Everything outside the quote is still checked.
+   the model read (whitespace may differ, case may not) and says more than the phrase itself.
+   Quotation marks in prose must also open where a sentence of that string opens, so the quote
+   carries the source's own subject: a fragment lifted from mid-sentence (`The shares "are
+   undervalued".`) reads as Glint's words and is still a verdict. Everything outside the quote is
+   still checked.
 """
 
 import json
@@ -227,6 +230,9 @@ _QUOTED = (re.compile(r'"([^"]+)"'), re.compile(r"“([^”]+)”"))
 _JSON_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 _SPACE = re.compile(r"\s+")
 _LETTER = re.compile(r"[A-Za-z]")
+# What comes before a sentence: nothing, or a sentence's closing mark (and any closing quote or
+# bracket after it), then whitespace. A shape rule, not a threshold.
+_SENTENCE_OPENS = re.compile(r"(?:^|[.?!:;][\"”’)\]]*)\s*$")
 
 
 def _collapse(text: str) -> str:
@@ -234,10 +240,11 @@ def _collapse(text: str) -> str:
 
 
 def _quotable(source_text: str) -> list[str]:
-    """What a verbatim quote may come from, whitespace collapsed: every string the model read
-    (the JSON string literals of the rendered inputs, unescaped, so a filing's own quotation marks
-    and line breaks read as written) and the source text as a whole (for plain-text sources)."""
-    out = [_collapse(source_text)]
+    """What a verbatim quote may come from, whitespace collapsed: every string the model read (the
+    JSON string literals of the rendered inputs, unescaped, so a filing's own quotation marks and
+    line breaks read as written). Each one on its own: the rendered text as a whole isn't listed,
+    so a quote can't run from one string across the JSON between them into the next."""
+    out: list[str] = []
     for m in _JSON_STRING.finditer(source_text):
         try:
             out.append(_collapse(json.loads(m.group(0))))
@@ -251,13 +258,25 @@ def _is_quote_field(path: str) -> bool:
     return leaf in ("quote", "quotes") or leaf.endswith(("_quote", "_quotes"))
 
 
-def _verbatim(quote: str, quotable: list[str]) -> bool:
+def _verbatim(quote: str, quotable: list[str], *, sentence_start: bool = False) -> bool:
+    """`quote` appears word for word in one string the model read; with `sentence_start`, at a
+    place where a sentence of that string starts (the string's start, or after . ? ! : ;)."""
     q = _collapse(quote)
-    return bool(q) and any(q in s for s in quotable)
+    if not q:
+        return False
+    for s in quotable:
+        at = s.find(q)
+        while at != -1:
+            if not sentence_start or _SENTENCE_OPENS.search(s[:at]):
+                return True
+            at = s.find(q, at + 1)
+    return False
 
 
 def _quote_spans(f: Field, quotable: list[str]) -> list[tuple[int, int]]:
-    """Spans of a prose field that are verbatim quotes of what the model read."""
+    """Spans of a prose field that are verbatim quotes of what the model read. A quote field is a
+    quote by its name (an evidence span may start mid-sentence); quotation marks in prose must
+    open where a sentence of the source opens, so the source's subject comes with the phrase."""
     text = cast(str, f.value)
     if _is_quote_field(f.path):
         inner = text.strip().strip('"“”')
@@ -267,7 +286,7 @@ def _quote_spans(f: Field, quotable: list[str]) -> list[tuple[int, int]]:
         (m.start(1), m.end(1))
         for pattern in _QUOTED
         for m in pattern.finditer(text)
-        if _verbatim(m.group(1), quotable)
+        if _verbatim(m.group(1), quotable, sentence_start=True)
     ]
 
 

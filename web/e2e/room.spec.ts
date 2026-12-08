@@ -55,7 +55,7 @@ test("turns and mandate checks are in order; every turn says its numbers were tr
     .locator("> li");
   await expect(steps).toHaveCount(6);
   await expect(steps.nth(0).getByRole("heading")).toHaveText(
-    "Proposes 4.0% of the fund",
+    "Proposes 5.0% of the fund",
   );
   await expect(steps.nth(1)).toContainText(
     "Mandate check on the proposal: every limit passes.",
@@ -82,6 +82,14 @@ test("turns and mandate checks are in order; every turn says its numbers were tr
   await expect(
     page.getByRole("main").locator('[data-provenance="illustrative"]'),
   ).toBeVisible();
+  // "Real" says where the figures come from (a calculation on the build), as on Home and the
+  // price panel; on a synthetic company it never stands without the banner that says so.
+  await expect(
+    page.getByRole("main").locator('[data-provenance="real"]'),
+  ).toContainText("Real: figures from research report");
+  await expect(
+    page.getByText("Synthetic data: these are not real companies"),
+  ).toBeVisible();
   await expect(steps.nth(2)).toContainText("Risk manager");
   // A check opens to the engine's own sentences.
   await steps
@@ -89,7 +97,7 @@ test("turns and mandate checks are in order; every turn says its numbers were tr
     .getByText(/The 8 limits/)
     .click();
   await expect(steps.nth(1)).toContainText(
-    "SYN0001 would be 4.0% against a 15% limit.",
+    "SYN0001 would be 5.0% against a 15% limit.",
   );
 });
 
@@ -129,7 +137,7 @@ test("you can approve at a smaller size, with a reason; the page says what happe
     "It fills at the close of the first trading session after the decision, never at an earlier close",
   );
   await expect(decision).toContainText("Reason: Smaller until the 10-K lands");
-  await expect(decision).toContainText("Sell if it falls 15.0% from cost");
+  await expect(decision).toContainText("Sell if it falls 20.0% from cost");
   await expect(
     page.getByText(
       "SYN0001 at 2.0% of the fund. It fills at the close of the first trading session after today, on paper.",
@@ -173,16 +181,16 @@ test("the first live debate, replayed: a real company, every turn grounded, trig
     .locator("> li");
   await expect(steps).toHaveCount(6);
   await expect(steps.nth(0).getByRole("heading")).toHaveText(
-    "Proposes 8.0% of the fund",
+    "Proposes 7.0% of the fund",
   );
   await expect(steps.nth(2).getByRole("heading")).toHaveText(
-    "Accepts up to 6.0%",
+    "Accepts up to 5.0%",
   );
   await expect(steps.nth(3).getByRole("heading")).toHaveText(
-    "Revises to 6.0% of the fund",
+    "Revises to 5.0% of the fund",
   );
   await expect(steps.nth(5).getByRole("heading")).toHaveText(
-    "Approves at 6.0%",
+    "Approves at 5.0%",
   );
   const turns = page.locator("[data-turn]");
   await expect(turns).toHaveCount(4);
@@ -197,7 +205,7 @@ test("the first live debate, replayed: a real company, every turn grounded, trig
     .getByText(/The 8 limits/)
     .click();
   await expect(steps.nth(1)).toContainText(
-    "ADBE would be 8.0% against a 15% limit.",
+    "ADBE would be 7.0% against a 15% limit.",
   );
 });
 

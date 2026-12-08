@@ -28,6 +28,7 @@ from glint.llm.transport import RawResponse, ReplayTransport, Request, Usage
 from glint.pitch import service, writer
 from glint.pitch.deck import (
     AXIS,
+    BOTTOM,
     CHROME,
     NO_PROSE,
     NO_WORDS,
@@ -217,6 +218,41 @@ def test_the_deck_read_back_holds_only_digest_figures_words_included(
                 body = t.replace(p.ticker, "").replace(digest.company.name, "")
                 for n in NUMBER.findall(body):
                     assert n in exact, (n, t)
+
+
+def test_long_words_never_push_an_exhibit_onto_the_source_line(
+    tmp_path: Path, world: SuiteWorld
+) -> None:
+    """Words long enough to leave less than a tile row: the figures stay in the report (the
+    source line names it) instead of a row drawn over the source line or off the slide."""
+    report, digest = report_and_digest(world)
+    long_words = ("Revenue grew while the margin held. " * 60)[:1950]  # 15 lines at PROSE_PT
+    below: list[tuple[str, str, int, str, str, float, float]] = []
+    for w in written(tmp_path, world, replay()):
+        for case, words in (("as written", None), ("long", long_words)):
+            p = w.pitch
+            if words is not None:
+                sections = [
+                    s.model_copy(update={"text": words}) if s.text else s for s in p.sections
+                ]
+                p = p.model_copy(update={"sections": sections})
+            deck = Presentation(BytesIO(build_deck(p, report, digest)))
+            for n, slide in enumerate(list(deck.slides)[1:-1], start=2):  # section slides
+                shapes: list[Any] = list(slide.shapes)
+                for sh in shapes:
+                    top, end = sh.top / EMU, (sh.top + sh.height) / EMU
+                    if case == "long" and sh.name == AXIS:  # bars squeezed under their title
+                        below.append((p.direction, case, n, sh.name, "a chart", top, end))
+                    if sh.name.startswith("glint:") or top >= FOOTER:
+                        continue  # the words, the source line, the deck's chrome, the footer
+                    if end > BOTTOM + 0.01:
+                        text = sh.text_frame.text[:30] if sh.has_text_frame else ""
+                        below.append((p.direction, case, n, sh.name, text, top, end))
+    assert below == [], "\n".join(map(str, below))
+
+
+EMU = 914_400  # per inch
+FOOTER = 6.9  # the footer's rule; the page furniture under it isn't an exhibit
 
 
 # --- the plain view, when words can't be kept -----------------------------------------------------

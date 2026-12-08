@@ -80,6 +80,13 @@ def test_ledger_describes_the_proposal_its_checks_and_the_decision(
             "reject X · by the limit checker · 1 turn · model —",
         ),
         (
+            # A debate the room ended on an error: never credited to you, even in human mode.
+            "decision",
+            {"ticker": "X", "outcome": "reject", "size": None, "mode": "human",
+             "actor": "room_error", "turns": [{"order": 1}], "cost_usd": 0.04},
+            "reject X · by the room (stopped on an error) · 1 turn · model $0.0400",
+        ),
+        (
             "decision",
             {"ticker": "X", "outcome": "approve", "size": 0.04, "mode": "autonomous",
              "actor": "pm", "turns": [{"order": n} for n in (1, 2, 3)], "cost_usd": 0.08},

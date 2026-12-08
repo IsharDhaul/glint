@@ -181,7 +181,9 @@ def test_request_role_reads_the_inputs() -> None:
     [
         ("stop_loss:-0.2", "a stop-loss at −20.0% since the fill"),
         ("take_profit:0.35", "take profit at 35.0% since the fill"),
-        ("lag_spy:-0.15", "review if the return since the fill trails SPY's by −15.0%"),
+        # "Trails by" already says which way, so the gap is unsigned (no double negative).
+        ("lag_spy:-0.15", "review if the return since the fill trails SPY's by 15.0%"),
+        ("lag_spy:0.05", "lag_spy:0.05"),
         ("stop_loss:nan", "stop_loss:nan"),
         ("unknown:0.1", "unknown:0.1"),
         ("garbled", "garbled"),

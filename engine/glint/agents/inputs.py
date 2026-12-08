@@ -351,6 +351,7 @@ def _frac(v: float | None) -> str:
 _TRIGGER_WORDS = {
     "stop_loss": "a stop-loss at {} since the fill",
     "take_profit": "take profit at {} since the fill",
+    # "Trails by" carries the sign, so the gap is written unsigned: −0.15 trails by 15.0%.
     "lag_spy": "review if the return since the fill trails SPY's by {}",
 }
 
@@ -358,7 +359,7 @@ _TRIGGER_WORDS = {
 def trigger_words(grammar: str) -> str:
     """A stored trigger (`stop_loss:-0.2`) as a model reads it: "a stop-loss at −20.0% since
     the fill" (WT-54: the live debate showed the code form copied into prose). Anything it can't
-    read is passed through unchanged."""
+    read is passed through unchanged, and so is a lag_spy threshold that isn't a shortfall."""
     kind, _, threshold = grammar.partition(":")
     words = _TRIGGER_WORDS.get(kind)
     try:
@@ -367,4 +368,6 @@ def trigger_words(grammar: str) -> str:
         return grammar
     if words is None or not math.isfinite(value):
         return grammar
+    if kind == "lag_spy":
+        return grammar if value >= 0 else words.format(fmt.format_frac(-value))
     return words.format(fmt.format_frac(value))

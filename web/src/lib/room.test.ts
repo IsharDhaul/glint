@@ -56,12 +56,12 @@ describe("agent room helpers", () => {
     const [first, risk, revised, pm] = [...debate.turns].sort(
       (a, b) => a.order - b.order,
     );
-    expect(turnHeadline(first!, 0)).toBe("Proposes 4.0% of the fund");
+    expect(turnHeadline(first!, 0)).toBe("Proposes 5.0% of the fund");
     expect(turnHeadline(risk!, 0)).toBe("Accepts up to 3.0%");
     expect(turnHeadline(revised!, 1)).toBe("Revises to 3.0% of the fund");
     expect(turnHeadline(pm!, 0)).toBe("Approves at 3.0%");
-    expect(turnView(first!).cited.length).toBe(16);
-    expect(citedText(16)).toBe("16 sourced figures cited");
+    expect(turnView(first!).cited.length).toBe(17);
+    expect(citedText(17)).toBe("17 sourced figures cited");
     expect(turnView(risk!).concerns.length).toBeGreaterThan(3);
     expect(turnView(pm!).prose).toMatch(/^I approve/);
     expect(turnHeadline({ ...pm!, withheld: true, output: null }, 0)).toBe(
@@ -75,7 +75,7 @@ describe("agent room helpers", () => {
 
   it("says exit triggers in words, from a turn or from a stored decision", () => {
     expect(turnView(debate.turns.at(-1)!).triggers.map(triggerText)).toEqual([
-      "Sell if it falls 15.0% from cost",
+      "Sell if it falls 20.0% from cost",
       "Review if it trails SPY by 10.0%",
       "Take profit at 30.0% above cost",
     ]);

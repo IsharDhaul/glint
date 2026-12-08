@@ -62,6 +62,7 @@ PROSE_CHARS = 130  # characters a line of words holds across the slide at PROSE_
 
 MAX_LINES = 9  # figures per slide in the terminal view; the rest are counted
 TILES = 6  # figures a slide shows as tiles
+PLOT_MIN = 0.6  # inches the tallest bar needs to read as a chart
 FLAGS = 3  # flags the risks slide shows
 FILINGS = 10  # filings the sources slide lists
 
@@ -218,11 +219,12 @@ def _hairline(slide: Any, left: float, top: float, width: float, colour: RGBColo
 
 def _tiles(slide: Any, box: Box, figures: list[Figure], cols: int) -> None:
     """Figures as tiles: the value large in the serif, its label under it, a hairline above. As
-    many rows as the box's height holds (at least one); the rest stay in the report."""
+    many rows as the box's height holds, none if the words above leave no room (a tile never
+    overlaps the source line); the rest stay in the report, which the source line names."""
     left, top, width, height = box
     gap, row_h = 0.35, 1.45
     w = (width - gap * (cols - 1)) / cols
-    rows = max(1, int(height // row_h))
+    rows = int(height // row_h)
     for i, f in enumerate(figures[: rows * cols]):
         x, y = left + (i % cols) * (w + gap), top + (i // cols) * row_h
         _hairline(slide, x, y, w)
@@ -232,10 +234,13 @@ def _tiles(slide: Any, box: Box, figures: list[Figure], cols: int) -> None:
 
 def _bars(slide: Any, box: Box, title: str, points: list[Figure]) -> None:
     """A column exhibit drawn as shapes, so each bar's label is the digest's own display. The
-    latest year is gold."""
+    latest year is gold. Not drawn when the box leaves the bars less than PLOT_MIN to rise in
+    (long words above it); the figures stay in the report."""
     left, top, width, height = box
-    _text(slide, (left, top, width, 0.3), [Run(title, 12, INK, bold=True)])
     plot_top, base = top + 0.75, top + height - 0.45
+    if base - plot_top < PLOT_MIN:
+        return
+    _text(slide, (left, top, width, 0.3), [Run(title, 12, INK, bold=True)])
     peak = max(abs(f.value or 0.0) for f in points) or 1.0
     slot = width / len(points)
     bar_w = min(slot * 0.62, 1.1)
@@ -295,9 +300,15 @@ def _table(slide: Any, box: Box, header: list[str], rows: list[list[str]]) -> No
 
 
 def _rows(slide: Any, box: Box, title: str, figures: list[Figure], note: str | None) -> None:
-    """A panel of label and value rows (the DCF's assumptions and results)."""
-    left, top, width, _ = box
-    height = 0.75 + 0.44 * len(figures) + (0.85 if note else 0.2)
+    """A panel of label and value rows (the DCF's assumptions and results). As many rows as the
+    box's height holds under the title and above the note; none, and no panel, if it holds
+    none. The rest stay in the report."""
+    left, top, width, box_h = box
+    foot = 0.85 if note else 0.2
+    figures = figures[: max(0, int((box_h - 0.75 - foot) / 0.44 + 1e-9))]  # 8.0 not 7.999
+    if not figures:
+        return
+    height = 0.75 + 0.44 * len(figures) + foot
     _rect(slide, (left, top, width, height), DUNE)
     _text(slide, (left + 0.3, top + 0.25, width - 0.6, 0.3), [Run(title, 12, INK, bold=True)])
     y = top + 0.75
@@ -531,13 +542,14 @@ class _Deck:
             if missing
             else None
         )
-        _rows(slide, (7.2, top, RIGHT - 7.2, 6.3 - top), "Discounted cash flow", rows[:8], note)
+        _rows(slide, (7.2, top, RIGHT - 7.2, BOTTOM - top), "Discounted cash flow", rows[:8], note)
 
     def risks(self, s: PitchSection) -> None:
         slide = self.page(s, s.title)
         top = self._lead(slide, s)
         flags = self.digest.flags
-        fit = max(1, min(FLAGS, int((BOTTOM - 0.35 - top) // 1.35)))  # room for "And N more"
+        # As many flags as fit above "And N more" (none if the words leave no room for one).
+        fit = max(0, min(FLAGS, int((BOTTOM - 0.35 - top) // 1.35)))
         y = top
         for flag in flags[:fit]:
             _rect(slide, (LEFT, y, 0.06, 1.05), GOLD)

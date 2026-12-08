@@ -45,9 +45,13 @@ def reasons(note: str) -> list[str]:
         "Item 5 reads “We believe our shares are undervalued relative to the "
         '"Peer Group".” What would show it?',
         # The line break in the filing reads as a space.
-        '“undervalued relative to the "Peer Group". Management may repurchase shares” is in Item 5.',
+        "“We believe our shares are undervalued relative to the "
+        '"Peer Group". Management may repurchase shares” is in Item 5.',
+        # A quote may open at the start of a later sentence in the same string.
+        'Item 5 says "Management may repurchase shares" after "We believe our shares are '
+        'undervalued relative to the".',
     ],
-    ids=["straight", "curly-with-inner-quotes", "across-a-line-break"],
+    ids=["straight", "curly-with-inner-quotes", "across-a-line-break", "second-sentence"],
 )
 def test_a_verbatim_quote_may_contain_a_verdict_phrase(note: str) -> None:
     assert reasons(note) == []
@@ -65,6 +69,9 @@ def test_a_verbatim_quote_may_contain_a_verdict_phrase(note: str) -> None:
         # A scare quote: verbatim, but it says nothing beyond the phrase.
         'The shares are "undervalued".',
         "The shares are “undervalued.”",
+        # Verbatim fragments lifted from mid-sentence: Glint's subject, the filing's verdict.
+        'The shares "are undervalued".',
+        "Overall: “undervalued relative” to peers.",
         # Unquoted, even though every word is in the filing.
         "We believe our shares are undervalued relative to the peer group.",
     ],
@@ -75,6 +82,8 @@ def test_a_verbatim_quote_may_contain_a_verdict_phrase(note: str) -> None:
         "case-changed",
         "scare-quote",
         "scare-quote-curly",
+        "mid-sentence-fragment",
+        "mid-sentence-fragment-curly",
         "unquoted-copy",
     ],
 )
@@ -111,6 +120,19 @@ def test_a_quote_must_come_from_one_input_string() -> None:
     inputs = {"a": "Some say the shares are undervalued", "b": "by the market"}
     note = Note(note='"the shares are undervalued by the market"', conviction=0.4)
     assert check(note, source_text(inputs, None), RULES) != []
+    # Nor is a curly quote that carries the JSON between the two strings along with it.
+    stitched = Note(
+        note='“Some say the shares are undervalued",\n  "b": "by the market”', conviction=0.4
+    )
+    assert check(stitched, source_text(inputs, None), RULES) != []
+
+
+def test_a_quote_field_may_start_mid_sentence() -> None:
+    """An evidence span is a quote by its field's name, so it needn't open a sentence; it still
+    says more than the phrase."""
+    src = source_text(INPUTS, None)
+    span = Quoted(label="deflected", quote="our shares are undervalued relative to the")
+    assert check(span, src, RULES) == []
 
 
 def test_the_fund_surface_is_unchanged() -> None:

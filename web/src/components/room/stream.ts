@@ -43,13 +43,17 @@ export function applyEvent(d: Debate, ev: RoomEvent): Debate {
 /**
  * One debate, kept current while it runs (WT-54, in place of WT-48's polling). The event stream
  * says when a turn, a check or the decision is stored, and each event goes straight into the
- * page; when the status changes the debate is read once more, so the page ends on the stored
- * record. If the stream can't be opened (mock mode has none, or a proxy refuses it) the page
- * asks again every two seconds instead. A debate that isn't running is read once.
+ * page; when the debate stops running it is read once more, so the page ends on the stored
+ * record. If the stream can't be opened (mock mode has none, the browser has no EventSource, or
+ * a proxy refuses it) the page asks again every two seconds instead. A debate that isn't running
+ * is read once.
  */
 export function useLiveDebate(id: string) {
   const client = useQueryClient();
-  const [polling, setPolling] = useState(isMockMode());
+  // Mock mode has no event stream, and a browser without EventSource can't follow one.
+  const [polling, setPolling] = useState(
+    () => isMockMode() || typeof EventSource === "undefined",
+  );
   const q = useQuery({
     queryKey: queryKeys.debate(id),
     queryFn: () =>
@@ -66,7 +70,7 @@ export function useLiveDebate(id: string) {
   });
   const running = q.data?.debate.status === "running";
   useEffect(() => {
-    if (!running || polling || typeof EventSource === "undefined") return;
+    if (!running || polling) return;
     const key = queryKeys.debate(id);
     const source = new EventSource(
       `${apiBaseUrl()}/api/room/debates/${encodeURIComponent(id)}/events`,
@@ -81,14 +85,18 @@ export function useLiveDebate(id: string) {
       client.setQueryData<DebateResponse>(key, (old) =>
         old ? { ...old, debate: applyEvent(old.debate, ev) } : old,
       );
-      if (ev.kind === "status") void client.invalidateQueries({ queryKey: key });
+      // The debate has moved on (awaiting you, decided, stopped): every row before that status
+      // is stored, so read it once and end on the stored record. Not while it runs: a read in
+      // flight could land after a newer event and undo it, and the stream never sends it again.
+      if (ev.kind === "status" && ev.status && ev.status !== "running")
+        void client.invalidateQueries({ queryKey: key });
     };
     for (const kind of EVENT_KINDS) source.addEventListener(kind, onEvent);
     source.onerror = () => {
-      // CLOSED: it never opened, so ask on a timer. CONNECTING: the browser is reconnecting
-      // after the stream ended or dropped; read the debate once so nothing is missed.
+      // CLOSED: it never opened, or the server refused it, so ask on a timer instead.
+      // CONNECTING: the browser reconnects by itself, and the new stream sends every stored item
+      // again (applyEvent leaves the ones already here alone), so nothing is read meanwhile.
       if (source.readyState === EventSource.CLOSED) setPolling(true);
-      void client.invalidateQueries({ queryKey: key });
     };
     return () => source.close();
   }, [running, polling, id, client]);

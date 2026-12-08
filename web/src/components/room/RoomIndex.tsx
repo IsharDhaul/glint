@@ -127,9 +127,10 @@ function StartDebate() {
           {err instanceof ApiError
             ? err.message
             : "The debate didn't start. Nothing was spent."}{" "}
-          {noReport && (
+          {noReport && start.variables && (
+            // The company that was refused, not whatever is typed now.
             <Link
-              href={`/research/${encodeURIComponent(name)}`}
+              href={`/research/${encodeURIComponent(start.variables.ticker)}`}
               className="font-normal text-brand underline underline-offset-2"
             >
               Make its research report
