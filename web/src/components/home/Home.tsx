@@ -12,6 +12,7 @@ import { Slider } from "@/components/ui/Slider";
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { DateText } from "@/components/ui/Type";
 import { useMeta, useMetrics } from "@/lib/api/hooks";
+import { callsEnabled } from "@/lib/features";
 import type { ForestPhoto } from "@/lib/forest";
 import { formatCount, formatDate, formatDateEt, formatFrac, formatUsd } from "@/lib/format";
 
@@ -22,6 +23,8 @@ import { formatCount, formatDate, formatDateEt, formatFrac, formatUsd } from "@/
 
 const PRIMARY = "inline-flex h-11 items-center rounded-control bg-brand px-5 text-prose font-medium text-on-brand transition-colors duration-150 ease-out hover:bg-brand/90";
 const SECONDARY = "inline-flex h-11 items-center rounded-control border border-line-strong bg-paper/70 px-5 text-prose text-ink transition-colors duration-150 ease-out hover:border-ink-soft";
+// The call reader's section and the copy that names calls show only while its flag is on (WT-61).
+const CALLS = callsEnabled();
 const WRAP = "mx-auto w-full max-w-290 px-4 sm:px-10";
 const H2 = "font-display text-headline font-medium text-ink";
 
@@ -361,7 +364,7 @@ export function Home() {
           {(
             [
               ["home-trunks", "It finds", "Screens the whole market on metrics computed from filings, and shows exactly who was removed at each step and why."],
-              ["home-teal-mist", "It reasons", "Writes a research report where every figure links to its source, and reads earnings calls for hedging and unanswered questions."],
+              ["home-teal-mist", "It reasons", `Writes a research report where every figure links to its source${CALLS ? ", and reads earnings calls for hedging and unanswered questions" : ""}.`],
               ["home-tall-trees", "It decides", "Three agents propose, challenge and size each trade. The mandate's limits are enforced in code, and you approve."],
             ] as const
           ).map(([photo, title, body]) => (
@@ -402,26 +405,28 @@ export function Home() {
         </ol>
       </section>
 
-      {/* 5. Call reader */}
-      <Backdrop photo="calls-mist" shade="side" className="my-8">
-        <section aria-labelledby="calls-h" className={`${WRAP} grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]`}>
-          <div>
-            <h2 id="calls-h" className={`${H2} max-w-160`}>
-              Hear what management didn&apos;t quite say
-            </h2>
-            <p className="mt-4 max-w-140 text-prose text-ink">
-              The call reader counts hedging, measures tone, and marks questions that went unanswered, against the same company&apos;s earlier calls. For now it reads fictional
-              calls written to test it; real companies have no transcript source yet.
-            </p>
-            <p className="mt-6">
-              <Link href="/calls" className={SECONDARY}>
-                Read a call
-              </Link>
-            </p>
-          </div>
-          <CallSample />
-        </section>
-      </Backdrop>
+      {/* 5. Call reader: hidden while its flag is off (WT-61, DUNE.md D8). */}
+      {CALLS && (
+        <Backdrop photo="calls-mist" shade="side" className="my-8">
+          <section aria-labelledby="calls-h" className={`${WRAP} grid items-center gap-10 py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]`}>
+            <div>
+              <h2 id="calls-h" className={`${H2} max-w-160`}>
+                Hear what management didn&apos;t quite say
+              </h2>
+              <p className="mt-4 max-w-140 text-prose text-ink">
+                The call reader counts hedging, measures tone, and marks questions that went unanswered, against the same company&apos;s earlier calls. For now it reads fictional
+                calls written to test it; real companies have no transcript source yet.
+              </p>
+              <p className="mt-6">
+                <Link href="/calls" className={SECONDARY}>
+                  Read a call
+                </Link>
+              </p>
+            </div>
+            <CallSample />
+          </section>
+        </Backdrop>
+      )}
 
       {/* 6. Every number has roots */}
       <Backdrop photo="home-fern" shade="side">
@@ -470,7 +475,7 @@ export function Home() {
             "Does free cash flow cover the buyback?",
             "How exposed is it if rates stay high?",
             "Why are receivables growing faster than revenue?",
-            "What did management avoid answering on the last call?",
+            ...(CALLS ? ["What did management avoid answering on the last call?"] : []),
             "Who would this screen have missed?",
           ].map((q) => (
             <li key={q} className="rounded-full bg-paper px-4 py-2 text-label text-ink-soft ring-1 ring-line">
@@ -509,7 +514,7 @@ export function Home() {
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
-              ["Here now", "The screener, company pages, research reports, annual reports in the filing's own words, the call reader, the agent room and the fund with its ledger."],
+              ["Here now", `The screener, company pages, research reports, annual reports in the filing's own words, ${CALLS ? "the call reader, " : ""}the agent room and the fund with its ledger.`],
               ["Being built", "The pitch written out in words, and starting a debate or a report from the page."],
               ["Later, behind gates", "Agents acting on their own inside the mandate, once a track record earns it. Real capital only after a separate, written gate."],
             ].map(([t, b]) => (
