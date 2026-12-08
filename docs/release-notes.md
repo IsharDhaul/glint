@@ -1,4 +1,113 @@
-# Glint v0.1.0 release notes
+# Glint v0.2.0 release notes
+
+Milestone M7 (PLAN.md §6): research, pitches and the call reader, on the Lamplight interface.
+Glint stays a fundamentals-first screener of SEC filings (tier 1) and end-of-day prices (labelled
+tier 2). v0.2.0 adds what comes after a screen: a sourced report on one company, a valuation you
+can move, a pitch deck, fictional earnings calls read for stress, and a paper fund with an agent
+room. Paper money only. Educational tool, not investment advice.
+
+Release build: `20261205T221429Z` (fundamentals as of 2026-12-04 04:52 UTC, prices to the
+2026-12-03 close). Checked on a copy of the user database; the real `data/user.sqlite` was not
+written by the release checks (WT-52.md).
+
+## M7 criteria
+
+| Criterion (PLAN.md §6) | Evidence | Status |
+|---|---|---|
+| Save screens | Saved screens with run history and diffs, watchlists, export/import, `glint user backup` (WT-12 #100, WT-51 #138, #141); `/saved` and `/library` load clean on the real build at 1440 and 390 (`e2e/real/pages.spec.ts`); `saved.spec.ts`, `keyboard.spec.ts` in mock mode | ✅ |
+| Open a company and get a sourced report | `glint research` / "Make the plain report": every figure a claim with its source (filing accession, price or calculation), sections cite claims by id (WT-29 #116, WT-45 #130). Real build: AAPL's plain report, 106 claims in 8 sections from 3 filings; `glint smoke` checks every section's claims resolve to the report's build and its listed filings. Revenue, operating income, net income and market cap hand-checked against 10-K 0000320193-26-000026 and the 2026-12-03 close (WT-52.md) | ✅ |
+| Drag the DCF | DCF sliders on the report; the server computes every value, the UI only moves assumptions inside config ranges (WT-25 #111, WT-53 #144). Real build: ADBE's default case read through the real API (WT-53.md, real-build run); n/m cases (FCF ≤ 0, banks and insurers, foreign price basis) disable the sliders and say why | ✅ |
+| Export a pitch deck | `glint pitch TICKER --pptx`, "Download PowerPoint" and print to 16:9 pages (WT-32 + WT-47 #137, #141). Real build: AAPL long, 8 slides, each figure a claim of its report, sized at 15.0% by the mandate's limit checker. A plain pitch has figures and sizing but no prose: "What would change our mind" has no figures until the model layer writes it (WT-54) | ✅ (plain pitch) |
+| Read fictional calls with the stress highlights | 12 fictional companies × 8 calls, labelled fictional everywhere (principle 13; WT-28 #114); the stress read and the question classifier's labels with verbatim evidence (WT-30 #119); the call reader (WT-46 #128). Real build: 96 calls, the first with 7 questions labelled and 24 evidence spans (`glint smoke`) | ✅ |
+
+## What's new since v0.1.0
+
+- **Research:** a sourced report per company (WT-29), the annual report's text as sections and
+  verbatim excerpts (WT-24, WT-45), comps, DCF and reverse DCF from the build (WT-25), DCF sliders
+  and "Generate report" with the cost shown before anything is spent (WT-53).
+- **Pitches:** a plain long or short pitch from a report, a PowerPoint deck and a print layout
+  (WT-32, WT-47).
+- **Calls:** fictional transcripts with a seeded generator, a model-free stress read, and a
+  question classifier that says answered, partly answered or deflected with a quote (WT-28, WT-30,
+  WT-46).
+- **Paper fund and agent room:** a paper broker, hash-chained ledger, NAV against SPY, risk and the
+  drawdown brake (WT-26); the written mandate and the pure function that enforces it (WT-22); an
+  analyst, risk manager and portfolio manager who debate a trade the limit checker sizes, and you
+  decide (WT-33, WT-48). Without a model the room is empty (below).
+- **One gateway for every model call:** grounding, budget, metering, cache and replay (WT-21).
+  Any number in a model's prose must be in its inputs, or the answer is replaced by the plain view.
+- **Your work:** saved screens, run history and diffs, watchlists, export and import, backup, in
+  `data/user.sqlite`, which pipeline rebuilds never touch (WT-12, WT-51).
+- **Lamplight interface:** Home, the screener on the forest floor, company detail with price panes
+  against SPY, the report, the annual report, the call reader, the pitch canvas, the fund, the agent
+  room, the Lab's labelled replays, Library and Settings (WT-40 to WT-51, design in
+  `docs/design/HANDOFF.md`).
+- **Data:** prices in every build (WT-20); sector review, plausibility bounds and display names
+  (WT-19); EBIT fallback and convertible notes as debt where they are the only debt (#106, #107).
+- **Checked on real data (WT-52):** claim labels in words, the "mixed" basis spelled out, flag
+  evidence named with its unit and the reporting currency, New York dates, preset names that
+  describe rather than judge, the Fund page's photo, and `glint smoke` over the new pages.
+
+## The numbers
+
+- **Universe** (build `20261205T221429Z`): 7,956 companies with a ticker; default universe 5,204
+  (4,117 domestic, 1,087 foreign; 98 Up-Cs). Left out: not on a default exchange 1,937, not an
+  operating company 706, no XBRL facts 109. By kind across all 7,956: operating 7,163, fund 433,
+  SPAC 336, no listed common stock 24.
+- **Coverage** (core mean of 20 line items, default universe, `glint financials --coverage`):
+  domestic non-financial **84.1%** at TTM/MRQ (83.8% at v0.1.0) and 84.9% at the latest FY;
+  financial 59.4%; foreign 82.3%. Still under the 90% target (SPEC §1.7: recorded, not hidden).
+- **P0 null rates, domestic non-financials** (n = 3,407, `glint audit`): enterprise value 39.9%
+  (42.7% at v0.1.0), net debt 37.8%, debt/equity 45.0%, ROIC 62.1%, interest coverage 47.2%, P/E
+  50.7% (mostly losses), gross margin 38.1%, market cap 1.4%, price 0.3%.
+- **Latency** (`glint smoke --perf`, real build, other sessions loading the machine): screen with
+  10 filters and near misses p50 82.6 ms, **p95 134.4 ms** (budget 300); company p95 18.7 ms
+  (budget 150).
+
+## Verification
+
+- `make check`: engine 2,592 passed (10 skipped), web 750 passed (rebased on WT-53; CI green on
+  #145).
+- `glint smoke --perf` on the release build: **52/52** (presets, Appendix D companies, search, the
+  research, pitch, fund, agent-room and calls pages, two timings).
+- Every route on the release build at 1440 and 390: no failed API call, console or page error,
+  serious or critical axe violation, or sideways scroll (`npx playwright test -c e2e/real pages`,
+  51 passed).
+- `make e2e` (mock mode, on a machine loaded by other sessions): 301 of 341 passed in the full run.
+  Of the 40 failures (mostly timeouts), 39 passed on a one-worker rerun. The last,
+  `detail.spec.ts:14`, is a race in the test: it can click a row before the preset's results
+  arrive. It passed 5 of 5 when repeated.
+- Hand-checked: AAPL's revenue ($478,834M), operating income ($158,063M), net income ($132,175M)
+  against its 10-K, market cap $5.04T against the cover's 14,532,182,000 shares × $346.85, and the
+  SPY and AAPL closes against the raw price file (WT-52.md).
+- Review: WT-52's separate read-only reviewer (§8.8) found 2 scope slips, 3 display bugs and
+  missing tests; all fixed in #145 ("WT-52: review fixes"). Each merged worktree's own review is in
+  its decisions file.
+
+## Known limits
+
+See `docs/known-limits.md`. The ones a v0.2.0 user meets first:
+
+- **No model, no prose.** Without an API key the report is the plain view (every figure and its
+  source, no narrative), a pitch has figures and sizing but no written sections, and the agent room
+  has no debates. The live model layer is WT-54.
+- **The annual-report page needs `glint text TICKER` first** for a company whose 10-K hasn't been
+  fetched; the page never downloads.
+- **The calls' question labels come from a paid run** (`glint calls eval`, about $0.07), and the
+  calls are fictional, about fictional companies, labelled wherever they appear.
+- **Data findings from the real build, reported to their owners and not fixed in the UI**: JLHL's
+  margins above 10,000%, UNL's revenue growth of −508.8%, PARA's $13.2K market cap, comps claims
+  stamped with the fundamentals' date, AAPL's customer-share claims read from a receivables passage
+  (WT-52.md findings 12–16).
+
+## Decisions recorded for this release
+
+- The Nexus idea-generation session that v0.1.0 deferred is dropped (Ishar, 2026-12-07).
+- The Assay light theme is kept for later; nothing is built for it (Ishar, 2026-12-07).
+
+---
+
+# Glint v0.1.0 release notes (tagged 2026-11-26)
 
 Fundamentals-first US stock screener: SEC XBRL filings (tier 1), end-of-day prices (labelled
 tier 2), every metric with its formula, inputs, period basis and unit. Educational tool, not
