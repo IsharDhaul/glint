@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned actions in ci.yml current. Package security updates
+  # (uv, npm) come from Dependabot security updates in the repo settings.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
