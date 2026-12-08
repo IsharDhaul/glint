@@ -6,14 +6,14 @@
         "created_at": "2026-01-02T08:00:00Z",
         "direction": "short",
         "id": "mock-pitch-short",
-        "report_id": "mock-syn0001-0068",
+        "report_id": "mock-syn0001-0071",
         "ticker": "SYN0001"
       },
       {
         "created_at": "2026-01-02T08:00:00Z",
         "direction": "long",
         "id": "mock-pitch-long",
-        "report_id": "mock-syn0001-0068",
+        "report_id": "mock-syn0001-0071",
         "ticker": "SYN0001"
       }
     ]
@@ -26,22 +26,22 @@
         "direction": "long",
         "id": "mock-pitch-long",
         "prompt_version": null,
-        "report_id": "mock-syn0001-0068",
+        "report_id": "mock-syn0001-0071",
         "sections": [
           {
             "claim_ids": [
-              "mock-syn0001-0003",
               "mock-syn0001-0004",
               "mock-syn0001-0005",
               "mock-syn0001-0006",
               "mock-syn0001-0007",
-              "mock-syn0001-0010",
+              "mock-syn0001-0008",
               "mock-syn0001-0011",
-              "mock-syn0001-0028",
+              "mock-syn0001-0012",
               "mock-syn0001-0029",
               "mock-syn0001-0030",
               "mock-syn0001-0031",
-              "mock-syn0001-0032"
+              "mock-syn0001-0032",
+              "mock-syn0001-0033"
             ],
             "key": "thesis",
             "text": null,
@@ -49,7 +49,6 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0049",
               "mock-syn0001-0050",
               "mock-syn0001-0051",
               "mock-syn0001-0052",
@@ -61,7 +60,8 @@
               "mock-syn0001-0058",
               "mock-syn0001-0059",
               "mock-syn0001-0060",
-              "mock-syn0001-0061"
+              "mock-syn0001-0061",
+              "mock-syn0001-0062"
             ],
             "key": "variant_view",
             "text": null,
@@ -69,18 +69,20 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0000",
               "mock-syn0001-0001",
-              "mock-syn0001-0019",
+              "mock-syn0001-0002",
               "mock-syn0001-0020",
               "mock-syn0001-0021",
               "mock-syn0001-0022",
-              "mock-syn0001-0062",
+              "mock-syn0001-0023",
               "mock-syn0001-0063",
               "mock-syn0001-0064",
               "mock-syn0001-0065",
               "mock-syn0001-0066",
-              "mock-syn0001-0067"
+              "mock-syn0001-0067",
+              "mock-syn0001-0068",
+              "mock-syn0001-0069",
+              "mock-syn0001-0070"
             ],
             "key": "valuation",
             "text": null,
@@ -94,13 +96,13 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0008",
               "mock-syn0001-0009",
-              "mock-syn0001-0014",
-              "mock-syn0001-0016",
+              "mock-syn0001-0010",
+              "mock-syn0001-0015",
               "mock-syn0001-0017",
               "mock-syn0001-0018",
-              "mock-syn0001-0048"
+              "mock-syn0001-0019",
+              "mock-syn0001-0049"
             ],
             "key": "risks",
             "text": null,
@@ -134,22 +136,22 @@
         "direction": "short",
         "id": "mock-pitch-short",
         "prompt_version": null,
-        "report_id": "mock-syn0001-0068",
+        "report_id": "mock-syn0001-0071",
         "sections": [
           {
             "claim_ids": [
-              "mock-syn0001-0003",
               "mock-syn0001-0004",
               "mock-syn0001-0005",
               "mock-syn0001-0006",
               "mock-syn0001-0007",
-              "mock-syn0001-0010",
+              "mock-syn0001-0008",
               "mock-syn0001-0011",
-              "mock-syn0001-0028",
+              "mock-syn0001-0012",
               "mock-syn0001-0029",
               "mock-syn0001-0030",
               "mock-syn0001-0031",
-              "mock-syn0001-0032"
+              "mock-syn0001-0032",
+              "mock-syn0001-0033"
             ],
             "key": "thesis",
             "text": null,
@@ -157,7 +159,6 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0049",
               "mock-syn0001-0050",
               "mock-syn0001-0051",
               "mock-syn0001-0052",
@@ -169,7 +170,8 @@
               "mock-syn0001-0058",
               "mock-syn0001-0059",
               "mock-syn0001-0060",
-              "mock-syn0001-0061"
+              "mock-syn0001-0061",
+              "mock-syn0001-0062"
             ],
             "key": "variant_view",
             "text": null,
@@ -177,18 +179,20 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0000",
               "mock-syn0001-0001",
-              "mock-syn0001-0019",
+              "mock-syn0001-0002",
               "mock-syn0001-0020",
               "mock-syn0001-0021",
               "mock-syn0001-0022",
-              "mock-syn0001-0062",
+              "mock-syn0001-0023",
               "mock-syn0001-0063",
               "mock-syn0001-0064",
               "mock-syn0001-0065",
               "mock-syn0001-0066",
-              "mock-syn0001-0067"
+              "mock-syn0001-0067",
+              "mock-syn0001-0068",
+              "mock-syn0001-0069",
+              "mock-syn0001-0070"
             ],
             "key": "valuation",
             "text": null,
@@ -202,13 +206,13 @@
           },
           {
             "claim_ids": [
-              "mock-syn0001-0008",
               "mock-syn0001-0009",
-              "mock-syn0001-0014",
-              "mock-syn0001-0016",
+              "mock-syn0001-0010",
+              "mock-syn0001-0015",
               "mock-syn0001-0017",
               "mock-syn0001-0018",
-              "mock-syn0001-0048"
+              "mock-syn0001-0019",
+              "mock-syn0001-0049"
             ],
             "key": "risks",
             "text": null,

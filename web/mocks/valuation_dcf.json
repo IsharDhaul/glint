@@ -12,13 +12,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -16946100.548095
       },
       {
         "accession": null,
@@ -32,14 +32,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 54680791.313288
       },
       {
         "accession": null,
@@ -54,8 +51,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$16.9M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -76,13 +73,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -526519.58695
       },
       {
         "accession": null,
@@ -96,14 +93,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 14886008.139006
       },
       {
         "accession": null,
@@ -118,8 +112,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$526,520: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -204,13 +198,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 119661375.890546
       },
       {
         "accession": null,
@@ -224,14 +218,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 581797.401203
       },
       {
         "accession": null,
@@ -244,13 +235,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": -0.2102646642138647,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 3672.9452455345736
     },
     "set_by": "default",
     "ticker": "SYN0004"
@@ -268,13 +256,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -1046655184.764652
       },
       {
         "accession": null,
@@ -288,14 +276,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 272879913.477264
       },
       {
         "accession": null,
@@ -310,8 +295,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$1.0B: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -332,13 +317,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 1152579.370138
       },
       {
         "accession": null,
@@ -352,14 +337,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 21896465.042053
       },
       {
         "accession": null,
@@ -372,12 +354,12 @@
       }
     ],
     "result": {
-      "implied_growth": null,
+      "implied_growth": 0.8381179007562104,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($21.9M): no value is left per share, so it's not meaningful"
       },
-      "terminal_share": null,
+      "terminal_share": 0.569907156678085,
       "value_per_share": null
     },
     "set_by": "default",
@@ -396,13 +378,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 4262725808.4821
       },
       {
         "accession": null,
@@ -416,14 +398,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 366050098.965566
       },
       {
         "accession": null,
@@ -460,13 +439,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 50221966.513732
       },
       {
         "accession": null,
@@ -480,14 +459,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 26666743.079691
       },
       {
         "accession": null,
@@ -500,12 +476,12 @@
       }
     ],
     "result": {
-      "implied_growth": null,
+      "implied_growth": 0.2023221746765707,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Net debt ($1.1B) exceeds the DCF's enterprise value ($956.2M): no value is left per share, so it's not meaningful"
       },
-      "terminal_share": null,
+      "terminal_share": 0.5699071566780849,
       "value_per_share": null
     },
     "set_by": "default",
@@ -524,13 +500,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 870940.488132
       },
       {
         "accession": null,
@@ -544,14 +520,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 31032.467487
       },
       {
         "accession": null,
@@ -564,12 +537,12 @@
       }
     ],
     "result": {
-      "implied_growth": null,
+      "implied_growth": 0.13555167615352126,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Net debt ($30.0M) exceeds the DCF's enterprise value ($16.6M): no value is left per share, so it's not meaningful"
       },
-      "terminal_share": null,
+      "terminal_share": 0.5699071566780849,
       "value_per_share": null
     },
     "set_by": "default",
@@ -588,13 +561,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 181898981.625271
       },
       {
         "accession": null,
@@ -608,14 +581,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 238516806.295391
       },
       {
         "accession": null,
@@ -652,13 +622,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 75555890.064363
       },
       {
         "accession": null,
@@ -672,14 +642,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 27207868.681132
       },
       {
         "accession": null,
@@ -692,13 +659,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": -0.046182166923156055,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 40.86226852457062
     },
     "set_by": "default",
     "ticker": "SYN0011"
@@ -716,13 +680,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -27819016.13495
       },
       {
         "accession": null,
@@ -736,14 +700,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 16218738.187653
       },
       {
         "accession": null,
@@ -758,8 +719,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$27.8M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -780,13 +741,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 167513141.17484
       },
       {
         "accession": null,
@@ -800,14 +761,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 45803573.639157
       },
       {
         "accession": null,
@@ -820,13 +778,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": 0.1417636845571203,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 10.308708279664598
     },
     "set_by": "default",
     "ticker": "SYN0013"
@@ -844,13 +799,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 463921504.092275
       },
       {
         "accession": null,
@@ -864,14 +819,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 2523125891.927832
       },
       {
         "accession": null,
@@ -884,13 +836,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": 0.2520478474028382,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 3.207689686901996
     },
     "set_by": "default",
     "ticker": "SYN0014"
@@ -908,13 +857,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 35650013.860085
       },
       {
         "accession": null,
@@ -928,14 +877,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 23716776.627087
       },
       {
         "accession": null,
@@ -972,13 +918,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -499231818.097359
       },
       {
         "accession": null,
@@ -992,14 +938,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 353078296.674039
       },
       {
         "accession": null,
@@ -1014,8 +957,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$499.2M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -1036,13 +979,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 436308987.45853
       },
       {
         "accession": null,
@@ -1056,14 +999,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 282902137.515157
       },
       {
         "accession": null,
@@ -1076,13 +1016,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": 0.07912675798855581,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 33.92079826555571
     },
     "set_by": "default",
     "ticker": "SYN0017"
@@ -1100,13 +1037,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -29524861.30719
       },
       {
         "accession": null,
@@ -1120,14 +1057,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 16169269.258783
       },
       {
         "accession": null,
@@ -1142,8 +1076,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$29.5M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -1164,13 +1098,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 97851736.618979
       },
       {
         "accession": null,
@@ -1184,14 +1118,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 10456136.028472
       },
       {
         "accession": null,
@@ -1204,13 +1135,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": -0.0023514590330026963,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 110.4622158623851
     },
     "set_by": "default",
     "ticker": "SYN0019"
@@ -1228,13 +1156,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 2621479.808774
       },
       {
         "accession": null,
@@ -1248,14 +1176,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 5055919.961639
       },
       {
         "accession": null,
@@ -1268,13 +1193,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": 0.30511340380049007,
+      "note": null,
+      "terminal_share": 0.569907156678085,
+      "value_per_share": 6.983095423880833
     },
     "set_by": "default",
     "ticker": "SYN0020"
@@ -1292,13 +1214,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -53885641.247404
       },
       {
         "accession": null,
@@ -1312,14 +1234,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 402083595.920029
       },
       {
         "accession": null,
@@ -1356,13 +1275,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 166526533.473947
       },
       {
         "accession": null,
@@ -1376,14 +1295,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 363257336.855623
       },
       {
         "accession": null,
@@ -1420,13 +1336,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": -412846796.839127
       },
       {
         "accession": null,
@@ -1440,14 +1356,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 1405162513.954145
       },
       {
         "accession": null,
@@ -1462,8 +1375,8 @@
     "result": {
       "implied_growth": null,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Free cash flow (TTM) is −$412.8M: growing a negative or zero cash flow doesn't value the business, so the DCF is not meaningful"
       },
       "terminal_share": null,
       "value_per_share": null
@@ -1484,13 +1397,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 4925694.18158
       },
       {
         "accession": null,
@@ -1504,14 +1417,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 4774985.269009
       },
       {
         "accession": null,
@@ -1524,13 +1434,10 @@
       }
     ],
     "result": {
-      "implied_growth": null,
-      "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
-      },
-      "terminal_share": null,
-      "value_per_share": null
+      "implied_growth": 0.2767432929336209,
+      "note": null,
+      "terminal_share": 0.5699071566780849,
+      "value_per_share": 18.789591988271397
     },
     "set_by": "default",
     "ticker": "SYN0024"
@@ -1548,13 +1455,13 @@
         "accession": null,
         "name": "fcf_ttm",
         "note": {
-          "code": "MISSING_INPUT",
-          "message": "fcf_ttm: no TTM figures filed"
+          "code": "DERIVED_INPUT",
+          "message": "fcf_ttm = CFO − capex, TTM (derived)"
         },
-        "period_end": null,
+        "period_end": "2025-09-30",
         "source": "financials: fcf (CFO − capex), TTM",
         "unit": "usd",
-        "value": null
+        "value": 42236050.415326
       },
       {
         "accession": null,
@@ -1568,14 +1475,11 @@
       {
         "accession": null,
         "name": "diluted_shares",
-        "note": {
-          "code": "MISSING_INPUT",
-          "message": "diluted_shares: not reported"
-        },
-        "period_end": null,
+        "note": null,
+        "period_end": "2025-09-30",
         "source": "financials: diluted_shares (diluted weighted average), latest period",
         "unit": "score",
-        "value": null
+        "value": 67697132.500803
       },
       {
         "accession": null,
@@ -1588,12 +1492,12 @@
       }
     ],
     "result": {
-      "implied_growth": null,
+      "implied_growth": 0.4061692465407313,
       "note": {
-        "code": "MISSING_INPUT",
-        "message": "fcf_ttm: no TTM figures filed"
+        "code": "NEGATIVE_DENOMINATOR",
+        "message": "Net debt ($1.8B) exceeds the DCF's enterprise value ($804.1M): no value is left per share, so it's not meaningful"
       },
-      "terminal_share": null,
+      "terminal_share": 0.5699071566780849,
       "value_per_share": null
     },
     "set_by": "default",

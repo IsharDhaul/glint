@@ -31,7 +31,7 @@ test("opened on its own: no verdict, the header on the forest floor, sections as
 test("the price chart draws the build's closes against SPY and says prices are tier 2", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
   const price = page.getByRole("region", { name: "Price", exact: true });
-  await expect(price.locator("[data-price-chart]")).toHaveAttribute("data-ready", "true");
+  await expect(price.locator("[data-price-panes]")).toHaveAttribute("data-ready", "true");
   await expect(price).toContainText("a labelled second tier");
   await expect(price).toContainText(/\d+ sessions to 2026-01-01\. Closes are unadjusted\./);
 });
@@ -40,7 +40,7 @@ test("a company without prices in the build says so instead of drawing a chart",
   await page.goto("/screener/SYN0186?mock=ok");
   const price = page.getByRole("region", { name: "Price", exact: true });
   await expect(price).toContainText("This build has no daily prices for SYN0186, so there is no chart.");
-  await expect(price.locator("[data-price-chart]")).toHaveCount(0);
+  await expect(price.locator("[data-price-panes]")).toHaveCount(0);
 });
 
 test("next steps: C pins the company for comparison in the screener", async ({ page }) => {

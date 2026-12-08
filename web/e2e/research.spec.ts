@@ -15,8 +15,8 @@ test("R on a company's detail page opens its report on the tree-rings photo", as
 
 test("a plain report says why it has no narrative and shows every figure with its source", async ({ page }) => {
   await page.goto("/research/SYN0001?mock=ok");
-  await expect(page.getByRole("note")).toContainText("Plain view.");
-  await expect(page.getByRole("note")).toContainText("only the narrative is missing");
+  const plain = page.getByRole("note").filter({ hasText: "Plain view." }); // the valuation panel has notes of its own
+  await expect(plain).toContainText("only the narrative is missing");
   const key = page.getByRole("list", { name: "Key figures" });
   await expect(key.getByRole("listitem")).toHaveCount(4);
   await expect(key).toContainText("$1.53B");
@@ -24,7 +24,7 @@ test("a plain report says why it has no narrative and shows every figure with it
   const gross = numbers.getByRole("listitem").filter({ hasText: "Gross margin" }).first();
   await expect(gross).toContainText("64.4%");
   await expect(gross).toContainText("Glint metric, trailing twelve months");
-  await expect(page.getByRole("complementary", { name: "About this report" })).toContainText("68 sourced figures");
+  await expect(page.getByRole("complementary", { name: "About this report" })).toContainText("71 sourced figures");
   // A DCF assumption is labelled as a choice (principle 10).
   await expect(page.getByRole("region", { name: "Valuation" }).getByRole("listitem").filter({ hasText: "DCF assumption: growth" })).toContainText("A choice, not a fact");
 });

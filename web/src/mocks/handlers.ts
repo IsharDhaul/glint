@@ -3,6 +3,7 @@ import type { components } from "@/lib/api/types";
 import { decodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
+import { AssumptionError, mockDcf } from "./dcf";
 import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
 import { readScenario } from "./scenario";
@@ -152,6 +153,46 @@ export const handlers: HttpHandler[] = [
     );
   }),
 
+  // Valuation (WT-25, WT-53). The ranges and the default case are the engine's own answers
+  // (web/mocks/valuation_*.json). A DCF on other assumptions is the browser's port of the engine's
+  // method (mocks/dcf.ts), pinned to engine-computed cases by dcf.test.ts. Nothing is stored.
+  http.get("*/api/valuation/config", async () => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    return HttpResponse.json((await import("../../mocks/valuation_config.json")).default);
+  }),
+
+  http.get("*/api/valuation/:ticker/comps", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/valuation_comps.json")).default as unknown as Record<string, S["CompsResponse"]>;
+    const hit = all[String(params.ticker).toUpperCase()];
+    return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `The mock has comps for its first 25 companies only, not ${String(params.ticker)}`);
+  }),
+
+  http.get("*/api/valuation/:ticker/dcf", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/valuation_dcf.json")).default as unknown as Record<string, S["DcfResponse"]>;
+    const hit = all[String(params.ticker).toUpperCase()];
+    return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `The mock has a DCF for its first 25 companies only, not ${String(params.ticker)}`);
+  }),
+
+  http.post("*/api/valuation/:ticker/dcf", async ({ params, request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const all = (await import("../../mocks/valuation_dcf.json")).default as unknown as Record<string, S["DcfResponse"]>;
+    const base = all[String(params.ticker).toUpperCase()];
+    if (!base) return error(404, "UNKNOWN_TICKER", `The mock has a DCF for its first 25 companies only, not ${String(params.ticker)}`);
+    const config = (await import("../../mocks/valuation_config.json")).default as unknown as S["DcfConfigResponse"];
+    try {
+      return HttpResponse.json(mockDcf(base, (await request.json()) as S["DcfRequest"], config));
+    } catch (e) {
+      if (e instanceof AssumptionError) return HttpResponse.json<S["ErrorResponse"]>({ build_id: buildId, error: "INVALID_REQUEST", message: e.message, path: ["body", "assumptions"] }, { status: 422 });
+      throw e;
+    }
+  }),
+
   // Research reports (WT-29): the plain reports the fixture writes for the first synthetic tickers.
   http.get("*/api/research/:ticker", async ({ params }) => {
     const blocked = await gate();
@@ -161,7 +202,14 @@ export const handlers: HttpHandler[] = [
   }),
 
   // Making a report is the engine's work: mock mode holds plain reports for its first companies only.
-  http.post("*/api/research/:ticker", async () => (await gate()) ?? error(422, "INVALID_REQUEST", "Mock mode can't make a report: it holds sample reports for its first 25 companies only.")),
+  http.post("*/api/research/:ticker", async ({ request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const body = (await request.json().catch(() => null)) as { no_llm?: boolean } | null;
+    // A written report is a model run (WT-53): mock mode never calls one, whatever the meter shows.
+    if (body?.no_llm === false) return error(422, "INVALID_REQUEST", "Mock mode never calls a model, so it can't write a report. Run the API on a build with a model key to try it.");
+    return error(422, "INVALID_REQUEST", "Mock mode can't make a report: it holds sample reports for its first 25 companies only.");
+  }),
 
   // One stored report by its id (WT-29): the pitch page reads its report this way.
   http.get("*/api/research/reports/:id", async ({ params }) => {

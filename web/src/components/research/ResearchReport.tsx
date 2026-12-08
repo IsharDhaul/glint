@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
+import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
@@ -16,7 +17,10 @@ import { sourceHref } from "@/lib/company";
 import { formatCount, formatDateTimeEt } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { type Claim, claimLabel, claimSource, claimValue, isAssumption, metricClaim, type Report, revenueYears, type Section, sectionClaims } from "@/lib/research";
+import { GenerateReport } from "./GenerateReport";
+import { useGenerateReport } from "./useGenerateReport";
 import { GrowthRings } from "./GrowthRings";
+import { ValuationPanel } from "./ValuationPanel";
 
 type Names = ReadonlyMap<string, { name: string }>;
 const KEY_FIGURES = ["market_cap", "revenue_growth_yoy", "operating_margin", "pe_ttm"];
@@ -68,6 +72,7 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
           ))}
         </ul>
       )}
+      {section.key === "valuation" && <ValuationPanel ticker={report.ticker} />}
       {history.map((h) => (
         <div key={h.metric}>
           <h3 className="text-label font-semibold text-ink">{names.get(h.metric)?.name ?? h.metric.replaceAll("_", " ")}, by fiscal year</h3>
@@ -101,6 +106,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   const c = company.data?.company;
   const make = useMakePitch();
   const plain = useMakePlainReport(ticker);
+  const generate = useGenerateReport(ticker); // above the branches: a report arriving moves the card, not the run
   // A pitch is made in code from this report's figures and the mandate: no model is called.
   const pitchIt = (direction: "long" | "short") => {
     if (!report || make.isPending) return;
@@ -163,13 +169,16 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                 </Button>
               }
             >
-              The plain report is every figure with its source and no prose. It uses no model and costs nothing. For a report written by a model, run glint research {ticker}. Opening this page never starts a model.
+              The plain report is every figure with its source and no prose. It uses no model and costs nothing. A report written by a model costs money, so it has its own button below, with the cost shown first. Opening this page never starts a model.
               {plain.error && (
                 <span role="alert" className="mt-2 block text-neg">
                   {plain.error instanceof Error ? plain.error.message : "The report wasn't made. Try again."}
                 </span>
               )}
             </EmptyState>
+            <div className="mt-6">
+              <GenerateReport gen={generate} sections={null} plain={{ onMake: () => plain.mutate(), pending: plain.isPending }} />
+            </div>
           </div>
         ) : (
           <div className="grid gap-10 lg:grid-cols-[12rem_minmax(0,41.25rem)] lg:justify-center xl:grid-cols-[12rem_minmax(0,41.25rem)_16rem]">
@@ -191,6 +200,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                   <span className="font-semibold text-ink">Plain view.</span> {report.plain_reason ?? "This report has figures and sources but no narrative."}
                 </p>
               )}
+              <GenerateReport gen={generate} sections={report.sections.length} />
               <ul aria-label="Key figures" className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
                 {KEY_FIGURES.map((id) => {
                   const k = metricClaim(report, id);
@@ -265,6 +275,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
           <Link href={`/research/${encodeURIComponent(ticker)}/filing`} className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft">
             Annual report
           </Link>
+          <AddToWatchlist ticker={ticker} />
           {report && (
             <>
               <Button variant="primary" className="ml-auto" disabled={make.isPending} onClick={() => pitchIt("long")}>

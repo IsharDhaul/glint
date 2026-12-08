@@ -8,6 +8,8 @@ const names = new Map([
   ["revenue_ttm", { name: "Revenue (TTM)" }],
   ["pe_ttm", { name: "P/E" }],
 ]);
+const withDcf = (research as unknown as Record<string, { report: Report }>).SYN0004!.report; // a company whose DCF has a value
+const dcfClaim = (key: string) => withDcf.claims.find((c) => c.key === key)!;
 const claim = (key: string) => report.claims.find((c) => c.key === key)!;
 
 describe("research report helpers", () => {
@@ -17,6 +19,15 @@ describe("research report helpers", () => {
     expect(claimLabel(claim("comps.pe_ttm.median"), names)).toBe("P/E, peer median");
     expect(claimLabel(claim("dcf.assumption.growth"), names)).toBe("DCF assumption: growth");
     expect(claimLabel(claim("metric.roic"), names)).toBe("roic"); // unknown to the dictionary: its id, never a guess
+  });
+
+  it("names and shows the DCF's own figures: a per-share value is a price, a share count is a count", () => {
+    expect(claimLabel(dcfClaim("dcf.value_per_share"), names)).toBe("DCF value per share");
+    expect(claimLabel(dcfClaim("dcf.terminal_share"), names)).toBe("DCF: terminal value's share of the total");
+    expect(claimLabel(dcfClaim("dcf.implied_growth"), names)).toBe("DCF: growth the price implies");
+    expect(claimValue(dcfClaim("dcf.value_per_share"))).toBe("$3,672.95");
+    expect(claimValue(dcfClaim("dcf.input.price"))).toBe("$405.85");
+    expect(claimValue(dcfClaim("dcf.input.diluted_shares"))).toBe("581,797"); // not "581,797.40", not currency
   });
 
   it("shows a value in its own unit, and a count of years as a count", () => {

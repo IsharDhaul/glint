@@ -2,7 +2,7 @@
 // grouping a section's claims for reading. Values are never changed here, only labelled.
 
 import type { components } from "./api/types";
-import { formatCount, formatDate, formatValue } from "./format";
+import { formatCount, formatDate, formatPrice, formatValue } from "./format";
 
 type S = components["schemas"];
 export type Report = S["ResearchReport"];
@@ -13,6 +13,7 @@ type Names = ReadonlyMap<string, { name: string }>;
 const BASIS: Record<string, string> = { ttm: "trailing twelve months", fy: "fiscal year", mrq: "latest quarter", q: "quarter", daily: "daily close", mixed: "price and filings" };
 const COMPS_PART: Record<string, string> = { company: "this company", median: "peer median", percentile: "percentile among peers" };
 const DCF_ASSUMPTION: Record<string, string> = { growth: "Growth", discount_rate: "Discount rate", terminal_growth: "Terminal growth", years: "Years" };
+const DCF_RESULT: Record<string, string> = { value_per_share: "DCF value per share", terminal_share: "DCF: terminal value's share of the total", implied_growth: "DCF: growth the price implies" };
 const SOURCE_KIND: Record<S["ClaimSource"], string> = { metric: "Glint metric", line_item: "Filing line item", price: "Market price (tier 2)", valuation: "Valuation calculation", filing_text: "Filing text" };
 
 const metricName = (id: string, names: Names) => names.get(id)?.name ?? id.replaceAll("_", " ");
@@ -25,7 +26,8 @@ export function claimLabel(c: Claim, names: Names): string {
   if (kind === "comps" && a) return `${metricName(a, names)}, ${COMPS_PART[b ?? ""] ?? b}`;
   if (kind === "dcf" && a === "assumption") return `DCF assumption: ${(DCF_ASSUMPTION[b ?? ""] ?? b ?? "").toLowerCase()}`;
   if (kind === "dcf" && a === "input" && b) return `DCF input: ${metricName(b, names).toLowerCase()}`;
-  if (kind === "dcf" && b) return `DCF ${a}: ${b.replaceAll("_", " ")}`;
+  if (kind === "dcf" && a && !b) return DCF_RESULT[a] ?? `DCF ${a.replaceAll("_", " ")}`;
+  if (kind === "dcf" && b) return `DCF ${a ?? ""}: ${b.replaceAll("_", " ")}`;
   if (kind === "flag" && a) return `Flag evidence (${a.replaceAll("_", " ")}): ${metricName(b ?? "", names)}`;
   return c.key;
 }
@@ -33,6 +35,9 @@ export function claimLabel(c: Claim, names: Names): string {
 /** A claim's value in its own unit. A count of years is a count, not a score. */
 export function claimValue(c: Claim): string {
   if (c.key === "dcf.assumption.years") return `${formatCount(c.value)} years`;
+  // A share count is a count (not currency, no decimals); a per-share figure is a price, not "$3.67K".
+  if (c.key === "dcf.input.diluted_shares") return formatCount(c.value);
+  if (c.key === "dcf.value_per_share" || c.key === "dcf.input.price") return formatPrice(c.value);
   return formatValue(c.unit, c.value);
 }
 
