@@ -52,7 +52,7 @@
 | 53 | interactive research and detail | 11 | 🟦 | #144 | 2026-12-07 | | 1 | DCF sliders (server computes), comps, Generate report with cost first, crosshair panes, watchlist from a company's page (W). Closes M7 |
 | 54 | live model layer + first decision | 11 | ⬜ | | | | | Quote exemption in grounding, written pitch sections, first live debate decided by Ishar (gate day 0 for WT-35), SSE room, cross-role caching; tags v0.3.0 (M8). Budget $5 |
 | 55 | fund page and screener follow-ups | 12 | ⬜ | | | | | Queued after WT-52: ledger detail rows, risk fields (CONTRACT), secondary sort, excluded by reason, accounting standard, value provenance in the drawer, non_answer_note |
-| 56 | data follow-ups | 12 | ⬜ | | | | | Queued, engine only: ADBE DebtCurrent, KO short-term investments, NVRI predecessor, ADS-priced market caps, SIC mapping, universe defaults to config, null-reason audit, share-class triage |
+| 56 | data follow-ups | 12 | 🟦 | #152 | 2026-12-08 | | 1 | Queued, engine only: ADBE DebtCurrent, KO short-term investments, NVRI predecessor, ADS-priced market caps, SIC mapping, universe defaults to config, null-reason audit, share-class triage |
 
 ## Follow-ups after WT-09
 
