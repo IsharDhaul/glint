@@ -25,7 +25,7 @@ make dev          # UI on http://localhost:3000, API on :8000
 
 Or the UI alone, with no API: `NEXT_PUBLIC_GLINT_MOCK=1 make dev-web`.
 
-Web environment variables (read when the web app is built or started):
+Web environment variables (inlined when the web app is built, or read by `make dev-web`; a production build needs rebuilding after a change):
 
 | Variable | What |
 |---|---|

@@ -13,9 +13,12 @@ const PAGES = [
   "/screener",
   "/screener/SYN0001",
   "/research/SYN0001",
+  "/research/SYN0100",
   "/research/SYN0001/filing",
+  "/research/AAPL/filing",
   "/pitches",
   "/pitches/mock-pitch-long",
+  "/pitches/mock-pitch-short",
   "/fund",
   "/fund/room",
   "/fund/room/00000000000000000000000000000062",
@@ -27,6 +30,7 @@ const PAGES = [
   "/settings",
   "/lab",
   "/dev/kitchen-sink",
+  "/dev/hooks",
 ];
 
 async function expectNoCalls(page: Page, where: string) {
@@ -49,6 +53,18 @@ test("the narrow-screen Menu has no Calls item", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("menuitem", { name: /^Fund/ })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Calls/ })).toHaveCount(0);
+});
+
+test("no shortcut leads to calls: c is Compare, and does nothing with nothing pinned", async ({ page }) => {
+  await page.goto("/screener?mock=ok");
+  await expect(page.locator("tbody tr[data-index]").first()).toBeVisible();
+  await page.keyboard.press("c");
+  await page.waitForTimeout(300);
+  expect(new URL(page.url()).pathname).toBe("/screener");
+  await page.keyboard.press("g");
+  await page.keyboard.press("c");
+  await page.waitForTimeout(300);
+  expect(new URL(page.url()).pathname).not.toMatch(/^\/calls/);
 });
 
 test("the command palette offers no way to calls", async ({ page }) => {
