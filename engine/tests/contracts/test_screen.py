@@ -1,8 +1,10 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
+import glint.contracts.screen as screen_module
 from glint.contracts.enums import (
     Basis,
     Better,
@@ -14,7 +16,8 @@ from glint.contracts.enums import (
     Unit,
 )
 from glint.contracts.metrics import MetricDefinition, MetricRegistry
-from glint.contracts.screen import Group, Screen, Within, validate_against_registry
+from glint.contracts.screen import Group, Screen, Universe, Within, validate_against_registry
+from glint.contracts.universe_defaults import THRESHOLDS_PATH, load_universe_defaults
 
 PLAN_EXAMPLE: dict[str, Any] = {
     "dsl_version": 1,
@@ -314,3 +317,37 @@ def test_non_finite_values_rejected(value: Any) -> None:
     cmp = "between" if isinstance(value, list) else "gte"
     with pytest.raises(ValidationError, match="finite"):
         Screen.model_validate(screen_with({"metric": "roic", "cmp": cmp, "value": value}))
+
+
+# --- WT-56: the universe defaults are config's, not code's (principle 8) --------------------------
+
+
+def test_universe_defaults_come_from_config() -> None:
+
+    cfg = load_universe_defaults()
+    u = Universe()
+    assert u.avg_dollar_volume_min == cfg.avg_dollar_volume_min == 1_000_000
+    assert u.exclude_kinds == cfg.exclude_kinds
+    default = Universe.model_json_schema()["properties"]["avg_dollar_volume_min"]["default"]
+    assert default == cfg.avg_dollar_volume_min  # the committed schema documents what config says
+
+
+def test_a_changed_config_changes_the_defaults(tmp_path: Path) -> None:
+
+    text = (
+        THRESHOLDS_PATH.read_text()
+        .replace("avg_dollar_volume_min: 1000000", "avg_dollar_volume_min: 2500000")
+        .replace("exclude_kinds: [spac, fund, shell, no_common_equity]", "exclude_kinds: [spac]")
+    )
+    other = tmp_path / "thresholds.yaml"
+    other.write_text(text)
+    changed = load_universe_defaults(other)
+    assert changed.avg_dollar_volume_min == 2_500_000
+    assert [k.value for k in changed.exclude_kinds] == ["spac"]
+
+
+def test_the_contract_holds_no_copy_of_the_defaults() -> None:
+
+    source = Path(screen_module.__file__).read_text()
+    assert "1_000_000" not in source and "1000000" not in source
+    assert "Kind.SPAC" not in source and "Kind.SHELL" not in source

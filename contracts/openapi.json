@@ -12949,7 +12949,7 @@
               }
             ],
             "title": "Avg Dollar Volume Min",
-            "default": 1000000
+            "default": 1000000.0
           },
           "max_days_since_filing": {
             "anyOf": [

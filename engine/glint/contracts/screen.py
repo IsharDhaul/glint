@@ -28,6 +28,7 @@ from glint.contracts.enums import (
     Unit,
 )
 from glint.contracts.metrics import MetricRegistry
+from glint.contracts.universe_defaults import load_universe_defaults
 
 DSL_VERSION = 1
 MAX_GROUP_DEPTH = 3
@@ -111,15 +112,18 @@ class Universe(_Strict):
     exchanges: list[Exchange] = Field(default_factory=lambda: list(DEFAULT_EXCHANGES))
     sectors_include: list[Sector] = Field(default_factory=list[Sector])
     sectors_exclude: list[Sector] = Field(default_factory=list[Sector])
+    # The default kinds and dollar-volume floor are config's (thresholds.yaml `universe_defaults`).
     exclude_kinds: list[Kind] = Field(
-        default_factory=lambda: [Kind.SPAC, Kind.FUND, Kind.SHELL, Kind.NO_COMMON_EQUITY]
+        default_factory=lambda: list(load_universe_defaults().exclude_kinds)
     )
     include_foreign_filers: bool = True
     include_stale: bool = False
     include_no_facts: bool = False  # CIKs with tickers but no XBRL facts (§2.3)
     market_cap_min: float | None = Field(default=None, ge=0)
     market_cap_max: float | None = Field(default=None, ge=0)
-    avg_dollar_volume_min: float | None = Field(default=1_000_000, ge=0)
+    avg_dollar_volume_min: float | None = Field(
+        default=load_universe_defaults().avg_dollar_volume_min, ge=0
+    )
     max_days_since_filing: int | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
