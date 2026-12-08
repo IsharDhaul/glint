@@ -25,6 +25,7 @@ export const COLOR_TOKENS = [
   "ink-soft",
   "muted",
   "brand",
+  "brand-soft",
   "on-brand",
   "hand",
   "hand-ink",
@@ -43,7 +44,7 @@ export const COLOR_TOKENS = [
   "on-banner",
   "scrim",
 ] as const;
-export type ColorToken = (typeof COLOR_TOKENS)[number] | "chart-a" | "chart-c" | "row-hover";
+export type ColorToken = (typeof COLOR_TOKENS)[number] | "chart-a" | "chart-c" | "row-hover" | "up" | "down";
 
 /** `var(--name)`, for SVG attributes and inline styles that must follow the theme. */
 export const cssVar = (name: ColorToken): string => `var(--${name})`;

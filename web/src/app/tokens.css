@@ -2,7 +2,7 @@
    Tailwind; components use token classes only (no-raw-style.test.ts). */
 
 /* Design tokens: two themes from one set of roles (PLAN.md D11, §4.9). Night is the default and
-   carries the Lamplight direction (docs/design/HANDOFF.md, decisions in docs/decisions/WT-40.md);
+   carries the Dune direction (docs/design/DUNE.md §3, decisions in docs/decisions/WT-57.md);
    Assay, the light theme, is parked: it still works and passes every contrast rule.
    Components use token classes only (no-raw-style.test.ts); tokens.test.ts checks every rule
    for both themes. A [data-theme] attribute on any element re-themes everything inside it
@@ -12,61 +12,64 @@
 [data-theme="night"] {
   color-scheme: dark;
 
-  /* Lamplight (docs/design/HANDOFF.md §2): a green-black desk under a warm lamp. Surfaces rise
-     toward the light: well (inset), ground, paper, dune, raised. */
-  --well: oklch(12% 0.016 160);
-  --ground: oklch(15% 0.018 160);
-  --paper: oklch(19% 0.02 160);
-  --dune: oklch(23% 0.022 160);
-  --raised: oklch(26% 0.024 160);
+  /* Dune (DUNE.md §3): an espresso ground under a night sky, sand ink, a copper accent. Each value
+     is the DUNE.md hex written in oklch (it rounds back to the same hex). Surfaces rise toward
+     the reader: well (inset), ground, paper, dune, raised. */
+  --well: oklch(13.6% 0.006 71.3); /* #0A0806: tables, code, chart beds */
+  --ground: oklch(16.6% 0.008 67.2); /* #110E0B: the page */
+  --paper: oklch(20.4% 0.013 67); /* #1B1611: cards */
+  --dune: oklch(22.3% 0.015 67); /* #201A14: between card and raised (hover fills, tracks) */
+  --raised: oklch(24.1% 0.017 66.9); /* #251E17: lifted panels, menus */
   /* the top bar: the well's tone, darker than the ground */
-  --band: oklch(12% 0.016 160);
-  --band-ink: oklch(94% 0.025 90);
-  --band-soft: oklch(70% 0.025 100);
-  /* text tiers: sand ink, stepped in lightness */
-  --ink: oklch(94% 0.025 90);
-  --ink-soft: oklch(84% 0.03 90);
-  --muted: oklch(70% 0.025 100);
-  /* brand: the glint, a pale gold that behaves like light (tickers, kept, primary buttons);
-     the hand: violet, only for focus, selection and the user's edits */
-  --brand: oklch(88% 0.075 92);
-  --on-brand: oklch(19% 0.02 160);
-  --hand: oklch(74% 0.14 295);
-  --hand-ink: oklch(82% 0.1 295);
-  /* data: up, down and caution share one lightness, so none reads heavier than another */
-  --pos: oklch(76% 0.1 250);
-  --neg: oklch(76% 0.13 38);
-  --caution: oklch(76% 0.13 72);
-  --caution-wash: oklch(24% 0.03 85);
-  --nodata: oklch(58% 0.028 97);
-  /* lines: ink with alpha, so they blend into every surface */
-  --line: oklch(94% 0.025 90 / 0.09);
-  --line-strong: oklch(94% 0.025 90 / 0.4);
-  /* a chart series beyond brand and pos */
-  --chart-b: oklch(62% 0.045 155);
+  --band: oklch(13.6% 0.006 71.3);
+  --band-ink: oklch(91.8% 0.029 84.6);
+  --band-soft: oklch(64.2% 0.03 78.1);
+  /* text tiers: ink (titles, values), body, muted (captions) */
+  --ink: oklch(91.8% 0.029 84.6); /* #EDE3CF */
+  --ink-soft: oklch(78.7% 0.033 82.7); /* #C4B8A2 */
+  --muted: oklch(64.2% 0.03 78.1); /* #978B79 */
+  /* the accent: copper, one primary action per view, and links. brand-soft is its hover and
+     label tone. The hand is the highlight: the focus ring and the one selected thing. */
+  --brand: oklch(68.5% 0.106 61.2); /* #C98A52 */
+  --brand-soft: oklch(79.1% 0.07 70.9); /* #D8B48A */
+  --on-brand: oklch(20.4% 0.013 67); /* #1B1611 */
+  --hand: oklch(85.5% 0.095 80.1); /* #F0C987 */
+  --hand-ink: oklch(85.5% 0.095 80.1);
+  /* direction: up is blue, down is red. Copper never means direction. */
+  --pos: oklch(76% 0.1 249.7); /* #7FB6EE */
+  --neg: oklch(65.6% 0.167 25.3); /* #E5605A */
+  --caution: oklch(78.3% 0.13 89.7); /* #D9B44A: a yellow, clear of copper and of red */
+  --caution-wash: oklch(25.9% 0.031 87.9);
+  --nodata: oklch(58.5% 0.029 78.8);
+  /* lines: ink with alpha, so they blend into every surface. Strong is 38%, not DUNE's 34%:
+     34% gives 2.7:1 and a control's edge needs 3:1 (docs/decisions/WT-57.md). */
+  --line: oklch(91.8% 0.029 84.6 / 0.1);
+  --line-strong: oklch(91.8% 0.029 84.6 / 0.38);
+  /* a chart series beyond brand and pos: sand */
+  --chart-b: oklch(68.6% 0.044 81.6);
   /* the three agents' lanes (fund and agent room only), always with a role label */
   --agent-analyst: oklch(79% 0.07 210);
   --agent-risk: oklch(80% 0.08 25);
   --agent-pm: oklch(81% 0.09 125);
   /* synthetic banner and the Fictional label: ochre with dark text in both themes */
   --banner: oklch(75.1% 0.13 79.8);
-  --on-banner: oklch(19% 0.02 160);
-  /* overlays and depth: a top highlight plus a soft shadow lifts a surface toward the lamp */
-  --scrim: oklch(8% 0.01 160 / 0.6);
+  --on-banner: oklch(20.4% 0.013 67);
+  /* overlays and depth: a top highlight plus a soft shadow lifts a surface */
+  --scrim: oklch(8% 0.005 67 / 0.6);
   --shadow-overlay: 0 10px 30px oklch(0% 0 0 / 0.45);
   --shadow-edge: oklch(0% 0 0 / 0.5);
-  --shadow-card: inset 0 1px 0 oklch(94% 0.025 90 / 0.06);
-  --shadow-lift: inset 0 1px 0 oklch(94% 0.025 90 / 0.1), 0 0 0 1px oklch(94% 0.025 90 / 0.1), 0 30px 80px oklch(0% 0 0 / 0.6);
-  /* photo shade: the ground at three strengths, laid over forest photography */
-  --shade-soft: oklch(15% 0.018 160 / 0.3);
-  --shade: oklch(15% 0.018 160 / 0.55);
-  --shade-strong: oklch(15% 0.018 160 / 0.85);
+  --shadow-card: inset 0 1px 0 oklch(91.8% 0.029 84.6 / 0.06);
+  --shadow-lift: inset 0 1px 0 oklch(91.8% 0.029 84.6 / 0.1), 0 0 0 1px oklch(91.8% 0.029 84.6 / 0.1), 0 30px 80px oklch(0% 0 0 / 0.6);
+  /* the ground at three strengths, for text laid over the sky */
+  --shade-soft: oklch(16.6% 0.008 67.2 / 0.3);
+  --shade: oklch(16.6% 0.008 67.2 / 0.55);
+  --shade-strong: oklch(16.6% 0.008 67.2 / 0.85);
 }
 
 [data-theme="assay"] {
   color-scheme: light;
 
-  /* The user's three anchors are exact: forest #1F3D2B, sand #E8DCC4, purple #8B5CF6. */
+  /* The user's three anchors are exact: green #1F3D2B, sand #E8DCC4, purple #8B5CF6. */
   --ground: oklch(89.8% 0.035 84.6);
   --paper: oklch(95.9% 0.014 84.6);
   --dune: oklch(85.8% 0.042 85.3);
@@ -80,6 +83,7 @@
   --on-brand: oklch(95.9% 0.014 84.6);
   --hand: oklch(60.6% 0.219 292.7);
   --hand-ink: oklch(47.1% 0.228 286.4);
+  --brand-soft: oklch(40% 0.045 156.2);
   --pos: oklch(45% 0.118 253.9);
   --neg: oklch(45% 0.147 34.3);
   --caution: oklch(45% 0.095 68.7);
@@ -116,6 +120,12 @@
   --row-hover: color-mix(in oklab, var(--dune) 50%, var(--paper));
   --chart-a: var(--brand);
   --chart-c: var(--pos);
+  /* DUNE.md's names for direction: up is blue, down is red (never the copper accent) */
+  --up: var(--pos);
+  --down: var(--neg);
+  /* cards and raised panels let the sky through a little (DUNE.md §3: 86% and 90%) */
+  --paper-sky: color-mix(in oklab, var(--paper) 86%, transparent);
+  --raised-sky: color-mix(in oklab, var(--raised) 90%, transparent);
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--hand);
 }
 
@@ -204,6 +214,11 @@
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-paper-sky: var(--paper-sky);
+  --color-raised-sky: var(--raised-sky);
   --color-on-brand: var(--on-brand);
   --color-hand: var(--hand);
   --color-hand-ink: var(--hand-ink);

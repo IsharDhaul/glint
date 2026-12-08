@@ -52,7 +52,7 @@ const contrast = (a: Lin, b: Lin) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.m
 const ratio = (theme: Theme, fg: string, bg: string) => contrast(over(token(theme, fg), toLinear(token(theme, bg))), toLinear(token(theme, bg)));
 
 const SURFACES = ["ground", "paper", "dune"];
-const TEXT = ["ink", "ink-soft", "muted", "brand", "hand-ink", "pos", "neg", "caution"];
+const TEXT = ["ink", "ink-soft", "muted", "brand", "brand-soft", "hand-ink", "pos", "neg", "caution"];
 const NON_TEXT = ["line-strong", "nodata", "chart-b", "agent-analyst", "agent-risk", "agent-pm"];
 
 describe.each(THEMES)("%s theme", (theme) => {
@@ -94,9 +94,12 @@ describe.each(THEMES)("%s theme", (theme) => {
     for (const fg of ["muted", "ink-soft", "brand"]) expect(on(fg, rowHover), `${fg} on row-hover`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("up, down and caution share one lightness, so none reads heavier", () => {
-    const Ls = ["pos", "neg", "caution"].map((n) => token(theme, n).L);
-    expect(Math.max(...Ls) - Math.min(...Ls)).toBeLessThanOrEqual(0.005);
+  it("up is blue and down is red (DUNE.md §3), so direction reads without the accent", () => {
+    const up = token(theme, "pos").H;
+    const down = token(theme, "neg").H;
+    expect(up).toBeGreaterThanOrEqual(220);
+    expect(up).toBeLessThanOrEqual(270);
+    expect(down).toBeLessThanOrEqual(40);
   });
 
   it("up and down differ in hue by at least 120°, so they never read as one colour", () => {
@@ -124,19 +127,44 @@ describe.each(THEMES)("%s theme", (theme) => {
   });
 });
 
-it("Lamplight's depth: the well sits below the ground, and raised above dune", () => {
+it("Dune's depth: the well sits below the ground, and raised above dune", () => {
   expect(token("night", "well").L).toBeLessThan(token("night", "ground").L);
   expect(token("night", "raised").L).toBeGreaterThan(token("night", "dune").L);
 });
 
-it("the glint stays a pale gold: light, low chroma, never a status colour", () => {
+it("the accent is copper and never a direction or warning colour", () => {
   const b = token("night", "brand");
-  expect(b.L).toBeGreaterThanOrEqual(0.85);
-  expect(b.C).toBeLessThanOrEqual(0.09);
+  expect(b.H).toBeGreaterThanOrEqual(45);
+  expect(b.H).toBeLessThanOrEqual(75);
   for (const status of ["pos", "neg", "caution"]) {
     const d = Math.abs(b.H - token("night", status).H);
-    expect(Math.min(d, 360 - d), `brand vs ${status}`).toBeGreaterThanOrEqual(15);
+    expect(Math.min(d, 360 - d), `brand vs ${status}`).toBeGreaterThanOrEqual(25);
   }
+});
+
+const hex = (t: Token) =>
+  toLinear(t)
+    .map((c) => Math.round(enc(c) * 255).toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+
+it("Night is DUNE.md §3 exactly", () => {
+  const dune: Record<string, string> = {
+    ground: "110E0B",
+    paper: "1B1611",
+    raised: "251E17",
+    well: "0A0806",
+    ink: "EDE3CF",
+    "ink-soft": "C4B8A2",
+    muted: "978B79",
+    brand: "C98A52",
+    "brand-soft": "D8B48A",
+    hand: "F0C987",
+    "on-brand": "1B1611",
+    pos: "7FB6EE",
+    neg: "E5605A",
+  };
+  for (const [name, want] of Object.entries(dune)) expect(hex(token("night", name)), name).toBe(want);
 });
 
 it("Night is darker than Assay on every surface", () => {
@@ -144,11 +172,6 @@ it("Night is darker than Assay on every surface", () => {
 });
 
 it("Assay keeps the user's three anchors exact", () => {
-  const hex = (t: Token) =>
-    toLinear(t)
-      .map((c) => Math.round(enc(c) * 255).toString(16).padStart(2, "0"))
-      .join("")
-      .toUpperCase();
   expect(hex(token("assay", "brand"))).toBe("1F3D2B");
   expect(hex(token("assay", "ground"))).toBe("E8DCC4");
   expect(hex(token("assay", "hand"))).toBe("8B5CF6");
