@@ -47,6 +47,33 @@ export const DEFAULT_COLUMNS = ["ticker", "name", "sector", "market_cap"];
 const CATEGORICAL = new Set(["ticker", "name", "sector", "exchange", "kind"]);
 export const RANK_SCORE = "rank_score";
 
+/**
+ * The engine's order, plus the DSL's tie-breakers (`sort.then`), as the API applies them: each key
+ * in turn with nulls last, then ticker ascending (contracts/screen.py `Sort`). The browser engine
+ * orders by the first key only, so the mock applies the rest here.
+ */
+function orderAll(engine: ScreenEngine, screen: Screen, ev: ReturnType<ScreenEngine["evaluate"]>): number[] {
+  const base = engine.order(screen, ev);
+  const then = screen.sort?.then ?? [];
+  if (!screen.sort || then.length === 0) return base;
+  const keys = [{ by: screen.sort.by, dir: screen.sort.dir ?? "desc" }, ...then.map((k) => ({ by: k.by, dir: k.dir ?? "desc" }))];
+  const value = (by: string, i: number) => (by === RANK_SCORE ? (ev.scores.get(i)?.score ?? null) : engine.cell(by, i));
+  const tick = engine.store.rows.ticker;
+  return [...base].sort((a, b) => {
+    for (const k of keys) {
+      const x = value(k.by, a);
+      const y = value(k.by, b);
+      if (x === null || y === null) {
+        if (x !== y) return x === null ? 1 : -1;
+        continue;
+      }
+      const c = typeof x === "string" || typeof y === "string" ? (String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0) : Number(x) - Number(y);
+      if (c !== 0) return k.dir === "asc" ? c : -c;
+    }
+    return (tick[a] as string) < (tick[b] as string) ? -1 : (tick[a] as string) > (tick[b] as string) ? 1 : 0;
+  });
+}
+
 export function responseColumns(screen: Screen): string[] {
   return screen.columns && screen.columns.length > 0 ? screen.columns : DEFAULT_COLUMNS;
 }
@@ -92,8 +119,7 @@ export function mockScreen(data: MockData, screen: Screen, opts: { empty?: boole
   if (opts.empty) ev.funnel.at(-1)!.label = "Empty-results scenario (?mock=empty)";
   const byCik = new Map(data.rows.map((r) => [r.cik, r]));
   const cols = responseColumns(run);
-  const results = engine
-    .order(run, ev)
+  const results = orderAll(engine, run, ev)
     .slice(0, run.limit)
     .map((i) => {
       const row = byCik.get(engine.store.rows.cik[i] as string) as MockRow;
@@ -226,20 +252,32 @@ export function mockHistoryPoints(data: MockData, cik: string, metric: string): 
   );
 }
 
-/** CSV for /api/screen/export: visible columns + as-of stamps + null-reason notes (SPEC §2.12). */
+/**
+ * CSV for /api/screen/export (SPEC §2.12), in the API's shape (api/routers/screen.py
+ * `_export_rows`): `rank` first when the screen is ranked, `ticker` when the columns leave it
+ * out, the columns, the as-of stamps, then the notes ("id: CODE (message)", sorted, for exported
+ * cells; a null rank carries rank_score's reason).
+ */
 export function mockCsv(res: S["ScreenResponse"], screen: Screen): string {
   const cols = responseColumns(screen);
+  const ranked = Boolean(screen.rank);
+  const addTicker = !cols.includes("ticker");
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  const header = [...cols, "as_of_fundamentals", "as_of_prices", "notes"];
+  const header = [...(ranked ? ["rank"] : []), ...(addTicker ? ["ticker"] : []), ...cols, "as_of_fundamentals", "as_of_prices", "notes"];
   const lines = res.results.map((row) => {
-    const notes = Object.entries(row.notes)
-      .map(([k, n]) => `${k}: ${n.code}`)
+    const notes = Object.entries(row.notes).filter(([k]) => cols.includes(k));
+    if (ranked && row.rank == null && row.notes[RANK_SCORE]) notes.push(["rank", row.notes[RANK_SCORE]]);
+    const noteText = notes
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, n]) => `${k}: ${n.code} (${n.message})`)
       .join("; ");
     return [
+      ...(ranked ? [row.rank == null ? "" : String(row.rank)] : []),
+      ...(addTicker ? [row.ticker] : []),
       ...cols.map((c) => (row.values[c] === null || row.values[c] === undefined ? "" : String(row.values[c]))),
       res.as_of.fundamentals ?? "",
       res.as_of.prices ?? "",
-      notes,
+      noteText,
     ]
       .map((x) => esc(String(x)))
       .join(",");

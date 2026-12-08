@@ -5,7 +5,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { IconSwap } from "@/components/ui/IconSwap";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { memo } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { MetricValue } from "@/components/ui/MetricValue";
@@ -13,9 +13,9 @@ import { shownName } from "@/lib/names";
 import { NullValue } from "@/components/ui/NullValue";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatCount, formatValue } from "@/lib/format";
-import { effectiveSort } from "@/lib/screen/columns";
 import type { MetricDefinition, ResultRow, Screen } from "@/lib/screen/types";
 import { columnDef, type ColumnDef } from "./columns";
+import { sortKeys } from "./sort";
 
 // Table settings (decisions file): core features only. Sorting is server-side because the API
 // applies `limit` after sorting, so the table never re-orders rows itself.
@@ -64,7 +64,8 @@ export const ResultsTable = memo(function ResultsTable({
   onOpen: (ticker: string) => void;
   /** "o" on a row: the full company page. */
   onOpenPage?: (ticker: string) => void;
-  onSort: (column: string, numeric: boolean) => void;
+  /** `shift`: shift-click, which adds the column as a tie-breaker (sort.ts). */
+  onSort: (column: string, numeric: boolean, shift: boolean) => void;
   actions?: ReactNode;
   /** Badge columns the response carries (only live metrics are requested). */
   badges: string[];
@@ -84,7 +85,8 @@ export const ResultsTable = memo(function ResultsTable({
   const [hovered, setHovered] = useState<string | null>(null);
   // Touch screens keep a "hover" after a tap, which would leave one row's tick showing.
   const canHover = useMediaQuery("(hover: hover)", true);
-  const sort = effectiveSort(screen);
+  const keys = sortKeys(screen);
+  const sortHint = useId();
 
   const tableColumns = useMemo(() => {
     const meta = (def: ColumnDef, kind: Meta["kind"]): Meta => ({ def, kind });
@@ -162,6 +164,9 @@ export const ResultsTable = memo(function ResultsTable({
         className={`fade-x-end max-h-[70dvh] overflow-auto rounded-panel bg-paper shadow-card ring-1 ring-line transition-opacity duration-200 ${pending ? "opacity-50" : ""}`}
         data-testid="results-scroll"
       >
+        <p id={sortHint} className="sr-only">
+          Click to sort by this column. Shift-click to add it as a tie-breaker, up to two.
+        </p>
         <table className="w-full border-collapse text-cell" aria-rowcount={tableRows.length + 1}>
           <thead className="sticky top-0 z-20 bg-dune text-left text-meta text-muted">
             {table.getHeaderGroups().map((group) => (
@@ -169,13 +174,15 @@ export const ResultsTable = memo(function ResultsTable({
                 {group.headers.map((h) => {
                   const { def, kind } = h.column.columnDef.meta as Meta;
                   const sortable = kind === "value" || kind === "ticker" || kind === "flags" || kind === "coverage";
-                  const sorted = sort.by === h.column.id ? sort.dir : null;
+                  const at = keys.findIndex((k) => k.by === h.column.id);
+                  const sorted = at === -1 ? null : keys[at]!.dir;
                   const label = kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label;
                   return (
                     <th
                       key={h.id}
                       scope="col"
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : sortable ? "none" : undefined}
+                      // aria-sort marks the first key only (one per table); tie-breakers say their place in the label.
+                      aria-sort={at === 0 ? (sorted === "asc" ? "ascending" : "descending") : sortable ? "none" : undefined}
                       className={`px-cell font-medium whitespace-nowrap ${def.numeric || kind === "flags" || kind === "coverage" ? "text-right" : ""} ${
                         kind === "ticker" ? "sticky-col sticky left-0 z-10 bg-dune" : ""
                       }`}
@@ -183,11 +190,18 @@ export const ResultsTable = memo(function ResultsTable({
                       {sortable ? (
                         <button
                           type="button"
-                          onClick={() => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage")}
+                          onClick={(e) => onSort(h.column.id, def.numeric || kind === "flags" || kind === "coverage", e.shiftKey)}
+                          aria-describedby={sortHint}
                           className={`inline-flex items-center gap-1 rounded-control hover:text-ink-soft ${sorted ? "text-ink-soft" : ""}`}
                         >
                           <HeaderLabel def={def} text={kind === "flags" ? "Flags" : kind === "coverage" ? "Coverage" : def.label} srText={label} />
                           <IconSwap name={sorted === "asc" ? "arrow-up" : sorted === "desc" ? "arrow-down" : null} names={["arrow-up", "arrow-down"]} weight={500} />
+                          {at > 0 && (
+                            <span data-sort-place={at + 1} className="num text-meta text-muted">
+                              <span aria-hidden>{at + 1}</span>
+                              <span className="sr-only">, tie-breaker {at}, {sorted === "asc" ? "ascending" : "descending"}</span>
+                            </span>
+                          )}
                         </button>
                       ) : (
                         def.label

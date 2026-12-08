@@ -23,6 +23,44 @@ test("sorting goes to the server and sets aria-sort", async ({ page }) => {
   await expect(page.getByRole("columnheader", { name: /Ticker/ })).toHaveAttribute("aria-sort", "ascending");
 });
 
+test("shift-click adds a tie-breaker the server applies; again flips it, a third time removes it", async ({ page }) => {
+  const sent = () => page.waitForRequest((r) => r.url().endsWith("/api/screen") && r.method() === "POST").then((r) => (r.postDataJSON() as { sort?: unknown }).sort);
+  let req = sent();
+  await page.getByRole("button", { name: "Sector" }).click();
+  expect(await req).toEqual({ by: "sector", dir: "asc" });
+  // From the keyboard: Shift+Enter on the header button is a shift-click.
+  req = sent();
+  const res = page.waitForResponse((r) => r.url().endsWith("/api/screen") && r.request().method() === "POST" && Boolean((r.request().postDataJSON() as { sort?: { then?: unknown[] } }).sort?.then?.length));
+  await page.getByRole("button", { name: "Market cap" }).focus();
+  await page.keyboard.press("Shift+Enter");
+  expect(await req).toEqual({ by: "sector", dir: "asc", then: [{ by: "market_cap", dir: "desc" }] });
+  // The (mock) server's order: sector A→Z, and within a sector the biggest company first, nulls last.
+  const body = (await (await res).json()) as { results: { sector: string | null; values: { market_cap?: number | null } }[] };
+  const pairs = body.results.map((r) => [r.sector ?? "", r.values.market_cap ?? null] as const);
+  let ties = 0;
+  for (let i = 1; i < pairs.length; i++) {
+    const [s0, m0] = pairs[i - 1]!;
+    const [s1, m1] = pairs[i]!;
+    expect(s0 <= s1, `row ${i}: sector order`).toBe(true);
+    if (s0 === s1) {
+      ties++;
+      expect(m0 === null ? m1 === null : m1 === null || m0 >= m1, `row ${i}: market cap within ${s0}`).toBe(true);
+    }
+  }
+  expect(ties).toBeGreaterThan(0);
+  const cap = page.getByRole("columnheader", { name: /^Market cap/ });
+  await expect(cap).toHaveAttribute("aria-sort", "none"); // aria-sort marks the first key only
+  await expect(cap.locator("[data-sort-place]")).toHaveText("2, tie-breaker 1, descending");
+  await expect(page.getByRole("columnheader", { name: "Sector" })).toHaveAttribute("aria-sort", "ascending");
+  req = sent();
+  await page.getByRole("button", { name: /^Market cap/ }).click({ modifiers: ["Shift"] });
+  expect(await req).toEqual({ by: "sector", dir: "asc", then: [{ by: "market_cap", dir: "asc" }] });
+  // The third removes it: back to the first step's screen, which is cached, so no request.
+  await page.getByRole("button", { name: /^Market cap/ }).click({ modifiers: ["Shift"] });
+  await expect(cap.locator("[data-sort-place]")).toHaveCount(0);
+  await expect(page.getByRole("columnheader", { name: "Sector" })).toHaveAttribute("aria-sort", "ascending");
+});
+
 test("column picker adds, reorders and hides a column", async ({ page }) => {
   await page.getByRole("button", { name: "Columns" }).click();
   await page.getByRole("textbox", { name: "Search columns" }).fill("roic");

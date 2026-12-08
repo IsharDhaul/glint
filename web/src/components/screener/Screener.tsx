@@ -11,6 +11,7 @@ import { ScreenEngine } from "@/lib/screen/engine";
 import { liveResponse, sameAnswer } from "@/lib/screen/live";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
+import { nextSortShift } from "./sort";
 import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns, withMetricColumn } from "@/lib/screen/columns";
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
@@ -116,9 +117,12 @@ export function Screener() {
     () => (engine && meta.data ? liveResponse(engine, deferredLiveScreen, engine.evaluate(deferredLiveScreen), meta.data.as_of, { limit: Infinity }) : undefined),
     [engine, deferredLiveScreen, meta.data],
   );
+  // The browser's engine orders rows by the first sort key only, so with tie-breakers
+  // (sort.then, WT-55) its rows would disagree with the server's: wait for the server's order.
+  const hasThen = (deferredLiveScreen.sort?.then?.length ?? 0) > 0;
   const live = useMemo(
-    () => (liveFull && liveFunnel ? { ...liveFull, funnel: liveFunnel, total: liveFunnel.at(-1)?.remaining ?? liveFull.total } : undefined),
-    [liveFull, liveFunnel],
+    () => (liveFull && liveFunnel && !hasThen ? { ...liveFull, funnel: liveFunnel, total: liveFunnel.at(-1)?.remaining ?? liveFull.total } : undefined),
+    [liveFull, liveFunnel, hasThen],
   );
   const serverCurrent = fresh !== undefined && !result.isPlaceholderData && settled === run;
   useEffect(() => {
@@ -261,7 +265,9 @@ export function Screener() {
   const tableColumns = useMemo(() => (deferredData ? responseColumns(deferredData, deferredScreen) : []), [deferredData, deferredScreen]);
   const openTicker = useStableCallback((t: string) => setTicker(t));
   const openPage = useStableCallback((t: string) => router.push(companyHref(t, settled.screen)));
-  const sortBy = useStableCallback((col: string, numeric: boolean) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) })));
+  const sortBy = useStableCallback((col: string, numeric: boolean, shift: boolean) =>
+    setScreen((s) => ({ ...s, sort: shift ? nextSortShift(s, col, numeric, () => nextSort(s, col, numeric)) : nextSort(s, col, numeric) })),
+  );
   const toggleNearMisses = useStableCallback((on: boolean) => setScreen((s) => ({ ...s, near_misses: on })));
   const nearMissLabel = useStableCallback((m: components["schemas"]["NearMiss"]) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label }));
   const setUserColumns = useStableCallback((cols: string[]) => setScreen((s) => setColumns(s, cols)));
