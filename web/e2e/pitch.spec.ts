@@ -30,7 +30,7 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   // Thesis: tiles beside revenue by fiscal year. The slide is paper, whatever the page's theme.
   await page.keyboard.press("ArrowRight");
   await expect(slide.getByRole("heading")).toHaveText("Thesis: growth, margins and returns");
-  await expect(slide).toHaveAttribute("data-theme", "assay");
+  await expect(slide).toHaveAttribute("data-theme", "paper"); // Dune's paper row, as in the deck
   const figures = slide.getByRole("list", { name: "Thesis: figures" }).getByRole("listitem");
   await expect(figures).toHaveCount(6);
   const bars = slide.getByRole("list", { name: "Revenue by fiscal year" }).getByRole("listitem");
