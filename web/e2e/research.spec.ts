@@ -15,8 +15,8 @@ test("R on a company's detail page opens its report on the tree-rings photo", as
 
 test("a plain report says why it has no narrative and shows every figure with its source", async ({ page }) => {
   await page.goto("/research/SYN0001?mock=ok");
-  await expect(page.getByRole("note")).toContainText("Plain view.");
-  await expect(page.getByRole("note")).toContainText("only the narrative is missing");
+  const plain = page.getByRole("note").filter({ hasText: "Plain view." }); // the valuation panel has notes of its own
+  await expect(plain).toContainText("only the narrative is missing");
   const key = page.getByRole("list", { name: "Key figures" });
   await expect(key.getByRole("listitem")).toHaveCount(4);
   await expect(key).toContainText("$1.53B");

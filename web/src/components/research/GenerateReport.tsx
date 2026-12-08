@@ -6,10 +6,9 @@ import { Provenance } from "@/components/ui/Provenance";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { ApiError } from "@/lib/api/client";
-import { useUsage } from "@/lib/api/hooks";
 import { formatCount, formatUsd } from "@/lib/format";
-import { blocker, costView, spentDuring } from "@/lib/generate";
-import { useGenerateReport } from "./useGenerateReport";
+import { blocker, caution, costView, spentDuring } from "@/lib/generate";
+import { useFreshUsage, type useGenerateReport } from "./useGenerateReport";
 
 /** Seconds since this mounted: it is mounted only while a run is going, so each run starts at zero. */
 function Elapsed() {
@@ -31,13 +30,11 @@ function Elapsed() {
  *
  * `sections`: how many sections the report has (a model call each), null while there is no report.
  */
-export function GenerateReport({ ticker, sections, plain }: { ticker: string; sections: number | null; plain?: { onMake: () => void; pending: boolean } }) {
-  const usage = useUsage();
-  const gen = useGenerateReport(ticker);
+export function GenerateReport({ gen, sections, plain }: { gen: ReturnType<typeof useGenerateReport>; sections: number | null; plain?: { onMake: () => void; pending: boolean } }) {
+  const usage = useFreshUsage();
   const [confirming, setConfirming] = useState(false);
   const box = useRef<HTMLElement>(null);
   const focus = (name: "start" | "ask") => box.current?.querySelector<HTMLButtonElement>(`[data-focus="${name}"]`)?.focus();
-  const [before, setBefore] = useState<NonNullable<typeof usage.data>>();
 
   useEffect(() => {
     if (confirming) focus("start");
@@ -45,13 +42,15 @@ export function GenerateReport({ ticker, sections, plain }: { ticker: string; se
 
   const u = usage.data;
   const cost = u ? costView(u, sections) : null;
-  const stop = u ? blocker(u, sections) : null;
-  const ranFor = gen.isDone ? spentDuring(before, u) : null;
+  const stop = u ? blocker(u) : null;
+  const warn = u && !stop ? caution(u, sections) : null;
+  const ranFor = gen.isDone ? spentDuring(gen.before, u) : null;
 
-  const begin = () => {
-    setBefore(usage.data);
+  // The meter is read again at the press, so the cost reported afterwards is this run's alone.
+  const begin = async () => {
+    const fresh = (await usage.refetch()).data;
     setConfirming(false);
-    gen.start();
+    gen.start(fresh ?? usage.data);
   };
 
   return (
@@ -82,7 +81,7 @@ export function GenerateReport({ ticker, sections, plain }: { ticker: string; se
           <dd className="text-ink" data-testid="estimate">
             {cost.estimate !== null ? (
               <>
-                <span className="num font-semibold">about {formatUsd(cost.estimate)}</span>, from {formatCount(cost.sectionCalls)} earlier section {cost.sectionCalls === 1 ? "call" : "calls"} this month × {formatCount(sections ?? 0)} sections
+                <span className="num font-semibold">about {formatUsd(cost.estimate)}</span>, the average of {formatCount(cost.sectionCalls)} earlier section {cost.sectionCalls === 1 ? "call" : "calls"} this month (cheaper cached calls included, so a first run can cost more) × {formatCount(sections ?? 0)} sections
               </>
             ) : cost.perSection !== null ? (
               <>One call per section; no report to count the sections of yet. The run stops at {formatUsd(cost.runCap)}.</>
@@ -99,6 +98,12 @@ export function GenerateReport({ ticker, sections, plain }: { ticker: string; se
         </p>
       )}
 
+      {warn && (
+        <p role="note" data-testid="caution" className="rounded-control bg-caution-wash px-3 py-2 text-label text-caution">
+          {warn}
+        </p>
+      )}
+
       {gen.isRunning ? (
         <p role="status" className="text-label text-ink">
           {gen.job?.status === "queued" ? "Queued" : "Writing"} · <Elapsed />. The server doesn&apos;t say how far along it is; the sections arrive together.
@@ -109,7 +114,7 @@ export function GenerateReport({ ticker, sections, plain }: { ticker: string; se
             This calls a model and is charged to your key{cost?.estimate != null ? <>: about <span className="num font-semibold">{formatUsd(cost.estimate)}</span>,</> : ","} never more than <span className="num font-semibold">{formatUsd(cost?.runCap ?? 0)}</span>.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button data-focus="start" variant="primary" onClick={begin}>
+            <Button data-focus="start" variant="primary" onClick={() => void begin()}>
               Start the run
             </Button>
             <Button

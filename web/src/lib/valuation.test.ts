@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import config from "../../mocks/valuation_config.json";
+import cases from "../../mocks/valuation_dcf_cases.json";
 import defaults from "../../mocks/valuation_dcf.json";
 import type { components } from "./api/types";
 import { bounds, type Choice, defaultsOf, rangeText, requestFor, sameChoice, setField, slidersCanHelp, valueText } from "./valuation";
@@ -79,5 +80,23 @@ describe("when the sliders can change the answer", () => {
     const rs = by((x) => ["NOT_APPLICABLE_SECTOR", "FOREIGN_PRICE_BASIS"].includes(x.result.note?.code ?? ""));
     expect(rs.length).toBeGreaterThan(0);
     for (const r of rs) expect(slidersCanHelp(r)).toBe(false);
+  });
+});
+
+describe("slidersCanHelp is pinned to what the engine computed", () => {
+  type Case = { ticker: string; response?: S["DcfResponse"] };
+  const recorded = cases as unknown as Case[];
+  const tickers = [...new Set(recorded.filter((c) => c.response).map((c) => c.ticker))];
+  it("covers the branches", () => expect(tickers.length).toBeGreaterThanOrEqual(6));
+  it("says no only where no recorded choice ever gave a value", () => {
+    for (const t of tickers) {
+      const some = recorded.some((c) => c.ticker === t && c.response?.result.value_per_share != null);
+      if (!slidersCanHelp(base[t]!)) expect(some, `${t}: sliders were switched off but a recorded choice gives a value`).toBe(false);
+    }
+  });
+  it("says yes wherever a recorded choice gave a value", () => {
+    for (const t of tickers) {
+      if (recorded.some((c) => c.ticker === t && c.response?.result.value_per_share != null)) expect(slidersCanHelp(base[t]!), t).toBe(true);
+    }
   });
 });

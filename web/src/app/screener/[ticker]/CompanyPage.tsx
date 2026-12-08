@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { AddToWatchlist } from "@/components/company/AddToWatchlist";
-import { CompanyView } from "@/components/company/CompanyView";
+import { CompanyView, KEY_METRICS } from "@/components/company/CompanyView";
 import { Figures } from "@/components/company/Figures";
 import { PriceSection } from "@/components/company/PriceSection";
 import { RedFlags } from "@/components/company/RedFlags";
@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useCompany, useMetrics, useSnapshot } from "@/lib/api/hooks";
 import { formatCount } from "@/lib/format";
+import { keyGaps } from "@/lib/keyGaps";
 import { shownName } from "@/lib/names";
 import { screenCheck } from "@/lib/screen/check";
 import { decodeScreen } from "@/lib/screen/codec";
@@ -55,6 +56,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
   }, [screen]);
 
   const c = company.data?.company;
+  const gaps = useMemo(() => (company.data ? keyGaps(company.data.metrics, ["market_cap", ...KEY_METRICS], (id) => defs.get(id)?.name ?? id) : []), [company.data, defs]);
   const shown = c ? (c.primary_ticker ?? c.tickers[0] ?? c.cik) : ticker.toUpperCase();
   const check = screen && company.data?.why_passed ? screenCheck(screen, company.data.why_passed) : null;
   const filterName = (n: Condition | Group): string => (isGroup(n) ? [...new Set((n.children ?? []).map(filterName))].join(" or ") : (defs.get(n.metric)?.name ?? n.metric));
@@ -119,6 +121,19 @@ export function CompanyPage({ ticker }: { ticker: string }) {
                 </p>
               )}
             </div>
+            {gaps.length > 0 && (
+              <div role="note" data-testid="key-gaps" className="space-y-1 rounded-panel border border-line bg-paper px-4 py-3 text-label">
+                <p className="font-semibold text-ink">Not shown for {shown}, and why</p>
+                <ul className="space-y-0.5 text-ink-soft">
+                  {gaps.map((g) => (
+                    <li key={g.id}>
+                      <span className="text-ink">{g.name}</span>, {g.kind === "n/m" ? "not meaningful" : "missing"}: {g.reason}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-meta text-muted">A figure built on one of these can look extreme; each carries its own note below.</p>
+              </div>
+            )}
             <CompanyView
               data={company.data}
               metrics={metrics.data.metrics}

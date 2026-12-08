@@ -37,9 +37,9 @@ export function AddToWatchlist({ ticker }: { ticker: string }) {
   }, []);
 
   const done = useCallback(
-    (listName: string) => {
+    (listName: string, already: boolean) => {
       setOpen(false);
-      notify(`Added ${ticker} to ${listName}`, { action: { label: "Open Saved", onClick: () => router.push("/saved") } });
+      notify(already ? `${ticker} was already on ${listName}` : `Added ${ticker} to ${listName}`, { action: { label: "Open Saved", onClick: () => router.push("/saved") } });
     },
     [ticker, router],
   );
@@ -63,7 +63,7 @@ export function AddToWatchlist({ ticker }: { ticker: string }) {
   );
 }
 
-function Chooser({ ticker, onDone }: { ticker: string; onDone: (listName: string) => void }) {
+function Chooser({ ticker, onDone }: { ticker: string; onDone: (listName: string, already: boolean) => void }) {
   const lists = useWatchlists();
   const add = useAddWatchlistItem();
   const create = useCreateWatchlist();
@@ -72,16 +72,26 @@ function Chooser({ ticker, onDone }: { ticker: string; onDone: (listName: string
   const [failure, setFailure] = useState<string | null>(null);
   const fail = (e: unknown) => setFailure(e instanceof ApiError ? e.message : "It wasn't added. Try again.");
 
-  const put = (listId: string, listName: string) => {
+  // A list made by "Make it and add" whose add then failed: trying again adds to it, not to a second one.
+  const [made, setMade] = useState<{ id: string; name: string } | null>(null);
+
+  const put = (listId: string, listName: string, already = false) => {
     setFailure(null);
-    add.mutate({ id: listId, ticker }, { onSuccess: () => onDone(listName), onError: fail });
+    add.mutate({ id: listId, ticker }, { onSuccess: () => onDone(listName, already), onError: fail });
   };
   const make = (e: FormEvent) => {
     e.preventDefault();
     const n = name.trim();
     if (!n || create.isPending || add.isPending) return;
+    if (made && made.name === n) return put(made.id, made.name);
     setFailure(null);
-    create.mutate(n, { onSuccess: (res) => put(res.watchlist.id, res.watchlist.name), onError: fail });
+    create.mutate(n, {
+      onSuccess: (res) => {
+        setMade({ id: res.watchlist.id, name: res.watchlist.name });
+        put(res.watchlist.id, res.watchlist.name);
+      },
+      onError: fail,
+    });
   };
   const busy = add.isPending || create.isPending;
 
@@ -102,7 +112,7 @@ function Chooser({ ticker, onDone }: { ticker: string; onDone: (listName: string
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => put(w.id, w.name)}
+                  onClick={() => put(w.id, w.name, there)}
                   className="flex min-h-touch w-full items-center justify-between gap-3 px-3 py-2 text-left text-label hover:bg-dune disabled:opacity-50 md:min-h-ctl">
                   <span className="min-w-0 truncate text-ink">{w.name}</span>
                   <span className="shrink-0 text-meta text-muted">

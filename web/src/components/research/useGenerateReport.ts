@@ -1,12 +1,13 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 
 type Job = components["schemas"]["Job"];
+type Usage = components["schemas"]["UsageResponse"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const POLL_MS = 1000;
 /** Ten minutes: a report is eight model calls; past this, say so and let the person reload. */
@@ -16,10 +17,14 @@ const GIVE_UP_AFTER = 600;
  * Ask for the written report: one POST that starts a job (a model run), then the job is followed
  * until it finishes. Nothing here runs on its own: `start()` is called by a person pressing a
  * button after the cost was shown. When the job ends, the report and the spend meter are read again.
+ *
+ * Call it above the page's branches (a report, or none yet): the report arriving swaps what the card
+ * sits in, and the run's result ("it cost $0.07") must outlive that.
  */
 export function useGenerateReport(ticker: string) {
   const client = useQueryClient();
   const [job, setJob] = useState<Job | null>(null);
+  const [before, setBefore] = useState<Usage>();
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -49,5 +54,15 @@ export function useGenerateReport(ticker: string) {
       void client.invalidateQueries({ queryKey: queryKeys.research(ticker) });
     },
   });
-  return { start: () => run.mutate(), job, isRunning: run.isPending, isDone: run.isSuccess, error: run.error, reset: run.reset };
+  /** `snapshot`: the meter as it stood when the person pressed Start, so the run's cost is the meter's own difference. */
+  const start = (snapshot?: Usage) => {
+    setBefore(snapshot);
+    run.mutate();
+  };
+  return { start, before, job, isRunning: run.isPending, isDone: run.isSuccess, error: run.error, reset: run.reset };
+}
+
+/** The spend meter, read fresh each time the card appears: a stale figure must not set the cost shown or the cost reported. */
+export function useFreshUsage() {
+  return useQuery({ queryKey: queryKeys.usage, queryFn: () => unwrap(api.GET("/api/usage")), staleTime: 0, refetchOnMount: "always" });
 }

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 // "Generate report" (WT-53 step 2): the cost is on the page before anything starts, a model is
@@ -8,17 +9,18 @@ import { expect, type Page, test } from "@playwright/test";
 const JOB = { id: "job1", kind: "research", ref_kind: null, ref_id: null, error: null, created_at: "2026-12-07T10:00:00Z", started_at: null, finished_at: null };
 
 /** Script the research POST, the job's polls and the meter. `spend` is what /api/usage says after the job. */
-async function scriptModel(page: Page, opts: { modelAvailable?: boolean; spentBefore?: number; spentAfter?: number; fail?: string } = {}) {
+async function scriptModel(page: Page, opts: { ticker?: string; modelAvailable?: boolean; spentBefore?: number; spentAfter?: number; fail?: string; reportAfterDone?: "plain" | "full" } = {}) {
   await page.addInitScript(
     ({ job, o }) => {
-      const w = window as unknown as { __gen: { posts: unknown[]; polls: number } };
-      w.__gen = { posts: [], polls: 0 };
+      const w = window as unknown as { __gen: { posts: unknown[]; polls: number; seq: string[] } };
+      w.__gen = { posts: [], polls: 0, seq: [] };
       const orig = window.fetch.bind(window);
       const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
       window.fetch = async (input, init) => {
         const req = input instanceof Request ? input : new Request(input, init);
         const url = new URL(req.url);
-        if (req.method === "POST" && url.pathname === "/api/research/SYN0001") {
+        if (req.method === "POST" && url.pathname === `/api/research/${o.ticker ?? "SYN0001"}`) {
+          w.__gen.seq.push("post");
           w.__gen.posts.push(JSON.parse(await req.clone().text()));
           return json(202, { build_id: "synthetic", job: { ...job, status: "queued" } });
         }
@@ -27,7 +29,15 @@ async function scriptModel(page: Page, opts: { modelAvailable?: boolean; spentBe
           const status = w.__gen.polls < 2 ? "running" : o.fail ? "failed" : "done";
           return json(200, { build_id: "synthetic", job: { ...job, status, error: status === "failed" ? o.fail : null } });
         }
+        // Once the job is done the report exists (or, for a plain one, has become a written one).
+        if (req.method === "GET" && url.pathname === `/api/research/${o.ticker ?? "SYN0001"}` && w.__gen.polls >= 2 && o.reportAfterDone) {
+          const res = await orig(new Request(new URL("/api/research/SYN0001", req.url)));
+          const body = await res.json();
+          if (o.reportAfterDone === "full") body.report = { ...body.report, mode: "full", plain_reason: null };
+          return json(200, body);
+        }
         if (req.method === "GET" && url.pathname === "/api/usage") {
+          w.__gen.seq.push("usage");
           const res = await orig(req);
           const body = await res.json();
           const done = w.__gen.polls >= 2;
@@ -67,7 +77,9 @@ test("the cost is shown first; one press asks, a second starts, and nothing star
   await expect(card.getByTestId("spent")).toContainText("$1.00 of $50.00");
   await expect(card).toContainText("This run stops at");
   await expect(card.getByTestId("estimate")).toContainText("about $0.08");
-  await expect(card.getByTestId("estimate")).toContainText("8 earlier section calls this month × 8 sections");
+  await expect(card.getByTestId("estimate")).toContainText("the average of 8 earlier section calls this month");
+  await expect(card.getByTestId("estimate")).toContainText("cheaper cached calls included");
+  await expect(card.getByTestId("estimate")).toContainText("× 8 sections");
   expect(await posts(page)).toEqual([]);
 
   await card.getByRole("button", { name: "Generate report" }).click();
@@ -121,4 +133,74 @@ test("in mock mode, starting a run says mock mode never calls a model", async ({
   await card.getByRole("button", { name: "Generate report" }).click();
   await card.getByRole("button", { name: "Start the run" }).click();
   await expect(card.getByRole("alert")).toContainText("Mock mode never calls a model");
+});
+
+test("the 'it cost' message survives the report arriving: from no report, and from plain to written", async ({ page }) => {
+  // From no report: the card moves from the empty state into the report.
+  await scriptModel(page, { ticker: "SYN0100", spentBefore: 1, spentAfter: 1.07, reportAfterDone: "plain" });
+  await page.goto("/research/SYN0100?mock=ok");
+  const card = page.getByRole("region", { name: "Write the narrative" });
+  await card.getByRole("button", { name: "Generate report" }).click();
+  await card.getByRole("button", { name: "Start the run" }).click();
+  await expect(page.getByRole("note").filter({ hasText: "Plain view." })).toBeVisible(); // the report arrived
+  await expect(page.getByRole("region", { name: "Write the narrative" }).getByTestId("done")).toContainText("The report was written; it cost $0.07.");
+});
+
+test("a plain report that becomes a written one keeps the card, its message and its cost", async ({ page }) => {
+  await scriptModel(page, { spentBefore: 1, spentAfter: 1.07, reportAfterDone: "full" });
+  await page.goto("/research/SYN0001?mock=ok");
+  const card = page.getByRole("region", { name: "Write the narrative" });
+  await card.getByRole("button", { name: "Generate report" }).click();
+  await card.getByRole("button", { name: "Start the run" }).click();
+  await expect(page.getByRole("note").filter({ hasText: "Plain view." })).toHaveCount(0); // it is a written report now
+  await expect(page.getByRole("region", { name: "Write the narrative" }).getByTestId("done")).toContainText("The report was written; it cost $0.07.");
+});
+
+test("the meter is read again at the press, before the run, so the cost reported is this run's alone", async ({ page }) => {
+  await scriptModel(page, { spentBefore: 1, spentAfter: 1.07 });
+  const seq = () => page.evaluate(() => (window as unknown as { __gen: { seq: string[] } }).__gen.seq);
+  await page.goto("/research/SYN0001?mock=ok");
+  const card = page.getByRole("region", { name: "Write the narrative" });
+  await card.getByRole("button", { name: "Generate report" }).click();
+  await expect(card.getByRole("group", { name: "Confirm the run" })).toBeVisible();
+  const mark = (await seq()).length;
+  await card.getByRole("button", { name: "Start the run" }).click();
+  await expect(card.getByTestId("done")).toBeVisible();
+  const after = (await seq()).slice(mark);
+  expect(after.indexOf("usage")).toBeGreaterThanOrEqual(0);
+  expect(after.indexOf("post")).toBeGreaterThan(after.indexOf("usage")); // read first, then asked
+});
+
+test("a budget that can't cover the estimate warns but does not stop the run", async ({ page }) => {
+  await scriptModel(page, { spentBefore: 49.95 });
+  await page.goto("/research/SYN0001?mock=ok");
+  const card = page.getByRole("region", { name: "Write the narrative" });
+  await expect(card.getByTestId("caution")).toContainText("of this month's budget is left");
+  await expect(card.getByRole("button", { name: "Generate report" })).toBeEnabled();
+});
+
+for (const width of [1440, 390]) {
+  test(`axe is clean on the Generate card, idle and asking to confirm, at ${String(width)} wide`, async ({ page }) => {
+    await scriptModel(page, {});
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/research/SYN0001?mock=ok");
+    const card = page.getByRole("region", { name: "Write the narrative" });
+    await expect(card.getByTestId("estimate")).toBeVisible();
+    const scan = async () => {
+      const res = await new AxeBuilder({ page }).include('[aria-labelledby="generate-h"]').withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      return res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`);
+    };
+    expect(await scan()).toEqual([]);
+    await card.getByRole("button", { name: "Generate report" }).click();
+    await expect(card.getByRole("group", { name: "Confirm the run" })).toBeVisible();
+    expect(await scan()).toEqual([]);
+  });
+}
+
+test("with no model key the blocked card is axe clean", async ({ page }) => {
+  await scriptModel(page, { modelAvailable: false });
+  await page.goto("/research/SYN0100?mock=ok");
+  await expect(page.getByTestId("blocked")).toBeVisible();
+  const res = await new AxeBuilder({ page }).include('[aria-labelledby="generate-h"]').withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });

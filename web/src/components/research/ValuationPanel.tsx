@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { NullValue } from "@/components/ui/NullValue";
 import { Provenance } from "@/components/ui/Provenance";
@@ -48,11 +48,8 @@ export function ValuationPanel({ ticker }: { ticker: string }) {
   const [choice, setChoice] = useState<Choice | null>(null); // null: the defaults
   const [asked, setAsked] = useState<Choice | null>(null); // what the server was last asked, once still
   const live = choice ?? defaults;
-  const debouncer = useRef(createDebouncer<Choice | null>(QUIET_MS, setAsked));
-  useEffect(() => {
-    const d = debouncer.current;
-    return () => d.cancel();
-  }, []);
+  const [debouncer] = useState(() => createDebouncer<Choice | null>(QUIET_MS, setAsked));
+  useEffect(() => () => debouncer.cancel(), [debouncer]);
 
   const isDefault = !live || !defaults || sameChoice(live, defaults);
   const askedChoice = asked && defaults && !sameChoice(asked, defaults) ? asked : null;
@@ -72,11 +69,11 @@ export function ValuationPanel({ ticker }: { ticker: string }) {
     if (!config || !live) return;
     const next = setField(live, field, v, config);
     setChoice(next);
-    debouncer.current.push(next);
+    debouncer.push(next);
   };
   const reset = () => {
     setChoice(null);
-    debouncer.current.flush(null);
+    debouncer.flush(null);
   };
 
   const refused = chosen.error instanceof ApiError ? chosen.error.message : null;

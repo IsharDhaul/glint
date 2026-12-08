@@ -70,10 +70,11 @@ export function barOnOrAfter(bars: { date: string }[], date: string): { date: st
   return bars.find((b) => b.date >= date) ?? bars.at(-1);
 }
 
-/** The next stop after `at` in `dir`, staying put at either end. `at` null starts from the newest. */
+/** The next stop after `at` in `dir`, staying put at either end. `at` null is "latest", which reads the
+ * newest stop: Right selects it, Left goes one before it (so the first press always shows something new). */
 export function nextStop(stops: string[], at: string | null, dir: 1 | -1): string | null {
   if (stops.length === 0) return null;
-  if (at === null) return stops.at(-1)!;
+  if (at === null) return dir === -1 ? (stops.at(-2) ?? stops.at(-1)!) : stops.at(-1)!;
   if (dir === 1) return stops.find((s) => s > at) ?? stops.at(-1)!;
   return [...stops].reverse().find((s) => s < at) ?? stops[0]!;
 }

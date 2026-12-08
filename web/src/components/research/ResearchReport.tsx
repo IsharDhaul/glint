@@ -18,6 +18,7 @@ import { formatCount, formatDateTimeEt } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { type Claim, claimLabel, claimSource, claimValue, isAssumption, metricClaim, type Report, revenueYears, type Section, sectionClaims } from "@/lib/research";
 import { GenerateReport } from "./GenerateReport";
+import { useGenerateReport } from "./useGenerateReport";
 import { GrowthRings } from "./GrowthRings";
 import { ValuationPanel } from "./ValuationPanel";
 
@@ -105,6 +106,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   const c = company.data?.company;
   const make = useMakePitch();
   const plain = useMakePlainReport(ticker);
+  const generate = useGenerateReport(ticker); // above the branches: a report arriving moves the card, not the run
   // A pitch is made in code from this report's figures and the mandate: no model is called.
   const pitchIt = (direction: "long" | "short") => {
     if (!report || make.isPending) return;
@@ -175,7 +177,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
               )}
             </EmptyState>
             <div className="mt-6">
-              <GenerateReport ticker={ticker} sections={null} plain={{ onMake: () => plain.mutate(), pending: plain.isPending }} />
+              <GenerateReport gen={generate} sections={null} plain={{ onMake: () => plain.mutate(), pending: plain.isPending }} />
             </div>
           </div>
         ) : (
@@ -198,7 +200,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                   <span className="font-semibold text-ink">Plain view.</span> {report.plain_reason ?? "This report has figures and sources but no narrative."}
                 </p>
               )}
-              {report.mode === "plain" && <GenerateReport ticker={ticker} sections={report.sections.length} />}
+              <GenerateReport gen={generate} sections={report.sections.length} />
               <ul aria-label="Key figures" className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
                 {KEY_FIGURES.map((id) => {
                   const k = metricClaim(report, id);
@@ -214,7 +216,6 @@ export function ResearchReport({ ticker }: { ticker: string }) {
               {report.sections.map((s) => (
                 <SectionBlock key={s.key} section={s} report={report} names={names} />
               ))}
-              {report.mode !== "plain" && <GenerateReport ticker={ticker} sections={report.sections.length} />}
             </article>
 
             <aside aria-label="About this report" className="space-y-4 text-meta text-muted xl:pt-1">

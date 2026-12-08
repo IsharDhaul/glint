@@ -63,6 +63,20 @@ test("keyboard: the arrow keys step through period ends and the readout follows,
   await expect(page.getByRole("status").filter({ hasText: `${newest}:` })).toContainText("Operating margin");
 });
 
+test("from the latest, Left shows the period before the newest and Right selects the newest", async ({ page }) => {
+  await page.goto("/screener/SYN0001?mock=ok");
+  await expect(chart(page)).toHaveAttribute("data-ready", "true");
+  const inWindow = ends.filter((d) => d >= "2025-01-14" && d <= "2026-01-01");
+  const group = page.getByRole("group", { name: /Left and right arrow keys step through period ends/ });
+  await group.focus();
+  await page.keyboard.press("ArrowLeft"); // the first press must show something new
+  await expect(readout(page)).toContainText(`Fundamentals as of ${inWindow.at(-2)!}`);
+  await page.keyboard.press("Escape");
+  await expect(readout(page)).toContainText("Latest fundamentals");
+  await page.keyboard.press("ArrowRight");
+  await expect(readout(page)).toContainText(`Fundamentals as of ${inWindow.at(-1)!}`);
+});
+
 test("a pointer on the chart moves the readout, and leaving it returns to the latest", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
   await expect(chart(page)).toHaveAttribute("data-ready", "true");

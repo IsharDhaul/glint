@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { components } from "./api/types";
-import { blocker, costView, spentDuring } from "./generate";
+import { blocker, caution, costView, spentDuring } from "./generate";
 
 type Usage = components["schemas"]["UsageResponse"];
 const usage = (over: Partial<Usage> = {}): Usage => ({
@@ -29,16 +29,19 @@ describe("costView", () => {
 });
 
 describe("blocker", () => {
-  it("is null when a run can start", () => expect(blocker(usage(), 8)).toBeNull());
-  it("names a missing model key", () => expect(blocker(usage({ model_available: false }), 8)).toMatchObject({ kind: "no_model" }));
+  it("is null when a run can start", () => expect(blocker(usage())).toBeNull());
+  it("names a missing model key", () => expect(blocker(usage({ model_available: false }))).toMatchObject({ kind: "no_model" }));
   it("names a spent budget, and what the budget is", () => {
-    const b = blocker(usage({ spent_usd: 50 }), 8);
+    const b = blocker(usage({ spent_usd: 50 }));
     expect(b?.kind).toBe("budget");
     expect(b?.text).toContain("$50.00");
   });
-  it("blocks when the estimate would pass what's left", () => {
+  it("does not stop a run because an average says it may not fit: that is a caution", () => {
     const u = usage({ spent_usd: 49.95, by_purpose: [{ purpose: "research_section", calls: 8, cost_usd: 0.8 }] });
-    expect(blocker(u, 8)?.kind).toBe("budget");
+    expect(blocker(u)).toBeNull();
+    expect(caution(u, 8)).toContain("about $0.80 and $0.05 of this month's budget is left");
+    expect(caution(usage(), 8)).toBeNull();
+    expect(caution(usage({ by_purpose: [{ purpose: "research_section", calls: 8, cost_usd: 0.08 }] }), 8)).toBeNull();
   });
 });
 

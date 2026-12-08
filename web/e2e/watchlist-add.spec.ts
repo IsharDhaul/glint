@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // "Add to watchlist" from a company's pages (WT-53 step 4, HANDOFF.md §5): the W key opens a
@@ -69,4 +70,48 @@ test("a list the company is already on says so; adding again changes nothing", a
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "Add to watchlist" }).click();
   await expect(dialog.getByRole("list", { name: "Your watchlists" }).getByRole("listitem").first()).toContainText("SYN0010 is already on it");
+  // Choosing it again says so, instead of announcing an add that didn't happen.
+  await dialog.getByRole("list", { name: "Your watchlists" }).getByRole("button").first().click();
+  await expect(page.getByText(/SYN0010 was already on /)).toBeVisible();
 });
+
+test("if the add fails after making a list, trying again adds to that list, not to a second one", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __creates: number; __adds: number };
+    w.__creates = 0;
+    w.__adds = 0;
+    const orig = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const req = input instanceof Request ? input : new Request(input, init);
+      const u = new URL(req.url);
+      if (req.method === "POST" && u.pathname === "/api/watchlists") w.__creates += 1;
+      if (req.method === "POST" && /^\/api\/watchlists\/[^/]+\/items$/.test(u.pathname)) {
+        w.__adds += 1;
+        if (w.__adds === 1) return new Response(JSON.stringify({ build_id: "synthetic", error: "INTERNAL", message: "The user database is busy." }), { status: 500, headers: { "content-type": "application/json" } });
+      }
+      return orig(req);
+    };
+  });
+  await page.goto("/screener/SYN0010?mock=ok");
+  await page.getByRole("button", { name: "Add to watchlist" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add SYN0010 to a watchlist" });
+  await dialog.getByLabel("Or start a new watchlist").fill("Retry list");
+  await dialog.getByRole("button", { name: "Make it and add" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("The user database is busy.");
+  await dialog.getByRole("button", { name: "Make it and add" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Added SYN0010 to Retry list")).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __creates: number }).__creates)).toBe(1);
+});
+
+for (const width of [1440, 390]) {
+  test(`axe is clean on the open watchlist dialog at ${String(width)} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/screener/SYN0010?mock=ok");
+    await page.getByRole("button", { name: "Add to watchlist" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add SYN0010 to a watchlist" });
+    await expect(dialog.getByRole("list", { name: "Your watchlists" })).toBeVisible();
+    const res = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+}

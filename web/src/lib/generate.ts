@@ -24,7 +24,8 @@ export type CostView = {
   estimate: number | null;
 };
 
-/** `sections`: how many sections the report has (one model call each), null when no report exists yet. */
+/** `sections`: how many sections the report has (one model call each), null when no report exists yet.
+ * The average counts every earlier section call, cheaper cached ones included, so a first run for a company can cost more. */
 export function costView(usage: Usage, sections: number | null): CostView {
   const earlier = usage.by_purpose.find((p) => p.purpose === SECTION_PURPOSE);
   const perSection = earlier && earlier.calls > 0 ? earlier.cost_usd / earlier.calls : null;
@@ -41,19 +42,24 @@ export function costView(usage: Usage, sections: number | null): CostView {
 
 export type Blocker = { kind: "no_model" | "budget"; text: string };
 
-/** Why a model run can't start, in words, or null when it can. */
-export function blocker(usage: Usage, sections: number | null): Blocker | null {
+/** Why a model run can't start, in words, or null when it can. Only a missing key or a spent
+ * budget stop it: the estimate is an average and never decides on its own (see `caution`). */
+export function blocker(usage: Usage): Blocker | null {
   if (!usage.model_available) {
     return { kind: "no_model", text: "No model key is set, so Glint can't write the narrative. Add ANTHROPIC_API_KEY to .env and restart the API." };
   }
-  const c = costView(usage, sections);
-  if (c.remaining <= 0) {
-    return { kind: "budget", text: `This month's budget of ${formatUsd(c.budget)} is spent. Model calls stop at the budget; it resets next month, or raise it in config/llm.yaml.` };
-  }
-  if (c.estimate !== null && c.estimate > c.remaining) {
-    return { kind: "budget", text: `A report would cost about ${formatUsd(c.estimate)} and ${formatUsd(c.remaining)} of this month's budget is left.` };
+  const remaining = Math.max(0, usage.monthly_budget_usd - usage.spent_usd);
+  if (remaining <= 0) {
+    return { kind: "budget", text: `This month's budget of ${formatUsd(usage.monthly_budget_usd)} is spent. Model calls stop at the budget; it resets next month, or raise it in config/llm.yaml.` };
   }
   return null;
+}
+
+/** A warning (not a stop) when the estimate is more than what is left of this month's budget. */
+export function caution(usage: Usage, sections: number | null): string | null {
+  const c = costView(usage, sections);
+  if (c.estimate === null || c.estimate <= c.remaining) return null;
+  return `A report would cost about ${formatUsd(c.estimate)} and ${formatUsd(c.remaining)} of this month's budget is left. The run stops at the budget, so it may end with some sections plain.`;
 }
 
 /** What spending changed by across a run: the cost of that run, from the meter's own totals. */

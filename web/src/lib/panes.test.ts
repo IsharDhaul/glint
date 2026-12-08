@@ -51,8 +51,10 @@ describe("stepping with the keyboard", () => {
     expect(nextStop(stops, "2025-06-30", -1)).toBe("2025-06-30");
     expect(nextStop(stops, "2025-12-31", 1)).toBe("2025-12-31");
   });
-  it("starts from the newest, going back one", () => {
-    expect(nextStop(stops, null, -1)).toBe("2025-12-31");
+  it("from the latest, Left goes one before the newest and Right selects the newest", () => {
+    expect(nextStop(stops, null, -1)).toBe("2025-09-30");
+    expect(nextStop(stops, null, 1)).toBe("2025-12-31");
+    expect(nextStop(["2025-12-31"], null, -1)).toBe("2025-12-31"); // only one stop: nothing earlier
     expect(nextStop([], null, 1)).toBeNull();
   });
   it("puts a weekend period end on the next session's bar", () => {
