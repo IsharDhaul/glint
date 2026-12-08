@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCompany } from "@/lib/api/hooks";
-import { formatDate, formatPrice, formatUsdShort } from "@/lib/format";
+import { formatDateEt, formatPrice, formatUsdShort } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { MISSING_GLYPH, NOTE_DISPLAY, NOT_MEANINGFUL_GLYPH, type CellNote } from "@/lib/notes";
 import { Popover } from "./Popover";
@@ -49,7 +49,7 @@ function Missing({ note, reason }: { note?: CellNote | null; reason: string }) {
 
 /** A build date, or the missing mark with its reason. */
 function AsOf({ iso, reason }: { iso: string | null | undefined; reason: string }) {
-  return iso ? <DateText iso={iso}>{formatDate(iso)}</DateText> : <Missing reason={reason} />;
+  return iso ? <DateText iso={iso}>{formatDateEt(iso)}</DateText> : <Missing reason={reason} />;
 }
 
 function PreviewBody({ ticker }: { ticker: string }) {

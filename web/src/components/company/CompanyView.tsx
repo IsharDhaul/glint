@@ -97,7 +97,7 @@ export function CompanyView({
                 {Object.keys(f.evidence).length > 0 && (
                   <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-meta">
                     {Object.entries(f.evidence).map(([k, v]) => (
-                      <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs)} />
+                      <EvidenceRow key={k} label={evidenceLabel(k, defs)} value={formatEvidence(k, v, defs, data.company.reporting_currency)} />
                     ))}
                   </dl>
                 )}

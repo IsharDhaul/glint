@@ -80,7 +80,7 @@ test("deleting a screen needs its exact name", async ({ page }) => {
   await dialog.getByLabel("Screen name").fill("Quality compounders");
   await confirm.click();
   await expect(page.getByRole("list", { name: "Saved screens" }).getByRole("listitem")).toHaveCount(2);
-  await expect(page.getByRole("heading", { level: 2, name: "Dilution watch (red flags), run by run" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Dilution watch, run by run" })).toBeVisible();
 });
 
 test("the screener saves the screen on the page, and it shows up under Saved", async ({ page }) => {
@@ -148,7 +148,7 @@ test("screens export to a file that imports back as new screens", async ({ page 
   const file = await download.path();
   const body = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8")) as { format: string; screens: { name: string }[] };
   expect(body.format).toBe("glint.saved-screens");
-  expect(body.screens.map((s) => s.name)).toEqual(["Quality compounders", "Dilution watch (red flags)", "Cash-rich small caps"]);
+  expect(body.screens.map((s) => s.name)).toEqual(["Quality compounders", "Dilution watch", "Cash-rich small caps"]);
 
   await page.getByLabel("A Glint saved-screens file").setInputFiles(file);
   await expect(page.getByRole("list", { name: "Saved screens" }).getByRole("listitem")).toHaveCount(6);

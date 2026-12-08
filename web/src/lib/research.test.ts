@@ -53,6 +53,38 @@ describe("research report helpers", () => {
     }
   });
 
+  // Keys the synthetic build never makes (it has no filing text), found on a real build (WT-52).
+  it("names line items, customer percentages and the next filing in words, never the raw key", () => {
+    const like = (key: string, extra: Partial<Report["claims"][number]> = {}) => ({ ...claim("metric.gross_margin"), key, ...extra });
+    expect(claimLabel(like("line.revenue.ttm"), names)).toBe("Revenue (TTM)");
+    expect(claimLabel(like("line.total_debt.mrq"), names)).toBe("Total debt (latest quarter)");
+    expect(claimLabel(like("line.dividends_paid.ttm"), names)).toBe("Dividends paid (TTM)");
+    expect(claimLabel(like("filing.customer.0.1"), names)).toBe("Percentage in the annual report's passage on major customers");
+    expect(claimLabel(like("catalyst.next_filing.days"), names)).toBe("Days to the next filing deadline");
+    // Flag evidence that isn't a metric uses the flag's own name for it (as the company page does).
+    expect(claimLabel(like("flag.earnings_without_cash.cfo_fy0"), names)).toBe("Flag evidence (earnings without cash): Operating cash flow, latest fiscal year");
+    expect(claimLabel(like("flag.receivables.dso_change_yoy"), names)).toBe("Flag evidence (receivables): Days sales outstanding, change in a year");
+    expect(claimLabel(like("flag.margins.gross_margin"), names)).toBe("Flag evidence (margins): Gross margin");
+  });
+
+  // `build` marks a figure computed for this build (a flag rule's own ratio): no period to name.
+  it("never shows the raw basis word 'build'", () => {
+    const flagRatio = { ...claim("metric.gross_margin"), key: "flag.receivables.dso_change_yoy", basis: "build" as Report["claims"][number]["basis"], period_end: null, filed: null };
+    expect(claimSource(flagRatio)).toBe("Glint metric");
+  });
+
+  it("says 'price and filings' only when a price is involved", () => {
+    const tiers = new Map([
+      ["roic", { name: "ROIC", tier: "sec" }],
+      ["pe_ttm", { name: "P/E", tier: "price" }],
+    ]);
+    expect(claimSource(claim("metric.roic"), tiers)).toBe("Glint metric, twelve-month flows and the balance sheet");
+    expect(claimSource(claim("metric.pe_ttm"), tiers)).toBe("Glint metric, price and filings, as of 2026-01-01");
+    expect(claimSource(claim("comps.pe_ttm.median"), tiers)).toMatch(/^Valuation calculation, price and filings/);
+    // With no registry to ask, it claims no more than "mixed".
+    expect(claimSource(claim("metric.roic"))).toBe("Glint metric, mixed periods");
+  });
+
   it("finds the key figures and the revenue years", () => {
     expect(metricClaim(report, "market_cap")!.unit).toBe("usd");
     expect(metricClaim(report, "nope")).toBeNull();

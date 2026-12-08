@@ -1,15 +1,26 @@
-# Known limits (v0.1)
+# Known limits (v0.2)
 
 What Glint doesn't do, or does only partly, and why. Each line names where the decision is
-recorded. Numbers marked ⟨build⟩ are filled from the release build in `docs/release-notes.md`;
-nothing here is an estimate.
+recorded. Numbers come from a named build (v0.2: `20261205T221429Z`, fundamentals as of
+2026-12-04, prices to the 2026-12-03 close; v0.1.0: `20261124T170400Z`); nothing here is an
+estimate.
 
 ## Coverage
 
+- **Core coverage is below its 90% target** (SPEC §1.7: "a target to measure; the real figure gets
+  recorded"). Core mean of 20 line items, default universe, `glint financials --coverage` on
+  `20261205T221429Z`: domestic non-financial **84.1%** at TTM/MRQ (n = 3,407; 83.8% at v0.1.0),
+  84.9% at the latest FY; financial 59.4%; foreign 82.3%. Lowest domestic items: inventory 54.7%,
+  cost of revenue 61.1%, total debt 64.7%, receivables 64.7%, capex 72.9% (inventory and
+  receivables are absent for many service businesses). Gaps by reason: MISSING_INPUT 13,985,
+  INSUFFICIENT_HISTORY 3,666, NOT_APPLICABLE_SECTOR 2,798. Raising it is v1 work (WT-11.md
+  2026-11-23, user decision; WT-52.md).
 - **Enterprise value and other debt-based metrics are null for many companies** (EV, net debt,
   net debt/EBITDA, D/E, ROIC, EV multiples). Most nulls are MISSING_INPUT on total debt:
   the filer's debt isn't tagged in a way Glint can add up without guessing. Share of domestic
-  non-financials with EV: 57.3% on the release build (EV null 42.7%, n = 3,415; 48.0% null on 2026-10-31). Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
+  non-financials with EV: 60.1% on `20261205T221429Z` (EV null 39.9%, n = 3,407; 42.7% at v0.1.0,
+  48.0% on 2026-10-31). Other P0 nulls there: net debt 37.8%, debt/equity 45.0%, ROIC 62.1%,
+  interest coverage 47.2%, P/E 50.7% (mostly NEGATIVE_DENOMINATOR, losses), gross margin 38.1%. Causes and counts: WT-03.md (2026-11-03 EV-null breakdown).
   - **Debt reported only as components** (notes, convertibles, credit lines) with no total isn't
     summed, because components often overlap (WT-03.md 2026-10-29).
   - **Debt a 10-Q carries only as custom or dimensional facts** (companyfacts drops them) is
@@ -129,8 +140,9 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 
 ## Universe and classification
 
-- **SIC 7389 ("Business Services, NEC") maps to Industrials**, so e.g. MercadoLibre shows as
-  Industrials; per-company fixes go in `config/sector_overrides.yaml` (WT-09.md, deferred).
+- **SIC 7389 ("Business Services, NEC") maps to Industrials**, so a marketplace or platform under
+  that code shows as Industrials unless `config/sector_overrides.yaml` moves it (MELI, EBAY and
+  ETSY are moved; WT-09.md, deferred).
 - **Some crypto and commodity ETFs/trusts that file 10-Ks are `kind: operating`** rather than
   funds (WT-01.md 2026-11-03). Still open on build 20261122T225909Z: all 12 examples named
   there (VBNB, SOLC, LTCC, GDOG, TDOG…) are `operating`, and 122 SIC 6221 (commodity contracts)
@@ -143,10 +155,32 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 - **End-of-day only, never today** (free Massive plan, 5 calls/min). Without a key, prices come
   from an unofficial Yahoo endpoint, labelled as a fallback (WT-02.md).
 
-## Not in v0.1
+## Not built yet
 
-- **No point-in-time history or backtests** (WT-14). Saved screens, natural-language screens
-  and scheduled deploys are Wave 4 (WT-12, WT-13, WT-15).
+- **No point-in-time history or backtests** (WT-14), **no natural-language screens** (WT-13) and
+  **no scheduled public deploy** (WT-15): all deferred (PLAN.md §9.2, §9.3).
+
+## Research, pitches, the fund and calls (v0.2; WT-52.md findings)
+
+- **The annual-report section needs `glint text TICKER` first.** For a company whose 10-K hasn't
+  been fetched (most of the universe), the research page says which command fetches it; the page
+  never downloads (finding 10).
+- **Without a model, the agent room is empty and research is the plain view.** Debates need a
+  model (WT-54); a report made with `--no-llm` shows the figures and their sources with no prose
+  and says why (principle 10; finding 11).
+- **The question classifier's labels for the fictional calls come from a paid run**
+  (`glint calls eval`, about $0.07); without them a call's stress read has no questions, and
+  `glint smoke` says which command fixes it.
+- **Reported to their owners, not fixed here** (display-only pass; WT-52.md findings 12–16):
+  - JLHL's margins above 10,000% (TTM to 2025-09): revenue and gross profit from mismatched
+    periods or tags (WT-56 queue).
+  - UNL's revenue growth of −508.8%: below −100% means a negative revenue (WT-56 queue).
+  - PARA's market cap of $13.2K, which its `market_cap_implausible` flag already questions (WT-56
+    item 4).
+  - Comps claims in a research report are stamped with the fundamentals' date (2026-12-04, UTC)
+    while their price is the 2026-12-03 close (WT-25 / WT-29).
+  - AAPL's "customer share" claims (10%, 13%, 12%) read a passage about trade receivables: 10% is
+    the threshold and 13% / 12% one customer at two dates (WT-24 / WT-29).
 
 ## Interface
 
@@ -167,7 +201,7 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
   report's default-universe count leaves out the dollar-volume and stale defaults.
 - **"Every null has a reason" is enforced by tests** (fixture build, smoke), not by a check that
   fails a real build.
-- **Some preset wording reads as a verdict** ("red flags" in two preset names, "Good businesses at
-  cheap prices").
+- ~~**Some preset wording reads as a verdict**~~: fixed in v0.2 ("Accruals watch", "Dilution
+  watch", Magic Formula's summary; a test now refuses verdict words; WT-52.md).
 - **Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it yet.**
 

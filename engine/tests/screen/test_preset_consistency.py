@@ -67,6 +67,8 @@ def test_every_preset_has_source_and_how_to_read() -> None:
 
 
 RED_FLAG_PRESETS = {"accruals-risk", "dilution-watch"}
+# Verdicts a description shouldn't make: a preset finds companies to ask about (principle 5).
+VERDICT_LANGUAGE = re.compile(r"red.flags?|good business|cheap prices", re.IGNORECASE)
 
 
 def test_red_flag_presets_say_so() -> None:
@@ -74,7 +76,8 @@ def test_red_flag_presets_say_so() -> None:
     for pid, p in load_presets().items():
         red = p.kind is PresetKind.RED_FLAGS
         assert red == (pid in RED_FLAG_PRESETS), pid
-        assert red == p.name.endswith("(red flags)"), pid
+        # The name describes; it doesn't judge (principle 5). `kind` marks a risk screen (WT-52).
+        assert not VERDICT_LANGUAGE.search(f"{p.name} {p.summary}"), pid
         assert red == p.how_to_read.startswith("A risk screen, not a buy list."), pid
 
 

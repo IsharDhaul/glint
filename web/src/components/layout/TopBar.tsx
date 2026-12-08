@@ -101,7 +101,11 @@ export function TopBar() {
         </div>
       </div>
       <div className="relative z-20 flex min-h-(--asof-h) items-center px-4 sm:px-10">
-        <AsOfLine />
+        {/* Shaded, because on most pages this line sits on the header photo (HANDOFF §4: no text on
+            an unshaded photo). ground at 80% keeps ink-soft above 4.5:1 even over a white patch. */}
+        <div className="w-fit rounded-control bg-ground/80 px-2 py-0.5 backdrop-blur-sm">
+          <AsOfLine />
+        </div>
       </div>
     </header>
   );

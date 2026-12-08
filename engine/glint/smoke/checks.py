@@ -1,8 +1,9 @@
 """`glint smoke` checks (WT-09 step 4). They go through the HTTP API, so they see what the UI
 sees, and parse every body with the contract models, so a shape drift fails too.
 
-Three groups: every preset runs (no error, total in range, sieve counts never go up); every
-Appendix D company answers with its expected kind and null reasons; the search cases resolve.
+Four groups: every preset runs (no error, total in range, sieve counts never go up); every
+Appendix D company answers with its expected kind and null reasons; the search cases resolve;
+the newer pages' APIs (research, pitches, fund, agent room, calls) answer and hold their rules.
 `--perf` adds the §5.10 API budgets, timed on this build.
 """
 
@@ -26,8 +27,13 @@ from glint.contracts.api import (
     ScreenResponse,
     SearchResponse,
 )
-from glint.contracts.enums import ApplicabilityScope, Kind, NoteCode, Sector
+from glint.contracts.calls import CallListResponse, CallResponse, StressResponse
+from glint.contracts.enums import ApplicabilityScope, Kind, NoteCode, ReportMode, Sector
+from glint.contracts.fund import FundResponse, LedgerResponse, NavResponse, PositionsResponse
 from glint.contracts.metrics import MetricRegistry
+from glint.contracts.pitch import PitchListResponse, PitchResponse
+from glint.contracts.research import ResearchResponse
+from glint.contracts.room import DebateListResponse, DebateResponse
 from glint.contracts.screen import Screen
 
 EXPECTATIONS_FILE = Path(__file__).with_name("expectations.yaml")
@@ -70,6 +76,7 @@ class Expectations(_Strict):
     preset_total: tuple[int, int]
     companies: dict[str, CompanyExpect]
     search: list[SearchExpect]
+    research: list[str] = []  # tickers whose stored report is checked (WT-52)
     perf: PerfExpect | None = None
 
 
@@ -266,11 +273,189 @@ def check_search(client: Client, case: SearchExpect) -> Check:
     return c
 
 
+# --- The Lamplight pages' APIs (WT-52 step 6) ----------------------------------------------------
+# One check per page that reads the user database or the calls corpus. They only GET: smoke never
+# makes a report, a pitch or a fund. An empty user database passes, and says so in the detail.
+
+MAX_DETAIL_READS = 5  # stored pitches and debates read one by one, newest first
+
+
+def check_research(client: Client, ticker: str) -> Check:
+    """The latest stored report: every section's claims resolve, carry this build, and cite only
+    the report's own filings; a plain report says why it has no narrative."""
+    c = Check("pages", f"research {ticker}")
+    try:
+        body = _fetch(
+            client.get(f"/api/research/{ticker}"), ResearchResponse, f"GET /api/research/{ticker}"
+        )
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    r = body.report
+    if r is None:
+        c.detail = "no report yet (the page offers the plain one)"
+        return c
+    ids = {cl.id for cl in r.claims}
+    dangling = [i for s in r.sections for i in s.claim_ids if i not in ids]
+    if dangling:
+        c.problems.append(f"{len(dangling)} section claim ids don't resolve: {dangling[:3]}")
+    other_build = [cl.key for cl in r.claims if cl.build_id != r.build_id]
+    if other_build:
+        c.problems.append(f"claims from another build than the report's: {other_build[:3]}")
+    unlisted = sorted({cl.accession for cl in r.claims if cl.accession} - set(r.accessions))
+    if unlisted:
+        c.problems.append(f"claims cite filings the report doesn't list: {unlisted[:3]}")
+    if r.mode is ReportMode.PLAIN and not r.plain_reason:
+        c.problems.append("a plain report without a reason for the missing narrative")
+    c.detail = (
+        f"{r.mode} report {r.id[:8]} · {len(r.claims)} claims in {len(r.sections)} sections · "
+        f"{len(r.accessions)} filings"
+    )
+    return c
+
+
+def check_pitches(client: Client) -> Check:
+    """Every stored pitch (the newest few) reads back, and each figure on it is a claim of the
+    report it was made from (principle 10: the pitch adds no numbers)."""
+    c = Check("pages", "pitches")
+    try:
+        listing = _fetch(client.get("/api/pitches"), PitchListResponse, "GET /api/pitches")
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    for s in listing.pitches[:MAX_DETAIL_READS]:  # one bad pitch doesn't hide the others
+        try:
+            p = _fetch(
+                client.get(f"/api/pitches/{s.id}"), PitchResponse, f"GET /api/pitches/{s.id}"
+            ).pitch
+            report = _fetch(
+                client.get(f"/api/research/reports/{p.report_id}"),
+                ResearchResponse,
+                f"pitch {p.id[:8]}: GET /api/research/reports/{p.report_id}",
+            ).report
+        except _FailedError as e:
+            c.problems.append(str(e))
+            continue
+        ids = {cl.id for cl in report.claims} if report else set[str]()
+        foreign = [i for sec in p.sections for i in sec.claim_ids if i not in ids]
+        if foreign:
+            c.problems.append(
+                f"pitch {p.id[:8]}: {len(foreign)} figures aren't in its report: {foreign[:3]}"
+            )
+    n = len(listing.pitches)
+    c.detail = f"{n} pitches" + (f", newest {min(n, MAX_DETAIL_READS)} read" if n else "")
+    return c
+
+
+def check_fund(client: Client) -> Check:
+    """The fund page's four reads; with a fund, the ledger's hash chain verifies (principle 12)."""
+    c = Check("pages", "fund")
+    try:
+        body = _fetch(client.get("/api/fund"), FundResponse, "GET /api/fund")
+        if body.fund is None:
+            c.detail = "no fund yet (the page offers to start one)"
+            return c
+        pos = _fetch(
+            client.get("/api/fund/positions"), PositionsResponse, "GET /api/fund/positions"
+        )
+        nav = _fetch(client.get("/api/fund/nav"), NavResponse, "GET /api/fund/nav")
+        led = _fetch(client.get("/api/fund/ledger"), LedgerResponse, "GET /api/fund/ledger")
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    if not led.chain_verified:
+        c.problems.append("the ledger's hash chain doesn't verify")
+    if not nav.points:
+        c.problems.append("a fund with no NAV point")
+    if pos.cash < 0:
+        c.problems.append(f"negative cash: {pos.cash}")
+    c.detail = (
+        f"{body.fund.name} · {len(pos.positions)} positions · {len(nav.points)} sessions · "
+        f"{len(led.events)} ledger events, chain "
+        + ("verified" if led.chain_verified else "NOT verified")
+    )
+    return c
+
+
+def check_room(client: Client) -> Check:
+    """Stored debates read back; a turn whose output is shown passed grounding (principle 10)."""
+    c = Check("pages", "agent room")
+    try:
+        listing = _fetch(
+            client.get("/api/room/debates"), DebateListResponse, "GET /api/room/debates"
+        )
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    for s in listing.debates[:MAX_DETAIL_READS]:  # one bad debate doesn't hide the others
+        try:
+            d = _fetch(
+                client.get(f"/api/room/debates/{s.id}"),
+                DebateResponse,
+                f"GET /api/room/debates/{s.id}",
+            ).debate
+        except _FailedError as e:
+            c.problems.append(str(e))
+            continue
+        for t in d.turns:
+            if t.output is None:
+                continue
+            if t.withheld:
+                c.problems.append(f"debate {d.id[:8]} turn {t.order}: withheld but shown")
+            elif not t.grounded:
+                c.problems.append(f"debate {d.id[:8]} turn {t.order}: shown but not grounded")
+    n = len(listing.debates)
+    c.detail = f"{n} debates" + (f", newest {min(n, MAX_DETAIL_READS)} read" if n else "")
+    return c
+
+
+def check_calls(client: Client) -> Check:
+    """The fictional corpus is there, and the first call's stress read has the classifier's labels
+    (WT-30's `glint calls eval` saves them into the shared raw folder)."""
+    c = Check("pages", "calls")
+    try:
+        listing = _fetch(client.get("/api/calls"), CallListResponse, "GET /api/calls")
+        if not listing.calls:
+            c.problems.append("no fictional calls: run `glint calls synth`")
+            return c
+        first = listing.calls[0].id
+        call = _fetch(client.get(f"/api/calls/{first}"), CallResponse, f"GET /api/calls/{first}")
+        read = _fetch(
+            client.get(f"/api/calls/{first}/stress"),
+            StressResponse,
+            f"GET /api/calls/{first}/stress",
+        ).read
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    if not call.call.segments:
+        c.problems.append(f"{first}: a call with no transcript")
+    if not read.questions:
+        c.problems.append(f"{first}: no question labels: run `glint calls eval` (costs ~$0.07)")
+    companies = len({s.company_id for s in listing.calls})
+    c.detail = (
+        f"{len(listing.calls)} fictional calls from {companies} companies · {first}: "
+        f"{len(read.questions)} questions labelled, {len(read.evidence)} evidence spans"
+    )
+    return c
+
+
+def check_pages(client: Client, research: list[str]) -> list[Check]:
+    return [
+        *(check_research(client, t) for t in research),
+        check_pitches(client),
+        check_fund(client),
+        check_room(client),
+        check_calls(client),
+    ]
+
+
 def run_smoke(client: Client, want: Expectations, registry: MetricRegistry) -> list[Check]:
     checks = [check_build(client)]
     checks += check_presets(client, want.preset_total)
     checks += [check_company(client, t, e, registry) for t, e in want.companies.items()]
     checks += [check_search(client, case) for case in want.search]
+    checks += check_pages(client, want.research)
     return checks
 
 

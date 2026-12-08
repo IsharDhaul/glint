@@ -4,6 +4,7 @@ import {
   formatUsdShort,
   formatCount,
   formatDate,
+  formatDateEt,
   formatDateTimeEt,
   formatDays,
   formatFiscalYearEnd,
@@ -187,6 +188,15 @@ describe("dates", () => {
     expect(formatDateTimeEt("2026-07-02T07:00:00Z")).toBe("2026-07-02 03:00 ET");
     expect(formatDateTimeEt("2026-01-02T03:30:00Z")).toBe("2026-01-01 22:30 ET");
     expect(formatDateTimeEt(undefined)).toBe("—");
+  });
+
+  // The fundamentals stamp of a real build (WT-52): Home and Settings said "2026-12-04" while the
+  // as-of line said "2026-12-03 23:52 ET" for the same instant.
+  it("formatDateEt gives an instant's New York date and leaves calendar dates alone", () => {
+    expect(formatDateEt("2026-12-04T04:52:07Z")).toBe("2026-12-03");
+    expect(formatDateEt("2026-12-04T15:00:00Z")).toBe("2026-12-04");
+    expect(formatDateEt("2026-12-03")).toBe("2026-12-03");
+    expect(formatDateEt(null)).toBe("—");
   });
 });
 

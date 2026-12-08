@@ -1,6 +1,9 @@
-"""`glint smoke [--expectations FILE] [--perf]` (WT-09 steps 4 and 6): presets, Appendix D
-company lookups and search cases on the current build, through the API in-process (no server,
-no network); `--perf` also times the §5.10 API budgets. Exits 1 on any failure."""
+"""`glint smoke [--expectations FILE] [--perf]` (WT-09 steps 4 and 6, WT-52 step 6): presets,
+Appendix D company lookups, search cases and the newer pages' APIs (research, pitches, fund, agent
+room, calls) on the current build, through the API in-process (no server, no network; GETs only,
+so smoke makes no report, pitch or fund, though starting the API creates or migrates the user
+database as `glint serve` does). `--perf` also times the §5.10 API budgets. Exits 1 on any
+failure."""
 
 # Starlette's TestClient is untyped without the optional httpx2 package.
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false
@@ -27,7 +30,8 @@ def smoke(
     ),
     perf: bool = typer.Option(False, "--perf", help="Also time the §5.10 API budgets."),
 ) -> None:
-    """Every preset, every Appendix D company and the search cases; non-zero exit on a failure."""
+    """Every preset, every Appendix D company, the search cases and the page APIs; non-zero exit
+    on a failure."""
     with TestClient(create_app()) as client:
         want = load_expectations(expectations)
         checks = run_smoke(client, want, load_registry())

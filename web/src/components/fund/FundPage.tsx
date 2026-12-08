@@ -142,7 +142,7 @@ export function FundPage() {
   return (
     <main>
       <PageHeader
-        photo="home-tall-trees"
+        photo="fund-canopy"
         title="Your fund"
         lead={
           f ? (

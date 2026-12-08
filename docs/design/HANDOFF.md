@@ -102,7 +102,7 @@ Fetch each with `https://images.unsplash.com/photo-<id>?w=2000&q=70&fm=jpg`.
 | Pitch deck | Sunlit clearing | 1426170042593-200f250dfdaf | Lukasz Szmigiel |
 | Call reader | Mist over evergreens | 1758023822490-d67991c886ca | Dejan Zakic |
 | Agent room | Mushrooms on moss | 1600995942515-98058aab6ed1 | Jesse Bauer |
-| Fund | Canopy | not chosen yet | |
+| Fund | Looking up into the canopy | 1658615324653-00fbdaee8a3f | Chris Linnett |
 | Library | Old-growth trunks | 1776724985148-83df280d6c47 | Renée Nicole |
 | Saved screens | Forest trail | 1786748012490-1fdddb1b52dd | Dylan Taylor |
 | Presets | Pine cones | 1603068547984-b6281629e086 | Robert Zunikoff |
