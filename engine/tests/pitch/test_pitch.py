@@ -255,6 +255,7 @@ def test_no_slide_says_investment_advice(world) -> None:  # type: ignore[no-unty
     deck = Presentation(BytesIO(build_deck(p, report, digest)))
     shapes: list[Any] = [sh for sl in deck.slides for sh in sl.shapes]
     every = " ".join(sh.text_frame.text for sh in shapes if sh.has_text_frame)
-    for gone in ("investment advice", "Educational tool", "Paper money only"):
-        assert gone not in every
+    lowered = every.lower()
+    for gone in ("investment advice", "educational tool", "paper money only"):
+        assert gone not in lowered
     assert SYNTHETIC in every  # the synthetic label stays
