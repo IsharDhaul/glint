@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // The call reader (docs/design/HANDOFF.md §5, WT-46): fictional calls, the stress read's figures,
 // the call drawn as fog and lanes, and the transcript with the read's words marked.
+// Hidden unless NEXT_PUBLIC_GLINT_CALLS=1 (WT-61): run with the flag on; no-calls.spec.ts covers it off.
+
+test.skip(process.env.NEXT_PUBLIC_GLINT_CALLS !== "1", "the call reader is hidden: no-calls.spec.ts covers it");
 
 const CALL = "/calls/fict-03-2026q3?mock=ok";
 
