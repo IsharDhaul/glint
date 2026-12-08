@@ -53,6 +53,12 @@
 | 54 | live model layer + first decision | 11 | ⬜ | | | | | Quote exemption in grounding, written pitch sections, first live debate decided by Ishar (gate day 0 for WT-35), SSE room, cross-role caching; tags v0.3.0 (M8). Budget $5 |
 | 55 | fund page and screener follow-ups | 12 | ⬜ | | | | | Queued after WT-52: ledger detail rows, risk fields (CONTRACT), secondary sort, excluded by reason, accounting standard, value provenance in the drawer, non_answer_note |
 | 56 | data follow-ups | 12 | 🟦 | #152 | 2026-12-08 | | 1 | Queued, engine only: ADBE DebtCurrent, KO short-term investments, NVRI predecessor, ADS-priced market caps, SIC mapping, universe defaults to config, null-reason audit, share-class triage |
+| 57 | dune-design-system ★ | 13 | ⬜ | | | | | Dune tokens, type, still sky, wording (no "not investment advice"), Nebula and Spark names, deck palette. Brief: docs/worktrees/WT-57-dune-design-system.md; direction: docs/design/DUNE.md |
+| 58 | sky-engine ★ | 13 | ⬜ | | | | | The moving sky: cursor follow, depth on scroll, focus registry, reveals, route transitions, reduced motion, budgets. Spec: docs/design/MOTION.md |
+| 59 | home-nebula ★ | 13 | ⬜ | | | | | Home as a prompt: prompt bar, rule-based routing, four exhibits that grow under the cursor |
+| 60 | agent-room-session | 13 | ⬜ | | | | | Agent room laid out as a session: transcript, tool rows, plan, decision docked at the bottom |
+| 61 | hide-calls | 13 | ⬜ | | | | | Call reader behind NEXT_PUBLIC_GLINT_CALLS, default off; engine untouched |
+| 62 | dune-rollout | 13 | ⬜ | | | | | Remaining pages to their artboards (constellation chart, plain labels), then hardening |
 
 ## Follow-ups after WT-09
 
