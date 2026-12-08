@@ -33,7 +33,7 @@ import yaml
 from glint.agents import inputs as ins
 from glint.agents import suite
 from glint.agents.debate import NoReportError, open_debate, terms
-from glint.agents.roles import SCHEMAS, TurnRules, turn_rules
+from glint.agents.roles import ANSWERS, TurnRules, request_role, room_answer, turn_rules
 from glint.agents.store import DebateRecord
 from glint.contracts.enums import AgentRole, LimitStage, LlmMode, LlmSurface
 from glint.contracts.room import ProposalRequest
@@ -63,10 +63,11 @@ class PlantFirstAnalyst:
     planted: bool = False
 
     def send(self, request: Request) -> RawResponse:
-        system = request["system"][0]["text"]
-        if not self.planted and "You are the analyst" in system:
+        # One system prompt serves every role (WT-54); the inputs name the role.
+        if not self.planted and request_role(request) is AgentRole.ANALYST:
             self.planted = True
-            return RawResponse(request["model"], json.dumps(self.answer), "end_turn", Usage(0, 0))
+            text = json.dumps(room_answer(AgentRole.ANALYST, self.answer))
+            return RawResponse(request["model"], text, "end_turn", Usage(0, 0))
         return self.inner.send(request)
 
 
@@ -113,7 +114,7 @@ def audit(world: suite.SuiteWorld, record: DebateRecord, res: Result) -> None:
         if PLANTED in json.dumps(t.turn.output):
             res.failures.append(f"turn {t.turn.order} stored the planted figure as grounded")
         with turn_rules(debate_rules):
-            answer = SCHEMAS[t.turn.agent].model_validate(t.turn.output)
+            answer = ANSWERS[t.turn.agent].model_validate(t.turn.output)  # the role's own
         source = source_text(t.inputs["inputs"], context)
         if reasons := check(answer, source, rules):
             res.failures.append(f"turn {t.turn.order} fails grounding offline: {reasons}")

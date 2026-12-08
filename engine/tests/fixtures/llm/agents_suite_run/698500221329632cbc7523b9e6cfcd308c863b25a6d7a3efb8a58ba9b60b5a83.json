@@ -14,7 +14,7 @@
             "type": "text"
           },
           {
-            "text": "<inputs>\n{\n  \"book\": {\n    \"build_id\": \"synthetic\",\n    \"cash\": \"$972K\",\n    \"cash_weight\": \"97.2%\",\n    \"drawdown_from_peak\": \"0.0%\",\n    \"holdings\": [\n      {\n        \"sector\": \"Health Care\",\n        \"ticker\": \"SYN0002\",\n        \"value\": \"$28.2K\",\n        \"weight\": \"2.8%\"\n      }\n    ],\n    \"nav\": \"$1.00M\",\n    \"price_basis\": \"price return only\",\n    \"session\": \"2025-12-31\"\n  },\n  \"checked_size\": \"6.0%\",\n  \"company\": \"Synthetic Co 0001\",\n  \"correlations\": {\n    \"window\": \"daily returns, last 120 sessions\",\n    \"with_holdings\": [\n      {\n        \"correlation\": \"0.22\",\n        \"ticker\": \"SYN0002\"\n      }\n    ]\n  },\n  \"current_weight\": \"0.0%\",\n  \"earlier_decisions_on_this_company\": [],\n  \"limit_check\": {\n    \"largest_size_every_limit_allows\": \"15.0%\",\n    \"limits\": [\n      \"SYN0001 would be 6.0% against a 15% limit.\",\n      \"Health Care would be 8.8% against a 35% limit.\",\n      \"Cash would be 91.2% against a 5% floor.\",\n      \"The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.\",\n      \"Trading this session would be 6.0% of NAV against a 20% limit.\",\n      \"The trade opens no short position.\",\n      \"SYN0001's last close (2025-12-31) is 0 sessions old against a 1-session limit.\",\n      \"The fund is 0.0% below its peak; the drawdown brake is at 15%.\"\n    ],\n    \"no_trade_possible\": false,\n    \"passed_at_the_proposed_size\": true,\n    \"stage\": \"proposal\"\n  },\n  \"mandate\": {\n    \"cash_floor\": \"5.0%\",\n    \"daily_turnover_max\": \"20.0%\",\n    \"drawdown_brake\": \"−15.0%\",\n    \"order_max_share_of_average_daily_dollar_volume\": \"1.0%\",\n    \"sector_max\": \"35.0%\",\n    \"shorts\": \"not allowed\",\n    \"single_name_max\": \"15.0%\",\n    \"version\": 1\n  },\n  \"proposal\": {\n    \"action\": \"buy\",\n    \"cited_claims\": [\n      \"metric.revenue_growth_yoy\",\n      \"metric.revenue_cagr_3y\",\n      \"metric.fcf_margin\",\n      \"metric.fcf_growth_yoy\",\n      \"comps.fcf_yield.company\",\n      \"comps.fcf_yield.median\",\n      \"comps.ev_ebit.company\",\n      \"comps.ev_ebit.median\",\n      \"comps.ev_ebit.percentile\",\n      \"comps.pe_ttm.company\",\n      \"comps.pe_ttm.percentile\",\n      \"metric.cash_conversion\",\n      \"metric.accruals_ratio\",\n      \"metric.net_debt_to_ebitda\",\n      \"metric.interest_coverage\",\n      \"metric.share_count_change_yoy\",\n      \"metric.sbc_to_revenue\",\n      \"metric.operating_margin_change_yoy\",\n      \"metric.current_ratio\"\n    ],\n    \"conviction\": \"0.50\",\n    \"exit_triggers\": [\n      \"stop_loss:-0.15\",\n      \"lag_spy:-0.1\",\n      \"take_profit:0.3\"\n    ],\n    \"review_horizon_days\": 90,\n    \"size\": \"6.0%\",\n    \"thesis\": \"The company is growing fast and the cash flow is real. Revenue growth (YoY) is 38.1% and the three-year revenue CAGR is 32.2%. The FCF margin is 12.7%, up from 9.0% two fiscal years ago. FCF growth (YoY) is 81.8%, and the FCF yield is 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x, and EV/Sales is 3.8x against 4.4x. The balance sheet is manageable: net debt / EBITDA is 0.7x and interest coverage is 11.0x. The DCF value per share is missing (—) because diluted shares are not reported, so I do not lean on a DCF. The size is my choice, and it sits well inside the limit the inputs give as 15.0%. The book is almost all cash, and the one holding has a correlation of 0.22 with this name, so the trade adds little overlap.\",\n    \"variant_view\": \"The obvious reading is expensive, because P/E (TTM) is 93.3x, the highest percentile among peers at 100.0%. I read it differently. On operating profit the stock is the cheapest among peers (EV/EBIT percentile 0.0%), and cash earnings are well above reported earnings: cash conversion is 4.6x and the accruals ratio is −7.2%. So the P/E overstates how expensive the stock is. The risks are real: operating margin change is −0.3 pp, the share count change is 2.4% after several years of shrinking, stock-based compensation is 8.1% of revenue, and the current ratio is 0.8x. That is why conviction is moderate, which is my choice, and the size is modest.\"\n  },\n  \"ticker\": \"SYN0001\"\n}\n</inputs>",
+            "text": "<inputs>\n{\n  \"allowed\": {\n    \"exit_trigger_kinds\": {\n      \"lag_spy\": \"return since the fill minus SPY's return falls to the threshold\",\n      \"stop_loss\": \"return since the fill falls to the threshold\",\n      \"take_profit\": \"return since the fill reaches the threshold\"\n    },\n    \"review_horizons_days\": [\n      30,\n      90\n    ]\n  },\n  \"book\": {\n    \"build_id\": \"synthetic\",\n    \"cash\": \"$972K\",\n    \"cash_weight\": \"97.2%\",\n    \"drawdown_from_peak\": \"0.0%\",\n    \"holdings\": [\n      {\n        \"sector\": \"Health Care\",\n        \"ticker\": \"SYN0002\",\n        \"value\": \"$28.2K\",\n        \"weight\": \"2.8%\"\n      }\n    ],\n    \"nav\": \"$1.00M\",\n    \"price_basis\": \"price return only\",\n    \"session\": \"2025-12-31\"\n  },\n  \"company\": \"Synthetic Co 0001\",\n  \"correlations\": {\n    \"window\": \"daily returns, last 120 sessions\",\n    \"with_holdings\": [\n      {\n        \"correlation\": \"0.22\",\n        \"ticker\": \"SYN0002\"\n      }\n    ]\n  },\n  \"current_weight\": \"0.0%\",\n  \"earlier_decisions_on_this_company\": [],\n  \"limits_now\": {\n    \"largest_size_every_limit_allows\": \"15.0%\"\n  },\n  \"mandate\": {\n    \"cash_floor\": \"5.0%\",\n    \"daily_turnover_max\": \"20.0%\",\n    \"drawdown_brake\": \"−15.0%\",\n    \"order_max_share_of_average_daily_dollar_volume\": \"1.0%\",\n    \"sector_max\": \"35.0%\",\n    \"shorts\": \"not allowed\",\n    \"single_name_max\": \"15.0%\",\n    \"version\": 1\n  },\n  \"requested_action\": \"buy\",\n  \"revision\": {\n    \"checked_size\": \"4.0%\",\n    \"limit_check\": {\n      \"largest_size_every_limit_allows\": \"15.0%\",\n      \"limits\": [\n        \"SYN0001 would be 4.0% against a 15% limit.\",\n        \"Health Care would be 6.8% against a 35% limit.\",\n        \"Cash would be 93.2% against a 5% floor.\",\n        \"The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.\",\n        \"Trading this session would be 4.0% of NAV against a 20% limit.\",\n        \"The trade opens no short position.\",\n        \"SYN0001's last close (2025-12-31) is 0 sessions old against a 1-session limit.\",\n        \"The fund is 0.0% below its peak; the drawdown brake is at 15%.\"\n      ],\n      \"no_trade_possible\": false,\n      \"passed_at_the_proposed_size\": true,\n      \"stage\": \"proposal\"\n    },\n    \"risk\": {\n      \"concerns\": [\n        \"There is no filing text and the DCF value is missing because diluted shares are not reported, so no intrinsic-value check backs the cheap-versus-peers claim.\",\n        \"The peer median FCF yield of −2.1% and the peer median P/FCF of 71.4x suggest the eight synthetic peers are weak on cash flow, so being cheaper than them does not make P/FCF of 29.1x or P/E (TTM) of 93.3x cheap in absolute terms.\",\n        \"Stock-based compensation is 8.1% of revenue and the share count change is 2.4% after four years of declines, which erodes the buyback story and the cash-multiple argument.\",\n        \"Operating margin is 12.3% against 15.8% in the fiscal year ending 2021-12-04, and the operating margin change is −0.3 pp, so the margin trend does not support the FCF growth of 81.8% as a lasting improvement.\",\n        \"Cash conversion of 4.6x sits oddly beside operating cash flow of $260M and net income of $150M, and the current ratio is 0.8x, so cash-quality figures need caution until reconciled.\",\n        \"The fund holds one Health Care name and the correlation with it is 0.22, so concentration is not the problem; the weak evidence is.\"\n      ],\n      \"largest_size_accepted\": \"3.0%\",\n      \"reasons\": \"The mandate limits leave a lot of room and the correlation with the existing holding is low, so size is constrained by evidence quality, not by concentration. The growth and cash-flow figures are strong, but the filing text and the DCF are missing, the peer set flatters the multiples, and dilution and the margin trend point the other way. The analyst's own conviction is moderate, which fits a smaller starter position. I accept a smaller size than proposed, which is my choice. The exit triggers fit the thesis: a stop-loss at −15.0% since the fill is a sensible distance given volatility of 24.0%, and the lag-versus-SPY trigger gives a relative check.\"\n    },\n    \"your_first_proposal\": {\n      \"action\": \"buy\",\n      \"cited_claims\": [\n        \"metric.revenue_growth_yoy\",\n        \"metric.fcf_growth_yoy\",\n        \"metric.fcf_margin\",\n        \"comps.p_fcf.company\",\n        \"comps.p_fcf.median\",\n        \"comps.ev_ebit.company\",\n        \"comps.ev_ebit.median\",\n        \"comps.pe_ttm.company\",\n        \"comps.pe_ttm.percentile\",\n        \"comps.fcf_yield.company\",\n        \"comps.fcf_yield.median\",\n        \"metric.accruals_ratio\",\n        \"metric.cash_conversion\",\n        \"metric.sbc_to_revenue\",\n        \"metric.share_count_change_yoy\",\n        \"metric.net_debt_to_ebitda\"\n      ],\n      \"conviction\": \"0.45\",\n      \"exit_triggers\": [\n        \"a stop-loss at −15.0% since the fill\",\n        \"review if the return since the fill trails SPY's by −10.0%\",\n        \"take profit at 30.0% since the fill\"\n      ],\n      \"review_horizon_days\": 90,\n      \"size\": \"4.0%\",\n      \"thesis\": \"Revenue growth (YoY) is 38.1% and FCF growth (YoY) is 81.8%, with an FCF margin of 12.7% that has risen from 9.0% in the fiscal year ending 2023-12-04. On cash multiples the stock is cheaper than its peers: P/FCF is 29.1x against a peer median of 71.4x, and EV/EBIT is 31.3x against 63.7x. Leverage is modest, with net debt / EBITDA at 0.7x and interest coverage at 11.0x. The book is almost all cash and holds one Health Care name with a correlation of 0.22, so a starter position adds little concentration. The evidence is thin, though: there is no filing text, and the DCF value is missing because diluted shares are not reported. I therefore keep the size small, which is my choice.\",\n      \"variant_view\": \"The obvious reading is that P/E (TTM) of 93.3x, the top percentile among peers at 100.0%, makes this stock expensive. But on cash and operating measures it sits at the cheap end of its peers, with an EV/EBIT percentile of 0.0% and an FCF yield of 3.4% against a peer median of −2.1%. An accruals ratio of −7.2% and cash conversion of 4.6x suggest earnings are not inflated by accruals, so the earnings multiple may overstate the price. I could be wrong. Stock-based compensation is 8.1% of revenue, the share count change turned to 2.4% after years of buybacks, and operating margin change is −0.3 pp. That is why conviction is moderate, which is my choice.\"\n    }\n  },\n  \"role\": \"analyst\",\n  \"ticker\": \"SYN0001\"\n}\n</inputs>",
             "type": "text"
           }
         ],
@@ -25,34 +25,230 @@
     "output_config": {
       "format": {
         "schema": {
-          "additionalProperties": false,
-          "description": "The risk manager's read of the checked proposal.",
-          "properties": {
-            "concerns": {
-              "description": "Each concern in a sentence; empty if none",
-              "items": {
-                "type": "string"
+          "$defs": {
+            "AnalystAnswer": {
+              "additionalProperties": false,
+              "description": "The analyst's proposal (or its one revision).",
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/TradeAction"
+                },
+                "cited_claims": {
+                  "description": "Keys from the `claims` list that the thesis rests on",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "title": "Cited Claims",
+                  "type": "array"
+                },
+                "conviction": {
+                  "description": "0 to 1: your conviction. Your choice.\n\n{maximum: 1, minimum: 0}",
+                  "title": "Conviction",
+                  "type": "number"
+                },
+                "exit_triggers": {
+                  "description": "{maxItems: 3}",
+                  "items": {
+                    "$ref": "#/$defs/ExitTrigger"
+                  },
+                  "minItems": 1,
+                  "title": "Exit Triggers",
+                  "type": "array"
+                },
+                "review_horizon_days": {
+                  "description": "One of the allowed review horizons",
+                  "title": "Review Horizon Days",
+                  "type": "integer"
+                },
+                "size": {
+                  "description": "Target weight after the trade, a fraction of NAV (0.05 = 5%). Your choice; the limit checker sets the size that can trade.\n\n{maximum: 1, minimum: 0}",
+                  "title": "Size",
+                  "type": "number"
+                },
+                "thesis": {
+                  "description": "Why, in a short paragraph, from the inputs",
+                  "title": "Thesis",
+                  "type": "string"
+                },
+                "ticker": {
+                  "description": "The ticker under debate, as given",
+                  "title": "Ticker",
+                  "type": "string"
+                },
+                "variant_view": {
+                  "description": "Where you differ from the obvious reading, and why",
+                  "title": "Variant View",
+                  "type": "string"
+                }
               },
-              "title": "Concerns",
-              "type": "array"
+              "required": [
+                "action",
+                "ticker",
+                "size",
+                "thesis",
+                "variant_view",
+                "cited_claims",
+                "exit_triggers",
+                "review_horizon_days",
+                "conviction"
+              ],
+              "title": "AnalystAnswer",
+              "type": "object"
             },
-            "max_size": {
-              "description": "The largest target weight you accept, a fraction of NAV. Your choice.\n\n{maximum: 1, minimum: 0}",
-              "title": "Max Size",
-              "type": "number"
+            "DecisionOutcome": {
+              "enum": [
+                "approve",
+                "resize",
+                "reject"
+              ],
+              "title": "DecisionOutcome"
             },
-            "reasons": {
-              "description": "Why that size, in a short paragraph",
-              "title": "Reasons",
-              "type": "string"
+            "ExitTrigger": {
+              "additionalProperties": false,
+              "description": "One exit condition the outcome reviews can evaluate (WT-26's grammar).",
+              "properties": {
+                "kind": {
+                  "description": "stop_loss: return since the fill falls to the threshold; take_profit: return since the fill reaches it; lag_spy: return since the fill minus SPY's falls to it",
+                  "enum": [
+                    "stop_loss",
+                    "take_profit",
+                    "lag_spy"
+                  ],
+                  "title": "Kind"
+                },
+                "threshold": {
+                  "description": "A fraction: -0.15 is -15%. Negative for stop_loss and lag_spy, positive for take_profit. Your choice.",
+                  "title": "Threshold",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kind",
+                "threshold"
+              ],
+              "title": "ExitTrigger",
+              "type": "object"
+            },
+            "PmAnswer": {
+              "additionalProperties": false,
+              "description": "The portfolio manager's call, put to the human (or, after WT-35's gate, final).",
+              "properties": {
+                "exit_triggers": {
+                  "description": "{maxItems: 3}",
+                  "items": {
+                    "$ref": "#/$defs/ExitTrigger"
+                  },
+                  "title": "Exit Triggers",
+                  "type": "array"
+                },
+                "outcome": {
+                  "$ref": "#/$defs/DecisionOutcome"
+                },
+                "reasons": {
+                  "description": "Why, in a short paragraph",
+                  "title": "Reasons",
+                  "type": "string"
+                },
+                "size": {
+                  "description": "Target weight, a fraction of NAV. Your choice, at most the checked maximum.\n\n{maximum: 1, minimum: 0}",
+                  "title": "Size",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "outcome",
+                "size",
+                "exit_triggers",
+                "reasons"
+              ],
+              "title": "PmAnswer",
+              "type": "object"
+            },
+            "RiskAnswer": {
+              "additionalProperties": false,
+              "description": "The risk manager's read of the checked proposal.",
+              "properties": {
+                "concerns": {
+                  "description": "Each concern in a sentence; empty if none",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Concerns",
+                  "type": "array"
+                },
+                "max_size": {
+                  "description": "The largest target weight you accept, a fraction of NAV. Your choice.\n\n{maximum: 1, minimum: 0}",
+                  "title": "Max Size",
+                  "type": "number"
+                },
+                "reasons": {
+                  "description": "Why that size, in a short paragraph",
+                  "title": "Reasons",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "concerns",
+                "max_size",
+                "reasons"
+              ],
+              "title": "RiskAnswer",
+              "type": "object"
+            },
+            "TradeAction": {
+              "description": "What a proposal asks the fund to do with a name.",
+              "enum": [
+                "buy",
+                "add",
+                "trim",
+                "sell"
+              ],
+              "title": "TradeAction"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "analyst": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AnalystAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your proposal when the inputs' role is analyst; null otherwise"
+            },
+            "pm": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PmAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your call when the inputs' role is pm; null otherwise"
+            },
+            "risk": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RiskAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your answer when the inputs' role is risk; null otherwise"
             }
           },
           "required": [
-            "concerns",
-            "max_size",
-            "reasons"
+            "analyst",
+            "risk",
+            "pm"
           ],
-          "title": "RiskAnswer",
+          "title": "RoomAnswer",
           "type": "object"
         },
         "type": "json_schema"
@@ -60,7 +256,7 @@
     },
     "system": [
       {
-        "text": "You are the risk manager in the agent room of Glint's paper fund: a fictional $1,000,000 fund that trades on paper only, for education. Nothing you write moves real money.\n\nThe context holds the company's research digest, built by code from SEC filings and market prices, and `claims`: every figure in the digest under a key. The inputs hold the analyst's proposal, the limit checker's result on it (each limit as a sentence, and the largest size every limit allows), the fund's book, the name's return correlation with each holding, and earlier decisions on this name and their outcomes. Everything is already formatted.\n\nThe limit checker is code and enforces the mandate on its own. Your job is the judgment the limits can't make: concentration with what the fund already holds, correlation, the quality of the evidence, missing or not-meaningful figures, flags, how stale the filing is, and whether the exit triggers fit the thesis.\n\nAnswer with:\n\n- **concerns**: each in one sentence, tied to a figure, a flag or an input. Empty if you have none.\n- **max size**: the largest target weight you accept (0.05 means 5% of the fund), your choice. It may be zero. It can't make a trade larger than the limit checker allows.\n- **reasons**: why that size, in a short paragraph.\n\nSay what you choose as your choice.\n\nDon't write your own size, conviction or thresholds in your prose: they are in their fields, and a figure in prose must appear in the inputs as written. To refer to a limit or the checked maximum, quote it exactly as the inputs write it.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "text": "You work in the agent room of Glint's paper fund: a fictional $1,000,000 fund that trades on paper only, for education. Nothing you write moves real money. Three roles debate one trade in one company: the analyst proposes it, the risk manager pushes back, and the portfolio manager makes the call. A person makes the final decision.\n\nIn each request you play exactly one role: the one the inputs name in `role`. Follow only that role's brief below. Your answer has three keys, `analyst`, `risk` and `pm`: fill the one named by `role` and leave the other two null.\n\nThe context holds the company's research digest, built by code from SEC filings and market prices, and `claims`: every figure in the digest under a key. The inputs hold the rest, already formatted: the name under debate, the fund's book, the mandate, the name's return correlation with each holding, earlier decisions on this name and their outcomes, and what the earlier turns of this debate said.\n\nThe limit checker is code. It enforces the mandate between turns and cuts any size the mandate doesn't allow, so no role argues with a limit.\n\n## Analyst\n\nThe inputs hold what the mandate's limits allow right now, and the review horizons and exit triggers you may choose from. If `revision` is present, the risk manager has answered your first proposal: read its concerns and give your one revised proposal.\n\nPropose one trade in the named ticker:\n\n- **action and size**: buy a name the fund doesn't hold; add to, trim or sell a holding. The size is the target weight after the trade (0.05 means 5% of the fund), and it is your choice. Size within the limits.\n- **thesis**: why, from the digest and the inputs. Tie it to the figures you cite.\n- **variant view**: where you read the company differently from the obvious reading of its figures, and why.\n- **cited claims**: the keys from `claims` your thesis rests on.\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%). The thresholds are your choice.\n- **review horizon** and **conviction**: one of the allowed horizons, and your conviction from 0 to 1, both your choice.\n\nYou may judge the stock: this is the fund, not research. If the figures don't support a trade, propose the smallest one you can defend and say why your conviction is low.\n\n## Risk manager\n\nThe inputs hold the analyst's proposal and the limit checker's result on it (each limit as a sentence, and the largest size every limit allows). Your job is the judgment the limits can't make: concentration with what the fund already holds, correlation, the quality of the evidence, missing or not-meaningful figures, flags, how stale the filing is, and whether the exit triggers fit the thesis.\n\nAnswer with:\n\n- **concerns**: each in one sentence, tied to a figure, a flag or an input. Empty if you have none.\n- **max size**: the largest target weight you accept (0.05 means 5% of the fund), your choice. It may be zero. It can't make a trade larger than the limit checker allows.\n- **reasons**: why that size, in a short paragraph.\n\n## Portfolio manager\n\nThe inputs hold the debate so far (the analyst's proposal, the risk manager's answer, the analyst's revision if there was one) and the latest limit check with the largest size every limit allows.\n\nMake the call:\n\n- **outcome**: approve the analyst's size as checked, resize it, or reject the trade.\n- **size**: the target weight (0.05 means 5% of the fund), your choice, no larger than the checked maximum. Code cuts anything larger.\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%), your choice. Empty only when you reject.\n- **reasons**: why, in a short paragraph that weighs the analyst against the risk manager.\n\nYou may judge the stock: this is the fund, not research.\n\n## Every role\n\nSay what you choose as your choice.\n\nDon't write your own size, conviction or thresholds in your prose: they are in their fields, and a figure in prose must appear in the inputs as written. To refer to a limit, the checked maximum or an earlier turn's exit trigger, quote it exactly as the inputs write it: name a trigger in words (\"a stop-loss at −20.0% since the fill\"), never as a field name or code.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
         "type": "text"
       }
     ]
@@ -68,12 +264,12 @@
   "response": {
     "model": "claude-sonnet-5-5",
     "stop_reason": "end_turn",
-    "text": "{\"concerns\":[\"The DCF value per share is missing (—) because diluted shares are not reported, so there is no intrinsic-value cross-check on a name with P/E (TTM) of 93.3x.\",\"The filing text is missing (synthetic build: no filing text), so the thesis rests on computed figures alone, with no read of risks or footnotes.\",\"The next 10-K deadline is 58 d away, inside the review horizon, so new filing information could land while the position is open.\",\"The share count change of 2.4% reverses several years of shrinkage, and stock-based compensation is 8.1% of revenue, so dilution erodes the cash-flow case.\",\"The current ratio is 0.8x, and operating margin change is −0.3 pp, so liquidity and profitability trends are not clean.\",\"The cheap EV/EBIT reading (percentile 0.0%) leans on a peer median of 63.7x, and the peers are a wide sector band, not a true industry group, so the comparison is weak.\",\"Cash conversion of 4.6x and FCF growth of 81.8% come from a modest net income base, and ROE, buybacks and dividends paid are missing (—), so earnings quality is only partly verified.\",\"The stop_loss:-0.15 trigger is loose against 24.0% one-year volatility only if the stop is read as a hard exit, so it may fire on noise and the lag_spy:-0.1 trigger adds a second whipsaw path.\"],\"max_size\":0.04,\"reasons\":\"My choice is to accept a smaller position than the proposal. The limits are not the issue: the book is mostly cash, the sector exposure is low, and the correlation with the one holding is 0.22, so concentration is not a problem. The reason to cut is evidence quality. There is no DCF, no filing text, and the peer set is a broad sector band. Dilution has turned up, stock-based compensation is heavy, and the current ratio is below one. A 10-K deadline falls inside the review horizon. Growth and cash generation are strong, so I still accept a real position, but moderate conviction and these gaps justify a size below what was proposed.\"}",
+    "text": "{\"analyst\":{\"action\":\"buy\",\"ticker\":\"SYN0001\",\"size\":0.03,\"thesis\":\"Revenue growth (YoY) is 38.1% and FCF growth (YoY) is 81.8%, with an FCF margin of 12.7% that has risen from 9.0% in the fiscal year ending 2023-12-04. P/FCF is 29.1x against a peer median of 71.4x, and EV/EBIT is 31.3x against 63.7x. Leverage is modest, with net debt / EBITDA at 0.7x and interest coverage at 11.0x. The risk manager is right that the evidence is thin. There is no filing text, and the DCF value is missing because diluted shares are not reported. The peer set is also weak on cash flow, with a peer median FCF yield of −2.1%, so being cheaper than peers is not proof of absolute cheapness. I take the risk manager's accepted maximum as my revised size, and I choose a slightly lower conviction. This is a small starter position that lets the next annual report show whether the cash flow holds. The book is almost all cash, and the correlation with the one Health Care holding is 0.22, so concentration is not the issue.\",\"variant_view\":\"The obvious reading is that P/E (TTM) of 93.3x, at the 100.0% percentile among peers, makes this stock expensive. On cash and operating measures it sits at the cheap end of its peers, with an EV/EBIT percentile of 0.0% and an FCF yield of 3.4%. I concede the risk manager's points. SBC / revenue is 8.1%, the share count change is 2.4% after years of declines, operating margin is 12.3% against 15.8% in the fiscal year ending 2021-12-04, and cash conversion of 4.6x needs reconciling against a current ratio of 0.8x. I read the cash-flow improvement as real but unproven, so I keep the position small and my conviction below the first proposal. That is my choice.\",\"cited_claims\":[\"metric.revenue_growth_yoy\",\"metric.fcf_growth_yoy\",\"metric.fcf_margin\",\"comps.p_fcf.company\",\"comps.p_fcf.median\",\"comps.ev_ebit.company\",\"comps.ev_ebit.median\",\"comps.pe_ttm.company\",\"comps.pe_ttm.percentile\",\"comps.fcf_yield.company\",\"comps.fcf_yield.median\",\"metric.sbc_to_revenue\",\"metric.share_count_change_yoy\",\"metric.operating_margin\",\"metric.net_debt_to_ebitda\"],\"exit_triggers\":[{\"kind\":\"stop_loss\",\"threshold\":-0.15},{\"kind\":\"lag_spy\",\"threshold\":-0.1},{\"kind\":\"take_profit\",\"threshold\":0.3}],\"review_horizon_days\":90,\"conviction\":0.4},\"risk\":null,\"pm\":null}",
     "usage": {
-      "cache_read_tokens": 10005,
+      "cache_read_tokens": 12880,
       "cache_write_tokens": 0,
-      "input_tokens": 1775,
-      "output_tokens": 1330
+      "input_tokens": 2592,
+      "output_tokens": 1570
     }
   }
 }

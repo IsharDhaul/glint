@@ -10,6 +10,13 @@ The debate belongs to the suite's own throwaway fund, not the illustrative fund 
 `web/mocks/fund*.json`: the two are separate samples, and the room page shows the debate's own
 proposal, checks and turns without reading the mock fund. Ids and stamps come from a
 deterministic recorder, so regenerating the file changes nothing.
+
+It also holds the first live debate, replayed (WT-54, `glint.agents.live`: ADBE on its frozen
+world, answered from `tests/fixtures/llm/agents_live_run`). That one is served by its id only, not
+listed: the list is the synthetic fund's, and the live debate belongs to another fund on another
+build. Its figures are real (filings and prices, trimmed), so under mock mode's synthetic banner
+the page labels them real and names the research report they come from, as the mock AAPL filing
+is labelled real; its prose is labelled a model's, as in every debate.
 """
 
 import tempfile
@@ -19,11 +26,11 @@ from pathlib import Path
 
 import orjson
 
-from glint.agents import suite
+from glint.agents import live, suite
 from glint.agents.store import summaries
 from glint.contracts.room import DebateListResponse, DebateResponse
 from glint.core.settings import Settings
-from glint.fund.ledger import deterministic_recorder
+from glint.fund.ledger import Recorder, deterministic_recorder
 from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig, LlmMode
 from glint.llm.gateway import recordings_dir
@@ -65,13 +72,38 @@ def responses(folder: Path) -> dict[str, object]:
         finally:
             con.close()
     debate = record.debate()
+    replayed = live_debate(folder)
     return {
         "usage": usage.model_dump(mode="json"),
         "debates": DebateListResponse(build_id=BUILD_ID, debates=listed).model_dump(mode="json"),
         "debate": {
-            debate.id: DebateResponse(build_id=BUILD_ID, debate=debate).model_dump(mode="json")
+            debate.id: DebateResponse(build_id=BUILD_ID, debate=debate).model_dump(mode="json"),
+            replayed.debate.id: replayed.model_dump(mode="json"),
         },
     }
+
+
+LIVE_STAMP = datetime(2026, 12, 7, 23, 0, tzinfo=UTC)  # when the live suite was recorded
+LIVE_ID_START = 10**9  # its ids follow on from the synthetic debate's, never colliding
+
+
+def _ids_from(rec: Recorder, first: int) -> Recorder:
+    """The same stamps, with ids counting up from `first`."""
+    counter = iter(range(first, 10**12))
+    return Recorder(now=rec.now, new_id=lambda: f"{next(counter):032x}")
+
+
+def live_debate(folder: Path) -> DebateResponse:
+    """The first live debate, replayed on its frozen world, awaiting a decision."""
+    gateway = Gateway(
+        replay_config(folder), ReplayTransport(recordings_dir(live.SUITE)),
+        UserDatabase(folder / "live-gateway.sqlite"), clock=lambda: LIVE_STAMP,
+    )  # fmt: skip
+    rec = _ids_from(deterministic_recorder(LIVE_STAMP), LIVE_ID_START)
+    (folder / "live").mkdir()
+    with live.live_world(gateway, folder / "live", rec=rec) as (world, room):
+        record = live.debate(world, room, RUN_ID)
+    return DebateResponse(build_id=world.build_id, debate=record.debate())
 
 
 def export_mocks(out: Path) -> None:

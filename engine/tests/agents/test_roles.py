@@ -1,21 +1,32 @@
 """Roles and answer schemas (WT-33 step 1): static rules, debate rules, prompts."""
 
+import json
+
 import pytest
 from pydantic import ValidationError
 
+from glint.agents.inputs import trigger_words
 from glint.agents.roles import (
+    ANSWERS,
     PURPOSES,
     SCHEMAS,
     AnalystAnswer,
+    AnalystTurn,
     ExitTrigger,
     PmAnswer,
+    PmTurn,
     RiskAnswer,
+    RiskTurn,
     TurnRules,
     load_role_prompt,
+    request_role,
+    room_answer,
     turn_rules,
 )
 from glint.contracts.config import load_agents, load_llm
 from glint.contracts.enums import AgentRole, TradeAction
+from glint.llm.client import build_request
+from glint.llm.transport import output_schema
 
 RULES = TurnRules(
     ticker="SYNA",
@@ -108,11 +119,76 @@ def test_every_role_has_a_prompt_a_schema_and_a_token_budget() -> None:
     max_tokens = load_llm().max_tokens
     for role in AgentRole:
         prompt = load_role_prompt(role)
-        assert prompt.name == PURPOSES[role]
-        assert prompt.version.startswith("1+rules.")
+        assert prompt.name == "agent_room"
+        assert prompt.version.startswith("2+rules.")
         assert "paper" in prompt.system
-        assert role in SCHEMAS
+        assert role in SCHEMAS and role in ANSWERS
         assert max_tokens[PURPOSES[role]] > 0
+
+
+# --- One format and one prompt for every role (WT-54: cross-role prompt caching) ----------------
+
+
+def test_every_role_sends_the_same_prompt_and_answer_format() -> None:
+    """The cached prefix is system prompt + answer format + digest; a difference in either of
+    the first two between roles would split the cache by role, as it did in WT-33."""
+    prompts = {load_role_prompt(r).system for r in AgentRole}
+    formats = {json.dumps(output_schema(SCHEMAS[r]), sort_keys=True) for r in AgentRole}
+    assert len(prompts) == 1 and len(formats) == 1
+    for role in AgentRole:
+        assert f"## {ROLE_HEADINGS[role]}" in next(iter(prompts))
+
+
+ROLE_HEADINGS = {AgentRole.ANALYST: "Analyst", AgentRole.RISK: "Risk manager",
+                 AgentRole.PM: "Portfolio manager"}  # fmt: skip
+
+
+def test_a_role_answers_under_its_own_key_only() -> None:
+    risk: dict[str, object] = {"concerns": [], "max_size": 0.05, "reasons": "Small."}
+    own = RiskTurn.model_validate(room_answer(AgentRole.RISK, risk)).own()
+    assert isinstance(own, RiskAnswer) and own.max_size == 0.05
+    with pytest.raises(ValidationError, match="answer under `risk`"):
+        RiskTurn.model_validate({"analyst": None, "risk": None, "pm": None})
+    with pytest.raises(ValidationError, match="answer under `pm`"):
+        PmTurn.model_validate(room_answer(AgentRole.RISK, risk))
+    reject: dict[str, object] = {"outcome": "reject", "size": 0.0, "exit_triggers": [],
+                                 "reasons": "No."}  # fmt: skip
+    both = {**room_answer(AgentRole.RISK, risk), "pm": reject}
+    with pytest.raises(ValidationError, match="leave every key but `risk` null"):
+        RiskTurn.model_validate(both)
+
+
+def test_the_debate_rules_still_apply_inside_the_room_format() -> None:
+    with turn_rules(RULES), pytest.raises(ValidationError, match="ticker must be SYNA"):
+        AnalystTurn.model_validate(room_answer(AgentRole.ANALYST, analyst(ticker="OTHER")))
+
+
+def test_request_role_reads_the_inputs() -> None:
+    request = build_request(
+        model="m", prompt=load_role_prompt(AgentRole.PM), inputs={"role": "pm", "x": 1},
+        context={"c": "d"}, schema=PmTurn, max_tokens=10,
+    )  # fmt: skip
+    assert request_role(request) is AgentRole.PM
+    no_role = build_request(
+        model="m", prompt=load_role_prompt(AgentRole.PM), inputs={"x": 1}, context=None,
+        schema=PmTurn, max_tokens=10,
+    )  # fmt: skip
+    assert request_role(no_role) is None
+
+
+@pytest.mark.parametrize(
+    ("grammar", "words"),
+    [
+        ("stop_loss:-0.2", "a stop-loss at −20.0% since the fill"),
+        ("take_profit:0.35", "take profit at 35.0% since the fill"),
+        ("lag_spy:-0.15", "review if the return since the fill trails SPY's by −15.0%"),
+        ("stop_loss:nan", "stop_loss:nan"),
+        ("unknown:0.1", "unknown:0.1"),
+        ("garbled", "garbled"),
+    ],
+)
+def test_exit_triggers_reach_the_model_in_words(grammar: str, words: str) -> None:
+    assert trigger_words(grammar) == words
 
 
 def test_the_debate_config_is_set() -> None:

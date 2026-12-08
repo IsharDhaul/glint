@@ -11,7 +11,7 @@ import { ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
 import { DateText, Id } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
-import { useDebate, useDecide } from "@/lib/api/hooks";
+import { useDecide } from "@/lib/api/hooks";
 import { formatDateTimeEt, formatFrac } from "@/lib/format";
 import {
   type Check,
@@ -30,6 +30,7 @@ import {
   turnHeadline,
   turnView,
 } from "@/lib/room";
+import { useLiveDebate } from "./stream";
 
 const TONE: Record<Role, string> = {
   analyst: "bg-agent-analyst",
@@ -42,107 +43,115 @@ const EDGE: Record<Role, string> = {
   pm: "border-l-agent-pm",
 };
 
-/** One agent's turn. Turns reach the page only after they pass grounding; a withheld one says so. */
+/**
+ * One agent's turn. Turns reach the page only after they pass grounding; a withheld one says so.
+ * The argument reads down the left; on a wide screen the turn's choices and sources sit beside
+ * it (WT-54: the live debate's paragraphs left half the card empty).
+ */
 function TurnCard({ turn, nth }: { turn: Turn; nth: number }) {
   const id = useId();
   const v = turnView(turn);
+  const withheld = turn.withheld || !turn.output;
+  const choices =
+    v.conviction !== null || v.reviewDays !== null || v.triggers.length > 0;
   return (
     <article
       aria-labelledby={id}
       data-turn={turn.agent}
-      className={`rounded-panel border border-l-4 border-line bg-paper p-5 shadow-card ${EDGE[turn.agent]}`}
+      className={`rounded-panel border border-l-4 border-line bg-paper p-5 shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 ${EDGE[turn.agent]}`}
     >
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="flex items-center gap-2 text-label font-semibold text-ink">
-          <span
-            aria-hidden
-            className={`size-2.5 rounded-full ${TONE[turn.agent]}`}
-          />
-          {ROLE_LABEL[turn.agent]}
-        </p>
-        <h3 id={id} className="font-display text-title font-medium text-ink">
-          {turnHeadline(turn, nth)}
-        </h3>
-      </header>
-      {turn.withheld || !turn.output ? (
-        <p className="mt-3 text-label text-ink-soft">
-          This turn didn&apos;t pass its checks twice, so its text is withheld.
-          Nothing it said reached the decision.
-        </p>
-      ) : (
-        <div className="mt-3 space-y-3">
-          {v.prose && (
-            <p className="max-w-165 font-display text-report text-ink-soft">
-              {v.prose}
-            </p>
-          )}
-          {v.variantView && (
-            <p className="max-w-165 text-label text-ink-soft">
-              <span className="font-semibold text-ink">
-                Where it differs from the market:{" "}
-              </span>
-              {v.variantView}
-            </p>
-          )}
-          {v.concerns.length > 0 && (
-            <div>
-              <p className="text-label font-semibold text-ink">Concerns</p>
-              <ul className="mt-1 max-w-165 list-disc space-y-1 pl-5 text-label text-ink-soft">
-                {v.concerns.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {(v.conviction !== null ||
-            v.reviewDays !== null ||
-            v.triggers.length > 0) && (
-            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-meta text-ink-soft">
-              {v.conviction !== null && (
-                <li>
-                  Conviction{" "}
-                  <span className="num text-ink">
-                    {formatFrac(v.conviction)}
-                  </span>{" "}
-                  (its choice)
+      <div className="min-w-0">
+        <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="flex items-center gap-2 text-label font-semibold text-ink">
+            <span
+              aria-hidden
+              className={`size-2.5 rounded-full ${TONE[turn.agent]}`}
+            />
+            {ROLE_LABEL[turn.agent]}
+          </p>
+          <h3 id={id} className="font-display text-title font-medium text-ink">
+            {turnHeadline(turn, nth)}
+          </h3>
+        </header>
+        {withheld ? (
+          <p className="mt-3 text-label text-ink-soft">
+            This turn didn&apos;t pass its checks twice, so its text is
+            withheld. Nothing it said reached the decision.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-4">
+            {v.prose && (
+              <p className="max-w-165 font-display text-report text-ink-soft">
+                {v.prose}
+              </p>
+            )}
+            {v.variantView && (
+              <div className="max-w-165">
+                <p className="text-label font-semibold text-ink">
+                  Where it differs from the market
+                </p>
+                <p className="mt-1 text-prose text-ink-soft">{v.variantView}</p>
+              </div>
+            )}
+            {v.concerns.length > 0 && (
+              <div className="max-w-165">
+                <p className="text-label font-semibold text-ink">Concerns</p>
+                <ul className="mt-1 list-disc space-y-1.5 pl-5 text-prose text-ink-soft">
+                  {v.concerns.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <aside
+        aria-label={`${ROLE_LABEL[turn.agent]}'s choices and sources`}
+        className="mt-4 space-y-3 border-t border-line pt-3 text-meta text-ink-soft lg:mt-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6"
+      >
+        {!withheld && choices && (
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
+            {v.conviction !== null && (
+              <li>
+                Conviction{" "}
+                <span className="num text-ink">{formatFrac(v.conviction)}</span>{" "}
+                (its choice)
+              </li>
+            )}
+            {v.reviewDays !== null && (
+              <li>
+                Review in <span className="num text-ink">{v.reviewDays}</span>{" "}
+                days
+              </li>
+            )}
+            {v.triggers.map((t) => (
+              <li key={t.kind}>{triggerText(t)}</li>
+            ))}
+          </ul>
+        )}
+        {!withheld && v.cited.length > 0 && (
+          <details className="text-muted">
+            <summary className="cursor-pointer text-ink-soft">
+              {citedText(v.cited.length)}
+            </summary>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {v.cited.map((c) => (
+                <li key={c}>
+                  <Id>{c}</Id>
                 </li>
-              )}
-              {v.reviewDays !== null && (
-                <li>
-                  Review in <span className="num text-ink">{v.reviewDays}</span>{" "}
-                  days
-                </li>
-              )}
-              {v.triggers.map((t) => (
-                <li key={t.kind}>{triggerText(t)}</li>
               ))}
             </ul>
-          )}
-          {v.cited.length > 0 && (
-            <details className="text-meta text-muted">
-              <summary className="cursor-pointer text-ink-soft">
-                {citedText(v.cited.length)}
-              </summary>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {v.cited.map((c) => (
-                  <li key={c}>
-                    <Id>{c}</Id>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </div>
-      )}
-      <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted">
-        <span className="inline-flex items-center gap-1 text-ink-soft">
+          </details>
+        )}
+        <p className="inline-flex items-center gap-1">
           <Icon name={turn.grounded ? "check" : "warning"} />
           {turn.grounded ? "Every number traced to its source" : "Not grounded"}
-        </span>
-        <span>
+        </p>
+        <p className="text-muted">
           <Id>{turn.model}</Id>, prompt <Id>{turn.prompt_version}</Id>
-        </span>
-      </footer>
+        </p>
+      </aside>
     </article>
   );
 }
@@ -197,12 +206,23 @@ function CheckLine({ check }: { check: Check }) {
   );
 }
 
+/** When an approved paper order fills (the broker's rule: never at a close before the decision). */
+const FILL_RULE =
+  "It fills at the close of the first trading session after today, on paper.";
+
+/**
+ * Your decision, pinned to the bottom of the page. On a phone it is one row (approve, reject and a
+ * button for the size and the reason) so it doesn't cover the debate (WT-54: at full height it
+ * took a third of the screen).
+ */
 function DecisionBar({ debate }: { debate: Debate }) {
   const { pmSize, checked } = terms(debate);
   const decide = useDecide(debate.id);
   const [size, setSize] = useState(pmSize ?? checked ?? 0);
   const [reason, setReason] = useState("");
+  const [options, setOptions] = useState(false);
   const reasonId = useId();
+  const optionsId = useId();
   if (checked === null || checked <= 0) return null;
   const step = 0.0025;
   const min = step;
@@ -220,7 +240,7 @@ function DecisionBar({ debate }: { debate: Debate }) {
             description:
               d?.outcome === "reject"
                 ? "Nothing was ordered."
-                : `${debate.ticker} at ${d?.size != null ? formatFrac(d.size) : "the checked size"} of the fund, on paper. It fills at the next close.`,
+                : `${debate.ticker} at ${d?.size != null ? formatFrac(d.size) : "the checked size"} of the fund. ${FILL_RULE}`,
           });
         },
       },
@@ -236,8 +256,8 @@ function DecisionBar({ debate }: { debate: Debate }) {
       aria-label="Your decision"
       className="sticky bottom-0 z-10 border-t border-line bg-ground/95 px-4 py-4 backdrop-blur-sm sm:px-6"
     >
-      <div className="mx-auto grid w-full max-w-290 items-end gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <div>
+      <div className="mx-auto grid w-full max-w-290 items-end gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-y-4">
+        <div id={optionsId} className={options ? "" : "hidden lg:block"}>
           <div className="flex items-baseline justify-between gap-3 text-label">
             <span className="text-ink">Size, as a share of the fund</span>
             <span className="num font-semibold text-ink">
@@ -263,7 +283,7 @@ function DecisionBar({ debate }: { debate: Debate }) {
             The mandate is checked again when you decide.
           </p>
         </div>
-        <div>
+        <div className={options ? "" : "hidden lg:block"}>
           <label htmlFor={reasonId} className="text-label text-ink">
             Your reason (kept in the ledger)
           </label>
@@ -294,8 +314,20 @@ function DecisionBar({ debate }: { debate: Debate }) {
           >
             Reject
           </button>
+          <button
+            type="button"
+            aria-expanded={options}
+            aria-controls={optionsId}
+            onClick={() => setOptions((o) => !o)}
+            className="inline-flex h-10 items-center px-1 text-label text-ink-soft underline underline-offset-2 lg:hidden"
+          >
+            {options ? "Hide size and reason" : "Size and reason"}
+          </button>
         </div>
       </div>
+      <p className="mx-auto mt-2 w-full max-w-290 text-meta text-muted">
+        {FILL_RULE}
+      </p>
       {error && (
         <p
           role="alert"
@@ -332,9 +364,18 @@ function Decided({ debate }: { debate: Debate }) {
         ,{" "}
         <DateText iso={d.created_at}>{formatDateTimeEt(d.created_at)}</DateText>
         .{" "}
-        {d.outcome === "reject"
-          ? "Nothing was ordered."
-          : "The order is on paper and fills at the next close."}
+        {d.outcome === "reject" ? (
+          "Nothing was ordered."
+        ) : (
+          <>
+            The order is on paper. It fills at the close of the first trading
+            session after the decision, never at an earlier close;{" "}
+            <Link href="/fund" className="text-brand underline underline-offset-2">
+              your fund
+            </Link>{" "}
+            shows it once it has.
+          </>
+        )}
       </p>
       {d.reason && (
         <p className="mt-2 max-w-165 text-label text-ink">Reason: {d.reason}</p>
@@ -357,7 +398,7 @@ function Decided({ debate }: { debate: Debate }) {
  * the sizes, limits and checks are code. Paper money only.
  */
 export function DebateView({ id }: { id: string }) {
-  const q = useDebate(id);
+  const q = useLiveDebate(id);
   const debate = q.data?.debate;
   const missing = q.error instanceof ApiError && q.error.status === 404;
   const p = debate?.proposal;
@@ -375,6 +416,17 @@ export function DebateView({ id }: { id: string }) {
               kind="illustrative"
               detail="written by a model over sourced figures; sizes and limits are code"
             />
+            {p?.report_id && (
+              <Provenance
+                kind="real"
+                detail={
+                  <>
+                    figures from research report{" "}
+                    <Id>{p.report_id.slice(0, 8)}</Id>
+                  </>
+                }
+              />
+            )}
           </>
         }
         title={
@@ -465,8 +517,17 @@ export function DebateView({ id }: { id: string }) {
               ))}
             </ol>
             {debate.status === "running" && (
-              <p role="status" className="text-label text-ink-soft">
-                The next turn appears once it has passed its checks.
+              <p
+                role="status"
+                className="flex items-center gap-2 text-label text-ink-soft"
+              >
+                <span
+                  aria-hidden
+                  className="size-2 animate-pulse rounded-full bg-brand motion-reduce:animate-none"
+                />
+                The agents are debating. Each turn appears here once it has
+                passed its checks
+                {q.live === "polling" ? "" : ", as soon as it is stored"}.
               </p>
             )}
             <Decided debate={debate} />

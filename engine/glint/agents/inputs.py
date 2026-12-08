@@ -325,13 +325,15 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
                 "outcome": r["outcome"],
                 "by": "the limit checker" if r["actor"] == "limit_checker" else r["actor"],
                 "size": MISSING if r["size"] is None else fmt.format_frac(float(r["size"])),
-                "exit_triggers": orjson.loads(r["exit_triggers_json"]),
+                "exit_triggers": [trigger_words(t) for t in orjson.loads(r["exit_triggers_json"])],
                 "reviews": [
                     {
                         "horizon_days": int(v["horizon_days"]),
                         "return_since_fill": _frac(v["price_return"]),
                         "spy_return": _frac(v["spy_price_return"]),
-                        "exit_triggers_fired": orjson.loads(v["exit_triggers_fired_json"]),
+                        "exit_triggers_fired": [
+                            trigger_words(t) for t in orjson.loads(v["exit_triggers_fired_json"])
+                        ],
                     }
                     for v in reviews
                 ],
@@ -342,3 +344,27 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
 
 def _frac(v: float | None) -> str:
     return MISSING if v is None else fmt.format_frac(float(v))
+
+
+# --- Exit triggers in words ----------------------------------------------------------------------
+
+_TRIGGER_WORDS = {
+    "stop_loss": "a stop-loss at {} since the fill",
+    "take_profit": "take profit at {} since the fill",
+    "lag_spy": "review if the return since the fill trails SPY's by {}",
+}
+
+
+def trigger_words(grammar: str) -> str:
+    """A stored trigger (`stop_loss:-0.2`) as a model reads it: "a stop-loss at −20.0% since
+    the fill" (WT-54: the live debate showed the code form copied into prose). Anything it can't
+    read is passed through unchanged."""
+    kind, _, threshold = grammar.partition(":")
+    words = _TRIGGER_WORDS.get(kind)
+    try:
+        value = float(threshold)
+    except ValueError:
+        return grammar
+    if words is None or not math.isfinite(value):
+        return grammar
+    return words.format(fmt.format_frac(value))
