@@ -168,6 +168,10 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 - **Without a model, the agent room is empty and research is the plain view.** Debates need a
   model (WT-54); a report made with `--no-llm` shows the figures and their sources with no prose
   and says why (principle 10; finding 11).
+- **The call reader is hidden** (DUNE.md D8; WT-61). `/calls` and `/calls/[id]` are not found,
+  and nothing links to them, unless the web app is built with `NEXT_PUBLIC_GLINT_CALLS=1`. The
+  engine's `glint calls` commands and `/api/calls` are unchanged. While hidden, WT-55 step 3
+  (Calls) is deferred. Decision and how to bring it back: `docs/decisions/WT-61.md`.
 - **The question classifier's labels for the fictional calls come from a paid run**
   (`glint calls eval`, about $0.07); without them a call's stress read has no questions, and
   `glint smoke` says which command fixes it.

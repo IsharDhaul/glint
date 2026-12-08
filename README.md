@@ -25,6 +25,14 @@ make dev          # UI on http://localhost:3000, API on :8000
 
 Or the UI alone, with no API: `NEXT_PUBLIC_GLINT_MOCK=1 make dev-web`.
 
+Web environment variables (read when the web app is built or started):
+
+| Variable | What |
+|---|---|
+| `NEXT_PUBLIC_GLINT_API_URL` | The API's address (default `http://localhost:8000`) |
+| `NEXT_PUBLIC_GLINT_MOCK=1` | Mock mode: synthetic JSON from `web/mocks`, no API |
+| `NEXT_PUBLIC_GLINT_CALLS=1` | Shows the call reader (`/calls`), hidden by default ([WT-61](docs/decisions/WT-61.md)) |
+
 ## Real data
 
 Set `GLINT_SEC_USER_AGENT` in `.env` to your name and email, as the SEC requires. `MASSIVE_API_KEY` (prices) and `ANTHROPIC_API_KEY` (written research, agents) are optional. Without them, Glint says what's missing and shows the plain view.
