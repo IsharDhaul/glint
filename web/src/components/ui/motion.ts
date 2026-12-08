@@ -3,23 +3,33 @@
 import { useSyncExternalStore } from "react";
 
 // Motion only answers a change (PLAN.md §4.9): a count ticks, a panel slides in when opened, a
-// fill gets one stamp. Reduced motion turns all of it off: globals.css stops every CSS animation
-// and transition, and JS-driven motion (count ticks, chart transitions) checks this hook.
+// fill gets one stamp. Reduced motion turns all of it off: globals.css (system setting) and
+// components/sky/sky.css (Settings toggle) stop every CSS animation and transition, and JS-driven
+// motion (count ticks, chart transitions, the sky) checks this hook.
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
+// Two ways to ask (docs/design/MOTION.md §12): the system setting, or the "Reduce motion" toggle in
+// Settings, which sets data-motion="reduce" on <html> (lib/prefs.ts) for people who have not set it
+// in the system. Either one is enough.
 function subscribe(notify: () => void): () => void {
   if (typeof matchMedia !== "function") return () => {};
   const mq = matchMedia(QUERY);
   mq.addEventListener("change", notify);
-  return () => mq.removeEventListener("change", notify);
+  const toggle = new MutationObserver(notify);
+  toggle.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => {
+    mq.removeEventListener("change", notify);
+    toggle.disconnect();
+  };
 }
 
 export function prefersReducedMotion(): boolean {
+  if (typeof document !== "undefined" && document.documentElement.dataset.motion === "reduce") return true;
   return typeof matchMedia === "function" && matchMedia(QUERY).matches;
 }
 
-/** True when the user asked for reduced motion; false on the server. */
+/** True when the user asked for reduced motion, in the system or in Settings; false on the server. */
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
 }

@@ -11,11 +11,17 @@ import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "@fontsource/cormorant-garamond/700.css";
 import { InlineScript } from "@/components/InlineScript";
 import { AppFooter, TopBar } from "@/components/layout/TopBar";
+import { Sky } from "@/components/sky/Sky";
+import { SKY_SCRIPT } from "@/components/sky/script";
+import { SkyPage } from "@/components/sky/SkyPage";
+import { SkyProvider } from "@/components/sky/SkyProvider";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 import { SyntheticBuildBanner } from "@/components/SyntheticBuildBanner";
 import { isMockMode } from "@/lib/api/config";
+import { MOTION_CSS } from "@/lib/motion/tokens";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import "./globals.css";
+import "@/components/sky/sky.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -29,20 +35,30 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       data-density="compact"
       data-theme="night"
-      // PREFS_SCRIPT rewrites data-density and data-theme before hydration.
+      // PREFS_SCRIPT rewrites data-density and data-theme (and sets data-motion) before hydration;
+      // SKY_SCRIPT sets data-sky.
       suppressHydrationWarning
     >
       <head>
         <InlineScript html={PREFS_SCRIPT} />
+        <InlineScript html={SKY_SCRIPT} />
+        {/* The motion tokens as CSS custom properties (docs/design/MOTION.md §2), from the same file Motion reads. */}
+        <style dangerouslySetInnerHTML={{ __html: MOTION_CSS }} />
       </head>
       <body className="flex min-h-dvh flex-col antialiased">
         {isMockMode() && <SyntheticBanner />}
         <Providers>
-          {!isMockMode() && <SyntheticBuildBanner />}
-          <TopBar />
-          {/* The page shell: display type is sized in cqw against it (DUNE.md §4). */}
-          <div className="@container min-w-0 flex-1">{children}</div>
-          <AppFooter />
+          {/* The sky is mounted once, here, and survives route changes (docs/design/MOTION.md §4). */}
+          <SkyProvider>
+            <Sky />
+            {!isMockMode() && <SyntheticBuildBanner />}
+            <TopBar />
+            {/* The page shell: display type is sized in cqw against it (DUNE.md §4). SkyPage crossfades it on a route change. */}
+            <SkyPage>
+              <div className="@container min-w-0 flex-1">{children}</div>
+            </SkyPage>
+            <AppFooter />
+          </SkyProvider>
         </Providers>
       </body>
     </html>

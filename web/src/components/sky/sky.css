@@ -1,0 +1,179 @@
+/* The moving sky (WT-58; docs/design/MOTION.md). Imported once by the root layout, with the sky.
+   Durations and curves are the motion tokens (lib/motion/tokens.ts renders them as --dur-* and
+   --ease-*); nothing here writes one down.
+
+   <html data-sky> says a script is running the sky: "live" while it moves, "still" for the one
+   settled frame of reduced motion. With no script the attribute is absent, the sky below is not
+   shown, and WT-57's still sky (components/ui/Backdrop) is what the page has. */
+
+/* ------------------------------------------------------------------ the sky's element */
+
+/* It spans the page, behind everything, so its photo layers can sit in the page and scroll with it
+   when nothing moves. The body is its containing block. */
+body:has(> .sky) {
+  position: relative;
+}
+/* <html> paints the ground too, so the body's own ground can step aside and let the sky, which is
+   behind the body's content, show. With no script it stays. */
+html[data-sky] body {
+  background-color: transparent;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  /* The photos screen onto the ground: they need it in their own stacking context (the brief's
+     gotcha), so the sky paints the ground itself and isolates. */
+  isolation: isolate;
+  background: var(--ground);
+  pointer-events: none;
+  user-select: none;
+}
+html:not([data-sky]) .sky {
+  display: none;
+}
+.sky-page {
+  position: absolute;
+  inset: 0;
+}
+/* The part that stays in the window: sticky, so it shares the sky's stacking context. */
+.sky-view {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  overflow: clip;
+}
+html[data-sky="live"] .sky-view {
+  background: var(--ground);
+}
+.sky-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sky-layer {
+  position: absolute;
+  top: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+.sky-layer img {
+  object-fit: cover;
+}
+/* A band across the top fades in from the top and out toward the bottom (WT-57's mask); a band
+   across the bottom is the same, turned over. Both are feathered at the sides too, so a band that
+   leans toward the cursor never shows a hard edge. Side photos carry their own soft edge. */
+.sky-layer[data-side="top"],
+.sky-layer[data-side="bottom"] {
+  mask-image: linear-gradient(in oklab, transparent, #000 16%, #000 48%, transparent), linear-gradient(to right in oklab, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+.sky-layer[data-side="top"] img {
+  object-position: 50% 35%;
+}
+.sky-layer[data-side="bottom"] {
+  mask-image: linear-gradient(in oklab, transparent, #000 52%, #000 84%, transparent), linear-gradient(to right in oklab, transparent, #000 7%, #000 93%, transparent);
+}
+@media print {
+  .sky {
+    display: none;
+  }
+}
+
+/* While the sky runs, WT-57's still layers step aside in the page's header band (the sky marks
+   it, data-sky-header): the band lets the sky through, and the CSS star field and the still Cliffs
+   are not drawn twice. Hidden, not removed: the still photo keeps its box, so next/image has
+   nothing to warn about. Any other band (a card over the sky, a sample further down a page) is
+   left as WT-57 drew it. */
+html[data-sky] [data-sky-header] {
+  background-color: transparent;
+}
+html[data-sky] [data-sky-header] > .sky-stars,
+html[data-sky] [data-sky-header] > .sky-photo {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ <Reveal> (components/ui/Reveal) */
+
+/* The end state is the default. The sky marks an element data-reveal="scrub" once it knows the
+   element starts below the first window, and sets how much scroll it has (--reveal-reach). Where
+   view() timelines exist, CSS does the rest off the main thread; elsewhere the sky's loop writes
+   opacity and translate from a motion value. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  html[data-sky="live"] .reveal[data-reveal="scrub"] {
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover var(--reveal-reach, 30vh);
+  }
+}
+
+/* ------------------------------------------------------------------ route changes (MOTION.md §8) */
+
+/* The page content crossfades over `base`; the sky is outside the boundary and stays live. The
+   group does not animate: a page that was scrolled would otherwise slide by its scroll offset. */
+::view-transition-group(.sky-page) {
+  animation: none;
+}
+::view-transition-old(.sky-page) {
+  animation: var(--dur-base) var(--ease-exit) both sky-page-out;
+}
+::view-transition-new(.sky-page) {
+  animation: var(--dur-base) var(--ease-enter) both sky-page-in;
+}
+@keyframes sky-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sky-page-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Clicks during a crossfade reach the page. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ reduced motion (MOTION.md §12) */
+
+/* The "Reduce motion" toggle in Settings does what the system setting does (globals.css has the
+   same rule under the media query), for people who have not set it in the system. */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] .entered {
+  box-shadow: inset 3px 0 0 var(--hand);
+}
+/* View transitions are pseudo-elements of the root, which `*` does not reach: still them by name,
+   for the toggle and for the system setting. */
+html[data-motion="reduce"]::view-transition-group(*),
+html[data-motion="reduce"]::view-transition-old(*),
+html[data-motion="reduce"]::view-transition-new(*) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
