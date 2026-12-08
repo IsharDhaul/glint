@@ -171,6 +171,17 @@ ranges:
 kinds:
   - {sic: [6722, 6726], kind: fund}
   - {sic: [6770], kind: spac}
+  # SIC 6221 (commodity contracts brokers and dealers) is where EDGAR files the physical-metal and crypto
+  # grantor trusts and the commodity pools, which are funds, not operating companies, next to a few
+  # operating firms (on the 5 Dec 2026 build: 116 operating-kind registrants, 111 with Trust, ETF or
+  # Fund in the name; AIB Data Centers, AI Financial, Antalpha, Bitari and Evernorth are the other five and
+  # stay operating). The name decides, whole word, case-insensitive; the SIC alone can't (WT-56).
+  # iShares Gold Trust Micro, 10-K 0001437749-26-006057: "The purpose of the iShares Gold Trust Micro (the
+  # 'Trust') is to own gold ... Each Share represents a fractional undivided beneficial interest in the net
+  # assets of the Trust." Grayscale Bitcoin Trust ETF, 10-K 0001193125-26-071956: "is a Delaware Statutory
+  # Trust". United States Oil Fund, 10-K 0001104659-26-021501: "USO is a commodity pool that issues limited
+  # partnership interests".
+  - {sic: [6221], kind: fund, name_matches: [Trust, ETF, Fund]}
 # Funds rarely carry SIC 6722/6726 on EDGAR (0 of 8,023 listed CIKs on 2026-10-29); closed-end
 # funds have a blank SIC. A blank-SIC registrant is a fund if its entityType is "investment" or
 # its recent filings include any of these investment-company forms (WT-01 decision).

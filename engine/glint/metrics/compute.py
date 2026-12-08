@@ -13,6 +13,7 @@ from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricRegistry
 from glint.financials.concepts import ConceptMap, load_concepts
 from glint.metrics import defs
+from glint.metrics.ads import with_ads_ratio
 from glint.metrics.applicability import apply_applicability, apply_currency, currency_sensitive
 from glint.metrics.core import REGISTRY
 from glint.metrics.foreign import with_foreign_price_ok
@@ -59,8 +60,17 @@ def prepare(
     splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
     frame = add_split_ratios(frame, splits, fin, split_confirm_tolerance)
     frame = with_foreign_price_ok(frame)
+    frame = with_ads_ratio(frame)
     frame = with_listing_kind(frame, non_common)
-    return with_share_classes(frame, share_classes, stats, splits)
+    frame = with_share_classes(frame, share_classes, stats, splits)
+    both = frame.filter(pl.col("has_share_classes") & pl.col("ads_ratio").is_not_null())
+    if both.height:  # the class sum would price ordinary shares at the ADS close, silently
+        raise ValueError(
+            "ads_priced and share classes both apply to "
+            f"{sorted(both['cik'].to_list())}: the class sum ignores the ADS ratio. "
+            "Remove one in config/share_classes.yaml, or give the class path the ratio."
+        )
+    return frame
 
 
 AFTER_FLAGS = frozenset({"flag_count"})  # needs the flag engine's output (`n_flags`)

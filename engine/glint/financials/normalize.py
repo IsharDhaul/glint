@@ -192,7 +192,7 @@ def normalize_company(
     selected, fallback_notes = apply_company_fallbacks(selected, concepts, sector, taxonomy)
     out.warnings += fallback_notes
     replaced = {i for i, v in before.items() if selected.get(i) is not v}
-    selected = derive_items(selected, concepts, short_term)
+    selected = derive_items(selected, concepts, short_term, cik)
     if taxonomy is Taxonomy.US_GAAP:  # the evidence tags are us-gaap
         _add_zero_debt(selected, facts, concepts, currency)
         out.warnings += apply_finance_leases(selected, facts, lease, debt_tags(concepts), currency)

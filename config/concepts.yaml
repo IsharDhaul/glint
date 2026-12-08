@@ -10,6 +10,8 @@
 #   sum_groups             tags outside every group are totals, tried first; else add one value per group
 #   sum_requires           sum groups that must have a value for the sum to count
 #   includes_current       tags of this item that already include the current portion
+#   excludes_current       companies for which those tags are the non-current line only (the current
+#                          portion is its own line and is added), each with the filing that shows it
 #   not_applicable         sectors where a missing value is n/m by design, not a gap
 #   fallback               item used for the latest value when this one has none (flagged derived)
 #   tag_notes              per-tag definition notes (shown with the source tag)
@@ -337,7 +339,7 @@ line_items:
     kind: instant
     unit: currency
     tags:
-      us-gaap: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent, DebtSecuritiesCurrent, EquitySecuritiesFvNi]
+      us-gaap: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent, DebtSecuritiesCurrent, OtherShortTermInvestments, EquitySecuritiesFvNi, MarketableSecurities]
       ifrs-full: [CurrentFinancialAssetsAtFairValueThroughProfitOrLoss, CurrentFinancialAssetsAtAmortisedCost, CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome]
     # IFRS amortised-cost and FVOCI current financial assets are components only: for banks the
     # amortised-cost line is loans (BSAC, BCH: ~40 trillion), and filers that tag a total alongside
@@ -346,12 +348,22 @@ line_items:
     # EquitySecuritiesFvNi is often a long-term stake (it equals the non-current tag in 64 cases and a
     # current-equity tag in none since 2023), so it is never a value on its own: only inside a
     # company's current line, listed in cik_sums with the filing evidence.
-    component_only: [EquitySecuritiesFvNi, CurrentFinancialAssetsAtAmortisedCost, CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome]
+    # OtherShortTermInvestments is last of the valued tags: a current line by its name, used only where
+    # none of the others is filed at that date (Fortinet 1,048.4M and Coca-Cola 231M are their balance
+    # sheets' "Short-term investments"; the 8 Dec 2026 scan found it alone, without any other tag this
+    # item reads, for 49 listed filers at their latest date, most of them insurers).
+    # MarketableSecurities carries no current/non-current word, so it is a component only, and only
+    # inside a company's current line listed in cik_sums with its balance sheet (KO).
+    component_only: [EquitySecuritiesFvNi, MarketableSecurities, CurrentFinancialAssetsAtAmortisedCost, CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome]
     cik_sums:
       "0001045810":  # NVIDIA: the FY2026 10-K tags no single concept for its marketable securities
         tags: [DebtSecuritiesCurrent, EquitySecuritiesFvNi]
         evidence: "10-K FY2026 (0001045810-26-000021) balance sheet: marketable securities 51,951M = DebtSecuritiesCurrent 39,065M + EquitySecuritiesFvNi 12,886M (cash, cash equivalents and marketable securities 62,556M − cash 10,605M). Q1 FY2027 release, 2026-04-26: 67,335M = 37,098 + 30,237. Q2 FY2027 release, 2026-07-26: 76,926M = 34,143 + 42,783. Both balance sheets list them as current marketable securities."
         keyed_by: "Ishar Dhaul, 2026-10-30 (FY2026 hand-check; Q1 and Q2 FY2027 verified against the releases)"
+      "0000021344":  # Coca-Cola: "Short-term investments" and "Marketable securities" are separate current lines
+        tags: [OtherShortTermInvestments, MarketableSecurities]
+        evidence: "10-Q for the quarter ended 2026-10-02 (0001628280-26-067844) condensed consolidated balance sheet (R2.htm), $ millions, current assets: Cash and cash equivalents 13,454; Short-term investments 231 (2025-12-31: 3,602); Cash, cash equivalents and short-term investments 13,685 (13,872); Marketable securities 2,910 (1,934). companyfacts: OtherShortTermInvestments 231, MarketableSecurities 2,910, both at 2026-10-02. 13,685 − 13,454 = 231, so the filer's own cash-and-short-term-investments line does not include the marketable securities line, which is a current asset of its own."
+        keyed_by: "claude-code from R2.htm via core/http and companyfacts, 2026-12-08; not yet confirmed by Ishar Dhaul"
       "0001046179":  # TSMC: three current financial-asset lines on the balance sheet, no total
         tags: [CurrentFinancialAssetsAtFairValueThroughProfitOrLoss, CurrentFinancialAssetsAtAmortisedCost, CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome]
         evidence: "20-F FY2024 (0001193125-25-083423) consolidated balance sheet (R2.htm), current assets, NT$ millions: Financial assets at fair value through profit or loss 207.7, at fair value through other comprehensive income 192,202.7, at amortized cost 101,971.3 (2023: 924.6, 154,530.8, 66,761.2), each its own line; no subtotal."
@@ -455,8 +467,15 @@ line_items:
         evidence: "20-F FY2024 (0001193125-25-083423) consolidated balance sheet (R2.htm), noncurrent liabilities, NT$ millions: Bonds payable 926,604.5 and Long-term bank loans 31,824.4 (2023: 913,899.8 and 4,383.0), separate lines. The current portion of both is one line, 'Long-term liabilities - current portion' 59,857.9 (CurrentPortionOfLongtermBorrowings), so the current side needs no sum."
         keyed_by: "claude-code from 20-F R2.htm via core/http, 2026-11-24; confirmed by Ishar Dhaul against R2.htm, 2026-11-24 (all six lines, NT$ millions)"
     includes_current: [LongTermDebt, LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities]
+    excludes_current:
+      "0000796343":  # Adobe: "Debt" is a current line and a long-term line, the long-term one tagged LongTermDebt
+        evidence: "10-Q for the quarter ended 2026-08-28 (0000796343-26-000156) condensed consolidated balance sheet (R2.htm), $ millions: current liabilities, Debt 1,597 (2025-11-28: 0); long-term liabilities, Debt 4,766 (2025-11-28: 6,210). companyfacts tags 4,766 as LongTermDebt and 1,597 as DebtCurrent, so total debt is 6,363, not 4,766. The same companyfacts series is consistent across the year: LongTermDebt + DebtCurrent is 6,210, 6,228, 6,645, 6,363 at 2025-11-28, 2026-02-27, 2026-05-29, 2026-08-28 while LongTermDebt alone falls 6,210, 5,379, 4,802, 4,766 as the current line rises 0, 849, 1,843, 1,597."
+        keyed_by: "claude-code from R2.htm via core/http and companyfacts, 2026-12-08; not yet confirmed by Ishar Dhaul"
+      "0000912093":  # Viavi: "Long-term debt" is the non-current line; the current portion is "Short-term debt"
+        evidence: "10-Q for the quarter ended 2026-10-03 (0001628280-26-071076) condensed consolidated balance sheet (R4.htm), $ millions: current liabilities, Short-term debt 245; Long-term debt 397. companyfacts tags 397 as LongTermDebt and 245 as DebtCurrent, so total debt is 642, not 397."
+        keyed_by: "claude-code from R4.htm via core/http and companyfacts, 2026-12-08; not yet confirmed by Ishar Dhaul"
     tag_notes:
-      LongTermDebt: includes the current portion; don't add debt_current on top
+      LongTermDebt: includes the current portion; don't add debt_current on top, except for a company in excludes_current, whose LongTermDebt is the non-current line alone (ADBE, Viavi)
       LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities: long-term debt and finance leases, current portion included (last resort; within ±10% of the component sum on 94% of 1,994 non-financial dates since 2023)
       ConvertibleDebtNoncurrent: convertible notes, non-current; used only where no long-term debt tag is filed for the date, i.e. the filer's only tagged debt is convertible (PANW)
       ConvertibleLongTermNotesPayable: convertible notes, non-current (as ConvertibleDebtNoncurrent; DDOG)

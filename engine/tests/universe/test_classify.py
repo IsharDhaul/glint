@@ -122,3 +122,60 @@ def test_overrides(tmp_path: Path) -> None:
     ov.write_text("overrides:\n  - {ticker: X, reason: 'nothing set'}\n")
     with pytest.raises(ValidationError):
         load_rules(sectors, ov)
+
+
+# --- WT-56: the SIC 6221 trusts and commodity pools are funds ------------------------------
+
+
+def named(name: str, sic: int | None = 6221) -> SubmissionRecord:
+    return replace(record("AAPL"), name=name, sic=sic)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "SPDR GOLD TRUST", "Sprott Physical Gold Trust", "iShares Bitcoin Trust ETF",
+        "Fidelity Wise Origin Bitcoin Fund", "United States Oil Fund, LP", "ProShares Trust II",
+        "INVESCO DB AGRICULTURE FUND", "Bitwise Solana Staking ETF", "VS Trust",
+        "Invesco CurrencyShares Euro Trust", "Teucrium Commodity Trust",
+    ],
+)  # fmt: skip
+def test_commodity_and_crypto_trusts_under_sic_6221_are_funds(name: str) -> None:
+    got = classify_rec(named(name), ["X"], RULES)
+    assert got.kind is Kind.FUND
+    assert any("SIC 6221" in r for r in got.reasons)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["AIB Data Centers Inc.", "AI Financial Corp", "Antalpha Platform Holding Co", "Bitari Inc",
+     "Evernorth Holdings Inc."],
+)  # fmt: skip
+def test_operating_firms_under_sic_6221_stay_operating(name: str) -> None:
+    assert classify_rec(named(name), ["X"], RULES).kind is Kind.OPERATING
+
+
+@pytest.mark.parametrize(
+    "name", ["Teucrium Commodity Funds", "Hashdex Bitcoin ETFs", "ETFS Physical Swiss Gold Trust"]
+)
+def test_plural_names_are_funds_too(name: str) -> None:
+    assert classify_rec(named(name), ["X"], RULES).kind is Kind.FUND
+
+
+def test_the_name_rule_is_only_for_its_sic_and_whole_words() -> None:
+    assert classify_rec(named("Bitcoin Fund", sic=7370), ["X"], RULES).kind is Kind.OPERATING
+    assert (
+        classify_rec(named("Wells Fargo Trust Co", sic=6021), ["X"], RULES).kind is Kind.OPERATING
+    )
+    assert classify_rec(named("Fundamental Metals Inc"), ["X"], RULES).kind is Kind.OPERATING
+
+
+def test_a_kind_override_still_wins_over_the_name_rule(tmp_path: Path) -> None:
+    sectors = tmp_path / "sectors.yaml"
+    sectors.write_text(SECTORS_PATH.read_text())
+    overrides = tmp_path / "overrides.yaml"
+    overrides.write_text(
+        "overrides:\n  - {ticker: ODD, kind: operating, reason: 'a trust that runs a business'}\n"
+    )
+    rules = load_rules(sectors, overrides)
+    assert classify_rec(named("Odd Trust"), ["ODD"], rules).kind is Kind.OPERATING

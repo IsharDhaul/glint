@@ -89,7 +89,12 @@ def shares_in() -> tuple[In, Info]:
     (DERIVED_INPUT)."""
     raw = pl.col("shares_outstanding__now")
     stale = shares_stale()
-    value = pl.when(stale).then(None).otherwise(raw * pl.col("split_ratio").fill_null(1.0))
+    # An ADS-priced company's price is per ADS: the ordinary-share count is divided by the ratio
+    # (`metrics/ads.py`), so count x price is the market's value of the whole company.
+    per_ads = pl.col("ads_ratio").fill_null(1.0)
+    value = (
+        pl.when(stale).then(None).otherwise(raw * pl.col("split_ratio").fill_null(1.0) / per_ads)
+    )
     code = (
         pl.when(raw.is_null()).then(pl.lit(C.MISSING_INPUT.value))
         .otherwise(pl.lit(C.STALE_DATA.value))
@@ -110,9 +115,14 @@ def shares_in() -> tuple[In, Info]:
         item=LineItem.SHARES_OUTSTANDING,
         slot=SHARES_NOW,
     )
-    split = Info(
-        pl.col("split_ratio").is_not_null(),
-        C.DERIVED_INPUT,
+    ads = pl.format(
+        "shares_outstanding ÷ {}: the US price is per American Depositary Share, each representing "
+        "{} ordinary shares (cover of {}), and the cover counts ordinary shares",
+        pl.col("ads_ratio").cast(pl.Int64),
+        pl.col("ads_ratio").cast(pl.Int64),
+        pl.col("ads_accn"),
+    )
+    split_note = (
         pl.when(pl.col(SHARES_BASIS) == pl.col("shares_as_of"))
         .then(
             pl.format(
@@ -132,7 +142,16 @@ def shares_in() -> tuple[In, Info]:
                 _s(pl.col(SHARES_BASIS)),
                 _s(pl.col("price_as_of")),
             )
-        ),
+        )
+    )
+    split = Info(
+        pl.col("split_ratio").is_not_null() | pl.col("ads_ratio").is_not_null(),
+        C.DERIVED_INPUT,
+        pl.when(pl.col("ads_ratio").is_not_null() & pl.col("split_ratio").is_not_null())
+        .then(pl.format("{}; {}", ads, split_note))
+        .when(pl.col("ads_ratio").is_not_null())
+        .then(ads)
+        .otherwise(split_note),
     )
     return shares, split
 

@@ -64,6 +64,7 @@ EXCLUDED_KEY = "cover_excluded"
 UNLISTED_KEY = "unlisted_economic"
 SYMBOLS_KEY = "cover_symbols"
 NON_COMMON_KEY = "non_common_symbols"
+ADS_KEY = "ads_priced"
 _PUNCT = re.compile(r"[^A-Z0-9]")
 
 
@@ -133,6 +134,38 @@ def load_unlisted_economic(path: Path = SHARE_CLASSES_PATH) -> dict[str, Unliste
     out = {e.cik: e for e in entries}
     if len(out) < len(entries):
         raise ValueError(f"{path.name}: one `{UNLISTED_KEY}` entry per CIK")
+    return out
+
+
+class AdsPriced(BaseModel):
+    """A company whose US price is per American Depositary Share while the cover counts ordinary
+    shares (WT-56): market cap divides the count by `ordinary_per_ads`."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cik: str = Field(pattern=r"^\d{10}$")
+    ticker: str
+    ordinary_per_ads: int = Field(ge=2)  # ratio 1 needs no entry
+    source: str  # filing and page the quote comes from
+    accn: str = Field(pattern=r"^\d{10}-\d{2}-\d{6}$")
+    quote: str = Field(min_length=20)  # the cover's title line, verbatim
+    cross_check: str | None = None  # the filing's own ADS count and the ordinary shares behind it
+    checked_by: str
+
+    @model_validator(mode="after")
+    def _says_adss(self) -> "AdsPriced":
+        if not re.search(r"depositary|\bADSs?\b", self.quote, re.IGNORECASE):
+            raise ValueError(f"{self.ticker}: the quote doesn't mention depositary shares")
+        return self
+
+
+def load_ads_priced(path: Path = SHARE_CLASSES_PATH) -> dict[str, AdsPriced]:
+    doc: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw: list[Any] = doc.get(ADS_KEY) or []
+    entries = [AdsPriced.model_validate(e) for e in raw]
+    out = {e.cik: e for e in entries}
+    if len(out) < len(entries):
+        raise ValueError(f"{path.name}: one `{ADS_KEY}` entry per CIK")
     return out
 
 

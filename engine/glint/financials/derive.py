@@ -5,11 +5,13 @@ for that same `(start, end)`. Every derived value carries `derived=True`.
 
 `total_debt` has its own rule: debt_current + debt_noncurrent, except that when debt_noncurrent
 comes from a tag that already includes the current portion (`LongTermDebt`), only the short-term
-borrowings component of debt_current is added. Without a non-current value there's no total: a
-missing long-term side is more often an unmapped tag than no long-term debt, and adding only the
-current side would understate debt. A missing current side means nothing is due within a year.
-Operating leases are never debt. Finance leases are added afterwards, only where the filing
-presents them outside debt (financials/leases.py).
+borrowings component of debt_current is added. A company listed in `excludes_current` files that
+tag for its non-current line alone (ADBE: "Debt" is 1,597 current and 4,766 long-term, the latter
+tagged `LongTermDebt`), so for it the current side is added in full. Without a non-current value
+there's no total: a missing long-term side is more often an unmapped tag than no long-term debt,
+and adding only the current side would understate debt. A missing current side means nothing is
+due within a year. Operating leases are never debt. Finance leases are added afterwards, only
+where the filing presents them outside debt (financials/leases.py).
 """
 
 from collections.abc import Mapping
@@ -21,6 +23,10 @@ from glint.financials.periods import Period
 from glint.financials.select import Value
 
 SelectedItems = dict[LineItem, dict[Period, Value]]
+
+# The one tag an `excludes_current` company files for its non-current line alone. The other
+# `includes_current` tag says in its name that it includes the current maturities.
+LONG_TERM_DEBT = "LongTermDebt"
 
 
 def _describe(sign: int, v: Value) -> str:
@@ -63,13 +69,18 @@ def total_debt(
     selected: SelectedItems,
     short_term: Mapping[Period, Value],
     includes_current: frozenset[str],
+    excluded: bool = False,
 ) -> dict[Period, Value]:
+    """`excluded`: this company's `includes_current` tags are non-current only (see above)."""
     current = selected.get(LineItem.DEBT_CURRENT, {})
     noncurrent = selected.get(LineItem.DEBT_NONCURRENT, {})
     out: dict[Period, Value] = {}
     for p in sorted(noncurrent):
         n, c = noncurrent[p], current.get(p)
-        if n.source_tag in includes_current:
+        includes = n.source_tag in includes_current and not (
+            excluded and n.source_tag == LONG_TERM_DEBT
+        )
+        if includes:
             parts = [n] + ([short_term[p]] if p in short_term else [])
         else:
             parts = [x for x in (c, n) if x is not None]
@@ -81,6 +92,7 @@ def derive_items(
     selected: SelectedItems,
     concepts: ConceptMap,
     short_term: Mapping[Period, Value] | None = None,
+    cik: str | None = None,
 ) -> SelectedItems:
     """`selected` plus derived values for every item with a `derive` rule. Tagged values win,
     unless the item is `prefer_derived` (total_debt: a filer's own combined-debt total fills only
@@ -93,8 +105,9 @@ def derive_items(
         if rule is None:
             continue
         if item is LineItem.TOTAL_DEBT:
-            includes = concepts[LineItem.DEBT_NONCURRENT].includes_current
-            derived = total_debt(out, short_term or {}, includes)
+            noncurrent = concepts[LineItem.DEBT_NONCURRENT]
+            excluded = cik is not None and cik in noncurrent.excludes_current
+            derived = total_debt(out, short_term or {}, noncurrent.includes_current, excluded)
         else:
             derived = _generic(item, rule, out)
         tagged = out.get(item, {})

@@ -14,6 +14,10 @@
 #      Symbol(s)" table, quoted verbatim. A class the cover tags no symbol for takes the configured
 #      one (the cover's own tag wins). It only says which class is listed: an unlisted class still
 #      needs its `unlisted_economic` entry. A configured member missing from the cover is logged.
+#   2c. `ads_priced` (below, WT-56): the US price is per American Depositary Share (ADS), each
+#      representing N ordinary shares, while the cover counts ordinary shares. Market cap divides
+#      the count by N (metrics/ads.py). One entry per company, with the cover's own title quoted
+#      verbatim; no entry means the price is per ordinary share (ratio 1: IMCR, AUTL, BCYC, NNDM).
 #   3. `companies`: hand-keyed counts, only when neither the cover nor a quote can supply them.
 #      None today; an entry here wins for its CIK.
 # Never assume an unlisted class is economic (user decision, 2026-11-22): no quote, no entry.
@@ -2451,3 +2455,97 @@ cover_excluded:
       weighted-average share count "includes Class A common stock and Class B common stock and
       Class A exchangeable shares and Class B exchangeable shares". Summing the cover (175.6M,
       10-Q accn 0000024545-26-000079) would undercount the 186.8M Glint uses now (like NMRK).
+
+# ads_priced format (WT-56, 8 Dec 2026): companies filing 10-K/10-Q whose US listing is ADSs.
+#   - cik: "0000000000"
+#     ticker: the ADS's symbol
+#     ordinary_per_ads: ordinary shares one ADS represents (2 or more)
+#     source: the filing and the page the quote comes from
+#     accn: that filing's accession number
+#     quote: the cover's "Title of each class" line, verbatim (QNRX: the filing's own sentence, its
+#       cover doesn't state the ratio)
+#   An entry is point-in-time (its accn): re-check it when a later filing changes the ratio.
+#     cross_check: optional; the filing's own count of ordinary shares held as ADSs, which must equal
+#       its ADS count times the ratio
+#     checked_by: who read the filing, and when
+# Found from the covers' class members (dei:AdrMember, "...DepositaryShares...") in raw/sec-covers on
+# 2026-12-08, plus ONC, which its cover tags as one class. A company whose ADS the cover doesn't tag and
+# nobody named is not here: that is a limit, not a verdict.
+ads_priced:
+  - cik: "0001651308"
+    ticker: ONC
+    ordinary_per_ads: 13
+    source: "BeOne Medicines 10-Q for the quarter ended 2026-09-30, cover page"
+    accn: "0001628280-26-070477"
+    quote: >-
+      American Depositary Shares, each representing 13 Ordinary Shares, par value $0.0001 per share
+      | ONC | The Nasdaq Global Select Market
+    cross_check: >-
+      766,039,443 ordinary shares were held in the form of 58,926,111 American Depositary Shares,
+      each representing 13 ordinary shares (766,039,443 / 13 = 58,926,111), of 1,484,939,031
+      ordinary shares outstanding at 2026-10-30
+    checked_by: "claude-code from the 10-Q via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001541157"
+    ticker: AKTX
+    ordinary_per_ads: 80000
+    source: "Akari Therapeutics 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001493152-26-051372"
+    quote: >-
+      American Depositary Shares, each representing 80,000 Ordinary Shares, par value $0.000000005
+      per share | AKTX | NASDAQ
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001704292"
+    ticker: ZLAB
+    ordinary_per_ads: 10
+    source: "Zai Lab 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001628280-26-070521"
+    quote: >-
+      American Depositary Shares, each representing 10 Ordinary Shares, par value $0.000006 per share
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001479615"
+    ticker: SLN
+    ordinary_per_ads: 3
+    source: "Silence Therapeutics 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001193125-26-458896"
+    quote: >-
+      American Depositary Shares, each representing three ordinary shares, nominal value
+      £0.05 per share
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001613780"
+    ticker: DBVT
+    ordinary_per_ads: 5
+    source: "DBV Technologies 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001628280-26-067930"
+    quote: >-
+      American Depositary Shares, each representing five ordinary shares, nominal value
+      €0.10 per share
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001888886"
+    ticker: GPCR
+    ordinary_per_ads: 3
+    source: "Structure Therapeutics 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001104659-26-124503"
+    quote: >-
+      American Depositary Shares (ADSs), each representing three ordinary shares, par value
+      $0.0001 per ordinary share
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001494558"
+    ticker: AMBO
+    ordinary_per_ads: 20
+    source: "Ambow Education 10-Q for the quarter ended 2026-09-30, cover page (R1.htm)"
+    accn: "0001213900-26-118013"
+    quote: >-
+      American depositary shares (one American depositary share representing twenty Class A
+      Ordinary Shares, par value $0.003 per share)
+    checked_by: "claude-code from R1.htm via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
+  - cik: "0001671502"
+    ticker: QNRX
+    ordinary_per_ads: 35
+    source: "Quoin Pharmaceuticals 10-Q for the quarter ended 2026-09-30, cover page and note on loss per share"
+    accn: "0001104659-26-123342"
+    quote: >-
+      each ADS representing thirty-five (35) ordinary shares
+    cross_check: >-
+      the cover counts 4,804,162 American Depositary Shares and 168,145,655 ordinary shares
+      (4,804,162 x 35 = 168,145,670)
+    checked_by: "claude-code from the 10-Q via core/http, 2026-12-08; not yet confirmed by Ishar Dhaul"
