@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useId, useState, useSyncExternalStore }
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ReduceMotionToggle } from "@/components/PrefsToggles";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -277,8 +278,10 @@ function AppearanceSection() {
           Rows
           <ToggleGroup label="Row density" value={density} onChange={(v: Density) => applyPref("density", v, DENSITY_KEY)} options={DENSITIES} />
         </span>
+        <ReduceMotionToggle id="settings-motion" />
         <Button onClick={() => sendCommand({ kind: "show-shortcuts" })}>Keyboard shortcuts</Button>
       </div>
+      <p className="mt-3 text-meta text-muted">Reduce motion holds the sky still and shows every animation&apos;s end state. Glint also follows your system&apos;s setting.</p>
       <p className="mt-3 text-meta text-muted">The theme is Night. A light theme exists but isn&apos;t finished, so it has no switch.</p>
     </Section>
   );
