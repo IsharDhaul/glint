@@ -75,10 +75,10 @@ const COLUMNS: { key: ColKey; unit: Unit; label: string; screened: boolean }[] =
 ];
 
 const SWATCHES: [string, string][] = [
-  ["ground", "bg-ground"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"],
-  ["muted", "bg-muted"], ["brand", "bg-brand"], ["band", "bg-band"], ["band-soft", "bg-band-soft"], ["hand", "bg-hand"],
-  ["hand-ink", "bg-hand-ink"], ["pos", "bg-pos"], ["neg", "bg-neg"], ["caution", "bg-caution"], ["nodata", "hatch"],
-  ["line", "bg-line"], ["line-strong", "bg-line-strong"],
+  ["well", "bg-well"], ["ground", "bg-ground"], ["paper", "bg-paper"], ["dune", "bg-dune"], ["raised", "bg-raised"],
+  ["ink", "bg-ink"], ["ink-soft", "bg-ink-soft"], ["muted", "bg-muted"], ["brand", "bg-brand"], ["brand-soft", "bg-brand-soft"],
+  ["hand", "bg-hand"], ["hand-ink", "bg-hand-ink"], ["band", "bg-band"], ["band-soft", "bg-band-soft"], ["up", "bg-up"],
+  ["down", "bg-down"], ["caution", "bg-caution"], ["nodata", "hatch"], ["line", "bg-line"], ["line-strong", "bg-line-strong"],
 ];
 
 /** The token's value as the stylesheet defines it (OKLCH), read live so it can't drift. */
@@ -119,7 +119,7 @@ export function KitchenSink() {
         <p className="max-w-prose text-prose">Every value here is a hand-written sample, drawn with the same tokens and formatters as the app.</p>
       </div>
 
-      <Section title="Lamplight">
+      <Section title="Dune">
         <Lamplight />
       </Section>
 
@@ -155,6 +155,16 @@ export function KitchenSink() {
       </Section>
 
       <Section title="Type">
+        {/* Display sizes are cqw: they follow the page shell's width, not the window (DUNE.md §4). */}
+        <div className="space-y-3" data-testid="display-scale">
+          <p className="font-display text-hero font-semibold text-ink">Your own analyst</p>
+          <p className="num font-display text-stat font-semibold text-ink">$1.04M</p>
+          <p className="font-display text-display font-semibold text-ink">A page title</p>
+          <p className="font-display text-scene font-semibold text-ink">A scene title</p>
+          <p className="font-display text-headline font-semibold text-ink">A section headline</p>
+          <p className="max-w-160 text-lead text-ink">A page lead: one sentence, or two, saying what the page is for.</p>
+          <p className="text-meta text-muted">Hero, stat, page title and scene title scale with the page shell (cqw), within DUNE.md&apos;s clamps. Captions are 11/15.</p>
+        </div>
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-2">
             <p className="text-title font-semibold text-ink">Quality compounders</p>

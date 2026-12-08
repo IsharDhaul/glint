@@ -26,6 +26,12 @@ html {
   .font-display {
     letter-spacing: -0.015em;
   }
+  /* A figure set in the display face (a stat, a slide's headline number) keeps the face's own
+     proportional figures: tabular figures give its full stop a figure-wide slot ("$1 . 04M").
+     Tables and running figures stay in Plex Sans, tabular. */
+  .font-display.num {
+    font-variant-numeric: proportional-nums;
+  }
 
   /* Every number: IBM Plex Sans with tabular figures. */
   .num,

@@ -56,7 +56,7 @@ export function Lamplight() {
         <Wordmark size="display" />
         <Wordmark />
         <Wordmark size="footer" />
-        <p className="max-w-prose text-prose">The brand is the word, in Cormorant Garamond Bold. There is no logo mark.</p>
+        <p className="max-w-prose text-prose">The brand is the word, in Cormorant Garamond Bold. There is no logo mark. The agent is Nebula; the fast model is Spark.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -74,7 +74,7 @@ export function Lamplight() {
         </Surface>
         <Surface kind="lift" className="p-4">
           <div className="text-label text-ink">Lift</div>
-          <p className="text-meta text-muted">Product panels over photos, overlays.</p>
+          <p className="text-meta text-muted">Product panels over the sky, overlays.</p>
         </Surface>
       </div>
 
