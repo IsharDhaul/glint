@@ -61,8 +61,22 @@ export function toViewBox(box: Box, scrollY: number, out: Box): Box {
   return out;
 }
 
+/**
+ * The vertical part of a computed `translate` value, px: "none" and "12px" give 0, "0px 11px" gives 11.
+ * Pure; used to take a <Reveal>'s rise out of a measurement.
+ */
+export function translateY(value: string | null | undefined): number {
+  const parts = (value ?? "").trim().split(/\s+/);
+  const y = parts.length > 1 ? Number.parseFloat(parts[1]!) : 0;
+  return Number.isFinite(y) ? y : 0;
+}
+
 interface Entry {
   record: Watched;
+  /** The <Reveal> this element is, or sits in: its rise is not part of the element's place. */
+  rise: Element | null;
+  /** The element, or an ancestor, is sticky or fixed: it does not move with the page as others do. */
+  floating: boolean;
   /** How many callers are watching this element; it is dropped when the last one stops. */
   count: number;
   subs: Set<() => void>;
@@ -86,6 +100,9 @@ export function createBoxWatcher(): BoxWatcher {
     const { x, y, w, h } = record.box;
     record.has = rect.width > 0 || rect.height > 0;
     toPageBox(rect, window.scrollX, window.scrollY, record.box as Box);
+    // A box is where the element belongs, not where a <Reveal> has it mid-rise: measured part-way
+    // up, it would stay up to 22 px low for good.
+    if (entry.rise) record.box.y -= translateY(getComputedStyle(entry.rise).translate);
     const changed = had !== record.has || x !== record.box.x || y !== record.box.y || w !== record.box.w || h !== record.box.h;
     if (changed) for (const cb of entry.subs) cb();
     return changed;
@@ -142,12 +159,30 @@ export function createBoxWatcher(): BoxWatcher {
   window.addEventListener("resize", measureAll, { passive: true });
   void document.fonts?.ready.then(measureAll);
 
+  // A sticky or fixed element (a docked bar) keeps its place in the window while the page scrolls,
+  // so its place in the page changes with every scroll. Those few are measured again in the scroll
+  // event itself: event time, never in a frame, and nothing at all when no such element is watched.
+  let floating = 0;
+  const isFloating = (el: Element): boolean => {
+    for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+      const position = getComputedStyle(node).position;
+      if (position === "fixed" || position === "sticky") return true;
+    }
+    return false;
+  };
+  const onScroll = () => {
+    if (floating === 0) return;
+    for (const entry of entries.values()) if (entry.floating) measure(entry);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+
   return {
     page,
     watch(el, onChange) {
       let entry = entries.get(el);
       if (!entry) {
-        entry = { record: { el, box: { x: 0, y: 0, w: 0, h: 0 }, has: false, seen: false }, count: 0, subs: new Set() };
+        entry = { record: { el, box: { x: 0, y: 0, w: 0, h: 0 }, has: false, seen: false }, rise: el.closest(".reveal"), floating: isFloating(el), count: 0, subs: new Set() };
+        if (entry.floating) floating++;
         entries.set(el, entry);
         sizes.observe(el);
         views.observe(el);
@@ -164,6 +199,7 @@ export function createBoxWatcher(): BoxWatcher {
           stopped = true;
           if (onChange) held.subs.delete(onChange);
           if (--held.count > 0 || entries.get(el) !== held) return;
+          if (held.floating) floating--;
           entries.delete(el);
           sizes.unobserve(el);
           views.unobserve(el);
@@ -181,6 +217,7 @@ export function createBoxWatcher(): BoxWatcher {
       body.disconnect();
       views.disconnect();
       window.removeEventListener("resize", measureAll);
+      window.removeEventListener("scroll", onScroll);
       entries.clear();
       listeners.clear();
     },

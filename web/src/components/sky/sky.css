@@ -48,6 +48,18 @@ html:not([data-sky]) .sky {
 html[data-sky="live"] .sky-view {
   background: var(--ground);
 }
+/* The sky is never straight behind a real figure (DUNE.md §3: a surface is 86% over the sky).
+   Until a page says its figures sit on cards or wells, its body, from the foot of its header band
+   down, is shaded at that same 86%; the header keeps the sky at full strength, as WT-57 left it.
+   The engine sets where the veil starts and opens it for a page that asks. */
+.sky-veil {
+  position: absolute;
+  inset: var(--sky-veil-top, 0px) 0 0;
+  background: linear-gradient(to bottom in oklab, transparent, color-mix(in oklab, var(--ground) 86%, transparent) 40px);
+}
+.sky[data-body="open"] .sky-veil {
+  display: none;
+}
 .sky-canvas {
   position: absolute;
   inset: 0;
@@ -120,15 +132,28 @@ html[data-sky] [data-sky-header] > .sky-photo {
     animation-range: cover 0% cover var(--reveal-reach, 30vh);
   }
 }
+/* On paper every card is shown, whichever path was driving it on screen. */
+@media print {
+  .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
 
 /* ------------------------------------------------------------------ route changes (MOTION.md §8) */
 
 /* The page content crossfades over `base`; the sky is outside the boundary and stays live. The
-   group does not animate: a page that was scrolled would otherwise slide by its scroll offset. */
+   group does not animate: a page that was scrolled would otherwise slide by its scroll offset.
+   Instead the page being left is held where the reader had it (--sky-left-at is the scroll position
+   at the click, written by SkyPage), so it fades out in place. */
 ::view-transition-group(.sky-page) {
   animation: none;
+  /* The page being left is shifted up by its scroll: keep it inside the page's box, under the top bar. */
+  overflow: clip;
 }
 ::view-transition-old(.sky-page) {
+  translate: 0 calc(-1 * var(--sky-left-at, 0px));
   animation: var(--dur-base) var(--ease-exit) both sky-page-out;
 }
 ::view-transition-new(.sky-page) {

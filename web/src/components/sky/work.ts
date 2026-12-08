@@ -62,6 +62,14 @@ export function settleWork<T>(prev: WorkState<T>, now: number): WorkState<T> {
   return prev;
 }
 
+/**
+ * A target whose element has gone (unmounted, or hidden) counts as no target: the sky returns to
+ * idle rather than pointing at something else. Returns `prev` when the target is still there.
+ */
+export function lostWork<T>(prev: WorkState<T>, gone: boolean, now: number): WorkState<T> {
+  return prev.target !== null && gone ? { state: "idle", target: null, since: now, tightSince: now, held: false } : prev;
+}
+
 /** Let go of a held result (something else was chosen, or it left the window). */
 export function releaseWork<T>(prev: WorkState<T>, now: number): WorkState<T> {
   return prev.held ? { state: "idle", target: null, since: now, tightSince: now, held: false } : prev;

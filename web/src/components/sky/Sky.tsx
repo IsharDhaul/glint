@@ -17,6 +17,10 @@ export function Sky() {
     <div className="sky" aria-hidden="true" data-sky-root="">
       <div className="sky-page">{still && <SkyPhotos />}</div>
       <SkyCanvas>{!still && <SkyPhotos />}</SkyCanvas>
+      {/* The shade under a page's body (docs/design/DUNE.md §3: a surface is 86% over the sky), for
+          pages whose figures still sit straight on the ground. A page that has put them on cards
+          opens its body to the sky (useSkyActs or useSkyOpen); the engine then hides this. */}
+      <div className="sky-veil" />
     </div>
   );
 }

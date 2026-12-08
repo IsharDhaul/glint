@@ -33,7 +33,8 @@ const signature = (acts: readonly SkyActDecl[]): string => acts.map((a) => [a.id
 
 /**
  * Declare this page's acts, top to bottom. They replace the default while the component is
- * mounted. The list is read when its contents change, so an inline array is fine; an empty list
+ * mounted, and they open the page's body to the sky (see useSkyOpen): a page that places photos
+ * and exhibits has put its figures on cards. The list is read when its contents change, so an inline array is fine; an empty list
  * leaves the default in place.
  */
 export function useSkyActs(acts: readonly SkyActDecl[]): void {
@@ -48,6 +49,17 @@ export function useSkyActs(acts: readonly SkyActDecl[]): void {
     if (!engine || latest.current.length === 0) return;
     return engine.declareActs(latest.current.map(({ ref, ...rest }) => ({ ...rest, el: ref.current })));
   }, [engine, key]);
+}
+
+/**
+ * Open this page's body to the sky. By default a page's body, below its header band, is shaded at
+ * a card's strength (86%, docs/design/DUNE.md §3), because a real figure must never sit straight
+ * on the sky. Call this once every figure on the page sits on a card or a well. A page that
+ * declares acts with useSkyActs has already opened its body.
+ */
+export function useSkyOpen(): void {
+  const engine = useSkyEngine();
+  useEffect(() => engine?.openBody(), [engine]);
 }
 
 /**

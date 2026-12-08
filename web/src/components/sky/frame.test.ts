@@ -6,7 +6,7 @@ import type { Act } from "@/components/sky/acts";
 import { photoFrame, type PhotoPose } from "@/components/sky/acts";
 import { DUST } from "@/components/sky/draw/dust";
 import type { Palette } from "@/components/sky/draw/stars";
-import { createScene, type FocusEntry, type RevealEntry, runFrame, type Scene, type Sinks, sizeScene, skyFade } from "@/components/sky/frame";
+import { createScene, dollyProgress, type FocusEntry, type RevealEntry, runFrame, type Scene, type Sinks, sizeScene, skyFade } from "@/components/sky/frame";
 import { GuardedElement, LAYOUT_READS, recordingCtx } from "@/components/sky/testing";
 import { nextWork } from "@/components/sky/work";
 
@@ -185,6 +185,39 @@ describe("one frame", () => {
     expect(litStreaming - litSent).toBe(6); // the point and its tail
   });
 
+  it("a working target that goes away is no target: the sky returns to idle and decorates no other box", () => {
+    const s = stage();
+    s.scene.signals.scrollY = 1300; // exhibit one is in the middle of the window
+    const prompt = record(300, 1400, 600, 60);
+    s.scene.work = nextWork(nextWork(s.scene.work, "sent", prompt, s.scene.time), "streaming", undefined, s.scene.time);
+    s.run(60);
+    const withPoint = s.ctx.rects.filter((r) => r.fill === "lit" && r.x < 2600).length;
+    expect(s.scene.active).toBeNull(); // the work leads
+    // The prompt bar unmounts (or is hidden) while streaming; nobody calls setWork("idle").
+    prompt.has = false;
+    s.run(1);
+    expect(s.scene.work).toMatchObject({ state: "idle", target: null });
+    // The travelling point (itself and its tail: six squares) went with it.
+    const justAfter = s.ctx.rects.filter((r) => r.fill === "lit" && r.x < 2600).length;
+    expect(withPoint - justAfter).toBe(6);
+    s.run(400);
+    expect(s.scene.active?.id).toBe(1); // the registry is back
+    // On the exhibit now: its constellation's eight points and nothing else. No point laps it.
+    const settled = s.ctx.rects.filter((r) => r.fill === "lit" && r.x < 2600).length;
+    expect(settled - justAfter).toBe(8);
+  });
+
+  it("tightening and the travelling point never land on another box while the target is out of sight", () => {
+    const s = stage();
+    s.scene.signals.scrollY = 1300;
+    const result = record(300, 9000, 600, 200); // far below the window
+    result.seen = false;
+    s.scene.work = nextWork(s.scene.work, "done", result, s.scene.time);
+    s.run(80); // done has settled: the result is held, but it is not in the window
+    expect(s.scene.work.state).toBe("idle");
+    expect(s.scene.active?.id).toBe(1);
+  });
+
   it("done returns to idle by itself after `scene`", () => {
     const s = stage();
     const result = record(300, 400, 600, 200);
@@ -284,6 +317,84 @@ describe("one frame", () => {
     let now = 0;
     for (let i = 0; i < 100; i++) runFrame(s.scene, s.ctx, (now += 30), s.sinks);
     expect(s.scene.quality.level).toBe(0);
+  });
+});
+
+describe("a route change keeps the sky and swaps the page (MOTION.md §8)", () => {
+  // What the engine does on a route change: the new page starts at its own scroll position, and the
+  // field carries the difference.
+  const leave = (s: ReturnType<typeof stage>, newScroll: number) => {
+    const { scene } = s;
+    const left = scene.signals.scroll.x;
+    scene.dollyFrom = dollyProgress(scene, scene.time);
+    scene.dollyAt = scene.time;
+    scene.signals.scrollY = newScroll;
+    scene.signals.scroll.x = newScroll;
+    scene.signals.scroll.v = 0;
+    scene.signals.prevScrollY = newScroll;
+    scene.fieldScroll += left - newScroll;
+    scene.dustScrollY = newScroll;
+  };
+  const stars = (s: ReturnType<typeof stage>) => s.ctx.rects.filter((r) => r.fill === "ink" || r.fill === "soft" || r.fill === "lit").map((r) => [r.x, r.y]);
+
+  it("no star jumps: one frame after leaving a scrolled page, every star is within a pixel of where it was", () => {
+    const s = stage();
+    s.scene.photos = [];
+    s.scene.focus = [];
+    s.scene.railCentres = [];
+    s.scene.signals.scrollY = 2400;
+    s.run(300);
+    const before = stars(s);
+    const dust = Array.from(s.scene.dust.y.slice(0, 200));
+    leave(s, 0); // the new page opens at its top
+    s.run(1);
+    const after = stars(s);
+    expect(after.length).toBe(before.length);
+    let moved = 0;
+    for (let i = 0; i < before.length; i++) moved = Math.max(moved, Math.abs(after[i]![0]! - before[i]![0]!), Math.abs(after[i]![1]! - before[i]![1]!));
+    expect(moved).toBeLessThanOrEqual(2); // device pixels at 2×: the dolly has only just begun to ease
+    // The dust did not take the change of scroll for a drag.
+    for (let i = 0; i < 200; i++) expect(Math.abs(s.scene.dust.y[i]! - dust[i]!)).toBeLessThan(8);
+  });
+
+  it("the dolly eases to the new page's over `slow` instead of jumping", () => {
+    const s = stage();
+    s.scene.signals.scrollY = 5100; // the bottom of a 6,000 px page: dolly 1
+    s.run(300);
+    expect(dollyProgress(s.scene, s.scene.time)).toBe(1);
+    leave(s, 0);
+    expect(dollyProgress(s.scene, s.scene.time)).toBe(1); // still where it was
+    s.run(12); // 200 ms
+    const mid = dollyProgress(s.scene, s.scene.time);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1);
+    expect(s.busy).toBe(true); // drawn on every frame while it eases
+    s.run(18); // past 400 ms
+    expect(dollyProgress(s.scene, s.scene.time)).toBe(0);
+  });
+
+  it("leaving a still sky does not fade the stars in again from nothing", () => {
+    const s = stage(true);
+    s.run(1);
+    s.scene.still = false;
+    s.scene.fadeFrom = Number.NEGATIVE_INFINITY; // what the engine sets when it starts moving again
+    s.run(1);
+    expect(s.scene.drawn).toBeGreaterThan(400);
+    expect(Math.max(...s.ctx.rects.map((r) => r.alpha))).toBeGreaterThan(0.9);
+  });
+});
+
+describe("photos bring a few more stars with them", () => {
+  it("draws them over a photo that is showing, and none once it has faded", () => {
+    const s = stage();
+    s.scene.focus = [];
+    s.scene.railCentres = [];
+    s.run(200); // faded in, at the top: the header's photo is at full strength
+    const withPhoto = s.scene.drawn;
+    s.scene.photos = [];
+    s.run(1);
+    expect(withPhoto - s.scene.drawn).toBeGreaterThan(40); // most of its 70 are in the window
+    expect(withPhoto - s.scene.drawn).toBeLessThanOrEqual(70);
   });
 });
 

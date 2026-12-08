@@ -20,6 +20,20 @@ export function SkyPage({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one render per route change, on purpose
     setShown(pathname);
   }, [pathname]);
+  // Where the page was scrolled when the reader last clicked: the page being left fades out there,
+  // not at the top (sky.css reads --sky-left-at). A click is the moment before a navigation; the
+  // property is written only when the scroll position has changed since the last one.
+  useEffect(() => {
+    let last = -1;
+    const note = () => {
+      const at = Math.round(window.scrollY);
+      if (at === last) return;
+      last = at;
+      document.documentElement.style.setProperty("--sky-left-at", `${at}px`);
+    };
+    document.addEventListener("click", note, true);
+    return () => document.removeEventListener("click", note, true);
+  }, []);
   return (
     <ViewTransition update={shown === pathname ? "none" : "sky-page"} enter="none" exit="none" default="none">
       {children}

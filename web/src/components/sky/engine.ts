@@ -15,9 +15,9 @@ import { DURATION } from "@/lib/motion/tokens";
 import type { SkyImage } from "@/lib/sky";
 import { type Act, type ActKind, actRange, PHOTO, type PhotoFrame, photoFrame, type PhotoPose, photoRate, type PhotoSide } from "@/components/sky/acts";
 import { placeDust } from "@/components/sky/draw/dust";
-import { DEPTHS, leanOffset } from "@/components/sky/draw/field";
+import { type Depth, DEPTHS, leanOffset, placeStar } from "@/components/sky/draw/field";
 import type { Palette } from "@/components/sky/draw/stars";
-import { createScene, type FocusEntry, type PhotoLayer, type RevealEntry, type Scene, type Sinks, sizeScene } from "@/components/sky/frame";
+import { createScene, dollyProgress, type FocusEntry, lastPose, type PhotoLayer, type RevealEntry, type Scene, type Sinks, sizeScene } from "@/components/sky/frame";
 import { canvasRatio, createStats, type FrameStats, isSoftwareRenderer, recordFrame } from "@/components/sky/quality";
 import { createCanvasRenderer, type SkyRenderer } from "@/components/sky/renderer";
 import { IDLE_WORK, nextWork, type SkyWork } from "@/components/sky/work";
@@ -57,6 +57,9 @@ const HEADER_SELECTOR = '[data-shade="header"]';
 const HEADER_MAX_TOP = 160;
 /** The mark the sky puts on the page's header band, so sky.css lets the sky through it. */
 const HEADER_MARK = "data-sky-header";
+/** The veil under a page's body starts this far above the foot of its header band, px: its ramp
+ * (sky.css) is over by the foot, in the band's own bottom padding. */
+const VEIL_RAMP = 40;
 
 /** Px the star field eases on a route change (MOTION.md §8). */
 export const TRAVEL = 24;
@@ -105,6 +108,12 @@ export interface SkyDebug {
   resetStats(): void;
   /** How far each depth is shifted toward the cursor right now, px: [x, y] for far, mid, near. */
   lean(): { far: [number, number]; mid: [number, number]; near: [number, number] };
+  /**
+   * One bright star of each depth that the last frame drew: its index, and the device pixel of the
+   * canvas it was put at. `star(index)` says where the same star is now (null when off screen).
+   */
+  sample(): { index: number; depth: number; x: number; y: number }[];
+  star(index: number): { x: number; y: number } | null;
   state(): { mode: "live" | "still" | "paused"; work: SkyWork; active: number | null; stars: number; drawn: number; dust: number; quality: number; canvas: [number, number]; ratio: number; photos: number; travel: number };
 }
 
@@ -170,6 +179,12 @@ export class SkyEngine {
   private photoViews: readonly PhotoView[] = EMPTY;
   private readonly listeners = new Set<() => void>();
   private header: Element | null = null;
+  /** The sky's own element (.sky): the veil's start and whether the body is open are written on it. */
+  private root: HTMLElement | null = null;
+  /** How many callers have opened this page's body to the sky (useSkyOpen). Declared acts open it too. */
+  private opened = 0;
+  /** The last setWork call, replayed when the engine starts (and after a strict-mode remount). */
+  private wanted: { state: SkyWork; el: Element | null | undefined } | null = null;
   private workStop: (() => void) | null = null;
   private workEl: Element | null = null;
   private cleanups: (() => void)[] = [];
@@ -221,6 +236,7 @@ export class SkyEngine {
     for (const item of this.focusItems) this.watchFocus(item);
     for (const item of this.revealItems) this.watchReveal(item);
     for (const entry of this.declared ?? []) this.watchAct(entry);
+    if (this.wanted && this.wanted.state !== "idle") this.setWork(this.wanted.state, this.wanted.el);
     this.cleanups.push(boxes.subscribe(() => this.onBoxes()));
 
     const onVisibility = () => {
@@ -302,7 +318,9 @@ export class SkyEngine {
   setCanvas(canvas: HTMLCanvasElement | null, wrap: HTMLElement | null): () => void {
     this.canvas = canvas;
     this.renderer = canvas ? createCanvasRenderer(canvas) : null;
+    this.root = wrap?.parentElement ?? null;
     if (!canvas || !wrap) return () => {};
+    this.refreshActs();
     const size = new ResizeObserver((entries) => {
       const rect = entries[entries.length - 1]?.contentRect;
       if (rect) this.resize(rect.width, rect.height);
@@ -340,10 +358,14 @@ export class SkyEngine {
       // The settled frame is always the same one: dust where the seed put it, no travel, no work.
       placeDust(this.scene.dust, this.scene.viewW, this.scene.viewH);
       this.scene.travel = { from: 0, to: 0, at: 0, dur: 0 };
+      this.scene.fieldScroll = 0;
+      this.scene.dollyAt = Number.NEGATIVE_INFINITY;
       this.scene.active = null;
       this.scene.previous = null;
       for (const item of this.focusItems) item.active.set(0);
     }
+    // Leaving a still sky: it is already on screen, so it does not fade in again from nothing.
+    if (!still) this.scene.fadeFrom = Number.NEGATIVE_INFINITY;
     this.signals.store.follow = !still && this.scene.quality.level < 2;
     if (this.started) document.documentElement.dataset.sky = still ? "still" : "live";
     this.layoutPhotos();
@@ -355,11 +377,22 @@ export class SkyEngine {
   /** A route change: the field eases 24 px in the direction of travel, and scroll snaps to the new page. */
   navigate(direction: 1 | -1): void {
     const { scene } = this;
+    const { store } = this.signals;
+    // Where the field was on the page being left: its scroll and its dolly.
+    const leftScroll = store.scroll.x;
+    const leftDolly = dollyProgress(scene, scene.time);
     this.snapUntil = performance.now() + DURATION.slow;
-    this.signals.store.scrollY = window.scrollY;
-    settleSignals(this.signals.store, !scene.still);
+    store.scrollY = window.scrollY;
+    settleSignals(store, !scene.still);
     this.signals.publish();
     if (scene.still) return this.refreshActs();
+    // The sky is one continuous space: the new page starts at its own scroll position, and the
+    // field carries the difference, so no star jumps. The dolly eases to the new page's; the dust
+    // does not take the change of scroll for a drag.
+    scene.fieldScroll += leftScroll - store.scrollY;
+    scene.dollyFrom = leftDolly;
+    scene.dollyAt = scene.time;
+    scene.dustScrollY = store.scrollY;
     scene.qualityFrom = Math.max(scene.qualityFrom, scene.time + ROUTE_GRACE);
     scene.quality.slow = 0;
     const from = scene.travel.to;
@@ -397,6 +430,13 @@ export class SkyEngine {
     sizeScene(scene, width, height, dpr);
     this.layoutPhotos();
     this.sync();
+    // Sizing a canvas clears it. Draw again now, in the observer's callback (after this frame's
+    // tick, before paint), so a window being resized never shows a blank sky.
+    if (this.running) {
+      this.lastDraw = performance.now();
+      this.busy = renderer.frame(scene, this.lastDraw, this.sinks, 0);
+      this.signals.publish();
+    }
   }
 
   private readPalette(): void {
@@ -697,7 +737,29 @@ export class SkyEngine {
     store.acts = ranges;
     // Until the sky has drawn a frame the band keeps its own still sky, so the header is never bare.
     this.markHeader(this.drawn ? header : null);
+    // The body's shade: from the foot of the header band down, unless the page has opened its body.
+    if (this.root) {
+      this.root.dataset.body = this.declared !== null || this.opened > 0 ? "open" : "veiled";
+      this.root.style.setProperty("--sky-veil-top", `${Math.max(0, Math.round(headerEnd) - VEIL_RAMP)}px`);
+    }
     this.layoutPhotos();
+  }
+
+  /**
+   * Open this page's body to the sky: its figures all sit on a card or a well, so nothing real is
+   * straight on the sky (DUNE.md §3). Until a page says so, its body is veiled. Returns the way to
+   * close it again. A page that declares acts has opened its body by doing so.
+   */
+  openBody(): () => void {
+    this.opened++;
+    this.refreshActs();
+    let closed = false;
+    return () => {
+      if (closed) return;
+      closed = true;
+      this.opened--;
+      this.refreshActs();
+    };
   }
 
   /** Mark the page's header band (and unmark the last one): its still sky steps aside for this one. */
@@ -762,9 +824,13 @@ export class SkyEngine {
 
   /** See docs/decisions/WT-58.md for the contract. `el` undefined: not given; null: given but gone. */
   readonly setWork = (state: SkyWork, el?: Element | null): void => {
+    // Before the engine has started (a child's mount effect runs before the provider's), keep the
+    // call and make it at start: the last one wins, as always.
+    this.wanted = { state, el };
+    if (!this.boxes) return;
     let target: Watched | null | undefined;
     if (el === undefined) target = undefined;
-    else if (el === null || !this.boxes) target = null;
+    else if (el === null) target = null;
     else if (el === this.workEl && this.scene.work.target) target = this.scene.work.target;
     else {
       this.workStop?.();
@@ -795,6 +861,28 @@ export class SkyEngine {
         mid: [leanOffset(1, leanX.x), leanOffset(1, leanY.x)],
         near: [leanOffset(2, leanX.x), leanOffset(2, leanY.x)],
       };
+    },
+    sample: () => {
+      const { field, stars } = this.scene;
+      const pose = lastPose();
+      const at: [number, number] = [0, 0];
+      const out: { index: number; depth: number; x: number; y: number }[] = [];
+      for (const depth of [0, 1, 2] as Depth[]) {
+        // The brightest star of this depth that is well inside the window.
+        let best = -1;
+        for (let i = 0; i < stars; i++) {
+          if (field.depth[i] !== depth || !placeStar(field, i, pose, at)) continue;
+          if (at[0] < pose.viewW * 0.2 || at[0] > pose.viewW * 0.8 || at[1] < pose.viewH * 0.2 || at[1] > pose.viewH * 0.8) continue;
+          if (best < 0 || field.alpha[i]! > field.alpha[best]!) best = i;
+        }
+        if (best >= 0 && placeStar(field, best, pose, at)) out.push({ index: best, depth, x: Math.round(at[0] * pose.dpr), y: Math.round(at[1] * pose.dpr) });
+      }
+      return out;
+    },
+    star: (index) => {
+      const pose = lastPose();
+      const at: [number, number] = [0, 0];
+      return placeStar(this.scene.field, index, pose, at) ? { x: Math.round(at[0] * pose.dpr), y: Math.round(at[1] * pose.dpr) } : null;
     },
     state: () => ({
       mode: this.scene.still ? "still" : this.running ? "live" : "paused",

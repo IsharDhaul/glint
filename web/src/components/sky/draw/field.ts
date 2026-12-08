@@ -47,6 +47,17 @@ export const FIELD = {
   dolly: 0.06,
 } as const;
 
+/** Star density is a little higher inside each photo, so the photos feel part of the field (MOTION.md §4). */
+export const CLUSTER = {
+  seed: 5820261,
+  /** Extra stars inside one photo. */
+  count: 70,
+  /** At most this many photos are on a page at once; their stars come out of the 5,200 budget. */
+  photos: 5,
+  /** How far from the photo's centre they spread, as a fraction of its size (one standard deviation). */
+  spread: 0.2,
+} as const;
+
 /** A small, fast, seeded generator (mulberry32). The same seed gives the same sky. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;
@@ -83,9 +94,35 @@ export const wrap = (a: number, m: number): number => ((a % m) + m) % m;
 /** The tile's width for a window width. */
 export const tileWidth = (viewW: number): number => viewW + 2 * FIELD.margin;
 
-/** How many stars a window of this width shows across its tile, capped at the budget. */
+/** How many stars a window of this width shows across its tile, capped at the budget less the photos' own stars. */
 export function starCount(viewW: number): number {
-  return Math.min(FIELD.maxStars, Math.max(0, Math.round((tileWidth(viewW) * FIELD.tile) / FIELD.area)));
+  return Math.min(FIELD.maxStars - CLUSTER.count * CLUSTER.photos, Math.max(0, Math.round((tileWidth(viewW) * FIELD.tile) / FIELD.area)));
+}
+
+/** The extra stars that sit inside a photo: where each is, as an offset from the photo's centre. */
+export interface Cluster {
+  readonly n: number;
+  /** Offset from the centre, as a fraction of the photo's width and height (roughly normal). */
+  readonly gx: Float32Array;
+  readonly gy: Float32Array;
+  readonly alpha: Float32Array;
+  readonly size: Uint8Array;
+}
+
+/** Build the photos' stars once: CLUSTER.count for each of CLUSTER.photos layers. Deterministic. */
+export function buildCluster(seed: number = CLUSTER.seed, n: number = CLUSTER.count * CLUSTER.photos): Cluster {
+  const rnd = seeded(seed);
+  // The sum of four uniforms, centred: close enough to a bell, and bounded.
+  const bell = () => ((rnd() + rnd() + rnd() + rnd() - 2) / 2) * 2 * CLUSTER.spread;
+  const cluster: Cluster = { n, gx: new Float32Array(n), gy: new Float32Array(n), alpha: new Float32Array(n), size: new Uint8Array(n) };
+  for (let i = 0; i < n; i++) {
+    cluster.gx[i] = bell();
+    cluster.gy[i] = bell();
+    const mag = Math.pow(rnd(), 3);
+    cluster.alpha[i] = 0.4 + mag * 0.55;
+    cluster.size[i] = mag > 0.5 ? 2 : 1;
+  }
+  return cluster;
 }
 
 /** How many tints a star or a dust point can take; index into the palette. */

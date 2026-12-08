@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PHOTO } from "@/components/sky/acts";
@@ -116,7 +117,6 @@ export function SkyLab() {
   const prompt = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const sky = useSky();
-  const [work, setWorkText] = useState<SkyWork>("idle");
 
   // A home-like timeline (MOTION.md §5): Cliffs over the header, a photo per section on alternate
   // sides, the Cliffs again from below at the close. `?acts=default` leaves the page on the default.
@@ -131,10 +131,18 @@ export function SkyLab() {
     : [];
   useSkyActs(acts);
 
+  const target = (state: SkyWork) => (state === "done" ? result : state === "sent" || state === "streaming" ? prompt : undefined);
   const set = (state: SkyWork) => {
     setWorkText(state);
-    sky.setWork(state, state === "done" ? result : state === "sent" || state === "streaming" ? prompt : undefined);
+    sky.setWork(state, target(state));
   };
+  // `?work=streaming`: a page that is already working when it mounts. This effect runs before the
+  // provider's own, so it also shows that a call made before the sky has started is kept.
+  const initial = SKY_WORK.find((state) => state === params.get("work")) ?? "idle";
+  const [work, setWorkText] = useState<SkyWork>(initial);
+  useEffect(() => {
+    if (initial !== "idle") sky.setWork(initial, initial === "done" ? result : prompt);
+  }, [sky, initial]);
 
   return (
     <main>
@@ -146,7 +154,12 @@ export function SkyLab() {
         <h2 id="work-h" className="font-display text-title font-medium text-ink">
           Nebula at work
         </h2>
-        <p className="mt-1 text-label text-ink-soft">useSky().setWork(state, target). The text always says what the sky shows.</p>
+        <p className="mt-1 text-label text-ink-soft">
+          useSky().setWork(state, target). The text always says what the sky shows.{" "}
+          <Link href={declared ? "/dev/sky?acts=default" : "/dev/sky"} className="text-brand underline underline-offset-2">
+            {declared ? "Default acts" : "Declared acts"}
+          </Link>
+        </p>
         <div ref={prompt} data-testid="prompt-bar" className="mt-6 flex max-w-180 items-center gap-3 rounded-tile bg-raised-sky px-5 py-4 ring-1 ring-line-strong">
           <span className="text-label text-muted">A prompt bar (sample)</span>
           <span role="status" data-testid="work-text" className="ml-auto text-label text-ink">

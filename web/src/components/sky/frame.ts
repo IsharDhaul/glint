@@ -8,17 +8,17 @@
 import { type Box, toViewBox, type Watched } from "@/lib/motion/boxes";
 import { revealProgress } from "@/lib/motion/reveal";
 import { pageProgress, settleSignals, type SignalStore, stepSignals } from "@/lib/motion/signals";
-import { clamp, MAX_DT, type Tween, tweenAt } from "@/lib/motion/spring";
-import { AMBIENT, CURVE } from "@/lib/motion/tokens";
+import { bezierAt, clamp, lerp, MAX_DT, type Tween, tweenAt } from "@/lib/motion/spring";
+import { AMBIENT, CURVE, DURATION } from "@/lib/motion/tokens";
 import { type Act, type PhotoFrame, type PhotoPose, photoPose } from "@/components/sky/acts";
 import { CONSTELLATION, constellationPoints, drawConstellation, drawLapPoint, drawProgress } from "@/components/sky/draw/constellation";
 import { buildDust, type Dust, DUST, drawDust, placeDust, stepDust } from "@/components/sky/draw/dust";
-import { buildField, type Field, FIELD, type FieldPose, starCount } from "@/components/sky/draw/field";
+import { buildCluster, buildField, type Cluster, type Field, FIELD, type FieldPose, starCount } from "@/components/sky/draw/field";
 import { drawRail, railPosition } from "@/components/sky/draw/rail";
-import { byTint, createShootingStars, type Ctx, drawShootingStar, drawStars, type Palette, type ShootingStars, stepShootingStars } from "@/components/sky/draw/stars";
+import { byTint, createShootingStars, type Ctx, drawCluster, drawShootingStar, drawStars, type Palette, type ShootingStars, stepShootingStars } from "@/components/sky/draw/stars";
 import { chooseFocus, type FocusCandidate } from "@/components/sky/focus";
 import { createQuality, dustShare, followsPointer, type Quality, standsStill, stepQuality } from "@/components/sky/quality";
-import { IDLE_WORK, releaseWork, settleWork, streamingFor, workLeads, workOrbit, workTight, type WorkState } from "@/components/sky/work";
+import { IDLE_WORK, lostWork, releaseWork, settleWork, streamingFor, workLeads, workOrbit, workTight, type WorkState } from "@/components/sky/work";
 
 /** A registered focus box: the cached record, and whether keyboard focus is inside it. */
 export interface FocusEntry extends FocusCandidate {
@@ -62,6 +62,8 @@ export interface Scene {
   field: Field;
   starTints: readonly Uint16Array[];
   stars: number;
+  /** The extra stars inside each photo. */
+  cluster: Cluster;
   dust: Dust;
   dustTints: readonly Uint16Array[];
   palette: Palette;
@@ -71,6 +73,16 @@ export interface Scene {
   last: number;
   /** A route change's shift (MOTION.md §8), eased along the standard curve. */
   travel: Tween;
+  /**
+   * Scroll the star field carries over from pages already left, px. The sky is one continuous
+   * space: a route change swaps the page and its scroll position, and the field stays where it was.
+   */
+  fieldScroll: number;
+  /** The dolly a route change started from, and when: the field eases to the new page's over `slow`. */
+  dollyFrom: number;
+  dollyAt: number;
+  /** The sky's clock time its fade-in began. */
+  fadeFrom: number;
   focus: FocusEntry[];
   /** The rail's stops: page-coordinate centres of the focus boxes on the rail, top to bottom. */
   railCentres: number[];
@@ -110,12 +122,17 @@ export function createScene(signals: SignalStore, loadGrace = 0): Scene {
     field,
     starTints: byTint(field.tint),
     stars: 0,
+    cluster: buildCluster(),
     dust,
     dustTints: byTint(dust.tint),
     palette: { stars: ["", "", "", ""], dust: ["", "", "", ""], line: "", lit: "" },
     time: 0,
     last: -1,
     travel: { from: 0, to: 0, at: 0, dur: 0 },
+    fieldScroll: 0,
+    dollyFrom: 0,
+    dollyAt: Number.NEGATIVE_INFINITY,
+    fadeFrom: 0,
     focus: [],
     railCentres: [],
     active: null,
@@ -150,12 +167,26 @@ const view: Box = { x: 0, y: 0, w: 0, h: 0 };
 const points: number[] = new Array<number>(CONSTELLATION.points * 2).fill(0);
 const pose: FieldPose = { viewW: 0, viewH: 0, dpr: 1, scroll: 0, leanX: 0, leanY: 0, travel: 0, progress: 0, time: 0, twinkle: true, fade: 1 };
 
-/** The sky fades in behind the content over `ambient` (MOTION.md §1 rule 4). */
-export function skyFade(time: number, still: boolean): number {
+/** The sky fades in behind the content over `ambient` (MOTION.md §1 rule 4). `since`: seconds since it began. */
+export function skyFade(since: number, still: boolean): number {
   if (still) return 1;
-  const x = clamp(time / (AMBIENT.skyFadeIn / 1000), 0, 1);
+  const x = clamp(since / (AMBIENT.skyFadeIn / 1000), 0, 1);
   return 1 - Math.pow(1 - x, 3);
 }
+
+/**
+ * The dolly this frame, 0 to 1: the page's progress, except just after a route change, when it
+ * eases from where the last page left it over `slow` (the field never jumps).
+ */
+export function dollyProgress(scene: Pick<Scene, "dollyFrom" | "dollyAt" | "signals">, time: number): number {
+  const { signals } = scene;
+  const target = pageProgress(signals.scroll.x, signals.pageH, signals.viewH);
+  const t = (time - scene.dollyAt) / (DURATION.slow / 1000);
+  return t >= 1 ? target : lerp(scene.dollyFrom, target, bezierAt(CURVE.standard, clamp(t, 0, 1)));
+}
+
+/** The pose the stars were last drawn at: the debug handle places a star with it, as the canvas did. */
+export const lastPose = (): FieldPose => pose;
 
 /** The box the sky points at this frame: the working target while Nebula works, else the focus choice. */
 function choose(scene: Scene): { entry: FocusEntry | null; target: Watched | null } {
@@ -191,9 +222,11 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
   if (still) settleSignals(signals, false);
   else busy = stepSignals(signals, dt);
   const scroll = signals.scroll.x;
-  const fade = skyFade(time, still);
+  const fade = skyFade(time - scene.fadeFrom, still);
 
-  // Nebula at work: `done` returns to idle by itself; a held result lets go once another box is chosen.
+  // Nebula at work: a target that has gone is no target; `done` returns to idle by itself; a held
+  // result lets go once another box is chosen.
+  scene.work = lostWork(scene.work, scene.work.target !== null && !scene.work.target.has, time);
   scene.work = settleWork(scene.work, time);
   const chosen = still ? { entry: null, target: null } : choose(scene);
   if (scene.work.held && chosen.target !== scene.work.target) scene.work = releaseWork(scene.work, time);
@@ -207,8 +240,10 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
     scene.activeSince = time;
     sinks.active(chosen.entry?.id ?? null);
   }
-  const tight = workTight(scene.work, time);
-  scene.orbit += dt * DUST.orbit * workOrbit(scene.work, time);
+  // Tightening and the travelling point belong to the working target, never to another box.
+  const working = chosen.target !== null && chosen.target === scene.work.target;
+  const tight = working ? workTight(scene.work, time) : 0;
+  scene.orbit += dt * DUST.orbit * (working ? workOrbit(scene.work, time) : 1);
 
   // DOM layers: photos take a pose, reveals on the motion-value path take a progress.
   for (let i = 0; i < scene.photos.length; i++) {
@@ -232,15 +267,25 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
   pose.viewW = scene.viewW;
   pose.viewH = scene.viewH;
   pose.dpr = dpr;
-  pose.scroll = still ? 0 : scroll;
+  pose.scroll = still ? 0 : scroll + scene.fieldScroll;
   pose.leanX = signals.leanX.x;
   pose.leanY = signals.leanY.x;
   pose.travel = still ? scene.travel.to : tweenAt(scene.travel, CURVE.standard, time);
-  pose.progress = still ? 0 : pageProgress(scroll, signals.pageH, signals.viewH);
+  pose.progress = still ? 0 : dollyProgress(scene, time);
   pose.time = time;
   pose.twinkle = !still;
   pose.fade = fade;
   scene.drawn = drawStars(ctx, scene.field, scene.stars, pose, scene.palette, scene.starTints);
+  // A little more density inside each photo that is showing. Not in a still sky: there the photos
+  // sit in the page and scroll with it, and a frame that does not move cannot follow them.
+  if (!still) {
+    for (let i = 0; i < scene.photos.length; i++) {
+      const { act, frame, pose: at } = scene.photos[i]!;
+      if (at.opacity <= 0 || act.strength <= 0) continue;
+      const centreY = act.side === "top" ? 0.34 : act.side === "bottom" ? 0.66 : 0.5;
+      scene.drawn += drawCluster(ctx, scene.cluster, i, frame.left + at.x, at.y, frame.width, frame.height, centreY, (at.opacity / act.strength) * fade, scene.viewW, scene.viewH, dpr, scene.palette);
+    }
+  }
 
   const dustN = Math.floor(Math.min(scene.dust.n, Math.round((scene.viewW * scene.viewH) / DUST.area)) * dustShare(scene.quality.level));
   if (!still) {
@@ -258,7 +303,7 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
       drawConstellation(ctx, constellationPoints(toViewBox(scene.active.record.box, signals.scrollY, view), scene.active.id, points), drawProgress(since), clamp(since / CONSTELLATION.fadeIn, 0, 1) * fade, dpr, scene.palette);
     }
     const target = chosen.target?.has ? toViewBox(chosen.target.box, signals.scrollY, view) : null;
-    const streaming = streamingFor(scene.work, time);
+    const streaming = working ? streamingFor(scene.work, time) : -1;
     if (target && streaming >= 0) drawLapPoint(ctx, target, streaming, fade, dpr, scene.palette);
 
     stepDust(scene.dust, dustN, {
@@ -286,6 +331,7 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
   return (
     busy ||
     time < scene.travel.at + scene.travel.dur ||
+    time < scene.dollyAt + DURATION.slow / 1000 ||
     scene.previous !== null ||
     (scene.active !== null && time - scene.activeSince < CONSTELLATION.delay + CONSTELLATION.draw) ||
     workLeads(scene.work) ||

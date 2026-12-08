@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toPageBox, toViewBox, type Box } from "@/lib/motion/boxes";
+import { toPageBox, toViewBox, translateY, type Box } from "@/lib/motion/boxes";
 import { actProgress, createSignalStore, MAX_VELOCITY, pageProgress, pointerFraction, settleSignals, stepSignals } from "@/lib/motion/signals";
 
 const store = () => Object.assign(createSignalStore(), { viewW: 1440, viewH: 900, pageH: 6000 });
@@ -108,6 +108,17 @@ describe("one frame of smoothing", () => {
 });
 
 describe("cached boxes", () => {
+  it("a <Reveal>'s rise is read from its computed translate, so it can be taken out of a measurement", () => {
+    expect(translateY("none")).toBe(0);
+    expect(translateY("0px 11px")).toBe(11);
+    expect(translateY("0px 22px")).toBe(22);
+    expect(translateY("0px")).toBe(0);
+    expect(translateY("12px")).toBe(0); // one value is x only
+    expect(translateY("0px -3.5px 0px")).toBe(-3.5);
+    expect(translateY("")).toBe(0);
+    expect(translateY(undefined)).toBe(0);
+  });
+
   it("a client rect becomes a page box at the scroll position it was measured at, and back", () => {
     const page: Box = { x: 0, y: 0, w: 0, h: 0 };
     toPageBox({ left: 100, top: -250, width: 600, height: 400 }, 0, 1000, page);

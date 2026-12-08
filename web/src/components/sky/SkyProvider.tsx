@@ -75,29 +75,56 @@ export function SkyProvider({ children }: { children: ReactNode }) {
     engine.setStill(prefersReducedMotion());
   }, [engine, reduced]);
 
-  // A route change: the field eases in the direction of travel. Back (and forward) through history
-  // arrive as popstate before the new path renders; anything else is a step forward.
-  const back = useRef(false);
+  // A route change: the field eases in the direction of travel. A step through history arrives as
+  // popstate before the new path renders: back goes left, forward goes right (the Navigation API
+  // says which; without it, history is taken as back). Anything else is a step forward.
+  const history = useRef({ direction: 0 as -1 | 0 | 1, at: 0, index: -1 });
   const shown = useRef(pathname);
   useEffect(() => {
+    const entryIndex = (): number => (window as Window & { navigation?: { currentEntry?: { index: number } | null } }).navigation?.currentEntry?.index ?? -1;
+    history.current.index = entryIndex();
     const onPop = () => {
-      back.current = true;
+      const index = entryIndex();
+      const was = history.current.index;
+      history.current = { direction: index >= 0 && was >= 0 && index > was ? 1 : -1, at: performance.now(), index };
+    };
+    // A link or router.push: remember where history now is, for the next popstate to compare with.
+    const onMove = () => {
+      history.current.index = entryIndex();
     };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    window.addEventListener("pageshow", onMove);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("pageshow", onMove);
+    };
   }, []);
   useEffect(() => {
     if (shown.current === pathname) return;
     shown.current = pathname;
-    engine.navigate(back.current ? -1 : 1);
-    back.current = false;
+    // A popstate that changed only the query (no new path) must not colour a later link click.
+    const pop = history.current;
+    const fromHistory = pop.direction !== 0 && performance.now() - pop.at < 1500;
+    engine.navigate(fromHistory ? (pop.direction as 1 | -1) : 1);
+    pop.direction = 0;
+    pop.index = (window as Window & { navigation?: { currentEntry?: { index: number } | null } }).navigation?.currentEntry?.index ?? -1;
   }, [engine, pathname]);
 
   const value = useMemo<SkyContextValue>(
     () => ({
       engine,
       signals,
-      sky: { setWork: (state, target) => engine.setWork(state, target === undefined ? undefined : target.current) },
+      sky: {
+        setWork: (state, target) => {
+          // The contract says it never throws: the sky is decoration, and a caller's request must
+          // not fail because of it.
+          try {
+            engine.setWork(state, target === undefined ? undefined : target.current);
+          } catch {
+            // Nothing to do: the text beside the prompt carries the state.
+          }
+        },
+      },
     }),
     [engine, signals],
   );

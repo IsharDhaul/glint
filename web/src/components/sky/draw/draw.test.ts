@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Box } from "@/lib/motion/boxes";
 import { CONSTELLATION, constellationPoints, drawConstellation, drawProgress, insideBox, LAP_SECONDS, lapPoint, segmentCrossesBox } from "@/components/sky/draw/constellation";
 import { buildDust, DUST, dustCount, drawDust, type DustEnv, edgePoint, placeDust, stepDust } from "@/components/sky/draw/dust";
-import { buildField, depthOf, DEPTHS, FIELD, type FieldPose, leanOffset, PHOTO_DEPTH, placeStar, scrollOffset, starAlpha, starCount, tileWidth } from "@/components/sky/draw/field";
+import { buildCluster, buildField, CLUSTER, depthOf, DEPTHS, FIELD, type FieldPose, leanOffset, PHOTO_DEPTH, placeStar, scrollOffset, starAlpha, starCount, tileWidth } from "@/components/sky/draw/field";
 import { drawRail, RAIL, railCurrent, railPosition, railShown } from "@/components/sky/draw/rail";
-import { byTint, createShootingStars, drawStars, SHOOTING, stepShootingStars, type Palette } from "@/components/sky/draw/stars";
+import { byTint, createShootingStars, drawCluster, drawStars, SHOOTING, stepShootingStars, type Palette } from "@/components/sky/draw/stars";
 import { recordingCtx } from "@/components/sky/testing";
 
 const PALETTE: Palette = { stars: ["ink", "ink2", "soft", "lit"], dust: ["d0", "d1", "d2", "d3"], line: "line", lit: "lit" };
@@ -53,7 +53,8 @@ describe("the star field", () => {
     expect(field.n).toBe(5200);
     expect(FIELD.maxStars).toBe(5200);
     expect(starCount(1440)).toBeLessThan(5200);
-    expect(starCount(5120)).toBe(5200);
+    // The widest window: the field and every photo's own stars together are the budget, not more.
+    expect(starCount(5120) + CLUSTER.count * CLUSTER.photos).toBe(5200);
     expect(starCount(390)).toBeGreaterThan(300);
   });
 
@@ -186,6 +187,46 @@ describe("drawing the stars", () => {
     expect(drawStars(ctx, field, 2000, pose({ fade: 0 }), PALETTE, tints)).toBe(0);
     expect(drawStars(ctx, field, 2000, pose({ fade: 1 }), PALETTE, tints)).toBeGreaterThan(0);
     expect(Math.max(...ctx.rects.map((r) => r.alpha))).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("a little more density inside each photo (MOTION.md §4)", () => {
+  const cluster = buildCluster();
+  // A photo layer 900 px square with its top-left corner at (200, 100).
+  const draw = (strength: number, left = 200, top = 100, layer = 0) => {
+    const ctx = recordingCtx();
+    const n = drawCluster(ctx, cluster, layer, left, top, 900, 900, 0.5, strength, 1440, 1100, 1, PALETTE);
+    return { n, rects: ctx.rects };
+  };
+
+  it("adds 70 stars to a photo, gathered round its centre, the same ones on every load", () => {
+    const { n, rects } = draw(1);
+    expect(n).toBe(CLUSTER.count);
+    expect(CLUSTER.count).toBe(70);
+    const near = rects.filter((r) => Math.hypot(r.x - 650, r.y - 550) < 900 * 0.45).length;
+    expect(near / n).toBeGreaterThan(0.9);
+    expect(draw(1).rects).toEqual(rects);
+    expect(Array.from(buildCluster().gx)).toEqual(Array.from(cluster.gx));
+  });
+
+  it("rides with the photo: moving the layer moves every one of them by the same amount", () => {
+    const here = draw(1).rects;
+    const there = draw(1, 240, 70).rects;
+    expect(there.map((r) => [r.x - 40, r.y + 30])).toEqual(here.map((r) => [r.x, r.y]));
+  });
+
+  it("comes and goes with the photo: nothing when it is not showing, fainter when it is faint", () => {
+    expect(draw(0).n).toBe(0);
+    const faint = draw(0.25).rects;
+    const full = draw(1).rects;
+    for (let i = 0; i < full.length; i++) expect(faint[i]!.alpha).toBeLessThan(full[i]!.alpha);
+  });
+
+  it("each photo has its own stars, and they are snapped to device pixels", () => {
+    const a = draw(1, 200, 100, 0).rects.map((r) => [r.x, r.y]);
+    const b = draw(1, 200, 100, 1).rects.map((r) => [r.x, r.y]);
+    expect(b).not.toEqual(a);
+    for (const r of draw(1, 200.3, 100.7).rects) expect(Number.isInteger(r.x) && Number.isInteger(r.y)).toBe(true);
   });
 });
 

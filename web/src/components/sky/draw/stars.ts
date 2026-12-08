@@ -2,7 +2,7 @@
 // Stars are squares snapped to device pixels: no blur and no glow, and only the brightest near
 // stars carry spikes.
 
-import { type Field, type FieldPose, placeStar, seeded, starAlpha, TINTS } from "@/components/sky/draw/field";
+import { CLUSTER, type Cluster, type Field, type FieldPose, placeStar, seeded, starAlpha, TINTS } from "@/components/sky/draw/field";
 
 /** The part of a 2D canvas context the sky uses. A test passes a recorder with the same shape. */
 export interface Ctx {
@@ -69,6 +69,31 @@ export function drawStars(ctx: Ctx, field: Field, count: number, pose: FieldPose
   return drawn;
 }
 
+/**
+ * The extra stars inside one photo (MOTION.md §4). They ride with the photo: `left`, `top`, `width`
+ * and `height` are where its layer is this frame, and `strength` (0 to 1) is how much of the photo
+ * is showing, so they come and go with it. `centreY` is where in the layer's height they gather.
+ * Identity transform, device pixels. Returns how many were drawn.
+ */
+export function drawCluster(ctx: Ctx, cluster: Cluster, layer: number, left: number, top: number, width: number, height: number, centreY: number, strength: number, viewW: number, viewH: number, dpr: number, palette: Palette): number {
+  if (strength <= 0.01) return 0;
+  const from = (layer % CLUSTER.photos) * CLUSTER.count;
+  const to = Math.min(cluster.n, from + CLUSTER.count);
+  let drawn = 0;
+  ctx.fillStyle = palette.stars[0]!;
+  for (let i = from; i < to; i++) {
+    const x = left + width * (0.5 + cluster.gx[i]!);
+    const y = top + height * (centreY + cluster.gy[i]!);
+    if (x < 0 || x > viewW || y < 0 || y > viewH) continue;
+    const size = cluster.size[i]!;
+    ctx.globalAlpha = Math.min(1, cluster.alpha[i]! * strength);
+    ctx.fillRect(Math.round(x * dpr), Math.round(y * dpr), size, size);
+    drawn++;
+  }
+  ctx.globalAlpha = 1;
+  return drawn;
+}
+
 /** Four one-pixel arms from a star's core, fading outward. The context keeps its fillStyle. */
 export function drawSpikes(ctx: Ctx, x: number, y: number, size: number, alpha: number, dpr: number): void {
   const inner = Math.max(2, Math.round(2 * dpr));
@@ -97,8 +122,8 @@ export interface ShootingStar {
   len: number;
 }
 
-/** One shooting star every 15 to 25 s (MOTION.md §3). */
-export const SHOOTING = { minGap: 15, maxGap: 25 } as const;
+/** One shooting star every 15 to 25 s (MOTION.md §3). How long one lives, how fast and how long its tail: from the mock. */
+export const SHOOTING = { minGap: 15, maxGap: 25, minLife: 1.4, maxLife: 2, minSpeed: 420, maxSpeed: 680, minTail: 180, maxTail: 340 } as const;
 
 export interface ShootingStars {
   rnd: () => number;
@@ -119,15 +144,15 @@ export function stepShootingStars(s: ShootingStars, time: number, viewW: number,
   const { rnd } = s;
   const fromLeft = rnd() > 0.5;
   const angle = 0.35 + rnd() * 0.5;
-  const speed = 420 + rnd() * 260;
+  const speed = SHOOTING.minSpeed + rnd() * (SHOOTING.maxSpeed - SHOOTING.minSpeed);
   s.live = {
     x: fromLeft ? rnd() * viewW * 0.5 : viewW * 0.5 + rnd() * viewW * 0.5,
     y: rnd() * viewH * 0.45,
     vx: Math.cos(angle) * speed * (fromLeft ? 1 : -1),
     vy: Math.sin(angle) * speed,
     born: time,
-    life: 1.4 + rnd() * 0.6,
-    len: 180 + rnd() * 160,
+    life: SHOOTING.minLife + rnd() * (SHOOTING.maxLife - SHOOTING.minLife),
+    len: SHOOTING.minTail + rnd() * (SHOOTING.maxTail - SHOOTING.minTail),
   };
   s.next = time + SHOOTING.minGap + rnd() * (SHOOTING.maxGap - SHOOTING.minGap);
 }

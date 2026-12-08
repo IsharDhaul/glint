@@ -3,7 +3,7 @@ import { type Act, actRange, PHOTO, photoEnvelope, photoFrame, photoPose, type P
 import { PHOTO_DEPTH } from "@/components/sky/draw/field";
 import { chooseFocus, FOCUS, type FocusCandidate, type FocusView, pull } from "@/components/sky/focus";
 import { canvasRatio, canvasSize, createQuality, createStats, dustShare, followsPointer, isSoftwareRenderer, MAX_CANVAS_PIXELS, QUALITY, recordFrame, standsStill, stepQuality } from "@/components/sky/quality";
-import { DONE_SECONDS, IDLE_WORK, nextWork, releaseWork, settleWork, SKY_WORK, streamingFor, workLeads, workOrbit, workTight, type WorkState } from "@/components/sky/work";
+import { DONE_SECONDS, IDLE_WORK, lostWork, nextWork, releaseWork, settleWork, SKY_WORK, streamingFor, workLeads, workOrbit, workTight, type WorkState } from "@/components/sky/work";
 
 // ------------------------------------------------------------------ focus choice
 
@@ -254,6 +254,15 @@ describe("useSky().setWork: the contract in docs/decisions/WT-58.md", () => {
     expect(workTight(failed, 2.4)).toBe(0);
     expect(workOrbit(failed, 2.4)).toBe(1);
     expect(workLeads(failed)).toBe(false);
+  });
+
+  it("a target whose element has gone counts as no target: the sky returns to idle", () => {
+    const streaming = nextWork(nextWork(idle, "sent", "prompt", 1), "streaming", undefined, 2);
+    expect(lostWork(streaming, false, 3)).toBe(streaming);
+    expect(lostWork(streaming, true, 3)).toMatchObject({ state: "idle", target: null, held: false });
+    const held = settleWork(nextWork(idle, "done", "result", 1), 2);
+    expect(lostWork(held, true, 3)).toMatchObject({ state: "idle", target: null, held: false });
+    expect(lostWork(idle, true, 3)).toBe(idle); // nothing to lose
   });
 
   it("idle ignores a target", () => {

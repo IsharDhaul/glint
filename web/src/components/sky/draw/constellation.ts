@@ -4,7 +4,7 @@
 
 import type { Box } from "@/lib/motion/boxes";
 import { clamp } from "@/lib/motion/spring";
-import { AMBIENT } from "@/lib/motion/tokens";
+import { AMBIENT, DURATION } from "@/lib/motion/tokens";
 import { edgePoint } from "@/components/sky/draw/dust";
 import type { Ctx, Palette } from "@/components/sky/draw/stars";
 
@@ -14,12 +14,12 @@ export const CONSTELLATION = {
   opacity: 0.3,
   /** Seconds to draw all eight lines. */
   draw: AMBIENT.constellationDraw / 1000,
-  /** Seconds after the box becomes active before the first line starts. */
-  delay: 0.25,
-  /** Seconds for the one just left to fade. */
-  fadeOut: 0.55,
-  /** Seconds for the new one to fade in. */
-  fadeIn: 0.4,
+  /** Seconds after the box becomes active before the first line starts: `base`. */
+  delay: DURATION.base / 1000,
+  /** Seconds for the one just left to fade: `slow`. */
+  fadeOut: DURATION.slow / 1000,
+  /** Seconds for the new one to fade in: `slow`. */
+  fadeIn: DURATION.slow / 1000,
 } as const;
 
 const hash = (j: number, id: number, s: number): number => {
