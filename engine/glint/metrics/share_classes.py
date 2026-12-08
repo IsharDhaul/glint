@@ -29,6 +29,7 @@ from glint.core.log import get_logger, log_event
 from glint.ingest.prices.splits import SplitIndex
 from glint.universe.listed_classes import (
     SHARE_CLASSES_PATH,
+    AdsPriced,
     CoverSymbols,
     ListedClassExclude,
     NonCommonSymbol,
@@ -73,6 +74,7 @@ class _File(BaseModel):
     cover_symbols: list[CoverSymbols] = []  # read by universe/listed_classes.py
     non_common_symbols: list[NonCommonSymbol] = []  # read by metrics/primary.py via compute.py
     cover_excluded: list[ListedClassExclude] = []
+    ads_priced: list[AdsPriced] = []  # read by metrics/ads.py (WT-56)
 
     @model_validator(mode="after")
     def _config_only(self) -> "_File":

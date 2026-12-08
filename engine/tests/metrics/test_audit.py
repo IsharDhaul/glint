@@ -6,7 +6,7 @@ import polars as pl
 import pytest
 
 from glint.metrics.params import load_thresholds
-from glint.quality.audit import distribution, null_rates, rule_outliers
+from glint.quality.audit import distribution, null_rates, nulls_without_reason, rule_outliers
 from tests.metrics.frames import run
 from tests.metrics.helpers import fin
 
@@ -52,3 +52,22 @@ def test_distribution_and_null_rates(frame: pl.DataFrame) -> None:
     assert row["null_share"] == pytest.approx(2 / 5)  # E and M have no revenue
     rates = null_rates(frame, ["revenue_ttm"])
     assert rates.row(0, named=True)["null_share"] == pytest.approx(2 / 5)
+
+
+def test_nulls_without_a_reason_are_found(frame: pl.DataFrame) -> None:
+    """A null needs a null reason code: none at all, or only an info code, is a hole (principle 3)."""
+    # What the stage produces: every null in the sample frame has its reason.
+    assert nulls_without_reason(frame, ["gross_margin", "pe_ttm", "roic"]).height == 0
+
+    small = pl.DataFrame(
+        {
+            "cik": ["1", "2", "3", "4"],
+            "primary_ticker": ["A", "B", None, "D"],
+            "m": [None, None, None, 1.0],
+            "m__code": ["MISSING_INPUT", None, "DERIVED_INPUT", "DERIVED_INPUT"],
+        }
+    )
+    holes = nulls_without_reason(small, ["m"])
+    assert holes.rows() == [("m", 2, "B, 3")]  # no code, and an info code that isn't a reason
+    # A value with an info note is fine, and a null with a null code is fine.
+    assert nulls_without_reason(small.head(1), ["m"]).height == 0

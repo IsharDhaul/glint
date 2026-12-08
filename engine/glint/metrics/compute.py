@@ -13,6 +13,7 @@ from glint.contracts.enums import Unit
 from glint.contracts.metrics import MetricRegistry
 from glint.financials.concepts import ConceptMap, load_concepts
 from glint.metrics import defs
+from glint.metrics.ads import with_ads_ratio
 from glint.metrics.applicability import apply_applicability, apply_currency, currency_sensitive
 from glint.metrics.core import REGISTRY
 from glint.metrics.foreign import with_foreign_price_ok
@@ -59,6 +60,7 @@ def prepare(
     splits = splits if splits is not None else pl.DataFrame(schema=SPLITS_SCHEMA)
     frame = add_split_ratios(frame, splits, fin, split_confirm_tolerance)
     frame = with_foreign_price_ok(frame)
+    frame = with_ads_ratio(frame)
     frame = with_listing_kind(frame, non_common)
     return with_share_classes(frame, share_classes, stats, splits)
 

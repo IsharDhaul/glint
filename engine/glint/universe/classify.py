@@ -11,6 +11,7 @@
 """
 
 import calendar
+import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -69,6 +70,16 @@ class NoCommonEquityRule(BaseModel):
 
 
 @dataclass(frozen=True)
+class NameKind:
+    """sectors.yaml `kinds` entry with `name_matches`: within these SICs, a registrant whose name
+    contains one of the words (whole word, any case) has this kind (WT-56: the SIC 6221 trusts)."""
+
+    sics: frozenset[int]
+    words: re.Pattern[str]
+    kind: Kind
+
+
+@dataclass(frozen=True)
 class Rules:
     ranges: list[SicRange]
     default_sector: Sector
@@ -78,6 +89,7 @@ class Rules:
     overrides: dict[str, Override]
     no_common_equity: NoCommonEquityRule
     up_c: UpCRule
+    kind_by_name: tuple[NameKind, ...] = ()
 
 
 def _no_common_rule(doc: dict[str, Any], path: Path) -> NoCommonEquityRule:
@@ -99,7 +111,21 @@ def load_rules(sectors_path: Path = SECTORS_PATH, overrides_path: Path = OVERRID
         for r in doc["ranges"]
         for lo, hi in r["sic"]
     ]
-    kind_by_sic = {int(sic): Kind(k["kind"]) for k in doc.get("kinds", []) for sic in k["sic"]}
+    kinds: list[dict[str, Any]] = doc.get("kinds", [])
+    kind_by_sic = {
+        int(sic): Kind(k["kind"]) for k in kinds if "name_matches" not in k for sic in k["sic"]
+    }
+    kind_by_name = tuple(
+        NameKind(
+            frozenset(int(sic) for sic in k["sic"]),
+            re.compile(
+                r"\b(?:" + "|".join(re.escape(w) for w in k["name_matches"]) + r")\b", re.IGNORECASE
+            ),
+            Kind(k["kind"]),
+        )
+        for k in kinds
+        if "name_matches" in k
+    )
     overrides_doc: dict[str, Any] = yaml.safe_load(overrides_path.read_text()) or {}
     raw_overrides: list[dict[str, Any]] = overrides_doc.get("overrides") or []
     overrides: dict[str, Override] = {}
@@ -117,6 +143,7 @@ def load_rules(sectors_path: Path = SECTORS_PATH, overrides_path: Path = OVERRID
         overrides=overrides,
         no_common_equity=_no_common_rule(doc, sectors_path),
         up_c=_up_c_rule(doc, sectors_path),
+        kind_by_name=kind_by_name,
     )
 
 
@@ -203,6 +230,13 @@ def classify(
     ):
         kind = Kind.FUND
         reasons.append("kind fund: blank SIC with investment-company entity type or forms")
+    elif (
+        rule := next(
+            (r for r in rules.kind_by_name if rec.sic in r.sics and r.words.search(rec.name)), None
+        )
+    ) is not None:
+        kind = rule.kind
+        reasons.append(f"kind {kind.value}: SIC {rec.sic} and a name that says so ({rec.name})")
     elif no_common is not None:
         kind = Kind.NO_COMMON_EQUITY
         reasons.append(no_common)

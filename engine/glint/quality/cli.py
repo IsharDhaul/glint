@@ -20,7 +20,13 @@ from glint.metrics.explain import fmt_value
 from glint.metrics.params import load_params, load_thresholds
 from glint.metrics.share_classes import load_share_classes
 from glint.metrics.stage import load_inputs, run_metrics
-from glint.quality.audit import distribution, extremes, null_rates, rule_outliers
+from glint.quality.audit import (
+    distribution,
+    extremes,
+    null_rates,
+    nulls_without_reason,
+    rule_outliers,
+)
 
 app = typer.Typer(help="Distribution and outlier checks on a build.")
 console = Console()
@@ -105,3 +111,11 @@ def audit(
     p0 = [m.id for m in reg.live() if m.priority is Priority.P0]
     rates = null_rates(dom, p0)
     _print_frame(f"P0 null rate, domestic non-financials (n={dom.height:,})", rates)
+
+    # Principle 3: every null has a reason. Checked on the whole build, not only the default
+    # universe, because the API serves any company; one hole fails the command.
+    holes = nulls_without_reason(out.frame, [m.id for m in reg.live()])
+    if holes.height:
+        _print_frame(f"nulls without a reason: {int(holes['cells'].sum()):,} cells", holes)
+        raise typer.Exit(1)
+    console.print("[green]Every null in the build has a reason code (principle 3).[/green]")

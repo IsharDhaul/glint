@@ -6,6 +6,8 @@
 - **Distribution** per metric: n, p1/p5/p50/p95/p99, null share and null share by reason.
 - **Extremes** per metric: the most extreme values, so tiny denominators show up (never clipped).
 - **Null rates** for a group of companies (domestic non-financials for the acceptance record).
+- **Nulls without a reason** (WT-56, principle 3): a metric cell with no value must carry a null
+  reason code; an info-only code (DERIVED_INPUT…) annotates a value and isn't one.
 """
 
 from typing import Any
@@ -149,4 +151,21 @@ def null_rates(frame: pl.DataFrame, metric_ids: list[str]) -> pl.DataFrame:
             {"metric_id": m, "n": n, "null_share": frame[m].null_count() / n if n else None}
             for m in metric_ids
         ]
+    )
+
+
+def nulls_without_reason(frame: pl.DataFrame, metric_ids: list[str]) -> pl.DataFrame:
+    """Per metric, the cells that are null with no null reason code, and up to three tickers.
+
+    `{metric}__code` holds the cell's note (stage output); a null cell needs one of the null
+    codes (`NULL_CODES`). No code, or an info code that only annotates a value, is a hole."""
+    rows: list[dict[str, Any]] = []
+    for m in metric_ids:
+        code = pl.col(f"{m}__code")
+        bad = frame.filter(pl.col(m).is_null() & (code.is_null() | ~code.is_in(NULL_CODES)))
+        if bad.height:
+            tickers = bad["primary_ticker"].fill_null(bad["cik"]).head(3).to_list()
+            rows.append({"metric_id": m, "cells": bad.height, "examples": ", ".join(tickers)})
+    return pl.DataFrame(
+        rows, schema={"metric_id": pl.String, "cells": pl.Int64, "examples": pl.String}
     )
