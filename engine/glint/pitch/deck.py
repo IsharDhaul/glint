@@ -5,7 +5,8 @@
 The order follows the usual buy-side pitch: a recommendation cover with the price and the size,
 the thesis with a revenue exhibit, the company against its peers, valuation, risks, sizing, then
 sources. Every exhibit has a source line and every slide a footer, as in a bank's pitch book.
-The look is Lamplight's paper: sand pages, forest ink, one gold accent, serif titles.
+The look is Dune's paper (docs/design/DUNE.md §3): sand pages, dark ink, bronze and copper
+bars, serif titles.
 
 A deck is an export of the digest (PLAN.md D13). Every figure on a slide is one of the report's
 claims, written exactly as the digest displays it, so the deck can't state a number the report
@@ -36,18 +37,21 @@ from glint.llm import format as fmt
 from glint.pitch.writer import WRITTEN
 from glint.research.digest import Digest, Figure
 
-# Lamplight's paper (docs/design/HANDOFF.md): the slide in the pitch artboard.
-PAPER = RGBColor(0xF2, 0xEB, 0xD9)
-DUNE = RGBColor(0xE7, 0xDE, 0xC6)
-INK = RGBColor(0x16, 0x26, 0x1C)
-SOFT = RGBColor(0x4F, 0x53, 0x45)
-FOREST = RGBColor(0x1F, 0x3D, 0x2B)
-GOLD = RGBColor(0xB0, 0x8D, 0x2E)
-RULE = RGBColor(0xCD, 0xC3, 0xA8)
-NIGHT = RGBColor(0x0C, 0x17, 0x11)
-SAND = RGBColor(0xF2, 0xEB, 0xD9)
-SAND_SOFT = RGBColor(0xC9, 0xC1, 0xAC)
-GLINT = RGBColor(0xE9, 0xD7, 0x9F)
+# Dune's paper row (docs/design/DUNE.md §3), the same four colours as the web's pitch slide:
+# a sand ground, dark ink, and two bars, bronze and copper. Copper is 2.3:1 on sand, so it is a
+# fill only (the latest bar, rules); text that needs the accent is bronze (5.6:1).
+PAPER = RGBColor(0xED, 0xE3, 0xCF)
+INK = RGBColor(0x1C, 0x16, 0x11)
+BRONZE = RGBColor(0x7A, 0x4E, 0x2A)
+COPPER = RGBColor(0xC9, 0x8A, 0x52)
+# Tints of the four, never new hues: ink at 6%, 20% and 72% over the paper.
+PANEL = RGBColor(0xE0, 0xD7, 0xC4)
+RULE = RGBColor(0xC3, 0xBA, 0xA9)
+SOFT = RGBColor(0x57, 0x4F, 0x46)  # 6.3:1 on paper, 5.6:1 on a panel
+# The cover is the paper inverted: an ink ground, paper text, the copper accent (6.2:1 on ink).
+COVER = INK
+COVER_TEXT = PAPER
+COVER_SOFT = RGBColor(0xB2, 0xAA, 0x9A)  # paper at 72% over ink, 7.8:1
 
 # Fonts every copy of PowerPoint, Keynote and Google Slides has.
 SERIF = "Georgia"
@@ -246,7 +250,7 @@ def _bars(slide: Any, box: Box, title: str, points: list[Figure]) -> None:
     for i, f in enumerate(points):
         h = max((abs(f.value or 0.0) / peak) * (base - plot_top), 0.02)
         x = left + i * slot + (slot - bar_w) / 2
-        _rect(slide, (x, base - h, bar_w, h), GOLD if i == len(points) - 1 else FOREST)
+        _rect(slide, (x, base - h, bar_w, h), COPPER if i == len(points) - 1 else BRONZE)
         _text(
             slide,
             (left + i * slot, base - h - 0.3, slot, 0.26),
@@ -285,7 +289,7 @@ def _table(slide: Any, box: Box, header: list[str], rows: list[list[str]]) -> No
         for c, text in enumerate(cells):
             cell = table.cell(r, c)
             cell.fill.solid()
-            cell.fill.fore_color.rgb = FOREST if r == 0 else (DUNE if r % 2 == 0 else PAPER)
+            cell.fill.fore_color.rgb = BRONZE if r == 0 else (PANEL if r % 2 == 0 else PAPER)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.margin_left = cell.margin_right = Inches(0.14)
             para = cell.text_frame.paragraphs[0]
@@ -295,7 +299,7 @@ def _table(slide: Any, box: Box, header: list[str], rows: list[list[str]]) -> No
             run.font.name = SANS
             run.font.size = Pt(11 if r == 0 else 13)
             run.font.bold = r == 0 or c == 1
-            run.font.color.rgb = SAND if r == 0 else INK
+            run.font.color.rgb = PAPER if r == 0 else INK
 
 
 def _rows(slide: Any, box: Box, title: str, figures: list[Figure], note: str | None) -> None:
@@ -308,7 +312,7 @@ def _rows(slide: Any, box: Box, title: str, figures: list[Figure], note: str | N
     if not figures:
         return
     height = 0.75 + 0.44 * len(figures) + foot
-    _rect(slide, (left, top, width, height), DUNE)
+    _rect(slide, (left, top, width, height), PANEL)
     _text(slide, (left + 0.3, top + 0.25, width - 0.6, 0.3), [Run(title, 12, INK, bold=True)])
     y = top + 0.75
     for f in figures:
@@ -358,7 +362,7 @@ class _Deck:
         _text(
             slide,
             (LEFT, 0.5, 8, 0.25),
-            [Run(f"{self.call}, {self.name}", 11, GOLD, bold=True)],
+            [Run(f"{self.call}, {self.name}", 11, BRONZE, bold=True)],
             name=CHROME,
         )
         heading = title
@@ -366,12 +370,12 @@ class _Deck:
             heading = f"{title}: {SUBTITLES[section.key].lower()}"
         _text(slide, (LEFT, 0.8, RIGHT - LEFT, 0.7), [Run(heading, 30, INK, font=SERIF)])
         _rect(slide, (LEFT, 1.58, RIGHT - LEFT, 0.012), INK)
-        _rect(slide, (LEFT, 1.56, 0.65, 0.045), GOLD)
+        _rect(slide, (LEFT, 1.56, 0.65, 0.045), COPPER)
         if self.synthetic:
             _text(
                 slide,
                 (RIGHT - 3.6, 0.5, 3.6, 0.25),
-                [Run(SYNTHETIC, 10, GOLD, bold=True)],
+                [Run(SYNTHETIC, 10, BRONZE, bold=True)],
                 name=CHROME,
                 align=PP_ALIGN.RIGHT,
             )
@@ -414,20 +418,22 @@ class _Deck:
     def cover(self) -> None:
         """The recommendation up front: the call, the company, the price and the size."""
         p, d = self.pitch, self.digest
-        slide = self._blank(NIGHT)
-        _text(slide, (LEFT, 0.6, 3, 0.5), [Run("Glint", 24, SAND, bold=True, font=SERIF)])
+        slide = self._blank(COVER)
+        _text(slide, (LEFT, 0.6, 3, 0.5), [Run("Glint", 24, COVER_TEXT, bold=True, font=SERIF)])
         if self.synthetic:
             _text(
                 slide,
                 (RIGHT - 4, 0.72, 4, 0.3),
-                [Run(SYNTHETIC, 11, GLINT, bold=True)],
+                [Run(SYNTHETIC, 11, COPPER, bold=True)],
                 name=CHROME,
                 align=PP_ALIGN.RIGHT,
             )
-        _text(slide, (LEFT, 2.0, 11, 0.4), [Run("Stock pitch", 14, GLINT, bold=True)])
-        _text(slide, (LEFT, 2.4, 11.9, 1.3), [Run(self.call, 66, SAND, font=SERIF)], name=CHROME)
-        _rect(slide, (LEFT, 3.75, 1.1, 0.04), GLINT)
-        _text(slide, (LEFT, 3.95, 11.9, 0.5), [Run(self.name, 22, SAND_SOFT)], name=CHROME)
+        _text(slide, (LEFT, 2.0, 11, 0.4), [Run("Stock pitch", 14, COPPER, bold=True)])
+        _text(
+            slide, (LEFT, 2.4, 11.9, 1.3), [Run(self.call, 66, COVER_TEXT, font=SERIF)], name=CHROME
+        )
+        _rect(slide, (LEFT, 3.75, 1.1, 0.04), COPPER)
+        _text(slide, (LEFT, 3.95, 11.9, 0.5), [Run(self.name, 22, COVER_SOFT)], name=CHROME)
 
         by_key = {f.key: f for f in self.figures.get("valuation", [])}
         facts = [
@@ -443,15 +449,15 @@ class _Deck:
             w = (RIGHT - LEFT) / 4
             for i, (label, value) in enumerate(facts):
                 x = LEFT + i * w
-                _rect(slide, (x, 5.0, w - 0.3, 0.012), SAND_SOFT)
-                _text(slide, (x, 5.15, w - 0.3, 0.55), [Run(value, 26, SAND, font=SERIF)])
-                _text(slide, (x, 5.72, w - 0.3, 0.3), [Run(label, 11, SAND_SOFT)])
+                _rect(slide, (x, 5.0, w - 0.3, 0.012), COVER_SOFT)
+                _text(slide, (x, 5.15, w - 0.3, 0.55), [Run(value, 26, COVER_TEXT, font=SERIF)])
+                _text(slide, (x, 5.72, w - 0.3, 0.3), [Run(label, 11, COVER_SOFT)])
         made = f"Made {p.created_at.date().isoformat()} from research report {p.report_id}"
         _text(
             slide,
             (LEFT, 6.75, 9.5, 0.5),
             [
-                Run(f"{made}, Glint build {d.build_id}.", 10, SAND_SOFT),
+                Run(f"{made}, Glint build {d.build_id}.", 10, COVER_SOFT),
             ],
             name=CHROME,
         )
@@ -549,7 +555,7 @@ class _Deck:
         fit = max(0, min(FLAGS, int((BOTTOM - 0.35 - top) // 1.35)))
         y = top
         for flag in flags[:fit]:
-            _rect(slide, (LEFT, y, 0.06, 1.05), GOLD)
+            _rect(slide, (LEFT, y, 0.06, 1.05), COPPER)
             evidence = ", ".join(
                 f"{_cap(e.label)} {e.display}" for e in flag.evidence if e.value is not None
             )
@@ -594,7 +600,7 @@ class _Deck:
         else:
             _text(slide, (LEFT, TOP + 0.3, 10, 1.4), [Run(lines[0], 26, INK, font=SERIF)])
             rest = lines[1:]
-        _rect(slide, (LEFT, 4.75, RIGHT - LEFT, 1.45), DUNE)
+        _rect(slide, (LEFT, 4.75, RIGHT - LEFT, 1.45), PANEL)
         _text(
             slide,
             (LEFT + 0.3, 4.95, RIGHT - LEFT - 0.6, 1.1),
@@ -677,7 +683,7 @@ class _Deck:
                 )
             )
         notes.append(Run("A pitch argues a case. It is not a decision and not advice.", 11, SOFT))
-        _rect(slide, (7.2, TOP, RIGHT - 7.2, 0.75 + 0.48 * len(notes)), DUNE)
+        _rect(slide, (7.2, TOP, RIGHT - 7.2, 0.75 + 0.48 * len(notes)), PANEL)
         _text(slide, (7.5, TOP + 0.25, RIGHT - 7.8, 3.8), notes)
 
     def build(self) -> bytes:
