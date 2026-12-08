@@ -149,11 +149,14 @@ export function CallReader({ id }: { id: string }) {
 
   if (call.error) {
     const missing = call.error instanceof ApiError && call.error.status === 404;
+    // The API's own words: for an id that isn't a fictional call's (a real ticker, say), it says
+    // real companies have no transcripts (principle 13).
+    const why = call.error instanceof ApiError ? call.error.body?.message : undefined;
     return (
       <main>
         <PageHeader photo="calls-mist" crumb={<Link href="/calls" className="underline underline-offset-2">Calls</Link>} title={missing ? "No such call" : "Call"} />
         <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
-          <ErrorState source="This call" detail={missing ? <>There is no call with the id <Id>{id}</Id> in this build.</> : undefined} onRetry={missing ? undefined : () => void call.refetch()} />
+          <ErrorState source="This call" detail={missing ? <>There is no call with the id <Id>{id}</Id> in this build.{why ? <> {why.replace(/\.?$/, ".")}</> : null}</> : undefined} onRetry={missing ? undefined : () => void call.refetch()} />
           <p className="mt-4">
             <Link href="/calls" className="text-label text-brand underline underline-offset-2">
               See every call
