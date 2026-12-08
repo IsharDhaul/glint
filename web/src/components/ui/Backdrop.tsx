@@ -59,7 +59,8 @@ export function Backdrop({
       <div aria-hidden className={`sky-stars absolute inset-0 -z-20 ${header ? "" : "sky-stars-quiet"}`} />
       {header && (
         <>
-          <Image src={skySrc("cliffs")} alt="" fill sizes={sizes} priority={priority} className={`sky-photo -z-10 object-cover ${drift ? "sky-drift" : ""}`} />
+          {/* One sky layer at a time: a video over the still would screen twice, at double strength. */}
+          {!(video && !reduced) && <Image src={skySrc("cliffs")} alt="" fill sizes={sizes} priority={priority} className={`sky-photo -z-10 object-cover ${drift ? "sky-drift" : ""}`} />}
           {video && !reduced && (
             <video aria-hidden autoPlay muted loop playsInline preload="none" poster={skySrc("cliffs")} className="sky-photo absolute inset-0 -z-10 size-full object-cover">
               <source src={video} />

@@ -81,6 +81,10 @@ describe.each(THEMES)("%s theme", (theme) => {
     expect(ratio(theme, "caution", "caution-wash")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("a primary button's label stays ≥ 4.5:1 on its hover fill (brand-soft)", () => {
+    expect(ratio(theme, "on-brand", "brand-soft")).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("text stays ≥ 4.5:1 on the washes the UI uses: hand/10, brand/10 and row-hover", () => {
     const paper = toLinear(token(theme, "paper"));
     const wash = (name: string, a: number) => over({ ...token(theme, name), alpha: a }, paper);

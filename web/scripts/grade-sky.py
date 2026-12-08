@@ -8,8 +8,10 @@ Run once, by hand, and commit the output; the app never runs it:
 
     uv run --script web/scripts/grade-sky.py --raw DIR [--out web/public/sky]
 
-DIR holds the originals from images.nasa.gov, under these names:
+DIR holds the originals from images.nasa.gov. Download each NASA id's ~orig file (right column)
+and save it under the name on the left, which is what the script opens:
 
+    save as                              download (images.nasa.gov)
     carina_orig.png                      carina_nebula~orig.png                  (Webb NIRCam, Cosmic Cliffs)
     PIA01322.jpg                         PIA01322~orig.jpg                       (Spitzer and Hubble, Orion)
     GSFC_20171208_Archive_e000671.jpg    GSFC_20171208_Archive_e000671~orig.jpg  (Hubble, Lagoon)

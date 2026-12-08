@@ -140,7 +140,7 @@ function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; compa
   const names: Record<string, string> = { "metric.price": "Price", "metric.market_cap": "Market cap", "metric.pe_ttm": "P/E (TTM)" };
   const size = pitch.sizing;
   return (
-    <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
+    <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="@container flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
       <p className="flex items-baseline justify-between gap-4">
         <span className="font-display text-title font-semibold text-ink">Glint</span>
         {synthetic && <span className="text-meta font-semibold text-brand">{SYNTHETIC}</span>}
@@ -180,7 +180,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
   const size = pitch.sizing;
   const lines = sizingLines(pitch);
   return (
-    <article data-theme="paper" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
+    <article data-theme="paper" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="@container flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
       <p className="flex justify-between gap-4 text-meta font-semibold text-caution">
         <span>
           {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>

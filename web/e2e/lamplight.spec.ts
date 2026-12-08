@@ -29,6 +29,11 @@ test("the sky is self-hosted and decorative; only headers carry the photo, the r
   // The photo is screened onto the ground at 14% (DUNE.md §3).
   const photo = page.locator('[data-backdrop][data-shade="header"] img').first();
   expect(await photo.evaluate((el) => [getComputedStyle(el).opacity, getComputedStyle(el).mixBlendMode])).toEqual(["0.14", "screen"]);
+  // The screen blend needs an opaque ground under it, inside an isolated band (WT-57 gotchas).
+  const band = page.locator('[data-backdrop][data-shade="header"]').first();
+  const [bg, isolation] = await band.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).isolation]);
+  expect(isolation).toBe("isolate");
+  expect(bg).not.toMatch(/\/ 0(\.\d+)?\)|rgba\(.*,\s*0(\.\d+)?\)|transparent/);
 });
 
 test("a preview is labelled, can be paused, and a dialog and a toast answer the user", async ({ page }) => {
