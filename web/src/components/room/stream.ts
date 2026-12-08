@@ -51,9 +51,8 @@ export function applyEvent(d: Debate, ev: RoomEvent): Debate {
 export function useLiveDebate(id: string) {
   const client = useQueryClient();
   // Mock mode has no event stream, and a browser without EventSource can't follow one.
-  const [polling, setPolling] = useState(
-    () => isMockMode() || typeof EventSource === "undefined",
-  );
+  const noStream = () => isMockMode() || typeof EventSource === "undefined";
+  const [polling, setPolling] = useState(noStream);
   const q = useQuery({
     queryKey: queryKeys.debate(id),
     queryFn: () =>
@@ -63,8 +62,11 @@ export function useLiveDebate(id: string) {
         }),
       ),
     staleTime: Infinity,
+    // A read that fails while it runs is a dropped connection: stop asking and say so (WT-60).
     refetchInterval: (query) =>
-      polling && query.state.data?.debate.status === "running"
+      polling &&
+      query.state.data?.debate.status === "running" &&
+      query.state.status !== "error"
         ? POLL_MS
         : false,
   });
@@ -100,7 +102,19 @@ export function useLiveDebate(id: string) {
     };
     return () => source.close();
   }, [running, polling, id, client]);
-  return { ...q, live: running ? (polling ? "polling" : "stream") : null } as const;
+  // Dropped: the debate was running and the last read failed. The page keeps what it has (whole
+  // turns only, never half of one) and offers to reconnect: the stream again where there is one.
+  const dropped = running && q.isRefetchError;
+  const reconnect = () => {
+    setPolling(noStream());
+    void q.refetch();
+  };
+  return {
+    ...q,
+    live: running ? (polling ? "polling" : "stream") : null,
+    dropped,
+    reconnect,
+  } as const;
 }
 
 /**
