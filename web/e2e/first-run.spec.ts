@@ -22,6 +22,8 @@ test("Home → a preset → a company → Start the paper fund", async ({ page }
   await expect(page.getByRole("heading", { name: "Quality compounders" })).toBeVisible();
 
   await page.locator("tbody tr[data-index]").first().click();
+  // The drawer's link carries the screen once it has it; a link followed before then drops it.
+  await expect(page.getByRole("link", { name: "Full page" })).toHaveAttribute("href", /\?s=/);
   await page.getByRole("link", { name: "Full page" }).click();
   await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
   await expect(page.locator("[data-verdict]")).toHaveText(/of Quality compounders's filters\.$/);
@@ -74,6 +76,7 @@ test("the same first run with the keyboard alone", async ({ page }) => {
   await page.locator("body").press("j"); // into the results
   await expect(page.locator("tbody tr[data-index]").first()).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("link", { name: "Full page" })).toHaveAttribute("href", /\?s=/);
   await press(page.getByRole("link", { name: "Full page" }));
   await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
 

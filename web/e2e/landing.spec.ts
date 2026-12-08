@@ -96,7 +96,7 @@ test("a step's photo is shared with the page it opens", async ({ page }) => {
   await page.goto("/?mock=ok");
   await page.getByRole("region", { name: "From the whole market to one decision" }).getByRole("link", { name: "Open your fund" }).click();
   await expect(page).toHaveURL(/\/fund/);
-  await expect(page.locator('main [data-forest="home-tall-trees"]')).toBeVisible();
+  await expect(page.locator('main [data-forest="fund-canopy"]')).toBeVisible(); // Home's step 5 and the fund share it (WT-52)
   expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBeGreaterThan(0);
 });
 
