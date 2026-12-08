@@ -84,7 +84,7 @@ test("the cost is shown first; one press asks, a second starts, and nothing star
 
   await card.getByRole("button", { name: "Generate report" }).click();
   const confirm = card.getByRole("group", { name: "Confirm the run" });
-  await expect(confirm).toContainText("This calls a model and is charged to your key");
+  await expect(confirm).toContainText("This asks Nebula, which calls a model charged to your key");
   await expect(confirm.getByRole("button", { name: "Start the run" })).toBeFocused();
   expect(await posts(page)).toEqual([]); // still nothing asked
 

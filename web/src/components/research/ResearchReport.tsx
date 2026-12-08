@@ -140,7 +140,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
             <Link href={detail} className="underline underline-offset-2">
               {ticker}
             </Link>
-            {report && <Provenance kind={report.mode === "plain" ? "real" : "illustrative"} detail={report.mode === "plain" ? "figures from the build, no narrative" : "narrative written by a model over sourced figures"} />}
+            {report && <Provenance kind={report.mode === "plain" ? "real" : "illustrative"} detail={report.mode === "plain" ? "figures from the build, no narrative" : "narrative written by Nebula over sourced figures"} />}
           </>
         }
         title={
@@ -169,7 +169,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                 </Button>
               }
             >
-              The plain report is every figure with its source and no prose. It uses no model and costs nothing. A report written by a model costs money, so it has its own button below, with the cost shown first. Opening this page never starts a model.
+              The plain report is every figure with its source and no prose. It uses no model and costs nothing. A report Nebula writes costs money, so it has its own button below, with the cost shown first. Opening this page never starts a model.
               {plain.error && (
                 <span role="alert" className="mt-2 block text-neg">
                   {plain.error instanceof Error ? plain.error.message : "The report wasn't made. Try again."}
