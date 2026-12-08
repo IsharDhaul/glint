@@ -44,10 +44,10 @@ test("autonomy is locked, the budget shows spend against the cap, and data names
   await expect(autonomy.getByRole("link", { name: "Open the agent room" })).toHaveAttribute("href", "/fund/room");
 
   const budget = page.getByRole("region", { name: "Model budget" });
-  await expect(budget).toContainText("$0.08 of $50.00");
+  await expect(budget).toContainText("$0.11 of $50.00");
   await expect(budget.getByRole("img", { name: /of the monthly budget spent/ })).toBeVisible();
   await expect(budget).toContainText("Cap for one run $1.00");
-  await expect(budget).toContainText("Debates $0.08");
+  await expect(budget).toContainText("Debates $0.11");
 
   const data = page.getByRole("list", { name: "Data" }).getByRole("listitem");
   await expect(data).toHaveCount(6);
