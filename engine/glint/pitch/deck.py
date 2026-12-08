@@ -72,7 +72,6 @@ WORDS = (
     " kept: every figure in them is one of the report's. They are not facts."
 )
 NO_WORDS = "No words, because the model's failed Glint's checks or couldn't be written:"
-DISCLAIMER = "Educational tool. Not investment advice. Paper money only."
 SYNTHETIC = "Synthetic data: not a real company"
 
 # What each slide's exhibit is, said plainly under the section's name. Fixed text, not a claim.
@@ -385,7 +384,6 @@ class _Deck:
             )
         _hairline(slide, LEFT, 6.9, RIGHT - LEFT)
         _text(slide, (LEFT, 7.0, 1.2, 0.3), [Run("Glint", 13, INK, bold=True, font=SERIF)])
-        _text(slide, (LEFT + 1.2, 7.04, 9, 0.25), [Run(DISCLAIMER, 9, SOFT)], name=CHROME)
         _text(
             slide,
             (RIGHT - 1, 7.04, 1, 0.25),
@@ -453,8 +451,7 @@ class _Deck:
             slide,
             (LEFT, 6.75, 9.5, 0.5),
             [
-                Run(f"{made}, Glint build {d.build_id}.", 10, SAND_SOFT, after=2),
-                Run(DISCLAIMER, 10, SAND_SOFT),
+                Run(f"{made}, Glint build {d.build_id}.", 10, SAND_SOFT),
             ],
             name=CHROME,
         )

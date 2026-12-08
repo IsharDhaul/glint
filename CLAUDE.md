@@ -19,7 +19,6 @@ Full spec: docs/SPEC.md · Worktree rules: docs/worktrees/README.md · Status: d
 12. **The ledger is append-only.** Fund records are never updated or deleted; corrections are new rows. Every decision stores the agent, model, prompt version, inputs (build id, accessions) and grounding result.
 13. **Fiction is labelled and stays fictional.** Fictional transcripts are about fictional companies, are labelled wherever they appear, and can never be attached to a real company. Illustrative content anywhere in the UI is labelled.
 14. **Paper only.** Nothing in Glint can move real money. A broker other than the paper broker needs the real-money gate in PLAN.md §9.4.
-Educational tool. Not investment advice.
 
 ## Commands
 | Command | What it does | Status |

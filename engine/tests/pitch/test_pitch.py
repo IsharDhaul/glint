@@ -26,7 +26,6 @@ from glint.pitch import mock, service
 from glint.pitch.deck import (
     AXIS,
     CHROME,
-    DISCLAIMER,
     NO_PROSE,
     SOURCES,
     SYNTHETIC,
@@ -110,7 +109,7 @@ def test_every_number_in_the_deck_is_the_digests(world) -> None:  # type: ignore
         # A cover, a slide per section that has something to show, and the sources.
         assert len(deck.slides) == 2 + len(p.sections) - len(unwritten(p))
         every = [t for _, t in texts]
-        assert sum(DISCLAIMER in t for t in every) == len(deck.slides)
+        assert not any("investment advice" in t or "Paper money only" in t for t in every)
         assert any(NO_PROSE in t for t in every) and any("Not written yet" in t for t in every)
         if digest.company.kind == "synthetic":  # illustrative content is labelled on every slide
             assert sum(SYNTHETIC in t for t in every) == len(deck.slides)

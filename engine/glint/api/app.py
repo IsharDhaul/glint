@@ -76,9 +76,7 @@ def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None 
         title="Glint API",
         separate_input_output_schemas=False,
         version=glint.__version__,
-        description=(
-            "Fundamentals-first US stock screener. Educational tool. Not investment advice."
-        ),
+        description="Fundamentals-first US stock screener.",
     )
     manager = builds or BuildManager()
     app.state.builds = manager

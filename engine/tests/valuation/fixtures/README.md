@@ -30,4 +30,4 @@ with open(p.replace(".xlsx", ".csv"), "w", newline="") as fh:
 PY
 ```
 
-Excel or LibreOffice give the same numbers to about 1e-12. Educational tool. Not investment advice.
+Excel or LibreOffice give the same numbers to about 1e-12.

@@ -258,7 +258,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                 ) : (
                   <p>No filing accessions recorded for this report (synthetic data has none).</p>
                 )}
-                <p>Research asks questions; only the fund&apos;s agents decide. Educational tool, not investment advice.</p>
+                <p>Research asks questions; only the fund&apos;s agents decide.</p>
               </div>
             </aside>
           </div>

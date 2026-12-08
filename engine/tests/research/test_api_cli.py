@@ -136,7 +136,7 @@ def test_cli_plain_report_says_why(cli_data: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "No narrative:" in result.output and "--no-llm" in result.output
     assert "Revenue" in result.output and "$1.24B" in result.output
-    assert "Educational tool. Not investment advice." in result.output
+    assert "investment advice" not in result.output
     assert (cli_data / "user.sqlite").exists(), "the report is stored in the user database"
 
 

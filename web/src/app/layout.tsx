@@ -20,7 +20,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Glint",
-  description: "Your personal agentic hedge fund. Runs on paper money. Educational tool. Not investment advice.",
+  description: "Your own analyst. Nebula screens SEC filers, writes the research and builds the pitch; every figure links to its source.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

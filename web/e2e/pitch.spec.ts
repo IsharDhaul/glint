@@ -41,7 +41,7 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   // The value on the slide is the value in the panel, tile and bar alike.
   await expect(sources.first()).toContainText((await figures.first().locator("p").first().textContent())!);
   await expect(sources.last()).toContainText((await bars.last().locator("span").first().textContent())!);
-  await expect(slide).toContainText("Educational tool. Not investment advice. Paper money only.");
+  await expect(slide).not.toContainText(/investment advice|Paper money only/);
 
   await page.keyboard.press("ArrowLeft");
   await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");

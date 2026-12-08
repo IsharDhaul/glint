@@ -541,7 +541,6 @@ export function Home() {
               Open your fund
             </Link>
           </div>
-          <p className="mt-5 text-label text-ink">Educational tool. Not investment advice. Paper money only.</p>
         </section>
       </Backdrop>
     </main>

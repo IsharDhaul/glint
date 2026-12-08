@@ -144,8 +144,7 @@ def valuation(
     comps: bool = typer.Option(True, "--comps/--no-comps", help="Show comps."),
     db: Path | None = typer.Option(None, "--db", help="Build DuckDB (default: current build)."),
 ) -> None:
-    """DCF inputs with sources, a DCF and reverse DCF, and comps for TICKER. Educational tool.
-    Not investment advice."""
+    """DCF inputs with sources, a DCF and reverse DCF, and comps for TICKER."""
     ticker, pairs = args[0], args[1:]
     if pairs and not dcf:
         raise typer.BadParameter("assumptions need --dcf: glint valuation ADBE --dcf growth=8")
@@ -174,4 +173,3 @@ def valuation(
         show_dcf(r)
         if comps:
             show_comps(build_comps(con.cursor(), hit[0], cfg.peers, load_registry(), build_id))
-    console.print("[dim]Educational tool. Not investment advice.[/dim]")

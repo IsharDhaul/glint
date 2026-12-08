@@ -4,7 +4,7 @@
 
 > **Work in progress.** v0.1.0 (the screener) is tagged. Research, pitches, the call reader and the paper fund work, but they are still being checked on real data. Expect rough edges.
 >
-> *Educational tool. Not investment advice. Paper money only: nothing in Glint can move real money.*
+> *Paper only: nothing in Glint can move real money.*
 
 ## Principles
 

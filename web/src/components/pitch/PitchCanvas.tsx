@@ -29,7 +29,6 @@ const SIDES = [
 const NO_FIGURE = "no figure";
 // A synthetic build is labelled on every slide, as in the PowerPoint file (principle 13).
 const SYNTHETIC = "Synthetic data: not a real company";
-const DISCLAIMER = "Educational tool. Not investment advice. Paper money only.";
 
 const flagName = (c: Claim) => (c.key.split(".")[1] ?? "").replaceAll("_", " ");
 const fiscalYear = (c: Claim) => `FY${(c.period_end ?? "").slice(0, 4)}`;
@@ -166,7 +165,6 @@ function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; compa
           </li>
         )}
       </ul>
-      <p className="mt-auto pt-6 text-meta text-muted">{DISCLAIMER}</p>
     </article>
   );
 }
@@ -249,7 +247,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
       </div>
       <div className="mt-4 flex items-baseline gap-4 border-t border-line pt-2 text-meta text-muted">
         <span className="font-display text-label font-semibold text-ink">Glint</span>
-        <span className="min-w-0 flex-1">{DISCLAIMER}</span>
+        <span className="min-w-0 flex-1" />
         <span className="num font-semibold text-ink">{formatCount(nth)}</span>
       </div>
     </article>
