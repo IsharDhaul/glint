@@ -113,7 +113,7 @@ function PositionRow({ p, limit }: { p: Position; limit: number | null }) {
 
 /**
  * The fund (HANDOFF.md §3, WT-48): value against SPY, positions, the mandate's limits as gauges,
- * and the ledger. Paper money only (principle 14); the page reads and never trades. Figures
+ * and the ledger. Paper only (principle 14); the page reads and never trades. Figures
  * change only when a close lands (motion rule 2), so nothing here animates on its own.
  */
 export function FundPage() {
@@ -147,10 +147,10 @@ export function FundPage() {
         lead={
           f ? (
             <>
-              {f.name}. Started <DateText iso={f.inception}>{formatDate(f.inception)}</DateText> with {formatUsd(f.starting_capital)}. Paper money only: nothing here can move real money.
+              {f.name}. Started <DateText iso={f.inception}>{formatDate(f.inception)}</DateText> with {formatUsd(f.starting_capital)}.
             </>
           ) : (
-            "A paper fund run inside a written mandate. Paper money only: nothing here can move real money."
+            "A paper fund run inside a written mandate."
           )
         }
         actions={
@@ -177,7 +177,7 @@ export function FundPage() {
               </Button>
             }
           >
-            A paper fund starts at the build&apos;s last session, all in cash, with the capital and the mandate from the config. Paper money only.
+            A paper fund starts at the build&apos;s last session, all in cash, with the capital and the mandate from the config.
             {start.error && (
               <span role="alert" className="mt-2 block text-neg">
                 {start.error instanceof Error ? start.error.message : "The fund wasn't started. Try again."}
@@ -277,7 +277,7 @@ export function FundPage() {
               )}
             </Card>
             <p className="text-meta text-muted">
-              Fund <Id>{f.id}</Id>, {f.mode === "human" ? "every order needs your approval" : `mode ${f.mode}`}. Educational tool, not investment advice.
+              Fund <Id>{f.id}</Id>, {f.mode === "human" ? "every order needs your approval" : `mode ${f.mode}`}.
             </p>
           </>
         )}

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Glint API",
-    "description": "Fundamentals-first US stock screener. Educational tool. Not investment advice.",
+    "description": "Fundamentals-first US stock screener.",
     "version": "0.0.1"
   },
   "paths": {

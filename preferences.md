@@ -22,7 +22,7 @@ Standing conventions for Claude Code projects. Distilled from Taproot (Next.js +
 1. **If a number matters, it comes from the source document** (SEC filings first). Market data is a labelled second tier. News, social and AI never supply numbers.
 2. **State your definition.** Every computed metric carries its formula, source tag/field and period, visible to the user.
 3. **Never fabricate.** Missing → `None` plus a short note explaining why, displayed as "—". No guessed or estimated values. Partial inputs: treat as 0 *only with a note*; missing core inputs make the result null.
-4. **Questions, not verdicts.** Flags ask questions; no buy/sell language. "Educational tool. Not investment advice."
+4. **Questions, not verdicts.** Flags ask questions; no buy/sell language.
 5. **Compute it yourself.** Ratios and multiples use our own formulas on source fundamentals, not provider-computed ratios.
 6. **AI is grounded or it's not shown.** Prose only; validated against a schema; every number in the output must appear verbatim in the input; one retry, then fall back to the deterministic view. AI output is always labelled and sits beside the source, never instead of it. Never trust model-written identifiers (tickers) — map names through a real index.
 7. **Thresholds live in one config file**, compared with a small float tolerance.

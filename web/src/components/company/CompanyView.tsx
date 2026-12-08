@@ -377,7 +377,7 @@ function readCollapsed(): Set<string> {
 /**
  * All metrics by category. On the page: groups flow in CSS columns (no holes), each collapsible
  * with the choice remembered; each row has the value, the sector median and a percentile tick;
- * the screen's metrics get a forest rule. In the drawer: a plain list of groups.
+ * the screen's metrics get an accent rule. In the drawer: a plain list of groups.
  */
 function MetricsByCategory({
   data,

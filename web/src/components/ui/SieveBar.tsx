@@ -11,7 +11,7 @@ export type FunnelStep = components["schemas"]["FunnelStep"];
 
 /**
  * The sieve (docs/ui-spec.md §4.3), Glint's one memorable element. Each stage's bar spans the
- * whole universe, so every stage is read against the same frame: kept (forest), failed the test
+ * whole universe, so every stage is read against the same frame: kept (the accent), failed the test
  * (line), removed for missing data (hatched), and the part earlier stages already took (empty).
  * The stage that removes the most says so in words, with the cause when missing data dominates.
  */

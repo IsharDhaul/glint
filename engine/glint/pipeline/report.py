@@ -236,7 +236,7 @@ def render(report: "RunReport", cmp: Comparison | None) -> str:
 
     lines += ["", "## Warnings", ""]
     lines += [f"- {w}" for w in run_warnings(report)] or ["None."]
-    lines += ["", "_Educational tool. Not investment advice._", ""]
+    lines += [""]
     return "\n".join(lines)
 
 

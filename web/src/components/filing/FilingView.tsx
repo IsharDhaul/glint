@@ -21,7 +21,7 @@ import {
   sectionSizes,
   sectionTitle,
 } from "@/lib/filing";
-import type { ForestPhoto } from "@/lib/forest";
+import type { Place } from "@/lib/sky";
 import { formatCount, formatDate } from "@/lib/format";
 
 const WRAP = "mx-auto w-full max-w-290 px-4 sm:px-10";
@@ -55,7 +55,7 @@ function Part({
 }
 
 /** Water between the parts: the filing runs from what matters most down to the fine print. */
-const Water = ({ photo }: { photo: ForestPhoto }) => (
+const Water = ({ photo }: { photo: Place }) => (
   <Backdrop photo={photo} shade="tile" className="h-36 sm:h-48" />
 );
 

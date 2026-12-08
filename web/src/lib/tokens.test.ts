@@ -9,9 +9,10 @@ import { COLOR_TOKENS, THEMES, type Theme } from "@/lib/tokens";
 
 const css = readFileSync(path.resolve(__dirname, "../app/tokens.css"), "utf8");
 
-const SELECTOR: Record<Theme, string> = { night: ':root,\n[data-theme="night"] {', assay: '[data-theme="assay"] {' };
+type Block = Theme | "paper";
+const SELECTOR: Record<Block, string> = { night: ':root,\n[data-theme="night"] {', assay: '[data-theme="assay"] {', paper: '[data-theme="paper"] {' };
 
-function block(theme: Theme): string {
+function block(theme: Block): string {
   const start = css.indexOf(SELECTOR[theme]);
   if (start < 0) throw new Error(`no block for ${theme}`);
   return css.slice(start, css.indexOf("\n}", start));
@@ -20,7 +21,7 @@ function block(theme: Theme): string {
 type Lin = [number, number, number];
 type Token = { L: number; C: number; H: number; alpha: number };
 
-function token(theme: Theme, name: string): Token {
+function token(theme: Block, name: string): Token {
   const m = new RegExp(`--${name}:\\s*oklch\\(([\\d.]+)%\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*/\\s*([\\d.]+))?\\)`).exec(block(theme));
   if (!m) throw new Error(`--${name} is not an oklch() token in ${theme}`);
   return { L: Number(m[1]) / 100, C: Number(m[2]), H: Number(m[3]), alpha: m[4] === undefined ? 1 : Number(m[4]) };
@@ -49,10 +50,10 @@ function over(fg: Token, bg: Lin): Lin {
 }
 const lum = (c: Lin) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const contrast = (a: Lin, b: Lin) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-const ratio = (theme: Theme, fg: string, bg: string) => contrast(over(token(theme, fg), toLinear(token(theme, bg))), toLinear(token(theme, bg)));
+const ratio = (theme: Block, fg: string, bg: string) => contrast(over(token(theme, fg), toLinear(token(theme, bg))), toLinear(token(theme, bg)));
 
 const SURFACES = ["ground", "paper", "dune"];
-const TEXT = ["ink", "ink-soft", "muted", "brand", "hand-ink", "pos", "neg", "caution"];
+const TEXT = ["ink", "ink-soft", "muted", "brand", "brand-soft", "hand-ink", "pos", "neg", "caution"];
 const NON_TEXT = ["line-strong", "nodata", "chart-b", "agent-analyst", "agent-risk", "agent-pm"];
 
 describe.each(THEMES)("%s theme", (theme) => {
@@ -80,6 +81,10 @@ describe.each(THEMES)("%s theme", (theme) => {
     expect(ratio(theme, "caution", "caution-wash")).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("a primary button's label stays ≥ 4.5:1 on its hover fill (brand-soft)", () => {
+    expect(ratio(theme, "on-brand", "brand-soft")).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("text stays ≥ 4.5:1 on the washes the UI uses: hand/10, brand/10 and row-hover", () => {
     const paper = toLinear(token(theme, "paper"));
     const wash = (name: string, a: number) => over({ ...token(theme, name), alpha: a }, paper);
@@ -94,9 +99,12 @@ describe.each(THEMES)("%s theme", (theme) => {
     for (const fg of ["muted", "ink-soft", "brand"]) expect(on(fg, rowHover), `${fg} on row-hover`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("up, down and caution share one lightness, so none reads heavier", () => {
-    const Ls = ["pos", "neg", "caution"].map((n) => token(theme, n).L);
-    expect(Math.max(...Ls) - Math.min(...Ls)).toBeLessThanOrEqual(0.005);
+  it("up is blue and down is red (DUNE.md §3), so direction reads without the accent", () => {
+    const up = token(theme, "pos").H;
+    const down = token(theme, "neg").H;
+    expect(up).toBeGreaterThanOrEqual(220);
+    expect(up).toBeLessThanOrEqual(270);
+    expect(down).toBeLessThanOrEqual(40);
   });
 
   it("up and down differ in hue by at least 120°, so they never read as one colour", () => {
@@ -124,19 +132,44 @@ describe.each(THEMES)("%s theme", (theme) => {
   });
 });
 
-it("Lamplight's depth: the well sits below the ground, and raised above dune", () => {
+it("Dune's depth: the well sits below the ground, and raised above dune", () => {
   expect(token("night", "well").L).toBeLessThan(token("night", "ground").L);
   expect(token("night", "raised").L).toBeGreaterThan(token("night", "dune").L);
 });
 
-it("the glint stays a pale gold: light, low chroma, never a status colour", () => {
+it("the accent is copper and never a direction or warning colour", () => {
   const b = token("night", "brand");
-  expect(b.L).toBeGreaterThanOrEqual(0.85);
-  expect(b.C).toBeLessThanOrEqual(0.09);
+  expect(b.H).toBeGreaterThanOrEqual(45);
+  expect(b.H).toBeLessThanOrEqual(75);
   for (const status of ["pos", "neg", "caution"]) {
     const d = Math.abs(b.H - token("night", status).H);
-    expect(Math.min(d, 360 - d), `brand vs ${status}`).toBeGreaterThanOrEqual(15);
+    expect(Math.min(d, 360 - d), `brand vs ${status}`).toBeGreaterThanOrEqual(25);
   }
+});
+
+const hex = (t: Token) =>
+  toLinear(t)
+    .map((c) => Math.round(enc(c) * 255).toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+
+it("Night is DUNE.md §3 exactly", () => {
+  const dune: Record<string, string> = {
+    ground: "110E0B",
+    paper: "1B1611",
+    raised: "251E17",
+    well: "0A0806",
+    ink: "EDE3CF",
+    "ink-soft": "C4B8A2",
+    muted: "978B79",
+    brand: "C98A52",
+    "brand-soft": "D8B48A",
+    hand: "F0C987",
+    "on-brand": "1B1611",
+    pos: "7FB6EE",
+    neg: "E5605A",
+  };
+  for (const [name, want] of Object.entries(dune)) expect(hex(token("night", name)), name).toBe(want);
 });
 
 it("Night is darker than Assay on every surface", () => {
@@ -144,12 +177,45 @@ it("Night is darker than Assay on every surface", () => {
 });
 
 it("Assay keeps the user's three anchors exact", () => {
-  const hex = (t: Token) =>
-    toLinear(t)
-      .map((c) => Math.round(enc(c) * 255).toString(16).padStart(2, "0"))
-      .join("")
-      .toUpperCase();
   expect(hex(token("assay", "brand"))).toBe("1F3D2B");
   expect(hex(token("assay", "ground"))).toBe("E8DCC4");
   expect(hex(token("assay", "hand"))).toBe("8B5CF6");
+});
+
+describe("paper, the pitch slide (DUNE.md §3)", () => {
+  const PAPER_TEXT = ["ink", "ink-soft", "muted", "brand", "hand-ink", "pos", "neg", "caution"];
+  const PAPER_NON_TEXT = ["line-strong", "nodata", "chart-b", "hand"];
+
+  it("defines every colour token as oklch()", () => {
+    for (const name of COLOR_TOKENS) expect(() => token("paper", name), name).not.toThrow();
+  });
+
+  it("is the paper row exactly: sand ground, dark ink, bronze, copper", () => {
+    expect(hex(token("paper", "paper"))).toBe("EDE3CF");
+    expect(hex(token("paper", "ink"))).toBe("1C1611");
+    expect(hex(token("paper", "brand"))).toBe("7A4E2A");
+    expect(hex(token("paper", "brand-soft"))).toBe("C98A52");
+  });
+
+  it.each(PAPER_TEXT)("text token %s is ≥ 4.5:1 on ground, paper and dune", (name) => {
+    for (const s of SURFACES) expect(ratio("paper", name, s), `${name} on ${s}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(PAPER_NON_TEXT)("non-text token %s is ≥ 3:1 on ground, paper and dune", (name) => {
+    for (const s of SURFACES) expect(ratio("paper", name, s), `${name} on ${s}`).toBeGreaterThanOrEqual(3);
+  });
+
+  it("text on bronze fills and on the banner is ≥ 4.5:1; copper is too light to be text", () => {
+    expect(ratio("paper", "on-brand", "brand")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("paper", "on-banner", "banner")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("paper", "caution", "caution-wash")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("paper", "brand-soft", "paper")).toBeLessThan(3);
+  });
+
+  it("borders are alpha over ink; up is blue and down is red", () => {
+    const ink = token("paper", "ink");
+    for (const n of ["line", "line-strong"]) expect([token("paper", n).L, token("paper", n).C, token("paper", n).H]).toEqual([ink.L, ink.C, ink.H]);
+    expect(token("paper", "pos").H).toBeGreaterThanOrEqual(220);
+    expect(token("paper", "neg").H).toBeLessThanOrEqual(40);
+  });
 });

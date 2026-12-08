@@ -101,7 +101,6 @@ def show(digest: Digest, narrative: Narrative, report_id: str, mode: str, why: s
     nxt = cat.next_filing_text or f"— {cat.next_filing_null_reason}"
     console.print(f"\n[bold]Next filing[/bold]: {nxt}")
     console.print(f"\n[dim]model cost ${narrative.cost_usd:.4f}[/dim]")
-    console.print("[dim]Educational tool. Not investment advice.[/dim]")
 
 
 @app.callback(invoke_without_command=True)

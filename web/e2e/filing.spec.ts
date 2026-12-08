@@ -10,7 +10,7 @@ test("the header says whose filing it is and that it is real", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Apple Inc., annual report");
   await expect(page.getByRole("main").locator('[data-provenance="real"]')).toContainText("Apple Inc.'s 10-K, from SEC EDGAR");
   await expect(page.getByRole("main")).toContainText("Form 10-K for the year to 2026-09-26");
-  await expect(page.locator('[data-forest="filing-falls"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="filing-falls"]')).toBeVisible();
 });
 
 test("the parts run from the business down to the source, in the filing's own words", async ({ page }) => {
@@ -54,7 +54,7 @@ test("the source links to EDGAR and says no model was used", async ({ page }) =>
   await expect(source).toContainText("Accession 0000320193-26-000026.");
   await expect(source).toContainText("no model was used");
   await expect(source.getByRole("link", { name: /Open the filing on SEC EDGAR/ })).toHaveAttribute("href", /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/320193\//);
-  expect(await page.locator('main [data-forest^="filing-"]').count()).toBe(5);
+  expect(await page.locator('main [data-backdrop^="filing-"]').count()).toBe(5);
 });
 
 test("a synthetic company says it has no filings and points to the real sample; the report links here", async ({ page }) => {

@@ -32,7 +32,8 @@ describe("methodology copy", () => {
     ]) {
       expect(ids).toContain(id);
     }
-    expect(CLOSING).toContain("Not investment advice.");
+    expect(CLOSING).not.toMatch(/investment advice|educational tool/i);
+    expect(CLOSING).toContain("The paper fund trades no real money.");
   });
 
   it("explains every null reason code", () => {

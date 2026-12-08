@@ -22,6 +22,11 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   // The cover: the recommendation, the price and the size, as on an analyst's first slide.
   await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");
   await expect(slide).toContainText("Stock pitch");
+  // Display sizes are cqw; a slide is its own container, so its title scales with the slide, not
+  // the window, and fits inside it at any width.
+  const [title, height] = await slide.evaluate((el) => [parseFloat(getComputedStyle(el.querySelector("h2")!).fontSize), el.getBoundingClientRect().height]);
+  expect(title).toBeLessThanOrEqual(72);
+  expect(title).toBeLessThan(height / 5);
   const call = slide.getByRole("list", { name: "The call in figures" }).getByRole("listitem");
   await expect(call).toHaveCount(4);
   await expect(call.last()).toContainText("15.0%");
@@ -30,7 +35,7 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   // Thesis: tiles beside revenue by fiscal year. The slide is paper, whatever the page's theme.
   await page.keyboard.press("ArrowRight");
   await expect(slide.getByRole("heading")).toHaveText("Thesis: growth, margins and returns");
-  await expect(slide).toHaveAttribute("data-theme", "assay");
+  await expect(slide).toHaveAttribute("data-theme", "paper"); // Dune's paper row, as in the deck
   const figures = slide.getByRole("list", { name: "Thesis: figures" }).getByRole("listitem");
   await expect(figures).toHaveCount(6);
   const bars = slide.getByRole("list", { name: "Revenue by fiscal year" }).getByRole("listitem");
@@ -41,7 +46,7 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   // The value on the slide is the value in the panel, tile and bar alike.
   await expect(sources.first()).toContainText((await figures.first().locator("p").first().textContent())!);
   await expect(sources.last()).toContainText((await bars.last().locator("span").first().textContent())!);
-  await expect(slide).toContainText("Educational tool. Not investment advice. Paper money only.");
+  await expect(slide).not.toContainText(/investment advice|Paper money only/);
 
   await page.keyboard.press("ArrowLeft");
   await expect(slide.getByRole("heading")).toHaveText("Long SYN0001");

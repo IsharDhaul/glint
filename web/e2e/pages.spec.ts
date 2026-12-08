@@ -70,10 +70,11 @@ test("metric names on the company page link to their dictionary entries", async 
   await expect(page.locator("#roic")).toBeInViewport();
 });
 
-test("about page states the principles and the disclaimer", async ({ page }) => {
+test("about page states the principles, and that the fund trades no real money", async ({ page }) => {
   await page.goto("/about?mock=ok");
   await expect(page.getByRole("heading", { name: "About Glint" })).toBeVisible();
-  await expect(page.getByText("Not investment advice.").first()).toBeVisible();
+  await expect(page.getByText("The paper fund trades no real money.").first()).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(/investment advice|educational tool/i);
   await expect(page.getByRole("region", { name: "Survivorship and look-ahead" })).toContainText("no backtests");
 });
 

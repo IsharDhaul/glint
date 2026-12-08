@@ -223,8 +223,9 @@ def test_cli_demo_prints_inputs_dcf_and_comps(data_dir: tuple[Path, str]) -> Non
     assert r.exit_code == 0, r.output
     for text in ("fcf_ttm", "net_debt", "diluted_shares", "0000000001-26-000020", "set by person",
                  "growth 8.00% a year for 10 years", "Value per share: $", "price implies",
-                 "Peers:", "comps", "Not investment advice"):  # fmt: skip
+                 "Peers:", "comps"):  # fmt: skip
         assert text in r.output, text
+    assert "investment advice" not in r.output
 
 
 def test_cli_defaults_and_refusals(data_dir: tuple[Path, str]) -> None:

@@ -13,10 +13,10 @@ import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { DateText } from "@/components/ui/Type";
 import { useMeta, useMetrics } from "@/lib/api/hooks";
 import { callsEnabled } from "@/lib/features";
-import type { ForestPhoto } from "@/lib/forest";
+import type { Place } from "@/lib/sky";
 import { formatCount, formatDate, formatDateEt, formatFrac, formatUsd } from "@/lib/format";
 
-// Home (docs/design/HANDOFF.md §5, WT-42): the whole forest, top to bottom. Product panels here
+// Home (docs/design/HANDOFF.md §5, WT-42): every band, top to bottom. Product panels here
 // are samples about a fictional company, each labelled Illustrative (principle 13); the only
 // real figures are the four in "Every number has roots", read from the build. Nothing on this
 // page calls a model, and only the hero's debate moves (motion rule 3).
@@ -251,7 +251,7 @@ function Sample({ children, detail }: { children: ReactNode; detail: string }) {
   );
 }
 
-function Step({ n, title, body, href, cta, photo, children }: { n: number; title: string; body: string; href: string; cta: string; photo: ForestPhoto; children: ReactNode }) {
+function Step({ n, title, body, href, cta, photo, children }: { n: number; title: string; body: string; href: string; cta: string; photo: Place; children: ReactNode }) {
   return (
     <li className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div>
@@ -541,7 +541,6 @@ export function Home() {
               Open your fund
             </Link>
           </div>
-          <p className="mt-5 text-label text-ink">Educational tool. Not investment advice. Paper money only.</p>
         </section>
       </Backdrop>
     </main>

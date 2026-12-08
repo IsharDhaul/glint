@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 // The fund page (docs/design/HANDOFF.md, WT-48): value against SPY, positions, the mandate's
-// limits as gauges, and the append-only ledger. Paper money only.
+// limits as gauges, and the append-only ledger.
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/fund?mock=ok");
 });
 
-test("the header says paper money only; the four figures carry their context", async ({ page }) => {
+test("the header names the fund with no disclaimer; the four figures carry their context", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Your fund" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("Paper money only: nothing here can move real money.");
+  await expect(page.getByRole("main")).not.toContainText(/Paper money only|investment advice/);
   await expect(page.getByRole("region", { name: "Fund value" })).toContainText("$1.09M");
   await expect(page.getByRole("region", { name: "Fund value" })).toContainText("At the close of 2026-01-01.");
   const ret = page.getByRole("region", { name: "Return since the start" });

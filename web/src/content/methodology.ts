@@ -625,4 +625,4 @@ export const METHODOLOGY: MethodologySection[] = [
 ];
 
 export const CLOSING =
-  "**Educational tool. Not investment advice.** Glint shows what the filings say and how its numbers are built. What to do with them is up to you.";
+  "Glint shows what the filings say and how its numbers are built; what to do with them is up to you. The paper fund trades no real money.";

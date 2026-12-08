@@ -7,7 +7,7 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "@fontsource/cormorant-garamond/700.css";
 import { InlineScript } from "@/components/InlineScript";
 import { AppFooter, TopBar } from "@/components/layout/TopBar";
@@ -20,7 +20,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Glint",
-  description: "Your personal agentic hedge fund. Runs on paper money. Educational tool. Not investment advice.",
+  description: "Your own analyst. Nebula screens SEC filers, writes the research and builds the pitch; every figure links to its source.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -40,7 +40,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           {!isMockMode() && <SyntheticBuildBanner />}
           <TopBar />
-          <div className="min-w-0 flex-1">{children}</div>
+          {/* The page shell: display type is sized in cqw against it (DUNE.md §4). */}
+          <div className="@container min-w-0 flex-1">{children}</div>
           <AppFooter />
         </Providers>
       </body>

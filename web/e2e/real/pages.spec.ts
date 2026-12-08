@@ -63,7 +63,7 @@ test("company flags name their evidence in words (finding 6)", async ({ page }) 
 
 test("the fund has its canopy photo and dates are New York dates (findings 4, 5)", async ({ page }) => {
   await load(page, "/fund");
-  await expect(page.locator('[data-forest="fund-canopy"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="fund-canopy"]')).toBeVisible();
   await load(page, "/settings");
   await expect(page.getByRole("main")).not.toContainText(/\d{4}-\d{2}-\d{2}T\d{2}:/);
 });

@@ -59,10 +59,10 @@ export function GenerateReport({ gen, sections, plain }: { gen: ReturnType<typeo
         <h2 id="generate-h" className="font-display text-title font-medium text-ink">
           Write the narrative
         </h2>
-        <Provenance kind="illustrative" detail="a model writes the prose, over figures from filings" />
+        <Provenance kind="illustrative" detail="Nebula writes the prose, over figures from filings" />
       </div>
       <p className="text-label text-ink-soft">
-        A model writes each section from the sourced figures. A number in its prose has to be one of those figures; a section that breaks that rule stays plain. Opening this page never starts it.
+        Nebula writes each section from the sourced figures. A number in its prose has to be one of those figures; a section that breaks that rule stays plain. Opening this page never starts it.
       </p>
 
       {usage.error ? (
@@ -111,7 +111,7 @@ export function GenerateReport({ gen, sections, plain }: { gen: ReturnType<typeo
       ) : confirming ? (
         <div role="group" aria-label="Confirm the run" className="space-y-2 rounded-control border border-hand/60 p-3">
           <p className="text-label text-ink">
-            This calls a model and is charged to your key{cost?.estimate != null ? <>: about <span className="num font-semibold">{formatUsd(cost.estimate)}</span>,</> : ","} never more than <span className="num font-semibold">{formatUsd(cost?.runCap ?? 0)}</span>.
+            This asks Nebula, which calls a model charged to your key{cost?.estimate != null ? <>: about <span className="num font-semibold">{formatUsd(cost.estimate)}</span>,</> : ","} never more than <span className="num font-semibold">{formatUsd(cost?.runCap ?? 0)}</span>.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button data-focus="start" variant="primary" onClick={() => void begin()}>

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * A chip is only for something the user can remove or toggle (docs/ui-spec.md §4.9): a universe
  * rule, a near-miss filter toggle, a pinned ticker. Anything non-interactive is plain text.
- * - `onToggle` + `pressed`: a toggle button (forest when pressed).
+ * - `onToggle` + `pressed`: a toggle button (the accent when pressed).
  * - `onRemove`: a close button; `locked` shows a lock instead, with `lockReason` as its tooltip.
  */
 export function Chip({

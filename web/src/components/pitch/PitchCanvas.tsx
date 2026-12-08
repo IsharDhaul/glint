@@ -29,7 +29,6 @@ const SIDES = [
 const NO_FIGURE = "no figure";
 // A synthetic build is labelled on every slide, as in the PowerPoint file (principle 13).
 const SYNTHETIC = "Synthetic data: not a real company";
-const DISCLAIMER = "Educational tool. Not investment advice. Paper money only.";
 
 const flagName = (c: Claim) => (c.key.split(".")[1] ?? "").replaceAll("_", " ");
 const fiscalYear = (c: Claim) => `FY${(c.period_end ?? "").slice(0, 4)}`;
@@ -61,7 +60,7 @@ function Bars({ points }: { points: Claim[] }) {
             <span className="num text-meta font-semibold text-ink">{claimValue(c)}</span>
             <div className="relative mt-1 min-h-16 w-3/5 flex-1">
               <svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
-                <rect x="0" y={100 - (Math.abs(c.value ?? 0) / peak) * 100} width="10" height={(Math.abs(c.value ?? 0) / peak) * 100} className={i === points.length - 1 ? "fill-banner" : "fill-brand"} />
+                <rect x="0" y={100 - (Math.abs(c.value ?? 0) / peak) * 100} width="10" height={(Math.abs(c.value ?? 0) / peak) * 100} className={i === points.length - 1 ? "fill-brand-soft" : "fill-brand"} />
               </svg>
             </div>
           </li>
@@ -141,7 +140,7 @@ function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; compa
   const names: Record<string, string> = { "metric.price": "Price", "metric.market_cap": "Market cap", "metric.pe_ttm": "P/E (TTM)" };
   const size = pitch.sizing;
   return (
-    <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
+    <article data-theme="night" aria-labelledby={id} aria-roledescription="slide" data-slide="cover" className="@container flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-10">
       <p className="flex items-baseline justify-between gap-4">
         <span className="font-display text-title font-semibold text-ink">Glint</span>
         {synthetic && <span className="text-meta font-semibold text-brand">{SYNTHETIC}</span>}
@@ -166,7 +165,6 @@ function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; compa
           </li>
         )}
       </ul>
-      <p className="mt-auto pt-6 text-meta text-muted">{DISCLAIMER}</p>
     </article>
   );
 }
@@ -182,7 +180,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
   const size = pitch.sizing;
   const lines = sizingLines(pitch);
   return (
-    <article data-theme="assay" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
+    <article data-theme="paper" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="@container flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
       <p className="flex justify-between gap-4 text-meta font-semibold text-caution">
         <span>
           {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
@@ -249,7 +247,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
       </div>
       <div className="mt-4 flex items-baseline gap-4 border-t border-line pt-2 text-meta text-muted">
         <span className="font-display text-label font-semibold text-ink">Glint</span>
-        <span className="min-w-0 flex-1">{DISCLAIMER}</span>
+        <span className="min-w-0 flex-1" />
         <span className="num font-semibold text-ink">{formatCount(nth)}</span>
       </div>
     </article>
@@ -471,7 +469,7 @@ export function PitchCanvas({ id }: { id: string }) {
                       </span>
                       <button
                         type="button"
-                        data-theme={s.key === "cover" ? "night" : "assay"}
+                        data-theme={s.key === "cover" ? "night" : "paper"}
                         aria-current={i === at ? "true" : undefined}
                         aria-label={`Slide ${formatCount(i + 1)}: ${s.title}, ${slideCount(s).toLowerCase()}`}
                         onClick={() => setAt(i)}

@@ -26,7 +26,7 @@ from glint.valuation import cli as valuation_cli
 
 app = typer.Typer(
     name="glint",
-    help="Glint: fundamentals-first US stock screener. Educational tool. Not investment advice.",
+    help="Glint: fundamentals-first US stock screener.",
     no_args_is_help=True,
     pretty_exceptions_show_locals=False,
 )

@@ -1,7 +1,7 @@
 import { formatPercentile } from "@/lib/format";
 import { Tooltip } from "./Tooltip";
 
-/** A sector-percentile tick: a short track with a forest dot, "p87", and the direction in words. */
+/** A sector-percentile tick: a short track with an accent dot, "p87", and the direction in words. */
 export function PercentileTick({ p, said }: { p: number; said: string }) {
   return (
     <Tooltip tip={said}>
