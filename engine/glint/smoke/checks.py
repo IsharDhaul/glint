@@ -320,27 +320,28 @@ def check_pitches(client: Client) -> Check:
     c = Check("pages", "pitches")
     try:
         listing = _fetch(client.get("/api/pitches"), PitchListResponse, "GET /api/pitches")
-        for s in listing.pitches[:MAX_DETAIL_READS]:
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    for s in listing.pitches[:MAX_DETAIL_READS]:  # one bad pitch doesn't hide the others
+        try:
             p = _fetch(
                 client.get(f"/api/pitches/{s.id}"), PitchResponse, f"GET /api/pitches/{s.id}"
             ).pitch
             report = _fetch(
                 client.get(f"/api/research/reports/{p.report_id}"),
                 ResearchResponse,
-                f"GET /api/research/reports/{p.report_id}",
+                f"pitch {p.id[:8]}: GET /api/research/reports/{p.report_id}",
             ).report
-            if report is None:
-                c.problems.append(f"pitch {p.id[:8]}: its report {p.report_id[:8]} is missing")
-                continue
-            ids = {cl.id for cl in report.claims}
-            foreign = [i for sec in p.sections for i in sec.claim_ids if i not in ids]
-            if foreign:
-                c.problems.append(
-                    f"pitch {p.id[:8]}: {len(foreign)} figures aren't in its report: {foreign[:3]}"
-                )
-    except _FailedError as e:
-        c.problems.append(str(e))
-        return c
+        except _FailedError as e:
+            c.problems.append(str(e))
+            continue
+        ids = {cl.id for cl in report.claims} if report else set[str]()
+        foreign = [i for sec in p.sections for i in sec.claim_ids if i not in ids]
+        if foreign:
+            c.problems.append(
+                f"pitch {p.id[:8]}: {len(foreign)} figures aren't in its report: {foreign[:3]}"
+            )
     n = len(listing.pitches)
     c.detail = f"{n} pitches" + (f", newest {min(n, MAX_DETAIL_READS)} read" if n else "")
     return c
@@ -370,7 +371,8 @@ def check_fund(client: Client) -> Check:
         c.problems.append(f"negative cash: {pos.cash}")
     c.detail = (
         f"{body.fund.name} · {len(pos.positions)} positions · {len(nav.points)} sessions · "
-        f"{len(led.events)} ledger events, chain verified"
+        f"{len(led.events)} ledger events, chain "
+        + ("verified" if led.chain_verified else "NOT verified")
     )
     return c
 
@@ -382,20 +384,26 @@ def check_room(client: Client) -> Check:
         listing = _fetch(
             client.get("/api/room/debates"), DebateListResponse, "GET /api/room/debates"
         )
-        for s in listing.debates[:MAX_DETAIL_READS]:
+    except _FailedError as e:
+        c.problems.append(str(e))
+        return c
+    for s in listing.debates[:MAX_DETAIL_READS]:  # one bad debate doesn't hide the others
+        try:
             d = _fetch(
                 client.get(f"/api/room/debates/{s.id}"),
                 DebateResponse,
                 f"GET /api/room/debates/{s.id}",
             ).debate
-            for t in d.turns:
-                if t.output is not None and not (t.grounded and not t.withheld):
-                    c.problems.append(f"debate {d.id[:8]} turn {t.order}: shown but not grounded")
-                if t.withheld and t.output is not None:
-                    c.problems.append(f"debate {d.id[:8]} turn {t.order}: withheld but shown")
-    except _FailedError as e:
-        c.problems.append(str(e))
-        return c
+        except _FailedError as e:
+            c.problems.append(str(e))
+            continue
+        for t in d.turns:
+            if t.output is None:
+                continue
+            if t.withheld:
+                c.problems.append(f"debate {d.id[:8]} turn {t.order}: withheld but shown")
+            elif not t.grounded:
+                c.problems.append(f"debate {d.id[:8]} turn {t.order}: shown but not grounded")
     n = len(listing.debates)
     c.detail = f"{n} debates" + (f", newest {min(n, MAX_DETAIL_READS)} read" if n else "")
     return c

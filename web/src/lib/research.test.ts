@@ -61,6 +61,16 @@ describe("research report helpers", () => {
     expect(claimLabel(like("line.dividends_paid.ttm"), names)).toBe("Dividends paid (TTM)");
     expect(claimLabel(like("filing.customer.0.1"), names)).toBe("Percentage in the annual report's passage on major customers");
     expect(claimLabel(like("catalyst.next_filing.days"), names)).toBe("Days to the next filing deadline");
+    // Flag evidence that isn't a metric uses the flag's own name for it (as the company page does).
+    expect(claimLabel(like("flag.earnings_without_cash.cfo_fy0"), names)).toBe("Flag evidence (earnings without cash): Operating cash flow, latest fiscal year");
+    expect(claimLabel(like("flag.receivables.dso_change_yoy"), names)).toBe("Flag evidence (receivables): Days sales outstanding, change in a year");
+    expect(claimLabel(like("flag.margins.gross_margin"), names)).toBe("Flag evidence (margins): Gross margin");
+  });
+
+  // `build` marks a figure computed for this build (a flag rule's own ratio): no period to name.
+  it("never shows the raw basis word 'build'", () => {
+    const flagRatio = { ...claim("metric.gross_margin"), key: "flag.receivables.dso_change_yoy", basis: "build" as Report["claims"][number]["basis"], period_end: null, filed: null };
+    expect(claimSource(flagRatio)).toBe("Glint metric");
   });
 
   it("says 'price and filings' only when a price is involved", () => {

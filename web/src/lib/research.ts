@@ -2,6 +2,7 @@
 // grouping a section's claims for reading. Values are never changed here, only labelled.
 
 import type { components } from "./api/types";
+import { evidenceName } from "./company";
 import { formatCount, formatDate, formatPrice, formatValue } from "./format";
 
 type S = components["schemas"];
@@ -51,7 +52,7 @@ export function claimLabel(c: Claim, names: Names): string {
   if (kind === "dcf" && a === "input" && b) return `DCF input: ${metricName(b, names).toLowerCase()}`;
   if (kind === "dcf" && a && !b) return DCF_RESULT[a] ?? `DCF ${a.replaceAll("_", " ")}`;
   if (kind === "dcf" && b) return `DCF ${a ?? ""}: ${b.replaceAll("_", " ")}`;
-  if (kind === "flag" && a) return `Flag evidence (${a.replaceAll("_", " ")}): ${metricName(b ?? "", names)}`;
+  if (kind === "flag" && a) return `Flag evidence (${a.replaceAll("_", " ")}): ${names.get(b ?? "")?.name ?? evidenceName(b ?? "") ?? (b ?? "").replaceAll("_", " ")}`;
   if (kind === "line" && a) return `${LINE_ITEM[a] ?? a.replaceAll("_", " ")} (${LINE_BASIS[b ?? ""] ?? b})`;
   // A percentage quoted in the annual report's passage on major customers. The passage may be
   // about revenue or receivables, and a threshold ("10% or more") is quoted too: say no more.
@@ -80,7 +81,7 @@ function claimMetric(c: Claim): string | null {
 /** A claim's basis in words. `mixed` says "price and filings" only when a price is involved. */
 function basisText(c: Claim, names?: Names): string | null {
   if (!c.basis) return null;
-  if (c.basis !== "mixed") return BASIS[c.basis] ?? c.basis;
+  if (c.basis !== "mixed") return BASIS[c.basis] ?? null; // `build` (a figure computed for this build) says nothing more
   if (c.source_kind === "price" || c.source_kind === "valuation") return BASIS.mixed!;
   const id = claimMetric(c);
   const tier = id ? names?.get(id)?.tier : undefined;

@@ -36,7 +36,7 @@ Colour, as OKLCH (hex for reference):
 
 Rules: brand gold stays under about 5% of any screen and never marks status. Hand (violet) is only focus, selection and the user's edits. Up is blue, down is vermilion, caution is amber, each with a sign or icon and a word. Every text pair must pass `tokens.test.ts` at 4.5:1.
 
-The light theme (Assay) is kept for later (Ishar, 2026-12-07; nothing built): derive it from the same hues when it is made.
+The light theme (Assay) is undecided: derive it from the same hues if kept.
 
 Type:
 

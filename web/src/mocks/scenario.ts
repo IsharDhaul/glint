@@ -11,12 +11,15 @@ export const SCENARIOS = ["ok", "down", "nobuild", "empty", "slow", "fresh"] as 
 export type Scenario = (typeof SCENARIOS)[number];
 
 const KEY = "glint.mockScenario";
+const FRESH_FUND_KEY = "glint.mockFreshFundStarted";
 
 export function readScenario(): Scenario {
   if (typeof window === "undefined") return "ok";
   try {
     const fromUrl = new URLSearchParams(window.location.search).get("mock");
     if (fromUrl && (SCENARIOS as readonly string[]).includes(fromUrl)) {
+      // Switching scenario by URL ends a first run: ?mock=fresh after another one starts over.
+      if (sessionStorage.getItem(KEY) !== fromUrl) sessionStorage.removeItem(FRESH_FUND_KEY);
       sessionStorage.setItem(KEY, fromUrl);
       return fromUrl as Scenario;
     }
@@ -31,7 +34,6 @@ export function readScenario(): Scenario {
 // ?mock=fresh: whether this tab has started its fund (POST /api/fund/init). Once started, the
 // fund routes serve the engine's illustrative fund, as in every other scenario: mock mode has no
 // engine to open a new one, and a hand-made "new fund" would be invented data.
-const FRESH_FUND_KEY = "glint.mockFreshFundStarted";
 
 export function freshFundStarted(): boolean {
   try {

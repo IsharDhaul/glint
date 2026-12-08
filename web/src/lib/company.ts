@@ -1,4 +1,4 @@
-import { formatBool, formatCount, formatMetric, formatValue, type Unit } from "./format";
+import { formatBool, formatCount, formatMetric, formatUsd, formatValue, type Unit } from "./format";
 import type { components } from "./api/types";
 import type { MetricDefinition } from "./screen/types";
 
@@ -9,19 +9,14 @@ type HistoryPoint = components["schemas"]["HistoryPoint"];
  * and their name. `fy0` is the latest fiscal year, `fy1` the one before (metrics/inputs.py).
  */
 const EVIDENCE_UNITS: Record<string, Unit> = {
-  avg_dollar_volume_recent: "usd",
+  avg_dollar_volume_recent: "usd", // from prices: always dollars
   market_cap_to_adv: "frac",
   dso_change_yoy: "frac",
   inventory_minus_revenue_growth: "pp",
-  equity_mrq: "usd",
-  cfo_fy0: "usd",
-  cfo_fy1: "usd",
-  net_income_fy0: "usd",
-  net_income_fy1: "usd",
   change: "frac",
-  value: "usd",
-  first_filed_value: "usd",
 };
+/** Amounts read from the filings: in the company's reporting currency, which may not be USD. */
+const FILED_AMOUNTS = new Set(["equity_mrq", "cfo_fy0", "cfo_fy1", "net_income_fy0", "net_income_fy1", "value", "first_filed_value"]);
 const EVIDENCE_NAMES: Record<string, string> = {
   avg_dollar_volume_recent: "Average daily dollar volume, recent sessions",
   adv_sessions: "Sessions in that average",
@@ -49,7 +44,8 @@ const EVIDENCE_NAMES: Record<string, string> = {
  * One flag-evidence value as text. Keys that are registry metric ids format with the metric's
  * unit; other numbers as counts (integers) or 2 dp; strings and booleans as themselves.
  */
-export function formatEvidence(key: string, value: unknown, metrics: Map<string, MetricDefinition>): string {
+export function formatEvidence(key: string, value: unknown, metrics: Map<string, MetricDefinition>, currency: string | null = null): string {
+  if (FILED_AMOUNTS.has(key) && typeof value === "number") return filedAmount(value, currency);
   const unit = EVIDENCE_UNITS[key];
   if (unit && typeof value === "number") return formatValue(unit, value);
   const def = metrics.get(key);
@@ -60,6 +56,16 @@ export function formatEvidence(key: string, value: unknown, metrics: Map<string,
   if (value === null || value === undefined) return "—";
   return JSON.stringify(value);
 }
+
+/** A filed amount: dollars for USD filers; otherwise the same scale with the ISO code, never "$". */
+function filedAmount(v: number, currency: string | null): string {
+  const usd = formatUsd(v);
+  if (currency === "USD") return usd;
+  return `${usd.replace("$", "")} ${currency ?? "(currency not stated)"}`;
+}
+
+/** The flag's own name for a non-metric evidence key, if it has one (also used for research claims). */
+export const evidenceName = (key: string): string | undefined => EVIDENCE_NAMES[key];
 
 /** Readable evidence key: the metric's name, else the flag's own name for it, else the key with spaces. */
 export function evidenceLabel(key: string, metrics: Map<string, MetricDefinition>): string {

@@ -36,11 +36,22 @@ describe("flag evidence", () => {
     expect(formatEvidence("dso_change_yoy", 0.4322, metrics)).toBe("43.2%");
     expect(formatEvidence("inventory_minus_revenue_growth", 0.25, metrics)).toBe("+25.0 pp");
     expect(evidenceLabel("cfo_fy0", metrics)).toBe("Operating cash flow, latest fiscal year");
-    expect(formatEvidence("cfo_fy1", -2_500_000, metrics)).toBe(formatValue("usd", -2_500_000));
+    expect(formatEvidence("cfo_fy1", -2_500_000, metrics, "USD")).toBe("−$2.50M");
     expect(evidenceLabel("equity_mrq", metrics)).toBe("Shareholders' equity, latest quarter");
     expect(evidenceLabel("market_cap_to_adv", metrics)).toBe("Market cap as a share of a day's dollar volume");
     expect(evidenceLabel("adv_sessions", metrics)).toBe("Sessions in that average");
     expect(formatEvidence("change", -0.31, metrics)).toBe("−31.0%");
+    expect(evidenceLabel("value", metrics)).toBe("Value as filed now");
+    expect(evidenceLabel("first_filed_value", metrics)).toBe("Value as first filed");
+  });
+
+  // Filed amounts are in the reporting currency: a TWD filer's equity never shows a "$".
+  it("formats filed amounts in the company's reporting currency", () => {
+    expect(formatEvidence("equity_mrq", 3_900_000_000_000, metrics, "TWD")).toBe("3.90T TWD");
+    expect(formatEvidence("first_filed_value", 1_200_000, metrics, "EUR")).toBe("1.20M EUR");
+    expect(formatEvidence("value", -5_000, metrics, "USD")).toBe("−$5.00K");
+    expect(formatEvidence("net_income_fy0", 1e9, metrics, null)).toBe("1.00B (currency not stated)");
+    expect(formatEvidence("avg_dollar_volume_recent", 4_000_000, metrics, "TWD")).toBe(formatValue("usd", 4_000_000));
   });
 });
 

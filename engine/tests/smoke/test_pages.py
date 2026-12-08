@@ -90,7 +90,8 @@ class Tampered:
 
     def get(self, url: str, *, params: Any = None) -> Any:
         if url in self.canned:
-            return _Body(200, copy.deepcopy(self.canned[url]))
+            canned = self.canned[url]
+            return canned if isinstance(canned, _Body) else _Body(200, copy.deepcopy(canned))
         assert self.client is not None, url
         resp = self.client.get(url, params=params)
         for path, edit in self.edits.items():
@@ -203,6 +204,58 @@ def test_a_pitch_figure_not_in_its_report_fails(data: Path, tmp_path: Path) -> N
     assert len(c.problems) == 1 and "1 figures aren't in its report" in c.problems[0]
 
 
+def test_a_missing_report_fails_and_the_other_pitches_are_still_read(
+    data: Path, tmp_path: Path
+) -> None:
+    client, user_db = _client(data, tmp_path)
+    _stored_work(client, user_db)
+    report_id = client.get(f"/api/research/{TICKER}").json()["report"]["id"]
+    # A second pitch from the same report, so one bad read must not hide the other.
+    assert client.post(
+        "/api/pitches", json={"report_id": report_id, "direction": "short"}
+    ).is_success
+    gone = _Body(404, {"build_id": BUILD, "error": "NOT_FOUND", "message": "no such report"})
+    c = check_pitches(Tampered(client, canned={f"/api/research/reports/{report_id}": gone}))
+    assert len(c.problems) == 2, c.problems
+    assert all("→ 404: no such report" in p for p in c.problems)
+    assert c.detail == "2 pitches, newest 2 read"
+
+
+def test_an_unknown_research_ticker_fails(client: TestClient) -> None:
+    c = check_research(client, "NOPE")
+    assert len(c.problems) == 1 and "GET /api/research/NOPE → 404" in c.problems[0]
+
+
+def test_a_fund_without_nav_or_with_negative_cash_fails(data: Path, tmp_path: Path) -> None:
+    client, user_db = _client(data, tmp_path)
+    _stored_work(client, user_db)
+
+    def no_points(b: Any) -> None:
+        b["points"] = []
+
+    def overdrawn(b: Any) -> None:
+        b["cash"] = -1.0
+
+    c = check_fund(Tampered(client, {"/api/fund/nav": no_points, "/api/fund/positions": overdrawn}))
+    assert c.problems == ["a fund with no NAV point", "negative cash: -1.0"]
+
+
+def test_the_page_checks_leave_the_user_database_as_it_was(data: Path, tmp_path: Path) -> None:
+    client, user_db = _client(data, tmp_path)
+    _stored_work(client, user_db)
+
+    def rows() -> list[str]:
+        con = user_db.connect()
+        try:
+            return list(con.iterdump())
+        finally:
+            con.close()
+
+    before = rows()
+    assert all(c.ok for c in check_pages(client, [TICKER]))
+    assert rows() == before
+
+
 def test_a_broken_ledger_chain_fails(data: Path, tmp_path: Path) -> None:
     client, user_db = _client(data, tmp_path)
     _stored_work(client, user_db)
@@ -246,3 +299,12 @@ def test_a_shown_turn_that_failed_grounding_fails(recorded: dict[str, Any]) -> N
 
     c = check_room(_room(recorded, ungrounded))
     assert len(c.problems) == 1 and "shown but not grounded" in c.problems[0]
+
+
+def test_a_withheld_turn_that_is_shown_fails_once(recorded: dict[str, Any]) -> None:
+    def leaked(b: Any) -> None:
+        turn = next(t for t in b["debate"]["turns"] if t["output"] is not None)
+        turn["withheld"], turn["grounded"] = True, False
+
+    c = check_room(_room(recorded, leaked))
+    assert len(c.problems) == 1 and "withheld but shown" in c.problems[0]

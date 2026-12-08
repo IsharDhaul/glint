@@ -50,7 +50,7 @@ Educational tool. Not investment advice.
 | glint refresh [--no-download] [--skip-prices] [--only/--from STAGE] [--dry-run] | full pipeline, build-then-swap; report in data/reports/<build_id>.md | live |
 | make schedule-install / schedule-remove | optional launchd job: glint refresh at 09:15 London | live |
 | glint serve [--port] [--no-reload] | API (uvicorn, reload on) on `GLINT_API_PORT` | live |
-| glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases and the page APIs (research, pitches, fund, agent room, calls) on the current build; reads only; exit 1 on failure | live |
+| glint smoke [--expectations FILE] | presets, Appendix D lookups, search cases on the current build; exit 1 on failure | live |
 | glint user backup | dated copy of data/user.sqlite in ~/GlintData/backups/ (SQLite backup API) | live |
 | glint llm usage / glint llm record SUITE | month-to-date model spend against the budget / record model answers for a test suite (costs money) | live |
 | glint text TICKER [--10q] [--accession A] [--json] [--all] | latest annual report (or 10-Q) as sections and verbatim excerpts with offsets: business one-liner, risk headings, customers at 10%+, dated expiries, keyword counts; fetched once into raw/sec-text, cached per extractor version | live |
