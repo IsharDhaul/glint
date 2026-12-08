@@ -83,7 +83,7 @@ test("Short switches to the other side, which the fund can't act on", async ({ p
 
 test("the research report makes a pitch", async ({ page }) => {
   await page.goto("/research/SYN0001?mock=ok");
-  await expect(page.getByRole("note")).toContainText("Plain view.");
+  await expect(page.getByRole("note").filter({ hasText: "Plain view." })).toBeVisible();
   await page.getByRole("navigation", { name: "Next steps" }).getByRole("button", { name: "Pitch it short" }).click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
