@@ -84,6 +84,7 @@ class _ConceptFile(BaseModel):
     sum_groups: dict[str, list[str]] = Field(default_factory=dict[str, list[str]])
     sum_requires: list[str] = Field(default_factory=list[str])
     includes_current: list[str] = Field(default_factory=list[str])
+    excludes_current: dict[str, "_CikNoteFile"] = Field(default_factory=dict[str, "_CikNoteFile"])
     not_applicable: list[Sector] = Field(default_factory=list[Sector])
     fallback: LineItem | None = None
     tag_notes: dict[str, str] = Field(default_factory=dict[str, str])
@@ -104,6 +105,15 @@ class _CompanyFallbackFile(BaseModel):
     not_for: list[Sector] = Field(default_factory=list[Sector])
     taxonomies: list[Taxonomy] = Field(min_length=1)
     note: str
+
+
+class _CikNoteFile(BaseModel):
+    """A fact about one company, reproduced from its filing and keyed by a person."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    evidence: str = Field(min_length=1)
+    keyed_by: str = Field(min_length=1)
 
 
 class _CikSumFile(BaseModel):
@@ -192,6 +202,14 @@ class CikSum:
 
 
 @dataclass(frozen=True)
+class CikNote:
+    """Why one company is an exception to a tag-level rule (`excludes_current`)."""
+
+    evidence: str
+    keyed_by: str
+
+
+@dataclass(frozen=True)
 class CompanyFallback:
     """`derive` stands in for the whole series of a company that has no tagged value for its
     latest fiscal year, except in the `not_for` sectors (financials/ebit.py)."""
@@ -224,6 +242,9 @@ class Concept:
     component_only: frozenset[str] = frozenset()  # extracted, never a value on its own
     cik_sums: Mapping[str, CikSum] = field(default_factory=dict[str, CikSum])
     company_fallback: CompanyFallback | None = None
+    # Companies whose `includes_current` tags (LongTermDebt) are the non-current line only: their
+    # filing has the current portion as its own line, so it is added (derive.total_debt).
+    excludes_current: Mapping[str, CikNote] = field(default_factory=dict[str, CikNote])
 
     def tags_for(self, taxonomy: Taxonomy) -> tuple[tuple[Taxonomy, str], ...]:
         """Tags in priority order for a company reporting in `taxonomy`: dei cover tags first."""
@@ -351,6 +372,8 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
     stray = set(raw.includes_current) - all_tags
     if stray:
         raise ContractError(f"{item}: includes_current uses unlisted tags {sorted(stray)}")
+    if raw.excludes_current and not raw.includes_current:
+        raise ContractError(f"{item}: excludes_current needs includes_current, which is empty")
     for name, listed in (
         ("guarded_short_term", raw.guarded_short_term),
         ("component_only", raw.component_only),
@@ -392,6 +415,9 @@ def _concept(item: LineItem, raw: _ConceptFile) -> Concept:
         cik_sums={
             k.zfill(10): CikSum(tuple(r.tags), r.evidence, r.keyed_by)
             for k, r in raw.cik_sums.items()
+        },
+        excludes_current={
+            k.zfill(10): CikNote(r.evidence, r.keyed_by) for k, r in raw.excludes_current.items()
         },
         nonnegative=raw.nonnegative,
         prefer_derived=raw.prefer_derived,
