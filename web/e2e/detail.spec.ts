@@ -6,6 +6,10 @@ import { expect, test } from "@playwright/test";
 
 async function openFromScreen(page: import("@playwright/test").Page) {
   await page.goto("/screener?mock=ok&preset=cash-rich-smallcaps");
+  // The default screen's rows render first and the preset loads after them: wait for its filter
+  // and a settled table, or the click can land on a row of the default screen.
+  await expect(page.getByRole("group", { name: /^Filter: Cash \/ market cap/ }).first()).toBeVisible();
+  await expect(page.locator("main[aria-busy]")).toHaveAttribute("aria-busy", "false");
   await page.locator("tbody tr[data-index]").first().click();
   await page.getByRole("link", { name: "Full page" }).click();
   await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
