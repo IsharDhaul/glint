@@ -23,12 +23,13 @@ static rules apply.
 the model's own choice in grounding's terms; its sign must make sense for its kind.
 """
 
-from collections.abc import Generator
+import json
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, ClassVar, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -204,13 +205,99 @@ class PmAnswer(_Answer):
         return self
 
 
-SCHEMAS: dict[AgentRole, type[_Answer]] = {
+ANSWERS: dict[AgentRole, type[_Answer]] = {
     AgentRole.ANALYST: AnalystAnswer,
     AgentRole.RISK: RiskAnswer,
     AgentRole.PM: PmAnswer,
 }
+"""Each role's own answer: what a turn stores and the debate reads."""
+
+
+class RoomAnswer(_Answer):
+    """One answer format for every role (WT-54), so all three roles' requests send the same
+    `output_config.format` and share one cached prefix: changing the format invalidates the
+    prompt cache, and so would a system prompt per role. The role named in the inputs fills its
+    key and leaves the other two null; `_RoleAnswer` checks that, so a wrong-shaped answer fails
+    validation inside the gateway (sent back once with the reason, then withheld)."""
+
+    analyst: AnalystAnswer | None = Field(
+        description="Your proposal when the inputs' role is analyst; null otherwise"
+    )
+    risk: RiskAnswer | None = Field(
+        description="Your answer when the inputs' role is risk; null otherwise"
+    )
+    pm: PmAnswer | None = Field(description="Your call when the inputs' role is pm; null otherwise")
+
+
+class _RoleAnswer(RoomAnswer):
+    # No docstring: pydantic would put it in the JSON schema, and every role's schema must be
+    # byte-identical (tests/agents/test_roles.py checks it).
+    model_config = ConfigDict(extra="forbid", title="RoomAnswer")
+    role: ClassVar[AgentRole]
+
+    @model_validator(mode="after")
+    def _only_this_role(self) -> "_RoleAnswer":
+        mine = self.role.value
+        if getattr(self, mine) is None:
+            raise ValueError(f"the inputs' role is {mine}: answer under `{mine}`")
+        filled = [r.value for r in AgentRole if r.value != mine and getattr(self, r.value)]
+        if filled:
+            raise ValueError(f"leave every key but `{mine}` null; {filled} filled")
+        return self
+
+    def own(self) -> _Answer:
+        """This role's answer."""
+        answer = getattr(self, self.role.value)
+        assert isinstance(answer, ANSWERS[self.role])
+        return answer
+
+
+class AnalystTurn(_RoleAnswer):
+    role = AgentRole.ANALYST
+
+
+class RiskTurn(_RoleAnswer):
+    role = AgentRole.RISK
+
+
+class PmTurn(_RoleAnswer):
+    role = AgentRole.PM
+
+
+SCHEMAS: dict[AgentRole, type[_RoleAnswer]] = {
+    AgentRole.ANALYST: AnalystTurn,
+    AgentRole.RISK: RiskTurn,
+    AgentRole.PM: PmTurn,
+}
+"""What each role's gateway call validates against. The wire schema is `RoomAnswer`'s for all
+three."""
+
+ROOM_PROMPT = PROMPTS_DIR / "room.md"
+
+_INPUTS_OPEN, _INPUTS_CLOSE = "<inputs>\n", "\n</inputs>"
+
+
+def room_answer(role: AgentRole, answer: Mapping[str, Any]) -> dict[str, Any]:
+    """`answer` in the room's one format: under `role`'s key, the other two null."""
+    return {r.value: (dict(answer) if r is role else None) for r in AgentRole}
+
+
+def request_role(request: Mapping[str, Any]) -> AgentRole | None:
+    """Which role a room request is for, from its inputs' `role` (the system prompt is the same
+    for every role). For transports that play planted answers: the tests and the eval."""
+    for block in request["messages"][0]["content"]:
+        text = block.get("text", "")
+        if text.startswith(_INPUTS_OPEN) and text.endswith(_INPUTS_CLOSE):
+            inputs: object = json.loads(text[len(_INPUTS_OPEN) : -len(_INPUTS_CLOSE)])
+            role = (
+                cast("dict[str, object]", inputs).get("role") if isinstance(inputs, dict) else None
+            )
+            return next((r for r in AgentRole if r.value == role), None)
+    return None
 
 
 def load_role_prompt(role: AgentRole) -> Prompt:
-    """The role's prompt file, with Glint's grounding rules appended (version `N+rules.M`)."""
-    return load_prompt(PROMPTS_DIR / f"{role.value}.md")
+    """The room's one prompt, the same for every role (the inputs' `role` picks the brief), with
+    Glint's grounding rules appended (version `N+rules.M`). `role` is kept for callers."""
+    del role
+    return load_prompt(ROOM_PROMPT)

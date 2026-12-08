@@ -18,6 +18,7 @@ import { formatCount, formatDateTimeEt, formatFrac } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { type CompRow, deck, type Direction, otherSide, type Pitch, SIDE, sizingLines, type Slide, slideCount } from "@/lib/pitch";
 import { type Claim, claimLabel, claimSource, claimValue, isAssumption, type Report } from "@/lib/research";
+import { wordsNote } from "./words";
 
 type Names = ReadonlyMap<string, { name: string }>;
 const SIDES = [
@@ -448,6 +449,11 @@ export function PitchCanvas({ id }: { id: string }) {
               <p role="note" className="max-w-200 rounded-panel border border-line bg-paper p-4 text-label text-ink-soft">
                 <span className="font-semibold text-ink">No narrative.</span> This pitch was made without a model. Each slide shows the report&apos;s figures for that part of the case; the argument in words isn&apos;t written yet.
                 {unwritten.length > 0 && ` Not written yet, so without a slide: ${unwritten.map((u) => u.title).join(", ")}.`}
+              </p>
+            )}
+            {pitch.prompt_version && (
+              <p role="note" className="max-w-200 rounded-panel border border-line bg-paper p-4 text-label text-ink-soft">
+                <span className="font-semibold text-ink">Words by a model.</span> {wordsNote(pitch)}
               </p>
             )}
             {make.isPending && (

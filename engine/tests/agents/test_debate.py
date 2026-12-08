@@ -78,7 +78,7 @@ def test_end_to_end_resize_approve_fill(setup: Setup) -> None:
     turns = decision.payload["turns"]
     assert [x["agent"] for x in turns] == ["analyst", "risk", "analyst", "pm"]
     for x in turns:
-        assert x["model"] and x["prompt_version"].startswith("1+rules.")
+        assert x["model"] and x["prompt_version"].startswith("2+rules.")
         assert x["grounded"] is True and x["build_id"] == s.room.prices.build_id
         assert x["llm_call_id"]
     assert decision.payload["cost_usd"] > 0

@@ -79,7 +79,7 @@ def test_recorded_debate_resize_approve_fill_and_ledger(tmp_path: Path) -> None:
         assert [x["agent"] for x in logged] == [a.value for a in agents]
         for x in logged:
             assert x["model"] == "claude-sonnet-5-5"
-            assert x["prompt_version"].startswith("1+rules.")
+            assert x["prompt_version"].startswith("2+rules.")
             assert x["grounded"] is True and x["llm_call_id"]
             assert x["build_id"] == world.prices.build_id
         with closing(world.user_db.connect()) as con:

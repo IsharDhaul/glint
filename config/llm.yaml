@@ -91,3 +91,4 @@ max_tokens:
   agent_risk: 3000                # WT-33: concerns, a size and reasons (1500 cut one off)
   agent_pm: 3000                  # WT-33: the call, a size, triggers and reasons
   call_classifier: 1000           # WT-30: one label and a one-sentence quote, in JSON
+  pitch_section: 1500             # WT-54: one pitch section, about 80 words of prose in JSON

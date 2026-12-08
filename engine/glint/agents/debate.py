@@ -168,7 +168,7 @@ def analyst_view(a: AnalystAnswer) -> dict[str, Any]:
         "thesis": a.thesis,
         "variant_view": a.variant_view,
         "cited_claims": a.cited_claims,
-        "exit_triggers": [t.grammar() for t in a.exit_triggers],
+        "exit_triggers": [ins.trigger_words(t.grammar()) for t in a.exit_triggers],
         "review_horizon_days": a.review_horizon_days,
         "conviction": fmt.format_score(a.conviction),
     }
@@ -296,6 +296,7 @@ class _Debate:
         limit = r.config.debate.max_turns
         if limit is None or self.turns >= limit:
             raise RoomError(f"the debate reached max_turns ({limit}) in config/agents.yaml")
+        inputs = {"role": role.value, **inputs}  # one prompt for all roles: this picks the brief
         with turn_rules(self.rules):
             c = r.gateway.complete(
                 purpose=PURPOSES[role],
@@ -322,18 +323,19 @@ class _Debate:
             "mandate_version": self.state.mandate.version,
             "inputs": inputs,
         }
-        if c.answer is None:
+        answer = None if c.answer is None else c.answer.own()
+        if answer is None:
             record_inputs["withheld_because"] = c.plain_reason.value if c.plain_reason else None
             record_inputs["grounding_reasons"] = c.grounding.reasons if c.grounding else []
         with closing(r.connect()) as con, ledger.transaction(con):
             store.insert_turn(
                 con, r.owner_id, proposal_id=self.pid, order=self.turns, agent=role,
                 model=c.model, prompt_version=c.prompt_version, inputs=record_inputs,
-                output=None if c.answer is None else c.answer.model_dump(mode="json"),
+                output=None if answer is None else answer.model_dump(mode="json"),
                 llm_call_id=c.call_id, rec=r.rec,
             )  # fmt: skip
         _notify(r, self.pid)
-        return c.answer, c
+        return answer, c
 
     def check(self, size: float, stage: LimitStage) -> LimitCheck:
         p = self.record.proposal

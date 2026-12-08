@@ -12,6 +12,7 @@ import sqlite3
 import tempfile
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 import duckdb
 import typer
@@ -19,6 +20,7 @@ from rich.console import Console
 from rich.table import Table
 
 from glint.agents import cli as agents_cli
+from glint.agents.store import LIMIT_CHECKER, ROOM_ERROR
 from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.core.paths import Paths
 from glint.fund import book as books
@@ -285,8 +287,49 @@ def _detail(kind: str, p: dict[str, object]) -> str:
                 f"{ticker} {p['horizon_days']}d: {_num(p['price_return'], '+.2%')}"
                 f" vs SPY {_num(p['spy_price_return'], '+.2%')}"
             )
+        case "proposal":
+            filings = _count(p.get("accessions"))
+            return (
+                f"{p.get('action')} {ticker} ({p.get('direction')}) · held"
+                f" {_num(p.get('opening_size'), '.1%')} · report {_short(p.get('report_id'))}"
+                f" · {filings} filing{'' if filings == 1 else 's'}"
+            )
+        case "limit_check":
+            n = _count(p.get("failed"))
+            verdict = "passed" if p.get("passed") else f"{n} limit{'' if n == 1 else 's'} failed"
+            return (
+                f"{p.get('stage')}: {verdict} · largest {_num(p.get('max_size'), '.1%')}"
+                f" · mandate v{p.get('mandate_version')}"
+            )
+        case "decision":
+            size = p.get("size")
+            at = f" at {_num(size, '.1%')}" if size is not None else ""
+            actor = (
+                "the limit checker"
+                if p.get("actor") == LIMIT_CHECKER
+                else "the room (stopped on an error)"
+                if p.get("actor") == ROOM_ERROR
+                else "you"
+                if p.get("mode") == "human"
+                else "the PM (autonomous)"
+            )
+            n = _count(p.get("turns"))
+            cost = p.get("cost_usd")
+            spent = f"${cost:,.4f}" if isinstance(cost, (int, float)) else "—"
+            return (
+                f"{p.get('outcome')} {ticker}{at} · by {actor} · {n} turn{'' if n == 1 else 's'}"
+                f" · model {spent}"
+            )
         case _:
             return ""
+
+
+def _count(items: object) -> int:
+    return len(cast("list[object]", items)) if isinstance(items, list) else 0
+
+
+def _short(ref: object) -> str:
+    return ref[:8] if isinstance(ref, str) and ref else "—"
 
 
 app.add_typer(agents_cli.run_app, name="run")

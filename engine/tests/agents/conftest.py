@@ -19,6 +19,7 @@ import pytest
 
 from glint.agents import inputs as ins
 from glint.agents.debate import Room
+from glint.agents.roles import request_role, room_answer
 from glint.contracts.config import load_valuation
 from glint.contracts.enums import AgentRole, LlmMode
 from glint.contracts.metrics import load_registry
@@ -113,14 +114,16 @@ class ScriptedTransport:
     sent: list[Request] = field(default_factory=list[Request])
 
     def say(self, role: AgentRole, *answers: dict[str, Any] | str) -> None:
+        """A dict is the role's own answer, sent in the room's one format; a string is sent as
+        written (to plant a malformed answer)."""
         self.answers.setdefault(role, []).extend(
-            a if isinstance(a, str) else json.dumps(a) for a in answers
+            a if isinstance(a, str) else json.dumps(room_answer(role, a)) for a in answers
         )
 
     def send(self, request: Request) -> RawResponse:
         self.sent.append(request)
-        system = request["system"][0]["text"]
-        role = next(r for r in AgentRole if f"You are the {_TITLES[r]}" in system)
+        role = request_role(request)
+        assert role is not None, "a room request names its role in the inputs"
         queue = self.answers.get(role) or []
         if not queue:
             raise AssertionError(f"no planted answer left for {role.value}")
@@ -128,15 +131,8 @@ class ScriptedTransport:
                            usage=USAGE)  # fmt: skip
 
     def roles_sent(self) -> list[AgentRole]:
-        out: list[AgentRole] = []
-        for r in self.sent:
-            system = r["system"][0]["text"]
-            out.append(next(x for x in AgentRole if f"You are the {_TITLES[x]}" in system))
-        return out
-
-
-_TITLES = {AgentRole.ANALYST: "analyst", AgentRole.RISK: "risk manager",
-           AgentRole.PM: "portfolio manager"}  # fmt: skip
+        roles = [request_role(r) for r in self.sent]
+        return [r for r in roles if r is not None]
 
 
 @dataclass

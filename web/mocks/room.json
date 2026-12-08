@@ -13,25 +13,25 @@
                 "limit": "single_name",
                 "note": null,
                 "passed": true,
-                "sentence": "SYN0001 would be 6.0% against a 15% limit.",
+                "sentence": "SYN0001 would be 5.0% against a 15% limit.",
                 "threshold": 0.15,
-                "value": 0.06000180005400162
+                "value": 0.050001250031250784
               },
               {
                 "limit": "sector",
                 "note": null,
                 "passed": true,
-                "sentence": "Health Care would be 8.8% against a 35% limit.",
+                "sentence": "Health Care would be 7.8% against a 35% limit.",
                 "threshold": 0.35,
-                "value": 0.08815904115698302
+                "value": 0.07815835034450694
               },
               {
                 "limit": "cash_floor",
                 "note": null,
                 "passed": true,
-                "sentence": "Cash would be 91.2% against a 5% floor.",
+                "sentence": "Cash would be 92.2% against a 5% floor.",
                 "threshold": 0.05,
-                "value": 0.911840958843017
+                "value": 0.9218416496554931
               },
               {
                 "limit": "order_vs_adv",
@@ -39,15 +39,15 @@
                 "passed": true,
                 "sentence": "The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 0.0013400642451090483
+                "value": 0.0011167202042575404
               },
               {
                 "limit": "daily_turnover",
                 "note": null,
                 "passed": true,
-                "sentence": "Trading this session would be 6.0% of NAV against a 20% limit.",
+                "sentence": "Trading this session would be 5.0% of NAV against a 20% limit.",
                 "threshold": 0.2,
-                "value": 0.06
+                "value": 0.05
               },
               {
                 "limit": "no_shorts",
@@ -55,7 +55,7 @@
                 "passed": true,
                 "sentence": "The trade opens no short position.",
                 "threshold": 0.0,
-                "value": 0.06
+                "value": 0.05
               },
               {
                 "limit": "stale_price",
@@ -85,25 +85,25 @@
                 "limit": "single_name",
                 "note": null,
                 "passed": true,
-                "sentence": "SYN0001 would be 4.0% against a 15% limit.",
+                "sentence": "SYN0001 would be 3.0% against a 15% limit.",
                 "threshold": 0.15,
-                "value": 0.04000080001600032
+                "value": 0.030000450006750102
               },
               {
                 "limit": "sector",
                 "note": null,
                 "passed": true,
-                "sentence": "Health Care would be 6.8% against a 35% limit.",
+                "sentence": "Health Care would be 5.8% against a 35% limit.",
                 "threshold": 0.35,
-                "value": 0.06815775954093913
+                "value": 0.058157268744779486
               },
               {
                 "limit": "cash_floor",
                 "note": null,
                 "passed": true,
-                "sentence": "Cash would be 93.2% against a 5% floor.",
+                "sentence": "Cash would be 94.2% against a 5% floor.",
                 "threshold": 0.05,
-                "value": 0.9318422404590608
+                "value": 0.9418427312552206
               },
               {
                 "limit": "order_vs_adv",
@@ -111,15 +111,15 @@
                 "passed": true,
                 "sentence": "The order would be 0.1% of SYN0001's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 0.0008933761634060323
+                "value": 0.0006700321225545241
               },
               {
                 "limit": "daily_turnover",
                 "note": null,
                 "passed": true,
-                "sentence": "Trading this session would be 4.0% of NAV against a 20% limit.",
+                "sentence": "Trading this session would be 3.0% of NAV against a 20% limit.",
                 "threshold": 0.2,
-                "value": 0.04
+                "value": 0.03
               },
               {
                 "limit": "no_shorts",
@@ -127,7 +127,7 @@
                 "passed": true,
                 "sentence": "The trade opens no short position.",
                 "threshold": 0.0,
-                "value": 0.04
+                "value": 0.03
               },
               {
                 "limit": "stale_price",
@@ -177,24 +177,22 @@
               "action": "buy",
               "cited_claims": [
                 "metric.revenue_growth_yoy",
-                "metric.revenue_cagr_3y",
                 "metric.fcf_margin",
                 "metric.fcf_growth_yoy",
+                "metric.p_fcf",
                 "comps.fcf_yield.company",
                 "comps.fcf_yield.median",
-                "comps.ev_ebit.company",
+                "metric.ev_ebit",
                 "comps.ev_ebit.median",
-                "comps.ev_ebit.percentile",
-                "comps.pe_ttm.company",
+                "metric.net_debt_to_ebitda",
+                "metric.interest_coverage",
+                "metric.pe_ttm",
                 "comps.pe_ttm.percentile",
                 "metric.cash_conversion",
                 "metric.accruals_ratio",
-                "metric.net_debt_to_ebitda",
-                "metric.interest_coverage",
-                "metric.share_count_change_yoy",
                 "metric.sbc_to_revenue",
-                "metric.operating_margin_change_yoy",
-                "metric.current_ratio"
+                "metric.share_count_change_yoy",
+                "metric.operating_margin_change_yoy"
               ],
               "conviction": 0.5,
               "exit_triggers": [
@@ -212,12 +210,12 @@
                 }
               ],
               "review_horizon_days": 90,
-              "size": 0.06,
-              "thesis": "The company is growing fast and the cash flow is real. Revenue growth (YoY) is 38.1% and the three-year revenue CAGR is 32.2%. The FCF margin is 12.7%, up from 9.0% two fiscal years ago. FCF growth (YoY) is 81.8%, and the FCF yield is 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x, and EV/Sales is 3.8x against 4.4x. The balance sheet is manageable: net debt / EBITDA is 0.7x and interest coverage is 11.0x. The DCF value per share is missing (—) because diluted shares are not reported, so I do not lean on a DCF. The size is my choice, and it sits well inside the limit the inputs give as 15.0%. The book is almost all cash, and the one holding has a correlation of 0.22 with this name, so the trade adds little overlap.",
+              "size": 0.05,
+              "thesis": "Revenue growth is 38.1% year over year, and the free cash flow margin has risen to 12.7%. Free cash flow growth is 81.8%. The price is 29.1x free cash flow, with a free cash flow yield of 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x, which puts it at the cheapest end of its peers. The balance sheet is modest: net debt / EBITDA is 0.7x and interest coverage is 11.0x. The fund is mostly cash, and the name's correlation with its one holding is 0.22, so a starter position adds little overlap. Sizing it below the limit is my choice, because the evidence has gaps.",
               "ticker": "SYN0001",
-              "variant_view": "The obvious reading is expensive, because P/E (TTM) is 93.3x, the highest percentile among peers at 100.0%. I read it differently. On operating profit the stock is the cheapest among peers (EV/EBIT percentile 0.0%), and cash earnings are well above reported earnings: cash conversion is 4.6x and the accruals ratio is −7.2%. So the P/E overstates how expensive the stock is. The risks are real: operating margin change is −0.3 pp, the share count change is 2.4% after several years of shrinking, stock-based compensation is 8.1% of revenue, and the current ratio is 0.8x. That is why conviction is moderate, which is my choice, and the size is modest."
+              "variant_view": "The obvious reading is expensive, because P/E (TTM) is 93.3x, the top of the peer group. I read earnings as the weaker measure here: cash flow is well ahead of accounting profit, with cash conversion of 4.6x and a negative accruals ratio of −7.2%. On cash-based multiples the stock is at or below its peers. The risk is that growth is slowing or that dilution is eating the gains. Operating margin change is −0.3 pp, stock-based compensation is 8.1% of revenue, and the share count rose 2.4% after several years of shrinking. The discounted cash flow value is missing because diluted shares are not reported, so I have no intrinsic value anchor. That is why this is a starter position and not a full one."
             },
-            "prompt_version": "1+rules.2",
+            "prompt_version": "2+rules.2",
             "withheld": false
           },
           {
@@ -228,19 +226,19 @@
             "order": 2,
             "output": {
               "concerns": [
-                "The DCF value per share is missing (—) because diluted shares are not reported, so there is no intrinsic-value cross-check on a name with P/E (TTM) of 93.3x.",
-                "The filing text is missing (synthetic build: no filing text), so the thesis rests on computed figures alone, with no read of risks or footnotes.",
-                "The next 10-K deadline is 58 d away, inside the review horizon, so new filing information could land while the position is open.",
-                "The share count change of 2.4% reverses several years of shrinkage, and stock-based compensation is 8.1% of revenue, so dilution erodes the cash-flow case.",
-                "The current ratio is 0.8x, and operating margin change is −0.3 pp, so liquidity and profitability trends are not clean.",
-                "The cheap EV/EBIT reading (percentile 0.0%) leans on a peer median of 63.7x, and the peers are a wide sector band, not a true industry group, so the comparison is weak.",
-                "Cash conversion of 4.6x and FCF growth of 81.8% come from a modest net income base, and ROE, buybacks and dividends paid are missing (—), so earnings quality is only partly verified.",
-                "The stop_loss:-0.15 trigger is loose against 24.0% one-year volatility only if the stop is read as a hard exit, so it may fire on noise and the lag_spy:-0.1 trigger adds a second whipsaw path."
+                "The discounted cash flow value, the terminal share and the reverse-DCF growth are all missing because diluted shares are not reported, so there is no intrinsic value anchor.",
+                "The filing text is missing from this build, so the cash flow and margin figures cannot be checked against management's own explanations.",
+                "P/E (TTM) is 93.3x, at the 100.0% percentile among peers, and the cheapness on cash multiples rests on a peer median FCF yield of −2.1%, a weak benchmark.",
+                "The share count change of 2.4% reverses several years of shrinkage, and SBC / revenue is 8.1%, so free cash flow of $220M is flattered before dilution.",
+                "Operating margin change is −0.3 pp while FCF growth is 81.8%, so the cash jump may come from working capital timing rather than lasting earnings power.",
+                "The current ratio is 0.8x, below one, which leaves little short-term liquidity cushion even though net debt / EBITDA is 0.7x.",
+                "The next 10-K is due in 58 d, inside the proposed review horizon, and the fundamentals date from the quarter ending 2025-09-30, so a filing could change the picture soon after entry.",
+                "The exit triggers are workable against 24.0% volatility, but the stop-loss is only slightly wider than the stock's distance of −14.8% off its 52-week high, so it could be hit by ordinary noise."
               ],
-              "max_size": 0.04,
-              "reasons": "My choice is to accept a smaller position than the proposal. The limits are not the issue: the book is mostly cash, the sector exposure is low, and the correlation with the one holding is 0.22, so concentration is not a problem. The reason to cut is evidence quality. There is no DCF, no filing text, and the peer set is a broad sector band. Dilution has turned up, stock-based compensation is heavy, and the current ratio is below one. A 10-K deadline falls inside the review horizon. Growth and cash generation are strong, so I still accept a real position, but moderate conviction and these gaps justify a size below what was proposed."
+              "max_size": 0.03,
+              "reasons": "Concentration is not the problem: the fund is mostly cash, the Health Care exposure is far below its limit, and the correlation of 0.22 with SYN0002 is low. The problem is evidence quality. The valuation case rests on cash multiples against a weak peer set, the intrinsic value anchor is missing, there is no filing text, and dilution is rising. A new 10-K is also due within the review window. I accept a starter position smaller than the analyst proposed and well under the checked maximum of 15.0%. This is my choice. The thesis is plausible but not yet verified, and a smaller stake keeps the stop-loss loss small while the filing arrives."
             },
-            "prompt_version": "1+rules.2",
+            "prompt_version": "2+rules.2",
             "withheld": false
           },
           {
@@ -253,25 +251,23 @@
               "action": "buy",
               "cited_claims": [
                 "metric.revenue_growth_yoy",
-                "metric.revenue_cagr_3y",
                 "metric.fcf_margin",
                 "metric.fcf_growth_yoy",
+                "metric.p_fcf",
                 "comps.fcf_yield.company",
                 "comps.fcf_yield.median",
-                "comps.ev_ebit.company",
+                "metric.ev_ebit",
                 "comps.ev_ebit.median",
-                "comps.ev_ebit.percentile",
-                "comps.pe_ttm.company",
+                "metric.net_debt_to_ebitda",
+                "metric.interest_coverage",
+                "metric.pe_ttm",
                 "comps.pe_ttm.percentile",
                 "metric.cash_conversion",
                 "metric.accruals_ratio",
-                "metric.net_debt_to_ebitda",
-                "metric.interest_coverage",
-                "metric.share_count_change_yoy",
                 "metric.sbc_to_revenue",
-                "metric.current_ratio",
-                "metric.volatility_1y",
-                "catalyst.next_filing.days"
+                "metric.share_count_change_yoy",
+                "metric.operating_margin_change_yoy",
+                "metric.current_ratio"
               ],
               "conviction": 0.4,
               "exit_triggers": [
@@ -280,17 +276,21 @@
                   "threshold": -0.2
                 },
                 {
+                  "kind": "lag_spy",
+                  "threshold": -0.1
+                },
+                {
                   "kind": "take_profit",
                   "threshold": 0.3
                 }
               ],
               "review_horizon_days": 90,
-              "size": 0.04,
-              "thesis": "Growth is fast and the cash flow looks real. Revenue growth (YoY) is 38.1% and the three-year revenue CAGR is 32.2%. The FCF margin is 12.7%, up from 9.0% in the fiscal year ending 2023-12-04, and FCF growth (YoY) is 81.8%. The FCF yield is 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x. Net debt / EBITDA is 0.7x and interest coverage is 11.0x, so the balance sheet is manageable. I accept the risk manager's point that the evidence is thin. The DCF value per share is missing (—), there is no filing text, and the peer set is a wide sector band. I therefore cut the size to the level the risk manager accepted and lowered my conviction, both my choice. The book is mostly cash and the one holding has a correlation of 0.22 with this name, so overlap is small.",
+              "size": 0.03,
+              "thesis": "Revenue growth is 38.1% year over year, the free cash flow margin has risen to 12.7%, and free cash flow growth is 81.8%. The price is 29.1x free cash flow, a free cash flow yield of 3.4% against a peer median of −2.1%. EV/EBIT is 31.3x against a peer median of 63.7x, the cheapest in the peer group. Net debt / EBITDA is 0.7x and interest coverage is 11.0x. The fund is mostly cash and the correlation with its one holding is 0.22, so overlap is small. The risk manager's concern is evidence quality, not concentration, so I accept a smaller starter stake than my first proposal. I set the size and my lower conviction as my choice. The stake is meant to hold the position while the next 10-K, due in 58 d, tests the cash flow story.",
               "ticker": "SYN0001",
-              "variant_view": "The obvious reading is expensive: P/E (TTM) is 93.3x, at the 100.0% percentile among peers. On operating profit the stock ranks cheapest among peers (EV/EBIT percentile 0.0%), and cash earnings run well above reported earnings (cash conversion 4.6x, accruals ratio −7.2%). So the P/E probably overstates how expensive it is. That reading rests on a weak peer comparison and a modest net income base, so I hold it loosely. The risks are real: the share count change is 2.4% after years of shrinking, stock-based compensation is 8.1% of revenue, the current ratio is 0.8x, and the operating margin change is −0.3 pp. I have dropped the relative-to-SPY exit and widened the stop, my choice, because one-year volatility is 24.0% and tight triggers could fire on noise. I chose the longer horizon so the review falls after the annual report deadline, which is 58 d away."
+              "variant_view": "The obvious reading is expensive, since P/E (TTM) is 93.3x, the top of the peer group. I still read cash flow as the better measure: cash conversion is 4.6x and the accruals ratio is −7.2%. I concede the risk manager's points. The cash flow jump against an operating margin change of −0.3 pp may reflect working capital timing. Stock-based compensation is 8.1% of revenue and the share count rose 2.4%, so free cash flow is flattered before dilution. The peer median FCF yield is a weak benchmark, and the discounted cash flow value is missing because diluted shares are not reported. So this is a small, unverified-thesis position, and the filing is the test. I widened the stop-loss from my first proposal, which was a stop-loss at −15.0% since the fill. That level sat too close to the stock's distance off its 52-week high and could be hit by ordinary noise at 24.0% volatility. The smaller size keeps the loss at that wider level modest. This is my choice."
             },
-            "prompt_version": "1+rules.2",
+            "prompt_version": "2+rules.2",
             "withheld": false
           },
           {
@@ -306,15 +306,333 @@
                   "threshold": -0.2
                 },
                 {
+                  "kind": "lag_spy",
+                  "threshold": -0.1
+                },
+                {
                   "kind": "take_profit",
                   "threshold": 0.3
                 }
               ],
               "outcome": "approve",
-              "reasons": "I approve the analyst's revised size as checked, which is my choice. The risk manager's case for cutting the first proposal was evidence quality, not limits, and the analyst accepted it. The revision lowered conviction and widened the stop. Limits are not binding, since the largest size every limit allows is 15.0%, the book is mostly cash, and the one holding has a correlation of 0.22 with this name. The business case is real: revenue growth (YoY) is 38.1%, the FCF margin is 12.7%, FCF growth (YoY) is 81.8%, and net debt / EBITDA is 0.7x. The risk manager's gaps still matter. The DCF value is missing (—), there is no filing text, the peer set is a wide sector band, the share count change is 2.4%, SBC / revenue is 8.1% and the current ratio is 0.8x. P/E (TTM) of 93.3x also keeps me from sizing up. A small position fits those gaps. I keep the stop wide, my choice, because one-year volatility is 24.0% and a tight stop could fire on noise. I drop the relative-to-SPY exit for the same reason. The take-profit locks in gains if the growth story is rewarded before the annual report deadline, which is 58 d away.",
-              "size": 0.04
+              "reasons": "I approve the analyst's revised size, which is my choice and sits well under the checked maximum of 15.0%. The risk manager's case is about evidence quality, not concentration, and I agree. The discounted cash flow value is missing, no filing text is in this build, P/E (TTM) is 93.3x, and the share count rose 2.4% with SBC / revenue at 8.1%. Against that, revenue growth is 38.1%, the FCF margin is 12.7%, EV/EBIT is 31.3x against a peer median of 63.7x, net debt / EBITDA is 0.7x, and the correlation with SYN0002 is 0.22, so overlap is low. The risk manager accepted the same size as the revision. The analyst already cut the size and conviction and widened the stop-loss in response, and I keep that wider stop-loss, which is my choice. A small starter stake lets the next 10-K, due in 58 d, test the cash flow story without risking much. I keep the lag-versus-SPY review and the take-profit from the revision, as my choice.",
+              "size": 0.03
             },
-            "prompt_version": "1+rules.2",
+            "prompt_version": "2+rules.2",
+            "withheld": false
+          }
+        ]
+      }
+    },
+    "0000000000000000000000003b9aca05": {
+      "build_id": "20261205T221429Z",
+      "debate": {
+        "checks": [
+          {
+            "mandate_version": 1,
+            "max_size": 0.14998799999999998,
+            "passed": true,
+            "results": [
+              {
+                "limit": "single_name",
+                "note": null,
+                "passed": true,
+                "sentence": "ADBE would be 7.0% against a 15% limit.",
+                "threshold": 0.15,
+                "value": 0.070002450085753
+              },
+              {
+                "limit": "sector",
+                "note": null,
+                "passed": true,
+                "sentence": "Technology would be 7.0% against a 35% limit.",
+                "threshold": 0.35,
+                "value": 0.070002450085753
+              },
+              {
+                "limit": "cash_floor",
+                "note": null,
+                "passed": true,
+                "sentence": "Cash would be 93.0% against a 5% floor.",
+                "threshold": 0.05,
+                "value": 0.929997549914247
+              },
+              {
+                "limit": "order_vs_adv",
+                "note": null,
+                "passed": true,
+                "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
+                "threshold": 0.01,
+                "value": 0.00006298597115013987
+              },
+              {
+                "limit": "daily_turnover",
+                "note": null,
+                "passed": true,
+                "sentence": "Trading this session would be 7.0% of NAV against a 20% limit.",
+                "threshold": 0.2,
+                "value": 0.07
+              },
+              {
+                "limit": "no_shorts",
+                "note": null,
+                "passed": true,
+                "sentence": "The trade opens no short position.",
+                "threshold": 0.0,
+                "value": 0.07
+              },
+              {
+                "limit": "stale_price",
+                "note": null,
+                "passed": true,
+                "sentence": "ADBE's last close (2026-12-03) is 0 sessions old against a 1-session limit.",
+                "threshold": 1.0,
+                "value": 0.0
+              },
+              {
+                "limit": "drawdown_brake",
+                "note": null,
+                "passed": true,
+                "sentence": "The fund is at its peak; the drawdown brake is at 15%.",
+                "threshold": -0.15,
+                "value": 0.0
+              }
+            ],
+            "stage": "proposal"
+          },
+          {
+            "mandate_version": 1,
+            "max_size": 0.14998799999999998,
+            "passed": true,
+            "results": [
+              {
+                "limit": "single_name",
+                "note": null,
+                "passed": true,
+                "sentence": "ADBE would be 5.0% against a 15% limit.",
+                "threshold": 0.15,
+                "value": 0.050001250031250784
+              },
+              {
+                "limit": "sector",
+                "note": null,
+                "passed": true,
+                "sentence": "Technology would be 5.0% against a 35% limit.",
+                "threshold": 0.35,
+                "value": 0.050001250031250784
+              },
+              {
+                "limit": "cash_floor",
+                "note": null,
+                "passed": true,
+                "sentence": "Cash would be 95.0% against a 5% floor.",
+                "threshold": 0.05,
+                "value": 0.9499987499687492
+              },
+              {
+                "limit": "order_vs_adv",
+                "note": null,
+                "passed": true,
+                "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
+                "threshold": 0.01,
+                "value": 0.00004498997939295705
+              },
+              {
+                "limit": "daily_turnover",
+                "note": null,
+                "passed": true,
+                "sentence": "Trading this session would be 5.0% of NAV against a 20% limit.",
+                "threshold": 0.2,
+                "value": 0.05
+              },
+              {
+                "limit": "no_shorts",
+                "note": null,
+                "passed": true,
+                "sentence": "The trade opens no short position.",
+                "threshold": 0.0,
+                "value": 0.05
+              },
+              {
+                "limit": "stale_price",
+                "note": null,
+                "passed": true,
+                "sentence": "ADBE's last close (2026-12-03) is 0 sessions old against a 1-session limit.",
+                "threshold": 1.0,
+                "value": 0.0
+              },
+              {
+                "limit": "drawdown_brake",
+                "note": null,
+                "passed": true,
+                "sentence": "The fund is at its peak; the drawdown brake is at 15%.",
+                "threshold": -0.15,
+                "value": 0.0
+              }
+            ],
+            "stage": "revision"
+          }
+        ],
+        "created_at": "2026-12-07T23:00:05Z",
+        "decision": null,
+        "id": "0000000000000000000000003b9aca05",
+        "proposal": {
+          "action": "buy",
+          "cik": "0000796343",
+          "created_at": "2026-12-07T23:00:05Z",
+          "direction": "long",
+          "fund_id": "0000000000000000000000003b9aca00",
+          "id": "0000000000000000000000003b9aca05",
+          "pitch_id": null,
+          "report_id": "a80fa8f580aa46878ad8ff79e014a776",
+          "size": 0.0,
+          "ticker": "ADBE"
+        },
+        "status": "awaiting_decision",
+        "ticker": "ADBE",
+        "turns": [
+          {
+            "agent": "analyst",
+            "created_at": "2026-12-07T23:00:07Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 1,
+            "output": {
+              "action": "buy",
+              "cited_claims": [
+                "comps.pe_ttm.company",
+                "comps.pe_ttm.median",
+                "comps.fcf_yield.company",
+                "comps.fcf_yield.median",
+                "dcf.implied_growth",
+                "metric.revenue_growth_yoy",
+                "metric.operating_margin",
+                "metric.roic",
+                "metric.buyback_yield",
+                "metric.return_12m",
+                "metric.sbc_to_revenue",
+                "metric.volatility_1y",
+                "catalyst.next_filing.days"
+              ],
+              "conviction": 0.55,
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.2
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.35
+                },
+                {
+                  "kind": "lag_spy",
+                  "threshold": -0.15
+                }
+              ],
+              "review_horizon_days": 90,
+              "size": 0.07,
+              "thesis": "Adobe trades at a P/E (TTM) of 11.6x against a peer median of 32.8x, and its FCF yield is 12.5% against a peer median of 3.0%. The business is still growing, with revenue up 12.0% year over year at an operating margin of 35.7% and a gross margin of 89.3%. Free cash flow of $10.6B funds buybacks of $9.30B, a net buyback yield of 11.0%. The price is down 32.5% over twelve months and sits 39.1% below its 52-week high, so the market is pricing in a lot of damage. The fund is all cash, so I start with a partial position, my choice, and leave room to add if the evidence holds.",
+              "ticker": "ADBE",
+              "variant_view": "The obvious reading is that AI will erode Adobe's franchise, which would explain the cheap multiples. The reverse DCF says today's price implies growth of −6.6%, yet revenue is growing at 12.0% and EPS growth is 12.3%. Margins have not broken: the operating margin change is −0.5 pp and ROIC is 63.5%. I treat the DCF value per share of $512.08 as weak evidence, because it rests on default assumptions that are a choice, not a fact. My case is the gap between a shrinking-business price and growing reported results. I accept that stock-based compensation of 8.0% of revenue flatters free cash flow, and that volatility of 42.2% means the position can fall hard before the thesis plays out."
+            },
+            "prompt_version": "2+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "risk",
+            "created_at": "2026-12-07T23:00:09Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 2,
+            "output": {
+              "concerns": [
+                "The fund holds nothing, so there is no overlap or correlation with existing holdings; this single name would be the whole book risk, and the proposed 7.0% is a sizeable first position in one volatile software stock.",
+                "Volatility (1y) of 42.2% makes a stop-loss at −20.0% since the fill likely to be hit by ordinary noise, so the exit may close the trade before the thesis can be tested.",
+                "The case leans on cheap multiples against a peer median (P/E (TTM) of 11.6x against 32.8x), but that peer group mixes fast-growing infrastructure and AI names with mature ones, so the gap may reflect real differences in expected growth rather than mispricing.",
+                "The DCF value per share of $512.08 rests on default assumptions that are a choice, not a fact, and the analyst rightly gives it little weight, which leaves the multiples and the reverse DCF as the main evidence.",
+                "Stock-based compensation of 8.0% of revenue means the free cash flow of $10.6B and the net buyback yield of 11.0% overstate what owners really keep, and buybacks of $9.30B use most of that cash flow.",
+                "The price is down 32.5% over twelve months and 39.1% off its high, which may signal the market sees a durable AI-related threat that the reported figures, which look backward, do not yet show.",
+                "The next 10-K deadline is 53 d away, inside the 90-day review horizon, so annual-report news could land right after entry, and the quarterly figures are already about three months old.",
+                "A current ratio of 0.8x is thin, though net debt of −$873M and interest coverage of 35.7x make it a minor point."
+              ],
+              "max_size": 0.05,
+              "reasons": "The limits allow up to the checked maximum, and nothing about concentration or correlation argues against a first position since the book is all cash. The quality of the business is strong, with a high gross margin, a high ROIC and steady growth, and the valuation gap is real. But the evidence is mostly relative multiples against a mixed peer group, the DCF is assumption-driven, free cash flow is flattered by stock compensation, and the market's twelve-month verdict is harsh. The wide volatility and an annual filing due inside the review horizon call for a smaller starting weight than the analyst proposed, with room to add later if the filing confirms the growth. My choice is a smaller cap than proposed, and I would ask for a wider stop-loss so ordinary swings do not shake out the position."
+            },
+            "prompt_version": "2+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "analyst",
+            "created_at": "2026-12-07T23:00:10Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 3,
+            "output": {
+              "action": "buy",
+              "cited_claims": [
+                "comps.pe_ttm.company",
+                "comps.pe_ttm.median",
+                "comps.fcf_yield.company",
+                "comps.fcf_yield.median",
+                "dcf.implied_growth",
+                "metric.revenue_growth_yoy",
+                "metric.operating_margin",
+                "metric.buyback_yield",
+                "metric.return_12m",
+                "metric.sbc_to_revenue",
+                "metric.volatility_1y",
+                "catalyst.next_filing.days"
+              ],
+              "conviction": 0.5,
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.3
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.4
+                },
+                {
+                  "kind": "lag_spy",
+                  "threshold": -0.2
+                }
+              ],
+              "review_horizon_days": 90,
+              "size": 0.05,
+              "thesis": "Adobe trades at a P/E (TTM) of 11.6x against a peer median of 32.8x, and its FCF yield is 12.5% against a peer median of 3.0%. The business is still growing: revenue is up 12.0% year over year, the operating margin is 35.7% and the gross margin is 89.3%. Free cash flow of $10.6B funds buybacks of $9.30B, a net buyback yield of 11.0%. The price is down 32.5% over twelve months, so much of the feared damage looks priced in. I take the risk manager's point on size. The book is all cash, the evidence is mostly relative multiples, and the annual filing is due in 53 d. I cut the starting weight to the risk manager's accepted maximum (my choice), and I would add only if that filing confirms growth.",
+              "ticker": "ADBE",
+              "variant_view": "The obvious reading is that AI will erode Adobe's franchise, which would explain the cheap multiples. The reverse DCF says today's price implies growth of −6.6%, yet revenue is growing at 12.0% and EPS growth is 12.3%. The risk manager is right that the peer median mixes fast-growing names with mature ones. So I lean less on the relative gap and more on the absolute FCF yield and the reverse DCF. I still give the DCF value per share of $512.08 little weight, because it rests on default assumptions that are a choice, not a fact. I also accept that stock-based compensation of 8.0% of revenue flatters free cash flow. Because volatility is 42.2%, I widen the stop-loss from the earlier stop-loss at −20.0% since the fill, so ordinary swings do not close the trade before the thesis can be tested. The wider stop is my choice and makes the position more exposed to a real loss, so I keep the size small."
+            },
+            "prompt_version": "2+rules.2",
+            "withheld": false
+          },
+          {
+            "agent": "pm",
+            "created_at": "2026-12-07T23:00:12Z",
+            "grounded": true,
+            "model": "claude-sonnet-5-5",
+            "order": 4,
+            "output": {
+              "exit_triggers": [
+                {
+                  "kind": "stop_loss",
+                  "threshold": -0.3
+                },
+                {
+                  "kind": "take_profit",
+                  "threshold": 0.4
+                },
+                {
+                  "kind": "lag_spy",
+                  "threshold": -0.2
+                }
+              ],
+              "outcome": "approve",
+              "reasons": "I approve the revised size, which is within the checked maximum and equals the risk manager's accepted maximum, so the two sides now agree. The analyst's case is reasonable: a P/E (TTM) of 11.6x against a peer median of 32.8x, an FCF yield of 12.5% against 3.0%, revenue growth of 12.0%, and a reverse DCF that implies shrinking growth. The risk manager is right that the peer group is mixed, the DCF rests on chosen assumptions, stock-based compensation flatters free cash flow, and the market's twelve-month verdict is harsh. The fund is all cash, so concentration and correlation are not an issue. A small starting position in a volatile name, with the annual filing due in 53 d, balances those points, and I would revisit adding once that filing is in. I keep the analyst's revised exit triggers, my choice. The wider stop-loss fits the stock's high volatility so ordinary swings do not close the trade early, and the lag-versus-SPY review gives a check on relative performance.",
+              "size": 0.05
+            },
+            "prompt_version": "2+rules.2",
             "withheld": false
           }
         ]
@@ -337,18 +655,18 @@
     "by_purpose": [
       {
         "calls": 2,
-        "cost_usd": 0.039888400000000004,
+        "cost_usd": 0.068988,
         "purpose": "agent_analyst"
       },
       {
         "calls": 1,
-        "cost_usd": 0.018252400000000002,
-        "purpose": "agent_pm"
+        "cost_usd": 0.019588,
+        "purpose": "agent_risk"
       },
       {
         "calls": 1,
-        "cost_usd": 0.0178505,
-        "purpose": "agent_risk"
+        "cost_usd": 0.01726,
+        "purpose": "agent_pm"
       }
     ],
     "cache_hits": 0,
@@ -357,7 +675,7 @@
     "month": "2026-12-01",
     "monthly_budget_usd": 50.0,
     "run_budget_usd": 1.0,
-    "spent_usd": 0.07599130000000001,
+    "spent_usd": 0.105836,
     "warn_fraction": 0.8
   }
 }
