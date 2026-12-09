@@ -64,6 +64,7 @@ from glint.metrics.params import load_params
 from glint.metrics.plausibility import ALSO, is_outside, message
 from glint.pipeline.price_bars import load_prices_config
 from glint.research import mock as research_mock
+from glint.scorecard import mock as scorecard_mock
 from glint.screen.config import load_screen_config
 from glint.universe.names import display_name
 from glint.valuation import mock as valuation_mock
@@ -935,8 +936,13 @@ def run(
         export_mocks(build, registry, meta, mocks_dir)
         export_parity(build, registry, mocks_dir)
         # WT-26: an illustrative fund history replayed on this build's bars (web/mocks/fund*.json)
-        fund_mock.export_mocks(
+        fund_db = fund_mock.export_mocks(
             db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
+        )
+        # WT-63: that fund's scorecard, with illustrative screen runs and debates
+        # (web/mocks/fund_scorecard.json)
+        scorecard_mock.export_mock(
+            db_path, fund_db, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
         # WT-25: comps and a default DCF for the same companies (web/mocks/valuation_*.json)
         valuation_mock.export_mocks(

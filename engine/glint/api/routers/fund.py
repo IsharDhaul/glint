@@ -12,7 +12,7 @@ from fastapi import APIRouter, Request
 
 from glint.api.build import Build
 from glint.api.deps import CurrentBuild, response_build_id
-from glint.api.errors import ApiError, not_implemented
+from glint.api.errors import ApiError
 from glint.api.owner import CurrentOwner, UserDb
 from glint.contracts.api import ErrorCode
 from glint.contracts.fund import (
@@ -25,6 +25,8 @@ from glint.contracts.fund import (
 )
 from glint.fund import engine, ledger, store, views
 from glint.fund.prices import PriceBook
+from glint.scorecard import read as scorecard_read
+from glint.scorecard.build import scorecard
 
 router = APIRouter(tags=["fund"])
 
@@ -137,7 +139,17 @@ def get_ledger(
 
 
 @router.get("/api/fund/scorecard")
-def get_scorecard() -> ScorecardResponse:
+def get_scorecard(
+    request: Request, owner: CurrentOwner, db: UserDb, build: CurrentBuild
+) -> ScorecardResponse:
     """The fund against SPY, the equal-weight screen and screen-only rules (shadow books,
     computed on read; nothing stored), with process metrics, calibration and honesty notices."""
-    raise not_implemented("WT-63")
+    # WT-63: the user database is opened read-only; a write here would fail, not be stored.
+    prices = _prices(build)
+    con = scorecard_read.read_only(db.path)
+    try:
+        f = _fund_or_404(con, owner.id)
+        card = scorecard(con, owner.id, f, prices)
+    finally:
+        con.close()
+    return ScorecardResponse(build_id=response_build_id(request), scorecard=card)
