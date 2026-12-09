@@ -143,6 +143,13 @@ def ground(
             dropped.append(f"not verbatim in unit {g.n}: {g.quote!r}")
             continue
         start, end = unit.start + where[span[0]], unit.start + where[span[1] - 1] + 1
+        while start < end and text[start].isspace():  # a quote cut inside a " | " cell break
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start == end:
+            dropped.append(f"only a cell break in unit {g.n}: {g.quote!r}")
+            continue
         if (start, end) in seen:
             continue
         seen.add((start, end))
