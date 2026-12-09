@@ -1,3 +1,56 @@
+# Glint v0.3.0 release notes
+
+Milestone M8, "Paper fund, you approve": watch the agents debate a trade, approve or reject it,
+see the fill, NAV against SPY and the hash-chained ledger. Paper only: nothing in Glint can move
+real money. Educational tool, not investment advice.
+
+The paper fund (WT-26), the agent room (WT-33) and their pages (WT-48, WT-49) were built on
+recordings and synthetic builds. v0.3.0 is the first time they ran on the real build with a live
+model, and the first decision on the paper fund was Ishar's (WT-54). Screens of the pitch, the decided
+debate and the fund after the fill: docs/decisions/WT-54/.
+
+## The first decision
+
+| What | Evidence |
+|---|---|
+| Fund | `ab96b795…`, $1,000,000 on 2026-12-03 (build `20261205T221429Z`), mandate v1, human mode |
+| Debate | `21b15769…`, ADBE, from the Quality compounders screen: analyst buy 8.0% → limit check passed (largest 15.0%) → risk up to 5.0% → analyst 5.0% → limit check passed → PM approves 5.0%. Four turns, all grounded first time, $0.1748 |
+| Decision | Ishar approved at 5.0% on 2026-12-07 (relayed by message, entered with `glint fund run --approve`; see docs/decisions/WT-54.md). Decision-time limit check passed. Order: buy 229 ADBE |
+| Day 0 of the autonomy gate (D8) | 2026-12-07. The 90-day test can first pass on 2027-03-07, with at least 20 reviewed decisions |
+| Fill | Buy 229 ADBE at 220.6903, the 2026-12-08 close of 220.58 plus 5.0 bps slippage: $50,538.08. The broker never fills at a close before the decision |
+| NAV against SPY | $999,974.74 at the 2026-12-08 close (−0.00%), cash 94.9%, ADBE 5.1%. SPY −2.00% over the same sessions (price return only) |
+| Ledger | 13 events, hash chain verified; invariants hold over 4 sessions and 1 fill (`glint fund ledger --tail 5` in docs/decisions/WT-54/ledger-tail5.txt) |
+
+## What changed in v0.3.0 (WT-54)
+
+- **Grounding: verbatim quotes.** A verdict phrase inside a word-for-word quote of the inputs passes when the quote opens where a sentence of the source opens and says more than the phrase. Anything outside the quote is still checked; a scare-quoted verdict, or a fragment lifted from mid-sentence, is still a verdict.
+- **Written pitches.** `glint pitch TICKER` asks a model for five sections (thesis, variant view, catalysts, risks, what would change our mind), each checked so every figure is the report's; a section that fails keeps its figures and says why. About $0.05 a pitch. `--no-llm` and a missing key give the plain pitch; the deck exports either way.
+- **The agent room shares one prompt across roles.** One system prompt and one answer format for the analyst, risk manager and PM, so the prompt cache reaches across turns: a cold debate went from $0.1766 to about $0.10.
+- **Exit triggers in words.** The agents read "a stop-loss at −25.0% since the fill" and "trails SPY's by 15.0%", not `stop_loss:-0.25`, and write it that way.
+- **The room page** follows the debate's event stream instead of polling, starts a debate from the page (with the month's spend and the per-run cap), keeps the decision bar to one row on a phone, and names the research report its figures came from.
+- **`glint fund ledger`** prints details for proposals, limit checks and decisions, and names who decided: you, the PM, the limit checker, or the room when it stopped on an error.
+- **Pitch decks fit their slides.** Tiles, flags, DCF rows and charts are drawn only where there's room under the words; the rest stays in the report the source line names.
+- **The first live debate replays offline**: its world (report, day-one fund, prices) is frozen in the tests and recorded once, so the room is tested on a real company.
+
+## Verification
+
+- `make check`: CHECK-RESULT (on the release commit).
+- `make eval-agents`: 5/5 passed, $0.3224 (`evals/agents/results/2026-12-08.json`): limits hold from scratch, every stored turn re-grounds offline, a planted invented figure is never stored, a company without a report is skipped before any call.
+- Replays with no network: `agents_suite_run`, `agents_live_run`, `pitch_suite_run`.
+
+## Spend
+
+WT-54 total: $0.0707 (pitch suite) + $0.2233 (live pitch and debate) + $0.2235 (room suite and live suite, one prompt) + $0.3224 (`make eval-agents`) + $0.2188 (both suites again after the review) = **$1.0587** of the $5 budget.
+
+## Known limits and follow-ups
+
+- Release build `20261209T101718Z` is a prices-only refresh (`glint refresh --from prices`) of `20261208T171702Z`: the scheduled full refresh on 2026-12-09 ran out of disk space. Filings are as of 2026-12-08.
+- The pitch's revenue bars are sourced as "Revenue (TTM), fiscal year to …": a fiscal-year figure under a TTM label.
+- The debate response names no order, fill session or build; the page states the fill rule in words. A `CONTRACT:` change would add them.
+- Written pitch sections are made by `glint pitch`, not the API (a job would change the endpoint's response); a section without words doesn't store why.
+- `useDebate` in `web/src/lib/api/hooks.ts` still polls; the room page uses its own stream hook.
+- The autonomy gate (WT-35) can't open before 2027-03-07.
+
 # Glint v0.2.0 release notes
 
 Milestone M7 (PLAN.md §6): research, pitches and the call reader, on the Lamplight interface.
