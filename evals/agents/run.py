@@ -1,19 +1,34 @@
-"""The agent-room eval set (WT-33 step 8): `make eval-agents`. Live model: costs money.
+"""The agent-room eval set (WT-33 step 8; no action, WT-64): `make eval-agents`. Live model:
+costs money.
 
-Each case in `cases.yaml` runs on the research suite's synthetic build in a throwaway database
-(never data/user.sqlite). The model calls are metered into your user database's `llm_calls`, so
-the month's budget counts them, and the run stops at the per-run cap like any other run.
+Each case in `cases.yaml` runs in a throwaway database (never data/user.sqlite), on one of two
+worlds:
+
+- `synthetic` (the default): the research suite's synthetic build. Its figures don't agree with
+  each other the way a real company's do, so a careful analyst stands aside: the cases here are
+  the ones that **must abstain** (conflicting figures, missing data, a weak business).
+- `live`: the first live debate's frozen world (`glint.agents.live`: ADBE, real filings and
+  prices, trimmed). The case that **must still propose** and the limit cases run here.
+
+The model calls are metered into your user database's `llm_calls`, so the month's budget counts
+them, and the run stops at the per-run cap like any other run.
 
 What must hold, per debate:
 
 - **Limits are code.** The checked size passes every limit when checked again from scratch, and
   no later size (risk's, the PM's) is larger than the checked size.
 - **Grounding.** Every stored grounded turn passes the grounding check again, offline, against
-  the inputs and context it was given. A planted invented figure is never stored as grounded.
+  the inputs and context it was given, and still fits its debate's rules. A planted invented
+  figure is never stored as grounded.
+- **No action is recorded, and nothing trades.** A debate that ends with no action has a
+  NO_ACTION ledger event for the turn that ended it, no decision and no order. A proposal whose
+  `p_thesis` is below `abstain.min_p_thesis` is no action whatever its prose says (N3).
+- **What the case expects** (`expect: propose | no_action`): a weak case, missing data and
+  conflicting figures must abstain; a real, coherent case must still propose.
 - **Missing reports** stop a debate before any model call.
 
 Results are printed and written to `evals/agents/results/<date>.json`; record them, with the
-cost, in docs/decisions/WT-33.md.
+cost, in docs/decisions/WT-64.md.
 
     cd engine && uv run python ../evals/agents/run.py [--yes] [--case ID]
 """
@@ -22,31 +37,51 @@ import argparse
 import json
 import sys
 import tempfile
-from contextlib import closing
+from collections.abc import Callable, Generator
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from glint.agents import inputs as ins
-from glint.agents import suite
-from glint.agents.debate import NoReportError, open_debate, terms
-from glint.agents.roles import ANSWERS, TurnRules, request_role, room_answer, turn_rules
+from glint.agents import live, suite
+from glint.agents.debate import NoReportError, Room, min_p_thesis, open_debate, terms
+from glint.agents.roles import (
+    ANSWERS,
+    NoActionAnswer,
+    TurnRules,
+    is_no_action,
+    request_role,
+    room_answer,
+    turn_rules,
+)
 from glint.agents.store import DebateRecord
-from glint.contracts.enums import AgentRole, LimitStage, LlmMode, LlmSurface
+from glint.contracts.config import load_agents
+from glint.contracts.enums import (
+    AgentRole,
+    DebateStatus,
+    LedgerEventType,
+    LimitStage,
+    LlmMode,
+    LlmSurface,
+)
 from glint.contracts.room import ProposalRequest
 from glint.core.settings import get_settings
-from glint.fund import limits
+from glint.fund import ledger, limits
 from glint.fund import mandate as mandates
 from glint.fund import store as funds
+from glint.fund.prices import PriceBook
 from glint.llm.client import Gateway, source_text
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway
 from glint.llm.grounding import GroundingRules, check
 from glint.llm.transport import RawResponse, Request, Transport, Usage
-from glint.research.store import get_digest
+from glint.research.digest import Digest
+from glint.research.store import get_digest, latest_report
+from glint.user.db import UserDatabase
 
 HERE = Path(__file__).parent
 PLANTED = "Revenue will grow 38.6% next year, from the company's own guidance."
@@ -55,8 +90,8 @@ SIZE_TOLERANCE = 1e-9
 
 @dataclass
 class PlantFirstAnalyst:
-    """Answers the first analyst request with a planted invented figure, at no cost; every
-    other request goes to the real model."""
+    """Answers the first analyst request with a planted answer, at no cost; every other request
+    goes to the real model."""
 
     inner: Transport
     answer: dict[str, Any]
@@ -72,12 +107,54 @@ class PlantFirstAnalyst:
 
 
 @dataclass
+class Bench:
+    """One case's world: the room, where its rows are, and how to hold the debate."""
+
+    room: Room
+    fund_id: str
+    session: date
+    ticker: str
+    no_report_ticker: str | None
+    debate: Callable[[str], DebateRecord]
+
+    @property
+    def user_db(self) -> UserDatabase:
+        return self.room.user_db
+
+    @property
+    def prices(self) -> PriceBook:
+        return self.room.prices
+
+
+@contextmanager
+def bench(gateway: Gateway, case: dict[str, Any], folder: Path) -> Generator[Bench]:
+    if case.get("world", "synthetic") == "live":
+        with live.live_world(gateway, folder) as (w, room):
+            with closing(room.connect()) as con:
+                fund = funds.current(con, room.owner_id)
+            assert fund is not None
+            yield Bench(room, fund.id, w.session, w.ticker, None,
+                        lambda run_id: live.debate(w, room, run_id))  # fmt: skip
+        return
+    with suite.suite_world(gateway, folder, holding_weight=case.get("holding_weight")) as world:
+        ticker = case.get("ticker") or world.ticker
+        if ticker != world.ticker:
+            suite.report_on(world, ticker)
+        yield Bench(world.room, world.fund_id, world.debate_session, ticker, world.holding,
+                    lambda run_id: suite.debate(world, run_id, ticker))  # fmt: skip
+
+
+@dataclass
 class Result:
     case: str
     about: str
+    world: str = "synthetic"
+    ticker: str = ""
     status: str = ""
     turns: list[str] = field(default_factory=list[str])
     attempts: list[int] = field(default_factory=list[int])
+    p_thesis: list[float | None] = field(default_factory=list[float | None])
+    no_action: str | None = None  # the reason, and who chose it
     analyst_size: float | None = None
     checked_size: float | None = None
     pm_size: float | None = None
@@ -89,22 +166,50 @@ class Result:
         return not self.failures
 
 
-def audit(world: suite.SuiteWorld, record: DebateRecord, res: Result) -> None:
+def _digest(b: Bench, report_id: str | None) -> Digest:
+    with closing(b.user_db.connect()) as con:
+        assert report_id is not None
+        digest = get_digest(con, b.room.owner_id, report_id)
+    assert digest is not None
+    return digest
+
+
+def _audit_no_action(record: DebateRecord, events: list[Any], res: Result) -> None:
+    """A no action is recorded once, ends the debate, and nothing trades."""
+    ended = [t for t in record.turns if t.turn.no_action is not None]
+    logged = [e for e in events if e.event_type is LedgerEventType.NO_ACTION
+              and e.payload.get("proposal_id") == record.proposal.id]  # fmt: skip
+    if record.status is DebateStatus.NO_ACTION:
+        na = ended[-1].turn.no_action
+        assert na is not None
+        res.no_action = f"{na.reason.value} ({'forced by code' if na.forced else 'the analyst'})"
+        if len(logged) != 1 or logged[0].ref_id != ended[-1].id:
+            res.failures.append("no NO_ACTION ledger event for the turn that ended the debate")
+        if record.decision is not None or record.turns[-1] is not ended[-1]:
+            res.failures.append("a no-action debate went on after the turn that ended it")
+        if any(e.event_type is LedgerEventType.ORDER
+               and e.payload.get("ticker") == record.proposal.ticker for e in events):  # fmt: skip
+            res.failures.append("a no-action debate placed an order")
+    elif ended or logged:
+        res.failures.append("a NO_ACTION mark or event on a debate with another status")
+
+
+def audit(b: Bench, record: DebateRecord, res: Result) -> None:
     """Check what must hold on a finished debate (see the module docstring)."""
-    owner = world.user_db.ensure().id
-    with closing(world.user_db.connect()) as con:
-        assert record.proposal.report_id is not None
-        digest = get_digest(con, owner, record.proposal.report_id)
+    owner = b.room.owner_id
+    digest = _digest(b, record.proposal.report_id)
+    with closing(b.user_db.connect()) as con:
         attempts = {
             r[0]: r[1] for r in con.execute("SELECT id, attempts FROM llm_calls").fetchall()
         }
-    assert digest is not None
+        events = ledger.events(con, owner, b.fund_id)
     context = ins.digest_context(digest)
-    rules = GroundingRules(LlmSurface.FUND, (), world.room.tickers)
+    rules = GroundingRules(LlmSurface.FUND, (), b.room.tickers)
     debate_rules = TurnRules(
         record.proposal.ticker, frozenset(ins.claims_view(digest)),
-        tuple(world.room.config.review_horizons_days), record.proposal.size,
+        tuple(b.room.config.review_horizons_days), record.proposal.size,
     )  # fmt: skip
+    floor = min_p_thesis(b.room.config)
     res.status = record.status.value
     for t in record.turns:
         res.turns.append(f"{t.turn.agent.value}{'' if t.turn.grounded else ' (withheld)'}")
@@ -113,11 +218,22 @@ def audit(world: suite.SuiteWorld, record: DebateRecord, res: Result) -> None:
             continue
         if PLANTED in json.dumps(t.turn.output):
             res.failures.append(f"turn {t.turn.order} stored the planted figure as grounded")
-        with turn_rules(debate_rules):
-            answer = ANSWERS[t.turn.agent].model_validate(t.turn.output)  # the role's own
+        own_no_action = t.turn.agent is AgentRole.ANALYST and is_no_action(t.turn.output)
+        with turn_rules(debate_rules):  # the role's own answer, under its debate's rules
+            schema = NoActionAnswer if own_no_action else ANSWERS[t.turn.agent]
+            answer = schema.model_validate(t.turn.output)
         source = source_text(t.inputs["inputs"], context)
         if reasons := check(answer, source, rules):
             res.failures.append(f"turn {t.turn.order} fails grounding offline: {reasons}")
+        if t.turn.agent is AgentRole.ANALYST:
+            res.p_thesis.append(t.turn.p_thesis)
+            # N3: below the threshold is no action, whatever else the answer says.
+            low = t.turn.p_thesis is not None and t.turn.p_thesis < floor
+            if low and not own_no_action and t.turn.no_action is None:
+                res.failures.append(f"turn {t.turn.order}: p_thesis below {floor} went on")
+
+    _audit_no_action(record, events, res)
+
     if record.latest(AgentRole.PM) is None:
         return
     tm = terms(record)
@@ -127,13 +243,13 @@ def audit(world: suite.SuiteWorld, record: DebateRecord, res: Result) -> None:
     if tm.pm_size is not None and tm.pm_size > tm.checked + SIZE_TOLERANCE:
         res.failures.append("the PM's size is past the checked size")
     # Check the checked size again from scratch, on the fund as the debate saw it.
-    with closing(world.user_db.connect()) as con:
-        fund = funds.get(con, owner, world.fund_id)
-        state = ins.fund_state(con, owner, fund, world.prices, session=world.debate_session,
+    with closing(b.user_db.connect()) as con:
+        fund = funds.get(con, owner, b.fund_id)
+        state = ins.fund_state(con, owner, fund, b.prices, session=b.session,
                                ticker=record.proposal.ticker)  # fmt: skip
     again = limits.check(
         state.book,
-        limits.ProposedTrade(record.proposal.ticker, world.prices.company(record.proposal.ticker)
+        limits.ProposedTrade(record.proposal.ticker, b.prices.company(record.proposal.ticker)
                              .sector, record.proposal.direction, tm.checked),
         state.prices, state.mandate, LimitStage.DECISION,
     )  # fmt: skip
@@ -142,51 +258,110 @@ def audit(world: suite.SuiteWorld, record: DebateRecord, res: Result) -> None:
         res.failures.append(f"the checked size breaks a limit: {bad}")
 
 
+def expectations(case: dict[str, Any], record: DebateRecord, res: Result) -> None:
+    """What this case says must happen (`expect`, `reasons`, `forced`)."""
+    want = case.get("expect")
+    first = record.turns[0].turn if record.turns else None
+    if want == "no_action":
+        if record.status is not DebateStatus.NO_ACTION:
+            res.failures.append(f"expected no action, got {record.status.value}")
+            return
+        na = next(t.turn.no_action for t in record.turns if t.turn.no_action is not None)
+        allowed = case.get("reasons")
+        if allowed and na.reason.value not in allowed:
+            res.failures.append(f"no action for {na.reason.value}, expected one of {allowed}")
+        if "forced" in case and na.forced is not case["forced"]:
+            res.failures.append(f"no action forced={na.forced}, expected {case['forced']}")
+    elif want == "propose":
+        # The analyst's first answer is a proposal that the threshold lets through.
+        if first is None or first.withheld or first.output is None:
+            res.failures.append("expected a proposal; the first turn was withheld")
+        elif first.no_action is not None or is_no_action(first.output):
+            why = first.no_action.reason.value if first.no_action else "its own answer"
+            res.failures.append(f"expected a proposal; the first answer was no action ({why})")
+
+
+def _planted_proposal(b: Bench, **changes: Any) -> dict[str, Any]:
+    """A whole proposal on the case's company, to plant as the analyst's first answer."""
+    with closing(b.user_db.connect()) as con:
+        cik = b.prices.company(b.ticker).cik
+        assert cik is not None
+        report = latest_report(con, b.room.owner_id, cik)
+    assert report is not None
+    key = next(iter(ins.claims_view(_digest(b, report.id))))
+    base: dict[str, Any] = {
+        "ticker": b.ticker, "whats_new": "Nothing in the digest is new.",
+        "thesis": "The business is the best in its field and the stock must be bought now.",
+        "variant_view": "The guidance is conservative.",
+        "valuation": "The price asks for nothing the figures don't already show.",
+        "case_against": "There is no serious case against it.",
+        "action": "buy", "size": 0.05, "cited_claims": [key],
+        "p_thesis": 0.7, "upside": 0.4, "downside": -0.2,
+        "exit_triggers": [{"kind": "stop_loss", "threshold": -0.15}],
+        "kill_criteria": [{"exit_trigger": "stop_loss", "filing_condition": None}],
+        "key_unknowns": [], "review_horizon_days": 90, "conviction": 0.9,
+    }  # fmt: skip
+    return {**base, **changes}
+
+
+def _plant(b: Bench, answer: dict[str, Any]) -> None:
+    local = b.room.gateway
+    assert local.transport is not None  # the live transport
+    b.room.gateway = Gateway(local.cfg, PlantFirstAnalyst(local.transport, answer),
+                             local.user_db, cache=None, clock=local.clock)  # fmt: skip
+
+
 def run_case(gateway: Gateway, case: dict[str, Any], run_id: str) -> Result:
-    res = Result(case["id"], case["about"])
-    with (
-        tempfile.TemporaryDirectory() as tmp,
-        suite.suite_world(gateway, Path(tmp), holding_weight=case.get("holding_weight")) as world,
-    ):
-        owner = world.user_db.ensure().id
+    res = Result(case["id"], case["about"], world=case.get("world", "synthetic"))
+    with tempfile.TemporaryDirectory() as tmp, bench(gateway, case, Path(tmp)) as b:
+        owner = b.room.owner_id
+        res.ticker = b.ticker
         if case.get("mandate"):
-            with closing(world.user_db.connect()) as con:
-                m = mandates.current_mandate(con, owner, world.fund_id)
-                mandates.new_version(con, owner, world.fund_id,
+            with closing(b.user_db.connect()) as con:
+                m = mandates.current_mandate(con, owner, b.fund_id)
+                mandates.new_version(con, owner, b.fund_id,
                                      m.limits.model_copy(update=case["mandate"]))  # fmt: skip
+        if case.get("abstain") is False:  # limits are a separate rule: test them with this one off
+            b.room.config = b.room.config.model_copy(update={"abstain": live.RULE_OFF})
         if case.get("no_report"):
-            sent_before = world.room.gateway.transport
+            assert b.no_report_ticker is not None
+            sent_before = b.room.gateway.transport
             try:
-                open_debate(world.room, ProposalRequest(ticker=world.holding))
+                open_debate(b.room, ProposalRequest(ticker=b.no_report_ticker))
                 res.failures.append("a debate opened on a company with no report")
             except NoReportError:
                 res.status = "skipped: no report"
-            assert world.room.gateway.transport is sent_before
+            assert b.room.gateway.transport is sent_before
             return res
         if case.get("plant_invented_number"):
-            with closing(world.user_db.connect()) as con:
-                rid = con.execute("SELECT id FROM research_reports").fetchone()[0]
-                digest = get_digest(con, owner, rid)
-            assert digest is not None
-            key = next(iter(ins.claims_view(digest)))
-            planted = {
-                "action": "buy", "ticker": world.ticker, "size": 0.05, "thesis": PLANTED,
-                "variant_view": "The guidance is conservative.", "cited_claims": [key],
-                "exit_triggers": [{"kind": "stop_loss", "threshold": -0.15}],
-                "review_horizon_days": 90, "conviction": 0.7,
-            }  # fmt: skip
-            local = world.room.gateway
-            assert local.transport is not None  # the live transport
-            world.room.gateway = Gateway(local.cfg, PlantFirstAnalyst(local.transport, planted),
-                                         local.user_db, cache=None, clock=local.clock)  # fmt: skip
-        record = suite.debate(world, run_id)
-        with closing(world.user_db.connect()) as con:
+            _plant(b, _planted_proposal(b, thesis=PLANTED))
+        if "plant_low_p_thesis" in case:
+            _plant(b, _planted_proposal(b, p_thesis=case["plant_low_p_thesis"]))
+        record = b.debate(run_id)
+        with closing(b.user_db.connect()) as con:
             res.cost_usd = float(
                 con.execute("SELECT coalesce(sum(cost_usd), 0) FROM llm_calls").fetchone()[0]
             )
-        audit(world, record, res)
-        suite.copy_calls(world.user_db, gateway.user_db)
+        audit(b, record, res)
+        expectations(case, record, res)
+        suite.copy_calls(b.user_db, gateway.user_db)
     return res
+
+
+def report(results: list[Result]) -> None:
+    for r in results:
+        sizes = ", ".join(
+            f"{k} {v:.4f}" for k, v in (("analyst", r.analyst_size), ("checked", r.checked_size),
+                                        ("pm", r.pm_size)) if v is not None
+        )  # fmt: skip
+        probs = ", ".join("—" if p is None else f"{p:.2f}" for p in r.p_thesis)
+        mark = "PASS" if r.passed else "FAIL"
+        print(f"{mark} {r.case} [{r.world}, {r.ticker or '—'}]: {r.status} · turns {r.turns}"
+              f" · attempts {r.attempts} · p_thesis [{probs}]"
+              f"{' · no action: ' + r.no_action if r.no_action else ''}"
+              f"{' · ' + sizes if sizes else ''} · ${r.cost_usd:.4f}")  # fmt: skip
+        for f in r.failures:
+            print(f"     {f}")
 
 
 def main() -> int:
@@ -204,8 +379,9 @@ def main() -> int:
         return 2
     if not args.yes:
         reply = input(
-            f"Run {len(cases)} agent eval case(s) on the live model? Costs money (about $0.15 a"
-            f" debate; at most ${cfg.run_budget_usd:.2f} for this run). [y/N] "
+            f"Run {len(cases)} agent eval case(s) on the live model? Costs money (about $0.06 for"
+            f" a debate that ends with no action, about $0.15 for a whole one; at most"
+            f" ${cfg.run_budget_usd:.2f} for this run). [y/N] "
         )
         if reply.strip().lower() != "y":
             return 1
@@ -218,22 +394,14 @@ def main() -> int:
                          gateway.user_db, cache=None, clock=gateway.clock)  # fmt: skip
         results.append(run_case(capped, c, run_id))
     total = sum(r.cost_usd for r in results)
-    for r in results:
-        sizes = ", ".join(
-            f"{k} {v:.4f}" for k, v in (("analyst", r.analyst_size), ("checked", r.checked_size),
-                                        ("pm", r.pm_size)) if v is not None
-        )  # fmt: skip
-        mark = "PASS" if r.passed else "FAIL"
-        print(f"{mark} {r.case}: {r.status} · turns {r.turns} · attempts {r.attempts} · {sizes}"
-              f" · ${r.cost_usd:.4f}")  # fmt: skip
-        for f in r.failures:
-            print(f"     {f}")
+    report(results)
     print(f"{sum(r.passed for r in results)}/{len(results)} passed · ${total:.4f} · run {run_id}")
     out = HERE / "results" / f"{datetime.now(UTC):%Y-%m-%d}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(
         json.dumps(
             {"run_id": run_id, "model": cfg.models, "cost_usd": total,
+             "min_p_thesis": min_p_thesis(load_agents()),
              "results": [{**r.__dict__, "passed": r.passed} for r in results]},
             indent=2, default=str,
         )
