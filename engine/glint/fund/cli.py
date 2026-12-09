@@ -6,6 +6,7 @@ glint fund replay                                  process every session up to t
 glint fund replay --scenario FILE [--out DB]       a throwaway fund from a scenario file
 glint fund nav [--tail N]                          NAV per session against SPY, and risk
 glint fund ledger [--tail N]                       ledger events, and whether the chain verifies
+glint fund scorecard [--json]                      against SPY and shadow books (WT-63)
 """
 
 import sqlite3
@@ -30,6 +31,7 @@ from glint.fund.audit import AuditResult
 from glint.fund.engine import SessionResult
 from glint.fund.prices import PriceBook
 from glint.fund.views import nav_points
+from glint.scorecard import cli as scorecard_cli
 from glint.user.db import UserDatabase
 
 app = typer.Typer(help="Paper fund (WT-26; run: WT-33). Paper only.", no_args_is_help=True)
@@ -333,3 +335,4 @@ def _short(ref: object) -> str:
 
 
 app.add_typer(agents_cli.run_app, name="run")
+app.add_typer(scorecard_cli.app, name="scorecard")  # WT-63
