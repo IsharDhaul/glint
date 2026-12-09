@@ -197,7 +197,7 @@ export function LabPage() {
   return (
     <main>
       <PageHeader
-        photo="home-teal-mist"
+        photo="lab"
         title="Lab"
         lead="What is being built next, shown on recordings. Nothing here is live: no model is called, no order is placed, and the companies are synthetic."
       />

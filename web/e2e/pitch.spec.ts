@@ -11,7 +11,7 @@ test("pitches lists both sides and opens the long one", async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await rows.filter({ hasText: "Long SYN0001" }).getByRole("link").click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-long/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Long SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, long");
   await expect(page.getByRole("note")).toContainText("No narrative. This pitch was made without a model.");
   await expect(page.getByRole("main").locator('[data-provenance="real"]')).toContainText("figures from the report, no narrative");
 });
@@ -82,7 +82,7 @@ test("Short switches to the other side, which the fund can't act on", async ({ p
   await page.goto("/pitches/mock-pitch-long?mock=ok");
   await page.getByRole("radiogroup", { name: "Side of the pitch" }).getByRole("radio", { name: "Short" }).click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, short");
   await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("The fund can't act on this pitch: mandate version 1 allows no shorts.");
 });
 
@@ -91,7 +91,7 @@ test("the research report makes a pitch", async ({ page }) => {
   await expect(page.getByRole("note").filter({ hasText: "Plain view." })).toBeVisible();
   await page.getByRole("navigation", { name: "Next steps" }).getByRole("button", { name: "Pitch it short" }).click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, short");
 });
 
 test("an unknown pitch says so", async ({ page }) => {

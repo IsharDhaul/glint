@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
+import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { Backdrop } from "@/components/ui/Backdrop";
+import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
 import { isMockMode } from "@/lib/api/config";
-import { useFilingText } from "@/lib/api/hooks";
+import { useCompany, useFilingText } from "@/lib/api/hooks";
+import { shownName } from "@/lib/names";
 import { sourceHref } from "@/lib/company";
 import {
   type Excerpt,
@@ -339,18 +342,24 @@ export function FilingView({ ticker }: { ticker: string }) {
   const q = useFilingText(ticker);
   const f = q.data?.filing ?? null;
   const reason = q.data?.null_reason ?? null;
+  const edgar = f ? sourceHref(f.url) : null;
+  // The company's name is asked for only when there is no filing to name it (a sample filing's
+  // ticker may not be in the build at all, and that lookup would fail).
+  const c = useCompany(q.data && !f ? ticker : null).data?.company;
   return (
     <main>
       <PageHeader
-        photo="filing-falls"
+        photo="filing"
         crumb={
           <>
             <Link
-              href={`/research/${encodeURIComponent(ticker)}`}
-              className="underline underline-offset-2"
+              href={`/screener/${encodeURIComponent(ticker)}`}
+              className="inline-flex items-center gap-1 underline underline-offset-2"
             >
-              {ticker} research
+              <Icon name="chevron-right" className="rotate-180" />
+              Screener
             </Link>
+            <span>Filings</span>
             {f && (
               <Provenance
                 kind="real"
@@ -359,15 +368,12 @@ export function FilingView({ ticker }: { ticker: string }) {
             )}
           </>
         }
-        title={
-          f
-            ? `${f.company_name ?? ticker}, annual report`
-            : `${ticker}, annual report`
-        }
+        // "Adobe annual report": the filing's own company name, else the build's, else the ticker.
+        title={`${f?.company_name ?? (c ? shownName(c) : ticker)} annual report`}
         lead={
           f ? (
             <>
-              Form {f.form}
+              <b className="num font-semibold">{ticker}</b> Form {f.form}
               {f.report_date && (
                 <>
                   {" "}
@@ -377,12 +383,37 @@ export function FilingView({ ticker }: { ticker: string }) {
                   </DateText>
                 </>
               )}
-              , read from what matters most down to the fine print. Every line
-              quoted is the filing&apos;s own.
+              , filed <DateText iso={f.filed}>{formatDate(f.filed)}</DateText>.
+              What matters most comes first.
             </>
           ) : (
-            "The latest 10-K, read from what matters most down to the fine print."
+            <>
+              <b className="num font-semibold">{ticker}</b> The latest 10-K.
+              What matters most comes first.
+            </>
           )
+        }
+        actions={
+          <>
+            <Link
+              href={`/research/${encodeURIComponent(ticker)}`}
+              className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand-soft"
+            >
+              Open research report
+            </Link>
+            <AddToWatchlist ticker={ticker} />
+            {edgar && (
+              <a
+                href={edgar}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft"
+              >
+                Open on EDGAR
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </>
         }
       />
       {q.error ? (

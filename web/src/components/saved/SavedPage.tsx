@@ -567,14 +567,14 @@ export function SavedPage() {
   return (
     <main>
       <PageHeader
-        photo="saved-trail"
+        photo="saved"
         crumb={
           <Link href="/library" className="underline underline-offset-2">
             Library
           </Link>
         }
         title="Saved screens"
-        lead="Each saved screen runs again on every new build, and shows who joined and who dropped out. Watchlists keep the companies you want to come back to."
+        lead="Each screen reruns on every build and shows who joined and who dropped out."
       />
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         {screensQ.error || listsQ.error ? (

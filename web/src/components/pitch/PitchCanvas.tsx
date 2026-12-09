@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -386,24 +387,27 @@ export function PitchCanvas({ id }: { id: string }) {
         photo="pitch-clearing"
         crumb={
           <>
+            {pitch && (
+              <Link href={`/research/${encodeURIComponent(pitch.ticker)}`} className="inline-flex items-center gap-1 underline underline-offset-2">
+                <Icon name="chevron-right" className="rotate-180" />
+                Research report
+              </Link>
+            )}
             <Link href="/pitches" className="underline underline-offset-2">
               Pitches
             </Link>
             {pitch && <Provenance kind={pitch.prompt_version ? "illustrative" : "real"} detail={pitch.prompt_version ? "words written by a model over sourced figures" : "figures from the report, no narrative"} />}
           </>
         }
-        title={
-          missing ? (
-            "No such pitch"
-          ) : pitch ? (
+        // "Adobe, long": the company by name, then the side. The ticker stands in until the name loads.
+        title={missing ? "No such pitch" : pitch ? `${c ? shownName(c) : pitch.ticker}, ${SIDE[pitch.direction].toLowerCase()}` : "Pitch"}
+        lead={
+          pitch ? (
             <>
-              {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
+              <b className="num font-semibold">{pitch.ticker}</b> Every figure on a slide is from the research report, and the size is from the fund&apos;s mandate.
             </>
-          ) : (
-            "Pitch"
-          )
+          ) : undefined
         }
-        lead={pitch ? `${c ? `${shownName(c)}. ` : ""}Every figure on a slide is from the research report, and the size is from the fund's mandate.` : undefined}
         actions={
           pitch &&
           report && (
@@ -413,11 +417,11 @@ export function PitchCanvas({ id }: { id: string }) {
               <Button onClick={() => window.print()}>Print</Button>
               {isMockMode() ? (
                 <Button disabled title="The PowerPoint file is written by the engine, which mock mode doesn't run.">
-                  Download PowerPoint
+                  Export PowerPoint
                 </Button>
               ) : (
-                <a href={`${apiBaseUrl()}/api/pitches/${encodeURIComponent(pitch.id)}/deck.pptx`} download className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
-                  Download PowerPoint
+                <a href={`${apiBaseUrl()}/api/pitches/${encodeURIComponent(pitch.id)}/deck.pptx`} download className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand-soft">
+                  Export PowerPoint
                 </a>
               )}
             </>

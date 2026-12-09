@@ -4,8 +4,10 @@ import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { isRedFlagPreset } from "@/components/company/RedFlags";
+import { countWordCapital } from "@/components/library/count";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { Icon } from "@/components/ui/Icon";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets, useSnapshot } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
@@ -55,17 +57,30 @@ export function PresetGallery() {
     },
   ].filter((g) => g.items.length > 0);
 
+  // The title counts the presets the API lists; until it answers the title carries no count.
+  const n = list.data ? summaries.length : null;
+  const title = n === null ? "Starting screens" : `${countWordCapital(n)} starting ${n === 1 ? "screen" : "screens"}`;
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-title font-semibold text-ink">Presets</h1>
-        <p className="max-w-3xl text-prose text-ink-soft">
-          Starting points from published screens and common heuristics. Open one to adjust its thresholds.
-        </p>
-        <p className="max-w-3xl text-label text-muted">
-          Every preset screens the default universe ({DEFAULT_RULES.map(inSentence).join(", ")}) unless its card says otherwise.
-        </p>
-      </header>
+    <main>
+      <PageHeader
+        photo="presets"
+        crumb={
+          <>
+            <Link href="/library" className="underline underline-offset-2">
+              Library
+            </Link>
+            <span aria-hidden>/</span>
+            <span>Presets</span>
+          </>
+        }
+        title={title}
+        lead="Published strategies and common rules of thumb. Each says what it misses."
+      />
+      <div className="mx-auto w-full max-w-290 space-y-6 px-4 pb-16 sm:px-10">
+      <p className="max-w-3xl text-label text-muted">
+        Every preset screens the default universe ({DEFAULT_RULES.map(inSentence).join(", ")}) unless its card says otherwise. Open one to adjust its thresholds.
+      </p>
 
       <StatusBanner error={list.error ?? metrics.error} />
 
@@ -102,6 +117,7 @@ export function PresetGallery() {
           </section>
         ))
       )}
+      </div>
     </main>
   );
 }

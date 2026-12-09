@@ -329,7 +329,7 @@ function DataSection() {
 export function SettingsPage() {
   return (
     <main>
-      <PageHeader photo="settings-roots" title="Settings" lead="Your mandate, your model budget and the rules the agents cannot change." />
+      <PageHeader photo="settings" title="Settings" lead="Your mandate, your budget and the rules the agents cannot change." />
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         <MandateSection />
         <AutonomySection />

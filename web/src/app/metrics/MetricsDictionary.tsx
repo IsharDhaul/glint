@@ -1,6 +1,8 @@
 "use client";
 
 import { Formula } from "@/components/ui/Formula";
+import { PageHeader } from "@/components/ui/PageHeader";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useMetrics } from "@/lib/api/hooks";
@@ -54,14 +56,23 @@ export function MetricsDictionary() {
   );
 
   return (
-    <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-title font-semibold">Metric dictionary</h1>
-        <p className="text-label text-muted">
-          Every metric Glint computes, with its formula, inputs, basis and unit.
-        </p>
-      </header>
-
+    <main>
+      <PageHeader
+        photo="metrics"
+        crumb={
+          <>
+            <Link href="/library" className="underline underline-offset-2">
+              Library
+            </Link>
+            <span aria-hidden>/</span>
+            <span>Metrics</span>
+          </>
+        }
+        title="Every metric, defined."
+        // The count is the registry's, so it appears only once the API has answered.
+        lead={`${metrics.data ? `${formatCount(all.length)} ${all.length === 1 ? "metric" : "metrics"}. ` : ""}Each shows its formula, its filing tags, its period and where it misleads.`}
+      />
+      <div className="mx-auto w-full max-w-290 space-y-4 px-4 pb-16 sm:px-10">
       <StatusBanner error={metrics.error} />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -108,6 +119,7 @@ export function MetricsDictionary() {
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 }

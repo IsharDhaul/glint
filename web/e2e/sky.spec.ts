@@ -601,7 +601,7 @@ test.describe("the sky is never straight behind a real figure", () => {
       await page.goto(`${path}?mock=ok`);
       await ready(page);
       await page.waitForLoadState("networkidle");
-      await expect(page.locator("[data-sky-header]")).toHaveCount(path === "/metrics" ? 0 : 1);
+      await expect(page.locator("[data-sky-header]")).toHaveCount(1); // every page has a header band (/metrics since WT-62)
       const result = await unshaded(page);
       // Home declares its acts and opens its body (WT-59); the others have not yet.
       expect(result.veiled).toBe(path !== "/");

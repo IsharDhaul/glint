@@ -35,7 +35,7 @@ export function LibraryPage() {
   const recent = useSyncExternalStore(recentStore.subscribe, recentStore.get, recentStore.server);
   return (
     <main>
-      <PageHeader photo="library-old-growth" title="Library" lead="Your saved work, and the reference pages behind every number Glint shows." />
+      <PageHeader photo="library" title="Library" lead="Saved work, starting screens, metric definitions and methods." />
       <div className="mx-auto w-full max-w-290 space-y-10 px-4 pb-16 sm:px-10">
         <ul aria-label="Library" className="grid gap-5 sm:grid-cols-2">
           {LIBRARY_DOORS.map((d) => (
