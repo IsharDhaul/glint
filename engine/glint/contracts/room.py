@@ -12,7 +12,9 @@ from glint.contracts.enums import (
     DecisionOutcome,
     Direction,
     FundMode,
+    KillCriterionKind,
     LimitStage,
+    NoActionReason,
     TradeAction,
 )
 from glint.contracts.fund import LimitResult
@@ -44,7 +46,50 @@ class Proposal(_Model):
     created_at: datetime
 
 
+class KillCriterion(_Model):
+    """One way the analyst would know the thesis is wrong (WT-64)."""
+
+    kind: KillCriterionKind
+    trigger: str | None = Field(
+        default=None,
+        description="exit_trigger: the trigger in WT-26's grammar (`stop_loss:-0.15`), which "
+        "the outcome reviews evaluate. Null for a filing condition.",
+    )
+    condition: str | None = Field(
+        default=None,
+        description="filing_condition: what a filing would show, in the analyst's words; the "
+        "next review reads it. Null for an exit trigger.",
+    )
+
+
+class KeyUnknown(_Model):
+    """Something the analyst doesn't know that would change the call (WT-64)."""
+
+    question: str
+    resolved_by: str = Field(description="The signal that would resolve it")
+
+
+class NoAction(_Model):
+    """Why a turn ended its debate with no action (WT-64, NEBULA.md N3)."""
+
+    reason: NoActionReason
+    forced: bool = Field(
+        description="True when code turned the answer into no action (`p_thesis` below "
+        "`abstain.min_p_thesis`); the model's own answer stays in `output`. False when the "
+        "analyst answered no action itself."
+    )
+    explanation: str | None = Field(
+        default=None, description="The analyst's words, or the rule code applied"
+    )
+    min_p_thesis: float | None = Field(
+        default=None, ge=0, le=1, description="The threshold in force, when forced"
+    )
+
+
 class AgentTurn(_Model):
+    """One turn. The decision fields (WT-64) are the analyst's choices, read from its answer:
+    null on risk and PM turns, on withheld turns and on rows stored before WT-64."""
+
     order: int
     agent: AgentRole
     model: str
@@ -53,6 +98,30 @@ class AgentTurn(_Model):
     grounded: bool
     withheld: bool
     created_at: datetime
+    p_thesis: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        description="The analyst's probability that the thesis plays out by the review "
+        "horizon. The agent's estimate, never a fact.",
+    )
+    upside: float | None = Field(
+        default=None,
+        description="The analyst's good-case price return over the review horizon, a fraction. "
+        "The agent's choice.",
+    )
+    downside: float | None = Field(
+        default=None,
+        description="The analyst's bad-case price return over the review horizon, a negative "
+        "fraction. The agent's choice.",
+    )
+    kill_criteria: list[KillCriterion] | None = Field(
+        default=None, description="1 to 3 on a proposal"
+    )
+    key_unknowns: list[KeyUnknown] | None = Field(default=None, description="At most 3")
+    no_action: NoAction | None = Field(
+        default=None, description="Set on the turn that ended the debate with no action"
+    )
 
 
 class LimitCheck(_Model):

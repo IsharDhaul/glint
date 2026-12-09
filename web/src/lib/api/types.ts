@@ -1144,7 +1144,11 @@ export interface components {
          * @enum {string}
          */
         AgentRole: "analyst" | "risk" | "pm";
-        /** AgentTurn */
+        /**
+         * AgentTurn
+         * @description One turn. The decision fields (WT-64) are the analyst's choices, read from its answer:
+         *     null on risk and PM turns, on withheld turns and on rows stored before WT-64.
+         */
         AgentTurn: {
             /** Order */
             order: number;
@@ -1169,6 +1173,33 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * P Thesis
+             * @description The analyst's probability that the thesis plays out by the review horizon. The agent's estimate, never a fact.
+             */
+            p_thesis?: number | null;
+            /**
+             * Upside
+             * @description The analyst's good-case price return over the review horizon, a fraction. The agent's choice.
+             */
+            upside?: number | null;
+            /**
+             * Downside
+             * @description The analyst's bad-case price return over the review horizon, a negative fraction. The agent's choice.
+             */
+            downside?: number | null;
+            /**
+             * Kill Criteria
+             * @description 1 to 3 on a proposal
+             */
+            kill_criteria?: components["schemas"]["KillCriterion"][] | null;
+            /**
+             * Key Unknowns
+             * @description At most 3
+             */
+            key_unknowns?: components["schemas"]["KeyUnknown"][] | null;
+            /** @description Set on the turn that ended the debate with no action */
+            no_action?: components["schemas"]["NoAction"] | null;
         };
         /**
          * AnswerLabel
@@ -1715,7 +1746,7 @@ export interface components {
          * DebateStatus
          * @enum {string}
          */
-        DebateStatus: "running" | "awaiting_decision" | "decided" | "blocked" | "withheld";
+        DebateStatus: "running" | "awaiting_decision" | "decided" | "blocked" | "withheld" | "no_action";
         /** DebateSummary */
         DebateSummary: {
             /**
@@ -2320,6 +2351,19 @@ export interface components {
          * @enum {string}
          */
         JobStatus: "queued" | "running" | "done" | "failed";
+        /**
+         * KeyUnknown
+         * @description Something the analyst doesn't know that would change the call (WT-64).
+         */
+        KeyUnknown: {
+            /** Question */
+            question: string;
+            /**
+             * Resolved By
+             * @description The signal that would resolve it
+             */
+            resolved_by: string;
+        };
         /** KeywordCount */
         KeywordCount: {
             /** Keyword */
@@ -2333,6 +2377,29 @@ export interface components {
             /** Boilerplate Skipped */
             boilerplate_skipped: number;
         };
+        /**
+         * KillCriterion
+         * @description One way the analyst would know the thesis is wrong (WT-64).
+         */
+        KillCriterion: {
+            kind: components["schemas"]["KillCriterionKind"];
+            /**
+             * Trigger
+             * @description exit_trigger: the trigger in WT-26's grammar (`stop_loss:-0.15`), which the outcome reviews evaluate. Null for a filing condition.
+             */
+            trigger?: string | null;
+            /**
+             * Condition
+             * @description filing_condition: what a filing would show, in the analyst's words; the next review reads it. Null for an exit trigger.
+             */
+            condition?: string | null;
+        };
+        /**
+         * KillCriterionKind
+         * @description How a kill criterion is checked (WT-64).
+         * @enum {string}
+         */
+        KillCriterionKind: "exit_trigger" | "filing_condition";
         /**
          * Kind
          * @enum {string}
@@ -2422,7 +2489,7 @@ export interface components {
          * @description Every fund event, in order, hash-chained (principle 12, WT-26).
          * @enum {string}
          */
-        LedgerEventType: "fund_init" | "mandate_version" | "proposal" | "limit_check" | "decision" | "order" | "fill" | "order_rejected" | "split_adjustment" | "ticker_frozen" | "nav" | "outcome_review" | "mode_change" | "kill_switch";
+        LedgerEventType: "fund_init" | "mandate_version" | "proposal" | "limit_check" | "decision" | "order" | "fill" | "order_rejected" | "split_adjustment" | "ticker_frozen" | "nav" | "outcome_review" | "mode_change" | "kill_switch" | "no_action";
         /** LedgerResponse */
         LedgerResponse: {
             /**
@@ -2900,6 +2967,35 @@ export interface components {
             /** Model */
             model: string;
         };
+        /**
+         * NoAction
+         * @description Why a turn ended its debate with no action (WT-64, NEBULA.md N3).
+         */
+        NoAction: {
+            reason: components["schemas"]["NoActionReason"];
+            /**
+             * Forced
+             * @description True when code turned the answer into no action (`p_thesis` below `abstain.min_p_thesis`); the model's own answer stays in `output`. False when the analyst answered no action itself.
+             */
+            forced: boolean;
+            /**
+             * Explanation
+             * @description The analyst's words, or the rule code applied
+             */
+            explanation?: string | null;
+            /**
+             * Min P Thesis
+             * @description The threshold in force, when forced
+             */
+            min_p_thesis?: number | null;
+        };
+        /**
+         * NoActionReason
+         * @description Why a debate ended with no action (WT-64). The analyst picks one; code sets
+         *     LOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml.
+         * @enum {string}
+         */
+        NoActionReason: "MISSING_DATA" | "STALE_DATA" | "CONFLICTING_FILINGS" | "LOW_PROBABILITY" | "NO_NEW_EVIDENCE";
         /**
          * NoteCode
          * @description Null reason codes (§2.4), one per null cell, stored in `metric_notes`.

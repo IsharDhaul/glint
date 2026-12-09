@@ -6043,6 +6043,85 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "p_thesis": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Thesis",
+            "description": "The analyst's probability that the thesis plays out by the review horizon. The agent's estimate, never a fact."
+          },
+          "upside": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upside",
+            "description": "The analyst's good-case price return over the review horizon, a fraction. The agent's choice."
+          },
+          "downside": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downside",
+            "description": "The analyst's bad-case price return over the review horizon, a negative fraction. The agent's choice."
+          },
+          "kill_criteria": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KillCriterion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kill Criteria",
+            "description": "1 to 3 on a proposal"
+          },
+          "key_unknowns": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KeyUnknown"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Unknowns",
+            "description": "At most 3"
+          },
+          "no_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoAction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on the turn that ended the debate with no action"
           }
         },
         "additionalProperties": false,
@@ -6057,7 +6136,8 @@
           "withheld",
           "created_at"
         ],
-        "title": "AgentTurn"
+        "title": "AgentTurn",
+        "description": "One turn. The decision fields (WT-64) are the analyst's choices, read from its answer:\nnull on risk and PM turns, on withheld turns and on rows stored before WT-64."
       },
       "AnswerLabel": {
         "type": "string",
@@ -7577,7 +7657,8 @@
           "awaiting_decision",
           "decided",
           "blocked",
-          "withheld"
+          "withheld",
+          "no_action"
         ],
         "title": "DebateStatus"
       },
@@ -9362,6 +9443,27 @@
         ],
         "title": "JobStatus"
       },
+      "KeyUnknown": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "resolved_by": {
+            "type": "string",
+            "title": "Resolved By",
+            "description": "The signal that would resolve it"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "resolved_by"
+        ],
+        "title": "KeyUnknown",
+        "description": "Something the analyst doesn't know that would change the call (WT-64)."
+      },
       "KeywordCount": {
         "properties": {
           "keyword": {
@@ -9393,6 +9495,53 @@
           "boilerplate_skipped"
         ],
         "title": "KeywordCount"
+      },
+      "KillCriterion": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/KillCriterionKind"
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger",
+            "description": "exit_trigger: the trigger in WT-26's grammar (`stop_loss:-0.15`), which the outcome reviews evaluate. Null for a filing condition."
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition",
+            "description": "filing_condition: what a filing would show, in the analyst's words; the next review reads it. Null for an exit trigger."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "KillCriterion",
+        "description": "One way the analyst would know the thesis is wrong (WT-64)."
+      },
+      "KillCriterionKind": {
+        "type": "string",
+        "enum": [
+          "exit_trigger",
+          "filing_condition"
+        ],
+        "title": "KillCriterionKind",
+        "description": "How a kill criterion is checked (WT-64)."
       },
       "Kind": {
         "type": "string",
@@ -9649,7 +9798,8 @@
           "nav",
           "outcome_review",
           "mode_change",
-          "kill_switch"
+          "kill_switch",
+          "no_action"
         ],
         "title": "LedgerEventType",
         "description": "Every fund event, in order, hash-chained (principle 12, WT-26)."
@@ -10980,6 +11130,64 @@
         ],
         "title": "NlScreenResponse",
         "description": "v2 (WT-13). A draft for the user to confirm; never run automatically."
+      },
+      "NoAction": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/NoActionReason"
+          },
+          "forced": {
+            "type": "boolean",
+            "title": "Forced",
+            "description": "True when code turned the answer into no action (`p_thesis` below `abstain.min_p_thesis`); the model's own answer stays in `output`. False when the analyst answered no action itself."
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation",
+            "description": "The analyst's words, or the rule code applied"
+          },
+          "min_p_thesis": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min P Thesis",
+            "description": "The threshold in force, when forced"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "forced"
+        ],
+        "title": "NoAction",
+        "description": "Why a turn ended its debate with no action (WT-64, NEBULA.md N3)."
+      },
+      "NoActionReason": {
+        "type": "string",
+        "enum": [
+          "MISSING_DATA",
+          "STALE_DATA",
+          "CONFLICTING_FILINGS",
+          "LOW_PROBABILITY",
+          "NO_NEW_EVIDENCE"
+        ],
+        "title": "NoActionReason",
+        "description": "Why a debate ended with no action (WT-64). The analyst picks one; code sets\nLOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml."
       },
       "NoteCode": {
         "type": "string",
