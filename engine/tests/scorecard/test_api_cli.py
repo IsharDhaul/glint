@@ -114,3 +114,21 @@ def test_cli_prints_books_and_notices_and_json(
     card = json.loads(r.output)
     assert card["price_return_only"] is True and len(card["books"]) == 4
     assert card["notices"][0]["code"] == "shadow_books"
+
+
+def test_cli_prints_a_screen_name_with_brackets_as_text(
+    data: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A user's screen name is text: Rich must not read "[quality]" as markup (dropping it) or
+    fail on "[/v1]". The run is back-dated so a book follows it and prints its name."""
+    monkeypatch.setattr(scorecard_cli.console, "width", 240)
+    _, db = _client(data, tmp_path)
+    _fund_with_a_real_run(data, db, sessions=6)
+    con = db.connect()
+    con.execute("UPDATE saved_screens SET name = 'Growth [quality] screen [/v1]'")
+    con.execute("UPDATE screen_runs SET run_at = '2025-01-01T00:00:00+00:00'")
+    con.close()
+    r = runner.invoke(cli, ["fund", "scorecard"], terminal_width=240)
+    assert r.exit_code == 0, r.output
+    assert "followed Growth [quality] screen [/v1] run of 2025-01-01" in r.output
+    assert "Fund holds:" not in r.output  # no position yet: nothing to list

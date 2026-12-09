@@ -61,7 +61,7 @@ class DebateRow:
     proposal_id: str
     status: str  # approved | resized | rejected | blocked | withheld | awaiting_decision | running
     decided: bool  # a decision by a person or the PM (not the limit checker, not an error)
-    cut: bool  # a limit check failed and allowed a smaller trade
+    cut: bool  # a limit check failed and the debate still traded, smaller (approved, resized)
     turns: int
     withheld_turns: int
     cost_usd: float
@@ -122,7 +122,7 @@ def debates(con: sqlite3.Connection, owner_id: str, fund_id: str) -> list[Debate
                 proposal_id=pid,
                 status=status,
                 decided=d is not None and d["actor"] not in (LIMIT_CHECKER, ROOM_ERROR),
-                cut=failed > 0 and status != "blocked",
+                cut=failed > 0 and status in ("approved", "resized"),
                 turns=len(turns),
                 withheld_turns=withheld,
                 cost_usd=sum(float(t["cost_usd"] or 0.0) for t in turns),
@@ -135,7 +135,12 @@ def debates(con: sqlite3.Connection, owner_id: str, fund_id: str) -> list[Debate
 
 
 def _fraction(x: object) -> float | None:
-    return float(x) if isinstance(x, int | float) and not isinstance(x, bool) else None
+    """A stored score in [0, 1]; anything else (absent, not a number, out of range) is not on
+    record. The answer schemas bound these fields, so an out-of-range value is a damaged row:
+    it is left out of calibration, never clipped into a bucket."""
+    if isinstance(x, bool) or not isinstance(x, int | float):
+        return None
+    return float(x) if 0.0 <= float(x) <= 1.0 else None
 
 
 @dataclass(frozen=True)

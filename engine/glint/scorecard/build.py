@@ -191,15 +191,21 @@ def _shadow_holdings(
     out: list[BookHolding] = []
     for t, q in sorted(result.holdings.items()):
         m = prices.mark(t, session)
+        notes: dict[str, CellNote] = {}
+        if m is None:
+            notes["weight"] = _note(NoteCode.MISSING_INPUT, f"{t} has no close to value it at")
+        elif m.frozen:  # as the fund flags a name that stopped trading (TICKER_FROZEN)
+            notes["weight"] = _note(
+                NoteCode.STALE_DATA,
+                f"{t} has no close on {session}: valued at its last close, {m.close_date}.",
+            )
         out.append(
             BookHolding(
                 ticker=t,
                 cik=prices.company(t).cik,
                 weight=None if m is None else q * m.close / value,
-                rank=result.ranks.get(t),
-                notes={}
-                if m is not None
-                else {"weight": _note(NoteCode.MISSING_INPUT, f"{t} has no close to value it at")},
+                rank=result.entry_ranks.get(t),
+                notes=notes,
             )
         )
     return out
@@ -395,6 +401,7 @@ def _fund_book(
     nav: Sequence[NavPoint],
     spy_total: float | None,
     cfg: ScorecardSettings,
+    idle: CellNote | None = None,
 ) -> ScorecardBook:
     fills = books.fills(con, owner_id, fund.id)  # fills on the ledger, in order
     _, positions, _ = views.positions(con, owner_id, fund, prices)
@@ -414,6 +421,7 @@ def _fund_book(
             )
             for p in positions
         ],
+        idle=idle,
     )
 
 
@@ -425,12 +433,16 @@ def _shadow_book(
     prices: PriceBook,
     spy_total: float | None,
     cfg: ScorecardSettings,
+    unpriced: CellNote | None = None,
 ) -> tuple[ScorecardBook, list[ScorecardNotice]]:
     """One shadow book and what it has to admit: sessions with no run, runs without ranks,
-    runs carried forward."""
+    runs carried forward. `unpriced`: the build can't price the fund's sessions, so the book
+    wasn't run at all."""
     ranked_only = book_id is ScorecardBookId.SCREEN_RULES
     idle: CellNote | None = None
-    if not runs:
+    if unpriced is not None:
+        idle = unpriced
+    elif not runs:
         idle = _note(NoteCode.MISSING_INPUT, "No saved-screen run is stored yet.")
     elif ranked_only and not any(r.ranked for r in runs):
         idle = _note(
@@ -465,7 +477,7 @@ def _shadow_book(
                 book_id,
             )
         )
-    carried = sum(u.sessions - 1 for u in result.uses.values())
+    carried = result.sessions_carried
     if carried:
         notices.append(
             _notice(
@@ -547,10 +559,14 @@ def scorecard(
         )
     ]
 
+    empty = None if latest else _early("The fund has no processed session yet.")
     spy_points = _spy_points(nav, fund.starting_capital)
     spy_total = stats.total_return([v for _, v, _ in spy_points]) if spy_points else None
+    no_spy = _note(NoteCode.MISSING_INPUT, "SPY has no close on a session since inception.")
     all_books = [
-        _fund_book(con, owner_id, fund, prices=prices, nav=nav, spy_total=spy_total, cfg=cfg),
+        _fund_book(
+            con, owner_id, fund, prices=prices, nav=nav, spy_total=spy_total, cfg=cfg, idle=empty
+        ),
         book(
             ScorecardBookId.SPY,
             spy_points or [],
@@ -559,9 +575,7 @@ def scorecard(
             cfg,
             start=sessions[0] if spy_points else None,
             holdings=[],
-            idle=None
-            if spy_points
-            else _note(NoteCode.MISSING_INPUT, "SPY has no close on a session since inception."),
+            idle=empty or (None if spy_points else no_spy),
         ),
     ]
     plans = (
@@ -574,18 +588,30 @@ def scorecard(
             shadow.screen_rules(prices, mandate, cfg.top_n, cfg.exit_rank),
         ),
     )
-    for book_id, decide in plans:
-        result = shadow.simulate(
-            sessions,
-            fund.starting_capital,
-            runs,
-            prices,
-            mandate,
-            decide=decide,
-            ranked_only=book_id is ScorecardBookId.SCREEN_RULES,
+    # A build that ends before the fund's latest session can't price those sessions: a shadow
+    # book marked at carried-forward closes would be a flat line that reads as a result.
+    unpriced = empty
+    if latest is not None and (not prices.calendar or prices.latest < latest):
+        ends = prices.latest if prices.calendar else "no session"
+        unpriced = _note(
+            NoteCode.MISSING_INPUT,
+            f"Build {prices.build_id}'s prices end at {ends}, before the fund's latest session"
+            f" ({latest}): the shadow books need every session's closes.",
         )
+    for book_id, decide in plans:
+        result = shadow.ShadowResult()
+        if unpriced is None:
+            result = shadow.simulate(
+                sessions,
+                fund.starting_capital,
+                runs,
+                prices,
+                mandate,
+                decide=decide,
+                ranked_only=book_id is ScorecardBookId.SCREEN_RULES,
+            )
         made, said = _shadow_book(
-            book_id, result, runs, prices=prices, spy_total=spy_total, cfg=cfg
+            book_id, result, runs, prices=prices, spy_total=spy_total, cfg=cfg, unpriced=unpriced
         )
         all_books.append(made)
         notices += said

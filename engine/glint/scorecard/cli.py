@@ -46,6 +46,12 @@ def _fmt(v: ScoreValue, *, signed: bool = True) -> str:
             return f"{v.value:.2f}"
 
 
+def _plain(text: str) -> None:
+    """Print text that carries user-written names (a screen's name) as text: Rich would read
+    "[quality]" in a name as markup and drop it, or fail on "[/x]"."""
+    console.print(text, markup=False, highlight=False)
+
+
 def load(db: Path | None = None) -> tuple[Scorecard, str] | None:
     """(the owner's scorecard, build id) on the current build (or `db`); None with no fund."""
     paths = Paths.from_settings()
@@ -101,20 +107,22 @@ def render(card: Scorecard, build_id: str) -> None:
     console.print(books)
     for b in card.books:
         if b.total_return.value is None and b.total_return.note is not None:
-            console.print(f"  {b.label}: — {b.total_return.note.message}")
+            _plain(f"  {b.label}: — {b.total_return.note.message}")
         for u in b.runs:
-            console.print(
+            _plain(
                 f"  {b.label}: followed {u.screen_name} run of {u.run_at:%Y-%m-%d %H:%M}Z"
                 f" (build {u.build_id}) from {u.first_session} to {u.last_session},"
                 f" {u.carried_forward} carried forward, {'ranked' if u.ranked else 'no ranks'}"
             )
-        if b.holdings and b.shadow:
+        if b.holdings:
             names = ", ".join(
-                h.ticker + (f" {h.weight:.1%}" if h.weight is not None else "")
+                h.ticker
+                + (f" {h.weight:.1%}" if h.weight is not None else "")
+                + (f" (rank {h.rank})" if h.rank is not None else "")
                 for h in b.holdings[:12]
             )
             more = f" … and {len(b.holdings) - 12} more" if len(b.holdings) > 12 else ""
-            console.print(f"  {b.label} holds: {names}{more}")
+            _plain(f"  {b.label} holds: {names}{more}")
 
     p = card.process
     debates = ", ".join(f"{k} {n}" for k, n in p.debates.items() if n) or "none"
@@ -145,7 +153,7 @@ def render(card: Scorecard, build_id: str) -> None:
     console.print("\nNotices")
     for n in card.notices:
         where = f" ({n.book.value})" if n.book else ""
-        console.print(f"  {n.code.value}{where}: {n.message}")
+        _plain(f"  {n.code.value}{where}: {n.message}")
 
 
 @app.callback(invoke_without_command=True)

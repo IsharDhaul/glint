@@ -70,7 +70,7 @@ def test_books_match_the_hand_computed_returns(replayed: tuple[Path, str]) -> No
     assert b[ScorecardBookId.SPY].total_return.value == pytest.approx(416 / 400 - 1, abs=1e-9)
     ew, rules = b[ScorecardBookId.EQUAL_WEIGHT_SCREEN], b[ScorecardBookId.SCREEN_RULES]
     assert ew.total_return.value == pytest.approx(110629.377 / CAPITAL - 1, abs=1e-9)
-    assert rules.total_return.value == pytest.approx(103561.749 / CAPITAL - 1, abs=1e-9)
+    assert rules.total_return.value == pytest.approx(103555.7745 / CAPITAL - 1, abs=1e-9)
     assert ew.excess_return_vs_spy.value == pytest.approx(0.10629377 - 0.04, abs=1e-9)
     assert [p.value for p in ew.points][5] == pytest.approx(104701.55, abs=1e-9)
     assert [b.shadow for b in card.books] == [False, True, True, True]
@@ -95,7 +95,7 @@ def test_runs_followed_and_carried_forward_are_reported(replayed: tuple[Path, st
         ("Alpha", D[0], D[5], 5, True), ("Beta", D[2], D[9], 7, True), ("Alpha", D[6], D[9], 3, True),
     ]  # fmt: skip
     notice = next(n for n in card.notices if n.code is ScorecardNoticeCode.CARRIED_FORWARD)
-    assert "15 sessions had no new screen run" in notice.message
+    assert "7 sessions had no new screen run" in notice.message  # of ten; new at D[0], D[2], D[6]
     assert (ScorecardNoticeCode.SHADOW_BOOKS, None) in codes(card)
     assert "not backtests" in card.notices[0].message
 
@@ -376,3 +376,89 @@ def test_another_owners_screens_and_debates_never_show(tmp_path: Path) -> None:
     assert [d.cost_usd for d in read.debates(con, "o2", "f2")] == [9.0]
     assert read.debates(con, "o2", f.id) == [] and read.cost_by_month(con, "o2", f.id) == []
     con.close()
+
+
+# --- review fixes --------------------------------------------------------------------------------
+
+
+def test_a_rejected_debate_with_a_failed_check_is_not_an_order_cut(tmp_path: Path) -> None:
+    """ "Orders the checker cut" counts debates that still traded, smaller: a failed check on a
+    debate that was then rejected, or never decided, left no order to cut."""
+    con, owner, path = fund(tmp_path, prices())
+    f = store.current(con, owner)
+    assert f is not None
+    plant_debate(con, owner, f.id, "cut", outcome="resize", failed_checks=1)
+    plant_debate(con, owner, f.id, "cut2", outcome="approve", failed_checks=2)
+    plant_debate(con, owner, f.id, "rejected", outcome="reject", failed_checks=1)
+    plant_debate(con, owner, f.id, "open", outcome=None, failed_checks=1)
+    plant_debate(
+        con, owner, f.id, "blocked", outcome="reject", actor="limit_checker", failed_checks=1
+    )
+    con.close()
+    assert card_for(path, owner).process.orders_cut.value == 2
+
+
+def test_a_holding_shows_the_rank_it_entered_on(tmp_path: Path) -> None:
+    """AAA enters ranked 1; a later run ranks it 2. The contract's `rank` is the entry rank."""
+    con, owner, path = fund(tmp_path, prices())
+    store_runs(con, owner, [run("Alpha", D[0], ["AAA", "BBB"]), run("Alpha", D[4], ["BBB", "AAA"])])
+    con.close()
+    rules = by_id(card_for(path, owner))[ScorecardBookId.SCREEN_RULES]
+    assert {h.ticker: h.rank for h in rules.holdings} == {"AAA": 1, "BBB": 2}
+    ew = by_id(card_for(path, owner))[ScorecardBookId.EQUAL_WEIGHT_SCREEN]
+    assert all(h.rank is None for h in ew.holdings)  # the equal-weight book has no entry rank
+
+
+def test_a_score_outside_zero_to_one_is_left_out_not_clipped(tmp_path: Path) -> None:
+    """A damaged conviction (1.7) must not take the scorecard down or land in the top bucket."""
+    con, owner, path = fund(tmp_path, prices())
+    f = store.current(con, owner)
+    assert f is not None
+    plant_debate(con, owner, f.id, "ok", conviction=0.8, review=(0.10, 0.02))
+    plant_debate(con, owner, f.id, "bad", conviction=1.7, review=(0.10, 0.02))
+    plant_debate(con, owner, f.id, "badp", conviction=0.6, p_thesis=-0.2, review=(0.10, 0.02))
+    con.close()
+    card = card_for(path, owner)
+    assert card.matured_decisions == 3
+    cal = card.calibration
+    assert cal.method == "conviction_buckets" and cal.matured == 2  # the 1.7 is not bucketed
+    assert [b.matured for b in cal.buckets] == [0, 0, 1, 1]
+
+
+def test_a_build_that_ends_before_the_funds_latest_session_runs_no_shadow_book(
+    tmp_path: Path,
+) -> None:
+    """Read on a build whose prices stop at D[6], a fund processed to D[9] gets no shadow book
+    at all: marking three sessions at carried-forward closes would read as a flat result."""
+    con, owner, path = fund(tmp_path, prices())
+    store_runs(con, owner, RUNS)
+    con.close()
+    ro = read.read_only(path)
+    f = store.current(ro, owner)
+    assert f is not None
+    card = scorecard(ro, owner, f, prices(end=6))
+    ro.close()
+    for book_id in (ScorecardBookId.EQUAL_WEIGHT_SCREEN, ScorecardBookId.SCREEN_RULES):
+        b = by_id(card)[book_id]
+        note = b.total_return.note
+        assert b.total_return.value is None and note is not None and b.points == []
+        assert f"prices end at {D[6]}" in note.message and str(D[9]) in note.message
+    assert by_id(card)[ScorecardBookId.FUND].total_return.value is not None  # its own NAV rows
+
+
+def test_a_holding_valued_at_a_stale_close_says_so(tmp_path: Path) -> None:
+    """EEE trades through D[6] and then stops. The equal-weight book still holds it at D[9],
+    valued at its D[6] close, and the holding carries that as a note."""
+    book = prices({"EEE": [10, 10, 10, 10, 10, 10, 12]})
+    con, owner, path = fund(tmp_path, book)
+    store_runs(con, owner, [run("Alpha", D[0], ["AAA", "EEE"])])
+    con.close()
+    ro = read.read_only(path)
+    f = store.current(ro, owner)
+    assert f is not None
+    card = scorecard(ro, owner, f, book)
+    ro.close()
+    held = {h.ticker: h for h in by_id(card)[ScorecardBookId.EQUAL_WEIGHT_SCREEN].holdings}
+    note = held["EEE"].notes["weight"]
+    assert note.code.value == "STALE_DATA" and str(D[6]) in note.message
+    assert held["EEE"].weight is not None and held["AAA"].notes == {}

@@ -47,17 +47,30 @@ def calendar() -> list[date]:
     return out
 
 
-def prices(extra: dict[str, list[float]] | None = None) -> PriceBook:
+def prices(
+    extra: dict[str, list[float]] | None = None,
+    *,
+    splits: dict[str, list[Split]] | None = None,
+    sectors: dict[str, Sector] | None = None,
+    end: int | None = None,
+) -> PriceBook:
     """Flat history at each name's `D[0]` close, then the scenario closes. `extra`: more names
-    (ten scenario closes each), with no sector unless it is in SECTORS."""
+    (up to ten scenario closes each; fewer: the name stops trading), with their own `splits`
+    and `sectors`. `end`: a build whose prices stop after scenario session `D[end]`."""
     cal = calendar()
     history = len(cal) - len(D)
+    if end is not None:
+        cal = cal[: history + end + 1]
     closes = {
-        t: [float(cs[0])] * history + [float(c) for c in cs]
+        t: ([float(cs[0])] * history + [float(c) for c in cs])[: len(cal)]
         for t, cs in {**SCENARIO_CLOSES, **(extra or {})}.items()
     }
     return price_book(
-        cal, closes, splits={"BBB": [Split(D[4], 1.0, 2.0)]}, sectors=SECTORS, build_id="wt63"
+        cal,
+        closes,
+        splits={"BBB": [Split(D[4], 1.0, 2.0)], **(splits or {})},
+        sectors={**SECTORS, **(sectors or {})},
+        build_id="wt63",
     )
 
 

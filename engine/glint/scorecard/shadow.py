@@ -20,6 +20,11 @@ session with no new run carries the last one forward.
 3. Mark: cash + each holding at its close (a name that stopped trading at its last close).
 4. Decide after the close; the orders fill at the next session's close.
 
+**Placing an order** follows the broker's submit rules: a name with no close that session
+(it has stopped trading, or has no bars) can't be traded; quantities are whole shares, rounded
+down; less than one share is no order; selling a whole position sells exactly what is held,
+fraction included.
+
 **Equal-weight screen.** Every name in the usable runs (all saved screens; each ticker once),
 in equal weight: (1 − the mandate's cash floor) ÷ the number of names, in whole shares at this
 close. It trades at the first session a run is usable, then at the first session on or after
@@ -29,7 +34,10 @@ close. It trades at the first session a run is usable, then at the first session
 a name's rank is its best rank across those runs. Each session: a holding leaves when it ranks
 below `exit_rank` or drops out of the screens; a name ranked 1..`top_n` that isn't held enters
 at (1 − cash floor) ÷ `top_n`. Every trade is sized through the mandate's limit checker
-(`glint.fund.limits.check`, a pure function), turnover cap included. Exits are sized first,
+(`glint.fund.limits.check`, a pure function), turnover cap included, against a book that
+already holds the orders placed earlier in the same session (as the agent room's book does,
+`glint.agents.inputs.fund_state`), so two entries can't together cross a limit either would
+pass alone. Exits are sized first,
 then entries in rank order. An exit the limits cut sells what they allow and finishes on a later
 session. An entry that the session's earlier trades leave less room for (the daily turnover
 cap) waits for the next session, so it isn't bought at a sliver; an entry the limits cut for any
@@ -71,10 +79,15 @@ class ScreenRun:
     ranks: tuple[RankedName, ...] | None  # rank order; None: not stored or no rank block
 
     @property
+    def at(self) -> datetime:
+        """`run_at` in UTC (a stamp without a zone is read as UTC, as the app writes them)."""
+        at = self.run_at if self.run_at.tzinfo is not None else self.run_at.replace(tzinfo=UTC)
+        return at.astimezone(UTC)
+
+    @property
     def run_date(self) -> date:
         """The run's date in UTC: the first session it may be used for."""
-        at = self.run_at if self.run_at.tzinfo is not None else self.run_at.replace(tzinfo=UTC)
-        return at.astimezone(UTC).date()
+        return self.at.date()
 
     @property
     def ranked(self) -> bool:
@@ -85,7 +98,7 @@ def usable_runs(runs: Sequence[ScreenRun], session: date) -> list[ScreenRun]:
     """Per saved screen, the newest run dated on or before `session`. A run dated after the
     session is never used for it (N2); ordered by screen name, then id."""
     latest: dict[str, ScreenRun] = {}
-    for r in sorted(runs, key=lambda r: (r.run_at, r.run_id)):
+    for r in sorted(runs, key=lambda r: (r.at, r.run_id)):
         if r.run_date <= session:
             latest[r.screen_id] = r
     return sorted(latest.values(), key=lambda r: (r.screen_name, r.screen_id))
@@ -119,7 +132,9 @@ class ShadowResult:
     uses: dict[str, RunUse] = field(default_factory=dict[str, RunUse])  # by run id
     sessions_without_run: int = 0  # sessions before any usable run
     sessions_unranked: int = 0  # screen rules: runs usable, none with ranks
+    sessions_carried: int = 0  # sessions with a usable run and no run new that session
     ranks: dict[str, int] = field(default_factory=dict[str, int])  # latest best rank by ticker
+    entry_ranks: dict[str, int] = field(default_factory=dict[str, int])  # rank when it entered
     pending: list[Order] = field(default_factory=list[Order])  # placed after the last session
     rejected: list[tuple[date, str, str]] = field(default_factory=list[tuple[date, str, str]])
 
@@ -237,6 +252,8 @@ def simulate(
             if usable and not any(r.ranked for r in usable):
                 out.sessions_unranked += 1
             usable = [r for r in usable if r.ranked]
+        if usable and all(r.run_id in out.uses for r in usable):
+            out.sessions_carried += 1
         for r in usable:
             use = out.uses.get(r.run_id)
             if use is None:
@@ -250,6 +267,32 @@ def simulate(
 
 
 # --- the two books ------------------------------------------------------------------------------
+
+
+def _place(
+    orders: list[Order],
+    out: ShadowResult,
+    session: date,
+    prices: PriceBook,
+    *,
+    ticker: str,
+    side: OrderSide,
+    quantity: float,
+    held: float,
+) -> float:
+    """Place an order as the broker's submit would take it; returns the quantity placed (0: no
+    order). A refusal the broker would record is recorded in `out.rejected`."""
+    if prices.close(ticker, session) is None:
+        out.rejected.append((session, ticker, f"no close on {session}: it can't be traded"))
+        return 0.0
+    if side is OrderSide.SELL and quantity >= held - QUANTITY_EPSILON:
+        q = held  # the whole position, fraction included
+    else:
+        q = _whole(quantity)
+        if q < 1:
+            return 0.0
+    orders.append(Order(ticker, side, q, session))
+    return q
 
 
 def _rebalance_sessions(sessions: Sequence[date], prices: PriceBook, day: int) -> set[date]:
@@ -286,13 +329,16 @@ def equal_weight(
                 targets[t] = _whole(weight * st.value / close)
         for t, held in sorted(st.qty.items()):
             if t not in names:
-                orders.append(Order(t, OrderSide.SELL, held, session))
+                _place(orders, out, session, prices, ticker=t, side=OrderSide.SELL,
+                       quantity=held, held=held)  # fmt: skip
             elif t in targets and held - targets[t] > QUANTITY_EPSILON:
-                orders.append(Order(t, OrderSide.SELL, held - targets[t], session))
+                _place(orders, out, session, prices, ticker=t, side=OrderSide.SELL,
+                       quantity=held - targets[t], held=held)  # fmt: skip
         for t, target in targets.items():
-            buy = _whole(target - st.qty.get(t, 0.0))
-            if buy >= 1:
-                orders.append(Order(t, OrderSide.BUY, buy, session))
+            held = st.qty.get(t, 0.0)
+            if target - held > QUANTITY_EPSILON:
+                _place(orders, out, session, prices, ticker=t, side=OrderSide.BUY,
+                       quantity=target - held, held=held)  # fmt: skip
         return orders
 
     return decide
@@ -309,13 +355,55 @@ def _limit_book(st: _State, session: date, prices: PriceBook, traded: float) -> 
     )
 
 
-def _quote(prices: PriceBook, ticker: str, session: date) -> limits.Quote:
-    m = prices.mark(ticker, session)
-    return limits.Quote(
-        close=None if m is None else m.close,
-        close_date=None if m is None else m.close_date,
-        adv=prices.adv(ticker, session),
-    )
+@dataclass
+class _Working:
+    """The book as it will stand once this session's orders fill, at this session's closes.
+    Each order placed is applied to it before the next is checked (principle 11: two entries
+    can't together cross a limit either would pass alone)."""
+
+    session: date
+    prices: PriceBook
+    mandate: Mandate
+    book: _State
+    traded: float = 0.0
+
+    def check(
+        self, ticker: str, target: float, *, fresh: bool = False
+    ) -> tuple[float, float] | None:
+        """(shares to trade, size) at the largest size the limits allow. `fresh`: as if
+        nothing had traded yet this session. None: the name has no close today."""
+        close = self.prices.close(ticker, self.session)
+        if close is None:
+            return None
+        book = _limit_book(self.book, self.session, self.prices, 0.0 if fresh else self.traded)
+        quote = limits.Quote(close, self.session, self.prices.adv(ticker, self.session))
+        sector = self.prices.company(ticker).sector
+        trade = limits.ProposedTrade(ticker, sector, Direction.LONG, target)
+        # The checker measures how old the traded name's close is. The name has a close this
+        # session, so this session is all the calendar it needs.
+        px = limits.Prices(self.session, (self.session,), {ticker: quote})
+        result = limits.check(book, trade, px, self.mandate, LimitStage.PROPOSAL)
+        allowed = target if result.passed else result.max_size
+        return limits.order_quantity(book, ticker, close, allowed), allowed
+
+    def apply(self, ticker: str, side: OrderSide, q: float) -> None:
+        """Count a placed order as filled at this session's close, as the agent room's book
+        does for orders waiting to fill (`glint.agents.inputs.fund_state`)."""
+        close = self.prices.close(ticker, self.session)
+        assert close is not None
+        slip = self.mandate.limits.slippage_bps / 10_000
+        commission = self.mandate.limits.commission_per_order
+        self.traded += q * close
+        if side is OrderSide.BUY:
+            self.book.cash -= q * close * (1 + slip) + commission
+            self.book.qty[ticker] = self.book.qty.get(ticker, 0.0) + q
+            return
+        self.book.cash += q * close * (1 - slip) - commission
+        left = self.book.qty[ticker] - q
+        if left <= QUANTITY_EPSILON:
+            self.book.qty.pop(ticker)
+        else:
+            self.book.qty[ticker] = left
 
 
 def screen_rules(prices: PriceBook, mandate: Mandate, top_n: int, exit_rank: int) -> Decide:
@@ -333,50 +421,35 @@ def screen_rules(prices: PriceBook, mandate: Mandate, top_n: int, exit_rank: int
             for n in r.ranks or ():
                 best[n.ticker] = min(best.get(n.ticker, n.rank), n.rank)
         out.ranks = dict(best)
-        calendar = tuple(prices.sessions(None, session))
-        traded = 0.0
+        copy = _State(cash=st.cash, qty=dict(st.qty), peak=st.peak, value=st.value)
+        work = _Working(session, prices, mandate, copy)
         orders: list[Order] = []
 
-        def check(ticker: str, target: float, already: float) -> tuple[float, float, float] | None:
-            """(shares to trade, reference close, size) at the largest size the limits allow,
-            with `already` traded this session."""
-            book = _limit_book(st, session, prices, already)
-            quote = _quote(prices, ticker, session)
-            if quote.close is None:
-                return None
-            sector = prices.company(ticker).sector
-            trade = limits.ProposedTrade(ticker, sector, Direction.LONG, target)
-            px = limits.Prices(session, calendar, {ticker: quote})
-            result = limits.check(book, trade, px, mandate, LimitStage.PROPOSAL)
-            allowed = target if result.passed else result.max_size
-            return limits.order_quantity(book, ticker, quote.close, allowed), quote.close, allowed
+        def place(ticker: str, side: OrderSide, quantity: float, held: float) -> float:
+            q = _place(
+                orders, out, session, prices, ticker=ticker, side=side, quantity=quantity, held=held
+            )
+            if q:
+                work.apply(ticker, side, q)
+            return q
 
-        exits = [
-            t for t in sorted(st.qty) if t not in passing or best.get(t, exit_rank + 1) > exit_rank
-        ]
-        for t in exits:
-            found = check(t, 0.0, traded)
+        for t in sorted(st.qty):
+            if t in passing and best.get(t, exit_rank + 1) <= exit_rank:
+                continue  # still in the screens and inside the band: held
+            found = work.check(t, 0.0)
+            # no close today: `_place` records that it can't be traded, and it stays held
+            place(t, OrderSide.SELL, st.qty[t] if found is None else -found[0], st.qty[t])
+        for rank, t in sorted((r, t) for t, r in best.items() if r <= top_n and t not in st.qty):
+            found = work.check(t, size)
             if found is None:
                 continue
-            q, close, _ = found
-            held = st.qty[t]
-            sell = held if -q >= held - QUANTITY_EPSILON else _whole(-q)
-            if sell > QUANTITY_EPSILON:
-                orders.append(Order(t, OrderSide.SELL, sell, session))
-                traded += sell * close
-        entries = sorted((r, t) for t, r in best.items() if r <= top_n and t not in st.qty)
-        for _, t in entries:
-            found = check(t, size, traded)
-            if found is None:
-                continue
-            q, close, allowed = found
-            fresh = check(t, size, 0.0)  # the size a session with nothing traded yet allows
-            if fresh is not None and fresh[2] > allowed + limits.SIZE_STEP:
-                continue  # today's earlier trades are what cut it: it enters another session
-            buy = _whole(q)
-            if buy >= 1:
-                orders.append(Order(t, OrderSide.BUY, buy, session))
-                traded += buy * close
+            q, allowed = found
+            if allowed < size - limits.SIZE_STEP and work.traded > 0:
+                fresh = work.check(t, size, fresh=True)
+                if fresh is not None and fresh[1] > allowed + limits.SIZE_STEP:
+                    continue  # today's earlier trades are what cut it: it enters another session
+            if place(t, OrderSide.BUY, q, 0.0):
+                out.entry_ranks[t] = rank
         return orders
 
     return decide
