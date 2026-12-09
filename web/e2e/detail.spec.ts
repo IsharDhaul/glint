@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// The screener's company detail (docs/design/HANDOFF.md §5, WT-44): photo header, a verdict
-// sentence and one tile per filter when opened from a screen, the price chart against SPY, and
-// the next-step bar.
+// The screener's company detail (docs/design/HANDOFF.md §5, WT-44; the Detail artboard, WT-62):
+// the header on the sky with the price and market cap in it, a verdict sentence and one tile per
+// filter when opened from a screen, the price chart against SPY, and the next-step bar.
 
 async function openFromScreen(page: import("@playwright/test").Page) {
   await page.goto("/screener?mock=ok&preset=cash-rich-smallcaps");
@@ -24,10 +24,15 @@ test("opened from a screen: a verdict sentence and one tile per filter", async (
   await expect(page.getByRole("link", { name: /Back to Cash-rich small caps/ }).first()).toBeVisible();
 });
 
-test("opened on its own: no verdict, the header on the forest floor, sections as cards", async ({ page }) => {
+test("opened on its own: no verdict, the header on the sky with the price and market cap in it, sections as cards", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
-  await expect(page.locator('[data-backdrop="screener-floor"]')).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("SYN0001 Synthetic Co 0001");
+  const header = page.locator('[data-backdrop="screener-floor"]');
+  await expect(header).toBeVisible();
+  // The Detail artboard: price and market cap sit in the header, at the right of the name.
+  await expect(header.getByRole("term")).toHaveText(["Price", "Market cap"]);
+  await expect(header.getByRole("definition")).toHaveText(["$27.94", "$1.53B"]);
+  await expect(page.getByRole("region", { name: "Key metrics" }).getByRole("definition")).toHaveCount(5);
   await expect(page.locator("[data-verdict]")).toHaveCount(0);
   for (const name of ["Flags", "Price", "History", "All metrics", "Company details", "Sources"]) await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
 });

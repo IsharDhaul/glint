@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, type ReactNode } from "react";
 import { PriceChart, type PriceSeries } from "@/components/charts/PriceChart";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { Icon } from "@/components/ui/Icon";
 import { NullValue } from "@/components/ui/NullValue";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -154,6 +155,7 @@ export function FundPage() {
   }, [nav.data]);
   const held = positions.data?.positions ?? [];
   const gap = s?.return_since_inception != null && s.spy_return_since_inception != null ? s.return_since_inception - s.spy_return_since_inception : null;
+  useSkyOpen(); // every figure is on a card; the header's are on the band's own shade
 
   return (
     <main>

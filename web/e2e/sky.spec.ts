@@ -598,7 +598,7 @@ test.describe("the sky is never straight behind a real figure", () => {
 
   // Pages that have put every figure on a card or a well and opened their body (useSkyOpen, WT-62).
   // The rest keep the veil until they do.
-  const OPEN = new Set(["/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library"]);
+  const OPEN = new Set(["/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/screener/SYN0001", "/fund"]);
   for (const path of ["/settings", "/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/saved", "/screener/SYN0001", "/metrics", "/fund", "/"]) {
     test(`${path}: every figure has a card, a well, the body's veil or the band's text shade behind it`, async ({ page }) => {
       await page.goto(`${path}?mock=ok`);

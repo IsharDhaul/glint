@@ -8,6 +8,7 @@ import { CompanyView, KEY_METRICS } from "@/components/company/CompanyView";
 import { Figures } from "@/components/company/Figures";
 import { PriceSection } from "@/components/company/PriceSection";
 import { RedFlags } from "@/components/company/RedFlags";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBanner } from "@/components/screener/StatusBanner";
@@ -35,6 +36,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
   const metrics = useMetrics();
   const snapshot = useSnapshot();
   const err = company.error ?? metrics.error;
+  useSkyOpen(); // every figure is on a card; the header's price and market cap carry the band's shade
 
   const defs = useMemo(() => metricMap(metrics.data?.metrics ?? []), [metrics.data]);
   const engine = useMemo(() => (snapshot.data && metrics.data ? new ScreenEngine(snapshot.data, defs) : null), [snapshot.data, metrics.data, defs]);
@@ -90,13 +92,23 @@ export function CompanyPage({ ticker }: { ticker: string }) {
         title={
           c ? (
             <>
-              <span className="num">{shown}</span> {shownName(c)}
+              {/* The ticker in the accent, smaller than the name (the Detail artboard). */}
+              <span className="num align-middle text-figure-xl font-semibold text-brand">{shown}</span> {shownName(c)}
             </>
           ) : (
             shown
           )
         }
         lead={c ? [c.sector, c.exchange].filter(Boolean).join(", ") : undefined}
+        // Price and market cap sit in the header, at the right of the name. `sky-text` is the
+        // band's shade for anything set on the sky (a figure is never straight on it).
+        actions={
+          company.data && metrics.data ? (
+            <div className="sky-text">
+              <Figures data={company.data} defs={defs} screen={null} large />
+            </div>
+          ) : undefined
+        }
       />
       <div className="mx-auto w-full max-w-290 flex-1 space-y-6 px-4 pb-10 sm:px-10">
         {err ? (
@@ -109,18 +121,16 @@ export function CompanyPage({ ticker }: { ticker: string }) {
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-              <Figures data={company.data} defs={defs} screen={null} />
-              {check && check.filters.length > 0 && screen && (
-                <p data-verdict className="min-w-0 flex-1 basis-96 font-display text-headline font-medium text-ink">
-                  {!check.inUniverse
-                    ? `Outside the universe of ${screen.name}, so its filters weren't checked.`
-                    : check.failed.length === 0
-                      ? `Passes all ${formatCount(check.filters.length)} of ${screen.name}'s filters.`
-                      : `Passes ${formatCount(check.passedCount)} of ${formatCount(check.filters.length)} in ${screen.name}. Fails ${check.failed.map((f) => filterName(f.node)).join(", ")}.`}
-                </p>
-              )}
-            </div>
+            {check && check.filters.length > 0 && screen && (
+              // The verdict in one line, in the accent when every filter passes (the Detail artboard).
+              <p data-verdict className={`max-w-205 font-display text-title font-medium ${check.inUniverse && check.failed.length === 0 ? "text-brand" : "text-ink"}`}>
+                {!check.inUniverse
+                  ? `Outside the universe of ${screen.name}, so its filters weren't checked.`
+                  : check.failed.length === 0
+                    ? `Passes all ${formatCount(check.filters.length)} of ${screen.name}'s filters.`
+                    : `Passes ${formatCount(check.passedCount)} of ${formatCount(check.filters.length)} in ${screen.name}. Fails ${check.failed.map((f) => filterName(f.node)).join(", ")}.`}
+              </p>
+            )}
             {gaps.length > 0 && (
               <div role="note" data-testid="key-gaps" className="space-y-1 rounded-panel border border-line bg-paper px-4 py-3 text-label">
                 <p className="font-semibold text-ink">Not shown for {shown}, and why</p>
