@@ -78,6 +78,39 @@ def test_evaluation_matches_the_screen_engine(build_a: Path) -> None:
     assert ev.screen_hash == membership_hash(SCREEN)
 
 
+RANKED = Screen.model_validate(
+    {
+        **SCREEN.model_dump(mode="json"),
+        "rank": {
+            "method": "percentile_composite",
+            "factors": [{"metric": "roic", "weight": 0.5}, {"metric": "fcf_yield", "weight": 0.5}],
+        },
+        "limit": 1000,
+    }
+)
+
+
+def test_a_run_keeps_the_screen_engines_rank_order(build_a: Path) -> None:
+    """USER_SCHEMA_VERSION 3: the stored order is the results' order, position and score."""
+    ev = run(build_a, "a", RANKED)
+    with duckdb.connect(str(build_a), read_only=True) as con:
+        results = run_screen(con, RANKED, registry_for_build(con)).response.results
+    assert ev.ranked is not None and ev.ranked["ranked"] is True
+    rows = ev.ranked["rows"]
+    ranked_results = [r for r in results if r.rank is not None]
+    assert len(rows) >= 2
+    assert [(x["cik"], x["ticker"], x["rank"], x["score"]) for x in rows] == [
+        (r.cik, r.ticker, r.rank, r.rank_score) for r in ranked_results
+    ]
+    assert [x["rank"] for x in rows] == list(range(1, len(rows) + 1))
+    assert {x["ticker"] for x in rows} <= set(ev.tickers)
+
+
+def test_a_screen_without_a_rank_block_stores_no_ranks(build_a: Path) -> None:
+    ev = run(build_a, "a")
+    assert ev.ranked == {"v": 1, "ranked": False, "rows": []}
+
+
 def test_deciding_conditions_match_the_engines_near_misses(build_a: Path) -> None:
     """runs.py copies the near-miss helpers (they're private to the screen package): for every
     near miss the engine reports, the run picked the same condition, value and threshold."""

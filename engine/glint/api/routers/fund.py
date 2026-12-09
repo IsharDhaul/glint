@@ -12,7 +12,7 @@ from fastapi import APIRouter, Request
 
 from glint.api.build import Build
 from glint.api.deps import CurrentBuild, response_build_id
-from glint.api.errors import ApiError
+from glint.api.errors import ApiError, not_implemented
 from glint.api.owner import CurrentOwner, UserDb
 from glint.contracts.api import ErrorCode
 from glint.contracts.fund import (
@@ -21,6 +21,7 @@ from glint.contracts.fund import (
     LedgerResponse,
     NavResponse,
     PositionsResponse,
+    ScorecardResponse,
 )
 from glint.fund import engine, ledger, store, views
 from glint.fund.prices import PriceBook
@@ -133,3 +134,10 @@ def get_ledger(
     return LedgerResponse(
         build_id=response_build_id(request), events=events, chain_verified=verified
     )
+
+
+@router.get("/api/fund/scorecard")
+def get_scorecard() -> ScorecardResponse:
+    """The fund against SPY, the equal-weight screen and screen-only rules (shadow books,
+    computed on read; nothing stored), with process metrics, calibration and honesty notices."""
+    raise not_implemented("WT-63")

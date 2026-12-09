@@ -449,3 +449,25 @@ class DiffCause(StrEnum):
     # the previous run kept no filter detail (e.g. a run stored before USER_SCHEMA_VERSION 2):
     # entered/left are exact, the filter responsible is unknown
     NOT_RECORDED = "not_recorded"
+
+
+class ScorecardBookId(StrEnum):
+    """The books the scorecard compares (WT-63). Every book but the fund is a *shadow book*:
+    computed on read from the fund's inception forward, never stored, never a backtest (N1)."""
+
+    FUND = "fund"  # the paper fund's own NAV snapshots
+    SPY = "spy"  # the fund's benchmark series, held from inception
+    EQUAL_WEIGHT_SCREEN = "equal_weight_screen"  # the saved screens' stored results, equal weight
+    SCREEN_RULES = "screen_rules"  # top `top_n` by rank enter, below `exit_rank` leave
+
+
+class ScorecardNoticeCode(StrEnum):
+    """Honesty notices on the scorecard (WT-63). Each comes with a sentence saying why."""
+
+    SHADOW_BOOKS = "shadow_books"  # always: the baselines are shadow books, not backtests
+    TOO_EARLY = "too_early"  # under the matured-decision or day thresholds: "Too early to tell"
+    NO_RISK_RATIOS = "no_risk_ratios"  # under `min_sessions`: returns shown, no Sharpe or Sortino
+    NO_SCREEN_RUN = "no_screen_run"  # a shadow book has sessions with no screen run to follow
+    CARRIED_FORWARD = "carried_forward"  # sessions with no new run carry the last run forward
+    NO_RANKS = "no_ranks"  # runs stored without rank order (before USER_SCHEMA_VERSION 3)
+    CONVICTION_NOT_PROBABILITY = "conviction_not_probability"  # calibration by conviction bucket

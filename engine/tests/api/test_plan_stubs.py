@@ -35,6 +35,7 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
     ("POST", "/api/room/decisions/{debate_id}", "/api/room/decisions/d1", {"outcome": "approve"},
      "WT-33"),
     ("PUT", "/api/room/mode", "/api/room/mode", {"mode": "human"}, "WT-35"),
+    ("GET", "/api/fund/scorecard", "/api/fund/scorecard", None, "WT-63"),
 ]  # fmt: skip
 
 # Endpoints whose worktree has landed: still listed above (OpenAPI coverage in test_app.py reads

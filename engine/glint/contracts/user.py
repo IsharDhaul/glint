@@ -32,7 +32,7 @@ from glint.contracts.enums import (
     ValuationKind,
 )
 
-USER_SCHEMA_VERSION = 2
+USER_SCHEMA_VERSION = 3
 """The highest migration number. `glint.user.db` refuses a database newer than this."""
 
 OWNERLESS_TABLES = frozenset({"owners", "schema_migrations"})
@@ -99,6 +99,9 @@ class ScreenRunRow(_Row):
     # per-company filter states for the next diff; pruned to the latest two runs per screen
     detail_json: dict[str, Any] | None
     diff_json: dict[str, Any] | None  # the ScreenRunDiff against the run before, kept forever
+    # rank order at run time (v3): {"v", "ranked", "rows": [{cik, ticker, rank, score}]};
+    # None for a run stored before USER_SCHEMA_VERSION 3
+    ranked_json: dict[str, Any] | None = None
 
 
 class WatchlistRow(_Row):

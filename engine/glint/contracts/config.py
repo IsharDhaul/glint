@@ -12,7 +12,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from glint.contracts.enums import ModelRole
-from glint.contracts.fund import MandateLimits
+from glint.contracts.fund import MandateLimits, ScorecardSettings
 from glint.core.settings import REPO_ROOT
 
 CONFIG_DIR = REPO_ROOT / "config"
@@ -156,6 +156,14 @@ class AgentsConfig(_Config):
         return self
 
 
+# --- config/scorecard.yaml (WT-63) -------------------------------------------------------------
+
+
+class ScorecardConfig(_Config):
+    version: int
+    scorecard: ScorecardSettings
+
+
 # --- config/lexicons/*.yaml (WT-28) -------------------------------------------------------------
 
 
@@ -190,6 +198,10 @@ def load_stress(path: Path = CONFIG_DIR / "stress.yaml") -> StressConfig:
 
 def load_agents(path: Path = CONFIG_DIR / "agents.yaml") -> AgentsConfig:
     return AgentsConfig.model_validate(_read(path))
+
+
+def load_scorecard(path: Path = CONFIG_DIR / "scorecard.yaml") -> ScorecardConfig:
+    return ScorecardConfig.model_validate(_read(path))
 
 
 def load_lexicons(folder: Path = CONFIG_DIR / "lexicons") -> dict[str, Lexicon]:

@@ -12,6 +12,7 @@ from glint.contracts.config import (
     load_lexicons,
     load_llm,
     load_mandate,
+    load_scorecard,
     load_stress,
     load_valuation,
 )
@@ -60,6 +61,24 @@ def test_agents_config_loads_with_the_gate() -> None:
     gate = cfg.autonomy_gate
     assert (gate.min_days_since_first_decision, gate.min_reviewed_decisions) == (90, 20)
     assert cfg.debate.max_revisions == 1
+
+
+def test_scorecard_config_loads_and_judges_at_a_review_horizon(tmp_path: Path) -> None:
+    cfg = load_scorecard().scorecard
+    assert (cfg.top_n, cfg.exit_rank, cfg.rebalance_day) == (10, 20, 1)
+    assert cfg.calibration_horizon_days in load_agents().review_horizons_days
+    bad = tmp_path / "scorecard.yaml"
+    body = (
+        "version: 1\nscorecard:\n  top_n: 10\n  exit_rank: 5\n  rebalance_day: 1\n"
+        "  min_sessions: 63\n  too_early_matured_decisions: 20\n  too_early_days: 90\n"
+        "  calibration_horizon_days: 30\n  conviction_buckets: [0, 0.5, 1]\n"
+    )
+    bad.write_text(body)
+    with pytest.raises(ValidationError, match="exit_rank"):
+        load_scorecard(bad)
+    bad.write_text(body.replace("exit_rank: 5", "exit_rank: 20").replace("[0, 0.5, 1]", "[0.1, 1]"))
+    with pytest.raises(ValidationError, match="conviction_buckets"):
+        load_scorecard(bad)
 
 
 def test_lexicons_load_by_name() -> None:

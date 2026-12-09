@@ -36,10 +36,12 @@ from glint.contracts.screen import (
 )
 from glint.screen.compile import CompiledScreen, Leaf, compile_screen
 from glint.screen.config import ScreenConfig, load_screen_config
+from glint.screen.engine import rank_scores
 from glint.screen.labels import node_label
 from glint.screen.validate import check_screen
 
 DETAIL_VERSION = 1
+RANKED_VERSION = 1
 _PARAM_RE = re.compile(r"\$(p\d+)\b")
 
 Row = dict[str, Any]
@@ -61,6 +63,8 @@ class Evaluation:
     tickers: list[str]  # every passing ticker, sorted
     universe_count: int
     detail: Detail
+    # rank order (USER_SCHEMA_VERSION 3): see `ranked_order`; None only for hand-made evaluations
+    ranked: dict[str, Any] | None = None
 
 
 # --- evaluating one build ------------------------------------------------------------------------
@@ -259,13 +263,32 @@ def evaluate(
         "rows": detail_rows,
     }
     passing = sorted(item["t"] for item in detail_rows.values() if "f" not in item)
+    passing_rows = [row for row, failing, _ in kept.values() if not failing]
     return Evaluation(
         build_id=build_id,
         screen_hash=membership_hash(screen),
         tickers=passing,
         universe_count=len(rows),
         detail=detail,
+        ranked=ranked_order(screen, compiled, passing_rows, config),
     )
+
+
+def ranked_order(
+    screen: Screen, compiled: CompiledScreen, passing: list[Row], config: ScreenConfig
+) -> dict[str, Any]:
+    """The run's rank order, as the screen's results rank it (`screen.engine.rank_scores`):
+    every passing name with a rank score, best first. A screen without a rank block stores
+    `ranked: false` and no rows; it has no rank to keep."""
+    if screen.rank is None:
+        return {"v": RANKED_VERSION, "ranked": False, "rows": []}
+    scores, positions = rank_scores(screen, compiled, passing, config.float_tolerance)
+    by_cik = {r["cik"]: r for r in passing}
+    rows = [
+        {"cik": cik, "ticker": by_cik[cik]["ticker"], "rank": pos, "score": scores[cik].score}
+        for cik, pos in sorted(positions.items(), key=lambda kv: kv[1])
+    ]
+    return {"v": RANKED_VERSION, "ranked": True, "rows": rows}
 
 
 # --- comparing two runs --------------------------------------------------------------------------

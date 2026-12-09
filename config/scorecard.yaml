@@ -1,0 +1,14 @@
+# The scorecard (WT-63; docs/nebula/NEBULA.md N1, N2): the fund against SPY, an equal-weight copy
+# of its saved screens and screen-only rules. Shadow books start at the fund's inception and move
+# forward with it; they are never backtests (PLAN.md §9.2). Reasons: docs/decisions/WT-63.md.
+version: 1
+
+scorecard:
+  top_n: 10                         # screen-only rules: ranks 1..10 enter
+  exit_rank: 20                     # a holding leaves when it ranks below 20 (or leaves the screen)
+  rebalance_day: 1                  # equal-weight: first session on or after the 1st of each month
+  min_sessions: 63                  # daily returns before a Sharpe or Sortino is shown (~3 months)
+  too_early_matured_decisions: 20   # "Too early to tell" below 20 matured decisions …
+  too_early_days: 90                # … or 90 days since inception
+  calibration_horizon_days: 30      # judged at the 30-day outcome review (config/agents.yaml)
+  conviction_buckets: [0, 0.25, 0.5, 0.75, 1]
