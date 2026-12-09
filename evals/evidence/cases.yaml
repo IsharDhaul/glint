@@ -12,6 +12,12 @@
 # Labelled by the WT-65 build session (Claude Opus 5.5) from the release text alone, before any
 # model labelled it, using the definitions in engine/glint/evidence/prompts/evidence_guidance.md.
 # Not yet reviewed by a person: docs/decisions/WT-65.md.
+#
+# Adjudicated once after eval run 1 (2026-12-09), changing only clear labelling errors, each listed
+# in docs/decisions/WT-65.md: HD's last two outlook bullets (after a footnote in page order) were
+# missed and are now issued; NVDA's and TGT's outlook-reconciliation tables were left unlabelled
+# against this file's own rule and are now ambiguous; AMAT's CEO quote on segment growth is
+# ambiguous. Run 1 scored the blind version (git history of this file).
 version: 1
 releases:
 - ticker: ADBE
@@ -226,6 +232,24 @@ releases:
   - start: 2425
     text: 'NVIDIA’s outlook for the fourth quarter of fiscal 2027, which includes an additional week,
       is as follows:'
+  - start: 25038
+    text: RECONCILIATION OF GAAP TO NON-GAAP OUTLOOK
+  - start: 25081
+    text: Q4 FY2027 Outlook
+  - start: 25099
+    text: ($ in billions)
+  - start: 25115
+    text: "GAAP gross margin\t71.0% - 72.0%"
+  - start: 25147
+    text: "Impact of acquisition-related costs and other costs\t—"
+  - start: 25201
+    text: "Non-GAAP gross margin\t71.0% - 72.0%"
+  - start: 25237
+    text: "GAAP operating expenses\t$\t11.0"
+  - start: 25268
+    text: "Acquisition-related costs and other costs\t(0.3)"
+  - start: 25316
+    text: "Non-GAAP operating expenses\t$\t10.7"
 - ticker: CRM
   cik: 0001108524
   accession: 0001108524-26-000258
@@ -475,6 +499,12 @@ releases:
   - label: issued
     start: 1873
     text: •Diluted earnings-per-share to grow approximately 1.5% from $14.23 in fiscal 2025
+  - label: issued
+    start: 2391
+    text: •Adjusted(1) diluted earnings-per-share to grow approximately 2.0% from $14.69 in fiscal 2025
+  - label: issued
+    start: 2485
+    text: •Capital expenditures of approximately 2.5% of total sales
   ambiguous:
   - start: 127
     text: Updates Fiscal 2026 Guidance
@@ -574,6 +604,18 @@ releases:
   - start: 27422
     text: The guidance does not currently reflect any such discrete items, which are subject to variability
       and therefore cannot be reconciled without unreasonable efforts.
+  - start: 27740
+    text: Reconciliation of Non-GAAP Adjusted EPS Guidance
+  - start: 27789
+    text: "(per share) (unaudited)\tFull Year 2026"
+  - start: 27828
+    text: "GAAP diluted earnings per share guidance\t$10.65 - $11.40"
+  - start: 27885
+    text: Estimated adjustments
+  - start: 27907
+    text: Other
+  - start: 27913
+    text: "Adjusted diluted earnings per share guidance\t$10.65 - $11.40"
   - start: 27974
     text: 'Note: The guidance includes tariff refund benefits of approximately $2.14 for the nine months
       ended October 31, 2026, but excludes any potential future refunds.'
@@ -949,6 +991,10 @@ releases:
     start: 7796
     text: "Non-GAAP diluted EPS\t$\t4.35\t+/-\t$\t0.20"
   ambiguous:
+  - start: 2490
+    text: “Applied Materials delivered record results in fiscal 2026, and we are on track to grow our
+      Semiconductor Systems business more than 40 percent in our calendar 2026,” said Gary Dickerson,
+      President and CEO.
   - start: 7244
     text: •Hosted an Investor Breakfast Presentation during SEMICON West, where Applied executives presented
       the company’s longer-term growth expectations and outlined how our leadership in materials engineering
