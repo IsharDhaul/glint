@@ -67,3 +67,58 @@ test("the fund has its canopy photo and dates are New York dates (findings 4, 5)
   await load(page, "/settings");
   await expect(page.getByRole("main")).not.toContainText(/\d{4}-\d{2}-\d{2}T\d{2}:/);
 });
+
+// WT-62 (dune-rollout). The brief's demo is a company with a stored report and pitch; ADBE is the
+// one the fund holds. GLINT_E2E_DEMO replaces it on another build.
+const DEMO = process.env.GLINT_E2E_DEMO ?? "ADBE";
+
+for (const width of [1440, 390]) {
+  test(`WT-62 demo routes load clean at ${String(width)}px: research, annual report, the pitch, library`, async ({ page }) => {
+    test.setTimeout(180_000); // the filing-text route reads a whole 10-K
+    await page.setViewportSize({ width, height: width > 800 ? 900 : 844 });
+    for (const route of [`/research/${DEMO}`, `/research/${DEMO}/filing`, "/library"]) {
+      const problems = await load(page, route);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      const serious = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect({ route, problems, serious, overflow }).toEqual({ route, problems: [], serious: [], overflow: 0 });
+    }
+    // The pitch is whichever the list holds for the company: open it from the list.
+    const problems = await load(page, "/pitches");
+    await page.getByRole("list", { name: "Pitches" }).getByRole("link").filter({ hasText: DEMO }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/, (long|short)$/);
+    await expect(page.getByRole("region", { name: "Slide", exact: true }).getByRole("article")).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+}
+
+test("WT-62 the constellation on a real company: one star per fiscal year the build keeps, each star's figures its table row's", async ({ page }) => {
+  await load(page, `/research/${DEMO}`);
+  const figure = page.locator("figure[data-constellation]");
+  await expect(figure).toBeVisible();
+  const stars = figure.locator("path[data-star]");
+  const n = await stars.count();
+  expect(n).toBeGreaterThanOrEqual(2);
+  expect(n).toBeLessThanOrEqual(10);
+  await expect(figure.locator("tbody tr")).toHaveCount(n);
+  for (const star of await stars.all()) {
+    const year = await star.getAttribute("data-star");
+    const cells = (await figure.locator(`tr[data-year="${year}"]`).locator("th, td").allTextContents()).map((t) => t.trim());
+    const growth = cells[2] === "—" ? "no growth figure" : cells[2];
+    expect(await star.locator("title").textContent()).toBe(`${cells[0]}: ${cells[1]}, ${growth}`);
+  }
+  // Growth is the API's: every year but the oldest has a figure on a company with ten clean years.
+  console.log(`constellation ${DEMO}: ${(await figure.locator("tbody tr").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ")}`);
+});
+
+test("WT-62 a written pitch slide sets its words in the body face and wears the deck's colours", async ({ page }) => {
+  await load(page, "/pitches");
+  await page.getByRole("list", { name: "Pitches" }).getByRole("link").filter({ hasText: DEMO }).first().click();
+  await page.getByRole("navigation", { name: "Slides" }).getByRole("button").nth(1).click();
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
+  await expect(slide).toHaveAttribute("data-theme", "paper");
+  const words = slide.locator("[data-slide-words]");
+  test.skip((await words.count()) === 0, "this pitch has no written words (made without a model)");
+  expect(await words.first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Atkinson Hyperlegible Next");
+  expect(await slide.locator("h2").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Schibsted Grotesk");
+});
