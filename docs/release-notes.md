@@ -34,7 +34,8 @@ debate and the fund after the fill: docs/decisions/WT-54/.
 
 ## Verification
 
-- `make check`: CHECK-RESULT (on the release commit).
+- `make check` on the release commit (6efebba): engine 2,706 passed (10 skipped), web 981 passed; ruff and pyright clean.
+- `glint smoke` on the release build: **50/50**.
 - `make eval-agents`: 5/5 passed, $0.3224 (`evals/agents/results/2026-12-08.json`): limits hold from scratch, every stored turn re-grounds offline, a planted invented figure is never stored, a company without a report is skipped before any call.
 - Replays with no network: `agents_suite_run`, `agents_live_run`, `pitch_suite_run`.
 
@@ -44,7 +45,7 @@ WT-54 total: $0.0707 (pitch suite) + $0.2233 (live pitch and debate) + $0.2235 (
 
 ## Known limits and follow-ups
 
-- Release build `20261209T101718Z` is a prices-only refresh (`glint refresh --from prices`) of `20261208T171702Z`: the scheduled full refresh on 2026-12-09 ran out of disk space. Filings are as of 2026-12-08.
+- Release build `20261209T154435Z`: a full refresh run after disk space was freed (SEC bulk files of 2026-12-09, prices to the 2026-12-08 close). The fill, NAV and demo screens above were made on `20261209T101718Z`, a prices-only refresh of `20261208T171702Z`, made after the scheduled 09:15 refresh ran out of disk space. Both builds have the same prices to the 2026-12-08 close.
 - The pitch's revenue bars are sourced as "Revenue (TTM), fiscal year to …": a fiscal-year figure under a TTM label.
 - The debate response names no order, fill session or build; the page states the fill rule in words. A `CONTRACT:` change would add them.
 - Written pitch sections are made by `glint pitch`, not the API (a job would change the endpoint's response); a section without words doesn't store why.
