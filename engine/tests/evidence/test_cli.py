@@ -75,3 +75,16 @@ def test_bad_date_and_unknown_ticker(cli_env: Settings) -> None:
     assert bad.exit_code == 2 and "not an ISO date" in bad.output
     unknown = runner.invoke(app, ["evidence", "ZZZZ", "--since", "2026-09-01", "--no-llm"])
     assert unknown.exit_code == 1 and "ZZZZ" in unknown.output
+
+
+def test_session_calendar_without_a_build_is_an_error(settings: Settings) -> None:
+    """The calendar comes from the current build (the broker's PriceBook); none, no guessing."""
+    from glint.core.errors import GlintError  # noqa: PLC0415
+
+    paths = Paths.from_settings(settings)
+    try:
+        ecli.session_calendar(paths)
+    except GlintError as exc:
+        assert "no build yet" in exc.message
+        return
+    raise AssertionError("a calendar was made without a build")

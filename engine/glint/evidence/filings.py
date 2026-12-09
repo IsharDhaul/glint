@@ -76,8 +76,14 @@ def _date(value: str | None) -> date | None:
 
 def events(submission: dict[str, Any]) -> list[FilingEvent]:
     """Every filing in the `recent` block, oldest first (ties by accession)."""
-    cik = f"{int(submission['cik']):010d}"
     rec: dict[str, list[Any]] = submission.get("filings", {}).get("recent", {})
+    return page_events(submission["cik"], rec)
+
+
+def page_events(cik_value: object, rec: dict[str, list[Any]]) -> list[FilingEvent]:
+    """Every filing in one columnar block (`recent`, or an older page such as
+    `CIK0000320193-submissions-001.json`), oldest first."""
+    cik = f"{int(str(cik_value)):010d}"
     forms: list[str] = rec.get("form", [])
     n = len(forms)
 
@@ -140,15 +146,20 @@ def filings_since(submission: dict[str, Any], since: date, cfg: EvidenceConfig) 
 
 
 def previous_annual(
-    submission: dict[str, Any], before: FilingEvent, cfg: EvidenceConfig
+    submission: dict[str, Any],
+    before: FilingEvent,
+    cfg: EvidenceConfig,
+    older: list[FilingEvent] | None = None,
 ) -> FilingEvent | None:
-    """The latest original annual report (no amendment) accepted before `before`."""
+    """The latest original annual report (no amendment) accepted before `before`, from the
+    `recent` block and the `older` pages' filings when given."""
     earlier = [
         e
-        for e in events(submission)
+        for e in [*(older or []), *events(submission)]
         if e.form in cfg.filings.annual_forms
         and e.accession != before.accession
         and (e.accepted_at or _midnight(e.filing_date))
         < (before.accepted_at or _midnight(before.filing_date))
     ]
+    earlier.sort(key=lambda e: (e.accepted_at or _midnight(e.filing_date), e.accession))
     return earlier[-1] if earlier else None

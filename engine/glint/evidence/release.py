@@ -86,30 +86,46 @@ def choose_release(
         if ex.doc is None
     ]
     listed = listed or {}
-    sources: list[tuple[str, dict[str, str]]] = [
+    # The list and the index name an exhibit without its text, so they are read for every
+    # exhibit, fetched or not; the opening text only for those fetched.
+    sources: list[tuple[str, list[Exhibit], dict[str, str]]] = [
         (
             "the 8-K's exhibit list",
-            {ex.document.name: listed.get(ex.document.type.upper(), "") for ex in readable},
+            exhibits,
+            {ex.document.name: listed.get(ex.document.type.upper(), "") for ex in exhibits},
         ),
-        ("its index description", {ex.document.name: ex.document.description for ex in readable}),
+        (
+            "its index description",
+            exhibits,
+            {ex.document.name: ex.document.description for ex in exhibits},
+        ),
         (
             f"its first {rules.opening_chars:,} characters",
+            readable,
             {
                 ex.document.name: (ex.doc.text[: rules.opening_chars] if ex.doc else "")
                 for ex in readable
             },
         ),
     ]
-    for where, texts in sources:
+    for where, pool, texts in sources:
         matched = [
-            (ex.document, m)
-            for ex in readable
-            if (m := _marker(texts[ex.document.name], rules)) is not None
+            (ex, m) for ex in pool if (m := _marker(texts[ex.document.name], rules)) is not None
         ]
         if matched:
             first, found = matched[0]
-            why = f'{first.type} {first.name}: "{found}" in {where}'
-            return ReleaseChoice(first, why, tuple(f"{d.type} {d.name}" for d, _ in matched[1:]))
+            d = first.document
+            if first.doc is None:
+                # The release is named but couldn't be read: say so, never fall back to another
+                # exhibit whose text merely mentions a press release.
+                return ReleaseChoice(
+                    None,
+                    f'{d.type} {d.name} is named "{found}" in {where} but was not fetched'
+                    f" ({d.missing}); retried on the next run",
+                )
+            why = f'{d.type} {d.name}: "{found}" in {where}'
+            others = tuple(f"{ex.document.type} {ex.document.name}" for ex, _ in matched[1:])
+            return ReleaseChoice(d, why, others)
     seen += [f"{ex.document.type} {ex.document.name}" for ex in readable]
     return ReleaseChoice(
         None,

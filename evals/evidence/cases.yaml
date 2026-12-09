@@ -13,11 +13,12 @@
 # model labelled it, using the definitions in engine/glint/evidence/prompts/evidence_guidance.md.
 # Not yet reviewed by a person: docs/decisions/WT-65.md.
 #
-# Adjudicated once after eval run 1 (2026-12-09), changing only clear labelling errors, each listed
-# in docs/decisions/WT-65.md: HD's last two outlook bullets (after a footnote in page order) were
-# missed and are now issued; NVDA's and TGT's outlook-reconciliation tables were left unlabelled
-# against this file's own rule and are now ambiguous; AMAT's CEO quote on segment growth is
-# ambiguous. Run 1 scored the blind version (git history of this file).
+# Adjudicated once after eval run 1 (2026-12-09), after the model's answers were seen. Every
+# change moved the truth toward the model (none against it), so run 1, on the blind version (git
+# history of this file), is the headline score. Changes, each in docs/decisions/WT-65.md: HD's
+# last two outlook bullets (after a footnote in page order) were missed and are now issued;
+# NVDA's and TGT's outlook-reconciliation tables were left unlabelled against this file's own
+# rule and are now ambiguous; AMAT's CEO quote on segment growth is ambiguous.
 version: 1
 releases:
 - ticker: ADBE

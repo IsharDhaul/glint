@@ -14,13 +14,16 @@ Everything after the fetch reads files on disk. A filing whose documents are all
 with no network and no contact address.
 """
 
+import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import orjson
 
+from glint.core.errors import GlintError
 from glint.core.http import SecGateway
 from glint.core.paths import Paths
 from glint.evidence.availability import Calendar, available_from
@@ -31,7 +34,7 @@ from glint.evidence.fetch import (
     fetch_current_report,
     press_release,
 )
-from glint.evidence.filings import FilingEvent, filings_since, previous_annual
+from glint.evidence.filings import FilingEvent, filings_since, page_events, previous_annual
 from glint.evidence.guidance import GuidanceAnswer, Labelling, label_release
 from glint.evidence.models import (
     EvidenceItem,
@@ -69,7 +72,7 @@ def resolve_company(ticker: str, paths: Paths) -> Company:
     return _resolve_company(ticker, paths)
 
 
-def load_submission(company: Company, paths: Paths) -> tuple[dict[str, object], str]:
+def load_submission(company: Company, paths: Paths) -> tuple[dict[str, Any], str]:
     """The company's submissions document and the bulk folder it came from."""
     folder = latest_folder(paths.sec_raw)
     if folder is None:
@@ -80,23 +83,44 @@ def load_submission(company: Company, paths: Paths) -> tuple[dict[str, object], 
     return sub, folder.name
 
 
+def older_filings(sub: dict[str, Any], paths: Paths) -> tuple[list[FilingEvent], list[str]]:
+    """The filings on the index's older pages (`files`), read from the same bulk zip, and the
+    names of any page the zip doesn't hold."""
+    pages: list[dict[str, Any]] = sub.get("filings", {}).get("files") or []
+    if not pages:
+        return [], []
+    folder = latest_folder(paths.sec_raw)
+    assert folder is not None  # load_submission found it
+    out: list[FilingEvent] = []
+    missing: list[str] = []
+    with zipfile.ZipFile(folder / "submissions.zip") as zf:
+        names = set(zf.namelist())
+        for page in pages:
+            name = str(page.get("name", ""))
+            if name not in names:
+                missing.append(name)
+                continue
+            out.extend(page_events(sub["cik"], orjson.loads(zf.read(name))))
+    return out, missing
+
+
 # --- items --------------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
-class _When:
+class When:
     session: date
     why: str
 
 
-def _when(f: FilingEvent, cal: Calendar, cfg: EvidenceConfig) -> _When:
+def _when(f: FilingEvent, cal: Calendar, cfg: EvidenceConfig) -> When:
     s, why = available_from(f.accepted_at, f.filing_date, cal.sessions, cfg.availability)
-    return _When(s, why)
+    return When(s, why)
 
 
 def _item(
     f: FilingEvent,
-    when: _When,
+    when: When,
     kind: EvidenceKind,
     *,
     document: str | None = None,
@@ -141,7 +165,7 @@ def _item(
 
 
 @dataclass
-class _Collected:
+class Collected:
     items: list[EvidenceItem]
     notes: list[FilingNote]
     labels: list[LabelRun]
@@ -213,9 +237,9 @@ def _label_run(
 def current_report_items(
     f: FilingEvent,
     fetched: FetchedFiling,
-    out: _Collected,
+    out: Collected,
     *,
-    when: _When,
+    when: When,
     company: Company,
     cfg: EvidenceConfig,
     labeller: Gateway | None,
@@ -240,8 +264,19 @@ def current_report_items(
     name = choice.document.name
     head = headline(doc)
     if head is None:
-        out.items.append(
-            _item(f, when, EvidenceKind.PRESS_RELEASE, document=name, start=0, end=0, text="")
+        first = next(iter(release.units(cfg)), None)
+        if first is not None:
+            head = (first.start, first.end)
+            out.notes.append(
+                FilingNote(
+                    accession=f.accession,
+                    code="press_release_no_headline",
+                    message=f"{name}: no larger or bold block; its first sentence is quoted",
+                )
+            )
+    if head is None:
+        out.notes.append(
+            FilingNote(accession=f.accession, code="press_release_empty", message=f"{name}: empty")
         )
     else:
         s, e = head
@@ -297,12 +332,12 @@ def current_report_items(
 
 def annual_report_items(
     f: FilingEvent,
-    out: _Collected,
+    out: Collected,
     *,
     prev: FilingEvent,
     new: FilingText,
     old: FilingText,
-    when: _When,
+    when: When,
 ) -> None:
     for null_reason, which in (
         (new.risk_headings_null_reason, f.accession),
@@ -374,6 +409,49 @@ def _order(item: EvidenceItem) -> tuple[date, str, str, int, str]:
     )
 
 
+@dataclass
+class _Fetched:
+    current: dict[str, FetchedFiling]
+    annual: dict[str, FetchedFiling]
+    failed: dict[str, str]  # accession -> why it couldn't be fetched
+
+
+async def _fetch_missing(
+    current: list[FilingEvent],
+    annual: list[FilingEvent],
+    paths: Paths,
+    sec: Callable[[], SecGateway],
+) -> _Fetched:
+    """Every 8-K (with exhibits) and 10-K from the cache, fetching what's missing through one
+    SEC gateway. A filing that can't be fetched is listed in `failed`, never fatal."""
+    got = _Fetched({}, {}, {})
+    need_current = [f for f in current if cached_current_report(paths.raw_dir, f.ref()) is None]
+    need_annual = [f for f in annual if cached_filing(paths.raw_dir, f.ref()) is None]
+    if need_current or need_annual:
+        async with sec() as gw:
+            for f in need_current:
+                try:
+                    got.current[f.accession] = await fetch_current_report(
+                        gw, paths.raw_dir, f.ref()
+                    )
+                except GlintError as exc:
+                    got.failed[f.accession] = exc.message
+            for f in need_annual:
+                try:
+                    got.annual[f.accession] = await fetch_filing(gw, paths.raw_dir, f.ref())
+                except GlintError as exc:
+                    got.failed[f.accession] = exc.message
+    for f in current:
+        if f.accession not in got.failed:
+            got.current.setdefault(
+                f.accession, _cached(cached_current_report(paths.raw_dir, f.ref()))
+            )
+    for f in annual:
+        if f.accession not in got.failed:
+            got.annual.setdefault(f.accession, _cached(cached_filing(paths.raw_dir, f.ref())))
+    return got
+
+
 async def build_report(
     ticker: str,
     since: date,
@@ -394,36 +472,33 @@ async def build_report(
     company = resolve_company(ticker, paths)
     sub, as_of = load_submission(company, paths)
     found = filings_since(sub, since, cfg)
-    out = _Collected([], [], [])
+    out = Collected([], [], [])
 
     # What has to be fetched: 8-Ks with their exhibits; each 10-K and the 10-K before it.
     current = [f for f in found.filings if f.form in cfg.filings.current_forms]
     annual = [f for f in found.filings if f.form in cfg.filings.annual_forms]
-    previous = {f.accession: previous_annual(sub, f, cfg) for f in annual}
-    fetched_current: dict[str, FetchedFiling] = {}
-    fetched_annual: dict[str, FetchedFiling] = {}
-    need_current = [f for f in current if cached_current_report(paths.raw_dir, f.ref()) is None]
+    older, missing_pages = older_filings(sub, paths) if annual else ([], [])
+    previous = {f.accession: previous_annual(sub, f, cfg, older) for f in annual}
     annual_refs = list(annual) + [p for p in previous.values() if p is not None]
-    need_annual = [f for f in annual_refs if cached_filing(paths.raw_dir, f.ref()) is None]
-    if need_current or need_annual:
-        async with sec() as gw:
-            for f in need_current:
-                fetched_current[f.accession] = await fetch_current_report(
-                    gw, paths.raw_dir, f.ref()
-                )
-            for f in need_annual:
-                fetched_annual[f.accession] = await fetch_filing(gw, paths.raw_dir, f.ref())
-    for f in current:
-        fetched_current.setdefault(
-            f.accession, _cached(cached_current_report(paths.raw_dir, f.ref()))
+    got = await _fetch_missing(current, annual_refs, paths, sec)
+    fetched_current, fetched_annual, failed = got.current, got.annual, got.failed
+
+    def note_failed(f: FilingEvent, which: str) -> None:
+        out.notes.append(
+            FilingNote(
+                accession=f.accession,
+                code="not_fetched",
+                message=f"{which} could not be fetched: {failed[which]}; retried on the next run",
+            )
         )
-    for f in annual_refs:
-        fetched_annual.setdefault(f.accession, _cached(cached_filing(paths.raw_dir, f.ref())))
 
     for f in found.filings:
         when = _when(f, calendar, cfg)
         out.items.append(_item(f, when, EvidenceKind.FILING))
         if f.form in cfg.filings.current_forms:
+            if f.accession in failed:
+                note_failed(f, f.accession)
+                continue
             current_report_items(
                 f,
                 fetched_current[f.accession],
@@ -438,16 +513,35 @@ async def build_report(
         elif f.form in cfg.filings.annual_forms:
             prev = previous[f.accession]
             if prev is None:
+                unread = (
+                    f" (pages not in the bulk zip: {', '.join(missing_pages)})"
+                    if (missing_pages)
+                    else ""
+                )
                 out.notes.append(
                     FilingNote(
                         accession=f.accession,
                         code="no_previous_annual",
-                        message="no earlier 10-K in the submissions index to compare risk headings",
+                        message="no earlier 10-K in the submissions index to compare risk"
+                        f" headings{unread}",
                     )
                 )
                 continue
-            new_text = extract_folder(fetched_annual[f.accession], text_cfg, company.name)
-            old_text = extract_folder(fetched_annual[prev.accession], text_cfg, company.name)
+            if f.accession in failed or prev.accession in failed:
+                note_failed(f, f.accession if f.accession in failed else prev.accession)
+                continue
+            try:
+                new_text = extract_folder(fetched_annual[f.accession], text_cfg, company.name)
+                old_text = extract_folder(fetched_annual[prev.accession], text_cfg, company.name)
+            except GlintError as exc:
+                out.notes.append(
+                    FilingNote(
+                        accession=f.accession,
+                        code="risk_headings_unread",
+                        message=f"risk headings not compared: {exc.message}",
+                    )
+                )
+                continue
             annual_report_items(f, out, prev=prev, new=new_text, old=old_text, when=when)
 
     return EvidenceReport(
