@@ -400,6 +400,25 @@ class DebateStatus(StrEnum):
     DECIDED = "decided"
     BLOCKED = "blocked"  # the limit checker allowed no size
     WITHHELD = "withheld"  # a turn failed grounding twice; the debate stopped
+    NO_ACTION = "no_action"  # the analyst answered no action, or code forced it (WT-64, N3)
+
+
+class NoActionReason(StrEnum):
+    """Why a debate ended with no action (WT-64). The analyst picks one; code sets
+    LOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml."""
+
+    MISSING_DATA = "MISSING_DATA"  # a figure the thesis would rest on is missing or n/m
+    STALE_DATA = "STALE_DATA"  # the latest filing or price is too old to act on
+    CONFLICTING_FILINGS = "CONFLICTING_FILINGS"  # the filings' figures disagree with each other
+    LOW_PROBABILITY = "LOW_PROBABILITY"  # the thesis is less likely than the threshold asks
+    NO_NEW_EVIDENCE = "NO_NEW_EVIDENCE"  # nothing new since the last decision on the name
+
+
+class KillCriterionKind(StrEnum):
+    """How a kill criterion is checked (WT-64)."""
+
+    EXIT_TRIGGER = "exit_trigger"  # WT-26's grammar: code evaluates it
+    FILING_CONDITION = "filing_condition"  # in words: the next review reads it
 
 
 class LedgerEventType(StrEnum):
@@ -419,6 +438,7 @@ class LedgerEventType(StrEnum):
     OUTCOME_REVIEW = "outcome_review"
     MODE_CHANGE = "mode_change"
     KILL_SWITCH = "kill_switch"
+    NO_ACTION = "no_action"  # a debate that ended with no action (WT-64)
 
 
 class CallSection(StrEnum):

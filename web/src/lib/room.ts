@@ -22,6 +22,7 @@ export const STATUS_LABEL: Record<S["DebateStatus"], string> = {
   decided: "Decided",
   blocked: "Blocked by the mandate",
   withheld: "Withheld: a turn didn't pass its checks",
+  no_action: "No action",
 };
 export const OUTCOME_LABEL: Record<S["DecisionOutcome"], string> = {
   approve: "Approved",

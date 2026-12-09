@@ -143,10 +143,19 @@ class AutonomyGate(_Config):
     reviewed_horizon_days: int = Field(gt=0)
 
 
+class AbstainConfig(_Config):
+    """When code turns an analyst's answer into no action (WT-64, NEBULA.md N3)."""
+
+    min_p_thesis: float | None = Field(
+        ge=0, le=1, description="Below this `p_thesis` the answer becomes no action"
+    )
+
+
 class AgentsConfig(_Config):
     version: int
     debate: DebateConfig
     review_horizons_days: list[int] = Field(min_length=1)
+    abstain: AbstainConfig
     autonomy_gate: AutonomyGate
 
     @model_validator(mode="after")

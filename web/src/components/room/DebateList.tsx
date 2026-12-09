@@ -17,6 +17,7 @@ const DOT: Record<Status, string> = {
   decided: "bg-muted",
   blocked: "bg-caution",
   withheld: "bg-neg",
+  no_action: "bg-muted",
 };
 const SHORT: Record<Status, string> = {
   awaiting_decision: "Waiting for you",
@@ -24,6 +25,7 @@ const SHORT: Record<Status, string> = {
   decided: "Decided",
   blocked: "Blocked by the mandate",
   withheld: "Withheld",
+  no_action: "No action",
 };
 
 /** Every debate, grouped by day, newest first; the open one is marked. */
