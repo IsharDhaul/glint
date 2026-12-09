@@ -1,0 +1,24 @@
+{
+  "documents": [
+    {
+      "description": "8-K",
+      "missing": null,
+      "name": "adbe-20260608.htm",
+      "type": "8-K"
+    },
+    {
+      "description": "EX-99.1",
+      "missing": null,
+      "name": "adbeex991q226.htm",
+      "type": "EX-99.1"
+    }
+  ],
+  "filing": {
+    "accession": "0000796343-26-000109",
+    "cik": "0000796343",
+    "filed": "2026-06-11",
+    "form": "8-K",
+    "primary_document": "adbe-20260608.htm",
+    "report_date": "2026-06-08"
+  }
+}

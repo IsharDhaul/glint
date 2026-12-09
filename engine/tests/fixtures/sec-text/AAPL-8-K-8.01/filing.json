@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {
+      "description": "8-K",
+      "missing": null,
+      "name": "ef20085077_8k.htm",
+      "type": "8-K"
+    }
+  ],
+  "filing": {
+    "accession": "0001140361-26-042798",
+    "cik": "0000320193",
+    "filed": "2026-11-09",
+    "form": "8-K",
+    "primary_document": "ef20085077_8k.htm",
+    "report_date": "2026-11-05"
+  }
+}

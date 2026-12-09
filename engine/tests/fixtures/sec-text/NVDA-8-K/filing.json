@@ -1,0 +1,36 @@
+{
+  "documents": [
+    {
+      "description": "8-K",
+      "missing": null,
+      "name": "nvda-20261117.htm",
+      "type": "8-K"
+    },
+    {
+      "description": "EX-99.1",
+      "missing": null,
+      "name": "q3fy27pr.htm",
+      "type": "EX-99.1"
+    },
+    {
+      "description": "EX-99.2",
+      "missing": null,
+      "name": "q3fy27cfocommentary.htm",
+      "type": "EX-99.2"
+    },
+    {
+      "description": "EX-99.3",
+      "missing": null,
+      "name": "supplementalfinancialinfor.htm",
+      "type": "EX-99.3"
+    }
+  ],
+  "filing": {
+    "accession": "0001045810-26-000088",
+    "cik": "0001045810",
+    "filed": "2026-11-17",
+    "form": "8-K",
+    "primary_document": "nvda-20261117.htm",
+    "report_date": "2026-11-17"
+  }
+}
