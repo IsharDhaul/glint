@@ -596,6 +596,9 @@ test.describe("the sky is never straight behind a real figure", () => {
       return { veiled, out };
     });
 
+  // Pages that have put every figure on a card or a well and opened their body (useSkyOpen, WT-62).
+  // The rest keep the veil until they do.
+  const OPEN = new Set(["/research/SYN0001"]);
   for (const path of ["/settings", "/research/SYN0001", "/saved", "/screener/SYN0001", "/metrics", "/fund", "/"]) {
     test(`${path}: every figure has a card, a well, the body's veil or the band's text shade behind it`, async ({ page }) => {
       await page.goto(`${path}?mock=ok`);
@@ -603,8 +606,7 @@ test.describe("the sky is never straight behind a real figure", () => {
       await page.waitForLoadState("networkidle");
       await expect(page.locator("[data-sky-header]")).toHaveCount(1); // every page has a header band (/metrics since WT-62)
       const result = await unshaded(page);
-      // Home declares its acts and opens its body (WT-59); the others have not yet.
-      expect(result.veiled).toBe(path !== "/");
+      expect(result.veiled).toBe(!OPEN.has(path));
       expect(result.out).toEqual([]);
     });
   }

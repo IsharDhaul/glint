@@ -266,10 +266,26 @@ export function mockCompany(data: MockData, ticker: string, screen: Screen | nul
   };
 }
 
+/**
+ * Fiscal-year revenue growth for the mock, which stores no such series (the real build does:
+ * engine/glint/metrics/history.py). It is the engine's own definition over the mock build's own
+ * fiscal-year revenue, each year on the one before, so the growth a page shows always agrees with
+ * the revenue beside it. The oldest year has no year before it and is left out, as the engine
+ * leaves out a point whose inputs are missing. Nothing is sampled or made up.
+ */
+function mockRevenueGrowthFy(data: MockData, cik: string): S["HistoryPoint"][] {
+  const revenue = data.history.series[cik]?.revenue_ttm?.fy ?? [];
+  return revenue.flatMap((value, k) => {
+    const before = k > 0 ? revenue[k - 1] : null;
+    if (value == null || before == null || before <= 0) return [];
+    return [{ basis: "fy" as const, period_end: data.history.periods.fy[k] as string, value: value / before - 1 }];
+  });
+}
+
 /** One metric's FY points then TTM points, oldest first, as the build stores them. */
 export function mockHistoryPoints(data: MockData, cik: string, metric: string): S["HistoryPoint"][] {
   const series = data.history.series[cik]?.[metric];
-  if (!series) return [];
+  if (!series) return metric === "revenue_growth_yoy" ? mockRevenueGrowthFy(data, cik) : [];
   return (["fy", "ttm"] as const).flatMap((basis) =>
     (series[basis] ?? []).map((value, k) => ({ basis, period_end: data.history.periods[basis][k] as string, value })),
   );

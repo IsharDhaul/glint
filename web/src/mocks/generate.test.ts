@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_UNIVERSE } from "@/lib/screen/defaults";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
-import { MOCK_WARNING, mockCompany, mockCsv, mockExplain, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
+import { MOCK_WARNING, mockCompany, mockCsv, mockExplain, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, responseColumns } from "./generate";
 import { loadPresetFiles } from "./presetFiles";
 import { mockSnapshot } from "./store";
 
@@ -218,5 +218,23 @@ describe("mockExplain", () => {
     });
     expect(mockExplain(MOCK_DATA, row.ticker, "not_a_metric")).toBe("metric");
     expect(mockExplain(MOCK_DATA, "NOPE", "roic")).toBeNull();
+  });
+});
+
+describe("mockHistoryPoints", () => {
+  it("serves fiscal-year revenue growth as each year's revenue on the year before, from the build's own series", () => {
+    const row = MOCK_DATA.rows[0]!;
+    const revenue = mockHistoryPoints(MOCK_DATA, row.cik, "revenue_ttm").filter((p) => p.basis === "fy");
+    const growth = mockHistoryPoints(MOCK_DATA, row.cik, "revenue_growth_yoy");
+    expect(revenue.length).toBeGreaterThan(2);
+    // No stored growth series: every point is a fiscal year, and the oldest year (nothing before it) is left out.
+    expect(growth.every((p) => p.basis === "fy")).toBe(true);
+    expect(growth.map((p) => p.period_end)).toEqual(revenue.slice(1).map((p) => p.period_end));
+    growth.forEach((g, k) => expect(g.value).toBeCloseTo(revenue[k + 1]!.value! / revenue[k]!.value! - 1, 12));
+  });
+
+  it("answers nothing for a metric the build keeps no history for", () => {
+    expect(mockHistoryPoints(MOCK_DATA, MOCK_DATA.rows[0]!.cik, "pe_ttm")).toEqual([]);
+    expect(mockHistoryPoints(MOCK_DATA, "0", "revenue_growth_yoy")).toEqual([]);
   });
 });
