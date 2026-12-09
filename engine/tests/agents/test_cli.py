@@ -103,7 +103,10 @@ def test_cli_shows_a_no_action_and_the_ledger_row(
     assert "· no_action ·" in out and "buy to 8.0%" in out  # the model's answer is still shown
     assert "p_thesis 50.0% (the agent's estimate, not a fact)" in out
     assert "upside 30.0% · downside −20.0% (the agent's choices)" in out
-    assert "kill criterion: stop_loss:-0.15 (code evaluates it)" in out
+    assert (
+        "kill criterion: stop_loss:-0.15 (code evaluates it if the decision keeps this trigger)"
+        in out
+    )
     assert "kill criterion: Free cash flow turns negative. (the next review reads it)" in out
     assert "key unknown: Does the margin hold through a weaker year?" in out
     assert "no action · LOW_PROBABILITY · forced by code" in out

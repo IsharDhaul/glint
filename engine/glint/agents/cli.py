@@ -139,7 +139,11 @@ def _analyst_body(turn: AgentTurn, out: dict[str, Any]) -> str:
                 lines.append(f"{label}: {out[key]}")
         for k in turn.kill_criteria or []:
             what = k.trigger if k.trigger is not None else k.condition
-            checked = "code evaluates it" if k.trigger is not None else "the next review reads it"
+            checked = (
+                "code evaluates it if the decision keeps this trigger"
+                if k.trigger is not None
+                else "the next review reads it"
+            )
             lines.append(f"kill criterion: {what} ({checked})")
     for u in turn.key_unknowns or []:
         lines.append(f"key unknown: {u.question} → resolved by: {u.resolved_by}")

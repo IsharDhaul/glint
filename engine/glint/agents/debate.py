@@ -188,6 +188,8 @@ def kill_view(a: AnalystAnswer) -> list[dict[str, str]]:
     for k in a.kill_criteria or []:
         if k.exit_trigger is not None:
             words = ins.trigger_words(triggers[k.exit_trigger].grammar())
+            # "code": the outcome reviews evaluate it if the decision keeps this trigger (the PM
+            # may set its own). The CLI and the contract say so; a model reads the short form.
             out.append({"exit_trigger": words, "checked_by": "code"})
         elif k.filing_condition is not None:
             out.append({"filing_condition": k.filing_condition, "checked_by": "the next review"})
@@ -239,9 +241,10 @@ def abstention(
     that goes on to the limit checker.
 
     Two ways (NEBULA.md N3). The analyst answered no action itself: its reason and its words.
-    Or code forces it: a proposal whose `p_thesis` is below `abstain.min_p_thesis` is no action,
-    whatever its prose, size or conviction say. Limits are code (principle 11): nothing in the
-    answer can argue past the threshold, and the model is never shown it."""
+    Or code forces it: a proposal whose `p_thesis` is below `abstain.min_p_thesis`, or
+    missing, is no action, whatever its prose, size or conviction say. Limits are code
+    (principle 11): nothing in the answer can argue past the threshold, and the model is never
+    shown it."""
     floor = min_p_thesis(config)
     if isinstance(answer, NoActionAnswer):
         return {
@@ -250,7 +253,19 @@ def abstention(
             "explanation": answer.explanation,
             "min_p_thesis": None,
         }
-    if answer.p_thesis is not None and answer.p_thesis < floor:
+    if answer.p_thesis is None:
+        # Inside a debate the schema requires a probability, so this isn't reachable today. If a
+        # proposal ever arrives without one, code can't compare it: it does not trade.
+        return {
+            "reason": NoActionReason.LOW_PROBABILITY.value,
+            "forced": True,
+            "explanation": (
+                "Code turned this proposal into no action: it gives no p_thesis to compare with"
+                f" the fund's threshold ({fmt.format_frac(floor)}, abstain.min_p_thesis)."
+            ),
+            "min_p_thesis": floor,
+        }
+    if answer.p_thesis < floor:
         return {
             "reason": NoActionReason.LOW_PROBABILITY.value,
             "forced": True,

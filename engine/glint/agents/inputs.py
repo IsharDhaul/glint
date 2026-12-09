@@ -25,7 +25,7 @@ import math
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from typing import Any
 
 import orjson
@@ -310,15 +310,20 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
     analyst's words and not its probability: prompts get structured history only (NEBULA.md N5),
     and the threshold code compares the probability with is never shown to a model."""
     rows = con.execute(
-        "SELECT d.id, d.outcome, d.size, d.actor, d.exit_triggers_json, d.created_at, d.rowid,"
+        "SELECT d.id, d.outcome, d.size, d.actor, d.exit_triggers_json, d.rowid,"
         " p.ticker, p.action,"
         " (SELECT e.session FROM ledger_events e WHERE e.owner_id = d.owner_id"
-        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS s"
+        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS s,"
+        " (SELECT e.seq FROM ledger_events e WHERE e.owner_id = d.owner_id"
+        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS seq"
         " FROM decisions d JOIN proposals p ON p.id = d.proposal_id AND p.owner_id = d.owner_id"
         " WHERE d.owner_id = ? AND p.fund_id = ? AND p.cik = ? ORDER BY d.created_at, d.rowid",
         (owner_id, fund_id, cik),
     ).fetchall()
-    items: list[tuple[str, int, dict[str, Any]]] = []  # (written at, tie-break, entry)
+    # Ordered by the ledger: a decision and a no action each have one event, and `seq` is the
+    # fund's one order of events (stamps can tie). A decision always has its event (same
+    # transaction); if one ever didn't, it sorts first, in the order it was written.
+    items: list[tuple[int, int, dict[str, Any]]] = []  # (ledger seq, tie-break, entry)
     for r in rows:
         reviews = con.execute(
             "SELECT horizon_days, price_return, spy_price_return, exit_triggers_fired_json"
@@ -327,7 +332,7 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
         ).fetchall()
         items.append(
             (
-                datetime.fromisoformat(r["created_at"]).isoformat(),
+                -1 if r["seq"] is None else int(r["seq"]),
                 int(r["rowid"]),
                 {
                     "session": r["s"],
@@ -360,8 +365,8 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
         forced = e.payload.get("forced") is True
         items.append(
             (
-                e.created_at.isoformat(),
                 e.seq,
+                0,
                 {
                     "session": None if e.session is None else e.session.isoformat(),
                     "ticker": e.payload.get("ticker"),

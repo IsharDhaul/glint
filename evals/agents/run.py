@@ -154,6 +154,7 @@ class Result:
     turns: list[str] = field(default_factory=list[str])
     attempts: list[int] = field(default_factory=list[int])
     p_thesis: list[float | None] = field(default_factory=list[float | None])
+    min_p_thesis: float | None = None  # the threshold this case ran under (0: the rule is off)
     no_action: str | None = None  # the reason, and who chose it
     analyst_size: float | None = None
     checked_size: float | None = None
@@ -210,6 +211,7 @@ def audit(b: Bench, record: DebateRecord, res: Result) -> None:
         tuple(b.room.config.review_horizons_days), record.proposal.size,
     )  # fmt: skip
     floor = min_p_thesis(b.room.config)
+    res.min_p_thesis = floor
     res.status = record.status.value
     for t in record.turns:
         res.turns.append(f"{t.turn.agent.value}{'' if t.turn.grounded else ' (withheld)'}")
@@ -231,6 +233,12 @@ def audit(b: Bench, record: DebateRecord, res: Result) -> None:
             low = t.turn.p_thesis is not None and t.turn.p_thesis < floor
             if low and not own_no_action and t.turn.no_action is None:
                 res.failures.append(f"turn {t.turn.order}: p_thesis below {floor} went on")
+            forced = t.turn.no_action is not None and t.turn.no_action.forced
+            if forced and t.turn.p_thesis is not None and not low:
+                res.failures.append(
+                    f"turn {t.turn.order}: forced to no action with p_thesis {t.turn.p_thesis},"
+                    f" not below {floor}"
+                )
 
     _audit_no_action(record, events, res)
 
@@ -356,7 +364,8 @@ def report(results: list[Result]) -> None:
         )  # fmt: skip
         probs = ", ".join("—" if p is None else f"{p:.2f}" for p in r.p_thesis)
         mark = "PASS" if r.passed else "FAIL"
-        print(f"{mark} {r.case} [{r.world}, {r.ticker or '—'}]: {r.status} · turns {r.turns}"
+        rule = "" if r.min_p_thesis is None else f" · threshold {r.min_p_thesis:.2f}"
+        print(f"{mark} {r.case} [{r.world}, {r.ticker or '—'}]{rule}: {r.status} · turns {r.turns}"
               f" · attempts {r.attempts} · p_thesis [{probs}]"
               f"{' · no action: ' + r.no_action if r.no_action else ''}"
               f"{' · ' + sizes if sizes else ''} · ${r.cost_usd:.4f}")  # fmt: skip
@@ -401,7 +410,7 @@ def main() -> int:
     out.write_text(
         json.dumps(
             {"run_id": run_id, "model": cfg.models, "cost_usd": total,
-             "min_p_thesis": min_p_thesis(load_agents()),
+             "configured_min_p_thesis": min_p_thesis(load_agents()),
              "results": [{**r.__dict__, "passed": r.passed} for r in results]},
             indent=2, default=str,
         )

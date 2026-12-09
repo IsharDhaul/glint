@@ -1,9 +1,9 @@
-"""A recorded debate for mock mode (WT-48): `web/mocks/room.json`.
+"""Recorded debates for mock mode (WT-48): `web/mocks/room.json`.
 
 `glint fixtures synthetic` calls `export_mocks`. It replays the agent-room recording suite
-(`glint.agents.suite`: one debate on the research suite's synthetic build, answered from the
-committed recordings in `tests/fixtures/llm/agents_suite_run`) and writes the API's answers for
-that debate: the list (`GET /api/room/debates`) and the debate itself, awaiting a decision
+(`glint.agents.suite`: the suite company's debate on the research suite's synthetic build,
+answered from the committed recordings in `tests/fixtures/llm/agents_suite_run`) and writes the
+API's answers for that debate: the list (`GET /api/room/debates`) and the debate itself
 (`GET /api/room/debates/{id}`). Nothing calls a model: a missing recording fails the export.
 
 The debate belongs to the suite's own throwaway fund, not the illustrative fund in
@@ -17,6 +17,14 @@ listed: the list is the synthetic fund's, and the live debate belongs to another
 build. Its figures are real (filings and prices, trimmed), so under mock mode's synthetic banner
 the page labels them real and names the research report they come from, as the mock AAPL filing
 is labelled real; its prose is labelled a model's, as in every debate.
+
+**Since WT-64 both debates end with no action** under the configured threshold: the synthetic
+one by the analyst's own answer (the suite company's figures conflict), the ADBE one forced by
+code at the revision. Neither awaits a decision. The web's mock handlers were written for a
+listed debate that does (`web/src/mocks/room.ts`), so the committed `web/mocks/room.json` still
+holds the prompt-2 debates until WT-69 redoes the room mock: after `glint fixtures synthetic`,
+restore that file (docs/decisions/WT-64.md). `live.debate(..., abstain=False)` replays a debate
+that awaits a decision, if the mock should carry one.
 """
 
 import tempfile
@@ -94,7 +102,7 @@ def _ids_from(rec: Recorder, first: int) -> Recorder:
 
 
 def live_debate(folder: Path) -> DebateResponse:
-    """The first live debate, replayed on its frozen world, awaiting a decision."""
+    """The first live debate, replayed on its frozen world under the configured threshold."""
     gateway = Gateway(
         replay_config(folder), ReplayTransport(recordings_dir(live.SUITE)),
         UserDatabase(folder / "live-gateway.sqlite"), clock=lambda: LIVE_STAMP,

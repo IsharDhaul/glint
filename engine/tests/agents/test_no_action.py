@@ -192,6 +192,16 @@ def test_abstention_is_a_pure_rule() -> None:
     assert own is not None and own["forced"] is False and own["min_p_thesis"] is None
 
 
+def test_a_proposal_with_no_probability_does_not_trade() -> None:
+    """Fail closed (review): inside a debate the schema requires `p_thesis`, so this can't be
+    reached there; a proposal that arrives without one by any other path is no action."""
+    cfg = load_agents().model_copy(update={"abstain": AbstainConfig(min_p_thesis=0.0)})
+    bare = AnalystAnswer.model_validate({**analyst_answer("SYNA", "metric.roic"), "p_thesis": None})
+    forced = abstention(bare, cfg)  # even with the rule off: nothing to compare is not a pass
+    assert forced is not None and forced["forced"] is True
+    assert forced["reason"] == "LOW_PROBABILITY" and "no p_thesis" in forced["explanation"]
+
+
 # --- The analyst's own ------------------------------------------------------------------------------
 
 
@@ -430,3 +440,98 @@ def test_the_probability_as_a_percentage_is_not_the_field(setup: Setup) -> None:
     s.transport.say(AgentRole.PM, pm_answer("approve", 0.05))
     again = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
     assert again.status is DebateStatus.AWAITING_DECISION and len(again.turns) == 3
+
+
+# --- From the review (§8.8) -----------------------------------------------------------------------
+
+
+def test_the_history_keeps_decisions_and_no_actions_in_the_ledger_s_order(setup: Setup) -> None:
+    """A no action, then a decided debate, then another no action on the same company: the
+    history lists them as the ledger does, whatever their stamps."""
+    s = setup
+    c = claim(s)
+    s.transport.say_no_action(no_action_answer(s.ticker, [c], reason="STALE_DATA"))
+    start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, size=0.05))
+    s.transport.say(AgentRole.RISK, risk_answer(0.05, concerns=[]))
+    s.transport.say(AgentRole.PM, pm_answer("approve", 0.05))
+    decided = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    decide(s.room, decided.proposal.id, DecisionOutcome.REJECT, reason="Not now")
+    s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, p_thesis=0.1))
+    start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+
+    with closing(s.room.connect()) as con:
+        hist = ins.history(con, s.room.owner_id, s.fund_id, s.cik)
+    assert [h["outcome"] for h in hist] == ["no action", "reject", "no action"]
+    assert [h.get("reason") for h in hist] == ["STALE_DATA", None, "LOW_PROBABILITY"]
+    seqs = [e.seq for e in events(s, LedgerEventType.NO_ACTION, LedgerEventType.DECISION)]
+    assert seqs == sorted(seqs) and len(seqs) == 3
+
+
+def test_a_debate_stored_before_the_fields_can_still_be_decided(setup: Setup) -> None:
+    """A debate from before WT-64, awaiting a decision: its analyst turns have no decision
+    fields and no `abstain` record. It reads with null fields, keeps its status and terms, and
+    an approval places the order."""
+    s = setup
+    happy(s)
+    new = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    added = ("whats_new", "valuation", "case_against", "p_thesis", "upside", "downside",
+             "kill_criteria", "key_unknowns")  # fmt: skip
+    owner = s.room.owner_id
+    with closing(s.room.connect()) as con, ledger.transaction(con):
+        old_id = store.insert_proposal(
+            con, owner, fund_id=s.fund_id, ticker=s.ticker, cik=s.cik,
+            action=new.proposal.action, direction=new.proposal.direction, size=0.0,
+            report_id=s.report_id,
+        )  # fmt: skip
+        for t in new.turns:
+            output = {k: v for k, v in (t.turn.output or {}).items() if k not in added}
+            inputs = {k: v for k, v in t.inputs.items() if k not in ("abstain", "no_action")}
+            store.insert_turn(
+                con, owner, proposal_id=old_id, order=t.turn.order, agent=t.turn.agent,
+                model=t.turn.model, prompt_version="2+rules.2", inputs=inputs, output=output,
+                llm_call_id=t.llm_call_id,
+            )  # fmt: skip
+        con.execute(
+            "INSERT INTO limit_checks (id, owner_id, proposal_id, stage, mandate_version,"
+            " inputs_json, results_json, passed, max_size, created_at)"
+            " SELECT 'old-' || id, owner_id, ?, stage, mandate_version, inputs_json,"
+            " results_json, passed, max_size, created_at FROM limit_checks WHERE proposal_id = ?",
+            (old_id, new.proposal.id),
+        )
+        old = store.read(con, owner, old_id)
+
+    assert old.status is DebateStatus.AWAITING_DECISION
+    for t in old.turns:
+        assert t.turn.p_thesis is None and t.turn.upside is None and t.turn.downside is None
+        assert t.turn.kill_criteria is None and t.turn.key_unknowns is None
+        assert t.turn.no_action is None and t.turn.output is not None
+    assert terms(old) == terms(new)
+    done = decide(s.room, old_id, DecisionOutcome.APPROVE, reason="An old debate, decided now")
+    assert done.status is DebateStatus.DECIDED and done.decision is not None
+    assert done.decision.decision.size == pytest.approx(0.06)
+    orders = events(s, LedgerEventType.ORDER)
+    assert len(orders) == 1 and orders[0].payload["ticker"] == s.ticker
+
+
+def test_a_kill_criterion_s_trigger_is_the_analyst_s_even_when_the_pm_sets_its_own(
+    setup: Setup,
+) -> None:
+    """The decision's exit triggers are the PM's when it gives any, so the analyst's kill
+    criterion may name a trigger the decision doesn't keep. The turn still shows the analyst's;
+    what code evaluates is the decision's list (the contract and the CLI say so)."""
+    s = setup
+    c = claim(s)
+    s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, size=0.05))
+    s.transport.say(AgentRole.RISK, risk_answer(0.05, concerns=[]))
+    s.transport.say(
+        AgentRole.PM,
+        pm_answer("approve", 0.05, exit_triggers=[{"kind": "take_profit", "threshold": 0.3}]),
+    )
+    rec = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    kill = rec.turns[0].turn.kill_criteria
+    assert kill is not None and kill[0].trigger == "stop_loss:-0.15"
+    assert terms(rec).exit_triggers == ["take_profit:0.3"]  # no stop-loss: the PM replaced it
+    done = decide(s.room, rec.proposal.id, DecisionOutcome.APPROVE)
+    assert done.decision is not None
+    assert done.decision.decision.exit_triggers == ["take_profit:0.3"]
