@@ -373,6 +373,10 @@
       ],
       "fictional": true,
       "history_calls": 0,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -765,6 +769,10 @@
       ],
       "fictional": true,
       "history_calls": 1,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -1150,6 +1158,10 @@
       ],
       "fictional": true,
       "history_calls": 2,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -1528,6 +1540,10 @@
       ],
       "fictional": true,
       "history_calls": 3,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -1859,6 +1875,10 @@
       ],
       "fictional": true,
       "history_calls": 4,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -2197,6 +2217,10 @@
       ],
       "fictional": true,
       "history_calls": 5,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -2528,6 +2552,10 @@
       ],
       "fictional": true,
       "history_calls": 6,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -2978,6 +3006,10 @@
       ],
       "fictional": true,
       "history_calls": 7,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -3391,6 +3423,10 @@
       ],
       "fictional": true,
       "history_calls": 0,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -3790,6 +3826,10 @@
       ],
       "fictional": true,
       "history_calls": 1,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -4189,6 +4229,10 @@
       ],
       "fictional": true,
       "history_calls": 2,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -4574,6 +4618,10 @@
       ],
       "fictional": true,
       "history_calls": 3,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -4912,6 +4960,10 @@
       ],
       "fictional": true,
       "history_calls": 4,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -5250,6 +5302,10 @@
       ],
       "fictional": true,
       "history_calls": 5,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -5616,6 +5672,10 @@
       ],
       "fictional": true,
       "history_calls": 6,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }
@@ -5940,6 +6000,10 @@
       ],
       "fictional": true,
       "history_calls": 7,
+      "non_answer_note": {
+        "code": "NOT_CLASSIFIED",
+        "message": "No saved question labels for this call: run `glint calls eval`"
+      },
       "non_answer_rate": null,
       "questions": []
     }

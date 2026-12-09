@@ -19,7 +19,7 @@ describe.each(parity.cases.map((c) => [c.screen.name, c] as [string, Case]))("pa
   const ev = engine.evaluate(screen);
 
   it("funnel: same counts at every stage, same binding stage", () => {
-    expect(ev.funnel.map((s) => ({ index: s.index, filter_path: s.filter_path, remaining: s.remaining, removed: s.removed, removed_missing: s.removed_missing, binding: s.binding }))).toEqual(c.funnel);
+    expect(ev.funnel.map((s) => ({ index: s.index, filter_path: s.filter_path, remaining: s.remaining, removed: s.removed, removed_missing: s.removed_missing, binding: s.binding }))).toEqual(c.funnel.map(({ removed_by: _, ...s }) => s)); // removed_by: mocks/removedBy.parity.test.ts
   });
 
   it("results: same companies, same order, same ranks and scores", () => {
