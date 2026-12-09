@@ -35,6 +35,7 @@ from glint.contracts.room import ProposalRequest
 from glint.contracts.screen import Screen
 from glint.fund import ledger
 from glint.fund.audit import audit
+from glint.scorecard import read as scorecard_read
 from glint.user.repos import SavedScreens
 from tests.agents.conftest import (
     Setup,
@@ -535,3 +536,25 @@ def test_a_kill_criterion_s_trigger_is_the_analyst_s_even_when_the_pm_sets_its_o
     done = decide(s.room, rec.proposal.id, DecisionOutcome.APPROVE)
     assert done.decision is not None
     assert done.decision.decision.exit_triggers == ["take_profit:0.3"]
+
+
+def test_the_scorecard_counts_a_no_action_as_one_not_as_running(setup: Setup) -> None:
+    """WT-63's scorecard derives each debate's status from the same rows as the room; its
+    contract says the count gains `no_action` once WT-64 lands. Both kinds are counted, and a
+    forced one keeps the probability the analyst gave."""
+    s = setup
+    c = claim(s)
+    s.transport.say_no_action(no_action_answer(s.ticker, [c]))
+    start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, p_thesis=0.3))
+    start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    happy(s)
+    start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+
+    with closing(s.room.connect()) as con:
+        rows = scorecard_read.debates(con, s.room.owner_id, s.fund_id)
+        mine = [store.read(con, s.room.owner_id, r.proposal_id).status.value for r in rows]
+    assert [r.status for r in rows] == ["no_action", "no_action", "awaiting_decision"]
+    assert [r.status for r in rows] == mine  # the room and the scorecard agree
+    assert [r.p_thesis for r in rows[:2]] == [None, 0.3]
+    assert not any(r.decided for r in rows) and all(r.decision_id is None for r in rows)
