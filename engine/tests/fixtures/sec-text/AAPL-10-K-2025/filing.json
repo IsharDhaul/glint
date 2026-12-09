@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {
+      "description": "10-K",
+      "missing": null,
+      "name": "aapl-20250927.htm",
+      "type": "10-K"
+    }
+  ],
+  "filing": {
+    "accession": "0000320193-25-000079",
+    "cik": "0000320193",
+    "filed": "2025-10-31",
+    "form": "10-K",
+    "primary_document": "aapl-20250927.htm",
+    "report_date": "2025-09-27"
+  }
+}

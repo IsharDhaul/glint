@@ -1,0 +1,30 @@
+{
+  "documents": [
+    {
+      "description": "8-K",
+      "missing": null,
+      "name": "low-20261118.htm",
+      "type": "8-K"
+    },
+    {
+      "description": "PRESS RELEASE",
+      "missing": null,
+      "name": "exhibit991-10302026.htm",
+      "type": "EX-99.1"
+    },
+    {
+      "description": "INFOGRAPHIC",
+      "missing": null,
+      "name": "exhibit992-10302026.htm",
+      "type": "EX-99.2"
+    }
+  ],
+  "filing": {
+    "accession": "0000060667-26-000126",
+    "cik": "0000060667",
+    "filed": "2026-11-18",
+    "form": "8-K",
+    "primary_document": "low-20261118.htm",
+    "report_date": "2026-11-18"
+  }
+}

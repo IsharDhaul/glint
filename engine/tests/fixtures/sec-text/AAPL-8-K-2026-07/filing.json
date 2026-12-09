@@ -1,0 +1,24 @@
+{
+  "documents": [
+    {
+      "description": "8-K",
+      "missing": null,
+      "name": "aapl-20260730.htm",
+      "type": "8-K"
+    },
+    {
+      "description": "EX-99.1",
+      "missing": null,
+      "name": "a8-kex991q3202606272026.htm",
+      "type": "EX-99.1"
+    }
+  ],
+  "filing": {
+    "accession": "0000320193-26-000018",
+    "cik": "0000320193",
+    "filed": "2026-07-30",
+    "form": "8-K",
+    "primary_document": "aapl-20260730.htm",
+    "report_date": "2026-07-30"
+  }
+}

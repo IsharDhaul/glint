@@ -1,0 +1,34 @@
+{
+  "fields": [
+    "cik",
+    "name",
+    "ticker",
+    "exchange"
+  ],
+  "data": [
+    [
+      320193,
+      "Apple Inc.",
+      "AAPL",
+      "Nasdaq"
+    ],
+    [
+      1045810,
+      "NVIDIA CORP",
+      "NVDA",
+      "Nasdaq"
+    ],
+    [
+      60667,
+      "LOWES COMPANIES INC",
+      "LOW",
+      "NYSE"
+    ],
+    [
+      796343,
+      "ADOBE INC.",
+      "ADBE",
+      "Nasdaq"
+    ]
+  ]
+}

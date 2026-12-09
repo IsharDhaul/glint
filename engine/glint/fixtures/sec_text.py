@@ -1,7 +1,10 @@
-"""`glint fixtures sec-text`: real filings, trimmed, for the filing-text tests (WT-24).
+"""`glint fixtures sec-text`: real filings, trimmed, for the filing-text tests (WT-24) and the
+filing-evidence tests (WT-65: 8-Ks with their EX-99 exhibits, and the 10-K before AAPL's).
 
-Everything goes through the SEC gateway (`filingtext/fetch.py`). Output (committed), one folder
-per filing under engine/tests/fixtures/sec-text/<TICKER>-<form>/:
+Everything goes through the SEC gateway (`filingtext/fetch.py`; an 8-K through
+`evidence/fetch.py`, which also reads its filing index and exhibits). Output (committed), one
+folder per filing under engine/tests/fixtures/sec-text/<TICKER>-<form>/ (or the fixture's own
+`folder` name when a company has two of one form):
   fixture.json           ticker, SEC name, why this filing is a fixture
   filing.json            as `filingtext/fetch.py` writes it
   <document>.gz          each document, trimmed, gzipped
@@ -28,6 +31,7 @@ from selectolax.lexbor import LexborHTMLParser, LexborNode
 from glint.core.errors import SourceError
 from glint.core.http import SecGateway
 from glint.core.settings import REPO_ROOT
+from glint.evidence.fetch import fetch_current_report
 from glint.filingtext.blocks import html_to_doctext
 from glint.filingtext.fetch import INDEX_FILE, MANIFEST, FetchedFiling, fetch_filing
 from glint.filingtext.locate import latest_filing
@@ -43,6 +47,7 @@ class TextFixture:
     cik: int
     accession: str
     role: str
+    folder: str | None = None  # default "<TICKER>-<form>"
 
 
 # Pinned filings, so the fixtures (and the tests' expected values) don't move with each new filing.
@@ -54,7 +59,27 @@ FILINGS: list[TextFixture] = [
     ),
     TextFixture("ASML", 937966, "0001628280-26-011378", "Integrated 20-F: no Item headings"),
     TextFixture("NTR", 1725964, "0001193125-26-081326", "40-F: AIF, MD&A and statements as EX-99"),
-]
+    # WT-65 (filing evidence): every kept 8-K of AAPL and ADBE since 1 Jun 2026, the 10-K before
+    # AAPL's latest (risk headings compared), and two releases the unit and exhibit rules test.
+    TextFixture("AAPL", 320193, "0000320193-25-000079", "10-K before the pinned one: risk diff",
+                "AAPL-10-K-2025"),
+    TextFixture("AAPL", 320193, "0000320193-26-000018", "8-K 2.02: Q3 release, no guidance",
+                "AAPL-8-K-2026-07"),
+    TextFixture("AAPL", 320193, "0000320193-26-000024", "8-K 2.02: Q4 release, no guidance",
+                "AAPL-8-K-2026-11"),
+    TextFixture("AAPL", 320193, "0001140361-26-042798", "8-K 8.01 filed by an agent",
+                "AAPL-8-K-8.01"),
+    TextFixture("ADBE", 796343, "0000796343-26-000109", "8-K 2.02 and 5.02: Q2 release",
+                "ADBE-8-K-2026-06"),
+    TextFixture("ADBE", 796343, "0000796343-26-000144", "8-K 5.02 and 7.01",
+                "ADBE-8-K-7.01"),
+    TextFixture("ADBE", 796343, "0000796343-26-000147", "8-K 2.02: Q3 release, Q4 and FY targets",
+                "ADBE-8-K-2026-09"),
+    TextFixture("LOW", 60667, "0000060667-26-000126", "8-K 2.02: outlook against prior figures",
+                "LOW-8-K"),
+    TextFixture("NVDA", 1045810, "0001045810-26-000088", "8-K 2.02: release in 99.1; 99.2 and"
+                " 99.3 also say press release", "NVDA-8-K"),
+]  # fmt: skip
 
 _KEEP_STYLE = frozenset({"font-weight", "font-style", "font-size", "display", "font"})
 _STYLE_DECL = re.compile(r"([a-zA-Z-]+)\s*:\s*([^;]+)")
@@ -117,12 +142,15 @@ async def build(gateway: SecGateway, work: Path, fx: TextFixture) -> tuple[Fetch
     filing = latest_filing(sub, (), fx.accession)
     if filing is None:
         raise SourceError("sec", f"{fx.ticker}: {fx.accession} not in the submissions index")
-    fetched = await fetch_filing(gateway, work, filing)
+    if filing.form.startswith("8-K"):
+        fetched = await fetch_current_report(gateway, work, filing)
+    else:
+        fetched = await fetch_filing(gateway, work, filing)
     return fetched, str(sub.get("name") or "")
 
 
 def fixture_folder(out: Path, fx: TextFixture, form: str) -> Path:
-    return out / f"{fx.ticker}-{form.replace('/', '')}"
+    return out / (fx.folder or f"{fx.ticker}-{form.replace('/', '')}")
 
 
 def write(fetched: FetchedFiling, name: str, fx: TextFixture, out: Path) -> int:

@@ -1,0 +1,43 @@
+# Filing evidence (WT-65): which SEC filings count, when each becomes available to the fund, how
+# a press release is recognised, and the guidance labels. Read by engine/glint/evidence/config.py.
+# Decisions: docs/decisions/WT-65.md.
+version: 1
+
+filings:
+  # Periodic reports, amendments included: an amendment is news too, and it is shown as one.
+  periodic_forms: ["10-K", "10-K/A", "10-Q", "10-Q/A"]
+  # Current reports are kept only when they carry one of these items: 2.02 results of operations,
+  # 7.01 Regulation FD disclosure, 8.01 other events. An 8-K/A with one of them is kept too.
+  current_forms: ["8-K", "8-K/A"]
+  current_items: ["2.02", "7.01", "8.01"]
+  # The annual report whose risk-factor headings are compared with the previous one's.
+  annual_forms: ["10-K"]
+
+availability:
+  # The fund decides after a session's close (D6). A filing accepted at or after the close is
+  # available from the next session; one accepted before it, on a session day, from that session.
+  timezone: America/New_York
+  close: "16:00"
+
+press_release:
+  # EX-99 exhibits are read in filing order. An exhibit is the press release when its opening
+  # (this many characters of its text) or its index description carries one of the markers,
+  # matched case-insensitively. Exhibit numbers vary by filer, so content decides.
+  opening_chars: 1500
+  markers:
+    - "press release"
+    - "news release"
+    - "for immediate release"
+    - "media release"
+    - "earnings release"
+  # More than one exhibit can match (a release and a supplement): the first in filing order wins
+  # and the others are reported as also matching.
+
+guidance:
+  # A table row is data (one unit, cells joined by tabs) when it has two or more cells and none is
+  # longer than this; otherwise it is page layout and its cells are split into sentences.
+  layout_cell_chars: 300
+  # Units longer than this aren't sent to the model (a block of legal text, not a sentence).
+  max_unit_chars: 1500
+  # Units sent per press release, in document order. A longer release is cut here and says so.
+  max_units: 1500
