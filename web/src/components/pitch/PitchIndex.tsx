@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -14,6 +15,7 @@ import { SIDE } from "@/lib/pitch";
 export function PitchIndex() {
   const q = usePitches();
   const pitches = q.data?.pitches ?? [];
+  useSkyOpen(); // each pitch is a card; nothing else on the page carries a figure
   return (
     <main>
       <PageHeader
