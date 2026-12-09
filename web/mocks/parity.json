@@ -69,7 +69,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -81,7 +88,8 @@
           "remaining": 12,
           "removed": 215,
           "removed_missing": 6,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -93,7 +101,8 @@
           "remaining": 3,
           "removed": 9,
           "removed_missing": 8,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -534,7 +543,16 @@
           "remaining": 67,
           "removed": 233,
           "removed_missing": 25,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "market_cap_min": 90,
+            "market_cap_max": 123,
+            "avg_dollar_volume_min": 12
+          }
         },
         {
           "index": 1,
@@ -546,7 +564,8 @@
           "remaining": 6,
           "removed": 61,
           "removed_missing": 2,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -558,7 +577,8 @@
           "remaining": 6,
           "removed": 0,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -1016,7 +1036,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -1028,7 +1055,8 @@
           "remaining": 17,
           "removed": 210,
           "removed_missing": 11,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         }
       ],
       "results": [
@@ -1549,7 +1577,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -1561,7 +1596,8 @@
           "remaining": 13,
           "removed": 214,
           "removed_missing": 26,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -1573,7 +1609,8 @@
           "remaining": 7,
           "removed": 6,
           "removed_missing": 1,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -1585,7 +1622,8 @@
           "remaining": 3,
           "removed": 4,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 4,
@@ -1597,7 +1635,8 @@
           "remaining": 1,
           "removed": 2,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -1865,7 +1904,16 @@
           "remaining": 118,
           "removed": 182,
           "removed_missing": 22,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "sectors_exclude": 58,
+            "exclude_kinds": 0,
+            "include_stale": 6,
+            "include_no_facts": 0,
+            "market_cap_min": 117,
+            "avg_dollar_volume_min": 1
+          }
         }
       ],
       "results": [
@@ -2534,7 +2582,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -2546,7 +2601,8 @@
           "remaining": 0,
           "removed": 227,
           "removed_missing": 4,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -2558,7 +2614,8 @@
           "remaining": 0,
           "removed": 0,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -2570,7 +2627,8 @@
           "remaining": 0,
           "removed": 0,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [],
@@ -2987,7 +3045,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -2999,7 +3064,8 @@
           "remaining": 1,
           "removed": 226,
           "removed_missing": 28,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         }
       ],
       "results": [
@@ -3429,7 +3495,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -3441,7 +3514,8 @@
           "remaining": 60,
           "removed": 167,
           "removed_missing": 29,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -3453,7 +3527,8 @@
           "remaining": 4,
           "removed": 56,
           "removed_missing": 13,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -3919,7 +3994,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -3931,7 +4013,8 @@
           "remaining": 37,
           "removed": 190,
           "removed_missing": 51,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -3943,7 +4026,8 @@
           "remaining": 14,
           "removed": 23,
           "removed_missing": 5,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -3955,7 +4039,8 @@
           "remaining": 8,
           "removed": 6,
           "removed_missing": 3,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -4455,7 +4540,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -4467,7 +4559,8 @@
           "remaining": 29,
           "removed": 198,
           "removed_missing": 51,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -4479,7 +4572,8 @@
           "remaining": 21,
           "removed": 8,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -4491,7 +4585,8 @@
           "remaining": 11,
           "removed": 10,
           "removed_missing": 1,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 4,
@@ -4503,7 +4598,8 @@
           "remaining": 10,
           "removed": 1,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 5,
@@ -4515,7 +4611,8 @@
           "remaining": 4,
           "removed": 6,
           "removed_missing": 1,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -4863,7 +4960,15 @@
           "remaining": 47,
           "removed": 253,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "sectors_include": 249,
+            "exclude_kinds": 0,
+            "include_stale": 0,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 4
+          }
         },
         {
           "index": 1,
@@ -4875,7 +4980,8 @@
           "remaining": 2,
           "removed": 45,
           "removed_missing": 2,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -4887,7 +4993,8 @@
           "remaining": 1,
           "removed": 1,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -5317,7 +5424,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -5329,7 +5443,8 @@
           "remaining": 4,
           "removed": 223,
           "removed_missing": 27,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -5341,7 +5456,8 @@
           "remaining": 4,
           "removed": 0,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -5818,7 +5934,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -5830,7 +5953,8 @@
           "remaining": 42,
           "removed": 185,
           "removed_missing": 51,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -5842,7 +5966,8 @@
           "remaining": 33,
           "removed": 9,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -5854,7 +5979,8 @@
           "remaining": 33,
           "removed": 0,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 4,
@@ -5866,7 +5992,8 @@
           "remaining": 28,
           "removed": 5,
           "removed_missing": 4,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -6439,7 +6566,15 @@
           "remaining": 165,
           "removed": 135,
           "removed_missing": 24,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "sectors_exclude": 28,
+            "exclude_kinds": 0,
+            "include_no_facts": 0,
+            "market_cap_min": 101,
+            "avg_dollar_volume_min": 6
+          }
         },
         {
           "index": 1,
@@ -6451,7 +6586,8 @@
           "remaining": 47,
           "removed": 118,
           "removed_missing": 53,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -6463,7 +6599,8 @@
           "remaining": 18,
           "removed": 29,
           "removed_missing": 5,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 3,
@@ -6475,7 +6612,8 @@
           "remaining": 12,
           "removed": 6,
           "removed_missing": 0,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         }
       ],
       "results": [
@@ -6964,7 +7102,14 @@
           "remaining": 227,
           "removed": 73,
           "removed_missing": 2,
-          "binding": false
+          "binding": false,
+          "removed_by": {
+            "exchanges": 0,
+            "exclude_kinds": 0,
+            "include_stale": 8,
+            "include_no_facts": 0,
+            "avg_dollar_volume_min": 65
+          }
         },
         {
           "index": 1,
@@ -6976,7 +7121,8 @@
           "remaining": 201,
           "removed": 26,
           "removed_missing": 26,
-          "binding": false
+          "binding": false,
+          "removed_by": null
         },
         {
           "index": 2,
@@ -6988,7 +7134,8 @@
           "remaining": 56,
           "removed": 145,
           "removed_missing": 81,
-          "binding": true
+          "binding": true,
+          "removed_by": null
         }
       ],
       "results": [

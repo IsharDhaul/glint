@@ -11,11 +11,12 @@ import { ScreenEngine } from "@/lib/screen/engine";
 import { liveResponse, sameAnswer } from "@/lib/screen/live";
 import type { components } from "@/lib/api/types";
 import { formatCount } from "@/lib/format";
+import { nextSortShift } from "./sort";
 import { nextSort, responseBadges, responseColumns, setColumns, userColumns, withBadgeColumns, withMetricColumn } from "@/lib/screen/columns";
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, unitOf, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
+import { isGroup, type Condition, type Group, type MetricDefinition, type ResultRow, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
 import { MAX_PINNED, shareUrl } from "@/lib/screen/url";
 import { useUiUrlState } from "@/lib/screen/useUiUrlState";
@@ -40,6 +41,7 @@ import { relaxCondition } from "@/lib/screen/relax";
 import { describeThreshold } from "@/lib/screen/nearMiss";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
+import { standardMix, standardOf } from "./standards";
 import { SaveScreenDialog } from "./SaveScreenDialog";
 import { Toolbar } from "./Toolbar";
 
@@ -116,9 +118,12 @@ export function Screener() {
     () => (engine && meta.data ? liveResponse(engine, deferredLiveScreen, engine.evaluate(deferredLiveScreen), meta.data.as_of, { limit: Infinity }) : undefined),
     [engine, deferredLiveScreen, meta.data],
   );
+  // The browser's engine orders rows by the first sort key only, so with tie-breakers
+  // (sort.then, WT-55) its rows would disagree with the server's: wait for the server's order.
+  const hasThen = (deferredLiveScreen.sort?.then?.length ?? 0) > 0;
   const live = useMemo(
-    () => (liveFull && liveFunnel ? { ...liveFull, funnel: liveFunnel, total: liveFunnel.at(-1)?.remaining ?? liveFull.total } : undefined),
-    [liveFull, liveFunnel],
+    () => (liveFull && liveFunnel && !hasThen ? { ...liveFull, funnel: liveFunnel, total: liveFunnel.at(-1)?.remaining ?? liveFull.total } : undefined),
+    [liveFull, liveFunnel, hasThen],
   );
   const serverCurrent = fresh !== undefined && !result.isPlaceholderData && settled === run;
   useEffect(() => {
@@ -261,7 +266,9 @@ export function Screener() {
   const tableColumns = useMemo(() => (deferredData ? responseColumns(deferredData, deferredScreen) : []), [deferredData, deferredScreen]);
   const openTicker = useStableCallback((t: string) => setTicker(t));
   const openPage = useStableCallback((t: string) => router.push(companyHref(t, settled.screen)));
-  const sortBy = useStableCallback((col: string, numeric: boolean) => setScreen((s) => ({ ...s, sort: nextSort(s, col, numeric) })));
+  const sortBy = useStableCallback((col: string, numeric: boolean, shift: boolean) =>
+    setScreen((s) => ({ ...s, sort: shift ? nextSortShift(s, col, numeric, () => nextSort(s, col, numeric)) : nextSort(s, col, numeric) })),
+  );
   const toggleNearMisses = useStableCallback((on: boolean) => setScreen((s) => ({ ...s, near_misses: on })));
   const nearMissLabel = useStableCallback((m: components["schemas"]["NearMiss"]) => labelFor({ filter_path: m.failed_filter_path, label: m.failed_label }));
   const setUserColumns = useStableCallback((cols: string[]) => setScreen((s) => setColumns(s, cols)));
@@ -333,6 +340,11 @@ export function Screener() {
     const row = engine?.store.index.get(cik);
     return engine && row !== undefined ? engine.sectorPercentile(run.screen.universe, metric, row) : null;
   });
+
+  // Principle 7: say so when the rows shown mix US GAAP and IFRS companies (standards.ts).
+  const standardFor = useStableCallback((r: ResultRow) => standardOf(r, engine?.store));
+  const shownRows = liveFull?.results ?? deferredData?.results ?? data?.results;
+  const mix = useMemo(() => standardMix(shownRows ?? [], engine?.store), [shownRows, engine]);
 
   // The drawer flicks through results in table order (j/k, "12 of 139").
   const tableRowsForOrder = liveFull?.results ?? deferredData?.results;
@@ -451,6 +463,7 @@ export function Screener() {
         onPreset={applyPreset}
         buildCount={meta.data?.universe_counts?.companies ?? null}
         excluded={data?.funnel[0]?.removed ?? null}
+        removedBy={data?.funnel[0]?.removed_by ?? null}
         onExport={exportCsv}
         onShare={shareLink}
         onSave={openSave}
@@ -535,6 +548,17 @@ export function Screener() {
             </ul>
           )}
 
+          {data && data.total > 0 && mix.mixed && (
+            <p role="note" data-testid="standards-warning" className="flex items-baseline gap-1.5 text-meta text-caution">
+              <Icon name="warning" />
+              <span>
+                These results mix US GAAP and IFRS companies (<span className="num">{formatCount(mix.counts["us-gaap"])}</span> US GAAP,{" "}
+                <span className="num">{formatCount(mix.counts["ifrs-full"])}</span> IFRS, marked beside the ticker). The two standards define some items differently, so read
+                figures across them with care rather than as a straight ranking.
+              </span>
+            </p>
+          )}
+
           {data ? (
             <div>
               {data.total === 0 ? (
@@ -560,6 +584,7 @@ export function Screener() {
                   pinned={pinnedList}
                   onPin={togglePin}
                   percentile={percentileOf}
+                  standard={standardFor}
                   actions={phone ? phoneMetricPicker : columnPicker}
                 />
               )}

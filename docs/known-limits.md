@@ -168,6 +168,10 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 - **Without a model, the agent room is empty and research is the plain view.** Debates need a
   model (WT-54); a report made with `--no-llm` shows the figures and their sources with no prose
   and says why (principle 10; finding 11).
+- **The fund page still subtracts two figures in the browser** (principle 10; WT-55.md): "Ahead
+  of / Behind SPY by N pp" is the fund's return minus SPY's, and each position's "Up / Down $N on
+  cost" is value minus cost basis. Cash's share of the fund, volatility and beta now come from the
+  API. Closing these needs `FundSummary` and `Position` fields (a CONTRACT change).
 - **The call reader is hidden** (DUNE.md D8; WT-61). `/calls` and `/calls/[id]` are not found,
   and nothing links to them, unless the web app is built with `NEXT_PUBLIC_GLINT_CALLS=1`. The
   engine's `glint calls` commands and `/api/calls` are unchanged. While hidden, WT-55 step 3
@@ -188,24 +192,30 @@ Each class is real data, kept as filed and flagged or listed by the audit; none 
 
 ## Interface
 
-- **Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
-  with `rank` (WT-09.md, deferred).
+- ~~**Mock-mode CSV export** starts at `ticker`, while the API's export of a ranked screen leads
+  with `rank`~~: fixed (WT-55.md): the mock writes the API's columns, order and notes.
 
 ## Found in the v0.1 review, deferred to v1 (WT-11.md 2026-11-23; user decision)
 
-- **The accounting standard isn't shown.** IFRS filers (e.g. Canadian 40-F filers reporting in
-  USD, which get every metric) rank next to US-GAAP filers with no marker in the results or the
-  drawer; only the methodology page says so (principle 7).
-- **The UI shows Glint's line items, not the XBRL tags behind a value.** The tag, period and
-  accession for each number are in `glint metrics TICKER --explain ID` (and `glint financials
-  --sources`), not in the API or the drawer (principle 2).
+- ~~**The accounting standard isn't shown.**~~ Shown (WT-55.md): IFRS rows carry a mark beside
+  the ticker, the drawer names every company's standard, and the screener warns when the rows
+  shown mix US GAAP and IFRS (`accounting_standard`, from `companies.taxonomy`). Still open: the
+  compare sheet warns on `is_foreign_filer`, not on the standard.
+- ~~**The UI shows Glint's line items, not the XBRL tags behind a value.**~~ The drawer's "Where
+  the numbers come from" lists each input of the screen's figures (and the key figures) with its
+  tag, period and accession, linked to EDGAR (`/api/companies/{ticker}/metrics/{metric}/explain`;
+  WT-55.md). Still open: the company page (`/screener/[ticker]`) doesn't show them yet.
 - **Universe defaults are in code** (the $1M average dollar volume floor and the excluded kinds,
   `contracts/screen.py`, mirrored in `web/src/lib/screen/defaults.ts`), not in `thresholds.yaml`.
-- **"Excluded" is a total.** The screener shows one count, not a split by reason; the refresh
-  report's default-universe count leaves out the dollar-volume and stale defaults.
+- ~~**"Excluded" is a total.**~~ The screener's universe panel now gives each rule's count, every
+  company under the first rule it fails, adding up to the total (`FunnelStep.removed_by`;
+  WT-55.md). Still open: the refresh report's default-universe count leaves out the
+  dollar-volume and stale defaults.
 - **"Every null has a reason" is enforced by tests** (fixture build, smoke), not by a check that
   fails a real build.
 - ~~**Some preset wording reads as a verdict**~~: fixed in v0.2 ("Accruals watch", "Dilution
   watch", Magic Formula's summary; a test now refuses verdict words; WT-52.md).
-- **Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it yet.**
+- ~~**Shift-click secondary sort: the API supports `sort.then` (#80), the UI isn't wired to it
+  yet.**~~ Wired (WT-55.md): shift-click (Shift+Enter) adds up to two tie-breakers. While one is
+  set, the results wait for the API's order; the browser preview sorts by the first key only.
 

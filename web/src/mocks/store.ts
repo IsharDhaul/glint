@@ -54,6 +54,7 @@ export function mockSnapshot(data: MockData): { meta: S["SnapshotMeta"]; body: A
       is_stale: rows.map((r) => prof(r.cik)?.is_stale ?? false),
       has_facts: rows.map((r) => prof(r.cik)?.header.has_facts ?? true),
       display_name: rows.map((r) => r.display_name),
+      accounting_standard: rows.map((r) => r.accounting_standard ?? null),
     },
     screen_config: data.config,
     values_bytes: rows.length * metrics.length * 8,

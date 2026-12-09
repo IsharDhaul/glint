@@ -38,14 +38,18 @@ test("load → filter → preset → drawer → CSV → share URL", async ({ pag
   const csv = await readFile((await file.path()) as string, "utf8");
   const [header, ...lines] = csv.trim().split("\n");
   const cols = (header ?? "").split(",");
-  expect(cols.slice(0, 4)).toEqual(["ticker", "name", "rank_score", "sector"]); // ranked: Score follows the name
+  // As the API writes it (api/routers/screen.py): a ranked screen's rank first, then the columns.
+  expect(cols.slice(0, 5)).toEqual(["rank", "ticker", "name", "rank_score", "sector"]);
   for (const c of ["roic", "gross_margin", "rank_score", "flag_count", "data_coverage", "as_of_fundamentals", "as_of_prices", "notes"]) {
     expect(cols, c).toContain(c);
   }
   expect(lines.length).toBeGreaterThan(0);
-  expect(lines[0]).toMatch(/^SYN/);
+  expect(lines[0]).toMatch(/^1,SYN/);
   // Storage units, not display strings: 0.15, never "15.0%".
-  expect(csv).not.toMatch(/\d%/);
+  // (The notes column is prose, which may say "50%", as the API's does.)
+  const values = lines.map((l) => l.replace(/,("(?:[^"]|"")*"|[^,]*)$/, ""));
+  expect(values.join("\n")).not.toMatch(/\d%/);
+  expect(csv).toMatch(/MISSING_INPUT \(/); // notes carry code and message, as the API writes them
 
   // Reload the share URL
   await page.getByRole("button", { name: "Copy share link" }).click();

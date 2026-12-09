@@ -9,13 +9,18 @@
     "starting_capital": 1000000.0
   },
   "summary": {
+    "beta": 0.006648224973394533,
     "cash": 458701.40292500006,
+    "cash_weight": 0.4208735253385658,
     "drawdown": -0.053608831215263275,
+    "max_drawdown": -0.06015754834793807,
     "nav": 1089879.441944,
     "notes": {},
     "price_return_only": true,
     "return_since_inception": 0.0898794419440001,
+    "returns_used": 119,
     "session": "2026-01-01",
-    "spy_return_since_inception": 0.16950515313208103
+    "spy_return_since_inception": 0.16950515313208103,
+    "volatility": 0.18498648571005785
   }
 }

@@ -20,6 +20,7 @@ export const Toolbar = memo(function Toolbar({
   onPreset,
   buildCount,
   excluded,
+  removedBy = null,
   onExport,
   onShare,
   onSave,
@@ -35,6 +36,8 @@ export const Toolbar = memo(function Toolbar({
   buildCount: number | null;
   /** Companies outside the universe: the funnel's universe step `removed`. */
   excluded: number | null;
+  /** The universe step's `removed_by`: `excluded` by the first rule each company fails. */
+  removedBy?: Record<string, number> | null;
   onExport: () => Promise<string | void>;
   onShare: () => Promise<void>;
   /** Open the save dialog: the screen is kept and runs again on every new build. */
@@ -85,6 +88,7 @@ export const Toolbar = memo(function Toolbar({
           universe={universe}
           onUniverse={onUniverse}
           excluded={excluded}
+          removedBy={removedBy}
           buildCount={buildCount}
           open={universeOpen}
           onOpenChange={onUniverseOpen}

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // The fund page (docs/design/HANDOFF.md, WT-48): value against SPY, positions, the mandate's
@@ -19,6 +20,18 @@ test("the header names the fund with no disclaimer; the four figures carry their
   await expect(page.getByRole("region", { name: "Drawdown" })).toContainText("−5.4%");
   await expect(page.getByRole("region", { name: "Drawdown" })).toContainText("The brake stops new buys at −15.0%.");
   await expect(page.getByRole("region", { name: "Cash", exact: true })).toContainText("42.1% of the fund.");
+});
+
+test("cash's share and the risk figures are the API's, each with its definition", async ({ page }) => {
+  // FundSummary.cash_weight, volatility, beta, max_drawdown and returns_used (WT-55): nothing here is worked out in the browser.
+  await expect(page.getByRole("region", { name: "Cash", exact: true })).toContainText("42.1% of the fund.");
+  const risk = page.getByRole("region", { name: "Risk", exact: true });
+  await expect(risk).toContainText("From 119 daily returns of the fund's value. Price only.");
+  await expect(risk.locator('[data-risk="Volatility"]')).toContainText("18.5%");
+  await expect(risk.locator('[data-risk="Volatility"]')).toContainText("scaled to a year (× √252)");
+  await expect(risk.locator('[data-risk="Beta against SPY"]')).toContainText("0.01");
+  await expect(risk.locator('[data-risk="Beta against SPY"]')).toContainText("÷ the variance of SPY's");
+  await expect(risk.locator('[data-risk="Worst drawdown"]')).toContainText("−6.0%");
 });
 
 test("value against SPY is drawn from the fund's own sessions", async ({ page }) => {
@@ -53,6 +66,33 @@ test("the ledger is newest first, says the chain verifies, and can show everythi
   await expect(ledger.getByRole("status")).toContainText("25 of 138 records");
   await ledger.getByRole("button", { name: "Show 50 more" }).click();
   await expect(rows).toHaveCount(75);
+});
+
+test("a trade's record opens to show its trail; the mock's orders were placed without a decision", async ({ page }) => {
+  const ledger = page.getByRole("region", { name: "Ledger" });
+  // The fund's starting record isn't part of a trade, so it doesn't open.
+  await expect(ledger.locator("tbody tr").last().getByRole("button")).toHaveCount(0);
+  // The oldest fill: SYN0001 bought at inception. Its label turns to "hide" once open, so hold it by number.
+  const label = await ledger.getByRole("button", { name: /^Fill \d+: show the trade's trail$/ }).last().getAttribute("aria-label");
+  const fill = ledger.getByRole("button", { name: new RegExp(`^${label!.split(":")[0]}:`) });
+  await fill.focus();
+  await page.keyboard.press("Enter");
+  await expect(fill).toHaveAttribute("aria-expanded", "true");
+  const trail = ledger.getByRole("region", { name: "Trail of the SYN0001 trade" });
+  await expect(trail).toContainText("Placed without a decision: no proposal, limit check or debate is linked to this order");
+  await expect(trail).toContainText("Buy 3,532 SYN0001, to fill at the close of");
+  await expect(trail).toContainText("Bought 3,532 SYN0001 at $33.25 (close $33.23, 5.0 bps slippage).");
+  await expect(trail.getByRole("link", { name: /Read what each agent said/ })).toHaveCount(0);
+  // Axe, open, at 1440 and 390 wide: serious and critical violations fail (as in a11y.spec.ts).
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const res = await new AxeBuilder({ page }).include("#ledger-trail-" + label!.match(/\d+/)![0]).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id), `${width} wide`).toEqual([]);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await fill.focus();
+  await page.keyboard.press("Enter");
+  await expect(trail).toHaveCount(0);
 });
 
 test("phones: no sideways scroll", async ({ page }) => {

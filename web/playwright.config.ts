@@ -19,6 +19,8 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: process.env.CI ? 300_000 : 60_000,
-    env: { NEXT_PUBLIC_GLINT_MOCK: "1", PORT: String(port) },
+    // A dead API URL: MSW answers every /api/* request, so one it missed fails here instead of
+    // reaching a real API on the default port 8000 (WT-52 finding 18).
+    env: { NEXT_PUBLIC_GLINT_MOCK: "1", NEXT_PUBLIC_GLINT_API_URL: "http://127.0.0.1:9", PORT: String(port) },
   },
 });

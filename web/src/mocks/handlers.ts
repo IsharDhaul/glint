@@ -4,7 +4,7 @@ import { decodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { AssumptionError, mockDcf } from "./dcf";
-import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
+import { mockCompany, mockCsv, mockExplain, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
 import { decide, getDebate, listDebates, roomReport } from "./room";
 import { noFundYet, readScenario, startFreshFund } from "./scenario";
@@ -105,6 +105,11 @@ const userHandlers: HttpHandler[] = [
 ];
 
 // "*/api/..." matches whatever base URL the client uses (NEXT_PUBLIC_GLINT_API_URL).
+// As the API refuses them (api/routers/calls.py, calls/model.py CALL_ID_RE): only fictional call
+// ids exist, so a real company's ticker can never open a transcript (principle 13).
+const FICTIONAL_CALL_ID = /^fict-(\d{2})-(\d{4})q([1-4])$/;
+const NO_REAL_TRANSCRIPTS = "No transcript source yet: Glint has only fictional calls (ids like fict-03-2026q3), and real companies have none";
+
 export const handlers: HttpHandler[] = [
   ...userHandlers,
   http.get("*/api/health", async () => (await gate()) ?? HttpResponse.json<S["HealthResponse"]>({ build_id: buildId, status: "ok" })),
@@ -122,6 +127,7 @@ export const handlers: HttpHandler[] = [
   http.get("*/api/calls/:id/stress", async ({ params }) => {
     const blocked = await gate();
     if (blocked) return blocked;
+    if (!FICTIONAL_CALL_ID.test(String(params.id))) return error(404, "NOT_FOUND", NO_REAL_TRANSCRIPTS);
     const all = (await import("../../mocks/calls_stress.json")).default as unknown as Record<string, S["StressResponse"]>;
     return all[String(params.id)] ? HttpResponse.json(all[String(params.id)]) : error(404, "NOT_FOUND", `no call ${String(params.id)}`);
   }),
@@ -129,6 +135,7 @@ export const handlers: HttpHandler[] = [
   http.get("*/api/calls/:id", async ({ params }) => {
     const blocked = await gate();
     if (blocked) return blocked;
+    if (!FICTIONAL_CALL_ID.test(String(params.id))) return error(404, "NOT_FOUND", NO_REAL_TRANSCRIPTS);
     const all = (await import("../../mocks/calls_detail.json")).default as unknown as Record<string, S["CallResponse"]>;
     return all[String(params.id)] ? HttpResponse.json(all[String(params.id)]) : error(404, "NOT_FOUND", `no call ${String(params.id)}`);
   }),
@@ -406,6 +413,14 @@ export const handlers: HttpHandler[] = [
     const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
     if (!row) return error(404, "UNKNOWN_TICKER", `No company "${ticker}".`);
     return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(data, row.cik, metric) });
+  }),
+
+  http.get("*/api/companies/:ticker/metrics/:metric/explain", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const hit = mockExplain(data, String(params.ticker), String(params.metric));
+    if (hit === "metric") return error(404, "UNKNOWN_METRIC", `No metric '${String(params.metric)}'`);
+    return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `No company "${String(params.ticker)}".`);
   }),
 
   http.get("*/api/companies/:ticker", async ({ params, request }) => {

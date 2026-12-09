@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_UNIVERSE } from "@/lib/screen/defaults";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
-import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
+import { MOCK_WARNING, mockCompany, mockCsv, mockExplain, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
 import { loadPresetFiles } from "./presetFiles";
 import { mockSnapshot } from "./store";
 
@@ -49,6 +49,21 @@ describe("mockScreen", () => {
     }
     expect(res.funnel.filter((s) => s.binding).length).toBeLessThanOrEqual(1);
     expect(res.total).toBe(res.funnel.at(-1)!.remaining);
+  });
+
+  it("splits the universe step's removed by the first rule each company fails (engine order)", () => {
+    const [u, ...filters] = res.funnel;
+    const by = u!.removed_by!;
+    expect(Object.keys(by)).toEqual(["exchanges", "exclude_kinds", "include_foreign_filers", "include_stale", "include_no_facts", "market_cap_min", "avg_dollar_volume_min"].filter((k) => k in by));
+    expect(Object.keys(by)[0]).toBe("exchanges");
+    expect(Object.values(by).reduce((a, b) => a + b, 0)).toBe(u!.removed);
+    for (const step of filters) expect(step.removed_by ?? null).toBeNull();
+    // A wider universe adds no rule for what it no longer applies.
+    const wide = mockScreen(MOCK_DATA, { ...screen, universe: { ...DEFAULT_UNIVERSE, include_foreign_filers: true, market_cap_min: null } });
+    const wideBy = wide.funnel[0]!.removed_by!;
+    expect(wideBy).not.toHaveProperty("include_foreign_filers");
+    expect(wideBy).not.toHaveProperty("market_cap_min");
+    expect(Object.values(wideBy).reduce((a, b) => a + b, 0)).toBe(wide.funnel[0]!.removed);
   });
 
   it("returns synthetic rows carrying every requested column, nulls with a reason", () => {
@@ -184,5 +199,24 @@ describe("other mocks", () => {
     const [header, first] = mockCsv(res, screen).split("\n");
     expect(header).toBe("ticker,name,market_cap,roic,not_a_metric,as_of_fundamentals,as_of_prices,notes");
     expect(first).toContain("not_a_metric: MISSING_INPUT");
+  });
+});
+
+describe("mockExplain", () => {
+  it("answers as the API does on a synthetic build: the stored value, no inputs, MISSING_INPUT", () => {
+    const row = MOCK_DATA.rows[0]!;
+    const company = mockCompany(MOCK_DATA, row.ticker.toLowerCase())!;
+    const res = mockExplain(MOCK_DATA, row.ticker.toLowerCase(), "roic");
+    expect(res).toEqual({
+      build_id: MOCK_DATA.meta.build_id,
+      ticker: row.ticker,
+      metric: "roic",
+      value: company.metrics.roic!.value,
+      note: company.metrics.roic!.note ?? null,
+      inputs: null,
+      inputs_note: { code: "MISSING_INPUT", message: "A synthetic build has no filings to trace" },
+    });
+    expect(mockExplain(MOCK_DATA, row.ticker, "not_a_metric")).toBe("metric");
+    expect(mockExplain(MOCK_DATA, "NOPE", "roic")).toBeNull();
   });
 });

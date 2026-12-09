@@ -19,11 +19,11 @@ describe("fund helpers", () => {
     const bySector = new Map<string, number>();
     for (const p of held) bySector.set(p.sector ?? "Unclassified", (bySector.get(p.sector ?? "Unclassified") ?? 0) + p.weight!);
     expect(g.sector!.value).toBeCloseTo(Math.max(...bySector.values()), 12);
-    expect(g.cash!.value).toBeCloseTo(summary.cash! / summary.nav!, 12);
+    expect(g.cash!.value).toBe(summary.cash_weight); // the API's figure, not cash ÷ NAV
     expect(g.cash!.breached).toBe(false);
     expect(g.drawdown!.value).toBe(summary.drawdown);
     expect(g.drawdown!.used).toBeCloseTo(summary.drawdown! / limits.drawdown_brake, 12);
-    // Weights and cash account for the whole fund.
+    // Weights and cash account for the whole fund (a check on the mock, not a figure the page shows).
     expect(held.reduce((n, p) => n + p.weight!, 0) + g.cash!.value!).toBeCloseTo(1, 6);
   });
 
@@ -36,6 +36,14 @@ describe("fund helpers", () => {
     expect(tight[0]!.breached).toBe(true);
     expect(tight[3]!.breached).toBe(true);
     expect(gaugeText({ ...single!, value: null })).toBe("No value yet");
+  });
+
+  it("leaves the cash gauge empty when the API has no cash weight", () => {
+    const cash = gauges(held, { ...summary, cash_weight: null }, limits)[2]!;
+    expect(cash.value).toBeNull();
+    expect(cash.used).toBeNull();
+    expect(cash.breached).toBe(false);
+    expect(gaugeText(cash)).toBe("No value yet");
   });
 
   it("writes one plain sentence per ledger event", () => {

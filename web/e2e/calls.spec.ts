@@ -88,3 +88,29 @@ test("phones: the reader fits without sideways scroll", async ({ page }) => {
   await expect(page.locator("[data-fog]")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+// Principle 13: fictional transcripts are about fictional companies and can never be attached to
+// a real one. No company page shows a fictional company, call or label; a real ticker in a call
+// id is refused with the API's reason.
+const FICTIONAL_NAMES = ["Brantholt Foods", "Corvane Logistics", "Druvale Semiconductor", "Halvenmark Software", "Kestavon Power", "Lunquist Materials", "Ostrowen Health", "Pyrrhan Waterworks", "Quillmere Instruments", "Sorrelby Kitchens", "Tessaly Robotics", "Velmora Apparel"];
+
+for (const path of ["/screener/SYN0001", "/research/SYN0001", "/research/AAPL/filing", "/research/AAPL"]) {
+  test(`fictional content never renders on a company's page: ${path}`, async ({ page }) => {
+    await page.goto(`${path}?mock=ok`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const text = await page.getByRole("main").innerText();
+    for (const name of FICTIONAL_NAMES) expect(text, name).not.toContain(name);
+    expect(text).not.toMatch(/\bfictional\b/i);
+    expect(text).not.toMatch(/fict-\d{2}/);
+    await expect(page.locator('a[href^="/calls/fict-"]')).toHaveCount(0);
+  });
+}
+
+test("a real company's ticker can't open a call: the reader says real companies have none", async ({ page }) => {
+  await page.goto("/calls/AAPL-2026q3?mock=ok");
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText("There is no call with the id AAPL-2026q3 in this build.");
+  await expect(alert).toContainText("Glint has only fictional calls (ids like fict-03-2026q3), and real companies have none.");
+  await expect(page.getByRole("main")).not.toContainText("Apple");
+});
