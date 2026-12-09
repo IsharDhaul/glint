@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Menu } from "@/components/ui/Menu";
 import { sendCommand } from "@/lib/commands";
-import { applyPref, DENSITY_KEY, type Density } from "@/lib/prefs";
+import { applyPref, applyReduceMotion, DENSITY_KEY, type Density } from "@/lib/prefs";
 import { DEFAULT_THEME, type Theme } from "@/lib/tokens";
 
-function useHtmlAttr<T extends string>(attr: "density" | "theme", fallback: T): T {
+function useHtmlAttr<T extends string>(attr: "density" | "theme" | "motion", fallback: T): T {
   return useSyncExternalStore(
     (notify) => {
       const obs = new MutationObserver(notify);
@@ -20,6 +20,33 @@ function useHtmlAttr<T extends string>(attr: "density" | "theme", fallback: T): 
 }
 
 export const useTheme = () => useHtmlAttr<Theme>("theme", DEFAULT_THEME);
+
+/** True while the "Reduce motion" toggle is on. The system setting is separate (ui/motion.ts reads both). */
+export const useReduceMotionPref = (): boolean => useHtmlAttr<"reduce" | "system">("motion", "system") === "reduce";
+
+/**
+ * "Reduce motion" (docs/design/MOTION.md §12): does what the system setting does, for people who
+ * have not set it in the system. On: one settled sky, final states, no animation anywhere. Off:
+ * the system setting decides. A switch, named by its visible label.
+ */
+export function ReduceMotionToggle({ id = "reduce-motion" }: { id?: string }) {
+  const on = useReduceMotionPref();
+  return (
+    <span className="flex items-center gap-3 text-ink-soft">
+      <span id={`${id}-label`}>Reduce motion</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={`${id}-label`}
+        onClick={() => applyReduceMotion(!on)}
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ease-out ${on ? "border-brand bg-brand" : "border-line-strong bg-well"}`}
+      >
+        <span aria-hidden className={`inline-block size-4 rounded-full transition-transform duration-150 ease-out ${on ? "translate-x-5.5 bg-on-brand" : "translate-x-1 bg-ink-soft"}`} />
+      </button>
+    </span>
+  );
+}
 
 function Segmented<T extends string>({
   label,
