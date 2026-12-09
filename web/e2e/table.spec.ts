@@ -141,3 +141,25 @@ test("x pins a row for comparison (in the URL); names are readable", async ({ pa
   await page.keyboard.press("x");
   await expect(page).not.toHaveURL(/[?&]c=/);
 });
+
+test("accounting standard: every synthetic company is US GAAP, so no IFRS mark and no mixed-standards warning", async ({ page }) => {
+  // The warning itself is unit-tested (components/screener/standards.test.ts) and checked on a real build:
+  // the synthetic build reads every company as us-gaap (fixtures/synthetic.py).
+  await expect(page.locator("main[aria-busy]")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator('[data-standard="ifrs-full"]')).toHaveCount(0);
+  await expect(page.getByTestId("standards-warning")).toHaveCount(0);
+  await page.locator("tbody tr[data-index]").first().click();
+  await expect(page.getByRole("dialog")).toContainText("US GAAP");
+});
+
+test("the drawer traces a figure to its inputs; a synthetic build says it has no filings to trace", async ({ page }) => {
+  await page.locator("tbody tr[data-index]").first().click();
+  const sources = page.getByRole("dialog").getByRole("region", { name: "Where the numbers come from" });
+  await expect(sources).toBeVisible();
+  const first = sources.getByRole("button").first();
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  await expect(sources).toContainText("No inputs to show. A synthetic build has no filings to trace");
+});

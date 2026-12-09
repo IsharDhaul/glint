@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_UNIVERSE } from "@/lib/screen/defaults";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
-import { MOCK_WARNING, mockCompany, mockCsv, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
+import { MOCK_WARNING, mockCompany, mockCsv, mockExplain, mockDistribution, mockScreen, mockSearch, responseColumns } from "./generate";
 import { loadPresetFiles } from "./presetFiles";
 import { mockSnapshot } from "./store";
 
@@ -199,5 +199,24 @@ describe("other mocks", () => {
     const [header, first] = mockCsv(res, screen).split("\n");
     expect(header).toBe("ticker,name,market_cap,roic,not_a_metric,as_of_fundamentals,as_of_prices,notes");
     expect(first).toContain("not_a_metric: MISSING_INPUT");
+  });
+});
+
+describe("mockExplain", () => {
+  it("answers as the API does on a synthetic build: the stored value, no inputs, MISSING_INPUT", () => {
+    const row = MOCK_DATA.rows[0]!;
+    const company = mockCompany(MOCK_DATA, row.ticker.toLowerCase())!;
+    const res = mockExplain(MOCK_DATA, row.ticker.toLowerCase(), "roic");
+    expect(res).toEqual({
+      build_id: MOCK_DATA.meta.build_id,
+      ticker: row.ticker,
+      metric: "roic",
+      value: company.metrics.roic!.value,
+      note: company.metrics.roic!.note ?? null,
+      inputs: null,
+      inputs_note: { code: "MISSING_INPUT", message: "A synthetic build has no filings to trace" },
+    });
+    expect(mockExplain(MOCK_DATA, row.ticker, "not_a_metric")).toBe("metric");
+    expect(mockExplain(MOCK_DATA, "NOPE", "roic")).toBeNull();
   });
 });

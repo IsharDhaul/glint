@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 import parity from "../../../mocks/parity.json";
 import { MOCK_DATA } from "@/mocks/data";
 import { mockEngine } from "@/mocks/generate";
+import type { components } from "@/lib/api/types";
 import type { Screen } from "./types";
+
+type FunnelStep = components["schemas"]["FunnelStep"];
 
 type Case = (typeof parity)["cases"][number];
 const engine = mockEngine(MOCK_DATA);
@@ -19,7 +22,9 @@ describe.each(parity.cases.map((c) => [c.screen.name, c] as [string, Case]))("pa
   const ev = engine.evaluate(screen);
 
   it("funnel: same counts at every stage, same binding stage", () => {
-    expect(ev.funnel.map((s) => ({ index: s.index, filter_path: s.filter_path, remaining: s.remaining, removed: s.removed, removed_missing: s.removed_missing, binding: s.binding }))).toEqual(c.funnel.map(({ removed_by: _, ...s }) => s)); // removed_by: mocks/removedBy.parity.test.ts
+    // removed_by is checked in mocks/removedBy.parity.test.ts; the browser's engine keeps the single total.
+    const pick = (s: Pick<FunnelStep, "index" | "filter_path" | "remaining" | "removed" | "removed_missing" | "binding">) => ({ index: s.index, filter_path: s.filter_path, remaining: s.remaining, removed: s.removed, removed_missing: s.removed_missing, binding: s.binding });
+    expect(ev.funnel.map(pick)).toEqual((c.funnel as unknown as FunnelStep[]).map(pick));
   });
 
   it("results: same companies, same order, same ranks and scores", () => {

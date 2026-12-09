@@ -4,7 +4,7 @@ import { decodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
 import { MOCK_DATA } from "./data";
 import { AssumptionError, mockDcf } from "./dcf";
-import { mockCompany, mockCsv, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
+import { mockCompany, mockCsv, mockExplain, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
 import { decide, getDebate, listDebates, roomReport } from "./room";
 import { noFundYet, readScenario, startFreshFund } from "./scenario";
@@ -413,6 +413,14 @@ export const handlers: HttpHandler[] = [
     const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
     if (!row) return error(404, "UNKNOWN_TICKER", `No company "${ticker}".`);
     return HttpResponse.json<S["HistoryResponse"]>({ build_id: buildId, ticker: row.ticker, metric, points: mockHistoryPoints(data, row.cik, metric) });
+  }),
+
+  http.get("*/api/companies/:ticker/metrics/:metric/explain", async ({ params }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const hit = mockExplain(data, String(params.ticker), String(params.metric));
+    if (hit === "metric") return error(404, "UNKNOWN_METRIC", `No metric '${String(params.metric)}'`);
+    return hit ? HttpResponse.json(hit) : error(404, "UNKNOWN_TICKER", `No company "${String(params.ticker)}".`);
   }),
 
   http.get("*/api/companies/:ticker", async ({ params, request }) => {

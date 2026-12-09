@@ -215,6 +215,27 @@ export function mockSearch(data: MockData, q: string): S["SearchResponse"] {
   return { build_id: data.meta.build_id, query: q, results: results.slice(0, 20) };
 }
 
+/**
+ * `GET /api/companies/{ticker}/metrics/{metric}/explain` on a synthetic build, as
+ * `api/routers/companies.py` answers it: the stored value and note, and no inputs, because a
+ * synthetic build has no filings to trace. Null: unknown ticker; "metric": unknown metric.
+ */
+export function mockExplain(data: MockData, ticker: string, metric: string): S["MetricExplainResponse"] | "metric" | null {
+  if (!data.metrics.some((m) => m.id === metric)) return "metric";
+  const company = mockCompany(data, ticker);
+  if (!company) return null;
+  const cell = company.metrics[metric];
+  return {
+    build_id: data.meta.build_id,
+    ticker: data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase())!.ticker,
+    metric,
+    value: cell?.value ?? null,
+    note: cell?.note ?? null,
+    inputs: null,
+    inputs_note: { code: "MISSING_INPUT", message: "A synthetic build has no filings to trace" },
+  };
+}
+
 export function mockCompany(data: MockData, ticker: string, screen: Screen | null = null): S["CompanyResponse"] | null {
   const row = data.rows.find((x) => x.ticker.toUpperCase() === ticker.toUpperCase());
   const profile = row ? data.profiles[row.cik] : undefined;

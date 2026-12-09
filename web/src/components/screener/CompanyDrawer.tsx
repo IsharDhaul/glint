@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { memo, useEffect, useMemo, useRef } from "react";
-import { CompanyView } from "@/components/company/CompanyView";
+import { CompanyView, KEY_METRICS } from "@/components/company/CompanyView";
 import { Figures } from "@/components/company/Figures";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Drawer } from "@/components/ui/Drawer";
@@ -12,6 +12,9 @@ import { formatCount } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { encodeScreen } from "@/lib/screen/codec";
 import type { Screen } from "@/lib/screen/types";
+import { STANDARD_LABEL } from "./standards";
+import { figuresFor } from "./inputs";
+import { ValueSources } from "./ValueSources";
 
 /**
  * The company drawer, built for flicking through results (docs/ui-spec.md §4.5): the header has
@@ -70,6 +73,8 @@ export const CompanyDrawer = memo(function CompanyDrawer({
     return () => document.removeEventListener("keydown", onKey);
   }, [ticker]);
   const data = same ? company.data : undefined;
+  const figures = useMemo(() => figuresFor(screen, KEY_METRICS), [screen]);
+  const standard = data?.company.accounting_standard;
 
   return (
     <Drawer
@@ -82,7 +87,7 @@ export const CompanyDrawer = memo(function CompanyDrawer({
           <span className="text-section text-ink">{data ? shownName(data.company) : null}</span>
         </>
       }
-      subtitle={data ? [data.company.sector, data.company.exchange].filter(Boolean).join(", ") : null}
+      subtitle={data ? [data.company.sector, data.company.exchange, standard ? STANDARD_LABEL[standard] : null].filter(Boolean).join(", ") : null}
       actions={
         ticker && (
           <>
@@ -131,7 +136,10 @@ export const CompanyDrawer = memo(function CompanyDrawer({
           ))}
         </div>
       ) : (
-        <CompanyView data={data} metrics={metrics.data.metrics} screen={screen} variant="drawer" />
+        <div className="space-y-6">
+          <CompanyView data={data} metrics={metrics.data.metrics} screen={screen} variant="drawer" />
+          {ticker && <ValueSources ticker={ticker} data={data} metrics={figures} defs={defs} />}
+        </div>
       )}
     </Drawer>
   );
