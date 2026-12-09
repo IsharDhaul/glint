@@ -52,8 +52,10 @@ class KillCriterion(_Model):
     kind: KillCriterionKind
     trigger: str | None = Field(
         default=None,
-        description="exit_trigger: the trigger in WT-26's grammar (`stop_loss:-0.15`), which "
-        "the outcome reviews evaluate. Null for a filing condition.",
+        description="exit_trigger: one of the analyst's exit triggers, in WT-26's grammar "
+        "(`stop_loss:-0.15`). The outcome reviews evaluate the decision's exit triggers, so "
+        "code evaluates this one only if the decision keeps it (the PM may set its own). Null "
+        "for a filing condition.",
     )
     condition: str | None = Field(
         default=None,
