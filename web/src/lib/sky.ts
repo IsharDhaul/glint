@@ -54,11 +54,6 @@ export const PLACES = [
   "saved-trail",
   "presets-cones",
   "metrics-leaf",
-  // The annual report's inner bands, until WT-62 step 3 removes them.
-  "filing-falls-strip",
-  "filing-stream-strip",
-  "filing-stream",
-  "filing-lake",
 ] as const;
 
 export type Place = (typeof PLACES)[number];
