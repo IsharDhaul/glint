@@ -61,6 +61,7 @@ Full spec: docs/SPEC.md · Worktree rules: docs/worktrees/README.md · Status: d
 | glint fund init [--capital N] / nav [--tail N] / ledger [--tail N] / replay [--scenario FILE] | the paper fund: start it at the build's last session; NAV against SPY with positions and risk; the hash-chained ledger; process every unprocessed session and audit the invariants (--scenario: a throwaway fund, never data/user.sqlite) | live |
 | glint fund run | one agent-room run over the fund's saved screens | live |
 | make eval-agents | agent eval set (manual, costs money) | live |
+| glint evidence TICKER --since DATE [--json] | filings since a date as evidence items by id: 10-K/10-Q/8-K, the 8-K press release, risk headings added or removed, guidance sentences quoted verbatim (WT-65) | planned |
 
 ## Conventions
 - Percentages are fractions everywhere (0.15). pp stored as fractions. Multiples are x.

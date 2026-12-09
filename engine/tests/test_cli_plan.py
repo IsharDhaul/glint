@@ -11,10 +11,10 @@ from glint.core.cli_stub import STUB_EXIT_CODE
 runner = CliRunner()
 
 # Every PLAN.md command has landed (the last, `glint pitch`, in WT-32: tests/pitch/). A command
-# planned later goes back in these two.
-PLAN_SUB_APPS: dict[str, str] = {}
+# planned later goes back in these two: `glint evidence` (WT-65, docs/nebula/NEBULA.md).
+PLAN_SUB_APPS: dict[str, str] = {"evidence": "WT-65"}
 
-PLAN_COMMANDS: list[tuple[list[str], str]] = []
+PLAN_COMMANDS: list[tuple[list[str], str]] = [(["evidence", "AAPL"], "WT-65")]
 
 
 def test_help_lists_every_plan_sub_app_with_its_worktree() -> None:

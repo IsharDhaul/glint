@@ -6,6 +6,7 @@ import typer
 from glint.api import cli as api_cli
 from glint.calls import cli as calls_cli
 from glint.core.settings import ForeignCheckoutError, check_checkout
+from glint.evidence import cli as evidence_cli
 from glint.filingtext import cli as text_cli
 from glint.financials import cli as financials_cli
 from glint.fixtures import cli as fixtures_cli
@@ -62,3 +63,6 @@ app.add_typer(research_cli.app, name="research")
 app.add_typer(calls_cli.app, name="calls")
 app.add_typer(pitch_cli.app, name="pitch")
 app.add_typer(fund_cli.app, name="fund")
+
+# Wave 14 (Nebula, docs/nebula/NEBULA.md).
+app.add_typer(evidence_cli.app, name="evidence")
