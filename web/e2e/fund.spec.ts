@@ -22,6 +22,18 @@ test("the header names the fund with no disclaimer; the four figures carry their
   await expect(page.getByRole("region", { name: "Cash", exact: true })).toContainText("42.1% of the fund.");
 });
 
+test("cash's share and the risk figures are the API's, each with its definition", async ({ page }) => {
+  // FundSummary.cash_weight, volatility, beta, max_drawdown and returns_used (WT-55): nothing here is worked out in the browser.
+  await expect(page.getByRole("region", { name: "Cash", exact: true })).toContainText("42.1% of the fund.");
+  const risk = page.getByRole("region", { name: "Risk", exact: true });
+  await expect(risk).toContainText("From 119 daily returns of the fund's value. Price only.");
+  await expect(risk.locator('[data-risk="Volatility"]')).toContainText("18.5%");
+  await expect(risk.locator('[data-risk="Volatility"]')).toContainText("scaled to a year (× √252)");
+  await expect(risk.locator('[data-risk="Beta against SPY"]')).toContainText("0.01");
+  await expect(risk.locator('[data-risk="Beta against SPY"]')).toContainText("÷ the variance of SPY's");
+  await expect(risk.locator('[data-risk="Worst drawdown"]')).toContainText("−6.0%");
+});
+
 test("value against SPY is drawn from the fund's own sessions", async ({ page }) => {
   const chart = page.getByRole("region", { name: "Value against SPY" });
   await expect(chart.locator("[data-price-chart]")).toHaveAttribute("data-ready", "true");

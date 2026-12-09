@@ -12,7 +12,8 @@ import { DateText, Id } from "@/components/ui/Type";
 import { Button } from "@/components/ui/Button";
 import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions, useStartFund } from "@/lib/api/hooks";
 import { gauges, gaugeText, type Gauge, type Position } from "@/lib/fund";
-import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatUsd } from "@/lib/format";
+import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatScore, formatUsd } from "@/lib/format";
+import type { CellNote } from "@/lib/notes";
 import { Ledger } from "./Ledger";
 
 function Card({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
@@ -54,6 +55,21 @@ function Change({ v }: { v: number }) {
       {v !== 0 && <Icon name={v > 0 ? "arrow-up" : "arrow-down"} className="mr-1" />}
       {formatFrac(v)}
     </span>
+  );
+}
+
+/** Beta as the API gives it, two decimals: 0.8412 → "0.84" (format.ts's plain two-decimal number). */
+const formatBeta = (v: number): string => formatScore(v);
+
+/** One risk figure from `FundSummary`, with its definition in words (principle 2). */
+function RiskFigure({ label, value, note, definition }: { label: string; value: string | null; note: CellNote | null | undefined; definition: string }) {
+  return (
+    <div data-risk={label}>
+      <dt className="text-label text-ink-soft">{label}</dt>
+      <dd className="num mt-1 text-figure font-semibold text-ink">{value ?? <NullValue note={note} fallbackReason="No value yet." />}</dd>
+      {value === null && note?.message && <dd className="mt-1 text-meta text-ink-soft">{note.message}.</dd>}
+      <dd className="mt-1 max-w-prose text-meta text-muted">{definition}</dd>
+    </div>
   );
 }
 
@@ -208,7 +224,18 @@ export function FundPage() {
               <Kpi
                 label="Cash"
                 value={s?.cash != null ? formatUsd(s.cash) : <NullValue note={s?.notes?.cash} />}
-                lines={[s?.cash != null && s.nav ? <><span className="num text-ink">{formatFrac(s.cash / s.nav)}</span> of the fund.</> : "—", limits ? <>The mandate keeps at least <span className="num text-ink">{formatFrac(limits.cash_floor)}</span>.</> : ""]}
+                lines={[
+                  s?.cash_weight != null ? (
+                    <>
+                      <span className="num text-ink">{formatFrac(s.cash_weight)}</span> of the fund.
+                    </>
+                  ) : (
+                    <>
+                      <NullValue note={s?.notes?.cash_weight} /> of the fund.
+                    </>
+                  ),
+                  limits ? <>The mandate keeps at least <span className="num text-ink">{formatFrac(limits.cash_floor)}</span>.</> : "",
+                ]}
               />
             </div>
 
@@ -226,6 +253,32 @@ export function FundPage() {
                   <PriceChart label={`Fund value${series.length > 1 ? " against SPY, as % change from the first session" : ""}`} series={series} percent height={300} />
                 </div>
               )}
+            </Card>
+
+            <Card
+              title="Risk"
+              note={s?.returns_used != null ? <>From <span className="num">{formatCount(s.returns_used)}</span> daily {s.returns_used === 1 ? "return" : "returns"} of the fund&apos;s value. Price only.</> : "From the fund's daily value. Price only."}
+            >
+              <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+                <RiskFigure
+                  label="Volatility"
+                  value={s?.volatility != null ? formatFrac(s.volatility) : null}
+                  note={s?.notes?.volatility}
+                  definition="How much the fund's value swings: the standard deviation of its daily returns, scaled to a year (× √252)."
+                />
+                <RiskFigure
+                  label="Beta against SPY"
+                  value={s?.beta != null ? formatBeta(s.beta) : null}
+                  note={s?.notes?.beta}
+                  definition="How far the fund has moved with SPY: the covariance of their daily returns ÷ the variance of SPY's, over sessions with both. 1 moves with the market; 0 moves on its own."
+                />
+                <RiskFigure
+                  label="Worst drawdown"
+                  value={s?.max_drawdown != null ? formatFrac(s.max_drawdown) : null}
+                  note={s?.notes?.max_drawdown}
+                  definition="The furthest the fund has fallen from its highest value so far, since the start."
+                />
+              </dl>
             </Card>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">

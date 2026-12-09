@@ -1,5 +1,6 @@
 // The fund page's pure helpers (WT-48): mandate gauges from positions, and one plain sentence per
-// ledger event. The gauges only add up weights the API already states; they decide nothing.
+// ledger event. The gauges only add up weights the API already states; they decide nothing. Cash's
+// share of the fund is the API's `cash_weight` (WT-55), never cash ÷ NAV worked out here.
 
 import type { components } from "./api/types";
 import { formatCount, formatDate, formatFrac, formatPrice, formatRate, formatUsd } from "./format";
@@ -31,7 +32,7 @@ export function gauges(positions: readonly Position[], summary: Summary | null, 
   const sectors = new Map<string, number>();
   for (const p of held) sectors.set(p.sector ?? "Unclassified", (sectors.get(p.sector ?? "Unclassified") ?? 0) + p.weight!);
   const topSector = [...sectors.entries()].reduce<[string, number] | null>((a, e) => (a === null || e[1] > a[1] ? e : a), null);
-  const cash = summary?.cash != null && summary.nav ? summary.cash / summary.nav : null;
+  const cash = summary?.cash_weight ?? null;
   const drawdown = summary?.drawdown ?? null;
   const max = (v: number | null, limit: number) => (v === null || limit <= 0 ? null : Math.min(1, Math.max(0, v / limit)));
   return [
