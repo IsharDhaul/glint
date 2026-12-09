@@ -1,5 +1,6 @@
 """ScreenRuns: one run per screen and build, the stored diff, detail retention, owner scoping."""
 
+import dataclasses
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
@@ -144,3 +145,17 @@ def test_a_screen_deleted_mid_run_is_not_found_not_an_integrity_error(
     with pytest.raises(NotFoundError):
         ScreenRuns(con, owner).record(screen_id, evaluation)
     assert con.execute("SELECT count(*) FROM screen_runs").fetchone()[0] == 0
+
+
+def test_a_run_stores_its_rank_order(con: sqlite3.Connection, owner: str, screen_id: str) -> None:
+    """USER_SCHEMA_VERSION 3: ranked_json round-trips; a hand-made evaluation without one
+    stores NULL, as a run from before v3 reads."""
+    runs = ScreenRuns(con, owner)
+    ranked = {"v": 1, "ranked": True, "rows": [{"cik": "aaa", "ticker": "AAA", "rank": 1,
+                                                "score": 0.9}]}  # fmt: skip
+    plain = ev("b1", {"aaa": 0.20})
+    first = runs.record(screen_id, dataclasses.replace(plain, ranked=ranked))
+    assert first.ranked_json == ranked
+    second = runs.record(screen_id, ev("b2", {"aaa": 0.20}))
+    assert second.ranked_json is None
+    assert [r.ranked_json for r in runs.all(screen_id)] == [None, ranked]

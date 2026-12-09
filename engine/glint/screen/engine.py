@@ -308,6 +308,15 @@ def _rank_positions(
     return {r["cik"]: i for i, r in enumerate(scored, start=1)}
 
 
+def rank_scores(
+    screen: Screen, compiled: CompiledScreen, passing: list[Row], tol: float
+) -> tuple[dict[str, _Score], dict[str, int]]:
+    """Each passing row's rank score and its position (1 = best; unscored rows get none), as
+    the results show them. Saved-screen runs store the same positions (`user.runs.evaluate`)."""
+    scores = {r["cik"]: _score_row(screen, compiled, r, tol) for r in passing}
+    return scores, _rank_positions(screen, passing, scores)
+
+
 # --- 8. results --------------------------------------------------------------------------------
 
 
@@ -421,9 +430,7 @@ def run_screen(
     scores: dict[str, _Score] = {}
     positions: dict[str, int] | None = None
     if screen.rank is not None:
-        tol = config.float_tolerance
-        scores = {r["cik"]: _score_row(screen, compiled, r, tol) for r in passing}
-        positions = _rank_positions(screen, passing, scores)
+        scores, positions = rank_scores(screen, compiled, passing, config.float_tolerance)
 
     page = _sort_rows(screen, passing, positions)[: screen.limit]
     page_ciks = [r["cik"] for r in page]

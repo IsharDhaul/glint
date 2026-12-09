@@ -5191,6 +5191,78 @@
         }
       }
     },
+    "/api/fund/scorecard": {
+      "get": {
+        "tags": [
+          "fund"
+        ],
+        "summary": "Get Scorecard",
+        "description": "The fund against SPY, the equal-weight screen and screen-only rules (shadow books,\ncomputed on read; nothing stored), with process metrics, calibration and honesty notices.",
+        "operationId": "get_scorecard_api_fund_scorecard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorecardResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/fund/mandate": {
       "get": {
         "tags": [
@@ -6129,6 +6201,189 @@
         ],
         "title": "Better",
         "description": "Direction used by percentile ranking: ↑ higher, ↓ lower, · neutral."
+      },
+      "BookHolding": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight",
+            "description": "Value ÷ book value at the latest session"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank",
+            "description": "Rank in the run it entered on, if ranked"
+          },
+          "notes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CellNote"
+            },
+            "type": "object",
+            "title": "Notes",
+            "description": "Field name -> why it is null"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "cik",
+          "weight"
+        ],
+        "title": "BookHolding"
+      },
+      "BookPoint": {
+        "properties": {
+          "session": {
+            "type": "string",
+            "format": "date",
+            "title": "Session"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "The book's value at this session's close, in dollars"
+          },
+          "cash": {
+            "type": "number",
+            "title": "Cash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session",
+          "value",
+          "cash"
+        ],
+        "title": "BookPoint"
+      },
+      "Calibration": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "conviction_buckets",
+              "brier"
+            ],
+            "title": "Method"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "matured": {
+            "type": "integer",
+            "title": "Matured"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationBucket"
+            },
+            "type": "array",
+            "title": "Buckets"
+          },
+          "brier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until WT-64's p_thesis"
+          },
+          "brier_always_half": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Brier score of always answering 0.5, for comparison"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "label",
+          "horizon_days",
+          "matured",
+          "buckets"
+        ],
+        "title": "Calibration",
+        "description": "Until WT-64: conviction buckets against the share of matured decisions that beat SPY,\nlabelled \"conviction is not a probability\". After WT-64: the Brier score of `p_thesis`."
+      },
+      "CalibrationBucket": {
+        "properties": {
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "matured": {
+            "type": "integer",
+            "title": "Matured",
+            "description": "Decisions in this bucket with a review at the horizon"
+          },
+          "beat_spy": {
+            "type": "integer",
+            "title": "Beat Spy"
+          },
+          "share_beat_spy": {
+            "$ref": "#/components/schemas/ScoreValue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high",
+          "matured",
+          "beat_spy",
+          "share_beat_spy"
+        ],
+        "title": "CalibrationBucket"
       },
       "Call": {
         "properties": {
@@ -10406,6 +10661,32 @@
         ],
         "title": "ModeResponse"
       },
+      "MonthCost": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Month",
+            "description": "YYYY-MM (UTC)"
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "cost_usd",
+          "calls"
+        ],
+        "title": "MonthCost"
+      },
       "NavPoint": {
         "properties": {
           "session": {
@@ -12297,6 +12578,439 @@
         "title": "SavedScreensExportResponse",
         "description": "v1 (WT-12)."
       },
+      "ScoreValue": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "frac",
+              "usd",
+              "sessions",
+              "count",
+              "x"
+            ],
+            "title": "Unit"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition",
+            "description": "Formula, inputs and period, in a sentence"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CellNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why value is null, when it is"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "unit",
+          "definition"
+        ],
+        "title": "ScoreValue",
+        "description": "One scorecard figure with its definition. A null value always carries a note saying why\n(principle 3); nothing is filled in."
+      },
+      "Scorecard": {
+        "properties": {
+          "fund_id": {
+            "type": "string",
+            "title": "Fund Id"
+          },
+          "inception": {
+            "type": "string",
+            "format": "date",
+            "title": "Inception"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session",
+            "description": "Latest processed session"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Sessions from inception to `session`, both included"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Calendar days from inception to `session`"
+          },
+          "matured_decisions": {
+            "type": "integer",
+            "title": "Matured Decisions",
+            "description": "Decisions with a review at the horizon"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ScorecardSettings"
+          },
+          "books": {
+            "items": {
+              "$ref": "#/components/schemas/ScorecardBook"
+            },
+            "type": "array",
+            "title": "Books"
+          },
+          "process": {
+            "$ref": "#/components/schemas/ScorecardProcess"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/Calibration"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/ScorecardNotice"
+            },
+            "type": "array",
+            "title": "Notices"
+          },
+          "price_return_only": {
+            "type": "boolean",
+            "const": true,
+            "title": "Price Return Only",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fund_id",
+          "inception",
+          "session",
+          "sessions",
+          "days",
+          "matured_decisions",
+          "settings",
+          "books",
+          "process",
+          "calibration",
+          "notices"
+        ],
+        "title": "Scorecard"
+      },
+      "ScorecardBook": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScorecardBookId"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "shadow": {
+            "type": "boolean",
+            "title": "Shadow",
+            "description": "True for every book but the fund"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start",
+            "description": "First session it held a position; null: never has"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/BookPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "total_return": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "excess_return_vs_spy": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "volatility": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "sharpe": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "sharpe_standard_error": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "sortino": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "max_drawdown": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "weekly_turnover": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/BookHolding"
+            },
+            "type": "array",
+            "title": "Holdings"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ShadowRunUse"
+            },
+            "type": "array",
+            "title": "Runs",
+            "description": "Screen runs followed (screen books only)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "shadow",
+          "start",
+          "points",
+          "total_return",
+          "excess_return_vs_spy",
+          "volatility",
+          "sharpe",
+          "sharpe_standard_error",
+          "sortino",
+          "max_drawdown",
+          "weekly_turnover",
+          "holdings"
+        ],
+        "title": "ScorecardBook"
+      },
+      "ScorecardBookId": {
+        "type": "string",
+        "enum": [
+          "fund",
+          "spy",
+          "equal_weight_screen",
+          "screen_rules"
+        ],
+        "title": "ScorecardBookId",
+        "description": "The books the scorecard compares (WT-63). Every book but the fund is a *shadow book*:\ncomputed on read from the fund's inception forward, never stored, never a backtest (N1)."
+      },
+      "ScorecardNotice": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ScorecardNoticeCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "book": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScorecardBookId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The book it is about, if one"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ScorecardNotice"
+      },
+      "ScorecardNoticeCode": {
+        "type": "string",
+        "enum": [
+          "shadow_books",
+          "too_early",
+          "no_risk_ratios",
+          "no_screen_run",
+          "carried_forward",
+          "no_ranks",
+          "conviction_not_probability"
+        ],
+        "title": "ScorecardNoticeCode",
+        "description": "Honesty notices on the scorecard (WT-63). Each comes with a sentence saying why."
+      },
+      "ScorecardProcess": {
+        "properties": {
+          "debates": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Debates",
+            "description": "Debates by outcome: approved, resized, rejected, blocked, withheld, awaiting_decision, running (and no_action once WT-64 lands)"
+          },
+          "decisions": {
+            "type": "integer",
+            "title": "Decisions"
+          },
+          "average_holding_sessions": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "orders_cut": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "withheld_turn_rate": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "cost_total": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "cost_per_decision": {
+            "$ref": "#/components/schemas/ScoreValue"
+          },
+          "cost_by_month": {
+            "items": {
+              "$ref": "#/components/schemas/MonthCost"
+            },
+            "type": "array",
+            "title": "Cost By Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "debates",
+          "decisions",
+          "average_holding_sessions",
+          "orders_cut",
+          "withheld_turn_rate",
+          "cost_total",
+          "cost_per_decision",
+          "cost_by_month"
+        ],
+        "title": "ScorecardProcess",
+        "description": "How the fund decides, from its own rows: debates, decisions, fills, turns and model calls."
+      },
+      "ScorecardResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "scorecard": {
+            "$ref": "#/components/schemas/Scorecard"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "scorecard"
+        ],
+        "title": "ScorecardResponse"
+      },
+      "ScorecardSettings": {
+        "properties": {
+          "top_n": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Top N",
+            "description": "Screen-only rules: names ranked 1..top_n enter"
+          },
+          "exit_rank": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Exit Rank",
+            "description": "Screen-only rules: a holding ranked below this leaves"
+          },
+          "rebalance_day": {
+            "type": "integer",
+            "maximum": 28.0,
+            "minimum": 1.0,
+            "title": "Rebalance Day",
+            "description": "Equal-weight screen: rebalanced at the first session on or after this day of each month"
+          },
+          "min_sessions": {
+            "type": "integer",
+            "exclusiveMinimum": 1.0,
+            "title": "Min Sessions",
+            "description": "Daily returns needed before a Sharpe or Sortino ratio is shown"
+          },
+          "too_early_matured_decisions": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Too Early Matured Decisions",
+            "description": "Below this many matured decisions the scorecard says \"Too early to tell\""
+          },
+          "too_early_days": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Too Early Days",
+            "description": "Below this many days since inception: \"Too early to tell\""
+          },
+          "calibration_horizon_days": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Calibration Horizon Days",
+            "description": "The outcome-review horizon a decision is judged at (one of `review_horizons_days` in config/agents.yaml)"
+          },
+          "conviction_buckets": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Conviction Buckets",
+            "description": "Bucket edges from 0 to 1, ascending: [0, 0.5, 1] is two buckets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "top_n",
+          "exit_rank",
+          "rebalance_day",
+          "min_sessions",
+          "too_early_matured_decisions",
+          "too_early_days",
+          "calibration_horizon_days",
+          "conviction_buckets"
+        ],
+        "title": "ScorecardSettings",
+        "description": "The shape of `config/scorecard.yaml` (thresholds live in config, principle 8). Echoed on\nevery scorecard so the page can state its definitions (principle 2)."
+      },
       "Screen": {
         "properties": {
           "dsl_version": {
@@ -12852,6 +13566,72 @@
           "text"
         ],
         "title": "Segment"
+      },
+      "ShadowRunUse": {
+        "properties": {
+          "screen_id": {
+            "type": "string",
+            "title": "Screen Id"
+          },
+          "screen_name": {
+            "type": "string",
+            "title": "Screen Name"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Run At"
+          },
+          "first_session": {
+            "type": "string",
+            "format": "date",
+            "title": "First Session"
+          },
+          "last_session": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Session"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Sessions this run was the latest one usable"
+          },
+          "carried_forward": {
+            "type": "integer",
+            "title": "Carried Forward",
+            "description": "Of those, sessions after the first: the run carried forward"
+          },
+          "ranked": {
+            "type": "boolean",
+            "title": "Ranked",
+            "description": "The run stored its rank order (USER_SCHEMA_VERSION 3)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "screen_id",
+          "screen_name",
+          "run_id",
+          "build_id",
+          "run_at",
+          "first_session",
+          "last_session",
+          "sessions",
+          "carried_forward",
+          "ranked"
+        ],
+        "title": "ShadowRunUse",
+        "description": "A stored saved-screen run a shadow book followed, and for which sessions. A run is used\nonly at sessions on or after its own date (`run_at`, UTC): never before (N2)."
       },
       "SnapshotMeta": {
         "properties": {

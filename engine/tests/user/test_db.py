@@ -177,6 +177,7 @@ def test_v1_screen_runs_survive_the_v2_migration(tmp_path: Path) -> None:
         "screen_hash": "",
         "detail_json": None,
         "diff_json": None,
+        "ranked_json": None,
     }
 
 

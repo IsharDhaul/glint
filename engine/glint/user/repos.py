@@ -394,6 +394,7 @@ def _run(row: sqlite3.Row, *, with_detail: bool = False) -> ScreenRunRow:
         screen_hash=row["screen_hash"],
         detail_json=_loads(row["detail_json"]) if with_detail and row["detail_json"] else None,
         diff_json=_loads(row["diff_json"]) if row["diff_json"] else None,
+        ranked_json=_loads(row["ranked_json"]) if row["ranked_json"] else None,
     )
 
 
@@ -473,12 +474,13 @@ class ScreenRuns(_OwnerScoped):
             counts = {"universe": ev.universe_count, "total": len(ev.tickers)}
             self.con.execute(
                 "INSERT INTO screen_runs (id, owner_id, screen_id, build_id, tickers_json,"
-                " counts_json, run_at, screen_hash, detail_json, diff_json)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                " counts_json, run_at, screen_hash, detail_json, diff_json, ranked_json)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 " ON CONFLICT (screen_id, build_id) DO UPDATE SET"
                 " tickers_json = excluded.tickers_json, counts_json = excluded.counts_json,"
                 " run_at = excluded.run_at, screen_hash = excluded.screen_hash,"
-                " detail_json = excluded.detail_json, diff_json = excluded.diff_json"
+                " detail_json = excluded.detail_json, diff_json = excluded.diff_json,"
+                " ranked_json = excluded.ranked_json"
                 " WHERE screen_runs.owner_id = excluded.owner_id",
                 (
                     new_id(),
@@ -491,6 +493,7 @@ class ScreenRuns(_OwnerScoped):
                     ev.screen_hash,
                     _dumps(ev.detail),
                     _dumps(d),
+                    None if ev.ranked is None else _dumps(ev.ranked),
                 ),
             )
             self.con.execute(

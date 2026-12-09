@@ -963,6 +963,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fund/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Scorecard
+         * @description The fund against SPY, the equal-weight screen and screen-only rules (shadow books,
+         *     computed on read; nothing stored), with process metrics, calibration and honesty notices.
+         */
+        get: operations["get_scorecard_api_fund_scorecard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fund/mandate": {
         parameters: {
             query?: never;
@@ -1215,6 +1236,84 @@ export interface components {
          * @enum {string}
          */
         Better: "higher" | "lower" | "neutral";
+        /** BookHolding */
+        BookHolding: {
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string | null;
+            /**
+             * Weight
+             * @description Value ÷ book value at the latest session
+             */
+            weight: number | null;
+            /**
+             * Rank
+             * @description Rank in the run it entered on, if ranked
+             */
+            rank?: number | null;
+            /**
+             * Notes
+             * @description Field name -> why it is null
+             */
+            notes?: {
+                [key: string]: components["schemas"]["CellNote"];
+            };
+        };
+        /** BookPoint */
+        BookPoint: {
+            /**
+             * Session
+             * Format: date
+             */
+            session: string;
+            /**
+             * Value
+             * @description The book's value at this session's close, in dollars
+             */
+            value: number;
+            /** Cash */
+            cash: number;
+        };
+        /**
+         * Calibration
+         * @description Until WT-64: conviction buckets against the share of matured decisions that beat SPY,
+         *     labelled "conviction is not a probability". After WT-64: the Brier score of `p_thesis`.
+         */
+        Calibration: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "conviction_buckets" | "brier";
+            /** Label */
+            label: string;
+            /** Horizon Days */
+            horizon_days: number;
+            /** Matured */
+            matured: number;
+            /** Buckets */
+            buckets: components["schemas"]["CalibrationBucket"][];
+            /** @description Null until WT-64's p_thesis */
+            brier?: components["schemas"]["ScoreValue"] | null;
+            /** @description The Brier score of always answering 0.5, for comparison */
+            brier_always_half?: components["schemas"]["ScoreValue"] | null;
+        };
+        /** CalibrationBucket */
+        CalibrationBucket: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /**
+             * Matured
+             * @description Decisions in this bucket with a review at the horizon
+             */
+            matured: number;
+            /** Beat Spy */
+            beat_spy: number;
+            share_beat_spy: components["schemas"]["ScoreValue"];
+        };
         /** Call */
         Call: {
             /**
@@ -2691,6 +2790,18 @@ export interface components {
             /** Gate Reason */
             gate_reason: string | null;
         };
+        /** MonthCost */
+        MonthCost: {
+            /**
+             * Month
+             * @description YYYY-MM (UTC)
+             */
+            month: string;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Calls */
+            calls: number;
+        };
         /** NavPoint */
         NavPoint: {
             /**
@@ -3386,6 +3497,202 @@ export interface components {
             build_id: string | null;
             export: components["schemas"]["SavedScreensExport"];
         };
+        /**
+         * ScoreValue
+         * @description One scorecard figure with its definition. A null value always carries a note saying why
+         *     (principle 3); nothing is filled in.
+         */
+        ScoreValue: {
+            /** Value */
+            value: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "frac" | "usd" | "sessions" | "count" | "x";
+            /**
+             * Definition
+             * @description Formula, inputs and period, in a sentence
+             */
+            definition: string;
+            /** @description Why value is null, when it is */
+            note?: components["schemas"]["CellNote"] | null;
+        };
+        /** Scorecard */
+        Scorecard: {
+            /** Fund Id */
+            fund_id: string;
+            /**
+             * Inception
+             * Format: date
+             */
+            inception: string;
+            /**
+             * Session
+             * @description Latest processed session
+             */
+            session: string | null;
+            /**
+             * Sessions
+             * @description Sessions from inception to `session`, both included
+             */
+            sessions: number;
+            /**
+             * Days
+             * @description Calendar days from inception to `session`
+             */
+            days: number;
+            /**
+             * Matured Decisions
+             * @description Decisions with a review at the horizon
+             */
+            matured_decisions: number;
+            settings: components["schemas"]["ScorecardSettings"];
+            /** Books */
+            books: components["schemas"]["ScorecardBook"][];
+            process: components["schemas"]["ScorecardProcess"];
+            calibration: components["schemas"]["Calibration"];
+            /** Notices */
+            notices: components["schemas"]["ScorecardNotice"][];
+            /**
+             * Price Return Only
+             * @default true
+             * @constant
+             */
+            price_return_only: true;
+        };
+        /** ScorecardBook */
+        ScorecardBook: {
+            id: components["schemas"]["ScorecardBookId"];
+            /** Label */
+            label: string;
+            /**
+             * Shadow
+             * @description True for every book but the fund
+             */
+            shadow: boolean;
+            /**
+             * Start
+             * @description First session it held a position; null: never has
+             */
+            start: string | null;
+            /** Points */
+            points: components["schemas"]["BookPoint"][];
+            total_return: components["schemas"]["ScoreValue"];
+            excess_return_vs_spy: components["schemas"]["ScoreValue"];
+            volatility: components["schemas"]["ScoreValue"];
+            sharpe: components["schemas"]["ScoreValue"];
+            sharpe_standard_error: components["schemas"]["ScoreValue"];
+            sortino: components["schemas"]["ScoreValue"];
+            max_drawdown: components["schemas"]["ScoreValue"];
+            weekly_turnover: components["schemas"]["ScoreValue"];
+            /** Holdings */
+            holdings: components["schemas"]["BookHolding"][];
+            /**
+             * Runs
+             * @description Screen runs followed (screen books only)
+             */
+            runs?: components["schemas"]["ShadowRunUse"][];
+        };
+        /**
+         * ScorecardBookId
+         * @description The books the scorecard compares (WT-63). Every book but the fund is a *shadow book*:
+         *     computed on read from the fund's inception forward, never stored, never a backtest (N1).
+         * @enum {string}
+         */
+        ScorecardBookId: "fund" | "spy" | "equal_weight_screen" | "screen_rules";
+        /** ScorecardNotice */
+        ScorecardNotice: {
+            code: components["schemas"]["ScorecardNoticeCode"];
+            /** Message */
+            message: string;
+            /** @description The book it is about, if one */
+            book?: components["schemas"]["ScorecardBookId"] | null;
+        };
+        /**
+         * ScorecardNoticeCode
+         * @description Honesty notices on the scorecard (WT-63). Each comes with a sentence saying why.
+         * @enum {string}
+         */
+        ScorecardNoticeCode: "shadow_books" | "too_early" | "no_risk_ratios" | "no_screen_run" | "carried_forward" | "no_ranks" | "conviction_not_probability";
+        /**
+         * ScorecardProcess
+         * @description How the fund decides, from its own rows: debates, decisions, fills, turns and model calls.
+         */
+        ScorecardProcess: {
+            /**
+             * Debates
+             * @description Debates by outcome: approved, resized, rejected, blocked, withheld, awaiting_decision, running (and no_action once WT-64 lands)
+             */
+            debates: {
+                [key: string]: number;
+            };
+            /** Decisions */
+            decisions: number;
+            average_holding_sessions: components["schemas"]["ScoreValue"];
+            orders_cut: components["schemas"]["ScoreValue"];
+            withheld_turn_rate: components["schemas"]["ScoreValue"];
+            cost_total: components["schemas"]["ScoreValue"];
+            cost_per_decision: components["schemas"]["ScoreValue"];
+            /** Cost By Month */
+            cost_by_month: components["schemas"]["MonthCost"][];
+        };
+        /** ScorecardResponse */
+        ScorecardResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            scorecard: components["schemas"]["Scorecard"];
+        };
+        /**
+         * ScorecardSettings
+         * @description The shape of `config/scorecard.yaml` (thresholds live in config, principle 8). Echoed on
+         *     every scorecard so the page can state its definitions (principle 2).
+         */
+        ScorecardSettings: {
+            /**
+             * Top N
+             * @description Screen-only rules: names ranked 1..top_n enter
+             */
+            top_n: number;
+            /**
+             * Exit Rank
+             * @description Screen-only rules: a holding ranked below this leaves
+             */
+            exit_rank: number;
+            /**
+             * Rebalance Day
+             * @description Equal-weight screen: rebalanced at the first session on or after this day of each month
+             */
+            rebalance_day: number;
+            /**
+             * Min Sessions
+             * @description Daily returns needed before a Sharpe or Sortino ratio is shown
+             */
+            min_sessions: number;
+            /**
+             * Too Early Matured Decisions
+             * @description Below this many matured decisions the scorecard says "Too early to tell"
+             */
+            too_early_matured_decisions: number;
+            /**
+             * Too Early Days
+             * @description Below this many days since inception: "Too early to tell"
+             */
+            too_early_days: number;
+            /**
+             * Calibration Horizon Days
+             * @description The outcome-review horizon a decision is judged at (one of `review_horizons_days` in config/agents.yaml)
+             */
+            calibration_horizon_days: number;
+            /**
+             * Conviction Buckets
+             * @description Bucket edges from 0 to 1, ascending: [0, 0.5, 1] is two buckets
+             */
+            conviction_buckets: number[];
+        };
         /** Screen */
         Screen: {
             /**
@@ -3607,6 +3914,51 @@ export interface components {
             speaker: string;
             /** Text */
             text: string;
+        };
+        /**
+         * ShadowRunUse
+         * @description A stored saved-screen run a shadow book followed, and for which sessions. A run is used
+         *     only at sessions on or after its own date (`run_at`, UTC): never before (N2).
+         */
+        ShadowRunUse: {
+            /** Screen Id */
+            screen_id: string;
+            /** Screen Name */
+            screen_name: string;
+            /** Run Id */
+            run_id: string;
+            /** Build Id */
+            build_id: string;
+            /**
+             * Run At
+             * Format: date-time
+             */
+            run_at: string;
+            /**
+             * First Session
+             * Format: date
+             */
+            first_session: string;
+            /**
+             * Last Session
+             * Format: date
+             */
+            last_session: string;
+            /**
+             * Sessions
+             * @description Sessions this run was the latest one usable
+             */
+            sessions: number;
+            /**
+             * Carried Forward
+             * @description Of those, sessions after the first: the run carried forward
+             */
+            carried_forward: number;
+            /**
+             * Ranked
+             * @description The run stored its rank order (USER_SCHEMA_VERSION 3)
+             */
+            ranked: boolean;
         };
         /**
          * SnapshotMeta
@@ -8264,6 +8616,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_scorecard_api_fund_scorecard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScorecardResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
