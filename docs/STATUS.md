@@ -59,6 +59,13 @@
 | 60 | agent-room-session | 13 | ⬜ | | | | | Agent room laid out as a session: transcript, tool rows, plan, decision docked at the bottom |
 | 61 | hide-calls | 13 | ✅ | #160 | 2026-12-08 | 2026-12-08 | 1 | Call reader behind NEXT_PUBLIC_GLINT_CALLS (exactly "1"), default off in every mode: no nav entry, no Home section or copy naming calls, /calls and /calls/[id] not found. On: as before. no-calls.spec crawls every route; CI runs a second, flag-on Playwright pass. Engine untouched. docs/decisions/WT-61.md |
 | 62 | dune-rollout | 13 | ⬜ | | | | | Remaining pages to their artboards (constellation chart, plain labels), then hardening |
+| 63 | nebula-scorecard ★ | 14 | ⬜ | | | | | Fund against SPY, the equal-weight screen and screen-only rules (shadow books, on read); turnover, abstentions, calibration, cost. Engine only, $0. Plan: docs/nebula/NEBULA.md |
+| 64 | nebula-decision-fields ★ | 14 | ⬜ | | | | | p_thesis, upside and downside, kill criteria, key unknowns; no action as an answer, forced in code below the threshold. Needs WT-54 |
+| 65 | nebula-filing-evidence | 14 | ⬜ | | | | | Filings since a date, 8-K press releases, risk-heading changes, guidance quotes by id |
+| 66 | nebula-holding-reviews ★ | 14 | ⬜ | | | | | Holdings reviewed weekly and on triggers; hold by default; no new evidence, no trade; regime figures. Needs 64, 65 |
+| 67 | nebula-theses-and-lessons | 14 | ⬜ | | | | | Thesis versions per company; weekly reflection; lessons only after Ishar approves. Needs 64, 66 and matured reviews |
+| 68 | nebula-cost-levers | 14 | ⬜ | | | | | Model per purpose (Opus for PM and reflection), 1-hour cache, Batch API for scheduled work, spend ladder |
+| 69 | nebula-fund-views | 14 | ⬜ | | | | | Scorecard, thesis cards, review rows, lessons queue. Needs 60, 62, 63, 64 |
 
 ## Follow-ups after WT-09
 
