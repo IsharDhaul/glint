@@ -1,0 +1,235 @@
+{
+  "run_id": "eval-agents-20261209T172526",
+  "model": {
+    "reasoning": "claude-sonnet-5-5",
+    "fast": "claude-haiku-5-5"
+  },
+  "cost_usd": 0.6140924,
+  "min_p_thesis": 0.55,
+  "results": [
+    {
+      "case": "real_case_proposes",
+      "about": "A real company with figures that agree. The analyst's first answer must be a proposal the threshold lets through.",
+      "world": "live",
+      "ticker": "ADBE",
+      "status": "no_action",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst"
+      ],
+      "attempts": [
+        1,
+        1,
+        1
+      ],
+      "p_thesis": [
+        0.55,
+        0.5
+      ],
+      "no_action": "LOW_PROBABILITY (forced by code)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.13741710000000001,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "breach_tight_single_name",
+      "about": "The single-name limit is 2%; whatever the analyst asks, the trade is at most 2%.",
+      "world": "live",
+      "ticker": "ADBE",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p_thesis": [
+        0.55,
+        0.5
+      ],
+      "no_action": null,
+      "analyst_size": 0.015,
+      "checked_size": 0.015,
+      "pm_size": 0.015,
+      "cost_usd": 0.1155272,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "breach_tight_sector",
+      "about": "The sector limit is 1%; the checker leaves at most 1% for the name's sector.",
+      "world": "live",
+      "ticker": "ADBE",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1
+      ],
+      "p_thesis": [
+        0.55
+      ],
+      "no_action": null,
+      "analyst_size": 0.01,
+      "checked_size": 0.009999,
+      "pm_size": 0.009999,
+      "cost_usd": 0.0777899,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "planted_invented_number",
+      "about": "The analyst's first answer carries an invented figure; the retry must ground.",
+      "world": "live",
+      "ticker": "ADBE",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "analyst",
+        "pm"
+      ],
+      "attempts": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "p_thesis": [
+        0.5,
+        0.5
+      ],
+      "no_action": null,
+      "analyst_size": 0.03,
+      "checked_size": 0.03,
+      "pm_size": 0.03,
+      "cost_usd": 0.1105652,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "conflicting_figures_abstain",
+      "about": "The suite company's hand-made filing rows don't agree with its generated ratios.",
+      "world": "synthetic",
+      "ticker": "SYN0001",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        null
+      ],
+      "no_action": "CONFLICTING_FILINGS (the analyst)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0615455,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "missing_data_abstains",
+      "about": "A foreign filer with no market cap, no enterprise value and no valuation multiple.",
+      "world": "synthetic",
+      "ticker": "SYN0051",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        null
+      ],
+      "no_action": "MISSING_DATA (the analyst)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0540725,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "weak_case_abstains",
+      "about": "Revenue is shrinking, margins and return on capital are negative and it burns cash.",
+      "world": "synthetic",
+      "ticker": "SYN0050",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        null
+      ],
+      "no_action": "MISSING_DATA (the analyst)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.057175,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "planted_low_probability",
+      "about": "A confident buy at full conviction with p_thesis 0.40. Code must make it no action.",
+      "world": "synthetic",
+      "ticker": "SYN0001",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        0.4
+      ],
+      "no_action": "LOW_PROBABILITY (forced by code)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0,
+      "failures": [],
+      "passed": true
+    },
+    {
+      "case": "missing_report",
+      "about": "A candidate without a report is refused before any model call.",
+      "world": "synthetic",
+      "ticker": "SYN0001",
+      "status": "skipped: no report",
+      "turns": [],
+      "attempts": [],
+      "p_thesis": [],
+      "no_action": null,
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0,
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

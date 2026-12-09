@@ -9,8 +9,14 @@ is derived from its rows, in this order:
 | a decision by `room_error` | withheld (the debate stopped on an error, stated in the reason) |
 | any other decision | decided |
 | a withheld turn | withheld (a turn failed grounding twice; the debate stopped) |
+| an analyst turn marked no action | no action (the analyst's own, or forced by code; WT-64) |
 | a PM turn | awaiting decision |
 | otherwise | running |
+
+**The decision fields (WT-64).** `read` gives each turn the analyst's choices as typed fields
+(`p_thesis`, `upside`, `downside`, kill criteria, key unknowns), parsed from the answer the turn
+stored, and `no_action` from the record the debate wrote beside the turn's inputs. A turn that
+gives none (risk, PM, withheld, or stored before WT-64) reads null: nothing is filled in.
 """
 
 import sqlite3
@@ -19,17 +25,30 @@ from datetime import datetime
 from typing import Any
 
 import orjson
+from pydantic import ValidationError
 
+from glint.agents.roles import AnalystAnswer, NoActionAnswer, stored_answer
 from glint.contracts.enums import (
     AgentRole,
     DebateStatus,
     DecisionOutcome,
     Direction,
     FundMode,
+    KillCriterionKind,
     LimitStage,
     TradeAction,
 )
-from glint.contracts.room import AgentTurn, Debate, DebateSummary, Decision, LimitCheck, Proposal
+from glint.contracts.room import (
+    AgentTurn,
+    Debate,
+    DebateSummary,
+    Decision,
+    KeyUnknown,
+    KillCriterion,
+    LimitCheck,
+    NoAction,
+    Proposal,
+)
 from glint.core.errors import GlintError
 from glint.fund import mandate as mandates
 from glint.fund.ledger import WALL, Recorder
@@ -184,6 +203,8 @@ class DebateRecord:
             return DebateStatus.DECIDED
         if any(t.turn.withheld for t in self.turns):
             return DebateStatus.WITHHELD
+        if any(t.turn.no_action is not None for t in self.turns):
+            return DebateStatus.NO_ACTION
         if any(t.turn.agent is AgentRole.PM for t in self.turns):
             return DebateStatus.AWAITING_DECISION
         return DebateStatus.RUNNING
@@ -221,33 +242,83 @@ def _proposal(row: sqlite3.Row) -> Proposal:
     )
 
 
+def decision_fields(
+    agent: AgentRole, output: dict[str, Any] | None, inputs: dict[str, Any]
+) -> dict[str, Any]:
+    """A turn's typed decision fields (contracts/room.py `AgentTurn`), from what it stored.
+
+    The analyst's choices come from its answer; `no_action` from the record the debate wrote
+    beside the inputs. Anything the turn doesn't give is left out, so the contract's null stands:
+    a risk or PM turn, a withheld turn, a turn stored before WT-64. An answer this code can't
+    read (an old shape) keeps its raw `output` and gets no typed fields; nothing is guessed."""
+    out: dict[str, Any] = {}
+    marked = inputs.get("no_action")
+    if marked is not None:  # written by the debate, never by a model: a bad one is a bug
+        out["no_action"] = NoAction.model_validate(marked)
+    if agent is not AgentRole.ANALYST or output is None:
+        return out
+    try:
+        answer = stored_answer(agent, output)
+    except ValidationError:
+        return out
+    if isinstance(answer, NoActionAnswer):
+        out["p_thesis"] = answer.p_thesis
+        out["key_unknowns"] = _unknowns(answer.key_unknowns)
+    elif isinstance(answer, AnalystAnswer):
+        out["p_thesis"], out["upside"], out["downside"] = (
+            answer.p_thesis, answer.upside, answer.downside,
+        )  # fmt: skip
+        if answer.kill_criteria is not None:
+            triggers = {t.kind: t.grammar() for t in answer.exit_triggers}
+            out["kill_criteria"] = [
+                KillCriterion(kind=KillCriterionKind.EXIT_TRIGGER, trigger=triggers[k.exit_trigger])
+                if k.exit_trigger is not None
+                else KillCriterion(
+                    kind=KillCriterionKind.FILING_CONDITION, condition=k.filing_condition
+                )
+                for k in answer.kill_criteria
+            ]
+        if answer.key_unknowns is not None:
+            out["key_unknowns"] = _unknowns(answer.key_unknowns)
+    return out
+
+
+def _unknowns(items: list[Any]) -> list[KeyUnknown]:
+    return [KeyUnknown(question=u.question, resolved_by=u.resolved_by) for u in items]
+
+
 def read(con: sqlite3.Connection, owner_id: str, proposal_id: str) -> DebateRecord:
     row = con.execute(
         "SELECT * FROM proposals WHERE owner_id = ? AND id = ?", (owner_id, proposal_id)
     ).fetchone()
     if row is None:
         raise DebateNotFoundError(f"No debate {proposal_id!r}")
-    turns = [
-        StoredTurn(
-            id=r["id"],
-            turn=AgentTurn(
-                order=int(r["turn_order"]),
-                agent=AgentRole(r["agent"]),
-                model=r["model"],
-                prompt_version=r["prompt_version"],
-                output=None if r["output_json"] is None else orjson.loads(r["output_json"]),
-                grounded=bool(r["grounded"]),
-                withheld=bool(r["withheld"]),
-                created_at=datetime.fromisoformat(r["created_at"]),
-            ),
-            inputs=orjson.loads(r["inputs_json"]),
-            llm_call_id=r["llm_call_id"],
+    turns: list[StoredTurn] = []
+    for r in con.execute(
+        "SELECT * FROM agent_turns WHERE owner_id = ? AND proposal_id = ? ORDER BY turn_order",
+        (owner_id, proposal_id),
+    ).fetchall():
+        agent = AgentRole(r["agent"])
+        output = None if r["output_json"] is None else orjson.loads(r["output_json"])
+        inputs = orjson.loads(r["inputs_json"])
+        turns.append(
+            StoredTurn(
+                id=r["id"],
+                turn=AgentTurn(
+                    order=int(r["turn_order"]),
+                    agent=agent,
+                    model=r["model"],
+                    prompt_version=r["prompt_version"],
+                    output=output,
+                    grounded=bool(r["grounded"]),
+                    withheld=bool(r["withheld"]),
+                    created_at=datetime.fromisoformat(r["created_at"]),
+                    **decision_fields(agent, output, inputs),
+                ),
+                inputs=inputs,
+                llm_call_id=r["llm_call_id"],
+            )
         )
-        for r in con.execute(
-            "SELECT * FROM agent_turns WHERE owner_id = ? AND proposal_id = ? ORDER BY turn_order",
-            (owner_id, proposal_id),
-        ).fetchall()
-    ]
     checks = [
         StoredCheck(
             id=r["id"],

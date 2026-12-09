@@ -2,7 +2,7 @@
   "format": 1,
   "note": "recorded live",
   "request": {
-    "max_tokens": 3000,
+    "max_tokens": 5000,
     "messages": [
       {
         "content": [
@@ -14,7 +14,7 @@
             "type": "text"
           },
           {
-            "text": "<inputs>\n{\n  \"allowed\": {\n    \"exit_trigger_kinds\": {\n      \"lag_spy\": \"return since the fill minus SPY's return falls to the threshold\",\n      \"stop_loss\": \"return since the fill falls to the threshold\",\n      \"take_profit\": \"return since the fill reaches the threshold\"\n    },\n    \"review_horizons_days\": [\n      30,\n      90\n    ]\n  },\n  \"book\": {\n    \"build_id\": \"20261205T221429Z\",\n    \"cash\": \"$1.00M\",\n    \"cash_weight\": \"100.0%\",\n    \"drawdown_from_peak\": \"0.0%\",\n    \"holdings\": [],\n    \"nav\": \"$1.00M\",\n    \"price_basis\": \"price return only\",\n    \"session\": \"2026-12-03\"\n  },\n  \"company\": \"Adobe\",\n  \"correlations\": {\n    \"window\": \"daily returns, last 120 sessions\",\n    \"with_holdings\": []\n  },\n  \"current_weight\": \"0.0%\",\n  \"earlier_decisions_on_this_company\": [],\n  \"limits_now\": {\n    \"largest_size_every_limit_allows\": \"15.0%\"\n  },\n  \"mandate\": {\n    \"cash_floor\": \"5.0%\",\n    \"daily_turnover_max\": \"20.0%\",\n    \"drawdown_brake\": \"−15.0%\",\n    \"order_max_share_of_average_daily_dollar_volume\": \"1.0%\",\n    \"sector_max\": \"35.0%\",\n    \"shorts\": \"not allowed\",\n    \"single_name_max\": \"15.0%\",\n    \"version\": 1\n  },\n  \"requested_action\": \"buy\",\n  \"role\": \"analyst\",\n  \"ticker\": \"ADBE\"\n}\n</inputs>",
+            "text": "<inputs>\n{\n  \"allowed\": {\n    \"exit_trigger_kinds\": {\n      \"lag_spy\": \"return since the fill minus SPY's return falls to the threshold\",\n      \"stop_loss\": \"return since the fill falls to the threshold\",\n      \"take_profit\": \"return since the fill reaches the threshold\"\n    },\n    \"no_action_reasons\": {\n      \"CONFLICTING_FILINGS\": \"the filings' figures disagree with each other\",\n      \"LOW_PROBABILITY\": \"you can state a thesis but don't think it likely enough\",\n      \"MISSING_DATA\": \"a figure the thesis would rest on is missing or not meaningful\",\n      \"NO_NEW_EVIDENCE\": \"nothing is new since the earlier decision on this company\",\n      \"STALE_DATA\": \"the latest filing or price is too old to act on\"\n    },\n    \"review_horizons_days\": [\n      30,\n      90\n    ]\n  },\n  \"book\": {\n    \"build_id\": \"20261205T221429Z\",\n    \"cash\": \"$1.00M\",\n    \"cash_weight\": \"100.0%\",\n    \"drawdown_from_peak\": \"0.0%\",\n    \"holdings\": [],\n    \"nav\": \"$1.00M\",\n    \"price_basis\": \"price return only\",\n    \"session\": \"2026-12-03\"\n  },\n  \"company\": \"Adobe\",\n  \"correlations\": {\n    \"window\": \"daily returns, last 120 sessions\",\n    \"with_holdings\": []\n  },\n  \"current_weight\": \"0.0%\",\n  \"earlier_decisions_on_this_company\": [],\n  \"limits_now\": {\n    \"largest_size_every_limit_allows\": \"15.0%\"\n  },\n  \"mandate\": {\n    \"cash_floor\": \"5.0%\",\n    \"daily_turnover_max\": \"20.0%\",\n    \"drawdown_brake\": \"−15.0%\",\n    \"order_max_share_of_average_daily_dollar_volume\": \"1.0%\",\n    \"sector_max\": \"35.0%\",\n    \"shorts\": \"not allowed\",\n    \"single_name_max\": \"15.0%\",\n    \"version\": 1\n  },\n  \"requested_action\": \"buy\",\n  \"revision\": {\n    \"checked_size\": \"7.0%\",\n    \"limit_check\": {\n      \"largest_size_every_limit_allows\": \"15.0%\",\n      \"limits\": [\n        \"ADBE would be 7.0% against a 15% limit.\",\n        \"Technology would be 7.0% against a 35% limit.\",\n        \"Cash would be 93.0% against a 5% floor.\",\n        \"The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.\",\n        \"Trading this session would be 7.0% of NAV against a 20% limit.\",\n        \"The trade opens no short position.\",\n        \"ADBE's last close (2026-12-03) is 0 sessions old against a 1-session limit.\",\n        \"The fund is at its peak; the drawdown brake is at 15%.\"\n      ],\n      \"no_trade_possible\": false,\n      \"passed_at_the_proposed_size\": true,\n      \"stage\": \"proposal\"\n    },\n    \"risk\": {\n      \"concerns\": [\n        \"The fund holds nothing and the correlation list is empty, so there is no concentration or correlation concern; the proposed 7.0% would be the whole book's only risk position.\",\n        \"A probability of 55.0% against an upside of 30.0% and a downside of −25.0% gives a nearly symmetric payoff, so the edge rests almost entirely on the probability, which the evidence only loosely supports.\",\n        \"The next annual report is due in 53 d, inside the 90-day review horizon, and the analyst's own key unknown about AI slowing growth is only resolved by it, so the position carries an event risk the trailing figures cannot show.\",\n        \"Volatility (1y) is 42.2%, so a stop-loss at −20.0% since the fill could be hit by ordinary noise within the horizon, which would close the trade without the thesis being wrong.\",\n        \"The net buyback yield of 11.0% counts stock issued as none, dividends paid is missing, and SBC / revenue is 8.0%, so the real share-count benefit is probably smaller than the −6.7% share count change suggests.\",\n        \"The DCF value of $512.08 against a price of $217.81 rests on configured default assumptions, and the peer median is a poor anchor, as the case against itself concedes, so the valuation gap does not justify the upside as a target.\",\n        \"One kill criterion asks for revenue growth falling clearly below 12.0%, which is vague, and the filing-based criteria can only be read at the next annual report, so a deterioration could go unseen until then.\"\n      ],\n      \"largest_size_accepted\": \"4.0%\",\n      \"reasons\": \"The business figures are strong, with high margins, ROIC of 63.5%, net debt of −$873M and interest coverage of 35.7x, and the limit checker passes the proposal with a largest size of 15.0%. My concern is the quality of the probability and the timing. The 55.0% rests on trailing results that the analyst admits may lag the fear, and the payoff is close to symmetric. The annual report lands inside the horizon and can decide the AI question either way, and the stop-loss sits within normal volatility. I would hold a smaller starting position until that report resolves the key unknown, and the analyst can add if growth and operating margin hold. The size is my choice; it keeps the thesis testable without letting a bad report do large damage to a fund that is otherwise all cash.\"\n    },\n    \"your_first_proposal\": {\n      \"action\": \"buy\",\n      \"case_against\": \"A bear would say the multiple is low because the market is pricing in the end of the franchise. The filing's risk headings name rapid technological change, intense competition and AI liability. Peers in the comparison set include faster growers, so the median is a poor anchor, and a cheap stock can stay cheap. The current ratio is 0.8x, stock-based compensation is 8.0% of revenue, and a good part of the buybacks offsets that dilution. Volatility is 42.2%, so a further large drop is easy to imagine. The next annual report is due in 53 d and could show slower growth.\",\n      \"cited_claims\": [\n        \"metric.revenue_growth_yoy\",\n        \"metric.fcf_yield\",\n        \"metric.fcf_margin\",\n        \"comps.pe_ttm.company\",\n        \"comps.pe_ttm.median\",\n        \"comps.p_fcf.company\",\n        \"comps.p_fcf.median\",\n        \"comps.ev_ebit.company\",\n        \"comps.ev_ebit.median\",\n        \"dcf.implied_growth\",\n        \"metric.return_12m\",\n        \"metric.pct_from_52w_high\",\n        \"metric.buyback_yield\",\n        \"metric.roic\",\n        \"metric.gross_margin\",\n        \"metric.net_debt\",\n        \"metric.sbc_to_revenue\"\n      ],\n      \"conviction\": \"0.50\",\n      \"downside\": \"−25.0%\",\n      \"exit_triggers\": [\n        \"a stop-loss at −20.0% since the fill\",\n        \"take profit at 30.0% since the fill\",\n        \"review if the return since the fill trails SPY's by 10.0%\"\n      ],\n      \"key_unknowns\": [\n        {\n          \"question\": \"Is AI competition slowing Adobe's growth in a way the trailing figures do not yet show?\",\n          \"resolved_by\": \"Revenue growth (YoY) and operating margin in the next annual report, due in 53 d\"\n        },\n        {\n          \"question\": \"Is the low multiple a lasting repricing of the business and not a temporary fear?\",\n          \"resolved_by\": \"Whether P/E (TTM) of 11.6x moves toward the peer median of 32.8x after the next results\"\n        }\n      ],\n      \"kill_criteria\": [\n        {\n          \"checked_by\": \"code\",\n          \"exit_trigger\": \"a stop-loss at −20.0% since the fill\"\n        },\n        {\n          \"checked_by\": \"the next review\",\n          \"filing_condition\": \"A later filing shows revenue growth (YoY) falling clearly below the 12.0% now reported.\"\n        },\n        {\n          \"checked_by\": \"the next review\",\n          \"filing_condition\": \"A later filing shows operating margin falling below the 35.7% now reported, with gross margin falling from 89.3%.\"\n        }\n      ],\n      \"p_thesis\": \"55.0%\",\n      \"review_horizon_days\": 90,\n      \"size\": \"7.0%\",\n      \"the_analysts_choices\": \"size, p_thesis, upside, downside, conviction and every threshold are the analyst's choices, not facts\",\n      \"thesis\": \"Adobe earns a gross margin of 89.3%, an operating margin of 35.7% and an FCF margin of 40.8%, with ROIC of 63.5%. It is growing revenue at 12.0% and has no customer at ten percent of revenue. Free cash flow of $10.6B against a market cap of $84.8B gives an FCF yield of 12.5%, and buybacks of $9.30B retire the share count by −6.7%. The balance sheet has net debt of −$873M and interest coverage of 35.7x. The price already assumes a lot of damage, and steady results with ongoing buybacks should lift the stock even without a rerating to peer levels.\",\n      \"upside\": \"30.0%\",\n      \"valuation\": \"The price asks you to believe very little. P/E (TTM) is 11.6x against a peer median of 32.8x, EV/EBIT is 9.0x against 25.3x, and P/FCF is 8.0x against 29.2x, placing it near the bottom of its peers on each. The reverse DCF says today's price implies growth of −6.6%, against revenue growth of 12.0% now. The DCF value per share is $512.08 against a price of $217.81, but that rests on configured default assumptions (growth 5.0%, discount rate 9.0%), which are choices and not facts, and terminal value is 57.0% of the total. I treat that figure as a sign of how pessimistic the price is, not as a target.\",\n      \"variant_view\": \"The obvious reading of the −32.5% twelve-month price return is that AI is eroding the franchise. The figures do not show it yet: gross margin is up from 87.7% to 89.3% across the last five fiscal years, FCF margin recovered to 41.4% in the last fiscal year, and operating margin is back to 36.6% after 31.3% a year earlier. I read the drop as a multiple compression on fear, not on reported results. The risk is that results lag the fear, so the fear can persist for a long time.\",\n      \"whats_new\": \"The latest quarter in the digest shows revenue growth (YoY) of 12.0% and EPS growth (YoY) of 12.3%, while the price return (12m) is −32.5% and the stock sits −39.1% from its high of the last twelve months. Operating margin change is −0.5 pp, so the business is still growing and the price has fallen. The net buyback yield is 11.0% and the share count change is −6.7%. There is no earlier decision on this name.\"\n    }\n  },\n  \"role\": \"analyst\",\n  \"ticker\": \"ADBE\"\n}\n</inputs>",
             "type": "text"
           }
         ],
@@ -28,10 +28,22 @@
           "$defs": {
             "AnalystAnswer": {
               "additionalProperties": false,
-              "description": "The analyst's proposal (or its one revision).",
+              "description": "The analyst's proposal (or its one revision). The prose comes first, in a fixed order,\nand the answer after it, so the model writes its reasons before its numbers.",
               "properties": {
                 "action": {
                   "$ref": "#/$defs/TradeAction"
+                },
+                "case_against": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The strongest case against this trade, as someone who disagrees would put it, from the inputs\n\n{default: None}",
+                  "title": "Case Against"
                 },
                 "cited_claims": {
                   "description": "Keys from the `claims` list that the thesis rests on",
@@ -47,6 +59,18 @@
                   "title": "Conviction",
                   "type": "number"
                 },
+                "downside": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The price return over the review horizon in your bad case, a fraction between -1 and 0 (-0.2 = -20%). Your choice.\n\n{default: None}",
+                  "title": "Downside"
+                },
                 "exit_triggers": {
                   "description": "{maxItems: 3}",
                   "items": {
@@ -55,6 +79,52 @@
                   "minItems": 1,
                   "title": "Exit Triggers",
                   "type": "array"
+                },
+                "key_unknowns": {
+                  "anyOf": [
+                    {
+                      "description": "{maxItems: 3}",
+                      "items": {
+                        "$ref": "#/$defs/KeyUnknown"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Up to three things you don't know that would change the call; empty if none\n\n{default: None}",
+                  "title": "Key Unknowns"
+                },
+                "kill_criteria": {
+                  "anyOf": [
+                    {
+                      "description": "{maxItems: 3}",
+                      "items": {
+                        "$ref": "#/$defs/KillCriterion"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "One to three ways you would know the thesis is wrong\n\n{default: None}",
+                  "title": "Kill Criteria"
+                },
+                "p_thesis": {
+                  "anyOf": [
+                    {
+                      "description": "{maximum: 1, minimum: 0}",
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "0 to 1: the probability that the thesis plays out by the review horizon. Your estimate, never a fact. Give the number you believe: code turns a proposal with a low one into no action.\n\n{default: None}",
+                  "title": "P Thesis"
                 },
                 "review_horizon_days": {
                   "description": "One of the allowed review horizons",
@@ -76,18 +146,54 @@
                   "title": "Ticker",
                   "type": "string"
                 },
+                "upside": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The price return over the review horizon in your good case, a fraction above zero (0.25 = +25%). Your choice.\n\n{default: None}",
+                  "title": "Upside"
+                },
+                "valuation": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What the price asks you to believe, from the digest's own valuation figures (multiples, comparable companies, the discounted cash flow and what the price implies). No figure of your own.\n\n{default: None}",
+                  "title": "Valuation"
+                },
                 "variant_view": {
                   "description": "Where you differ from the obvious reading, and why",
                   "title": "Variant View",
                   "type": "string"
+                },
+                "whats_new": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What changed most recently, from the digest and the inputs: the latest period against the one before, or since the earlier decision on this company if there is one. Say so if nothing is new.\n\n{default: None}",
+                  "title": "Whats New"
                 }
               },
               "required": [
-                "action",
                 "ticker",
-                "size",
                 "thesis",
                 "variant_view",
+                "action",
+                "size",
                 "cited_claims",
                 "exit_triggers",
                 "review_horizon_days",
@@ -129,6 +235,143 @@
               ],
               "title": "ExitTrigger",
               "type": "object"
+            },
+            "KeyUnknown": {
+              "additionalProperties": false,
+              "description": "Something the analyst doesn't know that would change the call.",
+              "properties": {
+                "question": {
+                  "description": "What you don't know, in one sentence\n\n{minLength: 1}",
+                  "title": "Question",
+                  "type": "string"
+                },
+                "resolved_by": {
+                  "description": "The signal that would resolve it: a filing, a figure, a date\n\n{minLength: 1}",
+                  "title": "Resolved By",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "resolved_by"
+              ],
+              "title": "KeyUnknown",
+              "type": "object"
+            },
+            "KillCriterion": {
+              "additionalProperties": false,
+              "description": "One way the analyst would know the thesis is wrong: an exit trigger or a filing condition.",
+              "properties": {
+                "exit_trigger": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "stop_loss",
+                        "take_profit",
+                        "lag_spy"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "One of your exit triggers, named by its kind: code evaluates it. Null when this criterion is a filing condition.",
+                  "title": "Exit Trigger"
+                },
+                "filing_condition": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What a filing would show if the thesis is wrong, in one sentence: the next review reads it. Name the figure and the direction, using only figures the digest shows. Null when this criterion is an exit trigger.",
+                  "title": "Filing Condition"
+                }
+              },
+              "required": [
+                "exit_trigger",
+                "filing_condition"
+              ],
+              "title": "KillCriterion",
+              "type": "object"
+            },
+            "NoActionAnswer": {
+              "additionalProperties": false,
+              "description": "The analyst's answer when the case doesn't support a trade: a normal answer (WT-64).",
+              "properties": {
+                "cited_claims": {
+                  "description": "Keys from the `claims` list your explanation rests on; empty if none",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Cited Claims",
+                  "type": "array"
+                },
+                "explanation": {
+                  "description": "Why no action, in a short paragraph, from the inputs\n\n{minLength: 1}",
+                  "title": "Explanation",
+                  "type": "string"
+                },
+                "key_unknowns": {
+                  "description": "Up to three things you don't know that would change the call; empty if none\n\n{maxItems: 3}",
+                  "items": {
+                    "$ref": "#/$defs/KeyUnknown"
+                  },
+                  "title": "Key Unknowns",
+                  "type": "array"
+                },
+                "p_thesis": {
+                  "anyOf": [
+                    {
+                      "description": "{maximum: 1, minimum: 0}",
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "0 to 1: the probability you give the best thesis you can state. Your estimate, never a fact. Required for LOW_PROBABILITY; null when you can't form one.",
+                  "title": "P Thesis"
+                },
+                "reason": {
+                  "$ref": "#/$defs/NoActionReason"
+                },
+                "ticker": {
+                  "description": "The ticker under debate, as given",
+                  "title": "Ticker",
+                  "type": "string"
+                },
+                "whats_new": {
+                  "description": "What changed most recently, from the digest and the inputs. Say so if nothing is new.",
+                  "title": "Whats New",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ticker",
+                "whats_new",
+                "explanation",
+                "reason",
+                "cited_claims",
+                "p_thesis",
+                "key_unknowns"
+              ],
+              "title": "NoActionAnswer",
+              "type": "object"
+            },
+            "NoActionReason": {
+              "description": "Why a debate ended with no action (WT-64). The analyst picks one; code sets\nLOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml.",
+              "enum": [
+                "MISSING_DATA",
+                "STALE_DATA",
+                "CONFLICTING_FILINGS",
+                "LOW_PROBABILITY",
+                "NO_NEW_EVIDENCE"
+              ],
+              "title": "NoActionReason"
             },
             "PmAnswer": {
               "additionalProperties": false,
@@ -220,6 +463,17 @@
               ],
               "description": "Your proposal when the inputs' role is analyst; null otherwise"
             },
+            "no_action": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NoActionAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only when the inputs' role is analyst and the case doesn't support a trade: your no action, with `analyst` null. Null otherwise."
+            },
             "pm": {
               "anyOf": [
                 {
@@ -246,7 +500,8 @@
           "required": [
             "analyst",
             "risk",
-            "pm"
+            "pm",
+            "no_action"
           ],
           "title": "RoomAnswer",
           "type": "object"
@@ -256,7 +511,7 @@
     },
     "system": [
       {
-        "text": "You work in the agent room of Glint's paper fund: a fictional $1,000,000 fund that trades on paper only, for education. Nothing you write moves real money. Three roles debate one trade in one company: the analyst proposes it, the risk manager pushes back, and the portfolio manager makes the call. A person makes the final decision.\n\nIn each request you play exactly one role: the one the inputs name in `role`. Follow only that role's brief below. Your answer has three keys, `analyst`, `risk` and `pm`: fill the one named by `role` and leave the other two null.\n\nThe context holds the company's research digest, built by code from SEC filings and market prices, and `claims`: every figure in the digest under a key. The inputs hold the rest, already formatted: the name under debate, the fund's book, the mandate, the name's return correlation with each holding, earlier decisions on this name and their outcomes, and what the earlier turns of this debate said.\n\nThe limit checker is code. It enforces the mandate between turns and cuts any size the mandate doesn't allow, so no role argues with a limit.\n\n## Analyst\n\nThe inputs hold what the mandate's limits allow right now, and the review horizons and exit triggers you may choose from. If `revision` is present, the risk manager has answered your first proposal: read its concerns and give your one revised proposal.\n\nPropose one trade in the named ticker:\n\n- **action and size**: buy a name the fund doesn't hold; add to, trim or sell a holding. The size is the target weight after the trade (0.05 means 5% of the fund), and it is your choice. Size within the limits.\n- **thesis**: why, from the digest and the inputs. Tie it to the figures you cite.\n- **variant view**: where you read the company differently from the obvious reading of its figures, and why.\n- **cited claims**: the keys from `claims` your thesis rests on.\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%). The thresholds are your choice.\n- **review horizon** and **conviction**: one of the allowed horizons, and your conviction from 0 to 1, both your choice.\n\nYou may judge the stock: this is the fund, not research. If the figures don't support a trade, propose the smallest one you can defend and say why your conviction is low.\n\n## Risk manager\n\nThe inputs hold the analyst's proposal and the limit checker's result on it (each limit as a sentence, and the largest size every limit allows). Your job is the judgment the limits can't make: concentration with what the fund already holds, correlation, the quality of the evidence, missing or not-meaningful figures, flags, how stale the filing is, and whether the exit triggers fit the thesis.\n\nAnswer with:\n\n- **concerns**: each in one sentence, tied to a figure, a flag or an input. Empty if you have none.\n- **max size**: the largest target weight you accept (0.05 means 5% of the fund), your choice. It may be zero. It can't make a trade larger than the limit checker allows.\n- **reasons**: why that size, in a short paragraph.\n\n## Portfolio manager\n\nThe inputs hold the debate so far (the analyst's proposal, the risk manager's answer, the analyst's revision if there was one) and the latest limit check with the largest size every limit allows.\n\nMake the call:\n\n- **outcome**: approve the analyst's size as checked, resize it, or reject the trade.\n- **size**: the target weight (0.05 means 5% of the fund), your choice, no larger than the checked maximum. Code cuts anything larger.\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%), your choice. Empty only when you reject.\n- **reasons**: why, in a short paragraph that weighs the analyst against the risk manager.\n\nYou may judge the stock: this is the fund, not research.\n\n## Every role\n\nSay what you choose as your choice.\n\nDon't write your own size, conviction or thresholds in your prose: they are in their fields, and a figure in prose must appear in the inputs as written. To refer to a limit, the checked maximum or an earlier turn's exit trigger, quote it exactly as the inputs write it: name a trigger in words (\"a stop-loss at −20.0% since the fill\"), never as a field name or code.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "text": "You work in the agent room of Glint's paper fund: a fictional $1,000,000 fund that trades on paper only, for education. Nothing you write moves real money. Three roles debate one trade in one company: the analyst proposes it, the risk manager pushes back, and the portfolio manager makes the call. A person makes the final decision.\n\nIn each request you play exactly one role: the one the inputs name in `role`. Follow only that role's brief below. Your answer has four keys, `analyst`, `risk`, `pm` and `no_action`: fill the one named by `role` and leave the others null. Only the analyst may fill `no_action`, in place of `analyst`.\n\nThe context holds the company's research digest, built by code from SEC filings and market prices, and `claims`: every figure in the digest under a key. The inputs hold the rest, already formatted: the name under debate, the fund's book, the mandate, the name's return correlation with each holding, earlier decisions on this name and their outcomes, and what the earlier turns of this debate said.\n\nThe limit checker is code. It enforces the mandate between turns and cuts any size the mandate doesn't allow, so no role argues with a limit.\n\nFacts come from the digest and the inputs. Everything a role decides is its choice, and goes in a field of its own: a size, a probability, an upside or downside, a threshold, a conviction.\n\n## Analyst\n\nThe inputs hold what the mandate's limits allow right now, and the review horizons and exit triggers you may choose from. If `revision` is present, the risk manager has answered your first proposal: read its concerns and give your one revised answer.\n\nNot trading is the default. Most names on most days don't deserve a trade, and no action is a normal answer, not a failure. Answer under `no_action` when one of these holds:\n\n- **MISSING_DATA**: a figure the thesis would have to rest on is missing or not meaningful in the digest.\n- **STALE_DATA**: the latest filing or price is too old to act on.\n- **CONFLICTING_FILINGS**: the filings' figures disagree with each other.\n- **LOW_PROBABILITY**: you can state a thesis, but you don't think it likely enough to trade on. Give your probability.\n- **NO_NEW_EVIDENCE**: nothing is new since the earlier decision on this company.\n\nA no action says what's new, why in a short paragraph, the claims it rests on, and up to three key unknowns.\n\nOtherwise propose one trade in the named ticker, under `analyst`. Reason in this order, and write the fields in it:\n\n1. **what's new**: what changed most recently in the digest's figures, or since the earlier decision on this company.\n2. **thesis**: why, from the digest and the inputs. Tie it to the figures you cite.\n3. **variant view**: where you read the company differently from the obvious reading of its figures, and why.\n4. **valuation**: what the price asks you to believe, from the digest's own valuation figures: its multiples, the comparable companies, the discounted cash flow and what the price implies. Add no figure of your own.\n5. **the strongest case against**: the best argument that this trade is wrong, as someone who disagrees would put it.\n\nThen the answer. Each of these is your choice:\n\n- **action and size**: buy a name the fund doesn't hold; add to, trim or sell a holding. The size is the target weight after the trade (0.05 means 5% of the fund). Size within the limits.\n- **cited claims**: the keys from `claims` your thesis rests on.\n- **p_thesis**: from 0 to 1, the probability that your thesis plays out by the review horizon. It is your estimate, never a fact. Give the number you believe after weighing the case against. Code compares it with a threshold in the fund's settings and turns a proposal below it into no action, whatever the prose says. The fund scores your probabilities against what happens, so an honest low number is worth more than a trade.\n- **upside and downside**: the price return over the review horizon in your good case and in your bad case, as fractions (0.25 is +25%; the downside is negative).\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%).\n- **kill criteria**: one to three ways you would know the thesis is wrong. Each is either one of your exit triggers, named by its kind (code evaluates it), or a condition a filing would show, in one sentence (the next review reads it). For a filing condition, name the figure and which way it moves; use a level only if the digest shows it.\n- **key unknowns**: up to three things you don't know that would change the call, each with the signal that would resolve it (a filing, a figure, a date). Empty if there are none.\n- **review horizon** and **conviction**: one of the allowed horizons, and your conviction from 0 to 1.\n\nYou may judge the stock: this is the fund, not research.\n\n## Risk manager\n\nThe inputs hold the analyst's proposal and the limit checker's result on it (each limit as a sentence, and the largest size every limit allows). The proposal's probability, upside, downside, size and conviction are the analyst's choices, not facts. Your job is the judgment the limits can't make: concentration with what the fund already holds, correlation, the quality of the evidence, missing or not-meaningful figures, flags, how stale the filing is, and whether the analyst's own numbers hold together:\n\n- Does the evidence support the probability it gives the thesis?\n- Do the upside and downside fit the digest's valuation figures and the strongest case against?\n- Would the kill criteria show the thesis failing in time, and can a filing or a price actually show them?\n- Does a key unknown matter enough to make the position smaller until it resolves?\n\nAnswer with:\n\n- **concerns**: each in one sentence, tied to a figure, a flag or an input. Empty if you have none.\n- **max size**: the largest target weight you accept (0.05 means 5% of the fund), your choice. It may be zero. It can't make a trade larger than the limit checker allows.\n- **reasons**: why that size, in a short paragraph.\n\n## Portfolio manager\n\nThe inputs hold the debate so far (the analyst's proposal, the risk manager's answer, the analyst's revision if there was one) and the latest limit check with the largest size every limit allows. The analyst's probability, upside and downside are its choices: weigh them, and what the risk manager said about them, rather than taking them as given.\n\nMake the call:\n\n- **outcome**: approve the analyst's size as checked, resize it, or reject the trade. Reject when the probability and the payoff, as the debate left them, don't justify the risk.\n- **size**: the target weight (0.05 means 5% of the fund), your choice, no larger than the checked maximum. Code cuts anything larger.\n- **exit triggers**: one to three conditions that would close the trade, each a kind and a threshold (a fraction: -0.15 is -15%), your choice. Empty only when you reject.\n- **reasons**: why, in a short paragraph that weighs the analyst against the risk manager, and says which kill criterion or key unknown you would watch first.\n\nYou may judge the stock: this is the fund, not research.\n\n## Every role\n\nSay what you choose as your choice.\n\nDon't write your own size, probability, upside, downside, conviction or thresholds in your prose: they are in their fields, and a figure in prose must appear in the inputs as written. To refer to a limit, the checked maximum, or an earlier turn's probability, upside, downside or exit trigger, quote it exactly as the inputs write it: name a trigger in words (\"a stop-loss at −20.0% since the fill\"), never as a field name or code.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
         "type": "text"
       }
     ]
@@ -264,12 +519,12 @@
   "response": {
     "model": "claude-sonnet-5-5",
     "stop_reason": "end_turn",
-    "text": "{\"analyst\":{\"action\":\"buy\",\"ticker\":\"ADBE\",\"size\":0.07,\"thesis\":\"Adobe trades at a P/E (TTM) of 11.6x against a peer median of 32.8x, and its FCF yield is 12.5% against a peer median of 3.0%. The business is still growing, with revenue up 12.0% year over year at an operating margin of 35.7% and a gross margin of 89.3%. Free cash flow of $10.6B funds buybacks of $9.30B, a net buyback yield of 11.0%. The price is down 32.5% over twelve months and sits 39.1% below its 52-week high, so the market is pricing in a lot of damage. The fund is all cash, so I start with a partial position, my choice, and leave room to add if the evidence holds.\",\"variant_view\":\"The obvious reading is that AI will erode Adobe's franchise, which would explain the cheap multiples. The reverse DCF says today's price implies growth of −6.6%, yet revenue is growing at 12.0% and EPS growth is 12.3%. Margins have not broken: the operating margin change is −0.5 pp and ROIC is 63.5%. I treat the DCF value per share of $512.08 as weak evidence, because it rests on default assumptions that are a choice, not a fact. My case is the gap between a shrinking-business price and growing reported results. I accept that stock-based compensation of 8.0% of revenue flatters free cash flow, and that volatility of 42.2% means the position can fall hard before the thesis plays out.\",\"cited_claims\":[\"comps.pe_ttm.company\",\"comps.pe_ttm.median\",\"comps.fcf_yield.company\",\"comps.fcf_yield.median\",\"dcf.implied_growth\",\"metric.revenue_growth_yoy\",\"metric.operating_margin\",\"metric.roic\",\"metric.buyback_yield\",\"metric.return_12m\",\"metric.sbc_to_revenue\",\"metric.volatility_1y\",\"catalyst.next_filing.days\"],\"exit_triggers\":[{\"kind\":\"stop_loss\",\"threshold\":-0.2},{\"kind\":\"take_profit\",\"threshold\":0.35},{\"kind\":\"lag_spy\",\"threshold\":-0.15}],\"review_horizon_days\":90,\"conviction\":0.55}, \"risk\":null,\"pm\":null}",
+    "text": "{\"analyst\":{\"ticker\":\"ADBE\",\"whats_new\":\"The risk manager's answer changes my sizing, not the figures. The latest period still shows revenue growth (YoY) of 12.0% and EPS growth (YoY) of 12.3%, while the price return (12m) is −32.5% and the stock is −39.1% off its 52-week high. Operating margin change is −0.5 pp. The next annual report is due in 53 d, inside the review horizon. There is no earlier decision on this name.\",\"thesis\":\"Adobe earns a gross margin of 89.3%, an operating margin of 35.7% and an FCF margin of 40.8%, with ROIC of 63.5%. Revenue is growing at 12.0% and no customer is at ten percent of revenue. Free cash flow of $10.6B against a market cap of $84.8B gives an FCF yield of 12.5%. Net debt is −$873M and interest coverage is 35.7x. The price already assumes a lot of damage. Steady results should lift the stock even without a rerating to peer levels. I accept the risk manager's point that the edge rests on my probability, so I start smaller and let the annual report test the thesis before I add.\",\"variant_view\":\"The obvious reading of the −32.5% twelve-month return is that AI is eroding the franchise. The reported figures do not show it yet. Gross margin rose from 87.7% to 89.3% across the last five fiscal years, FCF margin recovered to 41.4% in the last fiscal year, and operating margin is back to 36.6% from 31.3% a year earlier. I read the drop as multiple compression on fear. The risk manager is right that the buyback benefit is smaller than it looks: net buyback yield counts stock issued as none, and SBC / revenue is 8.0%. So I lean on cash generation and the low multiple more than on the −6.7% share count change.\",\"valuation\":\"P/E (TTM) is 11.6x against a peer median of 32.8x. EV/EBIT is 9.0x against 25.3x, and P/FCF is 8.0x against 29.2x. The stock sits near the bottom of its peers on each. The reverse DCF says today's price implies growth of −6.6%, against revenue growth of 12.0% now. The DCF value per share of $512.08 against a price of $217.81 rests on configured default assumptions, which are choices and not facts, and terminal value is 57.0% of the total. I use it as a sign of how pessimistic the price is, not as a target. The peer median is also a weak anchor because the peer set includes faster growers. So my upside is a partial rerating, not a move to peer multiples.\",\"case_against\":\"A bear would say the multiple is low because the market is pricing in the end of the franchise. The filing's risk headings name rapid technological change, intense competition and AI liability. Peers include faster growers, so the median is a poor anchor, and a cheap stock can stay cheap. The current ratio is 0.8x, stock-based compensation is 8.0% of revenue, and part of the buybacks only offsets that dilution. Volatility (1y) is 42.2%, so a further large drop is easy to imagine. The annual report due in 53 d could show slower growth, and trailing figures would not have warned of it.\",\"action\":\"buy\",\"size\":0.04,\"cited_claims\":[\"metric.revenue_growth_yoy\",\"metric.fcf_yield\",\"metric.fcf_margin\",\"comps.pe_ttm.company\",\"comps.pe_ttm.median\",\"comps.p_fcf.company\",\"comps.p_fcf.median\",\"comps.ev_ebit.company\",\"comps.ev_ebit.median\",\"dcf.implied_growth\",\"metric.return_12m\",\"metric.pct_from_52w_high\",\"metric.roic\",\"metric.gross_margin\",\"metric.net_debt\",\"metric.sbc_to_revenue\",\"metric.volatility_1y\",\"catalyst.next_filing.days\"],\"p_thesis\":0.52,\"upside\":0.3,\"downside\":-0.25,\"exit_triggers\":[{\"kind\":\"stop_loss\",\"threshold\":-0.25},{\"kind\":\"take_profit\",\"threshold\":0.3},{\"kind\":\"lag_spy\",\"threshold\":-0.15}],\"kill_criteria\":[{\"exit_trigger\":\"stop_loss\",\"filing_condition\":null},{\"exit_trigger\":null,\"filing_condition\":\"A later filing shows revenue growth (YoY) falling below the 12.0% now reported.\"},{\"exit_trigger\":null,\"filing_condition\":\"A later filing shows operating margin falling below the 35.7% now reported, with gross margin falling from 89.3%.\"}],\"key_unknowns\":[{\"question\":\"Is AI competition slowing Adobe's growth in a way the trailing figures do not yet show?\",\"resolved_by\":\"Revenue growth (YoY) and operating margin in the next annual report, due in 53 d\"},{\"question\":\"Is the low multiple a lasting repricing of the business and not a temporary fear?\",\"resolved_by\":\"Whether P/E (TTM) of 11.6x moves toward the peer median of 32.8x after the next results\"}],\"review_horizon_days\":90,\"conviction\":0.45},\"risk\":null,\"pm\":null,\"no_action\":null}",
     "usage": {
-      "cache_read_tokens": 0,
-      "cache_write_tokens": 16922,
-      "input_tokens": 559,
-      "output_tokens": 1358
+      "cache_read_tokens": 20773,
+      "cache_write_tokens": 0,
+      "input_tokens": 3681,
+      "output_tokens": 2549
     }
   }
 }

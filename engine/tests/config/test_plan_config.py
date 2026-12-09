@@ -61,7 +61,7 @@ def test_agents_config_loads_with_the_gate() -> None:
     gate = cfg.autonomy_gate
     assert (gate.min_days_since_first_decision, gate.min_reviewed_decisions) == (90, 20)
     assert cfg.debate.max_revisions == 1
-    assert cfg.abstain.min_p_thesis is None  # the skeleton: WT-64 sets it (principle 8)
+    assert cfg.abstain.min_p_thesis == 0.55  # WT-64 (docs/decisions/WT-64.md)
 
 
 def test_scorecard_config_loads_and_judges_at_a_review_horizon(tmp_path: Path) -> None:

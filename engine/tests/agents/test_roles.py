@@ -8,23 +8,29 @@ from pydantic import ValidationError
 from glint.agents.inputs import trigger_words
 from glint.agents.roles import (
     ANSWERS,
+    DECISION_FIELDS,
+    NO_ACTION_REASONS,
     PURPOSES,
     SCHEMAS,
     AnalystAnswer,
     AnalystTurn,
     ExitTrigger,
+    NoActionAnswer,
     PmAnswer,
     PmTurn,
     RiskAnswer,
     RiskTurn,
     TurnRules,
+    is_no_action,
     load_role_prompt,
     request_role,
     room_answer,
+    room_no_action,
+    stored_answer,
     turn_rules,
 )
 from glint.contracts.config import load_agents, load_llm
-from glint.contracts.enums import AgentRole, TradeAction
+from glint.contracts.enums import AgentRole, NoActionReason, TradeAction
 from glint.llm.client import build_request
 from glint.llm.transport import output_schema
 
@@ -47,8 +53,39 @@ def analyst(**changes: object) -> dict[str, object]:
         "exit_triggers": [{"kind": "stop_loss", "threshold": -0.15}],
         "review_horizon_days": 90,
         "conviction": 0.6,
+        "whats_new": "Revenue grew on the year before.",
+        "valuation": "The price asks for the growth already in the figures.",
+        "case_against": "The margin may be cyclical.",
+        "p_thesis": 0.62,
+        "upside": 0.3,
+        "downside": -0.2,
+        "kill_criteria": [
+            {"exit_trigger": "stop_loss", "filing_condition": None},
+            {"exit_trigger": None, "filing_condition": "Free cash flow turns negative."},
+        ],
+        "key_unknowns": [
+            {"question": "Does the margin hold?", "resolved_by": "The next annual report."}
+        ],
     }
     return {**base, **changes}
+
+
+def no_action(**changes: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "ticker": "SYNA",
+        "whats_new": "Nothing is new.",
+        "explanation": "The cash flow figures are missing.",
+        "reason": "MISSING_DATA",
+        "cited_claims": [],
+        "p_thesis": None,
+        "key_unknowns": [],
+    }
+    return {**base, **changes}
+
+
+OLD_FIELDS = ("action", "ticker", "size", "thesis", "variant_view", "cited_claims",
+              "exit_triggers", "review_horizon_days", "conviction")  # fmt: skip
+"""A proposal as WT-33 and WT-54 stored it, before the decision fields."""
 
 
 def test_a_good_proposal_passes_the_debate_rules() -> None:
@@ -75,6 +112,103 @@ def test_debate_rules_reject(changes: dict[str, object], why: str) -> None:
 
 def test_debate_rules_apply_only_inside_a_debate() -> None:
     AnalystAnswer.model_validate(analyst(ticker="OTHR", cited_claims=["x"]))
+
+
+# --- The decision fields (WT-64) -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("changes", "why"),
+    [
+        ({"p_thesis": 1.2}, "less than or equal to 1"),
+        ({"p_thesis": -0.1}, "greater than or equal to 0"),
+        ({"upside": 0.0}, "upside must be above zero"),
+        ({"upside": -0.1}, "upside must be above zero"),
+        ({"downside": 0.0}, "downside must be between -1 and 0"),
+        ({"downside": 0.2}, "downside must be between -1 and 0"),
+        ({"downside": -1.0}, "downside must be between -1 and 0"),
+        ({"kill_criteria": []}, "at least 1 item"),
+        ({"kill_criteria": [{"exit_trigger": None, "filing_condition": f"c{i}"}
+                            for i in range(4)]}, "at most 3 items"),
+        ({"kill_criteria": [{"exit_trigger": None, "filing_condition": None}]}, "fill exactly one"),
+        ({"kill_criteria": [{"exit_trigger": "stop_loss", "filing_condition": "Both."}]},
+         "fill exactly one"),
+        ({"kill_criteria": [{"exit_trigger": None, "filing_condition": "  "}]}, "needs words"),
+        ({"kill_criteria": [{"exit_trigger": "take_profit", "filing_condition": None}]},
+         "exit triggers you didn't give"),
+        ({"kill_criteria": [{"exit_trigger": "stop_loss", "filing_condition": None}] * 2},
+         "at most one kill criterion"),
+        ({"key_unknowns": [{"question": f"q{i}", "resolved_by": "r"} for i in range(4)]},
+         "at most 3 items"),
+        ({"key_unknowns": [{"question": "", "resolved_by": "r"}]}, "at least 1 character"),
+    ],
+)  # fmt: skip
+def test_decision_fields_are_checked(changes: dict[str, object], why: str) -> None:
+    with turn_rules(RULES), pytest.raises(ValidationError, match=why):
+        AnalystAnswer.model_validate(analyst(**changes))
+    with pytest.raises(ValidationError, match=why):  # static rules: outside a debate too
+        AnalystAnswer.model_validate(analyst(**changes))
+
+
+def test_a_proposal_may_have_no_key_unknowns_but_must_say_so() -> None:
+    with turn_rules(RULES):
+        assert AnalystAnswer.model_validate(analyst(key_unknowns=[])).key_unknowns == []
+        with pytest.raises(ValidationError, match="needs every decision field"):
+            AnalystAnswer.model_validate(analyst(key_unknowns=None))
+
+
+@pytest.mark.parametrize("field", DECISION_FIELDS)
+def test_inside_a_debate_a_proposal_needs_every_decision_field(field: str) -> None:
+    with turn_rules(RULES), pytest.raises(ValidationError, match=field):
+        AnalystAnswer.model_validate(analyst(**{field: None}))
+
+
+def test_a_proposal_stored_before_the_fields_still_reads() -> None:
+    """Old rows: outside a debate the decision fields may be missing, and read null."""
+    old = {k: analyst()[k] for k in OLD_FIELDS}
+    a = stored_answer(AgentRole.ANALYST, old)
+    assert isinstance(a, AnalystAnswer)
+    assert all(getattr(a, f) is None for f in DECISION_FIELDS)
+    with turn_rules(RULES):  # a stored answer isn't checked against whatever debate is running
+        assert isinstance(stored_answer(AgentRole.ANALYST, {**old, "ticker": "OTHR"}),
+                          AnalystAnswer)  # fmt: skip
+
+
+def test_the_proposal_s_prose_comes_before_its_numbers() -> None:
+    """The model writes fields in schema order: reasons first, then the answer (brief step 4)."""
+    order = list(AnalystAnswer.model_fields)
+    prose = ["whats_new", "thesis", "variant_view", "valuation", "case_against"]
+    assert [f for f in order if f in prose] == prose
+    first_number = min(order.index(f) for f in ("action", "size", "p_thesis", "conviction"))
+    assert max(order.index(f) for f in prose) < first_number
+
+
+def test_no_action_is_an_answer_of_its_own() -> None:
+    with turn_rules(RULES):
+        a = NoActionAnswer.model_validate(no_action())
+        assert a.reason is NoActionReason.MISSING_DATA and a.p_thesis is None
+        NoActionAnswer.model_validate(no_action(reason="LOW_PROBABILITY", p_thesis=0.3))
+        for changes, why in [
+            ({"reason": "LOW_PROBABILITY"}, "LOW_PROBABILITY needs your p_thesis"),
+            ({"reason": "BORED"}, "Input should be"),
+            ({"ticker": "OTHR"}, "ticker must be SYNA"),
+            ({"cited_claims": ["metric.invented"]}, "aren't in `claims`"),
+            ({"explanation": ""}, "at least 1 character"),
+            ({"p_thesis": 1.5}, "less than or equal to 1"),
+            ({"key_unknowns": [{"question": f"q{i}", "resolved_by": "r"} for i in range(4)]},
+             "at most 3 items"),
+        ]:  # fmt: skip
+            with pytest.raises(ValidationError, match=why):
+                NoActionAnswer.model_validate(no_action(**changes))
+    assert isinstance(stored_answer(AgentRole.ANALYST, no_action()), NoActionAnswer)
+    assert is_no_action(no_action()) and not is_no_action(analyst())
+
+
+def test_every_reason_code_has_a_meaning_and_is_in_the_prompt() -> None:
+    assert set(NO_ACTION_REASONS) == set(NoActionReason)
+    system = load_role_prompt(AgentRole.ANALYST).system
+    for code in NoActionReason:
+        assert f"**{code.value}**" in system
 
 
 def test_actions_fit_a_holding() -> None:
@@ -120,7 +254,7 @@ def test_every_role_has_a_prompt_a_schema_and_a_token_budget() -> None:
     for role in AgentRole:
         prompt = load_role_prompt(role)
         assert prompt.name == "agent_room"
-        assert prompt.version.startswith("2+rules.")
+        assert prompt.version.startswith("3+rules.")
         assert "paper" in prompt.system
         assert role in SCHEMAS and role in ANSWERS
         assert max_tokens[PURPOSES[role]] > 0
@@ -148,7 +282,7 @@ def test_a_role_answers_under_its_own_key_only() -> None:
     own = RiskTurn.model_validate(room_answer(AgentRole.RISK, risk)).own()
     assert isinstance(own, RiskAnswer) and own.max_size == 0.05
     with pytest.raises(ValidationError, match="answer under `risk`"):
-        RiskTurn.model_validate({"analyst": None, "risk": None, "pm": None})
+        RiskTurn.model_validate({"analyst": None, "risk": None, "pm": None, "no_action": None})
     with pytest.raises(ValidationError, match="answer under `pm`"):
         PmTurn.model_validate(room_answer(AgentRole.RISK, risk))
     reject: dict[str, object] = {"outcome": "reject", "size": 0.0, "exit_triggers": [],
@@ -156,6 +290,23 @@ def test_a_role_answers_under_its_own_key_only() -> None:
     both = {**room_answer(AgentRole.RISK, risk), "pm": reject}
     with pytest.raises(ValidationError, match="leave every key but `risk` null"):
         RiskTurn.model_validate(both)
+
+
+def test_only_the_analyst_answers_no_action_and_only_instead_of_a_proposal() -> None:
+    own = AnalystTurn.model_validate(room_no_action(no_action())).own()
+    assert isinstance(own, NoActionAnswer)
+    proposal = AnalystTurn.model_validate(room_answer(AgentRole.ANALYST, analyst())).own()
+    assert isinstance(proposal, AnalystAnswer)
+    with pytest.raises(ValidationError, match="not both"):
+        AnalystTurn.model_validate({**room_answer(AgentRole.ANALYST, analyst()),
+                                    "no_action": no_action()})  # fmt: skip
+    with pytest.raises(ValidationError, match="or under"):
+        AnalystTurn.model_validate({"analyst": None, "risk": None, "pm": None, "no_action": None})
+    risk: dict[str, object] = {"concerns": [], "max_size": 0.05, "reasons": "Small."}
+    with pytest.raises(ValidationError, match="only the analyst answers `no_action`"):
+        RiskTurn.model_validate({**room_answer(AgentRole.RISK, risk), "no_action": no_action()})
+    with pytest.raises(ValidationError, match="answer under `pm`"):
+        PmTurn.model_validate(room_no_action(no_action()))
 
 
 def test_the_debate_rules_still_apply_inside_the_room_format() -> None:

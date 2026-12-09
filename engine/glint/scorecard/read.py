@@ -59,7 +59,8 @@ def screen_runs(con: sqlite3.Connection, owner_id: str) -> list[ScreenRun]:
 @dataclass(frozen=True)
 class DebateRow:
     proposal_id: str
-    status: str  # approved | resized | rejected | blocked | withheld | awaiting_decision | running
+    # approved | resized | rejected | blocked | withheld | no_action | awaiting_decision | running
+    status: str
     decided: bool  # a decision by a person or the PM (not the limit checker, not an error)
     cut: bool  # a limit check failed and the debate still traded, smaller (approved, resized)
     turns: int
@@ -75,7 +76,8 @@ _OUTCOME = {"approve": "approved", "resize": "resized", "reject": "rejected"}
 
 def debates(con: sqlite3.Connection, owner_id: str, fund_id: str) -> list[DebateRow]:
     """One row per debate (proposal) of this fund, its status derived as the agent room derives
-    it (glint.agents.store): blocked, withheld, decided, awaiting decision or running."""
+    it (glint.agents.store): blocked, withheld, decided, no action (WT-64: an analyst turn the
+    debate marked, by the analyst's own answer or forced by code), awaiting decision or running."""
     out: list[DebateRow] = []
     for p in con.execute(
         "SELECT id FROM proposals WHERE owner_id = ? AND fund_id = ? ORDER BY created_at, id",
@@ -83,7 +85,9 @@ def debates(con: sqlite3.Connection, owner_id: str, fund_id: str) -> list[Debate
     ).fetchall():
         pid = p["id"]
         turns = con.execute(
-            "SELECT t.agent, t.withheld, t.output_json, c.cost_usd FROM agent_turns t"
+            "SELECT t.agent, t.withheld, t.output_json, c.cost_usd,"
+            " json_extract(t.inputs_json, '$.no_action') IS NOT NULL AS no_action"
+            " FROM agent_turns t"
             " LEFT JOIN llm_calls c ON c.id = t.llm_call_id AND c.owner_id = t.owner_id"
             " WHERE t.owner_id = ? AND t.proposal_id = ? ORDER BY t.turn_order",
             (owner_id, pid),
@@ -106,6 +110,8 @@ def debates(con: sqlite3.Connection, owner_id: str, fund_id: str) -> list[Debate
             status = _OUTCOME.get(str(d["outcome"]), str(d["outcome"]))
         elif withheld:
             status = "withheld"
+        elif any(t["no_action"] for t in turns):
+            status = "no_action"
         elif any(t["agent"] == "pm" for t in turns):
             status = "awaiting_decision"
         else:

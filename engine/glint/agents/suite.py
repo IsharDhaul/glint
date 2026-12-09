@@ -1,13 +1,16 @@
-"""The agent-room recording suite: `glint llm record glint.agents.suite:run` (about $0.15).
+"""The agent-room recording suite: `glint llm record glint.agents.suite:run` (about $0.20).
 
-One debate on the research suite's synthetic build (seed 7, WT-29), so every request is
+Two debates on the research suite's synthetic build (seed 7, WT-29), so every request is
 byte-identical between recording and replay:
 
 - the suite company's plain report (no narrative: the agents read the digest);
 - a paper fund started at the third-to-last session that buys `HOLDING_SHARES` of another
   synthetic company, filled at the next close, so the book has a holding (and a correlation);
 - the debate at the second-to-last session. `tests/agents/test_suite_replay.py` replays it, then
-  decides, and the order fills at the last session's close.
+  decides, and the order fills at the last session's close;
+- a second debate (WT-64) at the same session on `THIN`, a synthetic foreign filer whose digest
+  has no market cap and no valuation multiple, with a plain report of its own. Nothing is decided
+  in the first debate before it, so its requests don't depend on the first one's answers.
 
 Nothing here is real data: "Synthetic Co" names, SYN tickers, made-up accessions.
 
@@ -51,6 +54,11 @@ from glint.user.db import UserDatabase
 
 SUITE = "agents_suite_run"  # the recordings folder `resolve_suite` names for this module
 HOLDING_SHARES = 400.0
+THIN = "SYN0051"
+"""The second debate's company: a synthetic foreign filer. Its price basis isn't comparable, so
+its digest has no market cap, no enterprise value and no valuation multiple (FOREIGN_PRICE_BASIS),
+and no ROIC. It has bars and volume, so the mandate would allow a trade: whether to make one is
+left to the analyst."""
 REPORT_CLOCK = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 
 
@@ -178,17 +186,41 @@ def copy_calls(source: UserDatabase, target: UserDatabase) -> int:
     return len(rows)
 
 
-def debate(world: SuiteWorld, run_id: str) -> DebateRecord:
+def report_on(world: SuiteWorld, ticker: str) -> str:
+    """A plain report on another company of the suite build, so it can be debated; its id."""
+    row = world.cur.execute(
+        "SELECT cik FROM companies WHERE primary_ticker = ?", [ticker]
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"no company {ticker!r} in the suite build")
+    made = make_report(
+        world.cur, str(row[0]), registry=load_registry(treat_all_as_live=True),
+        build_id=BUILD_ID, valuation=load_valuation(), filing=None,
+        filing_null_reason=NO_FILING, user_db=world.user_db, gateway=None, tickers=None,
+        no_llm=True, clock=lambda: REPORT_CLOCK, make_id=world.room.rec.new_id,
+    )  # fmt: skip
+    return made.report.id
+
+
+def debate(world: SuiteWorld, run_id: str, ticker: str | None = None) -> DebateRecord:
+    """One debate: on the suite company, or on `ticker` (which needs `report_on` first)."""
     world.room.run_id = run_id
-    opened = open_debate(world.room, ProposalRequest(ticker=world.ticker))
+    opened = open_debate(world.room, ProposalRequest(ticker=ticker or world.ticker))
     return run_debate(world.room, opened.proposal.id)
 
 
+def thin_debate(world: SuiteWorld, run_id: str) -> DebateRecord:
+    """The second debate: on `THIN`, with its own plain report."""
+    report_on(world, THIN)
+    return debate(world, run_id, THIN)
+
+
 def run(gateway: Gateway, run_id: str) -> list[Completion[Any]]:
-    """One debate on the suite company (what the replay test sends)."""
+    """The suite company's debate, then the thin company's (what the replay tests send)."""
     completions: list[Completion[Any]] = []
     with tempfile.TemporaryDirectory() as tmp, suite_world(gateway, Path(tmp)) as world:
         world.room.on_completion = completions.append
         debate(world, run_id)
+        thin_debate(world, run_id)
         copy_calls(world.user_db, gateway.user_db)
     return completions

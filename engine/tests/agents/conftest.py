@@ -19,7 +19,7 @@ import pytest
 
 from glint.agents import inputs as ins
 from glint.agents.debate import Room
-from glint.agents.roles import request_role, room_answer
+from glint.agents.roles import request_role, room_answer, room_no_action
 from glint.contracts.config import load_valuation
 from glint.contracts.enums import AgentRole, LlmMode
 from glint.contracts.metrics import load_registry
@@ -120,6 +120,12 @@ class ScriptedTransport:
             a if isinstance(a, str) else json.dumps(room_answer(role, a)) for a in answers
         )
 
+    def say_no_action(self, *answers: dict[str, Any]) -> None:
+        """The analyst's no action, sent under the room format's `no_action` key."""
+        self.answers.setdefault(AgentRole.ANALYST, []).extend(
+            json.dumps(room_no_action(a)) for a in answers
+        )
+
     def send(self, request: Request) -> RawResponse:
         self.sent.append(request)
         role = request_role(request)
@@ -187,8 +193,51 @@ def analyst_answer(ticker: str, claim: str, **changes: Any) -> dict[str, Any]:
         ],
         "review_horizon_days": 90,
         "conviction": 0.6,
+        # The decision fields (WT-64). 0.62 is above `abstain.min_p_thesis`, so this proposes.
+        "whats_new": "The latest period's revenue is above the year before.",
+        "valuation": "The price asks for the growth the digest already shows.",
+        "case_against": "The margin could turn out to be cyclical after all.",
+        "p_thesis": 0.62,
+        "upside": 0.3,
+        "downside": -0.2,
+        "kill_criteria": [
+            {"exit_trigger": "stop_loss", "filing_condition": None},
+            {"exit_trigger": None, "filing_condition": "Free cash flow turns negative."},
+        ],
+        "key_unknowns": [
+            {
+                "question": "Does the margin hold through a weaker year?",
+                "resolved_by": "The next annual report.",
+            }
+        ],
     }
     return {**base, **changes}
+
+
+def no_action_answer(ticker: str, claims: list[str], **changes: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "ticker": ticker,
+        "whats_new": "Nothing in the digest is new since the last period.",
+        "explanation": "The figures a thesis would rest on are missing from the digest.",
+        "reason": "MISSING_DATA",
+        "cited_claims": claims,
+        "p_thesis": None,
+        "key_unknowns": [
+            {
+                "question": "What does the business earn on its capital?",
+                "resolved_by": "A filing that reports operating income.",
+            }
+        ],
+    }
+    return {**base, **changes}
+
+
+def sent_inputs(request: Request) -> dict[str, Any]:
+    """The inputs a request carried, parsed back from its `<inputs>` block."""
+    text = str(request["messages"][0]["content"][-1]["text"])
+    body = text.removeprefix("<inputs>\n").removesuffix("\n</inputs>")
+    parsed: dict[str, Any] = json.loads(body)
+    return parsed
 
 
 def risk_answer(max_size: float, **changes: Any) -> dict[str, Any]:

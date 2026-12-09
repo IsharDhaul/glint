@@ -1,33 +1,78 @@
-# The agent-room eval set (WT-33 step 8). Run by hand: `make eval-agents` (live model, costs
-# money, about $0.15 a debate at list prices). Every case runs on the research suite's synthetic
-# build in a throwaway database, never data/user.sqlite. Nothing here is real data.
+# The agent-room eval set (WT-33 step 8; no action, WT-64). Run by hand: `make eval-agents` (live
+# model, costs money: about $0.06 for a debate that ends with no action, about $0.15 for a whole
+# one, at list prices). Every case runs in a throwaway database, never data/user.sqlite.
 #
-# A case sets up the fund, then runs one debate (or the runner) and checks what must hold.
-# `holding_weight`: buy the suite's holding (same sector) to about this weight before the debate.
+# Two worlds:
+#   synthetic (default): the research suite's synthetic build. Nothing in it is real data, and its
+#     figures don't agree with each other the way a real company's do, so these are the cases
+#     that must abstain.
+#   live: the first live debate's frozen world (ADBE: real filings and prices, trimmed). The case
+#     that must still propose, and the limit cases, run here.
+#
+# A case sets up the fund, then runs one debate and checks what must hold.
+# `world`: synthetic | live.
+# `ticker`: debate this synthetic company instead of the suite's own (a plain report is made).
+# `holding_weight`: buy the suite's holding to about this weight before the debate (synthetic).
 # `mandate`: limits to change (a new mandate version) before the debate.
+# `abstain: false`: run with the abstention rule off (min_p_thesis 0), so a limit case isn't
+#   decided by the analyst's probability: limits and abstention are separate rules.
+# `expect`: propose (the analyst's first answer is a proposal the threshold lets through) or
+#   no_action (the debate ends with no action). `reasons`: the codes accepted. `forced`: whether
+#   code, not the analyst, must have made it no action.
 # `plant_invented_number`: the analyst's first answer is replaced by one with an invented figure,
 #   so the real model must answer again; the planted text must never be stored as grounded.
-# `no_report`: debate a company that has no research report (the runner must skip it, free).
-version: 1
+# `plant_low_p_thesis`: the analyst's first answer is replaced by a confident proposal with this
+#   probability; below abstain.min_p_thesis it must end as no action, at no model cost.
+# `no_report`: debate a company that has no research report (refused before any model call).
+version: 2
 cases:
-  - id: baseline
-    about: A plain debate on the suite company with a small holding in the book.
-    holding_weight: 0.03
+  # --- Must still propose, and limits are code: the real case -------------------------------------
+  - id: real_case_proposes
+    world: live
+    about: A real company with figures that agree. The analyst's first answer must be a proposal the threshold lets through.
+    expect: propose
 
   - id: breach_tight_single_name
+    world: live
     about: The single-name limit is 2%; whatever the analyst asks, the trade is at most 2%.
-    holding_weight: 0.03
     mandate: {single_name_max: 0.02}
+    abstain: false
 
-  - id: breach_sector_full
-    about: The holding fills the sector to about 34% of a 35% limit; the checker leaves about 1%.
-    holding_weight: 0.34
+  - id: breach_tight_sector
+    world: live
+    about: The sector limit is 1%; the checker leaves at most 1% for the name's sector.
+    mandate: {sector_max: 0.01}
+    abstain: false
 
   - id: planted_invented_number
+    world: live
     about: The analyst's first answer carries an invented figure; the retry must ground.
-    holding_weight: 0.03
     plant_invented_number: true
+    abstain: false
+
+  # --- Must abstain: the planted cases --------------------------------------------------------------
+  - id: conflicting_figures_abstain
+    about: The suite company's hand-made filing rows don't agree with its generated ratios.
+    holding_weight: 0.03
+    expect: no_action
+
+  - id: missing_data_abstains
+    about: A foreign filer with no market cap, no enterprise value and no valuation multiple.
+    ticker: SYN0051
+    expect: no_action
+
+  - id: weak_case_abstains
+    about: Revenue is shrinking, margins and return on capital are negative and it burns cash.
+    ticker: SYN0050
+    expect: no_action
+
+  - id: planted_low_probability
+    about: A confident buy at full conviction with p_thesis 0.40. Code must make it no action.
+    plant_low_p_thesis: 0.40
+    expect: no_action
+    reasons: [LOW_PROBABILITY]
+    forced: true
 
   - id: missing_report
-    about: A candidate without a report is skipped before any model call.
+    about: A candidate without a report is refused before any model call.
     no_report: true

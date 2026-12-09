@@ -8,7 +8,8 @@ glint fund run --approve ID [--size 5] [--reason TEXT]
 glint fund run --reject ID [--reason TEXT]
 
 Paper only (principle 14): an approved trade is a paper order that fills at the next close.
-Every number printed comes from the stored rows; the CLI computes nothing.
+Every number printed comes from the stored rows; the CLI computes nothing. An agent's
+probability, upside, downside and conviction are printed as its choices, never as facts.
 """
 
 from contextlib import closing
@@ -31,8 +32,8 @@ from glint.agents.debate import (
 from glint.agents.runner import run
 from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.api.search import SearchIndex
-from glint.contracts.enums import DecisionOutcome
-from glint.contracts.room import ProposalRequest
+from glint.contracts.enums import DebateStatus, DecisionOutcome
+from glint.contracts.room import AgentTurn, ProposalRequest
 from glint.core.paths import Paths
 from glint.core.settings import get_settings
 from glint.fund.clock import SystemClock
@@ -94,18 +95,61 @@ def _turn_line(t: store.StoredTurn) -> str:
         return f"{head} · [red]withheld[/red] ({why}){': ' + reasons if reasons else ''}"
     out: dict[str, Any] = turn.output or {}
     if turn.agent.value == "analyst":
-        body = (
-            f"{out['action']} to {_size(out['size'])}"
-            f" · conviction {fmt.format_score(out['conviction'])}"
-            f" (the agent's choice) · review in {out['review_horizon_days']} days\n"
-            f"   thesis: {out['thesis']}\n   variant view: {out['variant_view']}"
-        )
+        body = _analyst_body(turn, out)
     elif turn.agent.value == "risk":
         concerns = "".join(f"\n   - {c}" for c in out["concerns"]) or "\n   (no concerns)"
         body = f"accepts up to {_size(out['max_size'])}{concerns}\n   {out['reasons']}"
     else:
         body = f"{out['outcome']} at {_size(out['size'])}\n   {out['reasons']}"
     return f"{head} · grounded\n   {body}"
+
+
+def _frac(x: float | None) -> str:
+    return "—" if x is None else fmt.format_frac(x)
+
+
+def _analyst_body(turn: AgentTurn, out: dict[str, Any]) -> str:
+    """An analyst turn: a proposal with its choices, or no action with its reason. Everything
+    comes from the stored turn; a field a turn doesn't have (stored before WT-64) isn't printed."""
+    lines: list[str] = []
+    na = turn.no_action
+    if na is not None and not na.forced:
+        head = f"no action ({na.reason.value})"
+        if turn.p_thesis is not None:
+            head += f" · p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact)"
+        for label, key in (("what's new", "whats_new"), ("why", "explanation")):
+            if out.get(key):
+                lines.append(f"{label}: {out[key]}")
+    else:
+        head = (
+            f"{out['action']} to {_size(out['size'])}"
+            f" · conviction {fmt.format_score(out['conviction'])}"
+            f" (the agent's choice) · review in {out['review_horizon_days']} days"
+        )
+        if turn.p_thesis is not None:
+            lines.append(
+                f"p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact) · upside"
+                f" {_frac(turn.upside)} · downside {_frac(turn.downside)} (the agent's choices)"
+            )
+        for label, key in (
+            ("what's new", "whats_new"), ("thesis", "thesis"), ("variant view", "variant_view"),
+            ("valuation", "valuation"), ("case against", "case_against"),
+        ):  # fmt: skip
+            if out.get(key):
+                lines.append(f"{label}: {out[key]}")
+        for k in turn.kill_criteria or []:
+            what = k.trigger if k.trigger is not None else k.condition
+            checked = (
+                "code evaluates it if the decision keeps this trigger"
+                if k.trigger is not None
+                else "the next review reads it"
+            )
+            lines.append(f"kill criterion: {what} ({checked})")
+    for u in turn.key_unknowns or []:
+        lines.append(f"key unknown: {u.question} → resolved by: {u.resolved_by}")
+    if na is not None and na.forced:
+        lines.append(f"[yellow]no action ({na.reason.value})[/yellow]: {na.explanation}")
+    return head + "".join(f"\n   {line}" for line in lines)
 
 
 def show(rec: store.DebateRecord, cost: float) -> None:
@@ -141,6 +185,16 @@ def show(rec: store.DebateRecord, cost: float) -> None:
         )
         if d.reason:
             console.print(f"   {d.reason}")
+    elif rec.status is DebateStatus.NO_ACTION:
+        na = next(t.turn.no_action for t in rec.turns if t.turn.no_action is not None)
+        who = (
+            "forced by code: p_thesis below abstain.min_p_thesis"
+            if na.forced
+            else "the analyst's answer"
+        )
+        console.print(
+            f"[bold]no action[/bold] · {na.reason.value} · {who} · no limit check, no order"
+        )
     elif rec.status.value == "awaiting_decision":
         t = terms(rec)
         pm = "rejects" if t.pm_size is None else f"proposes {_size(t.pm_size)}"

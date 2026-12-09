@@ -12,14 +12,15 @@ from typer.testing import CliRunner
 
 from glint.agents import cli as agents_cli
 from glint.cli import app
-from glint.contracts.enums import LlmMode
+from glint.contracts.enums import AgentRole, LlmMode
 from glint.core.paths import Paths
+from glint.fund import cli as fund_cli
 from glint.fund.prices import PriceBook
 from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
 from glint.research.suite import write_suite_build
 from glint.user.db import UserDatabase
-from tests.agents.conftest import ScriptedTransport
+from tests.agents.conftest import ScriptedTransport, analyst_answer, no_action_answer
 from tests.agents.test_api import BUILD, TICKER, claim_for, plant
 from tests.api.conftest import point_at
 from tests.conftest import make_settings
@@ -80,6 +81,59 @@ def test_cli_debate_show_and_approve(db_dir: Path, cli_room: ScriptedTransport) 
     ok = runner.invoke(app, ["fund", "run", "--approve", debate_id, "--reason", "fine"])
     assert ok.exit_code == 0, ok.output
     assert "decision · approve" in ok.output and "next session's close" in ok.output
+
+
+def test_cli_shows_a_no_action_and_the_ledger_row(
+    db_dir: Path, cli_room: ScriptedTransport, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The demo (WT-64): a debate that ends with no action, and its NO_ACTION ledger row."""
+    monkeypatch.setattr(fund_cli, "console", Console(width=250))
+    assert runner.invoke(app, ["fund", "init"]).exit_code == 0
+    assert runner.invoke(app, ["research", TICKER, "--no-llm"]).exit_code == 0
+    with duckdb.connect(str(db_dir / "builds" / f"{BUILD}.duckdb"), read_only=True) as con:
+        cik = con.execute("SELECT cik FROM companies WHERE primary_ticker = ?", [TICKER]).fetchone()
+    assert cik is not None
+    c = claim_for(UserDatabase(Paths.from_settings().user_db), str(cik[0]))
+
+    # Forced by code: the model proposed, with a probability below the threshold.
+    cli_room.say(AgentRole.ANALYST, analyst_answer(TICKER, c, size=0.08, p_thesis=0.5))
+    forced = runner.invoke(app, ["fund", "run", "--ticker", TICKER])
+    assert forced.exit_code == 0, forced.output
+    out = forced.output
+    assert "· no_action ·" in out and "buy to 8.0%" in out  # the model's answer is still shown
+    assert "p_thesis 50.0% (the agent's estimate, not a fact)" in out
+    assert "upside 30.0% · downside −20.0% (the agent's choices)" in out
+    assert (
+        "kill criterion: stop_loss:-0.15 (code evaluates it if the decision keeps this trigger)"
+        in out
+    )
+    assert "kill criterion: Free cash flow turns negative. (the next review reads it)" in out
+    assert "key unknown: Does the margin hold through a weaker year?" in out
+    assert "no action · LOW_PROBABILITY · forced by code" in out
+    assert "below the fund's threshold (55.0%" in out
+    assert "limit check" not in out.replace("no limit check", "")
+
+    # The analyst's own answer.
+    cli_room.say_no_action(no_action_answer(TICKER, [c], reason="STALE_DATA"))
+    own = runner.invoke(app, ["fund", "run", "--ticker", TICKER])
+    assert own.exit_code == 0, own.output
+    assert "no action (STALE_DATA)" in own.output
+    assert "no action · STALE_DATA · the analyst's answer" in own.output
+    assert "why: The figures a thesis would rest on are missing from the digest." in own.output
+
+    refused = runner.invoke(
+        app, ["fund", "run", "--approve", out.split("Debate ", 1)[1].split()[0]]
+    )
+    assert refused.exit_code == 1 and "no_action" in refused.output
+
+    led = runner.invoke(app, ["fund", "ledger", "--tail", "5"])
+    assert led.exit_code == 0, led.output
+    rows = [line for line in led.output.splitlines() if "no_action" in line]
+    assert len(rows) == 2
+    assert "LOW_PROBABILITY · by code (p_thesis below the threshold)" in rows[0]
+    assert "p_thesis 50.0% (its estimate)" in rows[0] and "1 turn" in rows[0]
+    assert "STALE_DATA · by the analyst" in rows[1]
+    assert "hash chain: verified" in led.output
 
 
 def test_cli_run_without_saved_screens_says_so(db_dir: Path, cli_room: ScriptedTransport) -> None:

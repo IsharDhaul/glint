@@ -11,7 +11,9 @@
   `correlation_sessions` sessions (config/agents.yaml). Returns are split-adjusted
   (close × the split ratio since the previous session ÷ the previous close − 1). Both names need
   a close on every session of the window; otherwise the value is "—" with the reason.
-- **History**: earlier decisions on the same company and their outcome reviews.
+- **History**: earlier decisions on the same company and their outcome reviews, and earlier
+  debates on it that ended with no action (the reason code and who chose it; never the prose,
+  NEBULA.md N5).
 
 Every figure is formatted with `glint.llm.format`, as the page shows it, so a model that quotes
 a figure writes exactly what the source holds (and grounding can check it). Agents never see a
@@ -28,11 +30,11 @@ from typing import Any
 
 import orjson
 
-from glint.contracts.enums import Direction, LimitStage, OrderSide
+from glint.contracts.enums import Direction, LedgerEventType, LimitStage, OrderSide
 from glint.contracts.fund import Mandate
 from glint.contracts.room import LimitCheck
 from glint.fund import book as books
-from glint.fund import limits
+from glint.fund import ledger, limits
 from glint.fund import mandate as mandates
 from glint.fund.broker import pending_orders
 from glint.fund.prices import PriceBook
@@ -301,45 +303,86 @@ def correlation_view(cs: Sequence[Correlation], sessions: int) -> dict[str, Any]
 
 
 def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> list[dict[str, Any]]:
-    """Earlier decisions on this company, oldest first, with their outcome reviews."""
+    """Earlier decisions on this company with their outcome reviews, and earlier debates on it
+    that ended with no action, oldest first.
+
+    A no action carries its reason code and who chose it (the analyst, or code), not the
+    analyst's words and not its probability: prompts get structured history only (NEBULA.md N5),
+    and the threshold code compares the probability with is never shown to a model."""
     rows = con.execute(
-        "SELECT d.id, d.outcome, d.size, d.actor, d.exit_triggers_json, p.ticker, p.action,"
+        "SELECT d.id, d.outcome, d.size, d.actor, d.exit_triggers_json, d.rowid,"
+        " p.ticker, p.action,"
         " (SELECT e.session FROM ledger_events e WHERE e.owner_id = d.owner_id"
-        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS s"
+        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS s,"
+        " (SELECT e.seq FROM ledger_events e WHERE e.owner_id = d.owner_id"
+        "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS seq"
         " FROM decisions d JOIN proposals p ON p.id = d.proposal_id AND p.owner_id = d.owner_id"
         " WHERE d.owner_id = ? AND p.fund_id = ? AND p.cik = ? ORDER BY d.created_at, d.rowid",
         (owner_id, fund_id, cik),
     ).fetchall()
-    out: list[dict[str, Any]] = []
+    # Ordered by the ledger: a decision and a no action each have one event, and `seq` is the
+    # fund's one order of events (stamps can tie). A decision always has its event (same
+    # transaction); if one ever didn't, it sorts first, in the order it was written.
+    items: list[tuple[int, int, dict[str, Any]]] = []  # (ledger seq, tie-break, entry)
     for r in rows:
         reviews = con.execute(
             "SELECT horizon_days, price_return, spy_price_return, exit_triggers_fired_json"
             " FROM outcome_reviews WHERE owner_id = ? AND decision_id = ? ORDER BY horizon_days",
             (owner_id, r["id"]),
         ).fetchall()
-        out.append(
-            {
-                "session": r["s"],
-                "ticker": r["ticker"],
-                "action": r["action"],
-                "outcome": r["outcome"],
-                "by": "the limit checker" if r["actor"] == "limit_checker" else r["actor"],
-                "size": MISSING if r["size"] is None else fmt.format_frac(float(r["size"])),
-                "exit_triggers": [trigger_words(t) for t in orjson.loads(r["exit_triggers_json"])],
-                "reviews": [
-                    {
-                        "horizon_days": int(v["horizon_days"]),
-                        "return_since_fill": _frac(v["price_return"]),
-                        "spy_return": _frac(v["spy_price_return"]),
-                        "exit_triggers_fired": [
-                            trigger_words(t) for t in orjson.loads(v["exit_triggers_fired_json"])
-                        ],
-                    }
-                    for v in reviews
-                ],
-            }
+        items.append(
+            (
+                -1 if r["seq"] is None else int(r["seq"]),
+                int(r["rowid"]),
+                {
+                    "session": r["s"],
+                    "ticker": r["ticker"],
+                    "action": r["action"],
+                    "outcome": r["outcome"],
+                    "by": "the limit checker" if r["actor"] == "limit_checker" else r["actor"],
+                    "size": MISSING if r["size"] is None else fmt.format_frac(float(r["size"])),
+                    "exit_triggers": [
+                        trigger_words(t) for t in orjson.loads(r["exit_triggers_json"])
+                    ],
+                    "reviews": [
+                        {
+                            "horizon_days": int(v["horizon_days"]),
+                            "return_since_fill": _frac(v["price_return"]),
+                            "spy_return": _frac(v["spy_price_return"]),
+                            "exit_triggers_fired": [
+                                trigger_words(t)
+                                for t in orjson.loads(v["exit_triggers_fired_json"])
+                            ],
+                        }
+                        for v in reviews
+                    ],
+                },
+            )
         )
-    return out
+    for e in ledger.events(con, owner_id, fund_id, types=(LedgerEventType.NO_ACTION,)):
+        if e.payload.get("cik") != cik:
+            continue
+        forced = e.payload.get("forced") is True
+        items.append(
+            (
+                e.seq,
+                0,
+                {
+                    "session": None if e.session is None else e.session.isoformat(),
+                    "ticker": e.payload.get("ticker"),
+                    "action": e.payload.get("action"),
+                    "outcome": "no action",
+                    "by": NO_ACTION_BY_CODE if forced else NO_ACTION_BY_ANALYST,
+                    "reason": e.payload.get("reason"),
+                },
+            )
+        )
+    items.sort(key=lambda x: (x[0], x[1]))
+    return [entry for _, _, entry in items]
+
+
+NO_ACTION_BY_ANALYST = "the analyst"
+NO_ACTION_BY_CODE = "code: the analyst's probability was below the fund's threshold"
 
 
 def _frac(v: float | None) -> str:

@@ -2,13 +2,18 @@
 
 Order of play, for one proposal:
 
-1. **Analyst** proposes: action, size, thesis, variant view, cited claims, exit triggers,
-   review horizon, conviction.
+1. **Analyst** proposes: what's new, thesis, variant view, valuation, the strongest case
+   against; then action, size, cited claims, `p_thesis`, upside and downside, exit triggers, kill
+   criteria, key unknowns, review horizon, conviction. Or it answers **no action**, with a reason.
+   Code also turns a proposal whose `p_thesis` is below `abstain.min_p_thesis`
+   (config/agents.yaml) into no action, whatever the prose says (NEBULA.md N3). Either way the
+   debate ends there, as "no action": no limit check, no further turn, no order.
 2. **Limit check** (`proposal` stage) on the analyst's size. If it fails, the trade is cut to the
    largest size every limit passes; if no size passes, the debate is **blocked**.
 3. **Risk** reads the checked proposal and gives the largest size it accepts.
 4. **At most one analyst revision** (`max_revisions`), when risk accepts less than the checked
-   size, then a **limit check** (`revision` stage) on the revised size.
+   size, then a **limit check** (`revision` stage) on the revised size. A revision may be no
+   action too, chosen or forced, and ends the debate the same way.
 5. **PM**: approve, resize or reject, within the checked size (code cuts anything larger).
 6. **Your decision** (human mode): approve at any size up to the checked size, or reject.
    Autonomous decisions exist in code (`decide_autonomously`) but can't be reached until WT-35's
@@ -31,6 +36,11 @@ output, and the debate stops (D21).
 one LIMIT_CHECK event per check and a DECISION event that names every turn with its model,
 prompt version, grounding and call, every check, and the debate's cost (principle 12). No write
 transaction is held while a model is asked: the gateway writes its own `llm_calls` rows.
+
+**No action** writes no `decisions` row: nobody decided on a trade. The turn that ended the
+debate is stored as the model gave it (a forced no action keeps the whole proposal), with the
+reason, who chose it and the threshold in force beside its inputs, and a NO_ACTION ledger event
+is appended in the same transaction, naming every turn and check as a DECISION event does.
 """
 
 import sqlite3
@@ -44,13 +54,16 @@ from pydantic import BaseModel
 from glint.agents import inputs as ins
 from glint.agents import store
 from glint.agents.roles import (
+    NO_ACTION_REASONS,
     PURPOSES,
     SCHEMAS,
     SIZE_TOLERANCE,
     AnalystAnswer,
+    NoActionAnswer,
     PmAnswer,
     RiskAnswer,
     TurnRules,
+    is_no_action,
     load_role_prompt,
     turn_rules,
 )
@@ -72,6 +85,7 @@ from glint.contracts.enums import (
     LimitStage,
     LlmSurface,
     ModelRole,
+    NoActionReason,
     OrderSide,
 )
 from glint.contracts.fund import OrderRequest
@@ -161,17 +175,108 @@ def clamp(size: float, current: float, bound: float) -> float:
 # --- Views of earlier turns ----------------------------------------------------------------------
 
 
+CHOICES_NOTE = (
+    "size, p_thesis, upside, downside, conviction and every threshold are the analyst's choices,"
+    " not facts"
+)
+
+
+def kill_view(a: AnalystAnswer) -> list[dict[str, str]]:
+    """The kill criteria as a model reads them: an exit trigger in words, or the condition."""
+    triggers = {t.kind: t for t in a.exit_triggers}
+    out: list[dict[str, str]] = []
+    for k in a.kill_criteria or []:
+        if k.exit_trigger is not None:
+            words = ins.trigger_words(triggers[k.exit_trigger].grammar())
+            # "code": the outcome reviews evaluate it if the decision keeps this trigger (the PM
+            # may set its own). The CLI and the contract say so; a model reads the short form.
+            out.append({"exit_trigger": words, "checked_by": "code"})
+        elif k.filing_condition is not None:
+            out.append({"filing_condition": k.filing_condition, "checked_by": "the next review"})
+    return out
+
+
 def analyst_view(a: AnalystAnswer) -> dict[str, Any]:
-    return {
+    """A proposal as the risk manager and the PM read it. Every number is formatted as the page
+    shows it, so a later turn that quotes one writes what the inputs hold (grounding)."""
+    view: dict[str, Any] = {
         "action": a.action.value,
         "size": fmt.format_frac(a.size),
+        "whats_new": a.whats_new,
         "thesis": a.thesis,
         "variant_view": a.variant_view,
+        "valuation": a.valuation,
+        "case_against": a.case_against,
         "cited_claims": a.cited_claims,
+        "p_thesis": None if a.p_thesis is None else fmt.format_frac(a.p_thesis),
+        "upside": None if a.upside is None else fmt.format_frac(a.upside),
+        "downside": None if a.downside is None else fmt.format_frac(a.downside),
         "exit_triggers": [ins.trigger_words(t.grammar()) for t in a.exit_triggers],
+        "kill_criteria": kill_view(a),
+        "key_unknowns": [
+            {"question": u.question, "resolved_by": u.resolved_by} for u in a.key_unknowns or []
+        ],
         "review_horizon_days": a.review_horizon_days,
         "conviction": fmt.format_score(a.conviction),
+        "the_analysts_choices": CHOICES_NOTE,
     }
+    return {k: v for k, v in view.items() if v is not None}
+
+
+# --- No action -----------------------------------------------------------------------------------
+
+
+def min_p_thesis(config: AgentsConfig) -> float:
+    """The abstention threshold (config/agents.yaml `abstain.min_p_thesis`, principle 8)."""
+    floor = config.abstain.min_p_thesis
+    if floor is None:
+        raise RoomError("abstain.min_p_thesis isn't set in config/agents.yaml (principle 8)")
+    return floor
+
+
+def abstention(
+    answer: AnalystAnswer | NoActionAnswer, config: AgentsConfig
+) -> dict[str, Any] | None:
+    """Why this analyst answer ends the debate with no action, or None when it is a proposal
+    that goes on to the limit checker.
+
+    Two ways (NEBULA.md N3). The analyst answered no action itself: its reason and its words.
+    Or code forces it: a proposal whose `p_thesis` is below `abstain.min_p_thesis`, or
+    missing, is no action, whatever its prose, size or conviction say. Limits are code
+    (principle 11): nothing in the answer can argue past the threshold, and the model is never
+    shown it."""
+    floor = min_p_thesis(config)
+    if isinstance(answer, NoActionAnswer):
+        return {
+            "reason": answer.reason.value,
+            "forced": False,
+            "explanation": answer.explanation,
+            "min_p_thesis": None,
+        }
+    if answer.p_thesis is None:
+        # Inside a debate the schema requires a probability, so this isn't reachable today. If a
+        # proposal ever arrives without one, code can't compare it: it does not trade.
+        return {
+            "reason": NoActionReason.LOW_PROBABILITY.value,
+            "forced": True,
+            "explanation": (
+                "Code turned this proposal into no action: it gives no p_thesis to compare with"
+                f" the fund's threshold ({fmt.format_frac(floor)}, abstain.min_p_thesis)."
+            ),
+            "min_p_thesis": floor,
+        }
+    if answer.p_thesis < floor:
+        return {
+            "reason": NoActionReason.LOW_PROBABILITY.value,
+            "forced": True,
+            "explanation": (
+                f"Code turned this proposal into no action: its p_thesis"
+                f" ({fmt.format_frac(answer.p_thesis)}, the agent's estimate) is below the"
+                f" fund's threshold ({fmt.format_frac(floor)}, abstain.min_p_thesis)."
+            ),
+            "min_p_thesis": floor,
+        }
+    return None
 
 
 def risk_view(r: RiskAnswer) -> dict[str, Any]:
@@ -212,6 +317,7 @@ def open_debate(room: Room, request: ProposalRequest) -> DebateRecord:
     ref = room.prices.company(ticker)
     if ref.cik is None:
         raise RoomError(f"No company with ticker {ticker!r} in build {room.prices.build_id}")
+    min_p_thesis(room.config)  # refuse before anything is written if the threshold isn't set
     owner = room.owner_id
     with closing(room.connect()) as con:
         fund = funds.current(con, owner)
@@ -259,6 +365,7 @@ class _Debate:
     rules: TurnRules
     run_id: str
     turns: int = 0
+    no_action: dict[str, Any] | None = None  # set by the analyst turn that ended the debate
 
     @property
     def pid(self) -> str:
@@ -327,13 +434,26 @@ class _Debate:
         if answer is None:
             record_inputs["withheld_because"] = c.plain_reason.value if c.plain_reason else None
             record_inputs["grounding_reasons"] = c.grounding.reasons if c.grounding else []
+        if isinstance(answer, AnalystAnswer | NoActionAnswer):
+            # The threshold in force goes beside the inputs, so the row says what code compared
+            # the answer with. It is never in `inputs`: the model isn't shown it.
+            record_inputs["abstain"] = {"min_p_thesis": min_p_thesis(r.config)}
+            self.no_action = abstention(answer, r.config)
+            if self.no_action is not None:
+                record_inputs["no_action"] = self.no_action
         with closing(r.connect()) as con, ledger.transaction(con):
-            store.insert_turn(
+            tid = store.insert_turn(
                 con, r.owner_id, proposal_id=self.pid, order=self.turns, agent=role,
                 model=c.model, prompt_version=c.prompt_version, inputs=record_inputs,
+                # A forced no action keeps the model's whole proposal (N3).
                 output=None if answer is None else answer.model_dump(mode="json"),
                 llm_call_id=c.call_id, rec=r.rec,
             )  # fmt: skip
+            if self.no_action is not None and answer is not None:
+                _append_no_action(
+                    con, r, self.state, pid=self.pid, turn_id=tid, no_action=self.no_action,
+                    answer=answer,
+                )  # fmt: skip
         _notify(r, self.pid)
         return answer, c
 
@@ -362,6 +482,33 @@ def _record_check(
             session=state.session, ref_kind="limit_check", ref_id=cid, rec=room.rec,
         )  # fmt: skip
     _notify(room, pid)
+
+
+def _append_no_action(
+    con: sqlite3.Connection,
+    room: Room,
+    state: ins.FundState,
+    *,
+    pid: str,
+    turn_id: str,
+    no_action: dict[str, Any],
+    answer: BaseModel,
+) -> None:
+    """The NO_ACTION ledger event, in the transaction that stores the turn it points at."""
+    owner = room.owner_id
+    record = store.read(con, owner, pid)
+    ledger.append(
+        con, owner, state.fund.id, LedgerEventType.NO_ACTION,
+        {
+            "proposal_id": pid, "ticker": record.proposal.ticker, "cik": record.proposal.cik,
+            "action": record.proposal.action.value, "reason": no_action["reason"],
+            "forced": no_action["forced"], "p_thesis": getattr(answer, "p_thesis", None),
+            "min_p_thesis": min_p_thesis(room.config), "build_id": room.prices.build_id,
+            "turns": _turns_payload(record), "checks": _checks_payload(record),
+            "cost_usd": store.debate_cost(con, owner, pid),
+        },
+        session=state.session, ref_kind="agent_turn", ref_id=turn_id, rec=room.rec,
+    )  # fmt: skip
 
 
 def _block(room: Room, state: ins.FundState, pid: str, c: LimitCheck) -> None:
@@ -448,6 +595,7 @@ def _play(d: _Debate) -> None:
     allowed = {
         "review_horizons_days": list(room.config.review_horizons_days),
         "exit_trigger_kinds": EXIT_TRIGGER_KINDS,
+        "no_action_reasons": {code.value: why for code, why in NO_ACTION_REASONS.items()},
     }
     analyst_inputs = {
         **base,
@@ -456,8 +604,8 @@ def _play(d: _Debate) -> None:
         "allowed": allowed,
     }
     answer, _ = d.turn(AgentRole.ANALYST, analyst_inputs)
-    if not isinstance(answer, AnalystAnswer):
-        return  # withheld
+    if not isinstance(answer, AnalystAnswer) or d.no_action is not None:
+        return  # withheld, or no action (the analyst's own, or forced by code)
     first = answer
     check = d.check(first.size, LimitStage.PROPOSAL)
     if no_trade(check, current):
@@ -491,8 +639,8 @@ def _play(d: _Debate) -> None:
                 },
             },
         )
-        if not isinstance(revised, AnalystAnswer):
-            return
+        if not isinstance(revised, AnalystAnswer) or d.no_action is not None:
+            return  # withheld, or the revision is no action
         latest = revised
         check = d.check(revised.size, LimitStage.REVISION)
         if no_trade(check, current):
@@ -534,6 +682,8 @@ def terms(record: DebateRecord) -> Terms:
     pm = record.latest(AgentRole.PM)
     if analyst is None or analyst.output is None or not record.checks:
         raise DecisionError("The debate has no checked proposal")
+    if is_no_action(analyst.output) or record.status is DebateStatus.NO_ACTION:
+        raise DecisionError("The debate ended with no action: there is no trade to decide")
     a = AnalystAnswer.model_validate(analyst.output)
     stages = (LimitStage.PROPOSAL, LimitStage.REVISION)
     last = [c.check for c in record.checks if c.check.stage in stages][-1]
@@ -676,29 +826,37 @@ def _write_decision(
                     "proposal_id": pid, "ticker": record.proposal.ticker, "mode": mode.value,
                     "actor": actor, "outcome": outcome.value, "size": size, "reason": reason,
                     "exit_triggers": exit_triggers, "build_id": room.prices.build_id,
-                    "turns": [
-                        {
-                            "order": t.turn.order, "agent": t.turn.agent.value,
-                            "model": t.turn.model, "prompt_version": t.turn.prompt_version,
-                            "grounded": t.turn.grounded, "withheld": t.turn.withheld,
-                            "llm_call_id": t.llm_call_id, "turn_id": t.id,
-                            "build_id": t.inputs.get("build_id"),
-                            "accessions": t.inputs.get("accessions", []),
-                        }
-                        for t in record.turns
-                    ],
-                    "checks": [
-                        {"check_id": c.id, "stage": c.check.stage.value,
-                         "passed": c.check.passed, "max_size": c.check.max_size,
-                         "mandate_version": c.check.mandate_version}
-                        for c in record.checks
-                    ],
+                    "turns": _turns_payload(record), "checks": _checks_payload(record),
                     "cost_usd": cost,
                 },
                 session=state.session, ref_kind="decision", ref_id=did, rec=room.rec,
             )  # fmt: skip
     _notify(room, pid)
     return did
+
+
+def _turns_payload(record: DebateRecord) -> list[dict[str, Any]]:
+    """Every turn as a ledger event names it: agent, model, prompt version, grounding, call and
+    inputs (principle 12)."""
+    return [
+        {
+            "order": t.turn.order, "agent": t.turn.agent.value,
+            "model": t.turn.model, "prompt_version": t.turn.prompt_version,
+            "grounded": t.turn.grounded, "withheld": t.turn.withheld,
+            "llm_call_id": t.llm_call_id, "turn_id": t.id,
+            "build_id": t.inputs.get("build_id"),
+            "accessions": t.inputs.get("accessions", []),
+        }
+        for t in record.turns
+    ]  # fmt: skip
+
+
+def _checks_payload(record: DebateRecord) -> list[dict[str, Any]]:
+    return [
+        {"check_id": c.id, "stage": c.check.stage.value, "passed": c.check.passed,
+         "max_size": c.check.max_size, "mandate_version": c.check.mandate_version}
+        for c in record.checks
+    ]  # fmt: skip
 
 
 def _place_order(
