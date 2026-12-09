@@ -4,5 +4,7 @@ export const metadata = { title: "Debate · Glint" };
 
 export default async function DebatePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <DebateView id={decodeURIComponent(id)} />;
+  const debate = decodeURIComponent(id);
+  // A new debate is a new session: replay, open rows and the size you picked start over.
+  return <DebateView key={debate} id={debate} />;
 }

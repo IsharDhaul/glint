@@ -4,17 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { EmptyState, ErrorState } from "@/components/ui/States";
+import { EmptyState } from "@/components/ui/States";
 import { Surface } from "@/components/ui/Surface";
-import { DateText } from "@/components/ui/Type";
 import { ApiError } from "@/lib/api/client";
 import { useDebates, useUsage } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
-import { formatDateTimeEt, formatUsd } from "@/lib/format";
-import { STATUS_LABEL } from "@/lib/room";
+import { formatUsd } from "@/lib/format";
+import { DebateList } from "./DebateList";
+import { RoomShell } from "./RoomShell";
 import { startBlocked, useStartDebate } from "./stream";
 
 type Action = components["schemas"]["TradeAction"];
@@ -107,7 +106,7 @@ function StartDebate() {
           <span className="num text-ink-soft">
             {formatUsd(u.run_budget_usd)}
           </span>
-          , and the run stops there. Paper money only.
+          , and the run stops there.
         </p>
       ) : usage.error ? (
         <p className="mt-3 text-meta text-muted">
@@ -142,72 +141,38 @@ function StartDebate() {
   );
 }
 
-/** Every debate, newest first (WT-48), and starting a new one (WT-54). */
+/**
+ * The agent room with no debate open (WT-60): the debates on the left, as in a debate, and how to
+ * start one in the middle. A debate opens as a session at /fund/room/[id].
+ */
 export function RoomIndex() {
   const q = useDebates();
-  const debates = q.data?.debates ?? [];
+  const debates = q.data?.debates;
+  const main = (
+    <div className="mx-auto w-full max-w-190 px-4 pt-2 pb-16 sm:px-6">
+      <p className="text-meta text-ink-soft">
+        <Link href="/fund" className="underline underline-offset-2">
+          Fund
+        </Link>
+      </p>
+      <h1 className="mt-3 font-display text-headline font-semibold text-ink">Agent room</h1>
+      <p className="mt-2 text-lead text-ink-soft">
+        Where a trade is argued before it reaches you. The analyst proposes, the risk manager pushes back, the portfolio manager sizes; code checks the mandate between turns. Every order needs your approval.
+      </p>
+      <div className="mt-6">
+        <StartDebate />
+      </div>
+      {debates && debates.length === 0 && !q.error && (
+        <EmptyState title="No debates yet">
+          Start one above, or run <code className="font-code">glint fund run</code> to have the agents debate the candidates from your saved screens. Either calls a model, capped per run. The fund has to be started first: your fund page has the button.
+        </EmptyState>
+      )}
+      {debates && debates.length > 0 && <p className="text-label text-muted">Pick a debate on the left to read it as a session, or press <kbd className="font-code">]</kbd> on any debate to move to the next one.</p>}
+    </div>
+  );
   return (
     <main>
-      <PageHeader
-        photo="room-mushrooms"
-        crumb={
-          <Link href="/fund" className="underline underline-offset-2">
-            Your fund
-          </Link>
-        }
-        title="Agent room"
-        lead="Where a trade is argued before it reaches you. The analyst proposes, the risk manager pushes back, the portfolio manager sizes; code checks the mandate between turns. Every order needs your approval. Paper money only."
-      />
-      <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
-        <StartDebate />
-        {q.error ? (
-          <ErrorState
-            source="The list of debates"
-            onRetry={() => void q.refetch()}
-          />
-        ) : !q.data ? (
-          <div role="status" aria-label="Loading debates" className="space-y-3">
-            <Skeleton shape="block" className="h-20" />
-          </div>
-        ) : debates.length === 0 ? (
-          <EmptyState title="No debates yet">
-            Start one above, or run glint fund run to have the agents debate
-            the candidates from your saved screens. Either costs model money,
-            capped per run.
-          </EmptyState>
-        ) : (
-          <ul aria-label="Debates" className="space-y-3">
-            {debates.map((d) => (
-              <li key={d.id}>
-                <Link
-                  href={`/fund/room/${d.id}`}
-                  className="group block rounded-panel"
-                >
-                  <Surface
-                    kind="card"
-                    className="flex flex-wrap items-center gap-x-6 gap-y-1 p-5 transition-colors duration-150 ease-out group-hover:border-line-strong"
-                  >
-                    <span className="num font-display text-title font-medium text-ink">
-                      {d.ticker}
-                    </span>
-                    <span
-                      className={`text-label ${d.status === "awaiting_decision" ? "font-semibold text-ink" : "text-ink-soft"}`}
-                    >
-                      {STATUS_LABEL[d.status]}
-                    </span>
-                    <span className="ml-auto text-meta text-muted">
-                      Opened{" "}
-                      <DateText iso={d.created_at}>
-                        {formatDateTimeEt(d.created_at)}
-                      </DateText>
-                    </span>
-                  </Surface>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <RoomShell list={<DebateList debates={debates} error={q.error} onRetry={() => void q.refetch()} current={null} />} main={main} count={debates?.length ?? null} />
     </main>
   );
 }
