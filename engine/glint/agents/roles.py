@@ -1,9 +1,11 @@
-"""The three roles and their answer schemas (WT-33 step 1).
+"""The three roles and their answer schemas (WT-33 step 1; decision fields and no action, WT-64).
 
 | Role | Answers with |
 |---|---|
-| analyst | action, ticker, size, thesis, variant view, cited claims, exit triggers, review |
-| | horizon, conviction |
+| analyst | a proposal, in a fixed order: what's new, thesis, variant view, valuation, the |
+| | strongest case against; then action, size, cited claims, `p_thesis`, upside and downside, |
+| | exit triggers, kill criteria, key unknowns, review horizon, conviction |
+| analyst | or **no action**, with a reason code, when the case doesn't support a trade |
 | risk | concerns, the largest size it accepts, reasons |
 | pm | approve, resize or reject; size; exit triggers; reasons |
 
@@ -11,16 +13,28 @@ Sizes are target weights (the name's value after the trade as a fraction of NAV)
 the limit checker uses. A size an agent gives is its *choice*: the limit checker, not the model,
 sets the size that can trade (principle 11).
 
+**Choices, not facts (principle 10).** `p_thesis`, `upside`, `downside`, the size, conviction and
+every threshold are number fields: the analyst's own choices, labelled as choices wherever they
+are shown. `p_thesis` is an estimate, never a fact. Code reads it once: below
+`abstain.min_p_thesis` (config/agents.yaml) the debate turns the proposal into no action, whatever
+the prose says (NEBULA.md N3; `debate.abstention`). The schema doesn't know the threshold, so the
+model's own answer is stored as it was given.
+
 **Checked as part of grounding.** Some rules depend on the debate (the ticker, the digest's
 claim keys, the configured review horizons, the name's current weight). The debate sets them in
 `turn_rules` around each gateway call, and the schemas' validators read them, so an answer that
 breaks one fails schema validation inside the gateway: it is sent back once with the reason,
-then withheld, exactly like an invented number. Outside a debate (`turn_rules` unset) only the
-static rules apply.
+then withheld, exactly like an invented number. Inside a debate a proposal must also carry every
+decision field. Outside a debate (`turn_rules` unset) only the static rules apply, and the
+decision fields may be missing: a proposal stored before WT-64 still reads.
 
 **Exit triggers** are structured (`kind`, `threshold`) and stored in WT-26's grammar
 (`stop_loss:-0.15`), which the outcome reviews evaluate. A threshold is a number field, so it is
 the model's own choice in grounding's terms; its sign must make sense for its kind.
+
+**Kill criteria** say how the analyst would know the thesis is wrong. Each is either one of the
+proposal's exit triggers, named by kind (code evaluates it), or a condition a filing would show,
+in words (the next review reads it).
 """
 
 import json
@@ -33,7 +47,7 @@ from typing import Any, ClassVar, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from glint.contracts.enums import AgentRole, DecisionOutcome, TradeAction
+from glint.contracts.enums import AgentRole, DecisionOutcome, NoActionReason, TradeAction
 from glint.llm.prompts import Prompt, load_prompt
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
@@ -49,6 +63,30 @@ TriggerKind = Literal["stop_loss", "take_profit", "lag_spy"]
 
 SIZE_TOLERANCE = 1e-9
 """Weights within this of each other are the same weight (float noise, not a different trade)."""
+
+NO_ACTION_REASONS: dict[NoActionReason, str] = {
+    NoActionReason.MISSING_DATA: "a figure the thesis would rest on is missing or not meaningful",
+    NoActionReason.STALE_DATA: "the latest filing or price is too old to act on",
+    NoActionReason.CONFLICTING_FILINGS: "the filings' figures disagree with each other",
+    NoActionReason.LOW_PROBABILITY: "you can state a thesis but don't think it likely enough",
+    NoActionReason.NO_NEW_EVIDENCE: "nothing is new since the earlier decision on this company",
+}
+"""What each reason code means, as the analyst reads it: in the answer format and in its inputs
+(`allowed.no_action_reasons`). The codes are upper case, and grounding reads an upper-case word
+in an answer as a ticker unless the inputs hold it, so the inputs must carry them
+(tests/agents/test_no_action.py runs every code through the gateway)."""
+
+DECISION_FIELDS = (
+    "whats_new",
+    "valuation",
+    "case_against",
+    "p_thesis",
+    "upside",
+    "downside",
+    "kill_criteria",
+    "key_unknowns",
+)
+"""What WT-64 added to a proposal. Required inside a debate; null on proposals stored before."""
 
 
 @dataclass(frozen=True)
@@ -114,45 +152,163 @@ def _check_triggers(triggers: list[ExitTrigger]) -> list[ExitTrigger]:
     return triggers
 
 
-class AnalystAnswer(_Answer):
-    """The analyst's proposal (or its one revision)."""
+class KillCriterion(_Answer):
+    """One way the analyst would know the thesis is wrong: an exit trigger or a filing condition."""
 
+    exit_trigger: TriggerKind | None = Field(
+        description="One of your exit triggers, named by its kind: code evaluates it. Null when "
+        "this criterion is a filing condition."
+    )
+    filing_condition: str | None = Field(
+        description="What a filing would show if the thesis is wrong, in one sentence: the next "
+        "review reads it. Name the figure and the direction, using only figures the digest "
+        "shows. Null when this criterion is an exit trigger."
+    )
+
+    @model_validator(mode="after")
+    def _one_or_the_other(self) -> "KillCriterion":
+        words = (self.filing_condition or "").strip()
+        if self.filing_condition is not None and not words:
+            raise ValueError("a filing condition needs words")
+        if (self.exit_trigger is None) == (self.filing_condition is None):
+            raise ValueError(
+                "a kill criterion is an exit trigger or a filing condition: fill exactly one"
+            )
+        return self
+
+
+class KeyUnknown(_Answer):
+    """Something the analyst doesn't know that would change the call."""
+
+    question: str = Field(min_length=1, description="What you don't know, in one sentence")
+    resolved_by: str = Field(
+        min_length=1, description="The signal that would resolve it: a filing, a figure, a date"
+    )
+
+
+def _check_unknowns(unknowns: list[KeyUnknown] | None) -> list[KeyUnknown] | None:
+    for u in unknowns or []:
+        if not u.question.strip() or not u.resolved_by.strip():
+            raise ValueError("a key unknown needs a question and the signal that resolves it")
+    return unknowns
+
+
+class AnalystAnswer(_Answer):
+    """The analyst's proposal (or its one revision). The prose comes first, in a fixed order,
+    and the answer after it, so the model writes its reasons before its numbers."""
+
+    ticker: str = Field(description="The ticker under debate, as given")
+    whats_new: str | None = Field(
+        default=None,
+        description="What changed most recently, from the digest and the inputs: the latest "
+        "period against the one before, or since the earlier decision on this company if there "
+        "is one. Say so if nothing is new.",
+    )
+    thesis: str = Field(description="Why, in a short paragraph, from the inputs")
+    variant_view: str = Field(description="Where you differ from the obvious reading, and why")
+    valuation: str | None = Field(
+        default=None,
+        description="What the price asks you to believe, from the digest's own valuation "
+        "figures (multiples, comparable companies, the discounted cash flow and what the price "
+        "implies). No figure of your own.",
+    )
+    case_against: str | None = Field(
+        default=None,
+        description="The strongest case against this trade, as someone who disagrees would put "
+        "it, from the inputs",
+    )
     action: TradeAction = Field(
         description="buy (a new name), add (to a holding), trim (part of a holding) or sell (all)"
     )
-    ticker: str = Field(description="The ticker under debate, as given")
     size: float = Field(
         ge=0,
         le=1,
         description="Target weight after the trade, a fraction of NAV (0.05 = 5%). Your choice; "
         "the limit checker sets the size that can trade.",
     )
-    thesis: str = Field(description="Why, in a short paragraph, from the inputs")
-    variant_view: str = Field(description="Where you differ from the obvious reading, and why")
     cited_claims: list[str] = Field(
         min_length=1, description="Keys from the `claims` list that the thesis rests on"
     )
+    p_thesis: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        description="0 to 1: the probability that the thesis plays out by the review horizon. "
+        "Your estimate, never a fact. Give the number you believe: code turns a proposal with a "
+        "low one into no action.",
+    )
+    upside: float | None = Field(
+        default=None,
+        description="The price return over the review horizon in your good case, a fraction "
+        "above zero (0.25 = +25%). Your choice.",
+    )
+    downside: float | None = Field(
+        default=None,
+        description="The price return over the review horizon in your bad case, a fraction "
+        "between -1 and 0 (-0.2 = -20%). Your choice.",
+    )
     exit_triggers: list[ExitTrigger] = Field(min_length=1, max_length=3)
+    kill_criteria: list[KillCriterion] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=3,
+        description="One to three ways you would know the thesis is wrong",
+    )
+    key_unknowns: list[KeyUnknown] | None = Field(
+        default=None,
+        max_length=3,
+        description="Up to three things you don't know that would change the call; empty if none",
+    )
     review_horizon_days: int = Field(description="One of the allowed review horizons")
     conviction: float = Field(ge=0, le=1, description="0 to 1: your conviction. Your choice.")
 
     _triggers = field_validator("exit_triggers")(_check_triggers)
+    _unknowns = field_validator("key_unknowns")(_check_unknowns)
+
+    @model_validator(mode="after")
+    def _ranges_fit(self) -> "AnalystAnswer":
+        if self.upside is not None and not self.upside > 0:
+            raise ValueError("upside must be above zero")
+        if self.downside is not None and not -1 < self.downside < 0:
+            raise ValueError("downside must be between -1 and 0")
+        kinds = {t.kind for t in self.exit_triggers}
+        named = [k.exit_trigger for k in self.kill_criteria or [] if k.exit_trigger is not None]
+        if len(set(named)) != len(named):
+            raise ValueError("name each exit trigger in at most one kill criterion")
+        unknown = [k for k in named if k not in kinds]
+        if unknown:
+            raise ValueError(
+                f"kill criteria name exit triggers you didn't give: {unknown}; a kill criterion's"
+                " exit_trigger must be the kind of one of your exit_triggers"
+            )
+        return self
 
     @model_validator(mode="after")
     def _fits_the_debate(self) -> "AnalystAnswer":
         rules = active_rules()
         if rules is None:
             return self
-        if self.ticker.strip().upper() != rules.ticker.upper():
-            raise ValueError(f"ticker must be {rules.ticker}, the name under debate")
-        unknown = [k for k in self.cited_claims if k not in rules.claim_keys]
-        if unknown:
-            raise ValueError(f"cited_claims names keys that aren't in `claims`: {unknown}")
+        missing = [name for name in DECISION_FIELDS if getattr(self, name) is None]
+        if missing:
+            raise ValueError(f"a proposal needs every decision field; null: {missing}")
+        _check_ticker(self.ticker, rules)
+        _check_claims(self.cited_claims, rules)
         if self.review_horizon_days not in rules.review_horizons:
             allowed = ", ".join(str(h) for h in rules.review_horizons)
             raise ValueError(f"review_horizon_days must be one of {allowed}")
         _check_action(self.action, self.size, rules.current_weight)
         return self
+
+
+def _check_ticker(ticker: str, rules: TurnRules) -> None:
+    if ticker.strip().upper() != rules.ticker.upper():
+        raise ValueError(f"ticker must be {rules.ticker}, the name under debate")
+
+
+def _check_claims(cited: list[str], rules: TurnRules) -> None:
+    unknown = [k for k in cited if k not in rules.claim_keys]
+    if unknown:
+        raise ValueError(f"cited_claims names keys that aren't in `claims`: {unknown}")
 
 
 def _check_action(action: TradeAction, size: float, current: float) -> None:
@@ -168,6 +324,48 @@ def _check_action(action: TradeAction, size: float, current: float) -> None:
         raise ValueError("trim needs a holding and a size between zero and its current weight")
     if action is TradeAction.SELL and (not held or size > SIZE_TOLERANCE):
         raise ValueError("sell needs a holding and a size of zero")
+
+
+class NoActionAnswer(_Answer):
+    """The analyst's answer when the case doesn't support a trade: a normal answer (WT-64)."""
+
+    ticker: str = Field(description="The ticker under debate, as given")
+    whats_new: str = Field(
+        description="What changed most recently, from the digest and the inputs. Say so if "
+        "nothing is new."
+    )
+    explanation: str = Field(
+        min_length=1, description="Why no action, in a short paragraph, from the inputs"
+    )
+    reason: NoActionReason = Field(
+        description="One of the allowed reasons: "
+        + "; ".join(f"{code.value}: {meaning}" for code, meaning in NO_ACTION_REASONS.items())
+    )
+    cited_claims: list[str] = Field(
+        description="Keys from the `claims` list your explanation rests on; empty if none"
+    )
+    p_thesis: float | None = Field(
+        ge=0,
+        le=1,
+        description="0 to 1: the probability you give the best thesis you can state. Your "
+        "estimate, never a fact. Required for LOW_PROBABILITY; null when you can't form one.",
+    )
+    key_unknowns: list[KeyUnknown] = Field(
+        max_length=3,
+        description="Up to three things you don't know that would change the call; empty if none",
+    )
+
+    _unknowns = field_validator("key_unknowns")(_check_unknowns)
+
+    @model_validator(mode="after")
+    def _fits(self) -> "NoActionAnswer":
+        if self.reason is NoActionReason.LOW_PROBABILITY and self.p_thesis is None:
+            raise ValueError("LOW_PROBABILITY needs your p_thesis")
+        rules = active_rules()
+        if rules is not None:
+            _check_ticker(self.ticker, rules)
+            _check_claims(self.cited_claims, rules)
+        return self
 
 
 class RiskAnswer(_Answer):
@@ -210,15 +408,39 @@ ANSWERS: dict[AgentRole, type[_Answer]] = {
     AgentRole.RISK: RiskAnswer,
     AgentRole.PM: PmAnswer,
 }
-"""Each role's own answer: what a turn stores and the debate reads."""
+"""Each role's own answer: what a turn stores and the debate reads. An analyst's turn may store
+a `NoActionAnswer` instead: read a stored turn with `stored_answer`."""
+
+NO_ACTION_KEY = "no_action"
+"""The room answer's fourth key: the analyst's no action."""
+
+
+def is_no_action(output: Mapping[str, Any]) -> bool:
+    """Whether a stored analyst output is a `NoActionAnswer` (it has a reason and no action)."""
+    return "reason" in output and "action" not in output
+
+
+def stored_answer(role: AgentRole, output: Mapping[str, Any]) -> _Answer:
+    """A stored turn's output as its answer: the role's own, or the analyst's no action.
+
+    Only the static rules apply, whatever debate is running: a stored answer passed its own
+    debate's rules when it was given, and one stored before WT-64 has no decision fields."""
+    token = _RULES.set(None)
+    try:
+        if role is AgentRole.ANALYST and is_no_action(output):
+            return NoActionAnswer.model_validate(output)
+        return ANSWERS[role].model_validate(output)
+    finally:
+        _RULES.reset(token)
 
 
 class RoomAnswer(_Answer):
     """One answer format for every role (WT-54), so all three roles' requests send the same
     `output_config.format` and share one cached prefix: changing the format invalidates the
     prompt cache, and so would a system prompt per role. The role named in the inputs fills its
-    key and leaves the other two null; `_RoleAnswer` checks that, so a wrong-shaped answer fails
-    validation inside the gateway (sent back once with the reason, then withheld)."""
+    key and leaves the others null; the analyst may fill `no_action` instead of `analyst`
+    (WT-64). `_RoleAnswer` checks that, so a wrong-shaped answer fails validation inside the
+    gateway (sent back once with the reason, then withheld)."""
 
     analyst: AnalystAnswer | None = Field(
         description="Your proposal when the inputs' role is analyst; null otherwise"
@@ -227,6 +449,10 @@ class RoomAnswer(_Answer):
         description="Your answer when the inputs' role is risk; null otherwise"
     )
     pm: PmAnswer | None = Field(description="Your call when the inputs' role is pm; null otherwise")
+    no_action: NoActionAnswer | None = Field(
+        description="Only when the inputs' role is analyst and the case doesn't support a "
+        "trade: your no action, with `analyst` null. Null otherwise."
+    )
 
 
 class _RoleAnswer(RoomAnswer):
@@ -238,15 +464,28 @@ class _RoleAnswer(RoomAnswer):
     @model_validator(mode="after")
     def _only_this_role(self) -> "_RoleAnswer":
         mine = self.role.value
-        if getattr(self, mine) is None:
-            raise ValueError(f"the inputs' role is {mine}: answer under `{mine}`")
+        if self.role is AgentRole.ANALYST:
+            if self.analyst is None and self.no_action is None:
+                raise ValueError(
+                    "the inputs' role is analyst: answer under `analyst` (a proposal) or under"
+                    " `no_action`"
+                )
+            if self.analyst is not None and self.no_action is not None:
+                raise ValueError("answer under `analyst` or under `no_action`, not both")
+        else:
+            if getattr(self, mine) is None:
+                raise ValueError(f"the inputs' role is {mine}: answer under `{mine}`")
+            if self.no_action is not None:
+                raise ValueError(f"only the analyst answers `no_action`; leave it null for {mine}")
         filled = [r.value for r in AgentRole if r.value != mine and getattr(self, r.value)]
         if filled:
             raise ValueError(f"leave every key but `{mine}` null; {filled} filled")
         return self
 
     def own(self) -> _Answer:
-        """This role's answer."""
+        """This role's answer (for the analyst: its proposal, or its no action)."""
+        if self.role is AgentRole.ANALYST and self.no_action is not None:
+            return self.no_action
         answer = getattr(self, self.role.value)
         assert isinstance(answer, ANSWERS[self.role])
         return answer
@@ -278,8 +517,17 @@ _INPUTS_OPEN, _INPUTS_CLOSE = "<inputs>\n", "\n</inputs>"
 
 
 def room_answer(role: AgentRole, answer: Mapping[str, Any]) -> dict[str, Any]:
-    """`answer` in the room's one format: under `role`'s key, the other two null."""
-    return {r.value: (dict(answer) if r is role else None) for r in AgentRole}
+    """`answer` in the room's one format: under `role`'s key, every other key null."""
+    out: dict[str, Any] = {r.value: (dict(answer) if r is role else None) for r in AgentRole}
+    out[NO_ACTION_KEY] = None
+    return out
+
+
+def room_no_action(answer: Mapping[str, Any]) -> dict[str, Any]:
+    """The analyst's no action in the room's one format: under `no_action`, the roles null."""
+    out: dict[str, Any] = {r.value: None for r in AgentRole}
+    out[NO_ACTION_KEY] = dict(answer)
+    return out
 
 
 def request_role(request: Mapping[str, Any]) -> AgentRole | None:

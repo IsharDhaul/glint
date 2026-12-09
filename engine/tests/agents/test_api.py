@@ -164,6 +164,48 @@ def test_propose_stream_and_decide(
     assert [d["id"] for d in listed] == [started["id"]]
 
 
+def test_no_action_through_the_api(
+    client: TestClient, user_db: UserDatabase, transport: ScriptedTransport
+) -> None:
+    """A proposal below the threshold: the debate ends as `no_action`, the turn carries the typed
+    decision fields, the stream ends, and there is nothing to decide (WT-64)."""
+    assert client.post("/api/fund/init", json={"name": "Test fund"}).status_code == 200
+    _report(client, user_db)
+    cik = client.get(f"/api/companies/{TICKER}").json()["company"]["cik"]
+    transport.say(
+        AgentRole.ANALYST, analyst_answer(TICKER, claim_for(user_db, cik), size=0.1, p_thesis=0.4)
+    )
+    r = client.post("/api/room/proposals", json={"ticker": TICKER})
+    assert r.status_code == 202, r.text
+    debate = _wait(client, r.json()["debate"]["id"])
+    assert debate["status"] == "no_action" and debate["decision"] is None
+    assert debate["checks"] == []
+    [turn] = debate["turns"]
+    assert turn["grounded"] is True and turn["output"]["action"] == "buy"  # the model's answer
+    assert (turn["p_thesis"], turn["upside"], turn["downside"]) == (0.4, 0.3, -0.2)
+    assert turn["kill_criteria"] == [
+        {"kind": "exit_trigger", "trigger": "stop_loss:-0.15", "condition": None},
+        {"kind": "filing_condition", "trigger": None,
+         "condition": "Free cash flow turns negative."},
+    ]  # fmt: skip
+    assert turn["key_unknowns"][0]["resolved_by"] == "The next annual report."
+    na = turn["no_action"]
+    assert (na["reason"], na["forced"], na["min_p_thesis"]) == ("LOW_PROBABILITY", True, 0.55)
+
+    stream = client.get(f"/api/room/debates/{debate['id']}/events")
+    events = _events(stream.text)
+    assert [e["event"] for e in events] == ["turn", "status"]
+    assert events[-1]["status"] == "no_action"
+    assert events[0]["turn"]["no_action"]["forced"] is True
+
+    refused = client.post(f"/api/room/decisions/{debate['id']}", json={"outcome": "approve"})
+    assert refused.status_code == 422 and "no_action" in refused.json()["message"]
+    listed = client.get("/api/room/debates").json()["debates"]
+    assert [(d["id"], d["status"]) for d in listed] == [(debate["id"], "no_action")]
+    led = client.get("/api/fund/ledger?tail=1").json()["events"]
+    assert led[0]["event_type"] == "no_action" and led[0]["payload"]["reason"] == "LOW_PROBABILITY"
+
+
 def test_errors(client: TestClient, user_db: UserDatabase) -> None:
     r = client.post("/api/room/proposals", json={"ticker": TICKER})
     assert r.status_code == 404 and "fund" in r.json()["message"]

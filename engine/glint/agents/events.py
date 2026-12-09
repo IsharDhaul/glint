@@ -6,8 +6,9 @@ after grounding has passed or failed, so a turn event never carries text that co
 the check: a withheld turn's event has no output. Nothing streams token by token.
 
 The stream polls the rows, sends each new item once in the order it was written, sends a
-`status` event whenever the status changes, and ends when the debate is decided, blocked or
-withheld (or after `timeout` seconds, so an abandoned connection doesn't poll forever).
+`status` event whenever the status changes, and ends when the debate is decided, blocked,
+withheld or ended with no action (or after `timeout` seconds, so an abandoned connection
+doesn't poll forever).
 """
 
 import time
@@ -17,7 +18,9 @@ from glint.agents.store import DebateRecord
 from glint.contracts.enums import DebateStatus
 from glint.contracts.room import RoomEvent
 
-FINAL = frozenset({DebateStatus.DECIDED, DebateStatus.BLOCKED, DebateStatus.WITHHELD})
+FINAL = frozenset(
+    {DebateStatus.DECIDED, DebateStatus.BLOCKED, DebateStatus.WITHHELD, DebateStatus.NO_ACTION}
+)
 
 POLL_SECONDS = 0.5
 """How often a stream re-reads the debate's rows. Plumbing, not a threshold."""
