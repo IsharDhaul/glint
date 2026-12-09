@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -268,7 +270,7 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
   const reportHref = `/research/${encodeURIComponent(pitch.ticker)}`;
   return (
     <aside aria-label="Sources and sizing" className="space-y-4 text-label">
-      <section aria-labelledby="pitch-sources-h" className={`${CARD} p-4`}>
+      <Reveal as="section" aria-labelledby="pitch-sources-h" className={`${CARD} p-4`}>
         <h2 id="pitch-sources-h" className="text-label font-semibold text-ink">
           Numbers on this slide
         </h2>
@@ -306,8 +308,8 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
             .
           </p>
         )}
-      </section>
-      <section aria-labelledby="pitch-sizing-h" className={`${CARD} p-4`}>
+      </Reveal>
+      <Reveal as="section" aria-labelledby="pitch-sizing-h" className={`${CARD} p-4`}>
         <h2 id="pitch-sizing-h" className="text-label font-semibold text-ink">
           Sizing
         </h2>
@@ -317,8 +319,8 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
             <p key={line}>{line}</p>
           ))}
         </div>
-      </section>
-      <section aria-labelledby="pitch-about-h" className={`${CARD} space-y-1.5 p-4 text-meta text-muted`}>
+      </Reveal>
+      <Reveal as="section" aria-labelledby="pitch-about-h" className={`${CARD} space-y-1.5 p-4 text-meta text-muted`}>
         <h2 id="pitch-about-h" className="text-label font-semibold text-ink">
           About this pitch
         </h2>
@@ -335,7 +337,7 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
           .
         </p>
         <p>A pitch argues a case; only the fund&apos;s agents decide, inside the mandate.</p>
-      </section>
+      </Reveal>
     </aside>
   );
 }
@@ -365,6 +367,8 @@ export function PitchCanvas({ id }: { id: string }) {
   const missing = q.error instanceof ApiError && q.error.status === 404;
   const c = company.data?.company;
   useSkyOpen(); // slides are paper, the panel is on cards, the strip's numbers on the ground's colour
+  // The canvas with the slide is the page's primary card: the one box the sky points at, once it is drawn. No rail outside Home.
+  useSkyFocus(stage, { rail: false, disabled: !(pitch && report && current) });
 
   // Left and right move between slides, on the page and while presenting.
   useEffect(() => {

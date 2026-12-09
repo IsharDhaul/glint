@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
@@ -126,6 +128,9 @@ function Body({ f }: { f: FilingText }) {
   const { found, absent } = keywordSplit(f);
   const sizes = sectionSizes(f);
   const edgar = sourceHref(f.url);
+  // The risk list is the page's primary card: the one box the sky points at. No rail outside Home.
+  const primary = useRef<HTMLDivElement>(null);
+  useSkyFocus(primary, { rail: false, disabled: groups.length === 0 });
   return (
     <>
       <Part stage="Business" about="In one line, in the company's own words.">
@@ -189,7 +194,8 @@ function Body({ f }: { f: FilingText }) {
         {groups.length === 0 ? (
           <Missing>{nullReasonText(f.risk_headings_null_reason)}</Missing>
         ) : (
-          <div className={`${CARD} max-w-200 space-y-7 p-5`}>
+          <Reveal className="max-w-200">
+          <div ref={primary} className={`${CARD} space-y-7 p-5`}>
             <p className="text-label text-ink-soft">
               <span className="num font-semibold text-ink">
                 {formatCount(risks)}
@@ -211,6 +217,7 @@ function Body({ f }: { f: FilingText }) {
               </div>
             ))}
           </div>
+          </Reveal>
         )}
       </Part>
 
@@ -223,7 +230,8 @@ function Body({ f }: { f: FilingText }) {
         ) : (
           <>
             {found.length > 0 && (
-              <ul className={`${CARD} max-w-200 divide-y divide-line px-4`}>
+              <Reveal className="max-w-200">
+              <ul className={`${CARD} divide-y divide-line px-4`}>
                 {found.map((k) => (
                   <li
                     key={k.keyword}
@@ -247,6 +255,7 @@ function Body({ f }: { f: FilingText }) {
                   </li>
                 ))}
               </ul>
+              </Reveal>
             )}
             {absent.length > 0 && (
               <p className="mt-4 text-label text-ink-soft">
@@ -261,7 +270,8 @@ function Body({ f }: { f: FilingText }) {
         stage="Sections"
         about="Every section of the filing, with its length. The longest sections are where the company had the most to say."
       >
-        <ol className={`${CARD} max-w-200 space-y-2 p-5`}>
+        <Reveal className="max-w-200">
+        <ol className={`${CARD} space-y-2 p-5`}>
           {sizes.map(({ section, chars, share }) => (
             <li
               key={`${section.document}-${section.key}`}
@@ -287,13 +297,15 @@ function Body({ f }: { f: FilingText }) {
             </li>
           ))}
         </ol>
+        </Reveal>
       </Part>
 
       <Part stage="Details" about="Accession, documents, dates.">
         <h3 className="font-display text-headline font-medium text-ink">
           The fine print
         </h3>
-        <dl className={`${CARD} mt-4 max-w-200 px-5 py-3 text-label`}>
+        <Reveal className="mt-4 max-w-200">
+        <dl className={`${CARD} px-5 py-3 text-label`}>
           <Fact label="Filing">
             {f.form} filed{" "}
             <DateText iso={f.filed}>{formatDate(f.filed)}</DateText>
@@ -325,6 +337,7 @@ function Body({ f }: { f: FilingText }) {
             Extractor <Id>{f.extractor_version}</Id>; no model was used.
           </Fact>
         </dl>
+        </Reveal>
         <p className="mt-4 max-w-160 text-label text-ink-soft">
           Every quotation above is the document&apos;s text at a recorded
           position, unchanged.

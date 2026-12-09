@@ -1,5 +1,6 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { useQueries } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -8,6 +9,7 @@ import { countWordCapital } from "@/components/library/count";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useMetrics, usePresets, useSnapshot } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
@@ -60,6 +62,7 @@ export function PresetGallery() {
   // The title counts the presets the API lists; until it answers the title carries no count.
   const n = list.data ? summaries.length : null;
   const title = n === null ? "Starting screens" : `${countWordCapital(n)} starting ${n === 1 ? "screen" : "screens"}`;
+  useSkyOpen(); // the presets are cards; each group count sits on a chip of the ground colour
 
   return (
     <main>
@@ -97,7 +100,7 @@ export function PresetGallery() {
               <h2 id={`g-${g.id}`} className="text-section font-semibold text-ink-soft">
                 {g.title}
               </h2>
-              <span className="num text-meta text-muted">{formatCount(g.items.length)}</span>
+              <span className="num rounded-control bg-ground px-1 text-meta text-muted">{formatCount(g.items.length)}</span>
             </div>
             {g.note && <p className="max-w-3xl text-label text-ink-soft">{g.note}</p>}
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -137,7 +140,7 @@ function PresetCard({ preset, defs, engine }: { preset: Preset; defs: Map<string
 
   return (
     // The title's link stretches over the whole card (after:inset-0); the one other control sits above it.
-    <article
+    <Reveal as="article"
       aria-labelledby={id}
       className="group relative flex h-full flex-col gap-3 rounded-panel bg-paper p-panel transition-colors duration-150 ease-out hover:bg-dune/50 has-[a:focus-visible]:shadow-[var(--focus-ring)]"
     >
@@ -218,6 +221,6 @@ function PresetCard({ preset, defs, engine }: { preset: Preset; defs: Map<string
         Open in the screener
         <Icon name="chevron-right" className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
       </span>
-    </article>
+    </Reveal>
   );
 }

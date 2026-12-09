@@ -7,6 +7,7 @@ import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -70,16 +71,23 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
         <p className="text-label text-muted">Nothing in the plain view: this section is narrative, and this report has none.</p>
       ) : null}
       {section.key === "numbers" && <RevenueConstellation ticker={report.ticker} />}
+      {/* Each card rises as it enters, tied to scroll (MOTION.md §5); shown at once without the sky or under reduced motion. */}
       {figures.length > 0 && (
-        <ul aria-label={`${section.title}: figures`} className={`divide-y divide-line px-4 ${CARD}`}>
-          {figures.map((c) => (
-            <ClaimRow key={c.id} c={c} names={names} />
-          ))}
-        </ul>
+        <Reveal>
+          <ul aria-label={`${section.title}: figures`} className={`divide-y divide-line px-4 ${CARD}`}>
+            {figures.map((c) => (
+              <ClaimRow key={c.id} c={c} names={names} />
+            ))}
+          </ul>
+        </Reveal>
       )}
-      {section.key === "valuation" && <ValuationPanel ticker={report.ticker} />}
+      {section.key === "valuation" && (
+        <Reveal>
+          <ValuationPanel ticker={report.ticker} />
+        </Reveal>
+      )}
       {history.length > 0 && (
-        <div className={`space-y-4 p-4 ${CARD}`}>
+        <Reveal className={`space-y-4 p-4 ${CARD}`}>
           {history.map((h) => (
             <div key={h.metric}>
               <h3 className="text-label font-semibold text-ink">{names.get(h.metric)?.name ?? h.metric.replaceAll("_", " ")}, by fiscal year</h3>
@@ -93,7 +101,7 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
               <p className="mt-1 text-meta text-muted">{claimSource(h.points.at(-1)!, names)}</p>
             </div>
           ))}
-        </div>
+        </Reveal>
       )}
     </section>
   );

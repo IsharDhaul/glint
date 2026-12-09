@@ -1,10 +1,13 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useId, useState, useSyncExternalStore } from "react";
+import { type FormEvent, type ReactNode, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { ReduceMotionToggle } from "@/components/PrefsToggles";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
@@ -24,18 +27,25 @@ const DENSITIES = [
   { value: "comfortable", label: "Roomy" },
 ] as const;
 
-/** A settings section: its name and what it is on the left, its content on the right. */
-function Section({ id, title, about, children }: { id: string; title: string; about: string; children: ReactNode }) {
+/**
+ * A settings section: its name and what it is on the left, its content on the right. It rises as
+ * it enters (MOTION.md §5). `primary` is the one section the sky points at: the mandate.
+ */
+function Section({ id, title, about, primary = false, children }: { id: string; title: string; about: string; primary?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
-    <section aria-labelledby={id} className="grid gap-x-12 gap-y-5 border-t border-line py-9 md:grid-cols-[16rem_minmax(0,1fr)]">
-      <div>
-        <h2 id={id} className="font-display text-title font-medium text-ink">
-          {title}
-        </h2>
-        <p className="mt-1.5 text-label text-ink-soft">{about}</p>
+    <Reveal as="section" aria-labelledby={id} className="border-t border-line py-9">
+      <div ref={box} className="grid gap-x-12 gap-y-5 md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div>
+          <h2 id={id} className="font-display text-title font-medium text-ink">
+            {title}
+          </h2>
+          <p className="mt-1.5 text-label text-ink-soft">{about}</p>
+        </div>
+        <div className="min-w-0 text-label">{children}</div>
       </div>
-      <div className="min-w-0 text-label">{children}</div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -47,7 +57,7 @@ function Row({ label, hint, value }: { label: string; hint?: ReactNode; value: R
         {label}
         {hint && <span className="block text-meta text-muted">{hint}</span>}
       </span>
-      <span className="num min-w-14 rounded-control border border-line-strong px-3 py-1.5 text-right text-ink">{value}</span>
+      <span className="num min-w-14 rounded-control border border-line-strong bg-well px-3 py-1.5 text-right text-ink">{value}</span>
     </li>
   );
 }
@@ -138,7 +148,7 @@ function MandateSection() {
   const [editing, setEditing] = useState(false);
   const m = mandate.data?.mandate;
   return (
-    <Section id="settings-mandate" title="Mandate" about="The limits every trade is checked against, twice. A change makes a new version; decisions already made keep the version they were made under.">
+    <Section id="settings-mandate" title="Mandate" primary about="The limits every trade is checked against, twice. A change makes a new version; decisions already made keep the version they were made under.">
       {fund.error || mandate.error ? (
         <ErrorState source="The mandate" onRetry={() => void (fund.error ? fund.refetch() : mandate.refetch())} />
       ) : !fund.data || (hasFund && !m) ? (
@@ -220,6 +230,8 @@ function BudgetSection() {
         </div>
       ) : (
         <>
+          {/* The spend sits in a well (DUNE.md §3), so its figures are never straight on the sky. */}
+          <div className="rounded-control bg-well p-4">
           <p className="flex justify-between gap-3">
             <span className="text-ink-soft">
               Month from <DateText iso={u.month}>{formatDate(u.month)}</DateText>
@@ -250,6 +262,7 @@ function BudgetSection() {
               <dd className="num inline font-semibold text-ink">{formatCount(u.cache_hits)}</dd>
             </div>
           </dl>
+          </div>
           {!u.model_available && <p className="mt-3 text-meta text-muted">No API key is set, so no model can be called and nothing can be spent.</p>}
         </>
       )}
@@ -327,6 +340,7 @@ function DataSection() {
  * behaves, and changing it writes a new version, never an edit.
  */
 export function SettingsPage() {
+  useSkyOpen(); // every value sits in a well: the boxed values, and the spend block
   return (
     <main>
       <PageHeader photo="settings" title="Settings" lead="Your mandate, your budget and the rules the agents cannot change." />

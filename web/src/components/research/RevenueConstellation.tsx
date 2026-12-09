@@ -2,7 +2,9 @@
 
 import { LinePath } from "@visx/shape";
 import Link from "next/link";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useRef } from "react";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { Id } from "@/components/ui/Type";
@@ -33,6 +35,10 @@ export function RevenueConstellation({ ticker }: { ticker: string }) {
   const growth = useHistory(ticker, GROWTH);
   const stars = useMemo(() => constellation(fiscalYears(revenue.data?.points ?? [], growth.data?.points ?? [])), [revenue.data, growth.data]);
   const caption = useId();
+  const box = useRef<HTMLElement>(null);
+  // Registered once the figure is drawn (the hook reads the ref when `disabled` turns false). No rail outside Home.
+  const drawn = Boolean(revenue.data && growth.data) && !revenue.error && !growth.error && stars.length >= 2;
+  useSkyFocus(box, { rail: false, disabled: !drawn });
 
   if (revenue.error || growth.error) {
     return <ErrorState source="Revenue by fiscal year" onRetry={() => void Promise.all([revenue.refetch(), growth.refetch()])} />;
@@ -52,7 +58,10 @@ export function RevenueConstellation({ ticker }: { ticker: string }) {
   const build = revenue.data.build_id;
 
   return (
-    <figure aria-labelledby={caption} data-constellation className="flex flex-wrap items-center gap-6 rounded-panel bg-paper-sky p-5 shadow-card ring-1 ring-line">
+    // The card rises as it enters (MOTION.md §5) and is the report's primary card: the one box the
+    // sky points at. The figure holds still inside it, so its box is measured where it belongs.
+    <Reveal>
+    <figure ref={box} aria-labelledby={caption} data-constellation className="flex flex-wrap items-center gap-6 rounded-panel bg-paper-sky p-5 shadow-card ring-1 ring-line">
       <svg
         viewBox={`0 0 ${BOX.width} ${BOX.height}`}
         role="img"
@@ -121,5 +130,6 @@ export function RevenueConstellation({ ticker }: { ticker: string }) {
         .
       </figcaption>
     </figure>
+    </Reveal>
   );
 }

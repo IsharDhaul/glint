@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, type ReactNode } from "react";
+import { useId, useMemo, useRef, type ReactNode } from "react";
 import { PriceChart, type PriceSeries } from "@/components/charts/PriceChart";
 import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Icon } from "@/components/ui/Icon";
 import { NullValue } from "@/components/ui/NullValue";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
@@ -17,25 +19,33 @@ import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatScore
 import type { CellNote } from "@/lib/notes";
 import { Ledger } from "./Ledger";
 
-function Card({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+/**
+ * A card: it rises as it enters (MOTION.md §5). `primary` is the one card the sky points at
+ * (the value chart); the inner box is what is measured, since it holds still inside the reveal.
+ */
+function Card({ title, note, primary = false, children }: { title: string; note?: ReactNode; primary?: boolean; children: ReactNode }) {
   const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
-    <section aria-labelledby={id} className="space-y-4 rounded-panel border border-line bg-paper p-5 shadow-card">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={id} className="font-display text-title font-medium text-ink">
-          {title}
-        </h2>
-        {note && <p className="text-meta text-muted">{note}</p>}
+    <Reveal as="section" aria-labelledby={id}>
+      <div ref={box} className="space-y-4 rounded-panel border border-line bg-paper p-5 shadow-card">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id={id} className="font-display text-title font-medium text-ink">
+            {title}
+          </h2>
+          {note && <p className="text-meta text-muted">{note}</p>}
+        </div>
+        {children}
       </div>
-      {children}
-    </section>
+    </Reveal>
   );
 }
 
 function Kpi({ label, value, lines }: { label: string; value: ReactNode; lines: ReactNode[] }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-panel border border-line bg-paper p-5 shadow-card">
+    <Reveal as="section" aria-labelledby={id} className="rounded-panel border border-line bg-paper p-5 shadow-card">
       <h2 id={id} className="text-label text-ink-soft">
         {label}
       </h2>
@@ -45,7 +55,7 @@ function Kpi({ label, value, lines }: { label: string; value: ReactNode; lines: 
           <li key={i}>{l}</li>
         ))}
       </ul>
-    </section>
+    </Reveal>
   );
 }
 
@@ -241,7 +251,7 @@ export function FundPage() {
               />
             </div>
 
-            <Card title="Value against SPY" note="Both lines are % change from the fund's first session. Price only.">
+            <Card title="Value against SPY" primary note="Both lines are % change from the fund's first session. Price only.">
               {nav.error ? (
                 <ErrorState source="The fund's value history" onRetry={() => void nav.refetch()} />
               ) : !nav.data ? (

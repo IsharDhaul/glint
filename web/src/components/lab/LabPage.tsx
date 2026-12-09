@@ -1,10 +1,13 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PreviewFrame } from "@/components/ui/PreviewFrame";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Surface } from "@/components/ui/Surface";
 import { DateText } from "@/components/ui/Type";
@@ -26,10 +29,16 @@ const useLabSample = () => useQuery({ queryKey: ["lab-sample", "report"], queryF
 const useRoomSample = () => useQuery({ queryKey: ["lab-sample", "room"], queryFn: async () => (await import("../../../mocks/room.json")).default as unknown as RoomSample, ...STATIC });
 const useLedgerSample = () => useQuery({ queryKey: ["lab-sample", "ledger"], queryFn: async () => (await import("../../../mocks/fund_ledger.json")).default.events as unknown as LedgerEvent[], ...STATIC });
 
-/** One preview: what is being built and what it still needs on the left, the replay on the right. */
-function Preview({ id, title, status, children, needs, about }: { id: string; title: string; status: string; about: ReactNode; needs: string[]; children: ReactNode }) {
+/**
+ * One preview: what is being built and what it still needs on the left, the replay on the right.
+ * It rises as it enters (MOTION.md §5). `primary` is the one preview the sky points at: the first.
+ */
+function Preview({ id, title, status, children, needs, about, primary = false }: { id: string; title: string; status: string; about: ReactNode; needs: string[]; primary?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
-    <section aria-labelledby={id} className="grid gap-x-12 gap-y-6 border-t border-line py-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <Reveal as="section" aria-labelledby={id} className="border-t border-line py-12">
+      <div ref={box} className="grid gap-x-12 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <div>
         <p className="text-meta font-semibold text-brand">{status}</p>
         <h2 id={id} className="mt-1 font-display text-title font-medium text-ink">
@@ -46,7 +55,8 @@ function Preview({ id, title, status, children, needs, about }: { id: string; ti
       <Surface kind="lift" className="min-w-0 self-start p-5 sm:p-6">
         {children}
       </Surface>
-    </section>
+      </div>
+    </Reveal>
   );
 }
 
@@ -194,6 +204,7 @@ function DigestPreview() {
  * can be paused and stops after three loops; reduced motion shows the final frame.
  */
 export function LabPage() {
+  useSkyOpen(); // every figure is inside a preview panel, which is a lifted surface
   return (
     <main>
       <PageHeader
@@ -204,6 +215,7 @@ export function LabPage() {
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         <Preview
           id="lab-report"
+          primary
           status="Next"
           title="Ask for a written report from the page"
           about={
