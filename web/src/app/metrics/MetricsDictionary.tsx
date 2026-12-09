@@ -101,6 +101,8 @@ export function MetricsDictionary() {
             className={`h-7 rounded-control px-2.5 text-label ${cat === c ? "bg-dune text-ink-soft" : "text-muted hover:text-ink-soft"}`}
           >
             {c === "all" ? "All" : CATEGORY_LABEL[c]}
+            {/* How many metrics the registry has in the category (the Metrics artboard). */}
+            {all.length > 0 && <span className="num ml-1.5 text-meta text-muted">{formatCount(c === "all" ? all.length : all.filter((m) => m.category === c).length)}</span>}
           </button>
         ))}
       </div>
@@ -171,7 +173,12 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
         </button>
       </div>
 
-      {m.tells_you && <p className="max-w-prose text-prose text-ink-soft">{m.tells_you}</p>}
+      {m.tells_you && (
+        <div className="max-w-prose">
+          <h3 className="text-label font-medium text-muted">Tells you</h3>
+          <p className="text-prose text-ink-soft">{m.tells_you}</p>
+        </div>
+      )}
 
       <div className="space-y-1">
         <h3 className="text-label font-medium text-muted">Formula</h3>
@@ -181,7 +188,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
 
       {m.misleads && (
         <div className="max-w-prose border-l-2 border-caution pl-3">
-          <h3 className="text-label font-medium text-muted">When it misleads</h3>
+          <h3 className="text-label font-medium text-muted">Can mislead</h3>
           <p className="text-label text-ink-soft">{m.misleads}</p>
         </div>
       )}

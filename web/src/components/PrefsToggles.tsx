@@ -94,10 +94,13 @@ export function DensityToggle() {
   );
 }
 
-/** Settings on the top bar: row density, the keyboard map and the settings page. The light theme
- * is parked (docs/decisions/WT-41.md): it has no switch, and a stored choice still applies. */
+/** Settings on the top bar: row density, Reduce motion, the keyboard map and the settings page.
+ * Reduce motion is the same choice as the switch on the Settings page (MOTION.md §12), one click
+ * from any page. The light theme is parked (docs/decisions/WT-41.md): it has no switch, and a
+ * stored choice still applies. */
 export function SettingsMenu() {
   const density = useHtmlAttr<Density>("density", "compact");
+  const reduce = useReduceMotionPref();
   const router = useRouter();
   return (
     <Menu
@@ -106,6 +109,7 @@ export function SettingsMenu() {
       items={[
         { id: "compact", label: "Compact rows", checked: density === "compact", onSelect: () => applyPref("density", "compact", DENSITY_KEY) },
         { id: "comfortable", label: "Comfortable rows", checked: density === "comfortable", onSelect: () => applyPref("density", "comfortable", DENSITY_KEY) },
+        { id: "reduce-motion", kind: "checkbox", label: "Reduce motion", hint: "A still sky and no animation", checked: reduce, onSelect: () => applyReduceMotion(!reduce) },
         { id: "shortcuts", label: "Keyboard shortcuts", hint: "Press ? anywhere", onSelect: () => sendCommand({ kind: "show-shortcuts" }) },
         { id: "all", label: "All settings", onSelect: () => router.push("/settings") },
       ]}

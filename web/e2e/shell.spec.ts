@@ -65,12 +65,13 @@ test.describe("wide screens", () => {
     await expect(page.getByRole("region", { name: "Not built yet" })).toHaveCount(0);
   });
 
-  test("the Library has four doors, each on its own photo", async ({ page }) => {
+  test("the Library has four tiles, each a plain card that opens its page", async ({ page }) => {
     await page.goto("/library?mock=ok");
     await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
-    const doors = page.getByRole("main").getByRole("listitem");
-    await expect(doors.getByRole("heading")).toHaveText(["Saved", "Presets", "Metrics", "How Glint works"]);
-    await doors.getByRole("link", { name: /^Metrics/ }).click();
+    const tiles = page.getByRole("main").getByRole("listitem");
+    await expect(tiles.getByRole("heading")).toHaveText(["Saved screens", "Presets", "Metrics", "How Glint works"]);
+    await expect(page.getByRole("main").locator("[data-backdrop]")).toHaveCount(1); // the header band only: no photo doors
+    await tiles.getByRole("link", { name: /Every figure Glint computes/ }).click();
     await expect(page).toHaveURL(/\/metrics/);
   });
 

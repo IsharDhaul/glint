@@ -45,16 +45,19 @@ test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
   await expect(page.getByRole("article", { name: "ROIC" })).toBeVisible();
   expect(await page.getByRole("article").count()).toBeLessThan(total);
   await page.getByRole("searchbox", { name: "Search metrics" }).fill("");
+  // Each tab carries its count from the registry; "All" is the whole dictionary.
+  await expect(page.getByRole("tab", { name: "All" })).toHaveText(`All${total}`);
   await page.getByRole("tab", { name: "Valuation" }).click();
   await expect(page.getByRole("tab", { name: "Valuation" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Valuation" })).toHaveText(`Valuation${await page.getByRole("article").count()}`);
   for (const t of await page.getByRole("article").allTextContents()) expect(t).toContain("Valuation");
   await expect(page.getByRole("article", { name: "P/E (TTM)" })).toContainText("Not meaningful (n/m) for");
 
   await page.goto("/metrics?mock=ok#gross_margin");
   await expect(page.locator("#gross_margin")).toBeInViewport();
-  // An entry: what it tells you, the formula in mono, when it misleads; no reason codes.
+  // An entry: what it tells you, the formula in mono, how it can mislead; no reason codes.
   const fcf = page.getByRole("article", { name: "FCF yield" });
-  await expect(fcf).toContainText("When it misleads");
+  await expect(fcf.getByRole("heading", { level: 3 })).toHaveText(["Tells you", "Formula", "Can mislead"]);
   await expect(fcf.locator(".font-code").first()).toHaveText("fcf_ttm / market_cap");
   for (const t of await page.getByRole("article").allTextContents()) expect(t).not.toMatch(/\b[A-Z]{2,}(?:_[A-Z]+)+\b|metric_history|§/);
   // Inputs that are metrics link to their entries.

@@ -3,7 +3,19 @@
 import { Icon } from "@/components/ui/Icon";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export type MenuItem = { id: string; label: ReactNode; hint?: ReactNode; checked?: boolean; onSelect: () => void };
+export type MenuItem = {
+  id: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  /** Set on an item that holds a choice; left out on an item that does something. */
+  checked?: boolean;
+  /**
+   * What a checked item is. "radio" (the default): one of a set, where choosing it unchooses the
+   * others. "checkbox": an on/off setting by itself (Reduce motion), announced as a checkbox.
+   */
+  kind?: "radio" | "checkbox";
+  onSelect: () => void;
+};
 
 /**
  * Menu button (WAI-ARIA menu pattern): Enter/Space/↓ opens and focuses the first item,
@@ -94,7 +106,7 @@ export function Menu({
                 itemRefs.current[i] = el;
               }}
               type="button"
-              role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+              role={item.checked === undefined ? "menuitem" : item.kind === "checkbox" ? "menuitemcheckbox" : "menuitemradio"}
               aria-checked={item.checked}
               tabIndex={-1}
               onClick={() => {
@@ -103,11 +115,17 @@ export function Menu({
               }}
               className="flex w-full items-start gap-2 rounded-in-sheet px-2.5 py-1.5 text-left text-label text-ink-soft hover:bg-dune/50 focus:bg-dune/50"
             >
-              {item.checked !== undefined && (
-                <span aria-hidden className="w-3 shrink-0 text-brand">
-                  {item.checked ? <Icon name="check" /> : null}
-                </span>
-              )}
+              {item.checked !== undefined &&
+                (item.kind === "checkbox" ? (
+                  // A box that is filled when on, so an on/off setting never reads as one of the choices above it.
+                  <span aria-hidden className={`mt-0.5 inline-flex size-3.5 shrink-0 items-center justify-center rounded-control border ${item.checked ? "border-brand bg-brand text-on-brand" : "border-line-strong"}`}>
+                    {item.checked ? <Icon name="check" /> : null}
+                  </span>
+                ) : (
+                  <span aria-hidden className="w-3 shrink-0 text-brand">
+                    {item.checked ? <Icon name="check" /> : null}
+                  </span>
+                ))}
               <span className="min-w-0">
                 <span className="block">{item.label}</span>
                 {item.hint && <span className="block text-meta text-muted">{item.hint}</span>}
