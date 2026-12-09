@@ -16,6 +16,7 @@ import { formatCount, formatValue } from "@/lib/format";
 import type { MetricDefinition, ResultRow, Screen } from "@/lib/screen/types";
 import { columnDef, type ColumnDef } from "./columns";
 import { sortKeys } from "./sort";
+import { STANDARD_LABEL, type Standard } from "./standards";
 
 // Table settings (decisions file): core features only. Sorting is server-side because the API
 // applies `limit` after sorting, so the table never re-orders rows itself.
@@ -51,6 +52,7 @@ export const ResultsTable = memo(function ResultsTable({
   onPin,
   percentile,
   compact = false,
+  standard,
 }: {
   rows: ResultRow[];
   total: number;
@@ -81,6 +83,8 @@ export const ResultsTable = memo(function ResultsTable({
   percentile?: (metric: string, cik: string) => number | null;
   /** Phones: no rank or badge columns (the caller passes ticker, name, score and one metric). */
   compact?: boolean;
+  /** A row's accounting standard (standards.ts); IFRS rows are marked beside the ticker. */
+  standard?: (row: ResultRow) => Standard | null;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   // Touch screens keep a "hover" after a tap, which would leave one row's tick showing.
@@ -281,6 +285,15 @@ export const ResultsTable = memo(function ResultsTable({
                             className="sticky-col num sticky left-0 z-10 bg-paper px-cell text-left font-semibold whitespace-nowrap text-brand group-hover:bg-row-hover group-focus-visible:bg-dune group-aria-selected:bg-dune"
                           >
                             {r.ticker}
+                            {standard?.(r) === "ifrs-full" && (
+                              <abbr
+                                data-standard="ifrs-full"
+                                title="Reports under IFRS, not US GAAP: some items are defined differently"
+                                className="ml-1.5 rounded-control px-1 align-[1px] font-words text-meta font-medium text-caution no-underline ring-1 ring-caution/40 ring-inset"
+                              >
+                                {STANDARD_LABEL["ifrs-full"]}
+                              </abbr>
+                            )}
                             {pinned.includes(r.ticker) && (
                               <span className="ml-1 text-meta text-brand" title="Pinned for comparison">
                                 <Icon name="pin" label="pinned" />

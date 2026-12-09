@@ -16,7 +16,7 @@ import { nextSort, responseBadges, responseColumns, setColumns, userColumns, wit
 import { effectiveUniverse } from "@/lib/screen/defaults";
 import { metricMap } from "@/lib/screen/describe";
 import { addFilter, addOrGroup, getAt, newCondition, removeAt, runnable, unitOf, updateAt, type NodePath } from "@/lib/screen/filters";
-import { isGroup, type Condition, type Group, type MetricDefinition, type Screen } from "@/lib/screen/types";
+import { isGroup, type Condition, type Group, type MetricDefinition, type ResultRow, type Screen } from "@/lib/screen/types";
 import { stepLabel } from "@/lib/screen/funnel";
 import { MAX_PINNED, shareUrl } from "@/lib/screen/url";
 import { useUiUrlState } from "@/lib/screen/useUiUrlState";
@@ -41,6 +41,7 @@ import { relaxCondition } from "@/lib/screen/relax";
 import { describeThreshold } from "@/lib/screen/nearMiss";
 import { ResultsTable } from "./ResultsTable";
 import { StatusBanner } from "./StatusBanner";
+import { standardMix, standardOf } from "./standards";
 import { SaveScreenDialog } from "./SaveScreenDialog";
 import { Toolbar } from "./Toolbar";
 
@@ -340,6 +341,11 @@ export function Screener() {
     return engine && row !== undefined ? engine.sectorPercentile(run.screen.universe, metric, row) : null;
   });
 
+  // Principle 7: say so when the rows shown mix US GAAP and IFRS companies (standards.ts).
+  const standardFor = useStableCallback((r: ResultRow) => standardOf(r, engine?.store));
+  const shownRows = liveFull?.results ?? deferredData?.results ?? data?.results;
+  const mix = useMemo(() => standardMix(shownRows ?? [], engine?.store), [shownRows, engine]);
+
   // The drawer flicks through results in table order (j/k, "12 of 139").
   const tableRowsForOrder = liveFull?.results ?? deferredData?.results;
   const resultOrder = useMemo(() => (tableRowsForOrder ?? []).map((r) => r.ticker), [tableRowsForOrder]);
@@ -542,6 +548,17 @@ export function Screener() {
             </ul>
           )}
 
+          {data && data.total > 0 && mix.mixed && (
+            <p role="note" data-testid="standards-warning" className="flex items-baseline gap-1.5 text-meta text-caution">
+              <Icon name="warning" />
+              <span>
+                These results mix US GAAP and IFRS companies (<span className="num">{formatCount(mix.counts["us-gaap"])}</span> US GAAP,{" "}
+                <span className="num">{formatCount(mix.counts["ifrs-full"])}</span> IFRS, marked beside the ticker). The two standards define some items differently, so read
+                figures across them with care rather than as a straight ranking.
+              </span>
+            </p>
+          )}
+
           {data ? (
             <div>
               {data.total === 0 ? (
@@ -567,6 +584,7 @@ export function Screener() {
                   pinned={pinnedList}
                   onPin={togglePin}
                   percentile={percentileOf}
+                  standard={standardFor}
                   actions={phone ? phoneMetricPicker : columnPicker}
                 />
               )}
