@@ -1,0 +1,1320 @@
+# Hand-labelled guidance in 20 real earnings press releases (WT-65 step 5).
+#
+# Each release is the 8-K exhibit Glint recognises as the press release. Its text is split into
+# units as `glint evidence` splits it (sentences, and data-table rows whole). A unit listed under
+# `guidance` carries its true label; a unit under `ambiguous` is left out of the score (a table
+# header, an introduction to a table, a reconciliation of a target already listed, a headline that
+# names no measure, a figure whose direction the release doesn't settle). Every other unit is not
+# guidance. `start` is the unit's offset in the release's plain text (WT-24's blocks.py) and `text`
+# is the unit verbatim: the eval checks both, so a change to how units are cut fails loudly
+# instead of scoring the wrong sentence.
+#
+# Labelled by the WT-65 build session (Claude Opus 5.5) from the release text alone, before any
+# model labelled it, using the definitions in engine/glint/evidence/prompts/evidence_guidance.md.
+# Not yet reviewed by a person: docs/decisions/WT-65.md.
+version: 1
+releases:
+- ticker: ADBE
+  cik: 0000796343
+  accession: 0000796343-26-000147
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: adbe-20260910.htm
+  document: adbeex991q326.htm
+  company: ADOBE INC.
+  guidance:
+  - label: raised
+    start: 1138
+    text: “Adobe delivered double-digit revenue and EPS growth in Q3 and we're raising full year revenue
+      and EPS targets,” said Steve Day, senior vice president and interim CFO, Adobe.
+  - label: issued
+    start: 2916
+    text: "Total revenue\t$6.80 billion to $6.85 billion"
+  - label: issued
+    start: 2961
+    text: "Business Professionals & Consumers subscription revenue\t$1.93 billion to $1.95 billion"
+  - label: issued
+    start: 3048
+    text: "Creative & Marketing Professionals subscription revenue\t$4.665 billion to $4.695 billion"
+  - label: issued
+    start: 3137
+    text: "Earnings per share1\tGAAP: $4.65 to $4.70\tNon-GAAP: $6.30 to $6.35"
+  - label: issued
+    start: 3203
+    text: 1Targets assume non-GAAP operating margin of ~44.0%, GAAP tax rate of ~22.0%, non-GAAP tax rate
+      of ~18.0% and diluted share count of ~389 million for fourth quarter FY2026.
+  - label: raised
+    start: 3439
+    text: "Total revenue\t$26.576 billion to $26.626 billion"
+  - label: raised
+    start: 3719
+    text: "Earnings per share2\tGAAP: $18.12 to $18.17\tNon-GAAP: $24.45 to $24.50"
+  - label: issued
+    start: 3789
+    text: 2Targets assume non-GAAP operating margin of ~45.0%, GAAP tax rate of ~22.5%, non-GAAP tax rate
+      of ~18.0% and diluted share count of ~400 million for FY2026.
+  ambiguous:
+  - start: 2798
+    text: 'The following table summarizes Adobe’s fourth quarter FY2026 targets, which assumes current
+      macroeconomic conditions:'
+  - start: 3376
+    text: 'The following table summarizes Adobe’s updated FY2026 targets:'
+  - start: 3488
+    text: "Business Professionals & Consumers subscription revenue\t$7.470 billion to $7.490 billion"
+  - start: 3577
+    text: "Creative & Marketing Professionals subscription revenue\t$18.242 billion to $18.272 billion"
+  - start: 3668
+    text: "Total Adobe ending ARR growth\t10.2% year over year"
+  - start: 14666
+    text: (*) Represents Adobe’s fixed long-term non-GAAP tax rate based on projections and currently
+      available information for fiscal 2026 through fiscal 2028
+  - start: 14887
+    text: The following tables show Adobe's fourth quarter fiscal year 2026 financial targets and assumptions
+      reconciled to non-GAAP financial targets and assumptions included in this release.
+  - start: 15070
+    text: "(Shares in millions)\tFourth Quarter Fiscal 2026"
+  - start: 15118
+    text: "Low\tHigh"
+  - start: 15127
+    text: 'Diluted net income per share:'
+  - start: 15157
+    text: "GAAP diluted net income per share\t$\t4.65\t$\t4.70"
+  - start: 15205
+    text: "Stock-based and deferred compensation expense\t1.48\t1.48"
+  - start: 15261
+    text: "Amortization of intangibles\t0.16\t0.16"
+  - start: 15299
+    text: "Acquisition-related expenses\t0.08\t0.08"
+  - start: 15338
+    text: "Income tax adjustments\t(0.07)\t(0.07)"
+  - start: 15375
+    text: "Non-GAAP diluted net income per share\t$\t6.30\t$\t6.35"
+  - start: 15427
+    text: "Shares used to compute diluted net income per share\t389\t389"
+  - start: 15487
+    text: Fourth QuarterFiscal 2026
+  - start: 15513
+    text: 'Operating margin:'
+  - start: 15531
+    text: "GAAP operating margin\t34.0\t%"
+  - start: 15560
+    text: "Stock-based and deferred compensation expense\t8.6"
+  - start: 15610
+    text: "Amortization of intangibles\t0.9"
+  - start: 15642
+    text: "Acquisition-related expenses\t0.5"
+  - start: 15675
+    text: "Non-GAAP operating margin\t44.0\t%"
+  - start: 15708
+    text: Fourth QuarterFiscal 2026
+  - start: 15734
+    text: 'Effective income tax rate:'
+  - start: 15761
+    text: "GAAP effective income tax rate\t22.0\t%"
+  - start: 15799
+    text: "Income tax adjustments\t(1.0)"
+  - start: 15828
+    text: "Stock-based and deferred compensation expense\t(3.0)"
+  - start: 15880
+    text: "Non-GAAP effective income tax rate(*)\t18.0\t%"
+  - start: 15925
+    text: (*) Represents Adobe’s fixed long-term non-GAAP tax rate based on projections and currently
+      available information for fiscal 2026 through fiscal 2028
+  - start: 16075
+    text: '8'
+  - start: 16077
+    text: Reconciliation of GAAP to Non-GAAP Financial Targets and Assumptions (continued)
+  - start: 16158
+    text: The following tables show Adobe's updated annual fiscal year 2026 financial targets and assumptions
+      reconciled to non-GAAP financial targets and assumptions included in this release.
+  - start: 16341
+    text: "(Shares in millions)\tFiscal Year 2026"
+  - start: 16379
+    text: "Low\tHigh"
+  - start: 16388
+    text: 'Diluted net income per share:'
+  - start: 16418
+    text: "GAAP diluted net income per share\t$\t18.12\t$\t18.17"
+  - start: 16468
+    text: "Stock-based and deferred compensation expense\t5.42\t5.42"
+  - start: 16524
+    text: "Amortization of intangibles\t0.51\t0.51"
+  - start: 16562
+    text: "Impairment of goodwill\t0.18\t0.18"
+  - start: 16595
+    text: "Loss contingency\t0.23\t0.23"
+  - start: 16622
+    text: "Acquisition-related expenses\t0.14\t0.14"
+  - start: 16661
+    text: "Investment (gains) losses, net\t(0.04)\t(0.04)"
+  - start: 16706
+    text: "Income tax adjustments\t(0.11)\t(0.11)"
+  - start: 16743
+    text: "Non-GAAP diluted net income per share\t$\t24.45\t$\t24.50"
+  - start: 16797
+    text: "Shares used to compute diluted net income per share\t400\t400"
+  - start: 16857
+    text: Fiscal Year 2026
+  - start: 16874
+    text: 'Operating margin:'
+  - start: 16892
+    text: "GAAP operating margin\t35.0\t%"
+  - start: 16921
+    text: "Stock-based and deferred compensation expense\t8.3"
+  - start: 16971
+    text: "Amortization of intangibles\t0.8"
+  - start: 17003
+    text: "Impairment of goodwill\t0.3"
+  - start: 17030
+    text: "Loss contingency\t0.4"
+  - start: 17051
+    text: "Acquisition-related expenses\t0.2"
+  - start: 17084
+    text: "Non-GAAP operating margin\t45.0\t%"
+  - start: 17117
+    text: Fiscal Year 2026
+  - start: 17134
+    text: 'Effective income tax rate:'
+  - start: 17161
+    text: "GAAP effective income tax rate\t22.5\t%"
+  - start: 17199
+    text: "Income tax adjustments\t(1.5)"
+  - start: 17228
+    text: "Stock-based and deferred compensation expense\t(3.0)"
+  - start: 17280
+    text: "Non-GAAP effective income tax rate(*)\t18.0\t%"
+  - start: 17325
+    text: (*) Represents Adobe’s fixed long-term non-GAAP tax rate based on projections and currently
+      available information for fiscal 2026 through fiscal 2028
+- ticker: AAPL
+  cik: 0000320193
+  accession: 0000320193-26-000024
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: aapl-20261102.htm
+  document: a8-kex991q4202609262026.htm
+  company: Apple Inc.
+  guidance: []
+  ambiguous: []
+- ticker: NVDA
+  cik: 0001045810
+  accession: 0001045810-26-000088
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: nvda-20261117.htm
+  document: q3fy27pr.htm
+  company: NVIDIA CORP
+  guidance:
+  - label: issued
+    start: 2531
+    text: •Revenue is expected to be $130.0 billion, plus or minus 3%.
+  - label: issued
+    start: 2592
+    text: NVIDIA is not assuming any Data Center compute revenue from China in its outlook.
+  - label: issued
+    start: 2674
+    text: •GAAP and non-GAAP gross margins are expected to be between 71.0% and 72.0%.
+  - label: issued
+    start: 2751
+    text: •GAAP and non-GAAP operating expenses are expected to be approximately $11.0 billion and $10.7
+      billion, respectively.
+  - label: issued
+    start: 2869
+    text: •For the full year fiscal 2027, NVIDIA expects GAAP and non-GAAP tax rates to be between 16.0%
+      and 18.0%, excluding any discrete items and material changes to NVIDIA’s tax environment.
+  ambiguous:
+  - start: 2425
+    text: 'NVIDIA’s outlook for the fourth quarter of fiscal 2027, which includes an additional week,
+      is as follows:'
+- ticker: CRM
+  cik: 0001108524
+  accession: 0001108524-26-000258
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: crm-20261202.htm
+  document: crm-q3fy27xexhibit991.htm
+  company: Salesforce, Inc.
+  guidance:
+  - label: raised
+    start: 205
+    text: Raises midpoint of FY27 revenue guidance by $75M, $175M in CC
+  - label: raised
+    start: 2675
+    text: “Reflecting our strong execution, we're raising the midpoint of our full-year revenue guidance
+      by $75 million in nominal currency and $175 million in constant currency.
+  - label: issued
+    start: 4218
+    text: •Initiates fourth quarter FY27 revenue guidance of $12.14 billion to $12.29 billion, up 8% -
+      10% Y/Y and 9% - 10% in CC
+  - label: raised
+    start: 4338
+    text: •Raises midpoint of full year FY27 revenue guidance by $75M, $175M in CC, now expects full year
+      FY27 revenue of $46.25 billion to $46.40 billion, up 11% - 12% Y/Y and approximately 11% in CC,
+      including slightly above 3 points ("pts") Informatica contribution.
+  - label: reaffirmed
+    start: 4917
+    text: •Maintains full year FY27 operating cash flow growth guidance and free cash flow growth guidance
+      of approximately 4% - 5% Y/Y
+  - label: issued
+    start: 5261
+    text: "Revenue\t$12.14 - $12.29 billion\tN/A"
+  - label: issued
+    start: 5297
+    text: "Revenue growth(2)\t8% - 10%\t9% - 10% CC, ($50M) Y/Y FX"
+  - label: issued
+    start: 5351
+    text: "Diluted net income per share\t$1.42 - $1.44\t$3.39 - $3.41"
+  - label: issued
+    start: 5408
+    text: "Current remaining performance obligation growth(3)\tApproximately 9%\tApproximately 10% CC,\
+      \ ($300M) Y/Y FX"
+  - label: raised
+    start: 5554
+    text: "Revenue\t$46.25 - $46.40 billion\tN/A"
+  - label: reaffirmed
+    start: 5935
+    text: "Operating cash flow growth\tApproximately 4% - 5%\tN/A"
+  - label: reaffirmed
+    start: 5988
+    text: "Free cash flow growth\tN/A\tApproximately 4% - 5%"
+  - label: issued
+    start: 8851
+    text: (1) The Company's GAAP tax provision is expected to be approximately 21.3% for the three months
+      ended January 31, 2027 and 23.0% for the year ended January 31, 2027.
+  ambiguous:
+  - start: 3998
+    text: With the U.S. dollar strengthening in Q3, Salesforce now expects a reduced currency tailwind
+      for the business relative to prior guidance.
+  - start: 4136
+    text: This currency movement has been incorporated into the Company's updated guidance.
+  - start: 4598
+    text: •Maintains full year FY27 subscription and support revenue growth guidance of slightly above
+      12% Y/Y and raises to slightly above 12% in CC, including slightly above 3pts Informatica contribution
+  - start: 4794
+    text: •Updates full year FY27 GAAP operating margin guidance to 20.0%, and maintains non-GAAP operating
+      margin guidance of 34.3%
+  - start: 5112
+    text: 'The following tables summarize Salesforce''s guidance for the fourth quarter fiscal 2027 and
+      full-year fiscal 2027:'
+  - start: 5227
+    text: Q4 FY27 Guidance
+  - start: 5244
+    text: "GAAP\tNon-GAAP(1)"
+  - start: 5513
+    text: Full Year FY27 Guidance
+  - start: 5537
+    text: "GAAP\tNon-GAAP(1)"
+  - start: 5590
+    text: "Revenue growth(2)\t11% - 12%\tApproximately 11% CC, $100M Y/Y FX"
+  - start: 5653
+    text: Includes slightly above 3pts Informatica contribution
+  - start: 5707
+    text: "Subscription and support revenue growth(4)\tSlightly above 12%\tSlightly above 12% CC"
+  - start: 5791
+    text: Includes slightly above 3pts Informatica contribution
+  - start: 5845
+    text: "Operating margin\t20.0%\t34.3%"
+  - start: 5874
+    text: "Diluted net income per share\t$10.63 - $10.65\t$17.31 - $17.33"
+  - start: 6036
+    text: "Capital expenditures\tN/A\tApproximately 1.5% of revenue"
+  - start: 6413
+    text: The Company’s shares used in computing GAAP diluted net income per share guidance and non-GAAP
+      diluted net income per share guidance excludes any impact to share count from potential Q4 FY27
+      repurchase activity under our share repurchase program.
+  - start: 6999
+    text: 'The following is a reconciliation of GAAP operating margin guidance to non-GAAP operating margin
+      guidance for the full year:'
+  - start: 7124
+    text: Full Year FY27 Guidance
+  - start: 7148
+    text: "GAAP operating margin(1)\t20.0%"
+  - start: 7179
+    text: Plus
+  - start: 7184
+    text: "Amortization of purchased intangibles(2)\t4.4%"
+  - start: 7230
+    text: "Stock-based compensation expense(2)(3)\t9.0%"
+  - start: 7274
+    text: "Restructuring and acquisition-related costs(2)(3)\t0.9%"
+  - start: 7329
+    text: "Non-GAAP operating margin(1)\t34.3%"
+  - start: 7364
+    text: (1) GAAP operating margin is the proportion of GAAP income from operations as a percentage of
+      GAAP revenue.
+  - start: 7472
+    text: Non-GAAP operating margin is the proportion of non-GAAP income from operations as a percentage
+      of GAAP revenue.
+  - start: 7584
+    text: (2) The percentages shown above have been calculated based on the midpoint of the low and high
+      ends of the revenue guidance for full year FY27.
+  - start: 7728
+    text: (3) The percentages shown in the restructuring and acquisition-related costs line have been
+      calculated based on charges associated with the Company's restructuring initiatives and acquisition-related
+      costs.
+  - start: 7935
+    text: Stock-based compensation expense excludes stock-based compensation expense related to the Company's
+      restructuring initiatives, which is included in the restructuring and acquisition-related costs
+      line.
+  - start: 8137
+    text: 'The following is a per share reconciliation of GAAP diluted net income per share to non-GAAP
+      diluted net income per share guidance for the next quarter and the full year:'
+  - start: 8308
+    text: Fiscal 2027
+  - start: 8320
+    text: "Q4\tFY27"
+  - start: 8328
+    text: "GAAP diluted net income per share range(1)(2)\t$1.42 - $1.44\t$10.63 - $10.65"
+  - start: 8404
+    text: Plus
+  - start: 8409
+    text: "Amortization of purchased intangibles\t$\t0.63\t$\t2.47"
+  - start: 8461
+    text: "Stock-based compensation expense\t$\t1.74\t$\t5.02"
+  - start: 8508
+    text: "Restructuring and acquisition-related costs(3)\t$\t0.09\t$\t0.48"
+  - start: 8569
+    text: Less
+  - start: 8574
+    text: "Income tax effects and adjustments(4)\t$\t(0.49)\t$\t(1.29)"
+  - start: 8630
+    text: "Non-GAAP diluted net income per share(2)\t$3.39 - $3.41\t$17.31 - $17.33"
+  - start: 8701
+    text: "Shares used in computing basic net income per share (millions)(5)\t797\t825"
+  - start: 8775
+    text: "Shares used in computing diluted net income per share (millions)(5)\t807\t830"
+  - start: 9164
+    text: (2) The Company's projected GAAP and non-GAAP diluted net income per share assumes no change
+      to the value of our strategic investment portfolio as it is not possible to forecast future gains
+      and losses.
+  - start: 9628
+    text: (4) The Company’s non-GAAP tax provision uses a long-term projected tax rate of 20.5%, which
+      reflects currently available information and could be subject to change.
+  - start: 43689
+    text: For fiscal 2026, the Company used a projected non-GAAP tax rate of 22.0%.
+  - start: 43763
+    text: For fiscal 2027, the Company uses a projected non-GAAP tax rate of 20.5%, which reflects currently
+      available information, as well as other factors and assumptions.
+- ticker: AVGO
+  cik: 0001730168
+  accession: 0001730168-26-000076
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: avgo-20260902.htm
+  document: avgo-08022026x8kxex99.htm
+  company: Broadcom Inc.
+  guidance:
+  - label: issued
+    start: 709
+    text: •Fourth quarter fiscal year 2026 revenue guidance of approximately $34.8 billion, an increase
+      of 93 percent from the prior year period
+  - label: issued
+    start: 844
+    text: •Fourth quarter fiscal year 2026 Non-GAAP operating income guidance of approximately 66 percent
+      of projected revenue (1)
+  - label: issued
+    start: 1431
+    text: Q3 AI semiconductor revenue of $16.7 billion grew 221% year-over-year, and 54% quarter-over-quarter,”
+      said Hock Tan, President and CEO of Broadcom Inc. “In Q4 the momentum continues, and we expect AI
+      semiconductor revenue to accelerate to $21.7 billion, up 236% year-over-year.”
+  - label: issued
+    start: 1788
+    text: We delivered non-GAAP operating income growth of 92% year-over-year, as consolidated revenue
+      grew 86% year-over-year to $29.6 billion,” said Amie Thuener, CFO of Broadcom Inc. “Q4 consolidated
+      revenue growth is forecasted to increase 93% year-over-year to $34.8 billion, and we expect to maintain
+      our non-GAAP operating margin at 66%, flat from a year ago.”
+  - label: issued
+    start: 3988
+    text: •Fourth quarter revenue guidance of approximately $34.8 billion;
+  - label: issued
+    start: 4053
+    text: •Fourth quarter non-GAAP operating income guidance of approximately 66 percent of projected
+      revenue.
+  ambiguous:
+  - start: 965
+    text: 'PALO ALTO, Calif. – September 2, 2026 – Broadcom Inc. (Nasdaq: AVGO), a global technology leader
+      that designs, develops and supplies semiconductor and infrastructure software solutions, today reported
+      financial results for its third quarter of fiscal year 2026, ended August 2, 2026, provided guidance
+      for its fourth quarter of fiscal year 2026 and announced its quarterly dividend.'
+  - start: 3828
+    text: 'Based on current business trends and conditions, the outlook for the fourth quarter of fiscal
+      year 2026, ending November 1, 2026, is expected to be as follows:'
+- ticker: HD
+  cik: 0000354950
+  accession: 0000354950-26-000184
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: hd-20261117.htm
+  document: hd_exhibit991x11012026.htm
+  company: HOME DEPOT, INC.
+  guidance:
+  - label: issued
+    start: 1529
+    text: •Total sales growth of approximately 4.5%
+  - label: issued
+    start: 1571
+    text: •Comparable sales growth of approximately 1.4%
+  - label: issued
+    start: 1618
+    text: •Approximately 15 new stores
+  - label: issued
+    start: 1647
+    text: •Gross margin of approximately 33.0%
+  - label: issued
+    start: 1684
+    text: •Operating margin of approximately 12.4%
+  - label: issued
+    start: 1725
+    text: •Adjusted(1) operating margin of approximately 12.8%
+  - label: issued
+    start: 1778
+    text: •Effective tax rate of approximately 24.6%
+  - label: issued
+    start: 1821
+    text: •Net interest expense of approximately $2.2 billion
+  - label: issued
+    start: 1873
+    text: •Diluted earnings-per-share to grow approximately 1.5% from $14.23 in fiscal 2025
+  ambiguous:
+  - start: 127
+    text: Updates Fiscal 2026 Guidance
+  - start: 1483
+    text: The Company updates its fiscal 2026 guidance.
+  - start: 16638
+    text: Our adjusted operating margin guidance for fiscal 2026 excludes an expected approximately 40
+      basis point impact from acquired intangible asset amortization.
+  - start: 17447
+    text: Our adjusted diluted earnings per share guidance for fiscal 2026 excludes an expected after-tax
+      impact of approximately $0.55 from acquired intangible asset amortization.
+- ticker: LOW
+  cik: '0000060667'
+  accession: 0000060667-26-000126
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: low-20261118.htm
+  document: exhibit991-10302026.htm
+  company: LOWES COMPANIES INC
+  guidance:
+  - label: raised
+    start: 2969
+    text: •Total sales of approximately $92.5 billion (previously $92.0 billion)
+  - label: raised
+    start: 3040
+    text: •Comparable sales expected to be up approximately +0.5% compared to prior year (previously flat)
+  - label: lowered
+    start: 3137
+    text: •Operating income as a percentage of sales (operating margin) of approximately 11.1% (previously
+      11.2%)
+  - label: lowered
+    start: 3241
+    text: •Adjusted1 operating income as a percentage of sales (adjusted operating margin) of approximately
+      11.5%
+  - label: lowered
+    start: 3364
+    text: •Net interest expense of approximately $1.5 billion (previously $1.6 billion)
+  - label: issued
+    start: 3442
+    text: •Effective income tax rate of approximately 24.5%
+  - label: issued
+    start: 3492
+    text: •Diluted earnings per share of approximately $11.75
+  - label: issued
+    start: 3544
+    text: •Adjusted1 diluted earnings per share of approximately $12.25
+  - label: issued
+    start: 3606
+    text: •Capital expenditures of up to $2.5 billion
+  ambiguous:
+  - start: 298
+    text: — Updates Full Year 2026 Outlook —
+  - start: 2742
+    text: The company is updating its outlook for fiscal year 2026 to reflect operational results for
+      the first three quarters of the year as well as current demand trends and cost pressures across
+      the business.
+  - start: 3345
+    text: (previously 11.6%)
+  - start: 15834
+    text: In addition, the Company has provided full year fiscal 2026 guidance of the non-GAAP financial
+      measures adjusted operating
+  - start: 17327
+    text: Our adjusted operating margin and adjusted diluted earnings per share guidance for fiscal 2026
+      excludes an expected 40 basis
+- ticker: TGT
+  cik: 0000027419
+  accession: 0000027419-26-000051
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: tgt-20261118.htm
+  document: a2026q3ex-99.htm
+  company: TARGET CORP
+  guidance:
+  - label: raised
+    start: 4324
+    text: •Full-year net sales growth in a range around 6 percent, one percentage point higher than the
+      prior guidance range.
+  - label: issued
+    start: 4440
+    text: •Full-year 2026 operating income margin rate in a range around 6.2 percent, including approximately
+      1.1 percentage points of benefit from tariff refunds recognized to date.
+  - label: issued
+    start: 4613
+    text: •An updated GAAP and Adjusted EPS guidance range of $10.65 to $11.40, which includes approximately
+      $2.14 in tariff refund benefits recognized to date.
+  - label: issued
+    start: 4764
+    text: Additionally, building on the strong returns generated by capital investments in 2026, the Company
+      expects to invest between $5 billion and $6 billion in capital expenditures in 2027.
+  ambiguous:
+  - start: 1811
+    text: ◦Month-to-date, November net sales are in line with the Company's guidance and expectations,
+      accelerating from October sales trends.
+  - start: 4202
+    text: 'With continued strong performance through the third quarter, the Company has the following
+      updated expectations for 2026:'
+  - start: 27422
+    text: The guidance does not currently reflect any such discrete items, which are subject to variability
+      and therefore cannot be reconciled without unreasonable efforts.
+  - start: 27974
+    text: 'Note: The guidance includes tariff refund benefits of approximately $2.14 for the nine months
+      ended October 31, 2026, but excludes any potential future refunds.'
+- ticker: WMT
+  cik: 0000104169
+  accession: 0000104169-26-000168
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: wmt-20261119.htm
+  document: earningsreleasefy27q3.htm
+  company: Walmart Inc.
+  guidance:
+  - label: raised
+    start: 617
+    text: Net sales for FY27 are expected to grow 4.9% to 5.2% and adjusted operating income to grow 8.0%
+      to 8.6%, all in constant currency (“cc”)1.
+  - label: raised
+    start: 756
+    text: Adjusted EPS1 is expected to be $2.84 to $2.89 for FY27.
+  - label: raised
+    start: 8466
+    text: "Net sales (cc)\tIncrease 3.5% to 4.5%\tIncrease 4.0% to 5.0%\tIncrease 4.9% to 5.2%"
+  - label: raised
+    start: 8547
+    text: "Adj. operating income (cc)\tIncrease 6.0% to 8.0%\tIncrease 7.0% to 8.5%\tIncrease 8.0% to\
+      \ 8.6%"
+  - label: reaffirmed
+    start: 8640
+    text: "Adj. Interest, net2\tIncrease approximately $200M to $300M\tUnchanged\tUnchanged"
+  - label: reaffirmed
+    start: 8718
+    text: "Effective tax rate\tApproximately 23.5% to 24.5%\tUnchanged\tUnchanged"
+  - label: raised
+    start: 8786
+    text: "Adj. EPS\t$2.75 to $2.85\t$2.80 to $2.87\t$2.84 to $2.89"
+  - label: reaffirmed
+    start: 8840
+    text: "Capital expenditures\tApproximately 3.5% of net sales\tApproximately 4.0% of net sales\tUnchanged"
+  ambiguous:
+  - start: 91
+    text: •Revenue growth of 5.2%, up 4.5% in constant currency (cc)1•Operating income growing faster
+      at 16.0%, up 5.5% adjusted (cc)1•eCommerce sales up 17% globally•GAAP EPS of $0.62; Adjusted EPS1
+      of $0.65•Company raises outlook for FY27
+  - start: 483
+    text: Timing of Flipkart’s Big Billion Days (“BBD”) affected year over year comparisons.The Company
+      raises its outlook for the fiscal year.
+  - start: 4863
+    text: •Timing of BBD negatively affected net sales growth by about 500 bps with a corresponding benefit
+      expected in Q4
+  - start: 5079
+    text: ◦eCommerce sales and advertising expected to grow similarly in the back half compared to first
+      half of the year
+  - start: 6913
+    text: ◦Bundled membership to have unfavorable impact on operating income growth until lapped in Q3
+      FY28
+  - start: 7554
+    text: The following guidance reflects the Company’s expectations as of November 19, 2026.This guidance
+      is subject to substantial risk and uncertainty that could cause actual results to differ materially
+      from these expectations.
+  - start: 7913
+    text: Additionally, guidance is provided on a non-GAAP basis as the Company cannot predict certain
+      elements that are included in reported GAAP results, such as the changes in fair value of the Company’s
+      equity and other investments.
+  - start: 8220
+    text: 'The Company’s fiscal year guidance is based on the following FY26 figures: Net sales: $706.4
+      billion, adjusted operating income1: $31.0 billion, and adjusted EPS1: $2.64.'
+  - start: 8391
+    text: "Consolidated metric\tOriginal from 2.19.2026\tAs of 8.20.2026\tAs of 11.19.26"
+- ticker: CAT
+  cik: 0000018230
+  accession: 0000018230-26-000052
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: cat-20261029.htm
+  document: ex991toformcat3q2026earnin.htm
+  company: CATERPILLAR INC
+  guidance: []
+  ambiguous:
+  - start: 22772
+    text: The company intends to discuss adjusted profit per share for the fourth quarter and full-year
+      2026, excluding mark-to-market gains or losses for remeasurement of pension and other postemployment
+      benefit plans.
+- ticker: KO
+  cik: '0000021344'
+  accession: 0001628280-26-067403
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: ko-20261027.htm
+  document: a2026q3earningsreleaseex-9.htm
+  company: COCA COLA CO
+  guidance:
+  - label: raised
+    start: 14579
+    text: "Organic revenues (non-GAAP)\tAt least 5% growth\tApprox. 5% growth"
+  - label: lowered
+    start: 14851
+    text: "Underlying effective tax rate (non-GAAP)3\t19.7%\t19.9%"
+  - label: raised
+    start: 14905
+    text: "Comparable currency neutral EPS excluding acquisitions and divestitures (non-GAAP)\tAt least\
+      \ 9% growth\t7% to 8% growth"
+  - label: raised
+    start: 15023
+    text: "Comparable EPS (non-GAAP)\tAt least 11% growth, which includes:•Approx. 3% currency tailwind1•Approx.\
+      \ 1% headwind from acquisitions and divestitures2\t9% to 10% growth, which includes:•Approx. 3%\
+      \ currency tailwind1•Approx. 1% headwind from acquisitions and divestitures2"
+  - label: raised
+    start: 15292
+    text: "Free cash flow (non-GAAP)\tAt least $13.0 billion, consisting of:•At least $15.2 billion of\
+      \ cash from operations•Approx. $2.2 billion of capital expenditures\tApprox. $12.4 billion, consisting\
+      \ of:•Approx. $14.6 billion of cash from operations•Approx. $2.2 billion of capital expenditures"
+  - label: issued
+    start: 15613
+    text: "Comparable net revenues (non-GAAP)\t•Approx. 1% currency tailwind1•Approx. 4% headwind from\
+      \ acquisitions and divestitures2"
+  - label: issued
+    start: 15735
+    text: "Comparable EPS (non-GAAP)\t•Approx. 4% currency tailwind1•Approx. 3% headwind from acquisitions\
+      \ and divestitures2"
+  - label: issued
+    start: 15878
+    text: "Comparable net revenues (non-GAAP)\t•Slight currency headwind1•Approx. 8% headwind from acquisitions\
+      \ and divestitures2"
+  - label: issued
+    start: 15996
+    text: "Comparable EPS (non-GAAP)\t•Slight currency headwind1•Approx. 2% headwind from acquisitions\
+      \ and divestitures2"
+  ambiguous:
+  - start: 71
+    text: Coca-Cola Reports Third Quarter 2026 Results and Raises Full Year Guidance
+  - start: 622
+    text: “Our results this quarter demonstrate our system’s sustained momentum, giving us confidence
+      in our updated full year guidance,” said Henrique Braun, CEO of The Coca-Cola Company.
+  - start: 13032
+    text: The 2026 and 2027 outlook information provided below includes forward-looking non-GAAP financial
+      measures, which management uses in measuring performance.
+  - start: 14565
+    text: "Current\tPrior"
+  - start: 14644
+    text: "Comparable net revenues (non-GAAP)\t•Approx. 1% currency tailwind1•Approx. 2% headwind from\
+      \ acquisitions and divestitures2\t•Approx. 1% currency tailwind1•2% to 3% headwind from acquisitions\
+      \ and divestitures2"
+  - start: 16105
+    text: The company will provide full year 2027 guidance when it reports fourth quarter earnings.
+  - start: 16195
+    text: 1 Current column based on current rates and including the impact of hedged positions.
+  - start: 16281
+    text: Prior column based on prior rates and including the impact of hedged positions.
+  - start: 16361
+    text: 2 Current column assumes the pending sale of our bottling operations in Africa closes during
+      the fourth quarter of 2026, and prior column assumes the pending sale of our bottling operations
+      in Africa closes towards the end of the third quarter or during the fourth quarter of 2026.
+  - start: 16687
+    text: 3 This does not include the impact of ongoing tax litigation with the U.S. Internal Revenue
+      Service, if the company were not to prevail.
+  - start: 65631
+    text: 'Projected 2026 Free Cash Flow (In billions):'
+  - start: 65676
+    text: Year Ending December 31, 2026
+  - start: 65706
+    text: "Projected GAAP Net Cash Provided by Operating Activities\t$\t15.2"
+  - start: 65770
+    text: "Projected GAAP Purchases of Property, Plant and Equipment\t(2.2)"
+  - start: 65834
+    text: "Projected Free Cash Flow (Non-GAAP)\t$\t13.0"
+- ticker: PG
+  cik: 0000080424
+  accession: 0000080424-26-000250
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: pg-20261022.htm
+  document: fy2627q1jas8-kexhibit991.htm
+  company: PROCTER & GAMBLE Co
+  guidance:
+  - label: reaffirmed
+    start: 1923
+    text: “While we expect there will continue to be geopolitical and economic challenges, this strong
+      start keeps us on track to deliver within our guidance ranges for organic sales growth, core EPS
+      growth and free cash flow productivity for the fiscal year.
+  - label: issued
+    start: 7424
+    text: P&G updated its guidance range for fiscal 2027 all-in sales growth to be in the range of two
+      to four percent versus the prior year, reflecting the acquisition of Thorne as of October 1, 2026.
+  - label: reaffirmed
+    start: 7616
+    text: The Company maintained its outlook for organic sales growth in the range of one to three percent
+      versus the prior year.
+  - label: reaffirmed
+    start: 7881
+    text: P&G maintained its fiscal 2027 diluted net earnings per share growth to be in the range of one
+      to five percent versus fiscal 2026 diluted net EPS of $6.62.
+  - label: reaffirmed
+    start: 8037
+    text: P&G also maintained its fiscal 2027 core earnings per share growth to be in the range of in-line
+      to three percent versus fiscal 2026 core EPS of $6.89.
+  - label: issued
+    start: 8342
+    text: P&G now expects a commodity cost headwind of approximately $1.4 billion after tax driven by
+      higher raw materials, energy and transportation costs, $300 million after-tax from higher net interest
+      expense, $150 million after-tax from lower non-operating income and $50 million after-tax from unfavorable
+      foreign exchange rates.
+  - label: issued
+    start: 8668
+    text: Combined, these impacts equate to a headwind of $0.79 per share for fiscal 2027, or an eleven
+      percent drag on core EPS growth.
+  - label: issued
+    start: 9093
+    text: P&G now expects a core effective tax rate to be in the range of 20% to 21% in fiscal 2027.
+  - label: issued
+    start: 9184
+    text: Capital spending is estimated to be in the range of four and a half to five and a half percent
+      of fiscal 2027 net sales.
+  - label: reaffirmed
+    start: 9305
+    text: P&G continues to expect free cash flow productivity of 85% to 90% and expects to pay over $10
+      billion in dividends and to repurchase approximately $5 billion of common shares in fiscal 2027.
+  ambiguous:
+  - start: 290
+    text: UPDATES NET SALES GUIDANCE FOR THORNE ACQUISITION MAINTAINS FISCAL YEAR ORGANIC SALES, EPS GROWTH
+      AND CASH RETURN GUIDANCE
+  - start: 7736
+    text: Included in the organic sales growth guidance is a headwind of 30 to 50 basis points from brand,
+      product form and go-to-market discontinuations.
+  - start: 8189
+    text: This outlook equates to a range of $6.89 to $7.11 per share, with a mid-point estimate of $7.00,
+      or an increase of approximately one and a half percent.
+  - start: 8795
+    text: The Company is not able to reconcile its forward-looking non-GAAP cash flow and tax rate measures
+      without unreasonable efforts given the unpredictability of the timing and amounts of discrete items,
+      such as acquisitions, divestitures, or impairments, which could significantly impact GAAP results.
+  - start: 23366
+    text: The Company expects to incur approximately $2 billion in before-tax restructuring costs over
+      two years and has incurred over half of the costs under this plan in fiscal 2026, with the remainder
+      expected to be incurred in fiscal 2027.
+  - start: 31123
+    text: "Total Company\tNet Sales Growth\tCombined Foreign Exchange & Acquisition/Divestiture Impact/Other\
+      \ (1)\tOrganic Sales Growth"
+  - start: 31244
+    text: "FY 2027 (Estimate)\t+2% to +4%\t-1%\t+1% to +3%"
+  - start: 31540
+    text: "Total Company\tDiluted EPS Growth\tImpact of Incremental Non-Core Items (1)\tCore EPS Growth"
+  - start: 31630
+    text: "FY 2027 (Estimate)\t+1% to +5%\t-1% to -2%\t-% to +3%"
+- ticker: CSCO
+  cik: 0000858877
+  accession: 0000858877-26-000170
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: csco-20261112.htm
+  document: exhibit991pressrelease-q1f.htm
+  company: CISCO SYSTEMS, INC.
+  guidance:
+  - label: raised
+    start: 757
+    text: •Raised FY27 revenue and non-GAAP EPS guidance
+  - label: raised
+    start: 804
+    text: •Raised expectation for AI infrastructure revenue from hyperscalers to $9B in FY27, more than
+      double the total for FY26
+  - label: issued
+    start: 1203
+    text: '◦Revenue: $18.0 billion to $18.2 billion'
+  - label: issued
+    start: 1244
+    text: '◦Earnings per Share: GAAP: $1.07 to $1.09; Non-GAAP: $1.34 to $1.36'
+  - label: raised
+    start: 1331
+    text: '◦Revenue: $74.8 billion to $75.8 billion'
+  - label: raised
+    start: 2488
+    text: The strength of our Q1 performance gives us confidence to raise our revenue and non-GAAP EPS
+      guidance for FY27,” said Mark Patterson, CFO of Cisco.
+  - label: issued
+    start: 6819
+    text: "Revenue\t$18.0 billion - $18.2 billion"
+  - label: issued
+    start: 6857
+    text: "Non-GAAP gross margin\t65% - 66%"
+  - label: issued
+    start: 6889
+    text: "Non-GAAP operating margin\t36% - 37%"
+  - label: issued
+    start: 6925
+    text: "Non-GAAP EPS\t$1.34 - $1.36"
+  - label: issued
+    start: 6952
+    text: Cisco estimates that GAAP EPS will be $1.07 to $1.09 for the second quarter of fiscal 2027.
+  - label: raised
+    start: 7116
+    text: "Revenue\t$74.8 billion - $75.8 billion"
+  - label: raised
+    start: 7154
+    text: "Non-GAAP EPS\t$5.47 - $5.53"
+  - label: issued
+    start: 7251
+    text: Our Q2 FY 2027 guidance assumes an effective tax provision rate of approximately 14.5% for GAAP
+      and approximately 18.5% for non-GAAP results.
+  - label: issued
+    start: 7393
+    text: Our FY 2027 guidance assumes an effective tax provision rate of approximately 16% for GAAP and
+      approximately 18.5% for non-GAAP results.
+  ambiguous:
+  - start: 1181
+    text: '•Q2 FY 2027 Guidance:'
+  - start: 1312
+    text: '•FY 2027 Guidance:'
+  - start: 1372
+    text: '◦Earnings per Share: GAAP: $4.38 to $4.44; Non-GAAP: $5.47 to $5.53'
+  - start: 6722
+    text: 'Cisco expects to achieve the following results for the second quarter of fiscal 2027:'
+  - start: 6808
+    text: Q2 FY 2027
+  - start: 7044
+    text: 'Cisco expects to achieve the following results for fiscal 2027:'
+  - start: 7108
+    text: FY 2027
+  - start: 7181
+    text: Cisco estimates that GAAP EPS will be $4.38 to $4.44 for fiscal 2027.
+  - start: 19861
+    text: "Q2 FY 2027\tGross Margin\tOperating Margin\tEarnings per Share (1)"
+  - start: 19925
+    text: "GAAP\t63% - 64%\t27% - 28%\t$1.07 - $1.09"
+  - start: 19964
+    text: 'Estimated adjustments for:'
+  - start: 19991
+    text: "Share-based compensation expense\t1.0%\t5.0%\t$0.14"
+  - start: 20040
+    text: "Amortization of acquisition-related intangible assets and acquisition/divestiture-related costs\t\
+      1.0%\t2.5%\t$0.08"
+  - start: 20152
+    text: "Significant asset impairments and restructurings (2)\t—\t1.5%\t$0.05"
+  - start: 20218
+    text: "Non-GAAP\t65% - 66%\t36% - 37%\t$1.34 - $1.36"
+  - start: 20261
+    text: "FY 2027\tEarnings per Share (1)"
+  - start: 20292
+    text: "GAAP\t$4.38 - $4.44"
+  - start: 20311
+    text: 'Estimated adjustments for:'
+  - start: 20338
+    text: "Share-based compensation expense\t$0.63"
+  - start: 20377
+    text: "Amortization of acquisition-related intangible assets and acquisition/divestiture-related costs\t\
+      $0.34"
+  - start: 20479
+    text: "Significant asset impairments and restructurings (2)\t$0.11"
+  - start: 20538
+    text: "(Gains) and losses on investments\t($0.01)"
+  - start: 20580
+    text: "Significant tax matters\t$0.02"
+  - start: 20610
+    text: "Non-GAAP\t$5.47 - $5.53"
+  - start: 20802
+    text: We expect this plan to be substantially completed by the end of fiscal 2027.
+  - start: 20879
+    text: Except as noted above, this guidance does not include the effects of any future acquisitions/divestitures,
+      significant asset impairments and restructurings, significant litigation settlements and other contingencies,
+      gains and losses on investments, significant tax matters, or other items, which may or may not be
+      significant.
+- ticker: AMAT
+  cik: 0000006951
+  accession: 0001628280-26-073360
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: amat-20261112.htm
+  document: exhibit991q42026earningsre.htm
+  company: APPLIED MATERIALS INC /DE
+  guidance:
+  - label: issued
+    start: 7763
+    text: "Total revenue\t$\t11,100\t+/-\t$\t500"
+  - label: issued
+    start: 7796
+    text: "Non-GAAP diluted EPS\t$\t4.35\t+/-\t$\t0.20"
+  ambiguous:
+  - start: 7244
+    text: •Hosted an Investor Breakfast Presentation during SEMICON West, where Applied executives presented
+      the company’s longer-term growth expectations and outlined how our leadership in materials engineering
+      positions the company to outperform the wafer fab equipment (WFE) market over the coming years.
+  - start: 7596
+    text: 'Applied’s total revenue and non-GAAP diluted EPS for the first quarter of fiscal 2027 are expected
+      to be as follows:'
+  - start: 7713
+    text: Q1 FY2027
+  - start: 7723
+    text: (In millions, except per share amounts)
+  - start: 7835
+    text: This outlook for non-GAAP diluted EPS excludes known charges related to completed acquisitions
+      of $0.01 per share and includes a net income tax benefit related to intra-entity intangible asset
+      transfers of $0.04 per share, but does not reflect any items that are unknown at this time, such
+      as any additional charges related to acquisitions or other non-operational or unusual items, as
+      well as other tax-related items, which we are not able to predict without unreasonable efforts due
+      to their inherent uncertainty.
+- ticker: MU
+  cik: '0000723125'
+  accession: 0000723125-26-000018
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: mu-20260930.htm
+  document: a2026q4ex991-pressrelease.htm
+  company: MICRON TECHNOLOGY INC
+  guidance:
+  - label: issued
+    start: 4180
+    text: "Revenue\t$61.5 billion ± $1.5 billion\t$61.5 billion ± $1.5 billion"
+  - label: issued
+    start: 4246
+    text: "Gross margin\tApproximately 85.95%\tApproximately 86.25%"
+  - label: issued
+    start: 4301
+    text: "Operating expenses\tApproximately $2.31 billion\tApproximately $2.06 billion"
+  - label: issued
+    start: 4376
+    text: "Diluted earnings per share\t$37.84 ± $1.00\t$38.15 ± $1.00"
+  ambiguous:
+  - start: 337
+    text: AI-driven demand and strong operational execution position Micron for a record fiscal 2027
+  - start: 1321
+    text: “Micron delivered record fiscal 2026 results, and we expect an even stronger fiscal 2027,” said
+      Sanjay Mehrotra, Chairman and CEO of Micron Technology.
+  - start: 4059
+    text: 'The following table presents Micron’s guidance for the first quarter of 2027:'
+  - start: 4137
+    text: "FQ1-27\tGAAP(1) Outlook\tNon-GAAP(2) Outlook"
+  - start: 17585
+    text: "FQ1-27\tGAAP Outlook\tAdjustments\tNon-GAAP Outlook"
+  - start: 17634
+    text: "Revenue\t$61.5 billion ± $1.5 billion\t—\t$61.5 billion ± $1.5 billion"
+  - start: 17702
+    text: "Gross margin\tApproximately 85.95%\t0.30\t%\tA\tApproximately 86.25%"
+  - start: 17766
+    text: "Operating expenses\tApproximately $2.31 billion\t$253 million\tB\tApproximately $2.06 billion"
+  - start: 17856
+    text: "Diluted earnings per share(1)\t$37.84 ± $1.00\t$0.31\tA, B, C\t$38.15 ± $1.00"
+  - start: 17930
+    text: Non-GAAP Adjustments(in millions)
+  - start: 17964
+    text: "A\tStock-based compensation – cost of goods sold\t$\t174"
+  - start: 18018
+    text: "B\tStock-based compensation – research and development\t166"
+  - start: 18076
+    text: "B\tStock-based compensation – selling, general, and administrative\t87"
+  - start: 18145
+    text: "C\tTax effects of the above items and other tax adjustments\t(65)"
+  - start: 18209
+    text: "$\t362"
+  - start: 18215
+    text: (1)GAAP earnings per share and non-GAAP earnings per share based on approximately 1.15 billion
+      diluted shares.
+- ticker: DELL
+  cik: 0001571996
+  accession: 0001571996-26-000050
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: dell-20261124.htm
+  document: exhibit991earnings8kq3fy27.htm
+  company: Dell Technologies Inc.
+  guidance:
+  - label: raised
+    start: 611
+    text: •Full-year FY27 revenue guidance of $202.0 billion, up 78% year over year
+  - label: raised
+    start: 685
+    text: •Full-year FY27 diluted EPS guidance of $28.24 and non-GAAP diluted EPS guidance of $29.68,
+      up 225% and 188% year over year, respectively
+  - label: raised
+    start: 823
+    text: “We expect record full-year revenue of $202 billion, up 78%.
+  - label: issued
+    start: 3326
+    text: "Revenue\t$\t56.3\t69\t%"
+  - label: issued
+    start: 3346
+    text: "GAAP diluted EPS\t$\t7.90\t134\t%"
+  - label: issued
+    start: 3376
+    text: "Non-GAAP diluted EPS\t$\t8.40\t116\t%"
+  - label: raised
+    start: 3464
+    text: "Revenue\t$\t192.0\t$\t202.0\t78\t%"
+  - label: raised
+    start: 3493
+    text: "AI-Optimized Servers revenue\t$\t74.0\t$\t78.0\t216\t%"
+  - label: raised
+    start: 3542
+    text: "GAAP diluted EPS\t$\t24.37\t$\t28.24\t225\t%"
+  - label: raised
+    start: 3581
+    text: "Non-GAAP diluted EPS\t$\t25.50\t$\t29.68\t188\t%"
+  ambiguous:
+  - start: 142
+    text: 'ROUND ROCK, Texas — Nov. 24, 2026 — Dell Technologies (NYSE: DELL) announces financial results
+      for its fiscal 2027 third quarter and provides guidance for its fiscal 2027 fourth quarter and full
+      year.'
+  - start: 3214
+    text: Guidance Summary
+  - start: 3231
+    text: (in billions, except percentages and per share amounts)
+  - start: 3287
+    text: Fourth-Quarter Guidance
+  - start: 3311
+    text: Q4FY27 (% Y/Y)
+  - start: 3410
+    text: Full-Year Guidance
+  - start: 3429
+    text: "FY27 Previous\tFY27 Updated (% Y/Y)"
+  - start: 27270
+    text: Reconciliation of Non-GAAP Financial Measures in Summary Guidance
+  - start: 27336
+    text: (unaudited)
+  - start: 27348
+    text: "Three Months Ending\tFiscal Year Ending"
+  - start: 27387
+    text: "January 29, 2027\tJanuary 29, 2027"
+  - start: 27421
+    text: "Previous\tUpdated"
+  - start: 27438
+    text: "Earnings per share — diluted\t$\t7.90\t$\t24.37\t$\t28.24"
+  - start: 27490
+    text: 'Non-GAAP adjustments:'
+  - start: 27512
+    text: "Amortization of intangibles (a)\t0.15\t0.60\t0.61"
+  - start: 27559
+    text: "Stock-based compensation\t0.30\t1.16\t1.15"
+  - start: 27599
+    text: "Other corporate expenses (b)\t—\t0.84\t0.99"
+  - start: 27640
+    text: "Fair value adjustments on equity investments (c)\t—\t(1.08)\t(1.18)"
+  - start: 27705
+    text: "Aggregate adjustment for income taxes (d)\t0.05\t(0.39)\t(0.13)"
+  - start: 27766
+    text: "Non-GAAP earnings per share — diluted\t$\t8.40\t$\t25.50\t$\t29.68"
+  - start: 27827
+    text: ____________________
+  - start: 27848
+    text: (a)Amortization of intangibles represents an estimate for acquisitions completed as of October
+      30, 2026 and does not include estimates for potential acquisitions, if any, during fiscal 2027.
+  - start: 28039
+    text: (b)Consists primarily of severance expenses, payroll taxes associated with stock-based compensation,
+      transaction-related expenses, impairment charges, and incentive charges related to equity investments.
+  - start: 28243
+    text: No estimate is included for severance expense as such expense cannot be reasonably estimated
+      at this time.
+  - start: 28350
+    text: (c)No estimates are included for potential fair value adjustments on strategic investments given
+      the potential volatility of either gains or losses on those equity investments.
+  - start: 28527
+    text: (d)The fiscal 2027 aggregate adjustment to reconcile non-GAAP income tax expense to GAAP income
+      tax expense is approximately $0.1 billion.
+  - start: 28666
+    text: The aggregate adjustment for income taxes is the estimated combined income tax effect for the
+      adjustments shown above as well as an adjustment for discrete tax items.
+  - start: 28833
+    text: The company’s non-GAAP income tax is calculated using a fixed estimated annual tax rate.
+- ticker: INTU
+  cik: 0000896878
+  accession: 0000896878-26-000043
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: intu-20261119.htm
+  document: fy27q1earningspressrelease.htm
+  company: INTUIT INC.
+  guidance:
+  - label: issued
+    start: 4899
+    text: Intuit updated its full year fiscal 2027 revenue guidance, reflecting a change to Credit Karma
+      with corresponding adjustments to Consumer segment and total company revenue guidance.
+  - label: reaffirmed
+    start: 5081
+    text: The company reiterated its full-year GAAP and non-GAAP operating income and earnings per share
+      guidance.
+  - label: issued
+    start: 5277
+    text: "Total Revenue\t$23,081 to $23,365\t8% to 9%"
+  - label: issued
+    start: 5410
+    text: "Credit Karma\t$2,721 to $2,826\t3% to 7%"
+  - label: issued
+    start: 5472
+    text: "Consumer\t$8,757 to $8,941\t2% to 4%"
+  - label: reaffirmed
+    start: 5545
+    text: "Operating Income\t$7,408 to $7,490\t26% to 27%\t$8,063 to $8,145\t17% to 18%"
+  - label: reaffirmed
+    start: 5618
+    text: "Diluted Earnings Per Share\t$20.12 to $20.36\t22% to 24%\t$22.88 to $23.12\t23% to 24%"
+  - label: issued
+    start: 6094
+    text: "Total Revenue\t$4,931 to $4,954\t6% to 7%"
+  - label: issued
+    start: 6134
+    text: "Operating Income\t$971 to $988\t14% to 16%\t$1,131 to $1,148\t10% to 12%"
+  - label: issued
+    start: 6203
+    text: "Diluted Earnings Per Share\t$2.55 to $2.60\t3% to 5%\t$3.17 to $3.22\t16% to 18%"
+  ambiguous:
+  - start: 4669
+    text: All guidance for both the full fiscal year and next quarter does not include any impact from
+      the pending sale of Mailchimp, which is expected to close in early calendar year 2027.
+  - start: 4849
+    text: Intuit will update guidance at the time of close.
+  - start: 5186
+    text: 'Intuit now expects:'
+  - start: 5208
+    text: Full Year Fiscal 2027 Guidance
+  - start: 5239
+    text: "GAAP\tNon-GAAP"
+  - start: 5253
+    text: "FY27\tChange\tFY27\tChange"
+  - start: 5319
+    text: "Global Business Solutions\t$13,068 to $13,158\t13% to 14%"
+  - start: 5375
+    text: "TurboTax\t$5,377 to $5,453\t2% to 3%"
+  - start: 5449
+    text: "ProTax\t$659 to $662\t2%"
+  - start: 5507
+    text: "Mailchimp\t$1,256 to $1,266\t(1)% to 0%"
+  - start: 5930
+    text: Intuit announced guidance for the second quarter of fiscal 2027.
+  - start: 5995
+    text: 'The company expects:'
+  - start: 6016
+    text: Second Quarter Fiscal 2027 Guidance
+  - start: 6052
+    text: "GAAP\tNon-GAAP"
+  - start: 6066
+    text: "Q2FY27\tChange\tQ2FY27\tChange"
+  - start: 36012
+    text: Based on our long-term projections, we are using a long-term non-GAAP tax rate of 24% for fiscal
+      2026 and fiscal 2027.
+- ticker: DE
+  cik: 0000315189
+  accession: 0001104659-26-131741
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: de-20261125x8k.htm
+  document: de-ex99d1.htm
+  company: DEERE & CO
+  guidance:
+  - label: issued
+    start: 1751
+    text: Net income attributable to Deere & Company for fiscal 2027 is forecasted to be in a range of
+      $4.50 to $5.25 billion.
+  - label: issued
+    start: 1868
+    text: The forecast includes an estimated one-time, non-cash pension settlement charge of $0.25 to
+      $0.40 billion associated with a voluntary lump-sum payment option for certain U.S. salaried retirees.
+  - label: issued
+    start: 5433
+    text: "Production & Precision Ag\tUp 5 to 15%\t-1.5%\t~ +3.0%"
+  - label: issued
+    start: 5485
+    text: "Small Ag & Turf\t~ Flat\t-1.0%\t~ +2.5%"
+  - label: issued
+    start: 5522
+    text: "Construction & Forestry\tFlat to up 10%\t-1.0%\t~ +2.0%"
+  - label: issued
+    start: 5575
+    text: "Financial Services\tNet Income\t~ $0.90 billion"
+  - label: issued
+    start: 5621
+    text: "Deere & Company\tNet Income\t$4.50 to $5.25 billion"
+  - label: issued
+    start: 5671
+    text: Deere & Company net income outlook includes an estimated one-time, non-cash pension settlement
+      charge of $0.25 to $0.40 billion associated with a voluntary lump-sum payment option for certain
+      U.S. salaried retirees.
+  ambiguous:
+  - start: 388
+    text: "●\t2027 company outlook reflects evolving conditions across key end markets"
+  - start: 2183
+    text: “Given continued uncertainty in key end markets, our outlook reflects a wider range of outcomes.
+  - start: 4980
+    text: Industry Outlook for Fiscal 2027
+  - start: 5013
+    text: Agriculture & Turf
+  - start: 5032
+    text: 'U.S. & Canada:'
+  - start: 5047
+    text: "Large Ag\tUp 5 to 15%"
+  - start: 5068
+    text: "Small Ag & Turf\t~ Flat"
+  - start: 5091
+    text: "Europe\tFlat to down 5%"
+  - start: 5114
+    text: "South America (Tractors & Combines)\tFlat to up 5%"
+  - start: 5164
+    text: "Asia\t~ Flat"
+  - start: 5176
+    text: Construction & Forestry
+  - start: 5200
+    text: 'U.S. & Canada:'
+  - start: 5215
+    text: "Construction Equipment\tFlat to up 5%"
+  - start: 5252
+    text: "Compact Construction Equipment\tFlat to up 5%"
+  - start: 5297
+    text: "Global Forestry\t~ Flat"
+  - start: 5320
+    text: "Global Roadbuilding\tFlat to up 5%"
+  - start: 5354
+    text: "Deere Outlook for Fiscal 2027\tCurrency\tPrice"
+  - start: 5399
+    text: "Net Sales\tTranslation\tRealization"
+- ticker: NKE
+  cik: 0000320187
+  accession: 0000320187-26-000184
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: nke-20261001.htm
+  document: q1fy27exhibit991er.htm
+  company: NIKE, Inc.
+  guidance:
+  - label: issued
+    start: 5263
+    text: •Revenues are expected to decline high-single digits in fiscal 2027.
+  - label: issued
+    start: 5332
+    text: •Effective tax rate for fiscal 2027 is expected to be in the mid-20 percent range, subject to
+      changes in earnings mix and discrete tax items.
+  - label: issued
+    start: 5474
+    text: •Adjusted Diluted earnings per share** is expected to be in the range of $1.15 to $1.35, which
+      excludes approximately $0.15 of restructuring expenses related to Pace for fiscal 2027.
+  ambiguous:
+  - start: 4477
+    text: NIKE expects Pace to deliver approximately $2.5 billion in cumulative savings through fiscal
+      2031, with approximately $1.0 billion of pre-tax charges, primarily consisting of employee-related
+      costs, through fiscal 2031, in addition to approximately $0.3 billion of severance costs recognized
+      in fiscal 2026.
+  - start: 4785
+    text: NIKE expects approximately $0.3 billion to be recognized in fiscal 2027.
+  - start: 5255
+    text: Outlook
+- ticker: COST
+  cik: 0000909832
+  accession: 0000909832-26-000084
+  form: 8-K
+  filing_date: '2026-01-01'
+  primary_document: cost-20260924.htm
+  document: costex9918-k92426.htm
+  company: COSTCO WHOLESALE CORP /NEW
+  guidance: []
+  ambiguous: []

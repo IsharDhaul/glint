@@ -1,0 +1,280 @@
+{
+  "prompt_version": "1+rules.2",
+  "model": "claude-haiku-5-5",
+  "cases": "evals/evidence/cases.yaml",
+  "releases": 20,
+  "scored_units": 7411,
+  "cost_usd": 0.054,
+  "model_calls": 20,
+  "cache_hits": 4,
+  "detection": {
+    "label": "guidance",
+    "tp": 132,
+    "fp": 10,
+    "fn": 2,
+    "precision": 0.9295774647887324,
+    "recall": 0.9850746268656716
+  },
+  "labels": [
+    {
+      "label": "raised",
+      "tp": 31,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.96875
+    },
+    {
+      "label": "lowered",
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "label": "reaffirmed",
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "label": "issued",
+      "tp": 83,
+      "fp": 10,
+      "fn": 1,
+      "precision": 0.8924731182795699,
+      "recall": 0.9880952380952381
+    },
+    {
+      "label": "withdrawn",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null
+    }
+  ],
+  "releases_detail": [
+    {
+      "ticker": "ADBE",
+      "accession": "0000796343-26-000147",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "AAPL",
+      "accession": "0000320193-26-000024",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "NVDA",
+      "accession": "0001045810-26-000088",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 25115,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "GAAP gross margin\t71.0% - 72.0%"
+        },
+        {
+          "start": 25201,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "Non-GAAP gross margin\t71.0% - 72.0%"
+        },
+        {
+          "start": 25237,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "GAAP operating expenses\t$\t11.0"
+        },
+        {
+          "start": 25268,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "Acquisition-related costs and other costs\t(0.3)"
+        },
+        {
+          "start": 25316,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "Non-GAAP operating expenses\t$\t10.7"
+        }
+      ]
+    },
+    {
+      "ticker": "CRM",
+      "accession": "0001108524-26-000258",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 8851,
+          "truth": "issued",
+          "predicted": "none",
+          "text": "(1) The Company's GAAP tax provision is expected to be approximately 21.3% for the three months ended January 31, 2027 and 23.0% for the year ended January 31, 2027."
+        }
+      ]
+    },
+    {
+      "ticker": "AVGO",
+      "accession": "0001730168-26-000076",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "HD",
+      "accession": "0000354950-26-000184",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 2391,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "•Adjusted(1) diluted earnings-per-share to grow approximately 2.0% from $14.69 in fiscal 2025"
+        },
+        {
+          "start": 2485,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "•Capital expenditures of approximately 2.5% of total sales"
+        }
+      ]
+    },
+    {
+      "ticker": "LOW",
+      "accession": "0000060667-26-000126",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "TGT",
+      "accession": "0000027419-26-000051",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 27828,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "GAAP diluted earnings per share guidance\t$10.65 - $11.40"
+        },
+        {
+          "start": 27913,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "Adjusted diluted earnings per share guidance\t$10.65 - $11.40"
+        }
+      ]
+    },
+    {
+      "ticker": "WMT",
+      "accession": "0000104169-26-000168",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "CAT",
+      "accession": "0000018230-26-000052",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "KO",
+      "accession": "0001628280-26-067403",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "PG",
+      "accession": "0000080424-26-000250",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "CSCO",
+      "accession": "0000858877-26-000170",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 2488,
+          "truth": "raised",
+          "predicted": "none",
+          "text": "The strength of our Q1 performance gives us confidence to raise our revenue and non-GAAP EPS guidance for FY27,” said Mark Patterson, CFO of Cisco."
+        }
+      ]
+    },
+    {
+      "ticker": "AMAT",
+      "accession": "0001628280-26-073360",
+      "error": null,
+      "dropped": [],
+      "misses": [
+        {
+          "start": 2490,
+          "truth": "none",
+          "predicted": "issued",
+          "text": "“Applied Materials delivered record results in fiscal 2026, and we are on track to grow our Semiconductor Systems business more than 40 percent in our calendar 2026,” said Gary Dickerson, President and CEO."
+        }
+      ]
+    },
+    {
+      "ticker": "MU",
+      "accession": "0000723125-26-000018",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "DELL",
+      "accession": "0001571996-26-000050",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "INTU",
+      "accession": "0000896878-26-000043",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "DE",
+      "accession": "0001104659-26-131741",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "NKE",
+      "accession": "0000320187-26-000184",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    },
+    {
+      "ticker": "COST",
+      "accession": "0000909832-26-000084",
+      "error": null,
+      "dropped": [],
+      "misses": []
+    }
+  ]
+}
