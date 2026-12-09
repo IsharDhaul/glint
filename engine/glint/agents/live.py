@@ -20,6 +20,13 @@ The data is real and trimmed: filings (tier 1) and prices (tier 2) as the build 
 answers are new. They answer the current prompt, not the one whose answers Ishar decided on;
 that debate's own record stays in `data/user.sqlite`.
 
+**Recorded with the abstention rule off (WT-64).** `run` holds the debate with
+`abstain.min_p_thesis` at zero, so the recordings carry every turn the agents would take on their
+own, through to the PM. The threshold is never in a request, so the same recordings replay under
+the configured threshold too: there code stops the debate at the first analyst answer whose
+`p_thesis` is below it (`debate`, the default). One set of answers, two outcomes, and the only
+difference is a number in config/agents.yaml.
+
 **Where rows go.** As `glint.agents.suite`: a throwaway database, never `data/user.sqlite`
 (principle 9); the gateway's call rows are copied back so the month's spend counts.
 """
@@ -41,6 +48,7 @@ import orjson
 from glint.agents import suite
 from glint.agents.debate import Room, open_debate, run_debate
 from glint.agents.store import DebateRecord
+from glint.contracts.config import AbstainConfig
 from glint.contracts.enums import Direction, Sector, TradeAction
 from glint.contracts.research import ResearchReport
 from glint.contracts.room import ProposalRequest
@@ -168,8 +176,17 @@ def live_world(
     yield w, room
 
 
-def debate(world: LiveWorld, room: Room, run_id: str) -> DebateRecord:
+RULE_OFF = AbstainConfig(min_p_thesis=0.0)
+"""No probability is below zero: code never forces no action. For recording, and for tests that
+replay the whole debate; the fund itself always runs on config/agents.yaml."""
+
+
+def debate(world: LiveWorld, room: Room, run_id: str, *, abstain: bool = True) -> DebateRecord:
+    """The debate on the frozen world. `abstain=False`: with the abstention rule off (`RULE_OFF`),
+    so every recorded turn is replayed."""
     room.run_id = run_id
+    if not abstain:
+        room.config = room.config.model_copy(update={"abstain": RULE_OFF})
     request = ProposalRequest(
         ticker=world.ticker, action=world.action, direction=world.direction,
         report_id=world.report.id,
@@ -179,11 +196,12 @@ def debate(world: LiveWorld, room: Room, run_id: str) -> DebateRecord:
 
 
 def run(gateway: Gateway, run_id: str) -> list[Completion[Any]]:
-    """The live debate again, on its frozen world (what the replay test sends)."""
+    """The live debate again, on its frozen world, with the abstention rule off: every turn the
+    replay tests send, under either threshold."""
     completions: list[Completion[Any]] = []
     with tempfile.TemporaryDirectory() as tmp, live_world(gateway, Path(tmp)) as (world, room):
         room.on_completion = completions.append
-        debate(world, room, run_id)
+        debate(world, room, run_id, abstain=False)
         suite.copy_calls(room.user_db, gateway.user_db)
     return completions
 

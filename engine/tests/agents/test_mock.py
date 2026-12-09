@@ -11,13 +11,16 @@ from glint.contracts.enums import AgentRole, DebateStatus
 from glint.contracts.room import Debate, DebateListResponse, DebateResponse
 
 
-def _recorded(debate: Debate) -> None:
-    """Awaiting a decision; analyst first, PM last; every turn grounded; a check after each size."""
-    assert debate.status is DebateStatus.AWAITING_DECISION and debate.decision is None
-    agents = [t.agent for t in debate.turns]
-    assert agents[0] is AgentRole.ANALYST and agents[-1] is AgentRole.PM
+def _recorded(debate: Debate, *, forced: bool) -> None:
+    """Ended with no action (WT-64), as recorded under the configured threshold: every turn
+    grounded, the last one the analyst's, marked with who made it no action."""
+    assert debate.status is DebateStatus.NO_ACTION and debate.decision is None
     assert all(t.grounded and not t.withheld and t.output is not None for t in debate.turns)
-    assert debate.checks and all(c.passed for c in debate.checks)
+    last = debate.turns[-1]
+    assert last.agent is AgentRole.ANALYST
+    assert last.no_action is not None and last.no_action.forced is forced
+    assert all(t.no_action is None for t in debate.turns[:-1])
+    assert all(c.passed for c in debate.checks)
 
 
 def test_mock_debates_are_deterministic_and_await_a_decision(tmp_path: Path) -> None:
@@ -34,12 +37,19 @@ def test_mock_debates_are_deterministic_and_await_a_decision(tmp_path: Path) -> 
 
     # The listed one: the synthetic suite's debate, a synthetic company, never a real one.
     synthetic = served[listed.debates[0].id].debate
-    _recorded(synthetic)
-    assert synthetic.ticker.startswith("SYN")
+    _recorded(synthetic, forced=False)  # the analyst's own answer: the figures conflict
+    assert synthetic.ticker.startswith("SYN") and len(synthetic.turns) == 1
+    assert listed.debates[0].status is DebateStatus.NO_ACTION
 
     # The other: the first live debate replayed on its frozen world, served by id, not listed.
+    # Its revision's probability is below the threshold, so code made it no action: the turn
+    # carries the typed decision fields the room page will show (WT-69).
     (replayed,) = (r for k, r in served.items() if k != synthetic.id)
-    _recorded(replayed.debate)
+    _recorded(replayed.debate, forced=True)
+    assert [t.agent for t in replayed.debate.turns] == [AgentRole.ANALYST, AgentRole.RISK,
+                                                        AgentRole.ANALYST]  # fmt: skip
+    first = replayed.debate.turns[0]
+    assert first.p_thesis is not None and first.kill_criteria and first.key_unknowns is not None
     world = live.load_world()
     assert replayed.debate.ticker == world.ticker
     assert replayed.build_id == world.build_id
