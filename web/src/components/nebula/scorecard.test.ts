@@ -132,6 +132,10 @@ describe("edge cases", () => {
 });
 
 describe("pure helpers", () => {
+  it("textOf decodes each entity once", () => {
+    expect(textOf("<p>a &amp;lt; b &lt; c &amp; d&#x27;s</p>")).toBe("a &lt; b < c & d's");
+  });
+
   it("orders the books fund, SPY, then the shadow books", () => {
     expect(orderedBooks([...sc.books].reverse()).map((b) => b.id)).toEqual(["fund", "spy", "equal_weight_screen", "screen_rules"]);
   });

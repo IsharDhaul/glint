@@ -11,15 +11,13 @@ export function renderWith(element: ReactElement, cache: readonly (readonly [rea
   return renderToStaticMarkup(createElement(QueryClientProvider, { client }, element));
 }
 
-/** The visible text of rendered markup, tags dropped and entities decoded, spaces collapsed. */
+const ENTITIES: Record<string, string> = { "&#x27;": "'", "&#39;": "'", "&quot;": '"', "&amp;": "&", "&lt;": "<", "&gt;": ">" };
+
+/** The visible text of rendered markup, tags dropped and entities decoded (in one pass, so "&amp;lt;" stays "&lt;"), spaces collapsed. */
 export function textOf(html: string): string {
   return html
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+    .replace(/&#x27;|&#39;|&quot;|&amp;|&lt;|&gt;/g, (e) => ENTITIES[e] ?? e)
     .replace(/\s+/g, " ")
     .replace(/ ([,.:;)])/g, "$1")
     .trim();

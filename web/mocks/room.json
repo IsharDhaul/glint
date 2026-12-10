@@ -71,7 +71,7 @@
                 "passed": true,
                 "sentence": "The fund is 0.0% below its peak; the drawdown brake is at 15%.",
                 "threshold": -0.15,
-                "value": -1.4077999999972945e-05
+                "value": -0.000014077999999972945
               }
             ],
             "stage": "proposal"
@@ -143,7 +143,7 @@
                 "passed": true,
                 "sentence": "The fund is 0.0% below its peak; the drawdown brake is at 15%.",
                 "threshold": -0.15,
-                "value": -1.4077999999972945e-05
+                "value": -0.000014077999999972945
               }
             ],
             "stage": "revision"
@@ -365,7 +365,7 @@
                 "passed": true,
                 "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 6.298597115013987e-05
+                "value": 0.00006298597115013987
               },
               {
                 "limit": "daily_turnover",
@@ -407,6 +407,7 @@
         "decision": null,
         "id": "00000000000000000000000000000691",
         "kind": "proposal",
+        "order": null,
         "proposal": {
           "action": "buy",
           "cik": "0000796343",
@@ -419,6 +420,7 @@
           "size": 0.0,
           "ticker": "ADBE"
         },
+        "report_build_id": "20261205T221429Z",
         "status": "no_action",
         "ticker": "ADBE",
         "triggers": [],
@@ -695,6 +697,7 @@
         "decision": null,
         "id": "00000000000000000000000000000692",
         "kind": "proposal",
+        "order": null,
         "proposal": {
           "action": "buy",
           "cik": "9000000001",
@@ -707,6 +710,7 @@
           "size": 0.0,
           "ticker": "SYN0001"
         },
+        "report_build_id": "synthetic",
         "status": "no_action",
         "ticker": "SYN0001",
         "triggers": [],
@@ -823,7 +827,7 @@
                 "passed": true,
                 "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 6.298597115013987e-05
+                "value": 0.00006298597115013987
               },
               {
                 "limit": "daily_turnover",
@@ -895,7 +899,7 @@
                 "passed": true,
                 "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 4.498997939295705e-05
+                "value": 0.00004498997939295705
               },
               {
                 "limit": "daily_turnover",
@@ -1108,6 +1112,7 @@
         "decision": null,
         "id": "000000000000000000000000b2d05e28",
         "kind": "review",
+        "order": null,
         "proposal": {
           "action": "hold",
           "cik": "0000796343",
@@ -1120,6 +1125,7 @@
           "size": 0.04625910931647493,
           "ticker": "ADBE"
         },
+        "report_build_id": "20261205T221429Z",
         "status": "no_action",
         "ticker": "ADBE",
         "triggers": [
@@ -1227,7 +1233,7 @@
                 "passed": true,
                 "sentence": "The order would be 0.0% of ADBE's 3-month average daily dollar volume against a 1% limit.",
                 "threshold": 0.01,
-                "value": 1.625837053179091e-05
+                "value": 0.00001625837053179091
               },
               {
                 "limit": "daily_turnover",
@@ -1269,6 +1275,7 @@
         "decision": null,
         "id": "000000000000000000000000ee6b2894",
         "kind": "review",
+        "order": null,
         "proposal": {
           "action": "hold",
           "cik": "0000796343",
@@ -1281,6 +1288,7 @@
           "size": 0.03822372648293612,
           "ticker": "ADBE"
         },
+        "report_build_id": "20261205T221429Z",
         "status": "awaiting_decision",
         "ticker": "ADBE",
         "triggers": [
@@ -1450,7 +1458,7 @@
             "grounded": true,
             "key_unknowns": null,
             "kill_criteria": null,
-            "model": "claude-sonnet-5-5",
+            "model": "claude-opus-5-5",
             "no_action": null,
             "order": 3,
             "output": {
@@ -1469,7 +1477,7 @@
                 }
               ],
               "outcome": "approve",
-              "reasons": "I approve the trim to the checked size of 2.0%. The risk manager is right that the analyst's numbers hold together only loosely: a probability of 50.0% with an upside of 30.0% and a downside of −20.0% is a thin edge, resting on filings that are about three months old. The analyst is right that the filings read well. The raised revenue target counts against a full exit, and the price asks for shrinking revenue and cash flow. But the stop-loss at −15.0% since the fill fired at the 2026-11-18 close, with the position at −18.3% against −4.0% for SPY, and no filing explains the fall. Honouring a rule that has fired, while keeping some exposure to a cheap business, is my choice. I would not add back before the annual report, due 2027-01-26. I would watch the kill criterion that Adobe lowers its revenue target for the fiscal year first, and then whether the new chief executive changes the margin guidance. The new exit triggers are my choice and are measured from this trade's fill.",
+              "reasons": "I choose to approve the trim to the checked size of 2.0%. The analyst and the risk manager agree on the direction. The risk manager accepts no more than 2.0%, and the position has fallen −18.3% against −4.0% for SPY, so a stop-loss at −15.0% since the fill has already fired. Honouring that rule matters more than the cheap multiples. The analyst's case for keeping some exposure is fair. Management raised its full-year revenue and EPS targets, so the earlier kill criterion on a lowered target was not met, and the price implies growth of −6.6% against trailing revenue growth of 12.0%. The risk manager is also right on several points. The analyst's probability of 50.0% is a coin flip resting on September filings. The DCF value of $512.08 rests on default assumptions. Nothing explains the fall from the 52-week high, and volatility runs at 42.2%. That argues against holding the full weight, but a full exit would ignore filings that read well, so a smaller weight is my choice. My exit triggers are measured from this trade's fill, and they are my choice. The first thing I would watch is the kill criterion on the next annual report, due by 2027-01-26, together with fourth-quarter results: whether Adobe holds its revenue target and growth stays at or above the digest's level. The new chief executive's first outlook is the second.",
               "size": 0.02
             },
             "p_thesis": null,
