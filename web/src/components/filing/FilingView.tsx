@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, type ReactNode } from "react";
 import { AddToWatchlist } from "@/components/company/AddToWatchlist";
+import { builtName, titleName } from "@/components/filing/title";
 import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Icon } from "@/components/ui/Icon";
@@ -13,8 +14,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
 import { isMockMode } from "@/lib/api/config";
-import { useCompany, useFilingText } from "@/lib/api/hooks";
-import { shownName } from "@/lib/names";
+import { useFilingText, useSearch } from "@/lib/api/hooks";
 import { sourceHref } from "@/lib/company";
 import {
   type Excerpt,
@@ -373,9 +373,12 @@ export function FilingView({ ticker }: { ticker: string }) {
   const reason = q.data?.null_reason ?? null;
   const edgar = f ? sourceHref(f.url) : null;
   useSkyOpen(); // every figure below the header sits on a card (e2e/sky.spec.ts checks it)
-  // The company's name is asked for only when there is no filing to name it (a sample filing's
-  // ticker may not be in the build at all, and that lookup would fail).
-  const c = useCompany(q.data && !f ? ticker : null).data?.company;
+  // The title names the company as the rest of the app does, by the build's name for it ("Adobe");
+  // the filing's own name ("ADOBE INC.") stays in the provenance line. Search is asked, not the
+  // company route: it answers a ticker the build does not have with an empty list, where the
+  // company route answers with an error, and a sample filing's company may not be in the build.
+  const search = useSearch(ticker);
+  const company = titleName({ built: builtName(search.data?.results, ticker), asking: search.isPending, filed: f?.company_name ?? null, ticker });
   return (
     <main>
       <PageHeader
@@ -398,8 +401,8 @@ export function FilingView({ ticker }: { ticker: string }) {
             )}
           </>
         }
-        // "Adobe annual report": the filing's own company name, else the build's, else the ticker.
-        title={`${f?.company_name ?? (c ? shownName(c) : ticker)} annual report`}
+        // "Adobe annual report": the build's name, else the filing's own, else the ticker (./title.ts).
+        title={`${company} annual report`}
         lead={
           f ? (
             <>

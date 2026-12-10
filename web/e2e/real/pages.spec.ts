@@ -92,6 +92,19 @@ for (const width of [1440, 390]) {
   });
 }
 
+test("WT-62 the annual report's title names the company as the research report does, by the build's name", async ({ page }) => {
+  test.setTimeout(180_000); // the filing-text route reads a whole 10-K
+  // The research report's title is the ticker, then the build's name for the company ("ADBE Adobe").
+  await load(page, `/research/${DEMO}`);
+  const title = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
+  expect(title.startsWith(`${DEMO} `)).toBe(true);
+  const name = title.slice(DEMO.length + 1);
+  await load(page, `/research/${DEMO}/filing`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${name} annual report`);
+  // The filing's own name for the company (EDGAR's, often in capitals) stays in the source line.
+  await expect(page.locator("[data-shade='header']").first()).toContainText(/'s 10-K, from SEC EDGAR/);
+});
+
 test("WT-62 the constellation on a real company: one star per fiscal year the build keeps, each star's figures its table row's", async ({ page }) => {
   await load(page, `/research/${DEMO}`);
   const figure = page.locator("figure[data-constellation]");
