@@ -110,6 +110,9 @@ class TurnRules:
     review: bool = False
     evidence_ids: frozenset[str] = frozenset()
     criteria: tuple[str, ...] = ()
+    # A review's revision: +1 when the first proposal raised the weight, -1 when it lowered it.
+    # The risk manager assessed that trade, so the revision stays on its side (0: no revision).
+    side: int = 0
 
 
 _RULES: ContextVar[TurnRules | None] = ContextVar("glint_agent_turn_rules", default=None)
@@ -520,6 +523,12 @@ class ReviewTrade(AnalystAnswer, _ReviewHead):
         rules = active_rules()
         if rules is not None:
             _check_review(self.cited_evidence, self.criteria, rules)
+            if rules.side and (self.size - rules.current_weight) * rules.side <= 0:
+                was = "an add" if rules.side > 0 else "a trim or a sell"
+                raise ValueError(
+                    f"your first proposal was {was}, and the risk manager answered that: revise"
+                    " it to a smaller trade the same way, or hold"
+                )
         return self
 
 

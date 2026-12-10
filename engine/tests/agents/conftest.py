@@ -295,6 +295,7 @@ class PlantedEvidence:
 
     planted: list[EvidenceItem] = field(default_factory=list[EvidenceItem])
     notes: tuple[str, ...] = ()
+    incomplete: frozenset[str] = frozenset()  # accessions whose text "couldn't be read" yet
     items_calls: int = 0
 
     def filings(self, ticker: str, since: date) -> list[tr.Filing]:
@@ -306,7 +307,8 @@ class PlantedEvidence:
 
     def items(self, ticker: str, since: date, *, run_id: str | None) -> ins.Evidence:
         self.items_calls += 1
-        return ins.Evidence(tuple(i for i in self.planted if i.filing_date >= since), self.notes)
+        found = tuple(i for i in self.planted if i.filing_date >= since)
+        return ins.Evidence(found, self.notes, self.incomplete)
 
 
 def filing_item(accession: str, available: date, form: str = "8-K") -> EvidenceItem:

@@ -39,6 +39,7 @@ from glint.agents.debate import (
     start_review,
 )
 from glint.agents.store import DebateRecord, RoomError
+from glint.agents.store import read as read_debate
 from glint.contracts.enums import DebateKind, DebateStatus, LedgerEventType, TradeAction
 from glint.contracts.room import ProposalRequest, ReviewTrigger
 from glint.contracts.screen import Screen
@@ -54,6 +55,7 @@ from glint.fund import book as books
 from glint.fund import engine, ledger
 from glint.fund import mandate as mandates
 from glint.fund import store as funds
+from glint.fund.broker import pending_orders
 from glint.fund.prices import PriceBook
 from glint.llm.budget import run_spent
 from glint.llm.client import Gateway, PlainReason
@@ -221,6 +223,10 @@ to the holding; a week covers a long weekend. The rule that decides is `triggers
 Plumbing, not a threshold."""
 
 
+GAP_NOTES = frozenset({"not_fetched", "risk_headings_unread", "press_release_empty"})
+"""WT-65's notes that say a filing's text couldn't be read this time. Such a filing is listed
+in a review but stays open: the next review reads what is still unread."""
+
 ROUTINE_NOTES = frozenset({"press_release", "press_release_also", "risk_headings_compared"})
 """WT-65's notes that say how something was found, not that something is missing. A review is
 told only what it couldn't be shown."""
@@ -280,7 +286,9 @@ class SecEvidence:
                 f"the SEC index's recent block starts {report.covered_from}: filings before"
                 " that aren't listed"
             )
-        return ins.Evidence(tuple(report.items), tuple(notes))
+        unread = {n.accession for n in report.notes if n.code in GAP_NOTES}
+        unread |= {run.accession for run in report.labels if run.status != "labelled"}
+        return ins.Evidence(tuple(report.items), tuple(notes), frozenset(unread))
 
 
 @dataclass
@@ -333,11 +341,20 @@ def review_candidates(
         if pos is None:
             problems.append((ticker, "held with no decision on record: nothing to review it by"))
             continue
+        waiting = open_trade(con, owner, fund.id, pos.cik, ticker)
+        if waiting is not None:
+            problems.append((ticker, waiting))
+            continue
         last = pos.last_look.session
         fired: list[ReviewTrigger | None] = [
             tr.scheduled(last, session, th.every_days, reviewed=pos.last_look.review)
         ]
         notes: list[str] = []
+        if pos.last_look.failed:
+            notes.append(
+                f"the review of {last} was withheld (no answer was stored); it is tried again"
+                " when the next is due, not every session"
+            )
         if room.evidence is None:
             notes.append("no evidence source: filings weren't checked")
         else:
@@ -358,7 +375,14 @@ def review_candidates(
                 f"{move.unjudged} session(s) since the last look couldn't be judged for a price"
                 f" move (a missing close, or fewer than {th.move_sessions} returns before it)"
             )
-        fired.append(tr.exit_trigger_near(ins.watches(prices, pos, session), th.trigger_near))
+        watched = ins.watches(prices, pos, session)
+        fired.append(tr.exit_trigger_near(watched, th.trigger_near))
+        blind = sum(1 for w in watched if w.since and w.since[-1][1] is None)
+        if blind:
+            notes.append(
+                f"{blind} exit trigger(s) couldn't be measured at this session (no close for the"
+                " name, or none for the benchmark)"
+            )
         if drawdown is not None:
             then = ins.drawdown_on(con, owner, fund.id, last)
             brake = mandate.limits.drawdown_brake
@@ -380,6 +404,32 @@ def review_candidates(
         )
     return found, problems
 
+
+def open_trade(
+    con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str, ticker: str
+) -> str | None:
+    """Why a holding can't be reviewed now because a trade in it is still open, or None: a
+    debate awaiting a decision, or an approved order waiting to fill. A second debate on the
+    name would be decided against a book the first is about to change."""
+    if any(o.ticker == ticker for o in pending_orders(con, owner_id, fund_id)):
+        return "an order in it is waiting to fill"
+    rows = con.execute(
+        "SELECT p.id FROM proposals p LEFT JOIN decisions d ON d.proposal_id = p.id"
+        " AND d.owner_id = p.owner_id WHERE p.owner_id = ? AND p.fund_id = ? AND p.cik = ?"
+        " AND d.id IS NULL ORDER BY p.created_at DESC, p.rowid DESC LIMIT ?",
+        (owner_id, fund_id, cik, UNDECIDED_LOOKBACK),
+    ).fetchall()
+    for r in rows:
+        if read_debate(con, owner_id, r["id"]).status is DebateStatus.AWAITING_DECISION:
+            return f"a trade on it awaits your decision (debate {r['id']})"
+    return None
+
+
+UNDECIDED_LOOKBACK = 50
+"""How many of a company's latest undecided debates are read to find one awaiting a decision.
+Holds and no actions have no decision row either, so the list grows by one a review; a debate
+can't be left awaiting behind that many later ones, because this check stops new reviews while
+it waits. Plumbing, not a threshold."""
 
 ReportMaker = Callable[[str], None]
 """Makes a plain research report (code's digest, no model) on the current build for a ticker."""
@@ -423,6 +473,22 @@ def prepare_review(
     )
 
 
+def _not_yet_debated(
+    found: list[tr.Due], reviewed: set[str], proposed: set[str], result: ReviewRun
+) -> list[tr.Due]:
+    """The holdings with no debate yet this session; the others are listed as skipped. One
+    debate a name a session, whichever command opened it."""
+    fresh: list[tr.Due] = []
+    for d in found:
+        if d.cik in reviewed:
+            result.skipped.append((d.ticker, "already reviewed this session"))
+        elif d.cik in proposed:  # `glint fund run` debated it
+            result.skipped.append((d.ticker, "already debated this session"))
+        else:
+            fresh.append(d)
+    return fresh
+
+
 def review_run(
     room: Room, *, dry_run: bool = False, make_report: ReportMaker | None = None
 ) -> ReviewRun:
@@ -452,13 +518,9 @@ def review_run(
             engine.advance(con, owner, fund.id, room.prices, session)
         found, problems = review_candidates(room, con, fund, session)
         done = reviewed_this_session(con, owner, fund.id, session.isoformat())
+        proposed = proposed_this_session(con, owner, fund.id, session.isoformat())
     result.skipped.extend(problems)
-    fresh: list[tr.Due] = []
-    for d in found:
-        if d.cik in done:
-            result.skipped.append((d.ticker, "already reviewed this session"))
-        else:
-            fresh.append(d)
+    fresh = _not_yet_debated(found, done, proposed, result)
     result.quiet = [d for d in fresh if not d.triggers]
     result.due, result.deferred = tr.within_cap(fresh, len(done), th.max_per_session)
     if dry_run or not result.due:

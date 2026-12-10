@@ -68,7 +68,7 @@ a split meets the broker's own fraction rule, decisions/WT-26.md).
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from pydantic import BaseModel
@@ -372,7 +372,7 @@ def review_ruling(
         }
         return ReviewRuling(hold, basis, threshold_applied=False)
     if not basis:
-        look = ctx.position.last_look.session
+        look = ctx.position.last_answered.session
         fired = (
             " An exit trigger that has fired supports a trim or a sell, never an add."
             if answer.action is TradeAction.ADD and ctx.fired
@@ -384,7 +384,7 @@ def review_ruling(
             "explanation": (
                 f"Code turned this {answer.action.value} into a hold: it cites no evidence item"
                 f" and no claim from a filing newer than the fund's last look ({look}), and no"
-                f" exit trigger of the position has fired (NEBULA.md N4).{fired}"
+                f" exit trigger of the position has fired since then (NEBULA.md N4).{fired}"
             ),
             "min_p_thesis": None,
         }
@@ -402,6 +402,14 @@ REVIEW_NOTE = (
     " gives the smallest weight every limit allows, not the largest. The proposal's exit"
     " triggers are new ones, measured from this trade's own fill; the last decision's, under"
     " `review`, are measured from the fill that opened the position."
+)
+
+
+REVISION_NOTE = (
+    "The risk manager has answered your first proposal, under `risk`, and accepts less of the"
+    " trade than the limit check allowed. Give your one revised answer, whole: the kill criteria"
+    " checked again, then either a smaller trade the same way (an add stays an add; a trim or a"
+    " sell stays a reduction) or a hold. The rule on new evidence applies to it as to the first."
 )
 
 
@@ -507,8 +515,11 @@ def open_review(room: Room, ctx: ins.ReviewContext) -> DebateRecord:
                     "accessions": digest.accessions(),
                     "kind": DebateKind.REVIEW.value,
                     "triggers": [t.model_dump(mode="json") for t in ctx.triggers],
-                    "last_look": pos.last_look.session.isoformat(),
+                    "last_look": pos.last_answered.session.isoformat(),
                     "basis_decision_id": pos.basis.decision_id,
+                    # What it lists, known before any answer: if the review is withheld, these
+                    # filings don't make the holding due again every session, and stay unread.
+                    "evidence_listed": ctx.filings_shown,
                 },
                 session=session, ref_kind="proposal", ref_id=pid, rec=room.rec,
             )  # fmt: skip
@@ -620,7 +631,7 @@ class _Debate:
             # on, and the threshold only when one was compared (an add).
             ruling = review_ruling(answer, r.config, self.review)
             record_inputs["review"] = {
-                "last_look": self.review.position.last_look.session.isoformat(),
+                "last_look": self.review.position.last_answered.session.isoformat(),
                 "new_basis": ruling.basis,
                 "evidence_shown": self.review.filings_shown,
             }
@@ -742,10 +753,12 @@ def _append_review(
             "forced": hold is not None and hold["forced"],
             "p_thesis": answer.p_thesis,
             "min_p_thesis": min_p_thesis(room.config) if low_p else None,
-            "last_look": ctx.position.last_look.session.isoformat(),
+            "last_look": ctx.position.last_answered.session.isoformat(),
             "triggers": [t.kind.value for t in ctx.triggers],
             "new_basis": ruling.basis,
             "evidence_shown": ctx.filings_shown,
+            "evidence_items": sorted(ctx.evidence_ids),
+            "evidence_incomplete": sorted(ctx.incomplete),
             "evidence_cited": list(answer.cited_evidence),
             "criteria": [{"id": c.criterion, "status": c.status} for c in answer.criteria],
             "accessions": accessions, "build_id": room.prices.build_id,
@@ -891,7 +904,7 @@ def _play(d: _Debate) -> None:
         **base,
         **shared,
         "proposal": analyst_view(first),
-        "limit_check": ins.check_view(check, current),
+        "limit_check": ins.check_view(check, current, first.size),
         "checked_size": fmt.format_frac(size),
     }
     risk, _ = d.turn(AgentRole.RISK, risk_inputs)
@@ -902,18 +915,19 @@ def _play(d: _Debate) -> None:
     revisions = room.config.debate.max_revisions
     risk_size = clamp(risk.max_size, current, size)
     if revisions > 0 and abs(risk_size - size) > SIZE_TOLERANCE:
-        revised, _ = d.turn(
-            AgentRole.ANALYST,
-            {
-                **analyst_inputs,
-                "revision": {
-                    "your_first_proposal": analyst_view(first),
-                    "limit_check": ins.check_view(check, current),
-                    "checked_size": fmt.format_frac(size),
-                    "risk": risk_view(risk),
-                },
-            },
-        )
+        revision: dict[str, Any] = {
+            "your_first_proposal": analyst_view(first),
+            "limit_check": ins.check_view(check, current, first.size),
+            "checked_size": fmt.format_frac(size),
+            "risk": risk_view(risk),
+        }
+        if d.review is not None:
+            # The review prompt has no revision section (adding one would change every review
+            # request), so the block says what it is. The revision stays on the first trade's
+            # side: the risk manager assessed that trade, not its opposite.
+            revision = {"what_to_do": REVISION_NOTE, **revision}
+            d.rules = replace(d.rules, side=1 if first.size > current else -1)
+        revised, _ = d.turn(AgentRole.ANALYST, {**analyst_inputs, "revision": revision})
         if not isinstance(revised, AnalystAnswer) or d.no_action is not None:
             return  # withheld, or the revision is no action
         latest = revised
@@ -932,7 +946,7 @@ def _play(d: _Debate) -> None:
             **base,
             **shared,
             "debate": debate,
-            "limit_check": ins.check_view(check, current),
+            "limit_check": ins.check_view(check, current, latest.size),
             "checked_size": fmt.format_frac(size),
         },
     )

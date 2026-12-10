@@ -38,7 +38,15 @@ from pydantic import ValidationError
 from glint.agents import store
 from glint.agents import triggers as tr
 from glint.agents.roles import AnalystAnswer, stored_answer
-from glint.contracts.enums import AgentRole, Direction, LedgerEventType, LimitStage, OrderSide
+from glint.contracts.enums import (
+    AgentRole,
+    DebateStatus,
+    Direction,
+    LedgerEventType,
+    LimitStage,
+    OrderSide,
+    ProposalAction,
+)
 from glint.contracts.fund import Mandate
 from glint.contracts.room import LimitCheck, ReviewTrigger
 from glint.evidence.models import EvidenceItem, EvidenceKind
@@ -227,12 +235,14 @@ def mandate_view(m: Mandate) -> dict[str, Any]:
     }
 
 
-def check_view(c: LimitCheck, current: float) -> dict[str, Any]:
+def check_view(c: LimitCheck, current: float, proposed: float | None = None) -> dict[str, Any]:
     """A limit check as a model reads it: sentences, and how far every limit lets the trade go.
-    For a buy or an add that is the largest size; for a trim or a sell the checker's `max_size`
-    is the furthest the holding may be cut, so it is named the smallest (WT-66: a recorded PM
-    read "largest size 0.0%" on a trim and had to reason its way past it)."""
-    cut = c.max_size < current - 1e-9
+    For a buy or an add that is the largest size. For a trim or a sell (`proposed` below the
+    current weight) the checker's `max_size` is the furthest the holding may be cut, so it is
+    named the smallest (WT-66: a recorded PM read "largest size 0.0%" on a trim and had to
+    reason its way past it). The direction is the proposal's, never inferred from the answer:
+    an add on a holding already past a limit gets a `max_size` below its weight too."""
+    cut = proposed is not None and proposed < current - 1e-9
     bound = "smallest_size_every_limit_allows" if cut else "largest_size_every_limit_allows"
     return {
         "stage": c.stage.value,
@@ -325,7 +335,7 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
     analyst's words and not its probability: prompts get structured history only (NEBULA.md N5),
     and the threshold code compares the probability with is never shown to a model."""
     rows = con.execute(
-        "SELECT d.id, d.outcome, d.size, d.actor, d.exit_triggers_json, d.rowid,"
+        "SELECT d.id, d.proposal_id, d.outcome, d.size, d.actor, d.exit_triggers_json, d.rowid,"
         " p.ticker, p.action,"
         " (SELECT e.session FROM ledger_events e WHERE e.owner_id = d.owner_id"
         "   AND e.event_type = 'decision' AND e.ref_kind = 'decision' AND e.ref_id = d.id) AS s,"
@@ -345,6 +355,11 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
             " FROM outcome_reviews WHERE owner_id = ? AND decision_id = ? ORDER BY horizon_days",
             (owner_id, r["id"]),
         ).fetchall()
+        action = r["action"]
+        if action == ProposalAction.HOLD.value:
+            # A holding review opens at hold; what was decided is the trade its analyst proposed.
+            traded = _decided_proposal(con, owner_id, r["proposal_id"])
+            action = action if traded is None else traded.action.value
         items.append(
             (
                 -1 if r["seq"] is None else int(r["seq"]),
@@ -352,7 +367,7 @@ def history(con: sqlite3.Connection, owner_id: str, fund_id: str, cik: str) -> l
                 {
                     "session": r["s"],
                     "ticker": r["ticker"],
-                    "action": r["action"],
+                    "action": action,
                     "outcome": r["outcome"],
                     "by": "the limit checker" if r["actor"] == "limit_checker" else r["actor"],
                     "size": MISSING if r["size"] is None else fmt.format_frac(float(r["size"])),
@@ -473,6 +488,9 @@ class Evidence:
 
     items: tuple[EvidenceItem, ...] = ()
     notes: tuple[str, ...] = ()
+    incomplete: frozenset[str] = frozenset()
+    """Accessions whose text couldn't all be read this time (a fetch or a labelling that
+    failed). A review lists such a filing, and the next review reads what is still unread."""
 
 
 class EvidenceSource(Protocol):
@@ -514,7 +532,10 @@ class Look:
     seq: int
     review: bool
     accessions: frozenset[str]  # the filings the digest it read drew on
-    evidence_shown: frozenset[str] = frozenset()  # filing ids a review was shown
+    evidence_shown: frozenset[str] = frozenset()  # filing ids a review listed
+    items_shown: frozenset[str] = frozenset()  # every evidence item a review was shown
+    incomplete: frozenset[str] = frozenset()  # filing ids listed whose text wasn't all shown
+    failed: bool = False  # a review that was withheld: it asked, and nothing was answered
 
 
 @dataclass(frozen=True)
@@ -544,11 +565,33 @@ class Position:
         return frozenset[str]().union(*(look.accessions for look in self.looks))
 
     @property
+    def last_answered(self) -> Look:
+        """The last look that read something: a decision, or a review that answered. A
+        withheld review counts for when the next is due (so a failing review isn't retried every
+        session) but not for what the fund has read."""
+        return next(look for look in reversed(self.looks) if not look.failed)
+
+    @property
     def seen_filings(self) -> frozenset[str]:
-        """Filing ids no review needs to show again: those a review was shown, and those whose
-        figures a look's digest already carried."""
+        """Filing ids that no longer make the holding due: those a review listed (answered or
+        not), and those whose figures a look's digest already carried."""
         shown = frozenset[str]().union(*(look.evidence_shown for look in self.looks))
         return shown | {filing_id(a) for a in self.seen_accessions}
+
+    @property
+    def closed_filings(self) -> frozenset[str]:
+        """Filings whose text no review needs to show again: listed by a review that showed all
+        of it, or carried by a look's digest. A filing listed while its text couldn't be fetched,
+        its outlook sentences couldn't be found, or the cap cut it, stays open."""
+        closed = frozenset[str]().union(
+            *(look.evidence_shown - look.incomplete for look in self.looks)
+        )
+        return closed | {filing_id(a) for a in self.seen_accessions}
+
+    @property
+    def seen_items(self) -> frozenset[str]:
+        """Every evidence item a review has been shown."""
+        return frozenset[str]().union(*(look.items_shown for look in self.looks))
 
 
 def filing_id(accession: str) -> str:
@@ -647,11 +690,13 @@ def position(
             )
         )
     cik, first_seq = str(rows[0]["cik"]), int(rows[0]["seq"])
+    answered: set[str] = set()
     for e in ledger.events(con, owner_id, fund.id, types=(LedgerEventType.REVIEW,)):
         if e.payload.get("cik") != cik or e.seq < first_seq:
             continue
         if e.session is None or e.session > session:
             continue
+        answered.add(str(e.payload.get("proposal_id")))
         looks.append(
             Look(
                 session=e.session,
@@ -659,6 +704,32 @@ def position(
                 review=True,
                 accessions=frozenset(str(a) for a in e.payload.get("accessions", [])),
                 evidence_shown=frozenset(str(i) for i in e.payload.get("evidence_shown", [])),
+                items_shown=frozenset(str(i) for i in e.payload.get("evidence_items", [])),
+                incomplete=frozenset(str(i) for i in e.payload.get("evidence_incomplete", [])),
+            )
+        )
+    # A review that opened and was withheld (a turn failed grounding twice, or the debate
+    # stopped on an error) has no REVIEW event. It still counts as a look for when the next is
+    # due; what it listed stays unread.
+    for e in ledger.events(con, owner_id, fund.id, types=(LedgerEventType.PROPOSAL,)):
+        if e.payload.get("kind") != "review" or e.payload.get("cik") != cik:
+            continue
+        if e.seq < first_seq or e.session is None or e.session > session:
+            continue
+        if e.ref_id is None or e.ref_id in answered:
+            continue
+        if store.read(con, owner_id, e.ref_id).status is not DebateStatus.WITHHELD:
+            continue
+        listed = frozenset(str(i) for i in e.payload.get("evidence_listed", []))
+        looks.append(
+            Look(
+                session=e.session,
+                seq=e.seq,
+                review=True,
+                accessions=frozenset(),
+                evidence_shown=listed,
+                incomplete=listed,
+                failed=True,
             )
         )
     looks.sort(key=lambda look: look.seq)
@@ -793,9 +864,10 @@ class ReviewContext:
     basis_triggers: tuple[TriggerState, ...]  # the last decision's exit triggers
     unevaluable: tuple[str, ...]  # exit triggers code can't evaluate
     criteria: tuple[Criterion, ...]
-    fired: tuple[str, ...]  # exit triggers of the position that a close has reached
+    fired: tuple[str, ...]  # exit triggers a close reached after the last answered look
     regime: tr.Regime
     windows: tr.RegimeWindows
+    incomplete: frozenset[str] = frozenset()  # filing ids listed whose text isn't all shown
 
     @property
     def evidence_ids(self) -> frozenset[str]:
@@ -821,25 +893,29 @@ def _reading_order(i: EvidenceItem) -> tuple[date, str, int, int]:
 
 def new_items(
     items: Sequence[EvidenceItem], pos: Position, session: date, cap: int
-) -> tuple[list[EvidenceItem], int]:
-    """(the evidence a review is shown, how many new items the cap left out).
+) -> tuple[list[EvidenceItem], set[str]]:
+    """(the evidence a review is shown, the accessions the cap left text out of).
 
     New: available from the session the position was decided on through this one, in a filing
-    no look has read (`triggers.new_filings`, the same rule the trigger uses). Every new filing
-    is listed whatever the cap; its text items fill what is left, the newest filings first."""
-    seen = pos.seen_filings
+    whose text no review has shown in full (`Position.closed_filings`), and not an item a
+    review was already shown. Every such filing is listed whatever the cap; its text items fill
+    what is left, the newest filings first, and what the cap leaves out is shown next time."""
+    closed, seen = pos.closed_filings, pos.seen_items
     fresh = [
         i
         for i in items
-        if pos.opened <= i.available_from <= session and filing_id(i.accession) not in seen
+        if pos.opened <= i.available_from <= session
+        and filing_id(i.accession) not in closed
+        and i.id not in seen
     ]
     filings = [i for i in fresh if i.kind is EvidenceKind.FILING]
     text = sorted(
         (i for i in fresh if i.kind is not EvidenceKind.FILING),
         key=lambda i: (-i.available_from.toordinal(), *_reading_order(i)[1:]),
     )
-    kept = text[: max(cap - len(filings), 0)]
-    return sorted([*filings, *kept], key=_reading_order), len(text) - len(kept)
+    room = max(cap - len(filings), 0)
+    kept, cut = text[:room], text[room:]
+    return sorted([*filings, *kept], key=_reading_order), {i.accession for i in cut}
 
 
 def review_context(
@@ -856,6 +932,8 @@ def review_context(
     as it stands and the evidence found. Reads no database and asks no model."""
     shown, cut = new_items(found.items, pos, session, th.max_evidence_items)
     notes = list(found.notes)
+    listed = {i.accession for i in shown}
+    incomplete = frozenset(filing_id(a) for a in (set(found.incomplete) & listed) | cut)
     seen = pos.seen_accessions
     if seen:
         new_claims = frozenset(
@@ -886,22 +964,27 @@ def review_context(
                 criteria.append(Criterion(f"K{n}", state, None))
             else:
                 criteria.append(Criterion(f"K{n}", None, k.filing_condition))
+    # Fired since the last answered look: one a review has already seen fired, and held
+    # through, is not news to the next review (N4).
+    read = pos.last_answered.session
     fired: list[str] = []
     for d in pos.decisions:
         for text in d.exit_triggers:
             state = trigger_state(prices, pos.ticker, d, text, session)
-            if state is not None and state.fired is not None and text not in fired:
+            if state is not None and state.fired is not None and state.fired > read:
                 fired.append(text)
     for c in criteria:
-        if c.trigger is not None and c.trigger.fired is not None and c.trigger.text not in fired:
+        if c.trigger is not None and c.trigger.fired is not None and c.trigger.fired > read:
             fired.append(c.trigger.text)
+    fired = list(dict.fromkeys(fired))
     return ReviewContext(
         position=pos,
         session=session,
         triggers=tuple(triggers),
         evidence=tuple(shown),
-        evidence_cut=cut,
+        evidence_cut=len(cut),
         notes=tuple(notes),
+        incomplete=incomplete,
         new_claims=new_claims,
         basis_triggers=tuple(states),
         unevaluable=tuple(unevaluable),
@@ -1039,11 +1122,12 @@ def regime_view(r: tr.Regime, w: tr.RegimeWindows, benchmark: str) -> dict[str, 
 def review_view(ctx: ReviewContext, weight: float, prices: PriceBook) -> dict[str, Any]:
     """The `review` block of a review's inputs: why now, the position, the last decision, what
     is new since the last look, and the regime figures."""
-    look = ctx.position.last_look
+    look = ctx.position.last_answered
     new: dict[str, Any] = {"evidence": [evidence_view(i) for i in ctx.evidence]}
     if ctx.evidence_cut:
         new["evidence_not_shown"] = (
-            f"{ctx.evidence_cut} more text items from these filings are past the review's cap"
+            f"text from {ctx.evidence_cut} of these filings is past this review's cap; the next"
+            " review reads it"
         )
     new["claims"] = sorted(ctx.new_claims)
     if ctx.notes:
