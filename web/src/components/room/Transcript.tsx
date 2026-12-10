@@ -10,6 +10,7 @@ import { sourceHref } from "@/lib/company";
 import { formatDateTimeEt, formatFrac } from "@/lib/format";
 import { claimLabel, claimSource, isAssumption } from "@/lib/research";
 import { type Check, type Debate, parseTrigger, type Role, ROLE_LABEL, stageLabel, triggerText, type Turn, turnHeadline, turnView } from "@/lib/room";
+import { TurnFields } from "@/components/nebula/ThesisFields";
 import { AGENT_NAME, type Figure, receipt, type Report, timeEt, type ToolRow, toolRows, turnTitle } from "./session";
 
 export type Names = ReadonlyMap<string, { name: string; tier?: string }>;
@@ -117,7 +118,7 @@ export function TurnMessage({ turn, nth, debate, report, names, isOpen, toggle }
     <article aria-labelledby={headId} data-turn={turn.agent} className="rounded-panel px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-hand" tabIndex={-1} data-step>
       <header className="flex flex-wrap items-baseline gap-x-2.5">
         <Icon name="spark" weight={600} className={`translate-y-0.5 text-section ${MARK[turn.agent]}`} />
-        <span className="text-prose font-semibold text-ink">{turnTitle(turn, nth)}</span>
+        <span className="text-prose font-semibold text-ink">{turnTitle(turn, nth, debate.kind)}</span>
         <span className="text-meta text-muted">{AGENT_NAME}</span>
         <span className="ml-auto text-meta text-muted">
           <DateText iso={turn.created_at}>{timeEt(turn.created_at)}</DateText>
@@ -125,7 +126,7 @@ export function TurnMessage({ turn, nth, debate, report, names, isOpen, toggle }
       </header>
       <div className="mt-1.5 pl-7">
         <h3 id={headId} className="text-section font-semibold text-ink">
-          {turnHeadline(turn, nth)}
+          {turnHeadline(turn, nth, debate.kind)}
         </h3>
         {withheld ? (
           <p className="mt-1.5 text-report text-ink-soft">A figure in this turn could not be traced to its inputs, twice, so its text is withheld and the debate stops here. Nothing it said reached a decision.</p>
@@ -150,6 +151,8 @@ export function TurnMessage({ turn, nth, debate, report, names, isOpen, toggle }
             )}
           </div>
         )}
+        {/* Its estimates, kill criteria, unknowns, cited evidence and any no action (WT-69). */}
+        <TurnFields turn={turn} debate={debate} />
         <div aria-label={`What the ${ROLE_LABEL[turn.agent].toLowerCase()} did`} role="group" className="mt-3 rounded-panel bg-well/70 px-3 py-0.5 ring-1 ring-line">
           {rows.map((r) => {
             const k = `t${turn.order}-${r.kind}`;

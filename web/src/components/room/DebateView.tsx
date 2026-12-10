@@ -15,6 +15,7 @@ import { isMockMode } from "@/lib/api/config";
 import { useDebates, useMetrics, useReport } from "@/lib/api/hooks";
 import { formatDateTimeEt } from "@/lib/format";
 import { STATUS_LABEL, timeline } from "@/lib/room";
+import { HoldFold, ReviewTriggers } from "@/components/nebula/RoomParts";
 import { DebateList } from "./DebateList";
 import { DecisionDock, useDecision } from "./DecisionDock";
 import { RoomShell } from "./RoomShell";
@@ -176,16 +177,20 @@ export function DebateView({ id }: { id: string }) {
             </div>
           ) : (
             <>
-              <ol aria-label="The debate, in order" className="mt-6 space-y-5">
-                {/* Only what arrives after first paint fades in (a live turn, a replay step). */}
-                <AnimatePresence initial={false}>
-                  {steps.map((s) => (
-                    <Arrive key={stepKey(s)}>
-                      {s.kind === "turn" ? <TurnMessage turn={s.turn} nth={s.nth} debate={debate} report={report} names={names} isOpen={isOpen} toggle={toggle} /> : <CheckRow check={s.check} isOpen={isOpen} toggle={toggle} />}
-                    </Arrive>
-                  ))}
-                </AnimatePresence>
-              </ol>
+              {/* A review says why it was due; a hold is one row that opens to its turn (WT-69). */}
+              <ReviewTriggers debate={debate} />
+              <HoldFold debate={debate}>
+                <ol aria-label="The debate, in order" className="mt-6 space-y-5">
+                  {/* Only what arrives after first paint fades in (a live turn, a replay step). */}
+                  <AnimatePresence initial={false}>
+                    {steps.map((s) => (
+                      <Arrive key={stepKey(s)}>
+                        {s.kind === "turn" ? <TurnMessage turn={s.turn} nth={s.nth} debate={debate} report={report} names={names} isOpen={isOpen} toggle={toggle} /> : <CheckRow check={s.check} isOpen={isOpen} toggle={toggle} />}
+                      </Arrive>
+                    ))}
+                  </AnimatePresence>
+                </ol>
+              </HoldFold>
               {working && !q.dropped && (
                 <p role="status" className="mt-5 flex items-center gap-2 text-label text-ink-soft">
                   <span aria-hidden className="size-1.5 rounded-full bg-brand" />

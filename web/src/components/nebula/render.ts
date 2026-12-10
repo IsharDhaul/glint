@@ -21,5 +21,6 @@ export function textOf(html: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/\s+/g, " ")
+    .replace(/ ([,.:;)])/g, "$1")
     .trim();
 }

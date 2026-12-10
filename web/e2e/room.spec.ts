@@ -28,7 +28,7 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Agent room" })).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText("Paper money only");
     const nav = page.getByRole("navigation", { name: "Debates" });
-    await expect(nav.locator("[data-debate]")).toHaveCount(4);
+    await expect(nav.locator("[data-debate]")).toHaveCount(8); // with WT-69's four recorded debates
     await expect(nav.locator(`[data-debate="${LIVE}"]`)).toContainText("Waiting for you");
     await expect(nav.locator(`[data-debate="${WITHHELD}"]`)).toContainText("Withheld");
     const start = page.getByRole("form", { name: "Start a debate" });
@@ -239,7 +239,7 @@ test.describe("phones", () => {
     await page.goto(`/fund/room/${SUITE}?mock=ok`);
     const nav = page.getByRole("navigation", { name: "Debates" });
     await expect(nav).toBeHidden();
-    await page.getByRole("button", { name: "Debates (4)" }).click();
+    await page.getByRole("button", { name: "Debates (8)" }).click(); // with WT-69's four recorded debates
     await expect(nav).toBeVisible();
     await page.getByRole("button", { name: "Hide debates" }).click();
     const dock = page.getByRole("region", { name: "Your decision" });
