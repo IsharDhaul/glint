@@ -105,13 +105,20 @@ export function turnView(t: Turn): TurnView {
   };
 }
 
-/** What a turn did, as its heading: "Proposes 6.0% of the fund". */
-export function turnHeadline(t: Turn, nth: number): string {
+/** What a turn did, as its heading: "Proposes 6.0% of the fund", "Holds" (a review, WT-66). */
+export function turnHeadline(t: Turn, nth: number, kind?: S["DebateKind"]): string {
   if (t.withheld || !t.output) return "Withheld";
   const v = turnView(t);
   const size = v.size === null ? null : formatFrac(v.size);
-  if (t.agent === "analyst")
+  if (t.agent === "analyst") {
+    // The analyst's own no action (WT-64); one code forced keeps the proposal it made.
+    if (t.no_action && !t.no_action.forced) return kind === "review" ? "Holds" : "Proposes no trade";
+    const action = str(t.output.action);
+    const verb = nth > 0 ? "Revises to" : "Proposes";
+    if (action === "sell") return `${verb} selling the holding`;
+    if (action === "trim") return `${verb} trimming to ${size ?? "a smaller size"}${size ? " of the fund" : ""}`;
     return `${nth > 0 ? "Revises to" : "Proposes"} ${size ?? "a position"}${size ? " of the fund" : ""}`;
+  }
   if (t.agent === "risk")
     return size ? `Accepts up to ${size}` : "Gives its view";
   const verb =

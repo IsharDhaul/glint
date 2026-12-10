@@ -1,8 +1,11 @@
-// The agent room in mock mode (WT-48, WT-54, WT-60). Everything here comes from the engine's own
-// recordings: web/mocks/room.json (the synthetic suite debate and the first live debate, ADBE,
-// replayed) and web/mocks/room_reports.json (the two reports they read, from
-// web/scripts/room-reports.py). Two more debates are planted by cutting the suite debate short,
-// so no turn here says anything a recorded turn didn't:
+// The agent room in mock mode (WT-48, WT-54, WT-60, WT-69). Everything here comes from the engine's
+// own recordings: web/mocks/room.json, hand-built by WT-69 from replayed debates (never regenerated
+// from the synthetic build: docs/decisions/WT-69.md): the synthetic suite debate and the first
+// live debate (ADBE) as stored before WT-64, both waiting for a decision; ADBE again under
+// WT-64's prompt, forced to no action; the suite company's own no action; and WT-66's two
+// recorded holding reviews of ADBE, a hold and a trim waiting for a decision. The two reports
+// they read are web/mocks/room_reports.json (web/scripts/room-reports.py). Two more debates are
+// planted by cutting the suite debate short, so no turn here says anything a recorded turn didn't:
 // - a withheld one: the risk manager's turn failed grounding twice, so the debate stopped there;
 // - a running one whose connection drops on its second read, to show "Reconnect".
 // One more, served by id and not listed (room.json `decided`): the live debate approved through

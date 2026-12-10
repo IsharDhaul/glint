@@ -17,6 +17,8 @@ import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions, u
 import { gauges, gaugeText, type Gauge, type Position } from "@/lib/fund";
 import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatScore, formatUsd } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
+import { HoldingThesis } from "@/components/nebula/HoldingThesis";
+import { ScorecardPanel } from "@/components/nebula/ScorecardPanel";
 import { Ledger } from "./Ledger";
 
 /**
@@ -134,6 +136,8 @@ function PositionRow({ p, limit }: { p: Position; limit: number | null }) {
         {formatCount(p.quantity)} at {p.close !== null ? formatPrice(p.close) : "—"}
         <span className="block">{gain !== null ? <>{gain >= 0 ? "Up" : "Down"} {formatUsd(Math.abs(gain))} on cost</> : "—"}</span>
       </p>
+      {/* Nebula's latest thesis on the name, when a debate states one (WT-69). */}
+      <HoldingThesis ticker={p.ticker} />
     </li>
   );
 }
@@ -292,6 +296,9 @@ export function FundPage() {
                 />
               </dl>
             </Card>
+
+            {/* Nebula's record against SPY and its shadow books (WT-69). */}
+            <ScorecardPanel />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
               <Card title="Positions" note={positions.data ? `${formatCount(held.length)} held at the close of ${formatDate(positions.data.session)}` : undefined}>

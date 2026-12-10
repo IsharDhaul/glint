@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import type { components } from "@/lib/api/types";
+import { useListLines } from "@/components/nebula/RoomParts";
 import { STATUS_LABEL } from "@/lib/room";
 import { byDay, timeEt } from "./session";
 
@@ -30,6 +31,7 @@ const SHORT: Record<Status, string> = {
 
 /** Every debate, grouped by day, newest first; the open one is marked. */
 export function DebateList({ debates, error, onRetry, current }: { debates: Summary[] | undefined; error: unknown; onRetry: () => void; current: string | null }) {
+  const line = useListLines(debates); // holds and no actions say why (WT-69)
   return (
     <nav aria-label="Debates" className="space-y-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -65,7 +67,7 @@ export function DebateList({ debates, error, onRetry, current }: { debates: Summ
                       <span className="min-w-0">
                         <span className={`num block text-prose ${here ? "font-semibold text-ink" : "text-ink-soft group-hover:text-ink"}`}>{d.ticker}</span>
                         <span className="block text-meta text-muted" title={STATUS_LABEL[d.status]}>
-                          {SHORT[d.status]}
+                          {line(d, SHORT[d.status])}
                         </span>
                       </span>
                       <span className="num text-meta text-muted">{timeEt(d.created_at).replace(" ET", "")}</span>

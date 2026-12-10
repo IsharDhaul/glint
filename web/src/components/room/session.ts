@@ -88,7 +88,8 @@ export function plan(d: Debate): PlanStep[] {
   const noRevision = !!risk && !turnFor.revise && firstCheck !== undefined && firstSize !== null && riskSize !== null && Math.abs(riskSize - checkedSize(firstCheck, firstSize)) <= TOL;
   const steps: PlanStep[] = [];
   let stopped = false;
-  for (const { key, label } of PLAN) {
+  for (const { key, label: name } of PLAN) {
+    const label = key === "propose" && d.kind === "review" ? "Analyst reviews" : name;
     const t = turnFor[key];
     const c = checkFor[key];
     let state: PlanState = "pending";
@@ -128,6 +129,15 @@ export function plan(d: Debate): PlanStep[] {
       first.note = d.status === "withheld" ? "Withheld" : "No size passes";
     }
     for (const s of steps) if (s.state === "pending") s.state = "stopped";
+  }
+  // A debate that ended with no action (WT-64), a hold in a review (WT-66): the turn that ended it
+  // is the last step taken, and nothing after it ran.
+  if (d.status === "no_action") {
+    const ender = [...d.turns].sort((a, b) => b.order - a.order).find((t) => t.no_action);
+    const key = ender ? (Object.keys(turnFor) as PlanKey[]).find((k) => turnFor[k] === ender) : undefined;
+    const at = key ? steps.findIndex((s) => s.key === key) : -1;
+    if (at >= 0) steps[at]!.note = d.kind === "review" ? "Held" : "No action";
+    for (const s of steps.slice(at + 1)) if (s.state === "pending") s.state = "stopped";
   }
   if (d.status === "running") {
     const open = steps.find((s) => s.state === "pending");
@@ -337,8 +347,8 @@ const VERB: Record<S["ProposalAction"], string> = { buy: "buy", add: "add to", t
 export const question = (d: Debate) => `Should the fund ${VERB[d.proposal.action]} ${d.ticker}?`;
 
 /** What a turn did, as the message's lead: "Analyst proposes", "Risk manager accepts up to 5.0%". */
-export function turnTitle(t: Turn, nth: number): string {
-  if (t.agent === "analyst") return nth > 0 ? "Analyst revises" : "Analyst proposes";
+export function turnTitle(t: Turn, nth: number, kind?: S["DebateKind"]): string {
+  if (t.agent === "analyst") return nth > 0 ? "Analyst revises" : kind === "review" ? "Analyst reviews" : "Analyst proposes";
   return ROLE_LABEL[t.agent];
 }
 
