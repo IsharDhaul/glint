@@ -42,6 +42,7 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, ClassVar, Literal, cast
 
@@ -97,6 +98,11 @@ class TurnRules:
     claim_keys: frozenset[str]
     review_horizons: tuple[int, ...]
     current_weight: float
+    # A holding review (WT-66): the evidence ids its answer may cite, and the kill criteria it
+    # must check, each by the id the inputs give it.
+    review: bool = False
+    evidence_ids: frozenset[str] = frozenset()
+    criteria: tuple[str, ...] = ()
 
 
 _RULES: ContextVar[TurnRules | None] = ContextVar("glint_agent_turn_rules", default=None)
@@ -368,6 +374,201 @@ class NoActionAnswer(_Answer):
         return self
 
 
+# --- A holding review's answer (WT-66) ------------------------------------------------------------
+
+REVIEW_PURPOSE = "agent_review"
+"""The analyst's review turn: its own `max_tokens` in config/llm.yaml and its own `llm_calls`
+rows, so `glint llm usage` lists what reviews cost apart from proposals."""
+
+
+class HoldCode(StrEnum):
+    """Why a review holds. The analyst picks one; code sets NO_NEW_EVIDENCE when a trade cites
+    nothing new (NEBULA.md N4)."""
+
+    THESIS_INTACT = "THESIS_INTACT"
+    NO_NEW_EVIDENCE = "NO_NEW_EVIDENCE"
+    MISSING_DATA = "MISSING_DATA"
+    STALE_DATA = "STALE_DATA"
+    CONFLICTING_FILINGS = "CONFLICTING_FILINGS"
+
+
+HOLD_REASONS: dict[HoldCode, str] = {
+    HoldCode.THESIS_INTACT: "something is new, you read it, and the thesis still stands",
+    HoldCode.NO_NEW_EVIDENCE: "nothing is new since the last look",
+    HoldCode.MISSING_DATA: "a figure the thesis rests on is missing or not meaningful",
+    HoldCode.STALE_DATA: "the latest filing or price is too old to act on",
+    HoldCode.CONFLICTING_FILINGS: "the filings' figures disagree with each other",
+}
+"""What each hold reason means, as the analyst reads it in its inputs (`allowed.hold_reasons`).
+As with `NO_ACTION_REASONS`, the inputs must carry the codes: grounding reads an upper-case word
+in an answer as a ticker unless the inputs hold it."""
+
+REVIEW_ACTIONS = {
+    TradeAction.ADD.value: "raise the holding's weight",
+    TradeAction.TRIM.value: "lower it, to a weight above zero",
+    TradeAction.SELL.value: "sell all of it: a size of zero",
+}
+"""The trades a review may propose. A hold is answered under `hold`, not as an action."""
+
+
+class CriterionCheck(_Answer):
+    """One of the last decision's kill criteria, checked against what is new."""
+
+    criterion: str = Field(description="The kill criterion's id, as the inputs give it")
+    status: Literal["met", "not_met", "cannot_tell"] = Field(
+        description="met: a quote or a figure in what is new shows it; not_met: what is new "
+        "shows the opposite or leaves it as it was; cannot_tell: nothing new bears on it"
+    )
+    evidence: list[str] = Field(
+        description="Ids of the new evidence items that show it; empty if none"
+    )
+    claims: list[str] = Field(description="Keys of the claims that show it; empty if none")
+
+    @model_validator(mode="after")
+    def _met_names_what_shows_it(self) -> "CriterionCheck":
+        if self.status == "met" and not self.evidence and not self.claims:
+            raise ValueError(
+                f"criterion {self.criterion} is met only if something shows it: name the"
+                " evidence ids or the claim keys"
+            )
+        return self
+
+
+def _check_review(
+    cited_evidence: list[str], criteria: list[CriterionCheck], rules: TurnRules
+) -> None:
+    """A review answer against its debate: it cites only evidence it was shown, and checks
+    every kill criterion it was asked to, once."""
+    unknown = [i for i in cited_evidence if i not in rules.evidence_ids]
+    if unknown:
+        raise ValueError(f"cited_evidence names ids that aren't in the new evidence: {unknown}")
+    ids = [c.criterion for c in criteria]
+    if len(set(ids)) != len(ids):
+        raise ValueError("check each kill criterion once")
+    extra = [i for i in ids if i not in rules.criteria]
+    missing = [i for i in rules.criteria if i not in ids]
+    if extra or missing:
+        raise ValueError(
+            "criteria must list exactly the kill criteria marked as checked by you"
+            f" ({list(rules.criteria)}); missing: {missing}; not among them: {extra}"
+        )
+    for c in criteria:
+        bad = [i for i in c.evidence if i not in rules.evidence_ids]
+        if bad:
+            raise ValueError(f"criterion {c.criterion} names evidence that isn't new: {bad}")
+        _check_claims(c.claims, rules)
+
+
+class _ReviewHead(_Answer):
+    """What a review's answer opens with: the kill criteria, checked before anything else is
+    written (pydantic lists a mixed-in base's fields first, and a model writes in that order)."""
+
+    criteria: list[CriterionCheck] = Field(
+        description="One entry for each kill criterion the inputs mark as checked by you; "
+        "empty if there are none"
+    )
+
+
+class ReviewHold(_ReviewHead):
+    """The review's hold: the position stays as it is."""
+
+    ticker: str = Field(description="The holding under review, as given")
+    whats_new: str = Field(
+        description="What changed since the last look, from the new evidence and the digest. "
+        "Say so if nothing did."
+    )
+    explanation: str = Field(
+        min_length=1, description="Why the position stays as it is, in a short paragraph"
+    )
+    reason: HoldCode = Field(
+        description="One of the allowed reasons: "
+        + "; ".join(f"{code.value}: {meaning}" for code, meaning in HOLD_REASONS.items())
+    )
+    cited_claims: list[str] = Field(
+        description="Keys from the `claims` list your explanation rests on; empty if none"
+    )
+    cited_evidence: list[str] = Field(
+        description="Ids of the new evidence items your explanation rests on; empty if none"
+    )
+    p_thesis: float | None = Field(
+        ge=0,
+        le=1,
+        description="0 to 1: the probability, as you see it now, that the thesis for owning "
+        "this company plays out by the review horizon. Your estimate, never a fact. Null only "
+        "when you can't form one.",
+    )
+    key_unknowns: list[KeyUnknown] = Field(
+        max_length=3,
+        description="Up to three things you don't know that would change the call; empty if none",
+    )
+
+    _unknowns = field_validator("key_unknowns")(_check_unknowns)
+
+    @model_validator(mode="after")
+    def _fits(self) -> "ReviewHold":
+        if self.p_thesis is None and self.reason in (
+            HoldCode.THESIS_INTACT,
+            HoldCode.NO_NEW_EVIDENCE,
+        ):
+            raise ValueError(f"{self.reason.value} needs your p_thesis")
+        rules = active_rules()
+        if rules is not None:
+            _check_ticker(self.ticker, rules)
+            _check_claims(self.cited_claims, rules)
+            _check_review(self.cited_evidence, self.criteria, rules)
+        return self
+
+
+class ReviewTrade(AnalystAnswer, _ReviewHead):
+    """The review's trade: an add, a trim or a sell. A proposal in every other way, so the limit
+    checker, the risk manager and the PM read it as they read any proposal."""
+
+    cited_evidence: list[str] = Field(
+        description="Ids of the new evidence items the trade rests on; empty if none. A trade "
+        "that cites no evidence item and no new claim becomes a hold."
+    )
+
+    @model_validator(mode="after")
+    def _fits_the_review(self) -> "ReviewTrade":
+        if self.action is TradeAction.BUY:
+            raise ValueError("a review trades a holding: add, trim or sell")
+        rules = active_rules()
+        if rules is not None:
+            _check_review(self.cited_evidence, self.criteria, rules)
+        return self
+
+
+class ReviewAnswer(_Answer):
+    """A holding review's answer: a hold, or a trade. Exactly one."""
+
+    hold: ReviewHold | None = Field(
+        description="The position stays as it is. Null when you propose a trade."
+    )
+    trade: ReviewTrade | None = Field(description="An add, a trim or a sell. Null when you hold.")
+
+    @model_validator(mode="after")
+    def _one_or_the_other(self) -> "ReviewAnswer":
+        if (self.hold is None) == (self.trade is None):
+            raise ValueError("answer under `hold` or under `trade`: fill exactly one")
+        return self
+
+    def own(self) -> _Answer:
+        """The answer itself: the hold, or the trade."""
+        answer = self.hold if self.hold is not None else self.trade
+        assert answer is not None
+        return answer
+
+
+def review_answer(kind: Literal["hold", "trade"], answer: Mapping[str, Any]) -> dict[str, Any]:
+    """`answer` in the review's format: under `kind`, the other key null (tests and evals)."""
+    return {"hold": None, "trade": None, kind: dict(answer)}
+
+
+def is_review(output: Mapping[str, Any]) -> bool:
+    """Whether a stored analyst output is a review's answer (only those check kill criteria)."""
+    return "criteria" in output and "cited_evidence" in output
+
+
 class RiskAnswer(_Answer):
     """The risk manager's read of the checked proposal."""
 
@@ -427,6 +628,9 @@ def stored_answer(role: AgentRole, output: Mapping[str, Any]) -> _Answer:
     debate's rules when it was given, and one stored before WT-64 has no decision fields."""
     token = _RULES.set(None)
     try:
+        if role is AgentRole.ANALYST and is_review(output):
+            shape = ReviewHold if is_no_action(output) else ReviewTrade
+            return shape.model_validate(output)
         if role is AgentRole.ANALYST and is_no_action(output):
             return NoActionAnswer.model_validate(output)
         return ANSWERS[role].model_validate(output)
@@ -512,6 +716,7 @@ SCHEMAS: dict[AgentRole, type[_RoleAnswer]] = {
 three."""
 
 ROOM_PROMPT = PROMPTS_DIR / "room.md"
+REVIEW_PROMPT = PROMPTS_DIR / "review.md"
 
 _INPUTS_OPEN, _INPUTS_CLOSE = "<inputs>\n", "\n</inputs>"
 
@@ -549,3 +754,11 @@ def load_role_prompt(role: AgentRole) -> Prompt:
     Glint's grounding rules appended (version `N+rules.M`). `role` is kept for callers."""
     del role
     return load_prompt(ROOM_PROMPT)
+
+
+def load_review_prompt() -> Prompt:
+    """The analyst's holding-review prompt (WT-66), with Glint's grounding rules appended. A
+    review that holds is one turn, so it shares no cached prefix with the room's roles and has
+    its own prompt and answer format: the room's stay byte for byte what they were, and so do
+    their recordings."""
+    return load_prompt(REVIEW_PROMPT)

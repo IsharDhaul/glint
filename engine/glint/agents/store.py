@@ -9,7 +9,8 @@ is derived from its rows, in this order:
 | a decision by `room_error` | withheld (the debate stopped on an error, stated in the reason) |
 | any other decision | decided |
 | a withheld turn | withheld (a turn failed grounding twice; the debate stopped) |
-| an analyst turn marked no action | no action (the analyst's own, or forced by code; WT-64) |
+| an analyst turn marked no action | no action (the analyst's own, or forced by code; WT-64). |
+| | In a holding review this is a hold (WT-66) |
 | a PM turn | awaiting decision |
 | otherwise | running |
 
@@ -17,6 +18,11 @@ is derived from its rows, in this order:
 (`p_thesis`, `upside`, `downside`, kill criteria, key unknowns), parsed from the answer the turn
 stored, and `no_action` from the record the debate wrote beside the turn's inputs. A turn that
 gives none (risk, PM, withheld, or stored before WT-64) reads null: nothing is filled in.
+
+**Holding reviews (WT-66).** A debate's kind and, for a review, why it was due are read from its
+PROPOSAL ledger event: the event is hashed, so neither can be rewritten, and no column holds
+them. A debate whose event names no kind (every one stored before WT-66) is a proposal.
+`cited_evidence` on a turn comes from a review's stored answer.
 """
 
 import sqlite3
@@ -27,9 +33,16 @@ from typing import Any
 import orjson
 from pydantic import ValidationError
 
-from glint.agents.roles import AnalystAnswer, NoActionAnswer, stored_answer
+from glint.agents.roles import (
+    AnalystAnswer,
+    NoActionAnswer,
+    ReviewHold,
+    ReviewTrade,
+    stored_answer,
+)
 from glint.contracts.enums import (
     AgentRole,
+    DebateKind,
     DebateStatus,
     DecisionOutcome,
     Direction,
@@ -49,6 +62,7 @@ from glint.contracts.room import (
     LimitCheck,
     NoAction,
     Proposal,
+    ReviewTrigger,
 )
 from glint.core.errors import GlintError
 from glint.fund import mandate as mandates
@@ -193,6 +207,8 @@ class DebateRecord:
     turns: list[StoredTurn]
     checks: list[StoredCheck]
     decision: StoredDecision | None
+    kind: DebateKind = DebateKind.PROPOSAL
+    triggers: tuple[ReviewTrigger, ...] = ()  # why a review was due; empty for a proposal
 
     @property
     def status(self) -> DebateStatus:
@@ -225,6 +241,8 @@ class DebateRecord:
             turns=[t.turn for t in self.turns],
             checks=[c.check for c in self.checks],
             decision=None if self.decision is None else self.decision.decision,
+            kind=self.kind,
+            triggers=list(self.triggers),
         )
 
 
@@ -262,7 +280,9 @@ def decision_fields(
         answer = stored_answer(agent, output)
     except ValidationError:
         return out
-    if isinstance(answer, NoActionAnswer):
+    if isinstance(answer, ReviewHold | ReviewTrade):
+        out["cited_evidence"] = list(answer.cited_evidence)
+    if isinstance(answer, NoActionAnswer | ReviewHold):
         out["p_thesis"] = answer.p_thesis
         out["key_unknowns"] = _unknowns(answer.key_unknowns)
     elif isinstance(answer, AnalystAnswer):
@@ -288,12 +308,28 @@ def _unknowns(items: list[Any]) -> list[KeyUnknown]:
     return [KeyUnknown(question=u.question, resolved_by=u.resolved_by) for u in items]
 
 
+def opening(
+    con: sqlite3.Connection, owner_id: str, proposal_id: str
+) -> tuple[DebateKind, tuple[ReviewTrigger, ...]]:
+    """A debate's kind and, for a review, why it was due, from its PROPOSAL ledger event."""
+    row = con.execute(
+        "SELECT payload_json FROM ledger_events WHERE owner_id = ? AND event_type = 'proposal'"
+        " AND ref_kind = 'proposal' AND ref_id = ?",
+        (owner_id, proposal_id),
+    ).fetchone()
+    payload: dict[str, Any] = {} if row is None else orjson.loads(row["payload_json"])
+    kind = DebateKind(payload.get("kind", DebateKind.PROPOSAL.value))
+    triggers = tuple(ReviewTrigger.model_validate(t) for t in payload.get("triggers", []))
+    return kind, triggers
+
+
 def read(con: sqlite3.Connection, owner_id: str, proposal_id: str) -> DebateRecord:
     row = con.execute(
         "SELECT * FROM proposals WHERE owner_id = ? AND id = ?", (owner_id, proposal_id)
     ).fetchone()
     if row is None:
         raise DebateNotFoundError(f"No debate {proposal_id!r}")
+    kind, triggers = opening(con, owner_id, proposal_id)
     turns: list[StoredTurn] = []
     for r in con.execute(
         "SELECT * FROM agent_turns WHERE owner_id = ? AND proposal_id = ? ORDER BY turn_order",
@@ -357,7 +393,7 @@ def read(con: sqlite3.Connection, owner_id: str, proposal_id: str) -> DebateReco
                 created_at=datetime.fromisoformat(d["created_at"]),
             ),
         )
-    return DebateRecord(_proposal(row), turns, checks, decision)
+    return DebateRecord(_proposal(row), turns, checks, decision, kind, triggers)
 
 
 def summaries(con: sqlite3.Connection, owner_id: str, limit: int = 200) -> list[DebateSummary]:
@@ -376,7 +412,7 @@ def summaries(con: sqlite3.Connection, owner_id: str, limit: int = 200) -> list[
         out.append(
             DebateSummary(
                 id=pid, ticker=rec.proposal.ticker, status=rec.status,
-                created_at=rec.proposal.created_at,
+                created_at=rec.proposal.created_at, kind=rec.kind,
             )
         )  # fmt: skip
     return out
