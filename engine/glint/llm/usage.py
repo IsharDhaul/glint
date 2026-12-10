@@ -5,6 +5,7 @@ here estimates. The month is the UTC calendar month, the same window the budget 
 """
 
 import sqlite3
+from dataclasses import dataclass
 from datetime import datetime
 
 from glint.contracts.llm import UsageByPurpose, UsageResponse
@@ -42,3 +43,29 @@ def usage_summary(
         ],
         model_available=cfg.model_available,
     )
+
+
+@dataclass(frozen=True)
+class PromptCache:
+    """The month's prompt-cache tokens, summed from `llm_calls` (WT-68)."""
+
+    prompt_tokens: int  # every input token: uncached, read and written
+    read_tokens: int
+    write_tokens: int  # both TTLs
+    write_1h_tokens: int
+
+    @property
+    def hit_rate(self) -> float | None:
+        """Share of prompt tokens read from the cache; None with no prompt tokens."""
+        return self.read_tokens / self.prompt_tokens if self.prompt_tokens else None
+
+
+def prompt_cache(con: sqlite3.Connection, owner_id: str, now: datetime) -> PromptCache:
+    row = con.execute(
+        "SELECT COALESCE(SUM(input_tokens + cache_read_tokens + cache_write_tokens), 0),"
+        " COALESCE(SUM(cache_read_tokens), 0), COALESCE(SUM(cache_write_tokens), 0),"
+        " COALESCE(SUM(cache_write_1h_tokens), 0)"
+        " FROM llm_calls WHERE owner_id = ? AND created_at >= ?",
+        (owner_id, iso(month_start(now))),
+    ).fetchone()
+    return PromptCache(*(int(v) for v in row))

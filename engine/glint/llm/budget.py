@@ -17,6 +17,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Any, cast
 
 from glint.contracts.config import ModelPrice
 from glint.llm.transport import Request, Usage, canonical
@@ -57,32 +58,56 @@ def estimate_input_tokens(request: Request) -> int:
     return math.ceil(len(text) / CHARS_PER_TOKEN_ESTIMATE)
 
 
+def cache_ttls(request: Request) -> set[str]:
+    """The TTLs of the request's cache breakpoints: "5m" (the default) or "1h"."""
+    blocks: list[dict[str, Any]] = list(request["system"])
+    for message in request["messages"]:
+        content = message["content"]
+        if isinstance(content, list):
+            blocks.extend(cast(list[dict[str, Any]], content))
+    marks = [cast(dict[str, Any], b["cache_control"]) for b in blocks if "cache_control" in b]
+    return {str(m.get("ttl", "5m")) for m in marks}
+
+
 def estimate_cost(price: ModelPrice, request: Request) -> float | None:
     """An upper bound on what `request` costs; None if the price doesn't cover it.
 
     Unset cache prices count as uncovered: every request carries a cache breakpoint, so its
-    response may report cache tokens that couldn't be priced afterwards.
+    response may report cache tokens that couldn't be priced afterwards. A one-hour breakpoint
+    needs the one-hour write price, and the whole prompt is priced at it (the dearer write).
     """
     if price.cache_read_per_mtok is None or price.cache_write_per_mtok is None:
         return None
+    write = price.cache_write_per_mtok
+    if "1h" in cache_ttls(request):
+        if price.cache_write_1h_per_mtok is None:
+            return None
+        write = max(write, price.cache_write_1h_per_mtok)
     tokens_in = estimate_input_tokens(request)
     if price.max_prompt_tokens is not None and tokens_in > price.max_prompt_tokens:
         return None
-    rate_in = max(price.input_per_mtok, price.cache_write_per_mtok or 0.0)
+    rate_in = max(price.input_per_mtok, write)
     return (tokens_in * rate_in + request["max_tokens"] * price.output_per_mtok) / MTOK
 
 
 def actual_cost(price: ModelPrice, usage: Usage) -> float:
-    """What a response cost, from its usage. Cache prices must be set when cache tokens appear."""
+    """What a response cost, from its usage. Cache prices must be set when cache tokens appear.
+
+    `cache_write_tokens` counts both TTLs; its one-hour share is priced at the one-hour rate.
+    """
     if usage.cache_read_tokens and price.cache_read_per_mtok is None:
         raise ValueError("cache reads but no cache_read_per_mtok in config/llm.yaml")
-    if usage.cache_write_tokens and price.cache_write_per_mtok is None:
+    written_5m = usage.cache_write_tokens - usage.cache_write_1h_tokens
+    if written_5m and price.cache_write_per_mtok is None:
         raise ValueError("cache writes but no cache_write_per_mtok in config/llm.yaml")
+    if usage.cache_write_1h_tokens and price.cache_write_1h_per_mtok is None:
+        raise ValueError("one-hour cache writes but no cache_write_1h_per_mtok in config/llm.yaml")
     return (
         usage.input_tokens * price.input_per_mtok
         + usage.output_tokens * price.output_per_mtok
         + usage.cache_read_tokens * (price.cache_read_per_mtok or 0.0)
-        + usage.cache_write_tokens * (price.cache_write_per_mtok or 0.0)
+        + written_5m * (price.cache_write_per_mtok or 0.0)
+        + usage.cache_write_1h_tokens * (price.cache_write_1h_per_mtok or 0.0)
     ) / MTOK
 
 

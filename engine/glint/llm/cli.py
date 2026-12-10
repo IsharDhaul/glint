@@ -15,7 +15,7 @@ from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway, recordings_dir
 from glint.llm.suites import resolve_suite
 from glint.llm.transport import FillMissingTransport, LlmError
-from glint.llm.usage import usage_summary
+from glint.llm.usage import PromptCache, prompt_cache, usage_summary
 from glint.user.db import UserDatabase, new_id
 
 app = typer.Typer(help="Model gateway: usage, recordings", no_args_is_help=True)
@@ -28,8 +28,10 @@ def usage() -> None:
     cfg = GatewayConfig.resolve(settings)
     db = UserDatabase(Paths.from_settings(settings).user_db)
     owner = db.ensure()
+    now = datetime.now(UTC)
     with closing(db.connect()) as con:
-        u = usage_summary(con, owner.id, datetime.now(UTC), cfg)
+        u = usage_summary(con, owner.id, now, cfg)
+        pc = prompt_cache(con, owner.id, now)
     share = u.spent_usd / u.monthly_budget_usd
     flag = "  ⚠ over the warning line" if share >= u.warn_fraction else ""
     typer.echo(f"Model spend, {u.month:%B %Y} to date (UTC)")
@@ -38,7 +40,11 @@ def usage() -> None:
         f" ({fmt.format_frac(share)}); warn at {fmt.format_frac(u.warn_fraction)},"
         f" per-run cap {fmt.format_price(u.run_budget_usd)}{flag}"
     )
-    typer.echo(f"  {fmt.format_count(u.calls)} calls, {fmt.format_count(u.cache_hits)} cache hits")
+    typer.echo(
+        f"  {fmt.format_count(u.calls)} calls, {fmt.format_count(u.cache_hits)} answered from"
+        " Glint's answer cache"
+    )
+    typer.echo(f"  {prompt_cache_line(pc)} (breakpoint TTL {cfg.context_ttl})")
     for p in u.by_purpose:
         typer.echo(
             f"    {p.purpose:<28} {fmt.format_count(p.calls):>6} calls  ${p.cost_usd:>10,.4f}"
@@ -48,6 +54,16 @@ def usage() -> None:
         typer.echo(f"Model: on ({cfg.mode.value}; {models})")
     else:
         typer.echo("Model: off (no ANTHROPIC_API_KEY): model sections show the plain view")
+
+
+def prompt_cache_line(pc: PromptCache) -> str:
+    if pc.hit_rate is None:
+        return "prompt cache: no prompt tokens this month"
+    return (
+        f"prompt cache: {fmt.format_frac(pc.hit_rate)} of {fmt.format_count(pc.prompt_tokens)}"
+        f" prompt tokens read from it; {fmt.format_count(pc.write_tokens)} written"
+        f" ({fmt.format_count(pc.write_1h_tokens)} for one hour)"
+    )
 
 
 @app.command()

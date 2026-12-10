@@ -11,6 +11,7 @@ model, because it was chosen for that purpose (docs/decisions/WT-68.md).
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from glint.contracts.config import LlmConfig, ModelPrice, load_llm
 from glint.contracts.enums import LlmMode, ModelRole
@@ -28,6 +29,7 @@ class GatewayConfig:
     max_attempts: int
     verdict_phrases: tuple[str, ...]
     max_tokens: dict[str, int]
+    context_ttl: Literal["5m", "1h"]
     mode: LlmMode
     cache_dir: Path
     api_key: str | None
@@ -50,6 +52,7 @@ class GatewayConfig:
             max_attempts=cfg.retry.max_attempts,
             verdict_phrases=tuple(cfg.verdict_phrases),
             max_tokens=dict(cfg.max_tokens),
+            context_ttl=cfg.cache.context_ttl,
             mode=LlmMode(settings.llm_mode),
             cache_dir=settings.llm_cache_dir,
             api_key=settings.anthropic_api_key,

@@ -45,7 +45,8 @@ class Usage:
     input_tokens: int
     output_tokens: int
     cache_read_tokens: int = 0
-    cache_write_tokens: int = 0
+    cache_write_tokens: int = 0  # every cache write, both TTLs
+    cache_write_1h_tokens: int = 0  # the one-hour share of cache_write_tokens (WT-68)
 
     @property
     def prompt_tokens(self) -> int:
@@ -58,6 +59,7 @@ class Usage:
             self.output_tokens + other.output_tokens,
             self.cache_read_tokens + other.cache_read_tokens,
             self.cache_write_tokens + other.cache_write_tokens,
+            self.cache_write_1h_tokens + other.cache_write_1h_tokens,
         )
 
 
@@ -120,6 +122,7 @@ class AnthropicTransport:
             raise ModelCallError(f"API connection failed: {exc}") from exc
         text = "".join(b.text for b in msg.content if isinstance(b, TextBlock))
         u = msg.usage
+        written_1h = u.cache_creation.ephemeral_1h_input_tokens if u.cache_creation else 0
         return RawResponse(
             model=msg.model,
             text=text,
@@ -129,6 +132,7 @@ class AnthropicTransport:
                 output_tokens=u.output_tokens,
                 cache_read_tokens=u.cache_read_input_tokens or 0,
                 cache_write_tokens=u.cache_creation_input_tokens or 0,
+                cache_write_1h_tokens=written_1h or 0,
             ),
         )
 

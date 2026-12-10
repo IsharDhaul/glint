@@ -27,7 +27,7 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
@@ -61,6 +61,8 @@ from glint.llm.transport import (
 from glint.user.db import UserDatabase, new_id
 
 log = get_logger("glint.llm")
+
+CacheTtl = Literal["5m", "1h"]
 
 
 class PlainReason(StrEnum):
@@ -118,8 +120,16 @@ def build_request(
     schema: type[BaseModel],
     max_tokens: int,
     retry_feedback: tuple[str, str] | None = None,
+    ttl: CacheTtl = "5m",
 ) -> Request:
-    """The exact body sent to `messages.create`. Pure: the same arguments give the same bytes."""
+    """The exact body sent to `messages.create`. Pure: the same arguments give the same bytes.
+
+    `ttl` is the breakpoint's lifetime. "5m" is the API's default and is sent as a bare
+    `{"type": "ephemeral"}`, so every request (and recording) from before WT-68 is unchanged.
+    """
+    breakpoint_: dict[str, Any] = {"type": "ephemeral"}
+    if ttl == "1h":
+        breakpoint_["ttl"] = "1h"
     content: list[dict[str, Any]] = []
     system: list[dict[str, Any]] = [{"type": "text", "text": prompt.system}]
     if context:
@@ -127,11 +137,11 @@ def build_request(
             {
                 "type": "text",
                 "text": render_inputs("context", context),
-                "cache_control": {"type": "ephemeral"},
+                "cache_control": breakpoint_,
             }
         )
     else:
-        system[-1]["cache_control"] = {"type": "ephemeral"}
+        system[-1]["cache_control"] = breakpoint_
     content.append({"type": "text", "text": render_inputs("inputs", inputs)})
     messages: list[dict[str, Any]] = [{"role": "user", "content": content}]
     if retry_feedback is not None:
@@ -190,6 +200,7 @@ class _Call:
     ref_kind: str | None
     ref_id: str | None
     cache_key: str
+    ttl: CacheTtl = "5m"
 
     def request(self, feedback: tuple[str, str] | None = None) -> Request:
         return build_request(
@@ -200,6 +211,7 @@ class _Call:
             schema=self.schema,
             max_tokens=self.max_tokens,
             retry_feedback=feedback,
+            ttl=self.ttl,
         )
 
 
@@ -283,6 +295,7 @@ class Gateway:
                 inputs=inputs,
                 context=context,
             ),
+            ttl=self.cfg.context_ttl,
         )
         rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
         tally = _Tally()
@@ -456,6 +469,7 @@ class Gateway:
             ref_kind=call.ref_kind,
             ref_id=call.ref_id,
             created_at=tally.created_at,
+            cache_write_1h_tokens=tally.usage.cache_write_1h_tokens,
         )
 
     def _settle(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> None:
