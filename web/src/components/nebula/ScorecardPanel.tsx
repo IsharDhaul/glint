@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
 import { formatCount, formatDate, formatFrac, formatUsd } from "@/lib/format";
 import { useScorecard } from "./api";
-import { afterTitle, type Book, type BookId, chartLines, debateCounts, NOTICE_TITLE, type Notice, orderedBooks, type Scorecard, type ScoreValue, scoreText, sortNotices } from "./scorecard";
+import { afterTitle, type Book, type BookId, chartLines, debateCounts, NOTICE_TITLE, type Notice, noticeTitle, orderedBooks, type Scorecard, type ScoreValue, scoreText, sortNotices } from "./scorecard";
 
 /** A figure from the scorecard, or its null with the engine's reason (principle 3). */
 function Score({ v, gap = false }: { v: ScoreValue; gap?: boolean }) {
@@ -24,9 +24,9 @@ function NoticeLine({ n, book }: { n: Notice; book?: string }) {
     <li data-notice={n.code} className="text-label text-ink-soft">
       <span className="font-semibold text-ink">
         {book ? `${book}: ` : ""}
-        {NOTICE_TITLE[n.code]}.
+        {noticeTitle(n.code)}.
       </span>{" "}
-      {afterTitle(n.message, NOTICE_TITLE[n.code])}
+      {afterTitle(n.message, noticeTitle(n.code))}
     </li>
   );
 }
@@ -146,16 +146,9 @@ function BooksTable({ books }: { books: Book[] }) {
                 </span>
               </th>
               {COLUMNS.map((c) => (
-                <td key={c.key} className={`px-3 py-2 text-right ${b.id === "fund" ? "text-ink" : "text-ink-soft"}`}>
-                  {c.key === "excess_return_vs_spy" && b.id === "spy" ? (
-                    <span className="text-muted">
-                      <span aria-hidden>·</span>
-                      <span className="sr-only">Not applicable: SPY against itself</span>
-                    </span>
-                  ) : (
-                    <Score v={b[c.key]} gap={c.gap} />
-                  )}
-                  {c.key === "sharpe" && b.sharpe.value !== null && b.sharpe_standard_error.value !== null && (
+                <td key={c.key} className={`whitespace-nowrap px-3 py-2 text-right ${b.id === "fund" ? "text-ink" : "text-ink-soft"}`}>
+                  <Score v={b[c.key]} gap={c.gap} />
+                  {c.key === "sharpe" && b.sharpe.value !== null && (
                     <span className="block text-meta text-muted">
                       standard error <Score v={b.sharpe_standard_error} />
                     </span>
@@ -418,7 +411,7 @@ export function ScorecardPanel() {
               </div>
             )}
             <BooksChart books={books} caption={notices.shadow} />
-            <BooksTable books={books} />
+            {books.length > 0 ? <BooksTable books={books} /> : <p className="text-label text-ink-soft">The scorecard has no books yet.</p>}
             {(notices.books.length > 0 || notices.other.length > 0) && (
               <ul aria-label="Notes on the books" className="space-y-1.5">
                 {notices.books.map((n, i) => (

@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
+import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
 import type { Debate } from "@/lib/room";
 import { useDebateBodies } from "./api";
@@ -21,9 +22,15 @@ export function listLine(s: Summary, body: Debate | undefined, fallback: string)
   return fallback;
 }
 
-/** The list's lines, reading each no-action debate once (cached under the room's own key) for its reason. */
+/** How many no-action debates the list reads for their reason: the newest ones. Older rows say "Held" or "No action" alone. */
+export const REASONS_READ = 12;
+
+/** The list's lines, reading the newest no-action debates once each (cached under the room's own key) for their reason. */
 export function useListLines(debates: readonly Summary[] | undefined): (s: Summary, fallback: string) => string {
-  const ended = (debates ?? []).filter((d) => d.status === "no_action");
+  const ended = [...(debates ?? [])]
+    .filter((d) => d.status === "no_action")
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, REASONS_READ);
   const bodies = useDebateBodies(ended.map((d) => d.id));
   const byId = new Map(bodies.flatMap((b) => (b.data ? [[b.data.debate.id, b.data.debate] as const] : [])));
   return (s, fallback) => listLine(s, byId.get(s.id), fallback);
@@ -53,7 +60,22 @@ export function ReviewTriggers({ debate }: { debate: Debate }) {
 export function HoldFold({ debate, children }: { debate: Debate; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (!isHold(debate)) return <>{children}</>;
+  const hold = isHold(debate);
+  // The room's keys (j, k, e) act on the transcript's steps. While the hold is closed they open it
+  // first, in the capture phase and synchronously, so the room's own handler then finds the turn.
+  useEffect(() => {
+    if (!hold || open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !["j", "k", "e"].includes(e.key)) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName) || t.getAttribute("role") === "slider")) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      flushSync(() => setOpen(true));
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [hold, open]);
+  if (!hold) return <>{children}</>;
   const na = noActionTurn(debate)?.no_action;
   return (
     <div data-hold={debate.id} className="mt-6">

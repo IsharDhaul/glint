@@ -93,6 +93,44 @@ describe("the figures are the engine's, formatted, never recomputed", () => {
   });
 });
 
+describe("edge cases", () => {
+  it("an unknown notice code shows in words, and a notice about an unknown book sorts last", () => {
+    const notices = [
+      { code: "some_new_notice", message: "A new sentence.", book: null },
+      { code: "carried_forward", message: "About a book the page doesn't know.", book: "new_book" },
+      { code: "carried_forward", message: "About the fund.", book: "fund" },
+    ] as unknown as Scorecard["notices"];
+    const text = textOf(render(withNotices(notices)));
+    expect(text).toContain("Some new notice. A new sentence.");
+    expect(sortNotices(notices).books.map((n) => n.book)).toEqual(["fund", "new_book"]);
+  });
+
+  it("a null standard error shows as missing with its reason, under its Sharpe", () => {
+    const f = sc.books[0]!;
+    const b = { ...f, sharpe_standard_error: { ...f.sharpe_standard_error, value: null, note: { code: "INSUFFICIENT_HISTORY" as const, message: "Too few returns for a standard error" } } };
+    const text = textOf(render({ ...body, scorecard: { ...sc, books: [b, ...sc.books.slice(1)] } }));
+    expect(text).toContain("standard error —");
+    expect(text).toContain("Too few returns for a standard error");
+  });
+
+  it("SPY's excess over itself is the engine's 0.0, shown as sent", () => {
+    expect(render()).toMatch(/data-book="spy".*?0\.0 pp/s);
+  });
+
+  it("no books: says so, no empty table", () => {
+    const text = textOf(render({ ...body, scorecard: { ...sc, books: [] } }));
+    expect(text).toContain("No session processed yet");
+    expect(text).toContain("The scorecard has no books yet.");
+  });
+
+  it("a Brier score, once the engine sends one, shows with its comparison", () => {
+    const brier = { value: 0.21, unit: "x" as const, definition: "Mean of (p − outcome)²." };
+    const half = { value: 0.25, unit: "x" as const, definition: "Always 0.5." };
+    const text = textOf(render({ ...body, scorecard: { ...sc, calibration: { ...sc.calibration, method: "brier", brier, brier_always_half: half } } }));
+    expect(text).toContain(`Brier score ${formatScore(0.21)}; always answering one half would score ${formatScore(0.25)}`);
+  });
+});
+
 describe("pure helpers", () => {
   it("orders the books fund, SPY, then the shadow books", () => {
     expect(orderedBooks([...sc.books].reverse()).map((b) => b.id)).toEqual(["fund", "spy", "equal_weight_screen", "screen_rules"]);

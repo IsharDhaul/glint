@@ -51,6 +51,7 @@ test.describe("desktop", () => {
     await expect(row).toContainText("What it doesn't know");
     await expect(row).toContainText("Which set of figures is right");
     await expect(row).toContainText("ended with no action: conflicting filings");
+    await expect(row).toContainText("Illustrative");
     await expect(row.getByRole("link", { name: /the debate of/ })).toHaveAttribute("href", "/fund/room/00000000000000000000000000000692");
     // A holding no debate speaks to has no thesis row at all.
     await expect(page.locator('[data-thesis="SYN0003"]')).toHaveCount(0);
@@ -76,6 +77,12 @@ test.describe("desktop", () => {
     await expect(turn).toContainText("Analyst reviews");
     await expect(turn).toContainText("Held: nothing is new since the last review.");
     await expect(turn).toContainText("58.0% Nebula's estimate");
+    // The room's keys open a closed hold before acting on its turn.
+    await page.reload();
+    await expect(page.getByRole("button", { name: /Held ADBE/ })).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("j");
+    await expect(page.getByRole("button", { name: /Held ADBE/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator('[data-turn="analyst"]')).toBeFocused();
     // The plan stops where the hold ended it.
     await expect(page.locator('[data-plan="propose"]')).toContainText("Held");
     await expect(page.locator('[data-plan="decide"]')).toHaveAttribute("data-state", "stopped");

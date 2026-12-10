@@ -47,6 +47,14 @@ export function afterTitle(message: string, title: string): string {
   return rest ? rest[0]!.toUpperCase() + rest.slice(1) : message;
 }
 
+/** A notice code in words; a code this page doesn't know yet shows as itself. */
+export const noticeTitle = (code: string): string => {
+  const t = NOTICE_TITLE[code as NoticeCode];
+  if (t) return t;
+  const words = code.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 export type Notices = {
   /** "Too early to tell", while the scorecard says so. */
   tooEarly: Notice | null;
@@ -70,7 +78,11 @@ export function sortNotices(notices: readonly Notice[]): Notices {
     else if (n.code === "conviction_not_probability" && !out.conviction) out.conviction = n;
     else out.other.push(n);
   }
-  const rank = (n: Notice) => BOOK_ORDER.indexOf(n.book!);
+  // A notice about a book the page doesn't know sorts after the known ones.
+  const rank = (n: Notice) => {
+    const i = BOOK_ORDER.indexOf(n.book!);
+    return i < 0 ? BOOK_ORDER.length : i;
+  };
   out.books.sort((a, b) => rank(a) - rank(b));
   return out;
 }

@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { queryKeys } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/types";
 import { formatFrac } from "@/lib/format";
-import type { Debate } from "@/lib/room";
+import { type Debate, turnHeadline } from "@/lib/room";
+import { plan, turnTitle } from "@/components/room/session";
 import roomJson from "../../../mocks/room.json";
 import { HoldingThesis } from "./HoldingThesis";
 import { renderWith, textOf } from "./render";
-import { listLine } from "./RoomParts";
+import { listLine, REASONS_READ } from "./RoomParts";
 import { debatesOn, isHold, latestThesis, noActionTurn } from "./thesis";
 import { NoActionBlock, TurnFields } from "./ThesisFields";
 import { evidenceRef, reasonLong, reasonShort, REASON_LONG, REASON_SHORT, triggerTitle } from "./words";
@@ -45,6 +46,22 @@ describe("a holding's thesis", () => {
     expect(t.estimate?.turn.order).toBe(3); // the revision, not the first proposal
     expect(t.kill?.value[0]?.trigger).toBe("stop_loss:-0.25");
     expect(t.review?.id).toBe(REVIEW_TRADE);
+  });
+
+  it("orders by time, not by string, and keeps ties stable", () => {
+    const s = (id: string, created_at: string) => ({ id, ticker: "X", status: "decided" as const, created_at, kind: "proposal" as const });
+    const list = [s("a", "2026-12-07T23:00:00Z"), s("b", "2026-12-07T23:00:00.500Z"), s("c", "2026-12-07T23:00:00Z"), s("d", "2026-12-08T00:00:00Z")];
+    expect(debatesOn("X", list).map((d) => d.id)).toEqual(["d", "b", "c", "a"]);
+    expect(debatesOn("X", [...list].reverse()).map((d) => d.id)).toEqual(["d", "b", "c", "a"]);
+    expect(debatesOn("X", [{ ...s("r", "2026-12-09T00:00:00Z"), status: "running" as const }])).toEqual([]);
+  });
+
+  it("names a newer debate that states no thesis, and how each source ended", () => {
+    const text = textOf(renderWith(createElement(HoldingThesis, { ticker: "ADBE" }), cache()));
+    expect(text).toContain("From the debate of 2026-12-07, ended with no action: below the probability threshold.");
+    expect(text).toContain("Newer than these: the debate of 2026-12-07, waiting for your decision, which states no thesis.");
+    expect(text).toContain("Illustrative");
+    expect(text).toContain("written by a model");
   });
 
   it("is null when no debate states one", () => {
@@ -108,6 +125,47 @@ describe("turn fields in the transcript", () => {
   it("a turn stored before WT-64 shows nothing new", () => {
     const d = body(PROMPT2);
     expect(renderWith(createElement(TurnFields, { turn: d.turns[0]!, debate: d }), [])).toBe("");
+  });
+});
+
+describe("the room's plan and headings for the new states", () => {
+  it("a hold: the analyst reviews and holds; nothing after it ran", () => {
+    const d = body(HOLD);
+    const p = plan(d);
+    expect(p[0]).toMatchObject({ key: "propose", label: "Analyst reviews", state: "done", note: "Held" });
+    expect(p.slice(1).every((s) => s.state === "stopped")).toBe(true);
+    const t = d.turns[0]!;
+    expect(turnTitle(t, 0, "review")).toBe("Analyst reviews");
+    expect(turnHeadline(t, 0, "review")).toBe("Holds");
+  });
+
+  it("forced at the revision: the revision is the last step, its proposal heading kept", () => {
+    const d = body(FORCED);
+    const p = plan(d);
+    expect(p.find((s) => s.key === "revise")).toMatchObject({ state: "done", note: "No action" });
+    expect(p.find((s) => s.key === "check-revision")?.state).toBe("stopped");
+    expect(p.find((s) => s.key === "decide")?.state).toBe("stopped");
+    const t = noActionTurn(d)!;
+    expect(turnHeadline(t, 1)).toMatch(/^Revises to /);
+  });
+
+  it("the analyst's own no action, and no action with no turn that says it", () => {
+    const d = body(SYN_NO_ACTION);
+    expect(turnHeadline(d.turns[0]!, 0)).toBe("Proposes no trade");
+    expect(plan(d)[0]).toMatchObject({ state: "done", note: "No action" });
+    const bare = { ...d, turns: d.turns.map((t) => ({ ...t, no_action: null })) };
+    expect(plan(bare).filter((s) => s.state === "pending")).toEqual([]);
+  });
+
+  it("a trim and a sale say what they propose, and a revision says it revised", () => {
+    const t = body(REVIEW_TRADE).turns.find((x) => x.agent === "analyst")!;
+    expect(turnHeadline(t, 0, "review")).toBe("Proposes trimming to 2.0% of the fund");
+    expect(turnHeadline(t, 1, "review")).toBe("Revises to trimming to 2.0% of the fund");
+    expect(turnHeadline({ ...t, output: { ...t.output, action: "sell" } }, 0)).toBe("Proposes selling the holding");
+  });
+
+  it("the list reads a bounded number of debates for their reasons", () => {
+    expect(REASONS_READ).toBeLessThanOrEqual(20);
   });
 });
 

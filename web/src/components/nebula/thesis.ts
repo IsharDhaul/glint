@@ -9,11 +9,17 @@ import type { Debate, Turn } from "@/lib/room";
 type S = components["schemas"];
 export type Summary = S["DebateSummary"];
 
-/** Debates on one name that have finished, newest first (ties: the later id first). */
+const when = (iso: string) => {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+};
+
+/**
+ * Debates on one name that have finished, newest first by when they opened. Ids are random, so
+ * two opened in the same instant are ordered by id only to keep the order stable, not as a time.
+ */
 export function debatesOn(ticker: string, list: readonly Summary[]): Summary[] {
-  return list
-    .filter((d) => d.ticker === ticker && d.status !== "running")
-    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+  return list.filter((d) => d.ticker === ticker && d.status !== "running").sort((a, b) => when(b.created_at) - when(a.created_at) || b.id.localeCompare(a.id));
 }
 
 /** How many debates on one name are read to find its thesis. */
@@ -26,7 +32,7 @@ export type Thesis = {
   estimate: Sourced<Estimate> | null;
   kill: Sourced<S["KillCriterion"][]> | null;
   unknowns: Sourced<S["KeyUnknown"][]> | null;
-  /** The newest debate that says any of the above. */
+  /** The newest debate that says any of the above; not always the newest debate on the name. */
   latest: Debate;
   /** The newest holding review on the name, if any. */
   review: Debate | null;
