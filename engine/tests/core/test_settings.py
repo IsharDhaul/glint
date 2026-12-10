@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from pydantic_settings import BaseSettings, PydanticBaseSettingsSource
+
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT, Settings
 from tests.conftest import make_settings as make
@@ -26,10 +28,26 @@ def test_placeholder_contact_is_not_configured() -> None:
     assert make(sec_user_agent="Glint me@real.org").sec_contact_configured
 
 
+class _DotenvOnlySettings(Settings):
+    """Settings from a `.env` file alone: the shell's environment (a real MASSIVE_API_KEY, say)
+    must not stand in for what `.env.example` says."""
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return (init_settings, dotenv_settings)
+
+
 def test_env_example_parses(tmp_path: Path) -> None:
     env = (REPO_ROOT / ".env.example").read_text()
     (tmp_path / ".env").write_text(env)
-    s = Settings(_env_file=tmp_path / ".env")  # pyright: ignore[reportCallIssue]
+    s = _DotenvOnlySettings(_env_file=tmp_path / ".env")  # pyright: ignore[reportCallIssue]
     assert s.sec_max_rps == 8
     assert s.massive_calls_per_min == 5
     assert s.massive_api_key is None
