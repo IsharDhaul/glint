@@ -16,24 +16,52 @@ from glint.llm.gateway import open_gateway, recordings_dir
 from glint.llm.ladder import Thresholds, holds_this_month, ladder_step
 from glint.llm.suites import resolve_suite
 from glint.llm.transport import FillMissingTransport, LlmError
-from glint.llm.usage import PromptCache, prompt_cache, usage_summary
+from glint.llm.usage import (
+    GroupBy,
+    PromptCache,
+    UsageGroup,
+    prompt_cache,
+    usage_groups,
+    usage_summary,
+)
 from glint.user.db import UserDatabase, new_id
 
 app = typer.Typer(help="Model gateway: usage, recordings", no_args_is_help=True)
 
 
 @app.command()
-def usage() -> None:
+def usage(
+    by: Annotated[
+        list[GroupBy] | None,
+        typer.Option(
+            "--by",
+            help="Group the month's calls: purpose, model, or both (--by purpose --by model)",
+        ),
+    ] = None,
+) -> None:
     """Month-to-date model spend against the budget (UTC calendar month)."""
     settings = get_settings()
     cfg = GatewayConfig.resolve(settings)
     db = UserDatabase(Paths.from_settings(settings).user_db)
     owner = db.ensure()
     now = datetime.now(UTC)
+    keys = list(dict.fromkeys(by or []))
     with closing(db.connect()) as con:
         u = usage_summary(con, owner.id, now, cfg)
         pc = prompt_cache(con, owner.id, now)
         holds = holds_this_month(con, owner.id, now)
+        groups = (
+            usage_groups(
+                con,
+                owner.id,
+                now,
+                by=keys,
+                prices=cfg.prices,
+                batch_fraction=cfg.batch_price_fraction,
+            )
+            if keys
+            else []
+        )
     share = u.spent_usd / u.monthly_budget_usd
     flag = "  ⚠ over the warning line" if share >= u.warn_fraction else ""
     typer.echo(f"Model spend, {u.month:%B %Y} to date (UTC)")
@@ -49,15 +77,51 @@ def usage() -> None:
     typer.echo(f"  {prompt_cache_line(pc)} (breakpoint TTL {cfg.context_ttl})")
     for line in ladder_lines(u.spent_usd, cfg.ladder, holds):
         typer.echo(f"  {line}")
-    for p in u.by_purpose:
-        typer.echo(
-            f"    {p.purpose:<28} {fmt.format_count(p.calls):>6} calls  ${p.cost_usd:>10,.4f}"
-        )
+    if keys:
+        for line in group_lines(keys, groups):
+            typer.echo(line)
+    else:
+        for p in u.by_purpose:
+            typer.echo(
+                f"    {p.purpose:<28} {fmt.format_count(p.calls):>6} calls  ${p.cost_usd:>10,.4f}"
+            )
     if u.model_available:
         models = " / ".join(cfg.models[r] for r in sorted(cfg.models))
         typer.echo(f"Model: on ({cfg.mode.value}; {models})")
     else:
         typer.echo("Model: off (no ANTHROPIC_API_KEY): model sections show the plain view")
+
+
+def _usd(v: float | None) -> str:
+    return "—" if v is None else f"${v:,.4f}"
+
+
+def group_lines(keys: list[GroupBy], groups: list[UsageGroup]) -> list[str]:
+    """The month by the keys asked for: calls, spend, cache hit rate, and what caching and batching
+    saved at today's prices ("—": a model without a price, so no saving is claimed)."""
+    widths = {GroupBy.PURPOSE: 20, GroupBy.MODEL: 18}
+    head = " ".join(f"{k.value:<{widths[k]}}" for k in keys)
+    lines = [
+        f"  {head} {'calls':>6} {'batch':>6} {'spend':>10} {'cache hit':>9}"
+        f" {'cache saved':>11} {'batch saved':>11}"
+    ]
+    for g in groups:
+        name = " ".join(f"{v:<{widths[k]}}" for k, v in zip(keys, g.key, strict=True))
+        rate = "—" if g.hit_rate is None else fmt.format_frac(g.hit_rate)
+        lines.append(
+            f"  {name} {fmt.format_count(g.calls):>6} {fmt.format_count(g.batch_calls):>6}"
+            f" {_usd(g.cost_usd):>10} {rate:>9} {_usd(g.cache_saving_usd):>11}"
+            f" {_usd(g.batch_saving_usd):>11}"
+        )
+    cache = [g.cache_saving_usd for g in groups]
+    batch = [g.batch_saving_usd for g in groups]
+    total_cache = None if None in cache else sum(c for c in cache if c is not None)
+    total_batch = None if None in batch else sum(b for b in batch if b is not None)
+    lines.append(
+        f"  saved this month at today's prices: prompt cache {_usd(total_cache)},"
+        f" batch {_usd(total_batch)}; answer-cache hits aren't priced (they store no tokens)"
+    )
+    return lines
 
 
 def ladder_lines(

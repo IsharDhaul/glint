@@ -57,6 +57,14 @@ ladder:
   reduce_usd: 40.00
   essential_usd: 48.00
 
+# The Batch API (NEBULA.md N7): scheduled, independent calls only; the room you watch never
+# batches. price_fraction: a batched call pays 50% of list price on input and output
+# (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10). The purposes, the
+# deadline and the poll interval are set with the batch path (WT-68 step 3); until then nothing
+# batches, and price_fraction only prices savings in `glint llm usage`.
+batch:
+  price_fraction: 0.50
+
 # Grounding (principle 10): one retry carrying the reason, then the plain view.
 retry:
   max_attempts: 2

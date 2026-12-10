@@ -32,6 +32,7 @@ class GatewayConfig:
     max_tokens: dict[str, int]
     context_ttl: Literal["5m", "1h"]
     ladder: Thresholds
+    batch_price_fraction: float | None  # share of list price a batched call pays (WT-68)
     mode: LlmMode
     cache_dir: Path
     api_key: str | None
@@ -56,6 +57,7 @@ class GatewayConfig:
             max_tokens=dict(cfg.max_tokens),
             context_ttl=cfg.cache.context_ttl,
             ladder=Thresholds(cfg.ladder.reduce_usd, cfg.ladder.essential_usd),
+            batch_price_fraction=cfg.batch.price_fraction,
             mode=LlmMode(settings.llm_mode),
             cache_dir=settings.llm_cache_dir,
             api_key=settings.anthropic_api_key,
