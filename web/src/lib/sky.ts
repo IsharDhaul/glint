@@ -35,17 +35,11 @@ export const PLACES = [
   "about",
   "settings",
   "lab",
-  // Lamplight's names, kept only where a file WT-62 does not own still passes them: Home's own
-  // bands (WT-59 rebuilds it), the hidden call reader (WT-61), the dev pages (the kitchen sink
-  // passes research-rings and room-mushrooms) and layout/nav.ts's Library doors. Whoever next
-  // edits those files retires the name here.
+  // Home's one band (its other six went when WT-59 rebuilt Home), and Lamplight's names, kept only
+  // where a file WT-62 does not own still passes them: the hidden call reader (WT-61), the dev
+  // pages (the kitchen sink passes research-rings and room-mushrooms) and layout/nav.ts's Library
+  // doors. Whoever next edits those files retires the name here.
   "home-hero",
-  "home-closing",
-  "home-fern",
-  "home-river-aerial",
-  "home-trunks",
-  "home-teal-mist",
-  "home-tall-trees",
   "research-rings",
   "calls-mist",
   "room-mushrooms",
