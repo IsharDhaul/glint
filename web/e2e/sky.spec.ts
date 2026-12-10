@@ -596,11 +596,11 @@ test.describe("the sky is never straight behind a real figure", () => {
       return { veiled, out };
     });
 
-  // Pages that have put every figure on a card or a well and opened their body (useSkyOpen, WT-62).
-  // The rest keep the veil until they do.
-  // Still veiled: Home (WT-59 opens it with its acts), the screener list (two loose counts, and WT-62
-  // changes nothing there) and About (a page of prose with no cards).
-  const OPEN = new Set(["/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/screener/SYN0001", "/fund", "/saved", "/settings", "/presets", "/metrics", "/lab"]);
+  // Pages that have put every figure on a card or a well and opened their body: Home with its acts
+  // (WT-59), the rest with useSkyOpen (WT-62). The others keep the veil until they do.
+  // Still veiled: the screener list (two loose counts, and WT-62 changes nothing there) and About
+  // (a page of prose with no cards).
+  const OPEN = new Set(["/", "/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/screener/SYN0001", "/fund", "/saved", "/settings", "/presets", "/metrics", "/lab"]);
   for (const path of ["/settings", "/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/saved", "/presets", "/screener", "/screener/SYN0001", "/metrics", "/lab", "/about", "/fund", "/"]) {
     test(`${path}: every figure has a card, a well, the body's veil or the band's text shade behind it`, async ({ page }) => {
       await page.goto(`${path}?mock=ok`);

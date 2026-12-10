@@ -20,7 +20,6 @@ const isPlaceWord = (word: string) => STEMS.some((stem) => word.startsWith(stem)
 // Files this worktree does not own and their owners have not rewritten yet. Each still has
 // Lamplight wording; each is its owner's to clear, and this list shrinks as they do.
 const NOT_YET = [
-  "components/home/", // WT-59 rebuilds Home
   "components/calls/", // hidden behind its flag (WT-61, DUNE.md D8); restyled when it returns
   "app/dev/", // dev pages: illustrative, never linked
 ];
@@ -33,8 +32,12 @@ function files(dir: string): string[] {
   });
 }
 
-/** A Tailwind ring utility, with any variants in front: `ring-1`, `hover:ring-line-strong`, `aria-[current]:ring-2`. */
-const RING_UTILITY = /^(?:[\w\[\]=&>~+*.:-]+:)?-?ring(?:-[\w/.[\]%-]+)?!?$/;
+/**
+ * A Tailwind ring utility: `ring-1`, `ring-line/60`, or anything behind a variant
+ * (`hover:ring-line-strong`, `aria-[current]:ring-2`, `group-data-active/exhibit:ring-line-strong`).
+ * A bare `ring` with no variant and no suffix is read as a word: no class list in the app uses it.
+ */
+const RING_UTILITY = /^(?:\S+:-?ring(?:-\S+)?|-?ring-\S+)$/;
 
 /** The place words in a piece of text a reader could see, after dropping class utilities. */
 function placeWords(text: string): string[] {
@@ -68,6 +71,8 @@ describe("plain words", () => {
   it("reads only what a reader could meet", () => {
     expect(placeWords("shadow-card ring-1 ring-line hover:ring-line-strong aria-[current]:ring-2 ring-inset")).toEqual([]);
     expect(placeWords("has-[a:focus-visible]:shadow-[var(--focus-ring)]")).toEqual([]);
+    expect(placeWords("group-data-active/exhibit:ring-line-strong group-data-attention/examples:ring-brand-soft/60 ring-1!")).toEqual([]);
+    expect(placeWords("a ring of stars")).toEqual(["ring"]);
     expect(placeWords("Revenue by fiscal year, as rings")).toEqual(["rings"]);
     expect(placeWords("fund-canopy")).toEqual(["canopy"]);
     expect(placeWords("rooted in seeded canopies")).toEqual(["rooted", "seeded", "canopies"]);
