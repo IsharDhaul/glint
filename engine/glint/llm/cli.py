@@ -92,8 +92,12 @@ def usage(
         typer.echo("Model: off (no ANTHROPIC_API_KEY): model sections show the plain view")
 
 
-def _usd(v: float | None) -> str:
-    return "—" if v is None else f"${v:,.4f}"
+def usd_text(v: float | None) -> str:
+    """Dollars to 4 places; a negative saving (a cache write not yet read) as "−$0.0004"."""
+    if v is None:
+        return "—"
+    v = round(v, 4) + 0.0  # + 0.0 turns -0.0 into 0.0
+    return f"−${-v:,.4f}" if v < 0 else f"${v:,.4f}"
 
 
 def group_lines(keys: list[GroupBy], groups: list[UsageGroup]) -> list[str]:
@@ -110,16 +114,16 @@ def group_lines(keys: list[GroupBy], groups: list[UsageGroup]) -> list[str]:
         rate = "—" if g.hit_rate is None else fmt.format_frac(g.hit_rate)
         lines.append(
             f"  {name} {fmt.format_count(g.calls):>6} {fmt.format_count(g.batch_calls):>6}"
-            f" {_usd(g.cost_usd):>10} {rate:>9} {_usd(g.cache_saving_usd):>11}"
-            f" {_usd(g.batch_saving_usd):>11}"
+            f" {usd_text(g.cost_usd):>10} {rate:>9} {usd_text(g.cache_saving_usd):>11}"
+            f" {usd_text(g.batch_saving_usd):>11}"
         )
     cache = [g.cache_saving_usd for g in groups]
     batch = [g.batch_saving_usd for g in groups]
     total_cache = None if None in cache else sum(c for c in cache if c is not None)
     total_batch = None if None in batch else sum(b for b in batch if b is not None)
     lines.append(
-        f"  saved this month at today's prices: prompt cache {_usd(total_cache)},"
-        f" batch {_usd(total_batch)}; answer-cache hits aren't priced (they store no tokens)"
+        f"  saved this month at today's prices: prompt cache {usd_text(total_cache)},"
+        f" batch {usd_text(total_batch)}; answer-cache hits aren't priced (they store no tokens)"
     )
     return lines
 

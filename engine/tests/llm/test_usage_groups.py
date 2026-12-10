@@ -11,7 +11,7 @@ from glint.cli import app
 from glint.contracts.config import load_llm
 from glint.contracts.enums import LlmSurface, ModelRole
 from glint.contracts.user import LlmCallRow
-from glint.llm.cli import group_lines
+from glint.llm.cli import group_lines, usd_text
 from glint.llm.metering import record_call
 from glint.llm.usage import GroupBy, UsageGroup, usage_groups
 from glint.user.db import UserDatabase, new_id
@@ -151,7 +151,7 @@ def test_the_table_prints_dashes_for_unknown_savings(seeded: UserDatabase) -> No
     # a batched call can't be priced without the batch fraction, so neither total is claimed
     assert lines[-1].startswith("  saved this month at today's prices: prompt cache —, batch —")
     priced = group_lines([GroupBy.PURPOSE], groups(seeded, [GroupBy.PURPOSE]))
-    assert "prompt cache $" in priced[-1] and "batch $0.0100" in priced[-1]
+    assert "prompt cache −$0.0120" in priced[-1] and "batch $0.0100" in priced[-1]
 
 
 @pytest.mark.usefixtures("seeded")
@@ -163,3 +163,12 @@ def test_the_command_groups_by_purpose_and_model() -> None:
     assert "saved this month at today's prices" in result.output
     plain = runner.invoke(app, ["llm", "usage"])
     assert "cache saved" not in plain.output and "agent_pm" in plain.output
+
+
+def test_a_negative_saving_prints_with_the_sign_before_the_dollar() -> None:
+    assert (usd_text(-0.00041), usd_text(-0.00001), usd_text(0.5), usd_text(None)) == (
+        "−$0.0004",
+        "$0.0000",
+        "$0.5000",
+        "—",
+    )
