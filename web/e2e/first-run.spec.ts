@@ -14,7 +14,7 @@ async function openFresh(page: Page, path: string) {
 
 test("Home → a preset → a company → Start the paper fund", async ({ page }) => {
   await openFresh(page, "/");
-  await page.getByRole("link", { name: "Open the screener" }).click();
+  await page.getByRole("link", { name: "Open the screener", exact: true }).click();
   await expect(page).toHaveURL(/\/screener/);
 
   await page.getByRole("button", { name: "Presets" }).click();
@@ -65,7 +65,7 @@ test("the same first run with the keyboard alone", async ({ page }) => {
     await target.focus();
     await page.keyboard.press(key);
   };
-  await press(page.getByRole("link", { name: "Open the screener" }));
+  await press(page.getByRole("link", { name: "Open the screener", exact: true }));
   await expect(page).toHaveURL(/\/screener/);
 
   await press(page.getByRole("button", { name: "Presets" }));
