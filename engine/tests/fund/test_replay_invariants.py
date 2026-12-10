@@ -10,7 +10,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from glint.contracts.enums import LedgerEventType as T
@@ -146,8 +146,30 @@ def scenarios(
     return days, closes, splits, Scenario(start=START, capital=capital, orders=orders)
 
 
+_DAYS5 = [START + timedelta(days=i) for i in range(5)]
+FRACTION_AFTER_REVERSE_SPLIT = (
+    # Buy 2 CCC at 1.00; sell 1 is placed before the 10-for-1 reverse split and fills after it,
+    # as 0.1 of a share: the broker once wrote a zero-quantity fill here (fix/broker-split-fraction).
+    _DAYS5,
+    {
+        "SPY": [400.0 * (1 + 0.01 * i) for i in range(5)],
+        "CCC": [1.0, 1.0, 1.0, 10.0, 10.0],
+    },
+    {"CCC": [Split(_DAYS5[3], 10.0, 1.0)]},
+    Scenario(
+        start=START,
+        capital=10_000.0,
+        orders=[
+            ScenarioOrder(after=_DAYS5[0], ticker="CCC", side=OrderSide.BUY, quantity=2.0),
+            ScenarioOrder(after=_DAYS5[2], ticker="CCC", side=OrderSide.SELL, quantity=1.0),
+        ],
+    ),
+)
+
+
 @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 @given(scenarios())
+@example(FRACTION_AFTER_REVERSE_SPLIT)
 def test_every_replayed_session_holds_every_invariant(
     case: tuple[list[date], dict[str, list[float]], dict[str, list[Split]], Scenario],
 ) -> None:

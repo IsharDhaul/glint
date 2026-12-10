@@ -112,3 +112,37 @@ def test_a_reverse_split_before_a_buy_fills_rounds_down_to_whole_shares(tmp_path
     (rej,) = ledger.events(con, run.owner_id, run.fund_id, types=(T.ORDER_REJECTED,))
     assert "less than one whole share" in rej.payload["reason"]
     assert run.audit is not None and run.audit.violations == []
+
+
+def test_a_reverse_split_before_a_partial_sale_fills_never_writes_a_zero_fill(
+    tmp_path: Path,
+) -> None:
+    """Hold 2 at 1.00; sell 1 is placed after 02-04's close; the 1-for-10 at 02-05's open makes
+    the holding 0.2 and the sale 0.1, which is less than one whole share and not the whole
+    position: refused with a reason, never a zero-quantity fill. The 0.2 stays held, and a sale
+    of the whole position placed afterwards sells exactly 0.2 (WT-26 hypothesis case)."""
+    prices = price_book(
+        DAYS,
+        {"SPY": [400.0] * 5, "AAA": [1.0, 1.0, 1.0, 10.0, 10.0]},
+        splits={"AAA": [Split(DAYS[3], 10, 1)]},
+    )
+    scenario = Scenario(
+        start=DAYS[0],
+        capital=10_000,
+        orders=[
+            ScenarioOrder(after=DAYS[0], ticker="AAA", side=OrderSide.BUY, quantity=2),
+            ScenarioOrder(after=DAYS[2], ticker="AAA", side=OrderSide.SELL, quantity=1),
+            ScenarioOrder(after=DAYS[3], ticker="AAA", side=OrderSide.SELL, quantity=0.2),
+        ],
+    )
+    con, run = run_scenario(prices, scenario, tmp_path / "u.sqlite")
+    fills = con.execute("SELECT side, quantity, session FROM fills ORDER BY session").fetchall()
+    assert [tuple(f) for f in fills] == [
+        ("buy", 2.0, DAYS[1].isoformat()),
+        ("sell", pytest.approx(0.2), DAYS[4].isoformat()),
+    ]
+    (rej,) = ledger.events(con, run.owner_id, run.fund_id, types=(T.ORDER_REJECTED,))
+    assert rej.session == DAYS[3] and rej.payload["stage"] == "fill"
+    assert "less than one whole share" in rej.payload["reason"]
+    assert "AAA" not in book_at(con, run.owner_id, run.fund_id, 10_000).positions
+    assert run.audit is not None and run.audit.violations == [] and run.audit.chain.ok
