@@ -46,14 +46,26 @@ export function Count({
 
   // Tied to scroll: start where the scroll already is (a reload halfway down starts part counted).
   useEffect(() => {
-    if (!progress || reduced) return;
+    if (!progress) return;
+    if (reduced) {
+      best.current = 1;
+      write(value);
+      return;
+    }
     best.current = Math.min(1, Math.max(0, progress.get()));
     write(best.current >= 1 ? value : value * best.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress, reduced, value]);
 
   useEffect(() => {
-    if (!run || progress || reduced) return;
+    if (progress) return;
+    // Reduced motion: the final figure, always. The setting can arrive after hydration, when a
+    // count has already begun; stopping it there would leave the figure part counted.
+    if (reduced) {
+      write(value);
+      return;
+    }
+    if (!run) return;
     write(0);
     const controls = animate(0, value, { duration: ms / 1000, delay: delay / 1000, ease: CURVE.enter, onUpdate: write, onComplete: () => write(value) });
     return () => controls.stop();

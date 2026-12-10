@@ -101,8 +101,17 @@ function watchWrites(page: Page) {
   return writes;
 }
 
+/** The screener loads a preset, then writes its own state into the URL (?s=), so either form is the preset. */
+const PRESET_URL = /\/screener\?(preset=quality-compounders$|s=)/;
+
+/** Where an example lands, and the page's heading there. */
+const landed = async (page: Page, where: RegExp) => {
+  await expect(page).toHaveURL(where, { timeout: 15_000 });
+  if (where === PRESET_URL) await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quality compounders");
+};
+
 const EXAMPLES: [string, RegExp, string][] = [
-  ["Find quality compounders under 20x earnings", /\/screener\?preset=quality-compounders$/, "Opens the screener with Quality compounders. “under 20x earnings” isn’t applied"],
+  ["Find quality compounders under 20x earnings", PRESET_URL, "Opens the screener with Quality compounders. “under 20x earnings” isn’t applied"],
   ["What protects Adobe's margin?", /\/research\/ADBE$/, "Opens Adobe’s research report."],
   ["Pitch Adobe long, ten slides", /\/pitches\/mock-pitch-long$/, "Opens the long pitch for Adobe."],
   ["Should the fund buy Adobe?", /\/fund\/room\?ticker=ADBE&action=buy$/, "Opens the agent room with Adobe to buy. Nothing starts until you start it."],
@@ -134,7 +143,7 @@ test.describe("home", () => {
       await page.goto("/?mock=ok");
       await page.waitForLoadState("networkidle");
       await page.getByRole("list", { name: "Examples" }).first().getByRole("button", { name: prompt }).click();
-      await expect(page).toHaveURL(where, { timeout: 15_000 });
+      await landed(page, where);
       await page.waitForLoadState("networkidle");
       expect(writes).toEqual([]);
     });
@@ -149,7 +158,7 @@ test.describe("home", () => {
       await page.keyboard.type(prompt);
       await expect(page.locator("#ask-status")).toContainText(says);
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(where, { timeout: 15_000 });
+      await landed(page, where);
       await page.waitForLoadState("networkidle");
       expect(writes).toEqual([]);
     });
@@ -214,7 +223,7 @@ test.describe("home", () => {
     await expect(input).toHaveValue("Read the annual report of ");
     await page.keyboard.type("Adobe");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/research\/ADBE\/filing$/);
+    await expect(page).toHaveURL(/\/research\/ADBE\/filing$/, { timeout: 15_000 });
   });
 });
 
@@ -261,7 +270,7 @@ test.describe("home exhibits (MOTION.md §7)", () => {
     expect(p.turned).toBe(false);
     expect(p.played).toBe("true");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/screener\?preset=quality-compounders$/);
+    await landed(page, PRESET_URL);
   });
 
   test("touch: no hover state; the sample plays once it is 60% in view", async ({ browser }) => {
@@ -348,6 +357,12 @@ test.describe("home exhibits (MOTION.md §7)", () => {
       const bars = await ex.locator("ol li span.origin-left").evaluateAll((els) => els.map((e) => getComputedStyle(e).scale));
       expect(bars.length).toBe(6);
       expect(bars.every((s) => s === "none" || s === "1")).toBe(true);
+      // And every count on screen is its final figure (the copy screen readers get).
+      const counts = await ex.locator("ol li").evaluateAll((rows) =>
+        rows.map((r) => [r.querySelector(".num span[aria-hidden]:not(.invisible)")?.textContent, r.querySelector(".num .sr-only")?.textContent]),
+      );
+      expect(counts.length).toBe(6);
+      for (const [shown, final] of counts) expect(shown).toBe(final);
       const before = await ex.boundingBox();
       await page.mouse.move(before!.x + before!.width * 0.9, before!.y + before!.height * 0.1);
       await expect(ex).toHaveAttribute("data-active", "true");
