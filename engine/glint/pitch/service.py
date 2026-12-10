@@ -28,7 +28,7 @@ from glint.fund.prices import PriceBook
 from glint.llm.client import Gateway
 from glint.llm.grounding import TickerResolver
 from glint.pitch.deck import section_figures
-from glint.pitch.writer import Writing, write_sections
+from glint.pitch.writer import NOT_REQUESTED, WRITTEN, Writing, write_sections
 from glint.research.store import get_digest, get_report
 from glint.user.db import new_id
 
@@ -133,7 +133,10 @@ def make_pitch(
         raise PitchError(f"no research report {report_id!r}")
     pitch = Pitch(
         id=make_id(), report_id=report.id, ticker=report.ticker, direction=direction,
-        sections=sections(report),
+        sections=[
+            s.model_copy(update={"note": NOT_REQUESTED}) if s.key in WRITTEN else s
+            for s in sections(report)
+        ],
         sizing=sizing(con, owner_id, prices, report.ticker, direction),
         prompt_version=None, created_at=clock(),
     )  # fmt: skip
@@ -177,7 +180,10 @@ def write_pitch(
     )  # fmt: skip
     pitch = Pitch(
         id=pitch_id, report_id=report.id, ticker=report.ticker, direction=direction,
-        sections=[s.model_copy(update={"text": writing.text(s.key)}) for s in plain],
+        sections=[
+            s.model_copy(update={"text": writing.text(s.key), "note": writing.note(s.key)})
+            for s in plain
+        ],
         sizing=sizing(con, owner_id, prices, report.ticker, direction),
         prompt_version=writing.prompt_version, created_at=clock(),
     )  # fmt: skip

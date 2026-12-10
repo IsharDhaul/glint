@@ -13,7 +13,7 @@ the section, the side and the figures on that section's slide, as the slide show
 After the gateway's grounding passes, every figure is checked again against the claims
 (`claims.unresolved`), as the research narrative does. A section that fails either check, or that
 can't reach the model, keeps its figures and no words: the plain view (principle 10), and the
-reason is kept so the caller can say so.
+reason is kept so the caller can say so, and stored on the section as its `note`.
 """
 
 from collections.abc import Sequence
@@ -23,9 +23,9 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from glint.contracts.enums import Direction, LlmSurface, ModelRole
+from glint.contracts.enums import Direction, LlmSurface, ModelRole, PitchNoteCode
 from glint.contracts.llm import GroundingResult
-from glint.contracts.pitch import PitchSection
+from glint.contracts.pitch import PitchNote, PitchSection
 from glint.llm.client import Completion, Gateway
 from glint.llm.grounding import TickerResolver
 from glint.llm.prompts import Prompt, load_prompt
@@ -44,6 +44,12 @@ MESSAGES: dict[str, str] = {
     "no_llm": "The words weren't requested (--no-llm).",
     "unresolved": "The model's words had a figure that resolves to no claim in the report.",
 }
+
+# The plain pitch (`make_pitch`: the API's, and `glint pitch --no-llm`): no section was asked for.
+NOT_REQUESTED = PitchNote(
+    code=PitchNoteCode.NOT_REQUESTED,
+    message="The words weren't requested: this is the plain pitch, figures only.",
+)
 
 
 class PitchText(BaseModel):
@@ -79,6 +85,16 @@ class SectionWords:
     cost_usd: float = 0.0
     cache_hit: bool = False
 
+    @property
+    def note(self) -> PitchNote | None:
+        """Why the section has no words, as the pitch stores it; None when it has words."""
+        if self.text is not None or self.plain_reason is None:
+            return None
+        if self.plain_reason == "no_llm":
+            return PitchNote(code=PitchNoteCode.NOT_REQUESTED, message=MESSAGES["no_llm"])
+        code = PitchNoteCode(self.plain_reason)
+        return PitchNote(code=code, message=self.message or MESSAGES.get(code.value, code.value))
+
 
 @dataclass
 class Writing:
@@ -91,6 +107,9 @@ class Writing:
 
     def text(self, key: str) -> str | None:
         return next((s.text for s in self.sections if s.key == key), None)
+
+    def note(self, key: str) -> PitchNote | None:
+        return next((s.note for s in self.sections if s.key == key), None)
 
     @property
     def empty(self) -> list[SectionWords]:

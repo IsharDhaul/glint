@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+import orjson
 import pytest
 from fastapi.testclient import TestClient
 from pptx import Presentation
@@ -15,7 +16,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from glint.api.app import create_app
 from glint.api.search import SearchIndex
-from glint.contracts.enums import Direction
+from glint.contracts.enums import Direction, PitchNoteCode
 from glint.contracts.pitch import PitchListResponse, PitchResponse
 from glint.core.paths import Paths
 from glint.fixtures import synthetic
@@ -34,6 +35,7 @@ from glint.pitch.deck import (
     side,
     unwritten,
 )
+from glint.pitch.writer import WRITTEN
 from glint.research.service import report_on_build
 from glint.research.store import get_digest, get_report
 from glint.user.db import UserDatabase
@@ -71,6 +73,31 @@ def test_without_a_fund_there_is_no_size_and_sections_hold_the_reports_claims(wo
     by_key = {s.key: s for s in p.sections}
     assert by_key["thesis"].claim_ids and by_key["valuation"].claim_ids
     assert by_key["sizing"].claim_ids == [] and by_key["change_our_mind"].claim_ids == []
+    # The plain pitch says why the written sections have no words; figures-only ones say nothing.
+    for s in p.sections:
+        if s.key in WRITTEN:
+            assert s.note is not None and s.note.code is PitchNoteCode.NOT_REQUESTED, s.key
+        else:
+            assert s.note is None, s.key
+
+
+def test_a_pitch_stored_before_notes_reads_them_null(world) -> None:  # type: ignore[no-untyped-def]
+    user_db, owner, report_id, prices, _, _ = world
+    with closing(user_db.connect()) as con:
+        p = service.make_pitch(con, owner, report_id, Direction.LONG, prices=prices)
+        old = [
+            {k: v for k, v in s.model_dump(mode="json").items() if k != "note"} for s in p.sections
+        ]
+        con.execute(
+            "INSERT INTO pitches (id, owner_id, report_id, ticker, direction, content_json,"
+            " sizing_json, prompt_version, created_at)"
+            " SELECT 'old-' || id, owner_id, report_id, ticker, direction, ?, sizing_json,"
+            " prompt_version, created_at FROM pitches WHERE id = ?",
+            (orjson.dumps(old).decode(), p.id),
+        )
+        read = service.get_pitch(con, owner, f"old-{p.id}")
+    assert read is not None and all(s.note is None for s in read.sections)
+    assert [s.claim_ids for s in read.sections] == [s.claim_ids for s in p.sections]
 
 
 def test_sizing_comes_from_the_limit_checker_and_shorts_cant_be_acted_on(world) -> None:  # type: ignore[no-untyped-def]

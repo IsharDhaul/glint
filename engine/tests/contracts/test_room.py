@@ -1,6 +1,7 @@
-"""The room contract's decision fields (WT-64): additive, and optional for rows stored before."""
+"""The room contract's decision fields (WT-64), holding reviews (WT-66), a debate's order and
+build, and a pitch section's note: additive, and optional for rows stored before."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -12,13 +13,16 @@ from glint.contracts.enums import (
     KillCriterionKind,
     LedgerEventType,
     NoActionReason,
+    PitchNoteCode,
     ProposalAction,
     ReviewTriggerKind,
     TradeAction,
 )
+from glint.contracts.pitch import PitchNote, PitchSection
 from glint.contracts.room import (
     AgentTurn,
     Debate,
+    DebateOrder,
     DebateSummary,
     KeyUnknown,
     KillCriterion,
@@ -26,6 +30,7 @@ from glint.contracts.room import (
     ProposalRequest,
     ReviewTrigger,
 )
+from glint.llm.client import PlainReason
 
 OLD_TURN = {
     "order": 1,
@@ -205,3 +210,53 @@ def test_the_review_values_are_additions() -> None:
     assert [a.value for a in TradeAction] == ["buy", "add", "trim", "sell"]
     assert [r.value for r in HoldReason] == ["THESIS_INTACT"]
     assert not {r.value for r in HoldReason} & {r.value for r in NoActionReason}
+
+
+# --- The order and the build (CONTRACT after WT-54): additive, null on a debate stored before --
+
+
+def test_a_debate_stored_before_the_order_and_build_reads_them_null() -> None:
+    old = Debate.model_validate({**OLD_DEBATE, "decision": None})
+    assert old.order is None and old.report_build_id is None
+    sent = old.model_dump(mode="json")
+    assert sent["order"] is None and sent["report_build_id"] is None  # the API sends both keys
+
+
+def test_a_decided_debate_names_its_order_and_fill_session_and_its_reports_build() -> None:
+    debate = Debate.model_validate(
+        {
+            **OLD_DEBATE,
+            "decision": None,
+            "order": {"id": "o1", "fill_session": "2026-12-08"},
+            "report_build_id": "20261205T221429Z",
+        }
+    )
+    assert debate.order == DebateOrder(id="o1", fill_session=date(2026, 12, 8))
+    assert debate.report_build_id == "20261205T221429Z"
+    with pytest.raises(ValidationError):  # a session is a date, never free text
+        DebateOrder.model_validate({"id": "o1", "fill_session": "next close"})
+
+
+# --- PitchSection.note (WT-54's follow-up): additive, null on a pitch stored before ------------
+
+
+OLD_SECTION = {"key": "thesis", "title": "Thesis", "text": None, "claim_ids": ["c1"]}
+
+
+def test_a_pitch_section_stored_before_the_note_reads_null() -> None:
+    old = PitchSection.model_validate(OLD_SECTION)
+    assert old.note is None and old.model_dump(mode="json")["note"] is None
+
+
+def test_a_section_without_words_says_why() -> None:
+    s = PitchSection.model_validate(
+        {**OLD_SECTION, "note": {"code": "grounding_failed", "message": "Failed twice."}}
+    )
+    assert s.note == PitchNote(code=PitchNoteCode.GROUNDING_FAILED, message="Failed twice.")
+    with pytest.raises(ValidationError):
+        PitchNote.model_validate({"code": "a_hunch", "message": "It felt wrong."})
+
+
+def test_the_note_codes_cover_every_plain_view_reason() -> None:
+    """The gateway's reasons reach the pitch unchanged: a new one must be added here too."""
+    assert {r.value for r in PlainReason} <= {c.value for c in PitchNoteCode}

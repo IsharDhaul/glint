@@ -23,11 +23,17 @@ gives none (risk, PM, withheld, or stored before WT-64) reads null: nothing is f
 PROPOSAL ledger event: the event is hashed, so neither can be rewritten, and no column holds
 them. A debate whose event names no kind (every one stored before WT-66) is a proposal.
 `cited_evidence` on a turn comes from a review's stored answer.
+
+**The order and the build (CONTRACT, after WT-54).** A decided debate's order is the `orders` row
+its decision placed (`orders.decision_id`), and its fill session is the one the broker stored by
+its rule: nothing is computed here. The build its figures came from is its research report's
+(`research_reports.build_id`), not the current build. Both come from rows that existed before the
+fields did, so a debate decided before them reads them too.
 """
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 import orjson
@@ -55,6 +61,7 @@ from glint.contracts.enums import (
 from glint.contracts.room import (
     AgentTurn,
     Debate,
+    DebateOrder,
     DebateSummary,
     Decision,
     KeyUnknown,
@@ -209,6 +216,8 @@ class DebateRecord:
     decision: StoredDecision | None
     kind: DebateKind = DebateKind.PROPOSAL
     triggers: tuple[ReviewTrigger, ...] = ()  # why a review was due; empty for a proposal
+    order: DebateOrder | None = None  # the order the decision placed, if any
+    report_build_id: str | None = None  # the build of the report the agents read
 
     @property
     def status(self) -> DebateStatus:
@@ -243,6 +252,8 @@ class DebateRecord:
             decision=None if self.decision is None else self.decision.decision,
             kind=self.kind,
             triggers=list(self.triggers),
+            order=self.order,
+            report_build_id=self.report_build_id,
         )
 
 
@@ -393,7 +404,36 @@ def read(con: sqlite3.Connection, owner_id: str, proposal_id: str) -> DebateReco
                 created_at=datetime.fromisoformat(d["created_at"]),
             ),
         )
-    return DebateRecord(_proposal(row), turns, checks, decision, kind, triggers)
+    proposal = _proposal(row)
+    return DebateRecord(
+        proposal, turns, checks, decision, kind, triggers,
+        order=None if decision is None else placed_order(con, owner_id, decision.id),
+        report_build_id=report_build(con, owner_id, proposal.report_id),
+    )  # fmt: skip
+
+
+def placed_order(con: sqlite3.Connection, owner_id: str, decision_id: str) -> DebateOrder | None:
+    """The order a decision placed, with the session the broker set for its fill. None when the
+    decision placed none (a reject, a block, nothing to trade, or a refusal at submit)."""
+    r = con.execute(
+        "SELECT id, session FROM orders WHERE owner_id = ? AND decision_id = ?"
+        " ORDER BY created_at, rowid LIMIT 1",
+        (owner_id, decision_id),
+    ).fetchone()
+    if r is None:
+        return None
+    return DebateOrder(id=r["id"], fill_session=date.fromisoformat(r["session"]))
+
+
+def report_build(con: sqlite3.Connection, owner_id: str, report_id: str | None) -> str | None:
+    """The build of the research report a debate read: where its figures came from."""
+    if report_id is None:
+        return None
+    r = con.execute(
+        "SELECT build_id FROM research_reports WHERE owner_id = ? AND id = ?",
+        (owner_id, report_id),
+    ).fetchone()
+    return None if r is None else str(r["build_id"])
 
 
 def summaries(con: sqlite3.Connection, owner_id: str, limit: int = 200) -> list[DebateSummary]:

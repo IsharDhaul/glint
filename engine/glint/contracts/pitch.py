@@ -6,7 +6,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from glint.contracts.api import ApiResponse
-from glint.contracts.enums import Direction
+from glint.contracts.enums import Direction, PitchNoteCode
 
 
 class _Model(BaseModel):
@@ -18,6 +18,13 @@ class PitchRequest(_Model):
     direction: Direction
 
 
+class PitchNote(_Model):
+    """Why a section has no words, as `CellNote` says why a cell has no value."""
+
+    code: PitchNoteCode
+    message: str
+
+
 class PitchSection(_Model):
     key: str = Field(
         description="thesis, variant_view, valuation, catalysts, risks, change_our_mind, sizing"
@@ -25,6 +32,12 @@ class PitchSection(_Model):
     title: str
     text: str | None = Field(description="Prose; null (marked empty) without a model")
     claim_ids: list[str]
+    note: PitchNote | None = Field(
+        default=None,
+        description="Why a section the model writes (thesis, variant view, catalysts, risks, "
+        "what would change our mind) has no words. Null when it has words, for valuation and "
+        "sizing (figures only by design), and for a pitch stored before the reason was kept.",
+    )
 
 
 class PitchSizing(_Model):

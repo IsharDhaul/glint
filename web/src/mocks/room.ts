@@ -5,6 +5,8 @@
 // so no turn here says anything a recorded turn didn't:
 // - a withheld one: the risk manager's turn failed grounding twice, so the debate stopped there;
 // - a running one whose connection drops on its second read, to show "Reconnect".
+// One more, served by id and not listed (room.json `decided`): the live debate approved through
+// the engine, so it carries the paper broker's order and fill session (DECIDED_ID).
 // A decision made in mock mode lives in this tab's memory only: nothing is ordered anywhere.
 
 import { decisionTerms } from "@/components/room/session";
@@ -12,12 +14,13 @@ import type { components } from "@/lib/api/types";
 import { formatFrac } from "@/lib/format";
 
 type S = components["schemas"];
-type RoomMock = { debates: S["DebateListResponse"]; debate: Record<string, S["DebateResponse"]> };
+type RoomMock = { debates: S["DebateListResponse"]; debate: Record<string, S["DebateResponse"]>; decided: Record<string, S["DebateResponse"]> };
 
 export const SUITE_ID = "00000000000000000000000000000062";
 export const LIVE_ID = "0000000000000000000000003b9aca05";
 export const WITHHELD_ID = "00000000000000000000000000000063";
 export const RUNNING_ID = "00000000000000000000000000000064";
+export const DECIDED_ID = "00000000000000000000000077359405";
 
 const load = async () => (await import("../../mocks/room.json")).default as unknown as RoomMock;
 
@@ -68,7 +71,7 @@ export async function getDebate(id: string): Promise<S["DebateResponse"] | "drop
       return { ...done, debate: { ...done.debate, id, proposal: { ...done.debate.proposal, id } } };
     }
   }
-  return room.debate[id] ?? planted(room)[id] ?? null;
+  return room.debate[id] ?? room.decided[id] ?? planted(room)[id] ?? null;
 }
 
 // The limits whose value moves with the size, and which way (the engine's checker, glint.fund).

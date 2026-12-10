@@ -1737,6 +1737,13 @@ export interface components {
              * @description Why a review was due, as stored when it opened. Empty for a proposal.
              */
             triggers?: components["schemas"]["ReviewTrigger"][];
+            /** @description The order the decision placed. Null until decided, and null when nothing was ordered: no action, a hold, a block, a rejection, or an order the broker refused. */
+            order?: components["schemas"]["DebateOrder"] | null;
+            /**
+             * Report Build Id
+             * @description The build the debate's figures came from: the build of the research report the agents read, not the current build (the response's `build_id`). Null when the debate names no report.
+             */
+            report_build_id?: string | null;
         };
         /**
          * DebateKind
@@ -1753,6 +1760,23 @@ export interface components {
             build_id: string | null;
             /** Debates */
             debates: components["schemas"]["DebateSummary"][];
+        };
+        /**
+         * DebateOrder
+         * @description The order a decided debate placed with the paper broker, as the broker stored it.
+         */
+        DebateOrder: {
+            /**
+             * Id
+             * @description The order's id (`orders.id`)
+             */
+            id: string;
+            /**
+             * Fill Session
+             * Format: date
+             * @description The session whose close it fills at, by the broker's rule: the first session after the later of the session it was placed after and the decision date. Live, when that session isn't in the build yet, it fills at the first real session on or after it.
+             */
+            fill_session: string;
         };
         /** DebateResponse */
         DebateResponse: {
@@ -3099,6 +3123,23 @@ export interface components {
             /** Pitches */
             pitches: components["schemas"]["PitchSummary"][];
         };
+        /**
+         * PitchNote
+         * @description Why a section has no words, as `CellNote` says why a cell has no value.
+         */
+        PitchNote: {
+            code: components["schemas"]["PitchNoteCode"];
+            /** Message */
+            message: string;
+        };
+        /**
+         * PitchNoteCode
+         * @description Why a pitch section the model writes has no words (`PitchNote`; WT-54's follow-up). The
+         *     gateway's plain-view reasons (`glint.llm.client.PlainReason`, same values) and the pitch's
+         *     own two.
+         * @enum {string}
+         */
+        PitchNoteCode: "no_api_key" | "monthly_budget" | "run_budget" | "unpriced" | "refusal" | "model_error" | "grounding_failed" | "unresolved" | "not_requested";
         /** PitchRequest */
         PitchRequest: {
             /** Report Id */
@@ -3130,6 +3171,8 @@ export interface components {
             text: string | null;
             /** Claim Ids */
             claim_ids: string[];
+            /** @description Why a section the model writes (thesis, variant view, catalysts, risks, what would change our mind) has no words. Null when it has words, for valuation and sizing (figures only by design), and for a pitch stored before the reason was kept. */
+            note?: components["schemas"]["PitchNote"] | null;
         };
         /** PitchSizing */
         PitchSizing: {

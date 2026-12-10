@@ -54,3 +54,26 @@ def test_mock_debates_are_deterministic_and_await_a_decision(tmp_path: Path) -> 
     assert replayed.debate.ticker == world.ticker
     assert replayed.build_id == world.build_id
     assert replayed.debate.proposal.report_id == world.report.id
+    assert replayed.debate.report_build_id == world.report.build_id
+    assert replayed.debate.order is None  # no action: nothing was ordered
+
+    # The decided one (CONTRACT after WT-54): the live debate approved through the engine, so
+    # its order and fill session are the paper broker's, and its build is its report's.
+    (approved,) = (DebateResponse.model_validate(v) for v in body["decided"].values())
+    d = approved.debate
+    assert d.status is DebateStatus.DECIDED and d.decision is not None
+    assert d.decision.actor == mock.DECIDED_ACTOR and d.decision.reason == mock.DECIDED_REASON
+    assert d.decision.reason.startswith("Illustrative")  # principle 13: not a person's decision
+    assert d.order is not None and d.order.fill_session > world.session  # after the decision
+    assert d.order.fill_session == world.prices().next_session(world.session)  # the broker's rule
+    assert d.report_build_id == world.report.build_id
+    assert all(k not in body["debate"] for k in body["decided"])  # served by id, not listed
+
+
+def test_the_committed_decided_debate_is_the_exports(tmp_path: Path) -> None:
+    """web/mocks/room.json keeps the prompt-2 debates (restored after `glint fixtures synthetic`
+    until WT-69), but its decided debate is exactly what the export writes."""
+    mock.export_mocks(tmp_path)
+    made = orjson.loads((tmp_path / mock.MOCK_FILE).read_bytes())["decided"]
+    committed = Path(__file__).resolve().parents[3] / "web" / "mocks" / mock.MOCK_FILE
+    assert orjson.loads(committed.read_bytes())["decided"] == made
