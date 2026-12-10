@@ -22,6 +22,7 @@ from glint.contracts.enums import (
     Direction,
     FundMode,
     JobStatus,
+    LadderStep,
     LedgerEventType,
     LimitStage,
     LlmSurface,
@@ -32,7 +33,7 @@ from glint.contracts.enums import (
     ValuationKind,
 )
 
-USER_SCHEMA_VERSION = 3
+USER_SCHEMA_VERSION = 4
 """The highest migration number. `glint.user.db` refuses a database newer than this."""
 
 OWNERLESS_TABLES = frozenset({"owners", "schema_migrations"})
@@ -51,6 +52,7 @@ INSERT_ONLY_TABLES = (
     "nav_snapshots",
     "outcome_reviews",
     "ledger_events",
+    "llm_ladder_events",
 )
 """Triggers reject UPDATE and DELETE on these (principle 12). Corrections are new rows."""
 
@@ -142,7 +144,7 @@ class LlmCallRow(_Row):
     input_tokens: int
     output_tokens: int
     cache_read_tokens: int
-    cache_write_tokens: int
+    cache_write_tokens: int  # every cache write, both TTLs (cache_creation_input_tokens)
     cost_usd: float
     cache_hit: bool
     grounded: bool | None
@@ -151,6 +153,27 @@ class LlmCallRow(_Row):
     run_id: str | None
     ref_kind: str | None
     ref_id: str | None
+    created_at: datetime
+    # USER_SCHEMA_VERSION 4: the one-hour share of cache_write_tokens, and the Message Batch the
+    # call went through (None: live). Defaults keep rows built before v4 valid.
+    cache_write_1h_tokens: int = 0
+    batch_id: str | None = None
+
+
+class LlmLadderEventRow(_Row):
+    """Work the spend ladder held back (WT-68, USER_SCHEMA_VERSION 4). Insert-only."""
+
+    id: str
+    owner_id: str
+    step: LadderStep
+    month: date
+    spent_usd: float
+    threshold_usd: float
+    purpose: str | None
+    run_id: str | None
+    ref_kind: str | None
+    ref_id: str | None
+    note: str
     created_at: datetime
 
 
@@ -412,5 +435,6 @@ ROW_MODELS: dict[str, type[_Row]] = {
     "nav_snapshots": NavSnapshotRow,
     "outcome_reviews": OutcomeReviewRow,
     "ledger_events": LedgerEventRow,
+    "llm_ladder_events": LlmLadderEventRow,
 }
 """Every table in user.sqlite, in migration order, with its row model."""

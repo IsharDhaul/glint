@@ -4,7 +4,7 @@ Every threshold lives in these files, never in code (principle 8). A `null` valu
 yet": the owning worktree sets it, with a decision line, before any code reads it.
 """
 
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 from typing import Literal
 
@@ -31,6 +31,9 @@ class ModelPrice(_Config):
     cache_read_per_mtok: float | None = Field(default=None, ge=0)
     cache_write_per_mtok: float | None = Field(default=None, ge=0)
     max_prompt_tokens: int | None = Field(default=None, gt=0)
+    cache_write_1h_per_mtok: float | None = Field(
+        default=None, ge=0, description="The one-hour cache write (WT-68); null: not checked yet"
+    )
     checked: date
 
 
@@ -50,23 +53,79 @@ class LlmRetry(_Config):
     max_attempts: int = Field(ge=1, le=2, description="One retry carrying the reason, at most")
 
 
+class LlmModels(_Config):
+    """A model per role, and optionally per purpose (WT-68). A purpose not named uses its role's."""
+
+    reasoning: str
+    fast: str
+    by_purpose: dict[str, str] = Field(default_factory=dict)
+
+    def roles(self) -> dict[ModelRole, str]:
+        return {ModelRole.REASONING: self.reasoning, ModelRole.FAST: self.fast}
+
+    def all(self) -> set[str]:
+        return {self.reasoning, self.fast, *self.by_purpose.values()}
+
+
+class LlmCache(_Config):
+    """Prompt caching of the shared context every turn of a run re-reads (WT-21, WT-68)."""
+
+    context_ttl: Literal["5m", "1h"] = "5m"
+
+
+class LlmLadder(_Config):
+    """Month-to-date spend at which optional work stops (WT-68); null: no step set yet."""
+
+    reduce_usd: float | None = Field(default=None, gt=0)
+    essential_usd: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _rising(self) -> "LlmLadder":
+        r, e = self.reduce_usd, self.essential_usd
+        if r is not None and e is not None and r >= e:
+            raise ValueError("ladder.reduce_usd must be below ladder.essential_usd")
+        return self
+
+
+class LlmBatch(_Config):
+    """The Batch API for scheduled, independent calls only (NEBULA.md N7, WT-68)."""
+
+    purposes: list[str] = Field(default_factory=list, description="Purposes that may batch")
+    price_fraction: float | None = Field(
+        default=None, gt=0, le=1, description="Share of the list price a batched call pays"
+    )
+    deadline: time | None = Field(
+        default=None, description="New York time; results not back by then run live instead"
+    )
+    poll_seconds: int | None = Field(default=None, gt=0)
+
+
 class LlmConfig(_Config):
     version: int
-    models: dict[ModelRole, str]
+    models: LlmModels
     prices: dict[str, ModelPrice]
     budget: LlmBudget
     retry: LlmRetry
     verdict_phrases: list[str]
     max_tokens: dict[str, int]
+    cache: LlmCache = Field(default_factory=LlmCache)
+    ladder: LlmLadder = Field(default_factory=LlmLadder)
+    batch: LlmBatch = Field(default_factory=LlmBatch)
 
     @model_validator(mode="after")
-    def _roles_priced(self) -> "LlmConfig":
-        missing = set(ModelRole) - set(self.models)
-        if missing:
-            raise ValueError(f"no model for roles {sorted(missing)}")
-        unpriced = {m for m in self.models.values() if m not in self.prices}
+    def _models_priced(self) -> "LlmConfig":
+        unpriced = {m for m in self.models.all() if m not in self.prices}
         if unpriced:
             raise ValueError(f"no price for {sorted(unpriced)}")
+        if self.cache.context_ttl == "1h":
+            missing = sorted(
+                m for m in self.models.all() if self.prices[m].cache_write_1h_per_mtok is None
+            )
+            if missing:
+                raise ValueError(f"a one-hour cache needs a one-hour write price for {missing}")
+        steps = [s for s in (self.ladder.reduce_usd, self.ladder.essential_usd) if s is not None]
+        if any(s > self.budget.monthly_usd for s in steps):
+            raise ValueError("a ladder step can't exceed the monthly budget")
         return self
 
 
