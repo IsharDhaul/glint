@@ -323,6 +323,11 @@
   /* a page's lead, under its h1 */
   --text-lead: 1.1875rem;
   --text-lead--line-height: 1.75rem;
+  /* the home lead (23/34) and a home scene's body (20/31), WT-59 */
+  --text-lead-home: 1.4375rem;
+  --text-lead-home--line-height: 2.125rem;
+  --text-scene-body: 1.25rem;
+  --text-scene-body--line-height: 1.9375rem;
   --text-report: 1.125rem;
   --text-report--line-height: 1.875rem;
   --text-figure-xl: 2.5rem;
