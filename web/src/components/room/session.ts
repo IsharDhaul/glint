@@ -331,7 +331,7 @@ function choiceItems(t: Turn): string[] {
 // ---------------------------------------------------------------------------------------------
 // The transcript's words
 
-const VERB: Record<S["TradeAction"], string> = { buy: "buy", add: "add to", trim: "trim", sell: "sell" };
+const VERB: Record<S["ProposalAction"], string> = { buy: "buy", add: "add to", trim: "trim", sell: "sell", hold: "keep holding" };
 
 /** The opening question: "Should the fund buy ADBE?". */
 export const question = (d: Debate) => `Should the fund ${VERB[d.proposal.action]} ${d.ticker}?`;

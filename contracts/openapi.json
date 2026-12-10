@@ -6122,6 +6122,21 @@
               }
             ],
             "description": "Set on the turn that ended the debate with no action"
+          },
+          "cited_evidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cited Evidence",
+            "description": "Evidence item ids (WT-65) the analyst's answer cites in a holding review (WT-66); empty when it cites none. Null outside a review."
           }
         },
         "additionalProperties": false,
@@ -7552,6 +7567,11 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "kind": {
+            "$ref": "#/components/schemas/DebateKind",
+            "description": "`review`: a holding review (WT-66), where no action is a hold. A debate stored before WT-66 is a proposal.",
+            "default": "proposal"
+          },
           "proposal": {
             "$ref": "#/components/schemas/Proposal"
           },
@@ -7578,6 +7598,14 @@
                 "type": "null"
               }
             ]
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewTrigger"
+            },
+            "type": "array",
+            "title": "Triggers",
+            "description": "Why a review was due, as stored when it opened. Empty for a proposal."
           }
         },
         "additionalProperties": false,
@@ -7593,6 +7621,15 @@
           "decision"
         ],
         "title": "Debate"
+      },
+      "DebateKind": {
+        "type": "string",
+        "enum": [
+          "proposal",
+          "review"
+        ],
+        "title": "DebateKind",
+        "description": "What opened a debate (WT-66)."
       },
       "DebateListResponse": {
         "properties": {
@@ -7680,6 +7717,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DebateKind",
+            "description": "`review`: a holding review (WT-66), where no action is a hold. A debate stored before WT-66 is a proposal.",
+            "default": "proposal"
           }
         },
         "additionalProperties": false,
@@ -9316,6 +9358,14 @@
         ],
         "title": "HistoryResponse"
       },
+      "HoldReason": {
+        "type": "string",
+        "enum": [
+          "THESIS_INTACT"
+        ],
+        "title": "HoldReason",
+        "description": "Why a holding review held, where no `NoActionReason` says it (WT-66). A hold may also\ncarry a `NoActionReason`: NO_NEW_EVIDENCE when nothing is new, which code also sets when a\nreview's trade cites nothing newer than the last review (NEBULA.md N4). Kept apart from\n`NoActionReason`, which is part of the answer format a proposal's agents are sent."
+      },
       "Job": {
         "properties": {
           "id": {
@@ -9799,7 +9849,8 @@
           "outcome_review",
           "mode_change",
           "kill_switch",
-          "no_action"
+          "no_action",
+          "review"
         ],
         "title": "LedgerEventType",
         "description": "Every fund event, in order, hash-chained (principle 12, WT-26)."
@@ -11134,12 +11185,21 @@
       "NoAction": {
         "properties": {
           "reason": {
-            "$ref": "#/components/schemas/NoActionReason"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoActionReason"
+              },
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              }
+            ],
+            "title": "Reason",
+            "description": "A no-action reason, or a reason only a review's hold has (THESIS_INTACT)"
           },
           "forced": {
             "type": "boolean",
             "title": "Forced",
-            "description": "True when code turned the answer into no action (`p_thesis` below `abstain.min_p_thesis`); the model's own answer stays in `output`. False when the analyst answered no action itself."
+            "description": "True when code turned the answer into no action: `p_thesis` below `abstain.min_p_thesis`, or a review's trade that cites nothing newer than the last review (NEBULA.md N4). The model's own answer stays in `output`. False when the analyst answered no action itself."
           },
           "explanation": {
             "anyOf": [
@@ -11175,7 +11235,7 @@
           "forced"
         ],
         "title": "NoAction",
-        "description": "Why a turn ended its debate with no action (WT-64, NEBULA.md N3)."
+        "description": "Why a turn ended its debate with no action (WT-64, NEBULA.md N3). In a holding review\n(WT-66) no action is a hold: the holding stays as it is."
       },
       "NoActionReason": {
         "type": "string",
@@ -12004,7 +12064,8 @@
             "title": "Cik"
           },
           "action": {
-            "$ref": "#/components/schemas/TradeAction"
+            "$ref": "#/components/schemas/ProposalAction",
+            "description": "The trade asked for, or `hold` when the debate is a holding review (WT-66)"
           },
           "direction": {
             "$ref": "#/components/schemas/Direction"
@@ -12056,6 +12117,18 @@
           "created_at"
         ],
         "title": "Proposal"
+      },
+      "ProposalAction": {
+        "type": "string",
+        "enum": [
+          "buy",
+          "add",
+          "trim",
+          "sell",
+          "hold"
+        ],
+        "title": "ProposalAction",
+        "description": "What a debate opens with: the trade a proposal asks for (a `TradeAction`), or `hold` for\na holding review, which asks for no trade (WT-66). Kept apart from `TradeAction`, which is\npart of the answer format the agents are sent: a value added there would change every\nrequest."
       },
       "ProposalRequest": {
         "properties": {
@@ -12502,6 +12575,38 @@
           "notes"
         ],
         "title": "ResultRow"
+      },
+      "ReviewTrigger": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReviewTriggerKind"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "The reason in words, with the figures code compared"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "detail"
+        ],
+        "title": "ReviewTrigger",
+        "description": "One reason a holding was due for review (WT-66). Code's, never a model's."
+      },
+      "ReviewTriggerKind": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "new_evidence",
+          "price_move",
+          "exit_trigger_near",
+          "brake_near"
+        ],
+        "title": "ReviewTriggerKind",
+        "description": "Why a holding was due for review (WT-66). Code decides, from the thresholds in\nconfig/agents.yaml `reviews`."
       },
       "RiskHeading": {
         "properties": {

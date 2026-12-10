@@ -356,6 +356,19 @@ class TradeAction(StrEnum):
     SELL = "sell"
 
 
+class ProposalAction(StrEnum):
+    """What a debate opens with: the trade a proposal asks for (a `TradeAction`), or `hold` for
+    a holding review, which asks for no trade (WT-66). Kept apart from `TradeAction`, which is
+    part of the answer format the agents are sent: a value added there would change every
+    request."""
+
+    BUY = "buy"
+    ADD = "add"
+    TRIM = "trim"
+    SELL = "sell"
+    HOLD = "hold"  # a holding review: no trade unless the analyst proposes one
+
+
 class OrderSide(StrEnum):
     BUY = "buy"
     SELL = "sell"
@@ -410,6 +423,24 @@ class DebateStatus(StrEnum):
     NO_ACTION = "no_action"  # the analyst answered no action, or code forced it (WT-64, N3)
 
 
+class DebateKind(StrEnum):
+    """What opened a debate (WT-66)."""
+
+    PROPOSAL = "proposal"  # a name from a saved screen, or asked for by hand
+    REVIEW = "review"  # a holding, reviewed on a schedule or a trigger; hold is the default
+
+
+class ReviewTriggerKind(StrEnum):
+    """Why a holding was due for review (WT-66). Code decides, from the thresholds in
+    config/agents.yaml `reviews`."""
+
+    SCHEDULED = "scheduled"  # the last review is `every_days` old
+    NEW_EVIDENCE = "new_evidence"  # an evidence item became available since the last review
+    PRICE_MOVE = "price_move"  # a close moved more than `move_sigma` standard deviations
+    EXIT_TRIGGER_NEAR = "exit_trigger_near"  # an exit trigger is within `trigger_near` of firing
+    BRAKE_NEAR = "brake_near"  # the fund is within `brake_near` of the drawdown brake
+
+
 class NoActionReason(StrEnum):
     """Why a debate ended with no action (WT-64). The analyst picks one; code sets
     LOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml."""
@@ -419,6 +450,15 @@ class NoActionReason(StrEnum):
     CONFLICTING_FILINGS = "CONFLICTING_FILINGS"  # the filings' figures disagree with each other
     LOW_PROBABILITY = "LOW_PROBABILITY"  # the thesis is less likely than the threshold asks
     NO_NEW_EVIDENCE = "NO_NEW_EVIDENCE"  # nothing new since the last decision on the name
+
+
+class HoldReason(StrEnum):
+    """Why a holding review held, where no `NoActionReason` says it (WT-66). A hold may also
+    carry a `NoActionReason`: NO_NEW_EVIDENCE when nothing is new, which code also sets when a
+    review's trade cites nothing newer than the last review (NEBULA.md N4). Kept apart from
+    `NoActionReason`, which is part of the answer format a proposal's agents are sent."""
+
+    THESIS_INTACT = "THESIS_INTACT"  # something is new, and the thesis still stands
 
 
 class KillCriterionKind(StrEnum):
@@ -446,6 +486,7 @@ class LedgerEventType(StrEnum):
     MODE_CHANGE = "mode_change"
     KILL_SWITCH = "kill_switch"
     NO_ACTION = "no_action"  # a debate that ended with no action (WT-64)
+    REVIEW = "review"  # the analyst's answer in a holding review: a hold, or a trade (WT-66)
 
 
 class CallSection(StrEnum):

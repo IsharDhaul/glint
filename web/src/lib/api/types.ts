@@ -1200,6 +1200,11 @@ export interface components {
             key_unknowns?: components["schemas"]["KeyUnknown"][] | null;
             /** @description Set on the turn that ended the debate with no action */
             no_action?: components["schemas"]["NoAction"] | null;
+            /**
+             * Cited Evidence
+             * @description Evidence item ids (WT-65) the analyst's answer cites in a holding review (WT-66); empty when it cites none. Null outside a review.
+             */
+            cited_evidence?: string[] | null;
         };
         /**
          * AnswerLabel
@@ -1716,13 +1721,29 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * @description `review`: a holding review (WT-66), where no action is a hold. A debate stored before WT-66 is a proposal.
+             * @default proposal
+             */
+            kind: components["schemas"]["DebateKind"];
             proposal: components["schemas"]["Proposal"];
             /** Turns */
             turns: components["schemas"]["AgentTurn"][];
             /** Checks */
             checks: components["schemas"]["LimitCheck"][];
             decision: components["schemas"]["Decision"] | null;
+            /**
+             * Triggers
+             * @description Why a review was due, as stored when it opened. Empty for a proposal.
+             */
+            triggers?: components["schemas"]["ReviewTrigger"][];
         };
+        /**
+         * DebateKind
+         * @description What opened a debate (WT-66).
+         * @enum {string}
+         */
+        DebateKind: "proposal" | "review";
         /** DebateListResponse */
         DebateListResponse: {
             /**
@@ -1762,6 +1783,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * @description `review`: a holding review (WT-66), where no action is a hold. A debate stored before WT-66 is a proposal.
+             * @default proposal
+             */
+            kind: components["schemas"]["DebateKind"];
         };
         /** Decision */
         Decision: {
@@ -2314,6 +2340,15 @@ export interface components {
             /** Points */
             points: components["schemas"]["HistoryPoint"][];
         };
+        /**
+         * HoldReason
+         * @description Why a holding review held, where no `NoActionReason` says it (WT-66). A hold may also
+         *     carry a `NoActionReason`: NO_NEW_EVIDENCE when nothing is new, which code also sets when a
+         *     review's trade cites nothing newer than the last review (NEBULA.md N4). Kept apart from
+         *     `NoActionReason`, which is part of the answer format a proposal's agents are sent.
+         * @enum {string}
+         */
+        HoldReason: "THESIS_INTACT";
         /** Job */
         Job: {
             /** Id */
@@ -2489,7 +2524,7 @@ export interface components {
          * @description Every fund event, in order, hash-chained (principle 12, WT-26).
          * @enum {string}
          */
-        LedgerEventType: "fund_init" | "mandate_version" | "proposal" | "limit_check" | "decision" | "order" | "fill" | "order_rejected" | "split_adjustment" | "ticker_frozen" | "nav" | "outcome_review" | "mode_change" | "kill_switch" | "no_action";
+        LedgerEventType: "fund_init" | "mandate_version" | "proposal" | "limit_check" | "decision" | "order" | "fill" | "order_rejected" | "split_adjustment" | "ticker_frozen" | "nav" | "outcome_review" | "mode_change" | "kill_switch" | "no_action" | "review";
         /** LedgerResponse */
         LedgerResponse: {
             /**
@@ -2969,13 +3004,18 @@ export interface components {
         };
         /**
          * NoAction
-         * @description Why a turn ended its debate with no action (WT-64, NEBULA.md N3).
+         * @description Why a turn ended its debate with no action (WT-64, NEBULA.md N3). In a holding review
+         *     (WT-66) no action is a hold: the holding stays as it is.
          */
         NoAction: {
-            reason: components["schemas"]["NoActionReason"];
+            /**
+             * Reason
+             * @description A no-action reason, or a reason only a review's hold has (THESIS_INTACT)
+             */
+            reason: components["schemas"]["NoActionReason"] | components["schemas"]["HoldReason"];
             /**
              * Forced
-             * @description True when code turned the answer into no action (`p_thesis` below `abstain.min_p_thesis`); the model's own answer stays in `output`. False when the analyst answered no action itself.
+             * @description True when code turned the answer into no action: `p_thesis` below `abstain.min_p_thesis`, or a review's trade that cites nothing newer than the last review (NEBULA.md N4). The model's own answer stays in `output`. False when the analyst answered no action itself.
              */
             forced: boolean;
             /**
@@ -3298,7 +3338,8 @@ export interface components {
             ticker: string;
             /** Cik */
             cik: string;
-            action: components["schemas"]["TradeAction"];
+            /** @description The trade asked for, or `hold` when the debate is a holding review (WT-66) */
+            action: components["schemas"]["ProposalAction"];
             direction: components["schemas"]["Direction"];
             /** Size */
             size: number;
@@ -3312,6 +3353,15 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * ProposalAction
+         * @description What a debate opens with: the trade a proposal asks for (a `TradeAction`), or `hold` for
+         *     a holding review, which asks for no trade (WT-66). Kept apart from `TradeAction`, which is
+         *     part of the answer format the agents are sent: a value added there would change every
+         *     request.
+         * @enum {string}
+         */
+        ProposalAction: "buy" | "add" | "trim" | "sell" | "hold";
         /**
          * ProposalRequest
          * @description Start a debate on a name by hand (the runner proposes from saved screens).
@@ -3477,6 +3527,25 @@ export interface components {
                 [key: string]: components["schemas"]["CellNote"];
             };
         };
+        /**
+         * ReviewTrigger
+         * @description One reason a holding was due for review (WT-66). Code's, never a model's.
+         */
+        ReviewTrigger: {
+            kind: components["schemas"]["ReviewTriggerKind"];
+            /**
+             * Detail
+             * @description The reason in words, with the figures code compared
+             */
+            detail: string;
+        };
+        /**
+         * ReviewTriggerKind
+         * @description Why a holding was due for review (WT-66). Code decides, from the thresholds in
+         *     config/agents.yaml `reviews`.
+         * @enum {string}
+         */
+        ReviewTriggerKind: "scheduled" | "new_evidence" | "price_move" | "exit_trigger_near" | "brake_near";
         /** RiskHeading */
         RiskHeading: {
             excerpt: components["schemas"]["Excerpt"];
