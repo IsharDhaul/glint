@@ -1,6 +1,6 @@
 """Agent-room bodies (PLAN.md §4.7; built in WT-33, mode in WT-35)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -166,6 +166,18 @@ class ReviewTrigger(_Model):
     detail: str = Field(description="The reason in words, with the figures code compared")
 
 
+class DebateOrder(_Model):
+    """The order a decided debate placed with the paper broker, as the broker stored it."""
+
+    id: str = Field(description="The order's id (`orders.id`)")
+    fill_session: date = Field(
+        description="The session whose close it fills at, by the broker's rule: the first "
+        "session after the later of the session it was placed after and the decision date. Live, "
+        "when that session isn't in the build yet, it fills at the first real session on or "
+        "after it."
+    )
+
+
 class DebateSummary(_Model):
     id: str = Field(description="The proposal id")
     ticker: str
@@ -186,6 +198,17 @@ class Debate(DebateSummary):
     triggers: list[ReviewTrigger] = Field(
         default_factory=list[ReviewTrigger],
         description="Why a review was due, as stored when it opened. Empty for a proposal.",
+    )
+    order: DebateOrder | None = Field(
+        default=None,
+        description="The order the decision placed. Null until decided, and null when nothing "
+        "was ordered: no action, a hold, a block, a rejection, or an order the broker refused.",
+    )
+    report_build_id: str | None = Field(
+        default=None,
+        description="The build the debate's figures came from: the build of the research report "
+        "the agents read, not the current build (the response's `build_id`). Null when the "
+        "debate names no report.",
     )
 
 

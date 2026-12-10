@@ -136,6 +136,8 @@ def test_propose_stream_and_decide(
     debate = _wait(client, started["id"])
     assert debate["status"] == "awaiting_decision"
     assert [t["agent"] for t in debate["turns"]] == ["analyst", "risk", "analyst", "pm"]
+    assert debate["order"] is None  # null until decided
+    assert debate["report_build_id"] == BUILD  # the report's build, which the agents read
 
     # One event per finished turn and check, in order, then the status; the stream ends here
     # only because the test reads it after the debate (awaiting a decision isn't final).
@@ -149,6 +151,12 @@ def test_propose_stream_and_decide(
     assert decided["status"] == "decided"
     assert decided["decision"]["size"] == pytest.approx(0.06)
     assert decided["checks"][-1]["stage"] == "decision"
+    # The order the broker placed, and the session it set for the fill (beyond the build's last
+    # session here, so the broker's next weekday), read back from the order row.
+    with closing(user_db.connect()) as con:
+        row = con.execute("SELECT id, session FROM orders").fetchone()
+    assert decided["order"] == {"id": row["id"], "fill_session": row["session"]}
+    assert client.get(f"/api/room/debates/{started['id']}").json()["debate"] == decided
 
     stream = client.get(f"/api/room/debates/{started['id']}/events")
     assert stream.status_code == 200

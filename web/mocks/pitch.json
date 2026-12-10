@@ -44,6 +44,10 @@
               "mock-syn0001-0033"
             ],
             "key": "thesis",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Thesis"
           },
@@ -64,6 +68,10 @@
               "mock-syn0001-0062"
             ],
             "key": "variant_view",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Variant view"
           },
@@ -85,12 +93,17 @@
               "mock-syn0001-0070"
             ],
             "key": "valuation",
+            "note": null,
             "text": null,
             "title": "Valuation"
           },
           {
             "claim_ids": [],
             "key": "catalysts",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Catalysts"
           },
@@ -105,18 +118,27 @@
               "mock-syn0001-0049"
             ],
             "key": "risks",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Risks"
           },
           {
             "claim_ids": [],
             "key": "change_our_mind",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "What would change our mind"
           },
           {
             "claim_ids": [],
             "key": "sizing",
+            "note": null,
             "text": null,
             "title": "Sizing"
           }
@@ -154,6 +176,10 @@
               "mock-syn0001-0033"
             ],
             "key": "thesis",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Thesis"
           },
@@ -174,6 +200,10 @@
               "mock-syn0001-0062"
             ],
             "key": "variant_view",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Variant view"
           },
@@ -195,12 +225,17 @@
               "mock-syn0001-0070"
             ],
             "key": "valuation",
+            "note": null,
             "text": null,
             "title": "Valuation"
           },
           {
             "claim_ids": [],
             "key": "catalysts",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Catalysts"
           },
@@ -215,18 +250,27 @@
               "mock-syn0001-0049"
             ],
             "key": "risks",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "Risks"
           },
           {
             "claim_ids": [],
             "key": "change_our_mind",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
             "text": null,
             "title": "What would change our mind"
           },
           {
             "claim_ids": [],
             "key": "sizing",
+            "note": null,
             "text": null,
             "title": "Sizing"
           }

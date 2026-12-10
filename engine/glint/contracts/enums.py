@@ -539,3 +539,19 @@ class ScorecardNoticeCode(StrEnum):
     CARRIED_FORWARD = "carried_forward"  # sessions with no new run carry the last run forward
     NO_RANKS = "no_ranks"  # runs stored without rank order (before USER_SCHEMA_VERSION 3)
     CONVICTION_NOT_PROBABILITY = "conviction_not_probability"  # calibration by conviction bucket
+
+
+class PitchNoteCode(StrEnum):
+    """Why a pitch section the model writes has no words (`PitchNote`; WT-54's follow-up). The
+    gateway's plain-view reasons (`glint.llm.client.PlainReason`, same values) and the pitch's
+    own two."""
+
+    NO_API_KEY = "no_api_key"
+    MONTHLY_BUDGET = "monthly_budget"
+    RUN_BUDGET = "run_budget"
+    UNPRICED = "unpriced"
+    REFUSAL = "refusal"
+    MODEL_ERROR = "model_error"
+    GROUNDING_FAILED = "grounding_failed"
+    UNRESOLVED = "unresolved"  # grounded, but a figure resolves to no claim in the report
+    NOT_REQUESTED = "not_requested"  # the plain pitch: the words weren't asked for

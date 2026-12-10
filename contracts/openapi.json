@@ -7606,6 +7606,29 @@
             "type": "array",
             "title": "Triggers",
             "description": "Why a review was due, as stored when it opened. Empty for a proposal."
+          },
+          "order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DebateOrder"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The order the decision placed. Null until decided, and null when nothing was ordered: no action, a hold, a block, a rejection, or an order the broker refused."
+          },
+          "report_build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Build Id",
+            "description": "The build the debate's figures came from: the build of the research report the agents read, not the current build (the response's `build_id`). Null when the debate names no report."
           }
         },
         "additionalProperties": false,
@@ -7660,6 +7683,29 @@
           "debates"
         ],
         "title": "DebateListResponse"
+      },
+      "DebateOrder": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The order's id (`orders.id`)"
+          },
+          "fill_session": {
+            "type": "string",
+            "format": "date",
+            "title": "Fill Session",
+            "description": "The session whose close it fills at, by the broker's rule: the first session after the later of the session it was placed after and the decision date. Live, when that session isn't in the build yet, it fills at the first real session on or after it."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "fill_session"
+        ],
+        "title": "DebateOrder",
+        "description": "The order a decided debate placed with the paper broker, as the broker stored it."
       },
       "DebateResponse": {
         "properties": {
@@ -11428,6 +11474,41 @@
         ],
         "title": "PitchListResponse"
       },
+      "PitchNote": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/PitchNoteCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PitchNote",
+        "description": "Why a section has no words, as `CellNote` says why a cell has no value."
+      },
+      "PitchNoteCode": {
+        "type": "string",
+        "enum": [
+          "no_api_key",
+          "monthly_budget",
+          "run_budget",
+          "unpriced",
+          "refusal",
+          "model_error",
+          "grounding_failed",
+          "unresolved",
+          "not_requested"
+        ],
+        "title": "PitchNoteCode",
+        "description": "Why a pitch section the model writes has no words (`PitchNote`; WT-54's follow-up). The\ngateway's plain-view reasons (`glint.llm.client.PlainReason`, same values) and the pitch's\nown two."
+      },
       "PitchRequest": {
         "properties": {
           "report_id": {
@@ -11501,6 +11582,17 @@
             },
             "type": "array",
             "title": "Claim Ids"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a section the model writes (thesis, variant view, catalysts, risks, what would change our mind) has no words. Null when it has words, for valuation and sizing (figures only by design), and for a pitch stored before the reason was kept."
           }
         },
         "additionalProperties": false,

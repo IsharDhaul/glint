@@ -25,6 +25,13 @@ listed debate that does (`web/src/mocks/room.ts`), so the committed `web/mocks/r
 holds the prompt-2 debates until WT-69 redoes the room mock: after `glint fixtures synthetic`,
 restore that file (docs/decisions/WT-64.md). `live.debate(..., abstain=False)` replays a debate
 that awaits a decision, if the mock should carry one.
+
+**A decided debate** (`decided`, CONTRACT after WT-54): the live debate replayed with the
+abstention rule off, then approved at the PM's size through the engine's own `decide`, so the
+paper broker places the order and sets its fill session by its rule. It shows a debate's `order`
+and `report_build_id`. The approval is the export's, not a person's, and its reason says so. It
+sits under its own key, served by id and not listed, so the room's list is unchanged until WT-69
+lists it; `glint fixtures synthetic` writes it, and it is kept when room.json is restored.
 """
 
 import tempfile
@@ -35,7 +42,9 @@ from pathlib import Path
 import orjson
 
 from glint.agents import live, suite
+from glint.agents.debate import decide
 from glint.agents.store import summaries
+from glint.contracts.enums import DecisionOutcome
 from glint.contracts.room import DebateListResponse, DebateResponse
 from glint.core.settings import Settings
 from glint.fund.ledger import Recorder, deterministic_recorder
@@ -81,7 +90,9 @@ def responses(folder: Path) -> dict[str, object]:
             con.close()
     debate = record.debate()
     replayed = live_debate(folder)
+    approved = decided_debate(folder)
     return {
+        "decided": {approved.debate.id: approved.model_dump(mode="json")},
         "usage": usage.model_dump(mode="json"),
         "debates": DebateListResponse(build_id=BUILD_ID, debates=listed).model_dump(mode="json"),
         "debate": {
@@ -112,6 +123,29 @@ def live_debate(folder: Path) -> DebateResponse:
     with live.live_world(gateway, folder / "live", rec=rec) as (world, room):
         record = live.debate(world, room, RUN_ID)
     return DebateResponse(build_id=world.build_id, debate=record.debate())
+
+
+DECIDED_ID_START = 2 * 10**9  # after the live debate's ids, never colliding
+DECIDED_ACTOR = "mock-export"  # fixed (an owner id is random) and never a person
+DECIDED_REASON = "Illustrative: approved by the mock export at the PM's size, not by a person."
+
+
+def decided_debate(folder: Path) -> DebateResponse:
+    """The live debate replayed to "Your decision" (abstention off), then approved through the
+    engine: its order and fill session are the paper broker's."""
+    gateway = Gateway(
+        replay_config(folder), ReplayTransport(recordings_dir(live.SUITE)),
+        UserDatabase(folder / "decided-gateway.sqlite"), clock=lambda: LIVE_STAMP,
+    )  # fmt: skip
+    rec = _ids_from(deterministic_recorder(LIVE_STAMP), DECIDED_ID_START)
+    (folder / "decided").mkdir()
+    with live.live_world(gateway, folder / "decided", rec=rec) as (world, room):
+        record = live.debate(world, room, RUN_ID, abstain=False)
+        done = decide(
+            room, record.proposal.id, DecisionOutcome.APPROVE, reason=DECIDED_REASON,
+            actor=DECIDED_ACTOR,
+        )  # fmt: skip
+    return DebateResponse(build_id=world.build_id, debate=done.debate())
 
 
 def export_mocks(out: Path) -> None:

@@ -19,7 +19,8 @@ from typing import Any
 import pytest
 from pptx import Presentation
 
-from glint.contracts.enums import Direction, LlmMode
+from glint.contracts.enums import Direction, LlmMode, PitchNoteCode
+from glint.contracts.pitch import PitchNote
 from glint.llm.client import Gateway, PlainReason
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import recordings_dir
@@ -174,6 +175,7 @@ def test_replayed_pitches_have_words_on_the_written_sections(
         by_key = {s.key: s for s in p.sections}
         assert all(by_key[k].text for k in WRITTEN), [k for k in WRITTEN if not by_key[k].text]
         assert by_key["valuation"].text is None and by_key["sizing"].text is None  # figures only
+        assert all(s.note is None for s in p.sections)  # words where asked, figures-only elsewhere
         assert w.writing.empty == []
         assert w.writing.cost_usd == pytest.approx(sum(s.cost_usd for s in w.writing.sections))
         assert all(s.grounding is not None and s.grounding.passed for s in w.writing.sections)
@@ -274,6 +276,11 @@ def test_a_planted_invented_number_is_rejected_and_the_section_keeps_only_figure
     assert by_key["thesis"].text is None and by_key["thesis"].claim_ids  # figures stay
     assert all(by_key[k].text for k in WRITTEN if k != "thesis")
     assert p.prompt_version == PROMPT_VERSION and wordless(p) == [by_key["thesis"]]
+    # The reason is stored on the section, as the writer gave it.
+    assert by_key["thesis"].note == PitchNote(
+        code=PitchNoteCode.GROUNDING_FAILED, message=MESSAGES[PlainReason.GROUNDING_FAILED]
+    )
+    assert all(by_key[k].note is None for k in WRITTEN if k != "thesis")
     assert "47.3" not in p.model_dump_json()
     assert all(s.text for s in short.pitch.sections if s.key in WRITTEN)  # untouched
     # The deck keeps the thesis slide with its figures and says the words weren't used.
@@ -297,7 +304,9 @@ def test_words_whose_figures_resolve_to_no_claim_are_not_kept(
     thesis = next(s for s in long.writing.sections if s.key == "thesis")
     assert thesis.text is None and thesis.plain_reason == "unresolved"
     assert thesis.message is not None and "9.9%" in thesis.message
-    assert next(s for s in long.pitch.sections if s.key == "thesis").text is None
+    stored = next(s for s in long.pitch.sections if s.key == "thesis")
+    assert stored.text is None and stored.note is not None
+    assert stored.note.code is PitchNoteCode.UNRESOLVED and stored.note.message == thesis.message
 
 
 def test_without_a_key_the_pitch_is_plain_and_still_exports(
@@ -311,6 +320,8 @@ def test_without_a_key_the_pitch_is_plain_and_still_exports(
         )  # fmt: skip
     assert w.pitch.prompt_version is None and all(s.text is None for s in w.pitch.sections)
     assert [s.plain_reason for s in w.writing.sections] == ["no_api_key"] * len(WRITTEN)
+    codes = {s.key: s.note.code if s.note else None for s in w.pitch.sections}
+    assert all(codes[k] is PitchNoteCode.NO_API_KEY for k in WRITTEN)
     assert len(w.writing.completions) == 1  # asked once, then stopped: the reason is the same
     report, digest = report_and_digest(world)
     texts = texts_of(Presentation(BytesIO(build_deck(w.pitch, report, digest))))
