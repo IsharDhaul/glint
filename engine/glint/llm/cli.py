@@ -14,7 +14,7 @@ from glint.llm import format as fmt
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway, recordings_dir
 from glint.llm.suites import resolve_suite
-from glint.llm.transport import LlmError
+from glint.llm.transport import FillMissingTransport, LlmError
 from glint.llm.usage import usage_summary
 from glint.user.db import UserDatabase, new_id
 
@@ -54,6 +54,13 @@ def usage() -> None:
 def record(
     suite: Annotated[str, typer.Argument(help="A suite name (e.g. gateway) or module:function")],
     yes: Annotated[bool, typer.Option("--yes", help="Don't ask before spending")] = False,
+    missing_only: Annotated[
+        bool,
+        typer.Option(
+            "--missing-only",
+            help="Replay what is recorded; send (and pay for) only requests with no recording",
+        ),
+    ] = False,
 ) -> None:
     """Record model answers for a test suite. Calls the API: costs money (capped per run)."""
     settings = get_settings()
@@ -75,7 +82,7 @@ def record(
             f"(at most ${cfg.run_budget_usd:.2f} for this run).",
             abort=True,
         )
-    gateway = open_gateway(settings, suite=folder_name, cfg=cfg)
+    gateway = open_gateway(settings, suite=folder_name, cfg=cfg, missing_only=missing_only)
     run_id = f"record-{folder_name}-{new_id()[:8]}"
     results = run(gateway, run_id)
     total = 0.0
@@ -87,3 +94,5 @@ def record(
         )
     written = sorted(folder.glob("*.json")) if folder.exists() else []
     typer.echo(f"{len(results)} calls, ${total:.4f}; {len(written)} recordings in {folder}")
+    if isinstance(gateway.transport, FillMissingTransport):
+        typer.echo(f"{gateway.transport.sent} sent; the rest replayed from recordings")

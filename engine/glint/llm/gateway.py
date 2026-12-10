@@ -24,6 +24,7 @@ from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
 from glint.llm.transport import (
     AnthropicTransport,
+    FillMissingTransport,
     LlmError,
     RecordingTransport,
     ReplayTransport,
@@ -45,8 +46,13 @@ def under_pytest() -> bool:
     return "PYTEST_CURRENT_TEST" in os.environ
 
 
-def make_transport(cfg: GatewayConfig, suite: str | None) -> Transport | None:
-    """The transport for the configured mode. None: no model is reachable (live, no key)."""
+def make_transport(
+    cfg: GatewayConfig, suite: str | None, *, missing_only: bool = False
+) -> Transport | None:
+    """The transport for the configured mode. None: no model is reachable (live, no key).
+
+    `missing_only` (record mode): replay what is recorded and send only the rest.
+    """
     if under_pytest() and cfg.mode is not LlmMode.REPLAY:
         raise LlmError("tests replay recordings: open the gateway with GLINT_LLM_MODE=replay")
     if cfg.mode is LlmMode.REPLAY:
@@ -59,6 +65,8 @@ def make_transport(cfg: GatewayConfig, suite: str | None) -> Transport | None:
             raise LlmError("record mode calls the API: set ANTHROPIC_API_KEY")
         if suite is None:
             raise LlmError("record mode needs a suite to save recordings into")
+        if missing_only:
+            return FillMissingTransport(live, recordings_dir(suite))
         return RecordingTransport(live, recordings_dir(suite))
     return live
 
@@ -69,12 +77,13 @@ def open_gateway(
     suite: str | None = None,
     user_db: UserDatabase | None = None,
     cfg: GatewayConfig | None = None,
+    missing_only: bool = False,
 ) -> Gateway:
     s = settings or get_settings()
     resolved = cfg or GatewayConfig.resolve(s)
     return Gateway(
         resolved,
-        make_transport(resolved, suite),
+        make_transport(resolved, suite, missing_only=missing_only),
         user_db or UserDatabase(Paths.from_settings(s).user_db),
         cache=AnswerCache(resolved.cache_dir),
     )

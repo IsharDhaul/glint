@@ -3,6 +3,10 @@
 Defaults and thresholds live in the YAML (principle 8). Environment variables only override them:
 `GLINT_LLM_MODEL` / `GLINT_LLM_FAST_MODEL` replace a role's model, the budget variables replace the
 caps. A model with no price in the YAML can't be estimated, so the gateway refuses to call it.
+
+A purpose may name its own model (`models.by_purpose`, WT-68); a purpose not named uses its role's.
+The environment overrides replace the role defaults only: a purpose named in the YAML keeps its
+model, because it was chosen for that purpose (docs/decisions/WT-68.md).
 """
 
 from dataclasses import dataclass
@@ -16,6 +20,7 @@ from glint.core.settings import Settings
 @dataclass(frozen=True)
 class GatewayConfig:
     models: dict[ModelRole, str]
+    by_purpose: dict[str, str]
     prices: dict[str, ModelPrice]
     monthly_budget_usd: float
     run_budget_usd: float
@@ -37,6 +42,7 @@ class GatewayConfig:
             models[ModelRole.FAST] = settings.llm_fast_model
         return cls(
             models=models,
+            by_purpose=dict(cfg.models.by_purpose),
             prices=dict(cfg.prices),
             monthly_budget_usd=settings.llm_monthly_budget_usd or cfg.budget.monthly_usd,
             run_budget_usd=settings.llm_run_budget_usd or cfg.budget.run_usd,
@@ -49,7 +55,10 @@ class GatewayConfig:
             api_key=settings.anthropic_api_key,
         )
 
-    def model_for(self, role: ModelRole) -> str:
+    def model_for(self, role: ModelRole, purpose: str | None = None) -> str:
+        """The purpose's own model if config names one, else the role's."""
+        if purpose is not None and purpose in self.by_purpose:
+            return self.by_purpose[purpose]
         return self.models[role]
 
     @property

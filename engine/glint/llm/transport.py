@@ -174,6 +174,25 @@ class RecordingTransport:
         return response
 
 
+class FillMissingTransport:
+    """Replay what is recorded; send only the requests with no recording, and save those.
+
+    For re-recording part of a suite (WT-68: the PM turn moved to another model): requests that
+    didn't change keep their answers, so a suite's other turns aren't paid for or moved.
+    """
+
+    def __init__(self, inner: Transport, folder: Path) -> None:
+        self.replay = ReplayTransport(folder)
+        self.record = RecordingTransport(inner, folder)
+        self.sent = 0
+
+    def send(self, request: Request) -> RawResponse:
+        if recording_path(self.replay.folder, request).exists():
+            return self.replay.send(request)
+        self.sent += 1
+        return self.record.send(request)
+
+
 def write_recording(folder: Path, request: Request, response: RawResponse, note: str) -> Path:
     path = recording_path(folder, request)
     write_json_atomic(

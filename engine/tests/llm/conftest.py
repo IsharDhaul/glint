@@ -95,7 +95,7 @@ def plant(cfg: GatewayConfig, recordings: Path) -> Planter:
         role: ModelRole = ModelRole.REASONING,
     ) -> Path:
         request = build_request(
-            model=cfg.model_for(role),
+            model=cfg.model_for(role, purpose),
             prompt=prompt,
             inputs=inputs,
             context=context,
