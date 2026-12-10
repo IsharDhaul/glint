@@ -9,6 +9,9 @@
 4. Debate each candidate until the day's quota is met (`max_proposals_per_day`, counting
    PROPOSAL events at this session) or the run's model budget is spent (D22). Every debate in a
    run shares one run id, so the gateway's per-run cap covers the whole run.
+5. The run's debates are scheduled work (WT-68): at the spend ladder's essential step the run
+   proposes nothing and says why. A debate started with `--ticker` or from the room page is
+   work a person started and still runs.
 
 Without a reachable model (no key) the run proposes nothing and says why: a debate with no
 model would only be withheld turns.
@@ -59,6 +62,7 @@ from glint.fund.broker import pending_orders
 from glint.fund.prices import PriceBook
 from glint.llm.budget import run_spent
 from glint.llm.client import Gateway, PlainReason
+from glint.llm.ladder import Work
 from glint.research.digest import Digest
 from glint.screen.engine import registry_for_build, run_screen
 from glint.screen.validate import InvalidScreenError
@@ -67,7 +71,7 @@ from glint.user.repos import SavedScreens
 
 BUDGET_REASONS = frozenset(
     {PlainReason.RUN_BUDGET.value, PlainReason.MONTHLY_BUDGET.value, PlainReason.UNPRICED.value,
-     PlainReason.NO_API_KEY.value}
+     PlainReason.NO_API_KEY.value, PlainReason.SPEND_LADDER.value}
 )  # fmt: skip
 
 
@@ -128,7 +132,8 @@ def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
     """One run: debates up to the day's quota, within the run budget."""
     owner = room.owner_id
     run_id = room.run_id or new_id()
-    room.run_id = run_id
+    # nobody asked for these debates, so they are scheduled work: the spend ladder may stop them
+    room.run_id, room.work = run_id, Work.SCHEDULED
     session = room.clock.session()
     result = RunResult(run_id=run_id, session=session.isoformat())
     quota = room.config.debate.max_proposals_per_day
@@ -143,6 +148,9 @@ def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
             result.stopped = "no fund yet: start one with `glint fund init`"
             return result
         engine.advance(con, owner, fund.id, room.prices, session)
+        result.stopped = _ladder_stop(room, run_id, fund.id)
+        if result.stopped is not None:  # the fills above still happen: they cost no model call
+            return result
         found, problems = candidates(cur, con, owner)
         result.skipped.extend(problems)
         done_today = proposed_this_session(con, owner, fund.id, session.isoformat())
@@ -182,6 +190,12 @@ def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
 
 
 BUDGET_SPENT = "the run's model budget is spent"
+
+
+def _ladder_stop(room: Room, run_id: str, fund_id: str) -> str | None:
+    """Why the spend ladder holds the whole run back (one event), or None (WT-68)."""
+    hold = room.gateway.hold(Work.SCHEDULED, run_id=run_id, ref_kind="fund", ref_id=fund_id)
+    return None if hold is None else hold.message
 
 
 def _precheck(
