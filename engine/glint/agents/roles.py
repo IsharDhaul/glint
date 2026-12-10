@@ -46,7 +46,14 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, ClassVar, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    field_validator,
+    model_validator,
+)
 
 from glint.contracts.enums import AgentRole, DecisionOutcome, NoActionReason, TradeAction
 from glint.llm.prompts import Prompt, load_prompt
@@ -419,17 +426,16 @@ class CriterionCheck(_Answer):
         description="met: a quote or a figure in what is new shows it; not_met: what is new "
         "shows the opposite or leaves it as it was; cannot_tell: nothing new bears on it"
     )
-    evidence: list[str] = Field(
-        description="Ids of the new evidence items that show it; empty if none"
+    shown_by: list[str] = Field(
+        description="What shows it: ids of new evidence items, keys of claims. Empty unless met."
     )
-    claims: list[str] = Field(description="Keys of the claims that show it; empty if none")
 
     @model_validator(mode="after")
     def _met_names_what_shows_it(self) -> "CriterionCheck":
-        if self.status == "met" and not self.evidence and not self.claims:
+        if self.status == "met" and not self.shown_by:
             raise ValueError(
                 f"criterion {self.criterion} is met only if something shows it: name the"
-                " evidence ids or the claim keys"
+                " evidence ids or the claim keys in shown_by"
             )
         return self
 
@@ -453,15 +459,17 @@ def _check_review(
             f" ({list(rules.criteria)}); missing: {missing}; not among them: {extra}"
         )
     for c in criteria:
-        bad = [i for i in c.evidence if i not in rules.evidence_ids]
+        bad = [i for i in c.shown_by if i not in rules.evidence_ids | rules.claim_keys]
         if bad:
-            raise ValueError(f"criterion {c.criterion} names evidence that isn't new: {bad}")
-        _check_claims(c.claims, rules)
+            raise ValueError(
+                f"criterion {c.criterion}: shown_by names what is neither a new evidence id"
+                f" nor a claim key: {bad}"
+            )
 
 
 class _ReviewHead(_Answer):
-    """What a review's answer opens with: the kill criteria, checked before anything else is
-    written (pydantic lists a mixed-in base's fields first, and a model writes in that order)."""
+    """What a stored review answer opens with: the kill criteria, checked before anything else
+    was written."""
 
     criteria: list[CriterionCheck] = Field(
         description="One entry for each kill criterion the inputs mark as checked by you; "
@@ -470,37 +478,16 @@ class _ReviewHead(_Answer):
 
 
 class ReviewHold(_ReviewHead):
-    """The review's hold: the position stays as it is."""
+    """The review's hold, as a turn stores it: the position stays as it is."""
 
-    ticker: str = Field(description="The holding under review, as given")
-    whats_new: str = Field(
-        description="What changed since the last look, from the new evidence and the digest. "
-        "Say so if nothing did."
-    )
-    explanation: str = Field(
-        min_length=1, description="Why the position stays as it is, in a short paragraph"
-    )
-    reason: HoldCode = Field(
-        description="One of the allowed reasons: "
-        + "; ".join(f"{code.value}: {meaning}" for code, meaning in HOLD_REASONS.items())
-    )
-    cited_claims: list[str] = Field(
-        description="Keys from the `claims` list your explanation rests on; empty if none"
-    )
-    cited_evidence: list[str] = Field(
-        description="Ids of the new evidence items your explanation rests on; empty if none"
-    )
-    p_thesis: float | None = Field(
-        ge=0,
-        le=1,
-        description="0 to 1: the probability, as you see it now, that the thesis for owning "
-        "this company plays out by the review horizon. Your estimate, never a fact. Null only "
-        "when you can't form one.",
-    )
-    key_unknowns: list[KeyUnknown] = Field(
-        max_length=3,
-        description="Up to three things you don't know that would change the call; empty if none",
-    )
+    ticker: str
+    whats_new: str
+    explanation: str = Field(min_length=1)
+    reason: HoldCode
+    cited_claims: list[str]
+    cited_evidence: list[str]
+    p_thesis: float | None = Field(ge=0, le=1)
+    key_unknowns: list[KeyUnknown] = Field(max_length=3)
 
     _unknowns = field_validator("key_unknowns")(_check_unknowns)
 
@@ -520,13 +507,11 @@ class ReviewHold(_ReviewHead):
 
 
 class ReviewTrade(AnalystAnswer, _ReviewHead):
-    """The review's trade: an add, a trim or a sell. A proposal in every other way, so the limit
-    checker, the risk manager and the PM read it as they read any proposal."""
+    """The review's trade, as a turn stores it: an add, a trim or a sell. A proposal in every
+    other way, so the limit checker, the risk manager and the PM read it as they read any
+    proposal."""
 
-    cited_evidence: list[str] = Field(
-        description="Ids of the new evidence items the trade rests on; empty if none. A trade "
-        "that cites no evidence item and no new claim becomes a hold."
-    )
+    cited_evidence: list[str]
 
     @model_validator(mode="after")
     def _fits_the_review(self) -> "ReviewTrade":
@@ -538,30 +523,138 @@ class ReviewTrade(AnalystAnswer, _ReviewHead):
         return self
 
 
-class ReviewAnswer(_Answer):
-    """A holding review's answer: a hold, or a trade. Exactly one."""
+class HoldPart(_Answer):
+    """What only a hold says."""
 
-    hold: ReviewHold | None = Field(
+    explanation: str = Field(
+        min_length=1, description="Why the position stays as it is, in a short paragraph"
+    )
+    reason: HoldCode = Field(
+        description="One of the allowed reasons: "
+        + "; ".join(f"{code.value}: {meaning}" for code, meaning in HOLD_REASONS.items())
+    )
+
+
+class TradePart(_Answer):
+    """What only a trade says: the reasons in a fixed order, then the choices."""
+
+    thesis: str = Field(description="Why this trade, from what is new")
+    variant_view: str = Field(description="Where you differ from the obvious reading, and why")
+    valuation: str = Field(
+        description="What the price asks you to believe, from the digest's own valuation "
+        "figures. No figure of your own."
+    )
+    case_against: str = Field(
+        description="The strongest case against this trade, as someone who disagrees would "
+        "put it. For a trim or a sell, that is the case for holding."
+    )
+    action: Literal["add", "trim", "sell"] = Field(
+        description="add (raise the holding's weight), trim (lower it, above zero) or sell (all)"
+    )
+    size: float = Field(
+        ge=0,
+        le=1,
+        description="Target weight after the trade, a fraction of NAV (0.05 = 5%); zero for a "
+        "sell. Your choice; the limit checker sets the size that can trade.",
+    )
+    upside: float = Field(
+        description="The shares' price return over the review horizon, from here, in your good "
+        "case: a fraction above zero. Your choice."
+    )
+    downside: float = Field(
+        description="The same in your bad case: a fraction between -1 and 0. Your choice."
+    )
+    exit_triggers: list[ExitTrigger] = Field(min_length=1, max_length=3)
+    kill_criteria: list[KillCriterion] = Field(
+        min_length=1,
+        max_length=3,
+        description="One to three ways you would know the thesis as it now stands is wrong",
+    )
+    review_horizon_days: int = Field(description="One of the allowed review horizons")
+    conviction: float = Field(ge=0, le=1, description="0 to 1: your conviction. Your choice.")
+
+
+_SHARED = (
+    "criteria",
+    "ticker",
+    "whats_new",
+    "cited_claims",
+    "cited_evidence",
+    "p_thesis",
+    "key_unknowns",
+)
+"""The fields every review answer gives, a hold and a trade alike."""
+
+
+class ReviewAnswer(_Answer):
+    """A holding review's answer as the model writes it: what every answer gives, and either
+    `hold` or `trade`.
+
+    The shared fields sit at the top level and the two parts hold only what differs, because the
+    API compiles an answer format into a grammar and refuses one that is too large: two whole
+    alternative objects, each with its own kill-criteria list and nullable fields, were refused
+    ("The compiled grammar is too large"). `own` gives the answer as a turn stores it, a
+    `ReviewHold` or a `ReviewTrade`, checked against its debate's rules."""
+
+    criteria: list[CriterionCheck] = Field(
+        description="First: one entry for each kill criterion the inputs mark as checked by "
+        "you; empty if there are none"
+    )
+    ticker: str = Field(description="The holding under review, as given")
+    whats_new: str = Field(
+        description="What changed since the last look, from the new evidence and the digest. "
+        "Say so if nothing did."
+    )
+    hold: HoldPart | None = Field(
         description="The position stays as it is. Null when you propose a trade."
     )
-    trade: ReviewTrade | None = Field(description="An add, a trim or a sell. Null when you hold.")
+    trade: TradePart | None = Field(description="An add, a trim or a sell. Null when you hold.")
+    cited_claims: list[str] = Field(
+        description="Keys from the `claims` list your answer rests on. A trade needs at least "
+        "one; a hold may give none."
+    )
+    cited_evidence: list[str] = Field(
+        description="Ids of the new evidence items your answer rests on; empty if none. A trade "
+        "that cites no evidence item and no new claim becomes a hold."
+    )
+    p_thesis: float | None = Field(
+        ge=0,
+        le=1,
+        description="0 to 1: the probability, as you see it now, that the thesis for owning "
+        "this company plays out by the review horizon. Your estimate, never a fact. Null only "
+        "on a hold for which you can't form one.",
+    )
+    key_unknowns: list[KeyUnknown] = Field(
+        max_length=3,
+        description="Up to three things you don't know that would change the call; empty if none",
+    )
+    _own: ReviewHold | ReviewTrade | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
     def _one_or_the_other(self) -> "ReviewAnswer":
         if (self.hold is None) == (self.trade is None):
             raise ValueError("answer under `hold` or under `trade`: fill exactly one")
+        shared = {name: getattr(self, name) for name in _SHARED}
+        if self.hold is not None:
+            self._own = ReviewHold(**shared, **dict(self.hold))
+        else:
+            assert self.trade is not None
+            self._own = ReviewTrade(**shared, **dict(self.trade))
         return self
 
     def own(self) -> _Answer:
-        """The answer itself: the hold, or the trade."""
-        answer = self.hold if self.hold is not None else self.trade
-        assert answer is not None
-        return answer
+        """The answer as a turn stores it: the hold, or the trade."""
+        assert self._own is not None
+        return self._own
 
 
 def review_answer(kind: Literal["hold", "trade"], answer: Mapping[str, Any]) -> dict[str, Any]:
-    """`answer` in the review's format: under `kind`, the other key null (tests and evals)."""
-    return {"hold": None, "trade": None, kind: dict(answer)}
+    """A stored hold or trade (`ReviewHold`, `ReviewTrade`, as a mapping) in the format the
+    model writes: the shared fields at the top, the rest under `kind`. For tests and evals."""
+    out: dict[str, Any] = {name: answer.get(name) for name in _SHARED}
+    out["hold"], out["trade"] = None, None
+    out[kind] = {k: v for k, v in answer.items() if k not in _SHARED}
+    return out
 
 
 def is_review(output: Mapping[str, Any]) -> bool:

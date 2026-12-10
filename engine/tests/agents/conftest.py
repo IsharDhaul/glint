@@ -477,12 +477,7 @@ def flat_from(prices: PriceBook, ticker: str, start: date, close: float) -> dict
     return {d: close for d in prices.series(ticker).dates if d >= start}
 
 
-NOT_TOLD: dict[str, Any] = {
-    "criterion": "K2",
-    "status": "cannot_tell",
-    "evidence": [],
-    "claims": [],
-}
+NOT_TOLD: dict[str, Any] = {"criterion": "K2", "status": "cannot_tell", "shown_by": []}
 """The held position's second kill criterion is a filing condition (`analyst_answer`), so every
 review answer must check it; its first is its stop-loss, which code checks."""
 

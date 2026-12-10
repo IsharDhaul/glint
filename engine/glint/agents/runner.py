@@ -221,6 +221,11 @@ to the holding; a week covers a long weekend. The rule that decides is `triggers
 Plumbing, not a threshold."""
 
 
+ROUTINE_NOTES = frozenset({"press_release", "press_release_also", "risk_headings_compared"})
+"""WT-65's notes that say how something was found, not that something is missing. A review is
+told only what it couldn't be shown."""
+
+
 @dataclass
 class SecEvidence:
     """WT-65's filing evidence for a holding review, from the SEC download already on disk.
@@ -235,6 +240,7 @@ class SecEvidence:
     prices: PriceBook
     labeller: Gateway | None
     cfg: EvidenceConfig = field(default_factory=load_evidence_config)
+    sec: Callable[[], SecGateway] = SecGateway  # opened only when a document must be fetched
 
     def _calendar(self) -> Calendar:
         p = self.prices
@@ -258,12 +264,12 @@ class SecEvidence:
     def items(self, ticker: str, since: date, *, run_id: str | None) -> ins.Evidence:
         report = asyncio.run(
             evidence.build_report(
-                ticker, since, paths=self.paths, calendar=self._calendar(), sec=SecGateway,
+                ticker, since, paths=self.paths, calendar=self._calendar(), sec=self.sec,
                 labeller=self.labeller, cfg=self.cfg, run_id=run_id,
                 no_llm_reason="no model gateway",
             )
         )  # fmt: skip
-        notes = [f"{n.accession}: {n.message}" for n in report.notes]
+        notes = [f"{n.accession}: {n.message}" for n in report.notes if n.code not in ROUTINE_NOTES]
         notes += [
             f"{run.accession}: outlook sentences weren't found ({run.status}: {run.reason})"
             for run in report.labels

@@ -398,7 +398,10 @@ REVIEW_NOTE = (
     "This debate is a holding review: the fund already owns the company, hold was the default,"
     " and the analyst proposes a trade. Its size is the target weight after the trade. For a trim"
     " or a sell that is below the current weight: accept the proposed weight if you accept the"
-    " trade, or a weight nearer the current one if you would sell less."
+    " trade, or a weight nearer the current one if you would sell less; the limit check then"
+    " gives the smallest weight every limit allows, not the largest. The proposal's exit"
+    " triggers are new ones, measured from this trade's own fill; the last decision's, under"
+    " `review`, are measured from the fill that opened the position."
 )
 
 

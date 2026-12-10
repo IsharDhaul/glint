@@ -228,12 +228,17 @@ def mandate_view(m: Mandate) -> dict[str, Any]:
 
 
 def check_view(c: LimitCheck, current: float) -> dict[str, Any]:
-    """A limit check as a model reads it: sentences, and the largest size every limit passes."""
+    """A limit check as a model reads it: sentences, and how far every limit lets the trade go.
+    For a buy or an add that is the largest size; for a trim or a sell the checker's `max_size`
+    is the furthest the holding may be cut, so it is named the smallest (WT-66: a recorded PM
+    read "largest size 0.0%" on a trim and had to reason its way past it)."""
+    cut = c.max_size < current - 1e-9
+    bound = "smallest_size_every_limit_allows" if cut else "largest_size_every_limit_allows"
     return {
         "stage": c.stage.value,
         "passed_at_the_proposed_size": c.passed,
         "limits": [r.sentence for r in c.results],
-        "largest_size_every_limit_allows": fmt.format_frac(c.max_size),
+        bound: fmt.format_frac(c.max_size),
         "no_trade_possible": abs(c.max_size - current) <= 1e-9,
     }
 

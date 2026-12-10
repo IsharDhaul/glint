@@ -183,6 +183,10 @@ def test_an_exit_trigger_that_fires_is_news_even_from_near() -> None:
     assert found.detail == "A stop-loss at −15.0% since the fill fired at the 2026-12-03 close."
     already = tr.Watch(STOP, then=-0.01, since=((days(1), -0.05),))
     assert tr.exit_trigger_near([already], 0.05) is None
+    # The day named is the first close that reached it, not the lowest one after.
+    deeper = tr.Watch(STOP, then=0.04, since=((days(1), -0.01), (days(2), -0.09)))
+    found = tr.exit_trigger_near([deeper], 0.05)
+    assert found is not None and found.detail.endswith("fired at the 2026-12-02 close.")
 
 
 def test_a_holding_not_filled_at_the_last_look_starts_far() -> None:

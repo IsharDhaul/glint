@@ -266,7 +266,7 @@ def test_a_met_criterion_names_the_quote_that_shows_it(held: Held) -> None:
     quote = "Free cash flow was negative for the quarter."
     h.evidence.planted = [filing_item(ACCESSION, day), text_item(ACCESSION, day, quote)]
     cited = h.evidence.planted[1].id
-    met = {"criterion": "K2", "status": "met", "evidence": [cited], "claims": []}
+    met = {"criterion": "K2", "status": "met", "shown_by": [cited]}
     c = claim(h.s)
     say_review(
         h.s.transport,
@@ -467,4 +467,11 @@ def test_the_review_answer_format_is_its_own(held: Held) -> None:
     schema = json.dumps(request["output_config"])
     assert '"hold"' in schema and '"trade"' in schema and '"pm"' not in schema
     assert "holding review" in json.dumps(request["system"])
-    assert review_answer("hold", {"a": 1}) == {"hold": {"a": 1}, "trade": None}
+    # What every answer gives is at the top level, once; `hold` and `trade` carry only what
+    # differs. Two whole alternative objects were refused by the API as too large a grammar.
+    wire = review_answer("hold", hold_answer(h.s.ticker))
+    assert wire["trade"] is None and set(wire["hold"]) == {"explanation", "reason"}
+    assert set(wire) == {"criteria", "ticker", "whats_new", "hold", "trade", "cited_claims",
+                         "cited_evidence", "p_thesis", "key_unknowns"}  # fmt: skip
+    sent = json.loads(schema)["format"]["schema"]
+    assert list(sent["properties"])[:5] == ["criteria", "ticker", "whats_new", "hold", "trade"]

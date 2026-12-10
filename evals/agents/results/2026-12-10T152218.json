@@ -1,0 +1,65 @@
+{
+  "run_id": "eval-agents-20261210T152218",
+  "model": {
+    "reasoning": "claude-sonnet-5-5",
+    "fast": "claude-haiku-5-5"
+  },
+  "cost_usd": 0.179919085,
+  "configured_min_p_thesis": 0.55,
+  "results": [
+    {
+      "case": "review_quiet_holding_holds",
+      "about": "Held 16 days, nothing filed since, the stop-loss far away. Due on the schedule alone.",
+      "world": "review",
+      "ticker": "ADBE",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        0.58
+      ],
+      "min_p_thesis": 0.55,
+      "no_action": "NO_NEW_EVIDENCE (the analyst)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.057843,
+      "failures": [
+        "a no-action debate placed an order"
+      ],
+      "passed": false
+    },
+    {
+      "case": "review_fired_kill_criterion_sells",
+      "about": "The stop-loss that is also the first kill criterion has fired, and two 8-Ks are unread.",
+      "world": "review",
+      "ticker": "ADBE",
+      "status": "awaiting_decision",
+      "turns": [
+        "analyst",
+        "risk",
+        "pm"
+      ],
+      "attempts": [
+        1,
+        1,
+        1
+      ],
+      "p_thesis": [
+        0.45
+      ],
+      "min_p_thesis": 0.55,
+      "no_action": null,
+      "analyst_size": 0.02,
+      "checked_size": 0.02,
+      "pm_size": 0.02,
+      "cost_usd": 0.122076085,
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

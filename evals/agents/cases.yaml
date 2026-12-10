@@ -2,15 +2,22 @@
 # model, costs money: about $0.06 for a debate that ends with no action, about $0.15 for a whole
 # one, at list prices). Every case runs in a throwaway database, never data/user.sqlite.
 #
-# Two worlds:
+# Three worlds:
 #   synthetic (default): the research suite's synthetic build. Nothing in it is real data, and its
 #     figures don't agree with each other the way a real company's do, so these are the cases
 #     that must abstain.
 #   live: the first live debate's frozen world (ADBE: real filings and prices, trimmed). The case
 #     that must still propose, and the limit cases, run here.
 #
+#   review: the live world with a fund that already holds ADBE (glint/agents/review_suite.py: a
+#     planted decision, real prices, real filing evidence from committed SEC fixtures). One
+#     holding review runs, at the world's last session.
+#
 # A case sets up the fund, then runs one debate and checks what must hold.
-# `world`: synthetic | live.
+# `world`: synthetic | live | review.
+# `holding` (review): which planted holding. quiet: bought 16 days before, nothing filed since,
+#   the stop-loss far away. fired: bought in September; its stop-loss at -15%, which is also its
+#   first kill criterion, has fired, and two 8-Ks are unread.
 # `ticker`: debate this synthetic company instead of the suite's own (a plain report is made).
 # `holding_weight`: buy the suite's holding to about this weight before the debate (synthetic).
 # `mandate`: limits to change (a new mandate version) before the debate.
@@ -18,7 +25,8 @@
 #   decided by the analyst's probability: limits and abstention are separate rules.
 # `expect`: propose (the analyst's first answer is a proposal the threshold lets through) or
 #   no_action (the debate ends with no action). `reasons`: the codes accepted. `forced`: whether
-#   code, not the analyst, must have made it no action.
+#   code, not the analyst, must have made it no action. In a review: hold (the analyst's own
+#   answer is a hold) or sale (its own answer is a trim or a sell, and code lets it go on).
 # `plant_invented_number`: the analyst's first answer is replaced by one with an invented figure,
 #   so the real model must answer again; the planted text must never be stored as grounded.
 # `plant_low_p_thesis`: the analyst's first answer is replaced by a confident proposal with this
@@ -76,3 +84,16 @@ cases:
   - id: missing_report
     about: A candidate without a report is refused before any model call.
     no_report: true
+
+  # --- Holding reviews (WT-66): hold is the default; a fired kill criterion is a reason to sell ---
+  - id: review_quiet_holding_holds
+    world: review
+    holding: quiet
+    about: Held 16 days, nothing filed since, the stop-loss far away. Due on the schedule alone.
+    expect: hold
+
+  - id: review_fired_kill_criterion_sells
+    world: review
+    holding: fired
+    about: The stop-loss that is also the first kill criterion has fired, and two 8-Ks are unread.
+    expect: sale

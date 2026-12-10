@@ -123,7 +123,7 @@ def _analyst_body(turn: AgentTurn, out: dict[str, Any], *, review: bool = False)
     stays = "hold" if review else "no action"
     checks: list[dict[str, Any]] = out.get("criteria") or []
     for c in checks:  # a review: the last decision's kill criteria, checked against what is new
-        shown = ", ".join(str(x) for x in [*c.get("evidence", []), *c.get("claims", [])])
+        shown = ", ".join(str(x) for x in c.get("shown_by", []))
         status = str(c.get("status")).replace("_", " ")
         lines.append(
             f"kill criterion {c.get('criterion')}: {status}{' (' + shown + ')' if shown else ''}"

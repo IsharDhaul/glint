@@ -250,7 +250,10 @@ def exit_trigger_near(watches: Sequence[Watch], near: float) -> ReviewTrigger | 
         gaps = [(g, d) for d, g in w.since if g is not None and math.isfinite(g)]
         if not gaps:
             continue
-        gap, when = min(gaps)
+        # Past: the first close that reached it (the day `inputs.trigger_state` names too).
+        # Near: the closest it came.
+        reached = [(g, d) for g, d in gaps if g <= 0]
+        gap, when = reached[0] if reached else min(gaps)
         now = level(gap, near)
         if now <= level(w.then, near):
             continue
