@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useId, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -17,6 +17,8 @@ import { RoomShell } from "./RoomShell";
 import { startBlocked, useStartDebate } from "./stream";
 
 type Action = components["schemas"]["TradeAction"];
+
+const noSubscribe = () => () => {};
 
 const ACTIONS: readonly { value: Action; label: string }[] = [
   { value: "buy", label: "Buy (a name the fund doesn't hold)" },
@@ -33,8 +35,14 @@ function StartDebate() {
   const router = useRouter();
   const usage = useUsage();
   const start = useStartDebate();
-  const [ticker, setTicker] = useState("");
-  const [action, setAction] = useState<Action>("buy");
+  // Home's prompt bar opens the room with ?ticker= and ?action= (WT-59). They fill the form until
+  // you change it; starting stays a click, because starting calls a model.
+  const query = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  const asked = new URLSearchParams(query);
+  const [typed, setTicker] = useState<string | null>(null);
+  const [chosen, setAction] = useState<Action | null>(null);
+  const ticker = typed ?? asked.get("ticker")?.trim().toUpperCase().slice(0, 12) ?? "";
+  const action = chosen ?? ACTIONS.find((x) => x.value === asked.get("action"))?.value ?? "buy";
   const tickerId = useId();
   const u = usage.data;
   const blocked = u ? startBlocked(u) : null;

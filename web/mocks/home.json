@@ -1,0 +1,213 @@
+{
+  "note": "Written by web/scripts/home-sample.py from a real build. Never hand-edit.",
+  "made_at": "2026-12-09",
+  "build_id": "20261209T154435Z",
+  "company": {
+    "ticker": "ADBE",
+    "name": "Adobe",
+    "cik": "0000796343"
+  },
+  "screen": {
+    "preset_id": "quality-compounders",
+    "name": "Quality compounders",
+    "build_id": "20261209T154435Z",
+    "as_of": {
+      "fundamentals": "2026-12-09T05:36:41Z",
+      "prices": "2026-12-08"
+    },
+    "funnel": [
+      {
+        "label": "Universe",
+        "remaining": 3828,
+        "removed": 4125,
+        "removed_missing": 98
+      },
+      {
+        "label": "ROIC ≥ 15.0%",
+        "remaining": 357,
+        "removed": 3471,
+        "removed_missing": 2488
+      },
+      {
+        "label": "Gross margin ≥ 40.0%",
+        "remaining": 179,
+        "removed": 178,
+        "removed_missing": 56
+      },
+      {
+        "label": "Revenue CAGR (3y) ≥ 8.0%",
+        "remaining": 90,
+        "removed": 89,
+        "removed_missing": 4
+      },
+      {
+        "label": "Net debt / EBITDA ≤ 2.0x",
+        "remaining": 75,
+        "removed": 15,
+        "removed_missing": 0
+      },
+      {
+        "label": "FCF margin ≥ 10.0%",
+        "remaining": 54,
+        "removed": 21,
+        "removed_missing": 8
+      }
+    ],
+    "total": 54,
+    "rows": [
+      {
+        "ticker": "NUTX",
+        "name": "Nutex Health",
+        "roic": 0.7647990432033531,
+        "gross_margin": 0.47791480285086924
+      },
+      {
+        "ticker": "COLL",
+        "name": "Collegium Pharmaceutical",
+        "roic": 0.36386389227773014,
+        "gross_margin": 0.5904591099454602
+      },
+      {
+        "ticker": "EXPE",
+        "name": "Expedia Group",
+        "roic": 1.5480404107681063,
+        "gross_margin": 0.9047824479230864
+      },
+      {
+        "ticker": "ADBE",
+        "name": "Adobe",
+        "roic": 0.5935355010841104,
+        "gross_margin": 0.8925298421255294
+      }
+    ],
+    "rank": 4
+  },
+  "report": {
+    "id": "a80fa8f580aa46878ad8ff79e014a776",
+    "build_id": "20261205T221429Z",
+    "mode": "plain",
+    "claims": {
+      "metric.roic": {
+        "key": "metric.roic",
+        "value": 0.6348895517464429,
+        "unit": "frac",
+        "basis": "mixed",
+        "period_end": "2026-08-28",
+        "accession": "0000796343-26-000156",
+        "filed": "2026-09-22",
+        "build_id": "20261205T221429Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/"
+      },
+      "metric.sbc_to_revenue": {
+        "key": "metric.sbc_to_revenue",
+        "value": 0.07982287254524452,
+        "unit": "frac",
+        "basis": "ttm",
+        "period_end": "2026-08-28",
+        "accession": "0000796343-26-000156",
+        "filed": "2026-09-22",
+        "build_id": "20261205T221429Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/"
+      },
+      "line.buybacks.ttm": {
+        "key": "line.buybacks.ttm",
+        "value": 9295000000.0,
+        "unit": "usd",
+        "basis": "ttm",
+        "period_end": "2026-08-28",
+        "accession": "0000796343-26-000156",
+        "filed": "2026-09-22",
+        "build_id": "20261205T221429Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/"
+      },
+      "line.fcf.ttm": {
+        "key": "line.fcf.ttm",
+        "value": 10592000000.0,
+        "unit": "usd",
+        "basis": "ttm",
+        "period_end": "2026-08-28",
+        "accession": "0000796343-26-000156",
+        "filed": "2026-09-22",
+        "build_id": "20261205T221429Z",
+        "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/"
+      }
+    }
+  },
+  "pitch": {
+    "id": "b549d79af0164af5b12db2de098e5244",
+    "report_id": "a80fa8f580aa46878ad8ff79e014a776",
+    "direction": "long",
+    "prompt_version": "1+rules.2",
+    "created_at": "2026-12-07T22:11:54.299910Z",
+    "slide": {
+      "index": 2,
+      "of": 6,
+      "title": "Variant view",
+      "text": "The market prices Adobe like a melting ice cube, and this pitch reads it differently. Its P/E (TTM) is 11.6x against a peer median of 32.8x, the 8.7% percentile. EV/EBIT is 9.0x against 25.3x, and P/FCF is 8.0x against 29.2x. FCF yield is 12.5% against 3.0%, the 96.4% percentile. Revenue growth of 12.0% and margins don't look like decline."
+    },
+    "revenue": [
+      {
+        "period_end": "2021-12-03",
+        "value": 15785000000.0,
+        "accession": "0000796343-24-000006"
+      },
+      {
+        "period_end": "2022-12-02",
+        "value": 17606000000.0,
+        "accession": "0000796343-25-000004"
+      },
+      {
+        "period_end": "2023-12-01",
+        "value": 19409000000.0,
+        "accession": "0000796343-26-000003"
+      },
+      {
+        "period_end": "2024-11-29",
+        "value": 21505000000.0,
+        "accession": "0000796343-26-000003"
+      },
+      {
+        "period_end": "2025-11-28",
+        "value": 23769000000.0,
+        "accession": "0000796343-26-000003"
+      }
+    ],
+    "max_size": 0.14998799999999998
+  },
+  "debate": {
+    "id": "21b1576996704a2db45665b16ad762f2",
+    "action": "buy",
+    "created_at": "2026-12-07T22:12:11.712798Z",
+    "turns": [
+      {
+        "agent": "analyst",
+        "model": "claude-sonnet-5-5",
+        "size": 0.08,
+        "text": "Adobe trades at P/FCF of 8.0x against a peer median of 29.2x, with an FCF yield of 12.5%."
+      },
+      {
+        "agent": "risk",
+        "model": "claude-sonnet-5-5",
+        "size": 0.05,
+        "text": "My choice is to accept a smaller position than the proposed 8.0%, well inside the checker's largest size of 15.0%."
+      },
+      {
+        "agent": "pm",
+        "model": "claude-sonnet-5-5",
+        "size": 0.05,
+        "text": "I approve the analyst's revised starter size as checked; the size and exit levels are my choice."
+      }
+    ],
+    "grounded": true,
+    "checks": {
+      "stage": "decision",
+      "limits": 8,
+      "passed": 8
+    },
+    "decision": {
+      "outcome": "approve",
+      "size": 0.05,
+      "mode": "human"
+    }
+  }
+}

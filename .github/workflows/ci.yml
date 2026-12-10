@@ -54,7 +54,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test # mock mode (NEXT_PUBLIC_GLINT_MOCK=1, set in playwright.config.ts)
       # The call reader is hidden by default (WT-61); rebuild with it on and run the specs that cover it.
-      - run: npx playwright test e2e/calls.spec.ts e2e/shell.spec.ts e2e/no-model.spec.ts e2e/a11y.spec.ts e2e/landing.spec.ts
+      - run: npx playwright test e2e/calls.spec.ts e2e/shell.spec.ts e2e/no-model.spec.ts e2e/a11y.spec.ts e2e/home.spec.ts
         env:
           NEXT_PUBLIC_GLINT_CALLS: "1"
 

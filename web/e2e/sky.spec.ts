@@ -52,7 +52,8 @@ test.describe("the sky", () => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto("/?mock=ok");
+    // A page on the default act (Home declares its own since WT-59, with the Cliffs twice).
+    await page.goto("/library?mock=ok");
     await ready(page);
     const sky = page.locator(".sky");
     await expect(sky).toHaveCount(1);
@@ -470,7 +471,8 @@ test.describe("the frame loop reads no layout", () => {
 test.describe("reduced motion", () => {
   test("system setting: one settled frame, final states, no lean, and the canvas matches the stored screenshot", async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/?mock=ok");
+    // A page on the default act: one photo at 0.14 (Home declares its own acts since WT-59).
+    await page.goto("/library?mock=ok");
     await ready(page);
     await expect(page.locator("html")).toHaveAttribute("data-sky", "still");
     expect((await state(page)).mode).toBe("still");
@@ -601,7 +603,8 @@ test.describe("the sky is never straight behind a real figure", () => {
       await page.waitForLoadState("networkidle");
       await expect(page.locator("[data-sky-header]")).toHaveCount(path === "/metrics" ? 0 : 1);
       const result = await unshaded(page);
-      expect(result.veiled).toBe(true); // no page has opened its body yet
+      // Home declares its acts and opens its body (WT-59); the others have not yet.
+      expect(result.veiled).toBe(path !== "/");
       expect(result.out).toEqual([]);
     });
   }

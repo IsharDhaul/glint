@@ -12,6 +12,19 @@ const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
 const PAGES = ["/", "/presets", "/metrics", "/about", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0001/filing", "/research/AAPL/filing", "/dev/kitchen-sink", "/saved", ...(CALLS ? ["/calls", "/calls/fict-03-2026q3"] : []), "/pitches", "/pitches/mock-pitch-long", "/pitches/mock-pitch-short", "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/lab", "/settings"];
 
 async function scan(page: Page, label: string) {
+  // Contrast is judged at rest: an entrance still fading in (Home's hero, 0.7 s) reads as faint
+  // text to axe on a slow machine. Wait for every finite animation running now, at most 3 s.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]),
+  );
   const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   const summary = bad.map((v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("\n  ")}`);

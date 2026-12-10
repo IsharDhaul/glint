@@ -72,6 +72,8 @@ export function CommandPalette() {
       const cmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
       const slash = e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typingIn(e.target);
       if (!cmdK && !slash) return;
+      // Home's prompt bar takes the first ⌘K and marks it handled (WT-59); the next one opens the palette.
+      if (e.defaultPrevented) return;
       if (!cmdK && openModal()) return;
       e.preventDefault();
       opener.current = document.activeElement as HTMLElement | null;
