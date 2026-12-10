@@ -16,6 +16,7 @@ from typing import Literal
 from glint.contracts.config import LlmConfig, ModelPrice, load_llm
 from glint.contracts.enums import LlmMode, ModelRole
 from glint.core.settings import Settings
+from glint.llm.ladder import Thresholds
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class GatewayConfig:
     verdict_phrases: tuple[str, ...]
     max_tokens: dict[str, int]
     context_ttl: Literal["5m", "1h"]
+    ladder: Thresholds
     mode: LlmMode
     cache_dir: Path
     api_key: str | None
@@ -53,6 +55,7 @@ class GatewayConfig:
             verdict_phrases=tuple(cfg.verdict_phrases),
             max_tokens=dict(cfg.max_tokens),
             context_ttl=cfg.cache.context_ttl,
+            ladder=Thresholds(cfg.ladder.reduce_usd, cfg.ladder.essential_usd),
             mode=LlmMode(settings.llm_mode),
             cache_dir=settings.llm_cache_dir,
             api_key=settings.anthropic_api_key,

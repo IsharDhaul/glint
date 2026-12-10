@@ -33,7 +33,9 @@ def test_llm_cost_levers_are_validated() -> None:
     # WT-68's contract: every model named needs a price, a one-hour cache needs a one-hour write
     # price, and the ladder's steps rise and stay within the monthly budget.
     base = load_llm().model_dump(mode="json")
-    assert LlmConfig.model_validate(base).ladder.reduce_usd is None  # the new blocks are optional
+    assert (base["ladder"]["reduce_usd"], base["ladder"]["essential_usd"]) == (40.0, 48.0)  # WT-68
+    bare = {k: v for k, v in base.items() if k not in ("ladder", "batch", "cache")}
+    assert LlmConfig.model_validate(bare).ladder.reduce_usd is None  # the new blocks are optional
 
     def bad(change: dict[str, object], match: str) -> None:
         with pytest.raises(ValidationError, match=match):

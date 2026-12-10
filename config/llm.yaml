@@ -49,6 +49,14 @@ budget:
   run_usd: 1.00                   # per run (D22)
   warn_fraction: 0.80
 
+# The spend ladder (WT-68): month-to-date spend at which optional work stops, so a nightly run
+# can't walk the month into the cap. reduce: holding reviews only for names with a trigger, no
+# weekly reflection. essential: only work a person starts (a debate from the room, research, a
+# pitch). Each piece of work held back writes an llm_ladder_events row.
+ladder:
+  reduce_usd: 40.00
+  essential_usd: 48.00
+
 # Grounding (principle 10): one retry carrying the reason, then the plain view.
 retry:
   max_attempts: 2

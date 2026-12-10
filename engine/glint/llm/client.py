@@ -34,19 +34,22 @@ from pydantic import BaseModel, ValidationError
 from glint.contracts.config import ModelPrice
 from glint.contracts.enums import LlmMode, LlmSurface, ModelRole
 from glint.contracts.llm import GroundingResult
-from glint.contracts.user import LlmCallRow
+from glint.contracts.user import LlmCallRow, LlmLadderEventRow
 from glint.core.log import get_logger, log_event
+from glint.llm import ladder
 from glint.llm.budget import (
     BudgetCheck,
     Verdict,
     actual_cost,
     check_budget,
+    month_start,
     month_to_date,
     run_spent,
 )
 from glint.llm.cache import AnswerCache, cache_key
 from glint.llm.config import GatewayConfig
 from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
+from glint.llm.ladder import Hold, Work
 from glint.llm.metering import record_call, update_call
 from glint.llm.prompts import Prompt
 from glint.llm.transport import (
@@ -75,6 +78,7 @@ class PlainReason(StrEnum):
     REFUSAL = "refusal"
     MODEL_ERROR = "model_error"
     GROUNDING_FAILED = "grounding_failed"
+    SPEND_LADDER = "spend_ladder"  # optional work held back near the monthly cap (WT-68)
 
 
 @dataclass(frozen=True)
@@ -263,12 +267,15 @@ class Gateway:
         run_id: str | None = None,
         ref_kind: str | None = None,
         ref_id: str | None = None,
+        work: Work = Work.REQUESTED,
     ) -> Completion[T]:
         """Ask once, check the answer, retry once with the reasons, else the plain view.
 
         `tickers` resolves a ticker through the build's search index (grounding rejects any it
         can't resolve). On the tool surface, `inputs` and `context` may hold no raw numbers.
         `run_id` groups calls under one per-run budget; `ref_kind`/`ref_id` say what it was for.
+        `work` says what the call is part of: near the cap the spend ladder holds back optional
+        work (`glint.llm.ladder`). The default, work a person started, is never held back.
         """
         if surface is LlmSurface.TOOL:
             sent = numeric_inputs({"inputs": inputs, "context": context or {}})
@@ -301,12 +308,57 @@ class Gateway:
         tally = _Tally()
         hit = self._from_cache(call, schema, rules, tally)
         if hit is not None:
-            return hit
+            return hit  # an answer-cache hit costs nothing, so the ladder lets it through
+        held = self.hold(work, purpose=purpose, run_id=run_id, ref_kind=ref_kind, ref_id=ref_id)
+        if held is not None:
+            return self._finish(call, tally, None, PlainReason.SPEND_LADDER, message=held.message)
         if self.transport is None:
             return self._finish(
                 call, tally, None, PlainReason.NO_API_KEY, message="no ANTHROPIC_API_KEY"
             )
         return self._ask(call, schema, rules, tally, self.transport)
+
+    def hold(
+        self,
+        work: Work,
+        *,
+        purpose: str | None = None,
+        run_id: str | None = None,
+        ref_kind: str | None = None,
+        ref_id: str | None = None,
+    ) -> Hold | None:
+        """None if `work` may run now; else the ladder's reason, written as one event.
+
+        Callers that skip a whole unit of work (the weekly reflection, a review with no trigger)
+        ask this before building any prompt; `complete` asks it for every call.
+        """
+        if work is Work.REQUESTED:
+            return None
+        owner = self.user_db.ensure().id
+        now = self.clock()
+        with closing(self.user_db.connect()) as con:
+            held = ladder.check(work, month_to_date(con, owner, now), self.cfg.ladder)
+            if held is None:
+                return None
+            ladder.record_hold(
+                con,
+                LlmLadderEventRow(
+                    id=new_id(),
+                    owner_id=owner,
+                    step=held.step,
+                    month=month_start(now).date(),
+                    spent_usd=held.month_usd,
+                    threshold_usd=held.threshold_usd,
+                    purpose=purpose,
+                    run_id=run_id,
+                    ref_kind=ref_kind,
+                    ref_id=ref_id,
+                    note=held.message,
+                    created_at=now,
+                ),
+            )
+        log_event(log, "llm_ladder_hold", work=work.value, purpose=purpose, step=held.step.value)
+        return held
 
     def _ask[T: BaseModel](
         self,

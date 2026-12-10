@@ -13,6 +13,7 @@ from glint.core.settings import get_settings
 from glint.llm import format as fmt
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway, recordings_dir
+from glint.llm.ladder import Thresholds, holds_this_month, ladder_step
 from glint.llm.suites import resolve_suite
 from glint.llm.transport import FillMissingTransport, LlmError
 from glint.llm.usage import PromptCache, prompt_cache, usage_summary
@@ -32,6 +33,7 @@ def usage() -> None:
     with closing(db.connect()) as con:
         u = usage_summary(con, owner.id, now, cfg)
         pc = prompt_cache(con, owner.id, now)
+        holds = holds_this_month(con, owner.id, now)
     share = u.spent_usd / u.monthly_budget_usd
     flag = "  ⚠ over the warning line" if share >= u.warn_fraction else ""
     typer.echo(f"Model spend, {u.month:%B %Y} to date (UTC)")
@@ -45,6 +47,8 @@ def usage() -> None:
         " Glint's answer cache"
     )
     typer.echo(f"  {prompt_cache_line(pc)} (breakpoint TTL {cfg.context_ttl})")
+    for line in ladder_lines(u.spent_usd, cfg.ladder, holds):
+        typer.echo(f"  {line}")
     for p in u.by_purpose:
         typer.echo(
             f"    {p.purpose:<28} {fmt.format_count(p.calls):>6} calls  ${p.cost_usd:>10,.4f}"
@@ -54,6 +58,25 @@ def usage() -> None:
         typer.echo(f"Model: on ({cfg.mode.value}; {models})")
     else:
         typer.echo("Model: off (no ANTHROPIC_API_KEY): model sections show the plain view")
+
+
+def ladder_lines(
+    spent: float, thresholds: Thresholds, holds: list[tuple[str, str | None, int]]
+) -> list[str]:
+    """The spend ladder: where this month stands, and what each step held back."""
+    rungs = [
+        f"{name} at {fmt.format_price(v)}"
+        for name, v in (("reduce", thresholds.reduce_usd), ("essential", thresholds.essential_usd))
+        if v is not None
+    ]
+    if not rungs:
+        return ["spend ladder: no steps set"]
+    step = ladder_step(spent, thresholds)
+    now = "below every step" if step is None else f"at the {step.value} step"
+    lines = [f"spend ladder: {now} ({', '.join(rungs)})"]
+    for name, purpose, n in holds:
+        lines.append(f"  {name}: held back {fmt.format_count(n)} × {purpose or 'unnamed work'}")
+    return lines
 
 
 def prompt_cache_line(pc: PromptCache) -> str:
