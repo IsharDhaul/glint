@@ -8,7 +8,6 @@
 """
 
 import re
-import zipfile
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -16,6 +15,8 @@ from typing import Any
 
 import orjson
 from selectolax.lexbor import LexborHTMLParser
+
+from glint.filingtext.zipmember import read_member
 
 ARCHIVES = "https://www.sec.gov/Archives/edgar/data"
 
@@ -88,11 +89,10 @@ def latest_filing(
 
 def read_submission_doc(zip_path: Path, cik: str) -> dict[str, Any] | None:
     """One company's submissions JSON from the bulk `submissions.zip`."""
-    member = f"CIK{int(cik):010d}.json"
-    with zipfile.ZipFile(zip_path) as zf:
-        if member not in zf.namelist():
-            return None
-        doc: dict[str, Any] = orjson.loads(zf.read(member))
+    raw = read_member(zip_path, f"CIK{int(cik):010d}.json")  # one entry, not a million (zipmember)
+    if raw is None:
+        return None
+    doc: dict[str, Any] = orjson.loads(raw)
     return doc
 
 

@@ -1,0 +1,12 @@
+# Timing budgets for the tests marked `perf` (principle 8: the numbers live here, not in tests).
+# `make check` skips those tests; CI runs them, and `make perf` runs them on a quiet machine.
+
+# GET /api/filings/{ticker}/text, warm: AAPL's trimmed 10-K fixture, its extraction cached, behind
+# a submissions.zip of `zip_members` members (SEC's bulk file holds about a million). Before
+# fix/filing-text-latency the route parsed the zip's whole central directory on every request:
+# 5 to 15 s on the real file. The lookup now reads one entry. On the real build the request takes
+# about 0.1 s (docs/decisions/WT-24.md, 2026-12-10).
+filing_text:
+  p95_ms: 250
+  zip_members: 200000
+  runs: 20
