@@ -17,6 +17,7 @@ import { useFund, useFundLedger, useFundMandate, useFundNav, useFundPositions, u
 import { gauges, gaugeText, type Gauge, type Position } from "@/lib/fund";
 import { formatCount, formatDate, formatFrac, formatPp, formatPrice, formatScore, formatUsd } from "@/lib/format";
 import type { CellNote } from "@/lib/notes";
+import { ScorecardPanel } from "@/components/nebula/ScorecardPanel";
 import { Ledger } from "./Ledger";
 
 /**
@@ -292,6 +293,9 @@ export function FundPage() {
                 />
               </dl>
             </Card>
+
+            {/* Nebula's record against SPY and its shadow books (WT-69). */}
+            <ScorecardPanel />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
               <Card title="Positions" note={positions.data ? `${formatCount(held.length)} held at the close of ${formatDate(positions.data.session)}` : undefined}>
