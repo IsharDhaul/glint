@@ -1,4 +1,5 @@
 import { FadeScroller } from "@/components/ui/FadeScroller";
+import { PageHeader } from "@/components/ui/PageHeader";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { type Block, CLOSING, INTRO, METHODOLOGY, SECTOR_OVERRIDES } from "@/content/methodology";
@@ -8,9 +9,23 @@ export const metadata = { title: "About · Glint" };
 // Renders web/src/content/methodology.ts (WT-10). All copy lives there; this file holds none.
 export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+    <main>
+      <PageHeader
+        photo="about"
+        crumb={
+          <>
+            <Link href="/library" className="underline underline-offset-2">
+              Library
+            </Link>
+            <span aria-hidden>/</span>
+            <span>Methodology</span>
+          </>
+        }
+        title="About Glint"
+      />
+      <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
+      <div className="max-w-3xl space-y-6">
       <header className="space-y-2">
-        <h1 className="text-title font-semibold">About Glint</h1>
         <p className="text-label text-muted">
           <Inline text={INTRO} />
         </p>
@@ -42,6 +57,8 @@ export default function Page() {
       <p className="border-t border-line pt-4 text-label">
         <Inline text={CLOSING} />
       </p>
+      </div>
+      </div>
     </main>
   );
 }

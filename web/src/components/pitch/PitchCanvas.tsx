@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -29,6 +33,10 @@ const SIDES = [
 const NO_FIGURE = "no figure";
 // A synthetic build is labelled on every slide, as in the PowerPoint file (principle 13).
 const SYNTHETIC = "Synthetic data: not a real company";
+
+// A card over the sky (DUNE.md §3: 86% of the card colour). Every figure outside a slide sits on
+// one, so the page's body can be open to the sky (useSkyOpen).
+const CARD = "rounded-panel bg-paper-sky shadow-card ring-1 ring-line";
 
 const flagName = (c: Claim) => (c.key.split(".")[1] ?? "").replaceAll("_", " ");
 const fiscalYear = (c: Claim) => `FY${(c.period_end ?? "").slice(0, 4)}`;
@@ -170,8 +178,10 @@ function Cover({ s, pitch, company, synthetic }: { s: Slide; pitch: Pitch; compa
 }
 
 /**
- * One slide, 16:9 from the tablet up, on Lamplight's paper (the light theme, whatever the page's
- * theme is), laid out as the PowerPoint deck lays it out. It holds the report's figures and
+ * One slide, 16:9 from the tablet up, on Dune's paper (DUNE.md §3: sand ground, dark ink, bronze
+ * and copper, whatever the page's theme is), laid out and coloured as the PowerPoint deck is
+ * (engine/glint/pitch/deck.py): the kicker and the synthetic label in bronze, a copper mark under
+ * the title and beside each flag, copper for the latest bar. It holds the report's figures and
  * nothing a model wrote unless the pitch has prose.
  */
 function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pitch: Pitch; company: string | null; nth: number; names: Names; synthetic: boolean }) {
@@ -181,7 +191,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
   const lines = sizingLines(pitch);
   return (
     <article data-theme="paper" aria-labelledby={id} aria-roledescription="slide" data-slide={s.key} className="@container flex w-full max-w-240 flex-col rounded-control bg-paper p-6 text-ink shadow-lift sm:aspect-video sm:p-8">
-      <p className="flex justify-between gap-4 text-meta font-semibold text-caution">
+      <p data-kicker className="flex justify-between gap-4 text-meta font-semibold text-brand">
         <span>
           {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
           {company && `, ${company}`}
@@ -193,10 +203,11 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
         {s.subtitle && `: ${s.subtitle.toLowerCase()}`}
       </h2>
       <div aria-hidden className="mt-2 border-t border-ink">
-        <div className="-mt-px h-0.5 w-12 bg-banner" />
+        <div data-title-mark className="-mt-px h-0.5 w-12 bg-brand-soft" />
       </div>
+      {/* The slide's words read in the body face; the display face is for its title and figures (DUNE.md §4). */}
       {s.section?.text?.split(/\n{2,}/).map((para, i) => (
-        <p key={i} className="mt-3 max-w-160 font-display text-prose text-ink-soft">
+        <p key={i} data-slide-words className="mt-3 max-w-160 text-prose text-ink-soft">
           {para}
         </p>
       ))}
@@ -230,7 +241,7 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
               <ul aria-label="Flags" className="content-start space-y-3">
                 {s.rows.length === 0 && <li className="font-display text-figure text-ink">This build raises no flags.</li>}
                 {s.rows.map((c) => (
-                  <li key={c.id} className="border-l-2 border-banner pl-3">
+                  <li key={c.id} className="border-l-2 border-brand-soft pl-3">
                     <p className="font-display text-figure text-ink">{cap(flagName(c))}</p>
                     <p className="text-meta text-muted">
                       {cap(claimLabel(c, names).replace(/^Flag evidence \([^)]*\): /, ""))} <span className="num font-semibold text-ink">{claimValue(c)}</span>
@@ -258,17 +269,17 @@ function SlideCard({ s, pitch, company, nth, names, synthetic }: { s: Slide; pit
 function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report: Report; names: Names }) {
   const reportHref = `/research/${encodeURIComponent(pitch.ticker)}`;
   return (
-    <aside aria-label="Sources and sizing" className="space-y-6 text-label">
-      <section aria-labelledby="pitch-sources-h">
+    <aside aria-label="Sources and sizing" className="space-y-4 text-label">
+      <Reveal as="section" aria-labelledby="pitch-sources-h" className={`${CARD} p-4`}>
         <h2 id="pitch-sources-h" className="text-label font-semibold text-ink">
-          Sources on this slide
+          Numbers on this slide
         </h2>
         {s.key === "sizing" ? (
           <p className="mt-2 text-ink-soft">The size on this slide is worked out by the limit checker from the fund&apos;s mandate and its holdings at the last session. No model sets it.</p>
         ) : s.shown.length === 0 ? (
           <p className="mt-2 text-ink-soft">This slide shows no figures.</p>
         ) : (
-          <ul aria-label="Sources on this slide" className="mt-2 divide-y divide-line border-y border-line">
+          <ul aria-label="Numbers on this slide, each with its source" className="mt-2 divide-y divide-line border-t border-line">
             {s.shown.map((c) => (
               <li key={c.id} className="py-2">
                 <p className="flex justify-between gap-3">
@@ -297,18 +308,19 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
             .
           </p>
         )}
-      </section>
-      <section aria-labelledby="pitch-sizing-h">
+      </Reveal>
+      <Reveal as="section" aria-labelledby="pitch-sizing-h" className={`${CARD} p-4`}>
         <h2 id="pitch-sizing-h" className="text-label font-semibold text-ink">
-          Sizing, from the mandate
+          Sizing
         </h2>
+        <p className="mt-1 text-meta text-muted">Set by your mandate, not by a model.</p>
         <div className="mt-2 space-y-1.5 text-ink-soft">
           {sizingLines(pitch).map((line) => (
             <p key={line}>{line}</p>
           ))}
         </div>
-      </section>
-      <section aria-labelledby="pitch-about-h" className="space-y-1.5 text-meta text-muted">
+      </Reveal>
+      <Reveal as="section" aria-labelledby="pitch-about-h" className={`${CARD} space-y-1.5 p-4 text-meta text-muted`}>
         <h2 id="pitch-about-h" className="text-label font-semibold text-ink">
           About this pitch
         </h2>
@@ -325,7 +337,7 @@ function Inspector({ s, pitch, report, names }: { s: Slide; pitch: Pitch; report
           .
         </p>
         <p>A pitch argues a case; only the fund&apos;s agents decide, inside the mandate.</p>
-      </section>
+      </Reveal>
     </aside>
   );
 }
@@ -354,6 +366,9 @@ export function PitchCanvas({ id }: { id: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const missing = q.error instanceof ApiError && q.error.status === 404;
   const c = company.data?.company;
+  useSkyOpen(); // slides are paper, the panel is on cards, the strip's numbers on the ground's colour
+  // The canvas with the slide is the page's primary card: the one box the sky points at, once it is drawn. No rail outside Home.
+  useSkyFocus(stage, { rail: false, disabled: !(pitch && report && current) || Boolean(q.error || reportQ.error) });
 
   // Left and right move between slides, on the page and while presenting.
   useEffect(() => {
@@ -383,27 +398,30 @@ export function PitchCanvas({ id }: { id: string }) {
   return (
     <main>
       <PageHeader
-        photo="pitch-clearing"
+        photo="pitch"
         crumb={
           <>
+            {pitch && (
+              <Link href={`/research/${encodeURIComponent(pitch.ticker)}`} className="inline-flex items-center gap-1 underline underline-offset-2">
+                <Icon name="chevron-right" className="rotate-180" />
+                Research report
+              </Link>
+            )}
             <Link href="/pitches" className="underline underline-offset-2">
               Pitches
             </Link>
             {pitch && <Provenance kind={pitch.prompt_version ? "illustrative" : "real"} detail={pitch.prompt_version ? "words written by a model over sourced figures" : "figures from the report, no narrative"} />}
           </>
         }
-        title={
-          missing ? (
-            "No such pitch"
-          ) : pitch ? (
+        // "Adobe, long": the company by name, then the side. The ticker stands in until the name loads.
+        title={missing ? "No such pitch" : pitch ? `${c ? shownName(c) : pitch.ticker}, ${SIDE[pitch.direction].toLowerCase()}` : "Pitch"}
+        lead={
+          pitch ? (
             <>
-              {SIDE[pitch.direction]} <span className="num">{pitch.ticker}</span>
+              <b className="num font-semibold">{pitch.ticker}</b> Every figure on a slide is from the research report, and the size is from the fund&apos;s mandate.
             </>
-          ) : (
-            "Pitch"
-          )
+          ) : undefined
         }
-        lead={pitch ? `${c ? `${shownName(c)}. ` : ""}Every figure on a slide is from the research report, and the size is from the fund's mandate.` : undefined}
         actions={
           pitch &&
           report && (
@@ -413,11 +431,11 @@ export function PitchCanvas({ id }: { id: string }) {
               <Button onClick={() => window.print()}>Print</Button>
               {isMockMode() ? (
                 <Button disabled title="The PowerPoint file is written by the engine, which mock mode doesn't run.">
-                  Download PowerPoint
+                  Export PowerPoint
                 </Button>
               ) : (
-                <a href={`${apiBaseUrl()}/api/pitches/${encodeURIComponent(pitch.id)}/deck.pptx`} download className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand/90">
-                  Download PowerPoint
+                <a href={`${apiBaseUrl()}/api/pitches/${encodeURIComponent(pitch.id)}/deck.pptx`} download className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand-soft">
+                  Export PowerPoint
                 </a>
               )}
             </>
@@ -444,13 +462,13 @@ export function PitchCanvas({ id }: { id: string }) {
         ) : (
           <div className="space-y-4">
             {!pitch.prompt_version && (
-              <p role="note" className="max-w-200 rounded-panel border border-line bg-paper p-4 text-label text-ink-soft">
+              <p role="note" className={`max-w-200 p-4 text-label text-ink-soft ${CARD}`}>
                 <span className="font-semibold text-ink">No narrative.</span> This pitch was made without a model. Each slide shows the report&apos;s figures for that part of the case; the argument in words isn&apos;t written yet.
                 {unwritten.length > 0 && ` Not written yet, so without a slide: ${unwritten.map((u) => u.title).join(", ")}.`}
               </p>
             )}
             {pitch.prompt_version && (
-              <p role="note" className="max-w-200 rounded-panel border border-line bg-paper p-4 text-label text-ink-soft">
+              <p role="note" className={`max-w-200 p-4 text-label text-ink-soft ${CARD}`}>
                 <span className="font-semibold text-ink">Words by a model.</span> {wordsNote(pitch)}
               </p>
             )}
@@ -464,7 +482,8 @@ export function PitchCanvas({ id }: { id: string }) {
                 <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
                   {slides.map((s, i) => (
                     <li key={s.key} className="flex shrink-0 items-start gap-2">
-                      <span aria-hidden className="num w-3 pt-1 text-meta text-muted">
+                      {/* The slide's number sits on the ground's own colour, so no figure is straight on the sky. */}
+                      <span aria-hidden className="num mt-1 w-4 rounded-control bg-ground text-center text-meta text-muted">
                         {formatCount(i + 1)}
                       </span>
                       <button
@@ -482,7 +501,11 @@ export function PitchCanvas({ id }: { id: string }) {
                   ))}
                 </ol>
               </nav>
-              <div ref={stage} role="region" aria-label="Slide" className="dotted-canvas flex min-w-0 items-center justify-center rounded-panel p-4 sm:p-8">
+              {/* self-start: the canvas is as tall as the slide, not as the panel beside it. Presenting, it fills the screen and centres. */}
+              <div ref={stage} role="region" aria-label="Slide" className="dotted-canvas flex min-w-0 flex-col items-center justify-center gap-3 self-start rounded-panel p-4 sm:p-8">
+                <p data-slide-place className="num w-full max-w-240 text-meta text-muted">
+                  Slide {formatCount(at + 1)} of {formatCount(slides.length)}, {current.title}
+                </p>
                 <SlideCard s={current} pitch={pitch} company={c ? shownName(c) : null} nth={at + 1} names={names} synthetic={synthetic} />
               </div>
               <div className="lg:col-start-2 xl:col-start-3">

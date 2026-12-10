@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { PriceSeries } from "@/components/charts/PriceChart";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
@@ -78,6 +80,8 @@ export function PriceSection({ ticker, current, defs }: { ticker: string; curren
     return readingAt(pane[i]!, at, name(p.metric), cur?.value === null || cur?.value === undefined ? (cur?.note?.message ?? null) : null);
   });
   const missing = own.error instanceof ApiError && own.error.status === 404;
+  const box = useRef<HTMLDivElement>(null);
+  useSkyFocus(box, { rail: false }); // no rail outside Home
 
   const move = (date: string | null, via: "pointer" | "key") => {
     setAt(date);
@@ -90,7 +94,9 @@ export function PriceSection({ ticker, current, defs }: { ticker: string; curren
   };
 
   return (
-    <section aria-label="Price" className="space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card">
+    // The card rises as it enters (MOTION.md §5) and is the page's primary card: the one box the sky points at.
+    <Reveal as="section" aria-label="Price" className="relative hover:z-1 focus-within:z-1">
+    <div ref={box} className="space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-display text-title font-medium text-ink">Price against SPY</h2>
         <Provenance kind="real" detail="daily closes from the build, a labelled second tier" />
@@ -163,7 +169,8 @@ export function PriceSection({ ticker, current, defs }: { ticker: string; curren
           </p>
         </>
       )}
-    </section>
+    </div>
+    </Reveal>
   );
 }
 

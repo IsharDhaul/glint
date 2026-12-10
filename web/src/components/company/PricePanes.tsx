@@ -6,6 +6,7 @@ import type { PriceSeries } from "@/components/charts/PriceChart";
 import { formatDate, formatPrice } from "@/lib/format";
 import { barOnOrAfter, nextStop } from "@/lib/panes";
 import { useTokenColors } from "@/lib/tokens.dom";
+import { tickText } from "./axis";
 
 // The price against SPY with the fundamentals panes under it (HANDOFF.md §5, screener detail;
 // WT-53 step 3): one Lightweight Charts chart, so the crosshair is one crosshair through every
@@ -27,6 +28,10 @@ const COLORS = ["chart-a", "chart-b", "chart-c", "muted", "ink", "line", "line-s
 const withAlpha = (rgba: string, a: number) => rgba.replace(/[\d.]+\)$/, `${a})`);
 const SIZES = { wide: { price: 240, pane: 96 }, narrow: { price: 200, pane: 84 } } as const;
 const AXIS = 30;
+/** Pixels between a pane's top edge and its title. */
+const TITLE_GAP = 7;
+/** Pixels kept free after the last bar, so the last date label fits beside the price scale. */
+const LAST_LABEL_ROOM = 26;
 
 export function PricePanes({
   label,
@@ -68,8 +73,16 @@ export function PricePanes({
         layout: { attributionLogo: true, background: { type: lc.ColorType.Solid, color: "transparent" }, fontFamily: "IBM Plex Sans, system-ui, sans-serif", textColor: colors.muted },
         grid: { vertLines: { visible: false }, horzLines: { color: colors.line } },
         crosshair: { mode: lc.CrosshairMode.Normal, vertLine: { color: colors["line-strong"], labelBackgroundColor: colors.ink }, horzLine: { color: colors["line-strong"], labelBackgroundColor: colors.ink } },
-        rightPriceScale: { borderVisible: false },
-        timeScale: { borderVisible: false },
+        // Labels at the top and bottom of a scale are moved inside the pane, never cut by its edge.
+        rightPriceScale: { borderVisible: false, ensureEdgeTickMarksVisible: true },
+        timeScale: {
+          borderVisible: false,
+          // Room for the last date's label, which is centred on the last bar and was cut at the edge.
+          rightOffsetPixels: LAST_LABEL_ROOM,
+          // A day inside a month carries its month ("2 Jul"); the library's own label is a bare "2".
+          tickMarkFormatter: (time: Time, type: number) =>
+            tickText(time, type === lc.TickMarkType.Year ? "year" : type === lc.TickMarkType.Month ? "month" : "day"),
+        },
       });
       const tone = (name: "chart-a" | "chart-b" | "chart-c") => colors[name];
 
@@ -91,15 +104,25 @@ export function PricePanes({
         const priceFormat = { type: "custom" as const, formatter: (v: number) => p.format(v), minMove: 0.0001 };
         const s = c.addSeries(lc.LineSeries, { color: tone(p.color), lineWidth: 2, lineType: lc.LineType.WithSteps, pointMarkersVisible: true, priceLineVisible: false, lastValueVisible: false, priceFormat }, i + 1);
         s.setData(p.points.map((x) => ({ time: x.time as Time, value: x.value })));
-        c.priceScale("right", i + 1).applyOptions({ mode: lc.PriceScaleMode.Normal, borderVisible: false, scaleMargins: { top: 0.28, bottom: 0.12 } });
+        c.priceScale("right", i + 1).applyOptions({ mode: lc.PriceScaleMode.Normal, borderVisible: false, ensureEdgeTickMarksVisible: true, scaleMargins: { top: 0.34, bottom: 0.12 } });
       });
 
       const all = c.panes();
       all[0]?.setStretchFactor(size.price);
       panes.forEach((_, i) => all[i + 1]?.setStretchFactor(size.pane));
+      // A pane's title sits a few pixels under the pane's top edge: a first line holding one space is the gap (the library skips a line with no text at all, so an empty one adds nothing).
+      // Set flush to the top it ran through the line that separates the panes.
       const title = (i: number, text: string) => {
         const pane = all[i];
-        if (pane) lc.createTextWatermark(pane, { horzAlign: "left", vertAlign: "top", lines: [{ text, color: colors.muted, fontSize: 12 }] });
+        if (pane)
+          lc.createTextWatermark(pane, {
+            horzAlign: "left",
+            vertAlign: "top",
+            lines: [
+              { text: " ", color: colors.muted, fontSize: 1, lineHeight: TITLE_GAP },
+              { text, color: colors.muted, fontSize: 12 },
+            ],
+          });
       };
       title(0, price.length > 1 ? `${first?.label ?? ""} against SPY, % change` : (first?.label ?? ""));
       panes.forEach((p, i) => title(i + 1, p.points.length > 0 ? p.label : `${p.label}: ${p.emptyNote}`));

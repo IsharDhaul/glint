@@ -84,9 +84,10 @@ export function UniverseControl({
         <span className="num text-muted">{formatCount(rules.length)} rules</span>
         <Icon name="chevron-down" className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
       </button>
+      {/* The count is on a chip: it sits in the header, over the sky, and a figure is never straight on it. */}
       {excluded !== null && outside && (
         <Tooltip side="bottom" tip={outside}>
-          <span className="num text-label text-caution">{formatCount(excluded)} excluded</span>
+          <span className="num rounded-control bg-ground/90 px-1.5 py-0.5 text-label text-caution">{formatCount(excluded)} excluded</span>
         </Tooltip>
       )}
       {open && (

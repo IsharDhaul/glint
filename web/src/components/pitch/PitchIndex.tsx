@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Surface } from "@/components/ui/Surface";
@@ -14,10 +16,11 @@ import { SIDE } from "@/lib/pitch";
 export function PitchIndex() {
   const q = usePitches();
   const pitches = q.data?.pitches ?? [];
+  useSkyOpen(); // each pitch is a card; nothing else on the page carries a figure
   return (
     <main>
       <PageHeader
-        photo="pitch-clearing"
+        photo="pitch"
         title="Pitches"
         lead="A research report turned into a long or a short case, one slide per part of the argument. Every figure on a slide is the report's, with its source beside it, and the size comes from the fund's mandate."
       />
@@ -42,7 +45,8 @@ export function PitchIndex() {
         ) : (
           <ul aria-label="Pitches" className="space-y-3">
             {pitches.map((p) => (
-              <li key={p.id}>
+              // Each card rises as it enters (MOTION.md §5); with no sky or under reduced motion it is simply shown.
+              <Reveal as="li" key={p.id}>
                 <Link href={`/pitches/${encodeURIComponent(p.id)}`} className="group block rounded-panel">
                   <Surface kind="card" className="flex flex-wrap items-center gap-x-6 gap-y-1 p-5 transition-colors duration-150 ease-out group-hover:border-line-strong">
                     <span className="font-display text-title font-medium text-ink">
@@ -53,7 +57,7 @@ export function PitchIndex() {
                     </span>
                   </Surface>
                 </Link>
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}

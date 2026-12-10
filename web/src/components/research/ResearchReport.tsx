@@ -7,6 +7,7 @@ import { AddToWatchlist } from "@/components/company/AddToWatchlist";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -16,10 +17,11 @@ import { useCompany, useMakePitch, useMakePlainReport, useMetrics, useResearch }
 import { sourceHref } from "@/lib/company";
 import { formatCount, formatDateTimeEt } from "@/lib/format";
 import { shownName } from "@/lib/names";
-import { type Claim, claimLabel, claimSource, claimValue, isAssumption, metricClaim, type Report, revenueYears, type Section, sectionClaims } from "@/lib/research";
+import { type Claim, claimLabel, claimSource, claimValue, isAssumption, metricClaim, type Report, type Section, sectionClaims } from "@/lib/research";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { RevenueConstellation } from "./RevenueConstellation";
 import { GenerateReport } from "./GenerateReport";
 import { useGenerateReport } from "./useGenerateReport";
-import { GrowthRings } from "./GrowthRings";
 import { ValuationPanel } from "./ValuationPanel";
 
 type Names = ReadonlyMap<string, { name: string }>;
@@ -46,9 +48,12 @@ function ClaimRow({ c, names }: { c: Claim; names: Names }) {
   );
 }
 
+// A card over the sky (DUNE.md §3: 86% of the card colour): every figure in the report sits on
+// one, so the page's body can be open to the sky (useSkyOpen).
+const CARD = "rounded-panel bg-paper-sky shadow-card ring-1 ring-line";
+
 function SectionBlock({ section, report, names }: { section: Section; report: Report; names: Names }) {
   const { figures, history } = sectionClaims(section, report);
-  const rings = section.key === "numbers" ? revenueYears(report) : [];
   const empty = !section.text && figures.length === 0 && history.length === 0;
   return (
     <section id={section.key} aria-labelledby={`${section.key}-h`} className="scroll-mt-32 space-y-4">
@@ -56,42 +61,56 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
         {section.title}
       </h2>
       {section.text ? (
+        // The narrative reads in the body face; the display face is for titles (DUNE.md §4).
         section.text.split(/\n{2,}/).map((para, i) => (
-          <p key={i} className="font-display text-report text-ink-soft">
+          <p key={i} className="text-report text-ink-soft">
             {para}
           </p>
         ))
       ) : empty ? (
         <p className="text-label text-muted">Nothing in the plain view: this section is narrative, and this report has none.</p>
       ) : null}
-      {rings.length > 1 && <GrowthRings years={rings} />}
+      {section.key === "numbers" && <RevenueConstellation ticker={report.ticker} reportBuild={report.build_id} />}
+      {/* Each card rises as it enters, tied to scroll (MOTION.md §5); shown at once without the sky or under reduced motion. */}
       {figures.length > 0 && (
-        <ul aria-label={`${section.title}: figures`} className="divide-y divide-line border-y border-line">
-          {figures.map((c) => (
-            <ClaimRow key={c.id} c={c} names={names} />
-          ))}
-        </ul>
-      )}
-      {section.key === "valuation" && <ValuationPanel ticker={report.ticker} />}
-      {history.map((h) => (
-        <div key={h.metric}>
-          <h3 className="text-label font-semibold text-ink">{names.get(h.metric)?.name ?? h.metric.replaceAll("_", " ")}, by fiscal year</h3>
-          <ol className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-label">
-            {h.points.map((p) => (
-              <li key={p.id} className="num">
-                <span className="text-muted">{(p.period_end ?? "").slice(0, 4)}</span> <span className="font-semibold text-ink">{claimValue(p)}</span>
-              </li>
+        <Reveal>
+          <ul aria-label={`${section.title}: figures`} className={`divide-y divide-line px-4 ${CARD}`}>
+            {figures.map((c) => (
+              <ClaimRow key={c.id} c={c} names={names} />
             ))}
-          </ol>
-          <p className="mt-1 text-meta text-muted">{claimSource(h.points.at(-1)!, names)}</p>
-        </div>
-      ))}
+          </ul>
+        </Reveal>
+      )}
+      {section.key === "valuation" && (
+        // Raised above the cards after it while the pointer or focus is inside: a reveal is its own
+        // stacking layer, and the panel's tooltips would otherwise be drawn under the next card.
+        <Reveal className="relative hover:z-1 focus-within:z-1">
+          <ValuationPanel ticker={report.ticker} />
+        </Reveal>
+      )}
+      {history.length > 0 && (
+        <Reveal className={`space-y-4 p-4 ${CARD}`}>
+          {history.map((h) => (
+            <div key={h.metric}>
+              <h3 className="text-label font-semibold text-ink">{names.get(h.metric)?.name ?? h.metric.replaceAll("_", " ")}, by fiscal year</h3>
+              <ol className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-label">
+                {h.points.map((p) => (
+                  <li key={p.id} className="num">
+                    <span className="text-muted">{(p.period_end ?? "").slice(0, 4)}</span> <span className="font-semibold text-ink">{claimValue(p)}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-1 text-meta text-muted">{claimSource(h.points.at(-1)!, names)}</p>
+            </div>
+          ))}
+        </Reveal>
+      )}
     </section>
   );
 }
 
 /**
- * The research report (HANDOFF.md §5, tree rings): contents on the left, a 660px reading column,
+ * The research report (HANDOFF.md §5; the constellation is DUNE.md): contents on the left, a 660px reading column,
  * and the report's sources in the right margin. Every figure is a claim with its source beside
  * it; the narrative, when a report has one, is the model's prose over those claims. Opening the
  * page reads the saved report and never calls a model.
@@ -107,6 +126,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   const make = useMakePitch();
   const plain = useMakePlainReport(ticker);
   const generate = useGenerateReport(ticker); // above the branches: a report arriving moves the card, not the run
+  useSkyOpen(); // every figure below the header sits on a card or a well (e2e/sky.spec.ts checks it)
   // A pitch is made in code from this report's figures and the mandate: no model is called.
   const pitchIt = (direction: "long" | "short") => {
     if (!report || make.isPending) return;
@@ -134,7 +154,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   return (
     <main className="flex min-h-[calc(100dvh-var(--banner-h)-var(--header-h))] flex-col">
       <PageHeader
-        photo="research-rings"
+        photo="research"
         crumb={
           <>
             <Link href={detail} className="underline underline-offset-2">
@@ -201,7 +221,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
                 </p>
               )}
               <GenerateReport gen={generate} sections={report.sections.length} />
-              <ul aria-label="Key figures" className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
+              <ul aria-label="Key figures" className={`grid grid-cols-2 gap-x-8 gap-y-5 p-5 sm:grid-cols-4 ${CARD}`}>
                 {KEY_FIGURES.map((id) => {
                   const k = metricClaim(report, id);
                   return (

@@ -9,6 +9,7 @@ import { CATEGORY_LABEL } from "@/lib/labels";
 import { MetricValue } from "@/components/ui/MetricValue";
 import { NullValue } from "@/components/ui/NullValue";
 import { PercentileTick } from "@/components/ui/PercentileTick";
+import { Reveal } from "@/components/ui/Reveal";
 import { MetricTip } from "@/components/ui/MetricTip";
 import { metricHref } from "@/lib/metricText";
 import Link from "next/link";
@@ -250,13 +251,23 @@ function EvidenceRow({ label, value }: { label: string; value: string }) {
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   // On the page (level 2) a section is a card with a display-face title; in the drawer it is plain.
   const page = useContext(SectionLevel) === 2;
-  return (
-    <section className={page ? "space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card" : "space-y-2"} aria-label={title}>
+  const body = (
+    <>
       <div className="flex items-center gap-1">
         <SectionHeading className={page ? "font-display text-title font-medium text-ink" : "text-section font-semibold text-ink-soft"}>{title}</SectionHeading>
         {note && <InfoTip label={`About ${title.toLowerCase()}`}>{note}</InfoTip>}
       </div>
       {children}
+    </>
+  );
+  // On the page the card rises as it enters (MOTION.md §5); the drawer is a sheet and holds still.
+  return page ? (
+    <Reveal as="section" className="relative space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card hover:z-1 focus-within:z-1" aria-label={title}>
+      {body}
+    </Reveal>
+  ) : (
+    <section className="space-y-2" aria-label={title}>
+      {body}
     </section>
   );
 }
@@ -492,12 +503,14 @@ function Collapsible({ title, children }: { title: string; children: ReactNode }
 // Market cap and price sit in the header figures, so they aren't repeated here.
 export const KEY_METRICS = ["revenue_ttm", "operating_margin", "roic", "fcf_yield", "net_debt_to_ebitda"];
 function KeyMetrics({ data, defs }: { data: Company; defs: Map<string, MetricDefinition> }) {
+  const page = useContext(SectionLevel) === 2;
   const ids = KEY_METRICS.filter((id) => id in data.metrics);
   if (ids.length === 0) return null;
   return (
     <section className="space-y-2" aria-label="Key metrics">
       <SectionHeading className="text-section font-semibold text-ink-soft">Key metrics</SectionHeading>
-      <dl className="divide-y divide-line">
+      {/* On the page the figures sit on a card (never straight on the sky); the drawer is a sheet already. */}
+      <dl className={page ? "divide-y divide-line rounded-panel bg-paper-sky px-4 shadow-card ring-1 ring-line" : "divide-y divide-line"}>
         {ids.map((id) => {
           const def = defs.get(id) ?? { id, unit: "text" as const, name: id };
           const cell = data.metrics[id];

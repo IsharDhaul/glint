@@ -1,10 +1,13 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PreviewFrame } from "@/components/ui/PreviewFrame";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Surface } from "@/components/ui/Surface";
 import { DateText } from "@/components/ui/Type";
@@ -26,10 +29,16 @@ const useLabSample = () => useQuery({ queryKey: ["lab-sample", "report"], queryF
 const useRoomSample = () => useQuery({ queryKey: ["lab-sample", "room"], queryFn: async () => (await import("../../../mocks/room.json")).default as unknown as RoomSample, ...STATIC });
 const useLedgerSample = () => useQuery({ queryKey: ["lab-sample", "ledger"], queryFn: async () => (await import("../../../mocks/fund_ledger.json")).default.events as unknown as LedgerEvent[], ...STATIC });
 
-/** One preview: what is being built and what it still needs on the left, the replay on the right. */
-function Preview({ id, title, status, children, needs, about }: { id: string; title: string; status: string; about: ReactNode; needs: string[]; children: ReactNode }) {
+/**
+ * One preview: what is being built and what it still needs on the left, the replay on the right.
+ * It rises as it enters (MOTION.md §5). `primary` is the one preview the sky points at: the first.
+ */
+function Preview({ id, title, status, children, needs, about, primary = false }: { id: string; title: string; status: string; about: ReactNode; needs: string[]; primary?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
-    <section aria-labelledby={id} className="grid gap-x-12 gap-y-6 border-t border-line py-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <Reveal as="section" aria-labelledby={id} className="border-t border-line py-12">
+      <div ref={box} className="grid gap-x-12 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <div>
         <p className="text-meta font-semibold text-brand">{status}</p>
         <h2 id={id} className="mt-1 font-display text-title font-medium text-ink">
@@ -46,7 +55,8 @@ function Preview({ id, title, status, children, needs, about }: { id: string; ti
       <Surface kind="lift" className="min-w-0 self-start p-5 sm:p-6">
         {children}
       </Surface>
-    </section>
+      </div>
+    </Reveal>
   );
 }
 
@@ -87,7 +97,7 @@ function ReportPreview() {
                 <div>
                   <p className="font-display text-figure text-ink">Write the report for {report.ticker}</p>
                   <p className="mt-2 text-label text-ink-soft">
-                    About <span className="num font-semibold text-ink">{formatUsd(usage.spent_usd)}</span> for {formatCount(usage.calls)} model calls, from a monthly budget of {formatUsd(usage.monthly_budget_usd)}. Nothing is spent until you ask.
+                    About <span className="num font-semibold text-ink">{formatUsd(usage.spent_usd)}</span> for {formatCount(usage.calls)} calls to Nebula, from a monthly budget of {formatUsd(usage.monthly_budget_usd)}. Nothing is spent until you ask.
                   </p>
                   <p aria-hidden className="mt-4 inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand">
                     Write it
@@ -96,7 +106,7 @@ function ReportPreview() {
               ) : (
                 <div>
                   <h3 className="font-display text-figure font-medium text-ink">{current.title}</h3>
-                  <p className="mt-2 font-display text-prose text-ink-soft">{opening(current)}</p>
+                  <p className="mt-2 text-prose text-ink-soft">{opening(current)}</p>
                 </div>
               )}
               {done && report.grounding && (
@@ -143,7 +153,7 @@ function DebatePreview() {
             <div>
               <p className="font-display text-figure text-ink">Debate {debate.ticker}</p>
               <p className="mt-2 text-label text-ink-soft">
-                About <span className="num font-semibold text-ink">{formatUsd(q.data.usage.spent_usd)}</span> for {formatCount(q.data.usage.calls)} model calls. The mandate is checked in code after every proposal.
+                About <span className="num font-semibold text-ink">{formatUsd(q.data.usage.spent_usd)}</span> for {formatCount(q.data.usage.calls)} calls to Nebula. The mandate is checked in code after every proposal.
               </p>
               <p aria-hidden className="mt-4 inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand">
                 Start the debate
@@ -194,21 +204,23 @@ function DigestPreview() {
  * can be paused and stops after three loops; reduced motion shows the final frame.
  */
 export function LabPage() {
+  useSkyOpen(); // every figure is inside a preview panel, which is a lifted surface
   return (
     <main>
       <PageHeader
-        photo="home-teal-mist"
+        photo="lab"
         title="Lab"
         lead="What is being built next, shown on recordings. Nothing here is live: no model is called, no order is placed, and the companies are synthetic."
       />
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         <Preview
           id="lab-report"
+          primary
           status="Next"
           title="Ask for a written report from the page"
           about={
             <>
-              <p>Today a report opens in its plain view: every figure with its source, no prose. The engine can already have a model write it; the page can&apos;t ask yet.</p>
+              <p>Today a report opens in its plain view: every figure with its source, no prose. The engine can already have Nebula write it; the page can&apos;t ask yet.</p>
               <p>
                 This replays a report the engine recorded. Each section is written over the report&apos;s own figures, then checked: a number in the words that isn&apos;t one of those figures fails the check, and the plain view is shown instead.
               </p>
@@ -253,7 +265,7 @@ export function LabPage() {
             Also planned, with nothing recorded to show yet
           </h2>
           <ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-label text-ink-soft">
-            <li>The pitch in words: thesis, catalysts and what would change our mind, written by a model over the report&apos;s figures and checked the same way.</li>
+            <li>The pitch in words: thesis, catalysts and what would change our mind, written by Nebula over the report&apos;s figures and checked the same way.</li>
             <li>A valuation range on the pitch, once Glint computes a low and a high for each method.</li>
             <li>Renaming and exporting saved screens, and notes on watchlist companies.</li>
           </ul>

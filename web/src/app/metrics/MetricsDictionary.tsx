@@ -1,6 +1,10 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import { Formula } from "@/components/ui/Formula";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBanner } from "@/components/screener/StatusBanner";
 import { useMetrics } from "@/lib/api/hooks";
@@ -23,6 +27,7 @@ type Category = components["schemas"]["Category"];
 export function MetricsDictionary() {
   const metrics = useMetrics();
   const [q, setQ] = useState("");
+  useSkyOpen(); // entries are cards, and the search and category counts sit on a card of their own
   const [cat, setCat] = useState<Category | "all">("all");
 
   const all = useMemo(() => metrics.data?.metrics ?? [], [metrics.data]);
@@ -54,16 +59,27 @@ export function MetricsDictionary() {
   );
 
   return (
-    <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
-      <header className="space-y-1">
-        <h1 className="text-title font-semibold">Metric dictionary</h1>
-        <p className="text-label text-muted">
-          Every metric Glint computes, with its formula, inputs, basis and unit.
-        </p>
-      </header>
-
+    <main>
+      <PageHeader
+        photo="metrics"
+        crumb={
+          <>
+            <Link href="/library" className="underline underline-offset-2">
+              Library
+            </Link>
+            <span aria-hidden>/</span>
+            <span>Metrics</span>
+          </>
+        }
+        title="Every metric, defined."
+        // The count is the registry's, so it appears only once the API has answered.
+        lead={`${metrics.data ? `${formatCount(all.length)} ${all.length === 1 ? "metric" : "metrics"}. ` : ""}Each shows its formula, its filing tags, its period and where it misleads.`}
+      />
+      <div className="mx-auto w-full max-w-290 space-y-4 px-4 pb-16 sm:px-10">
       <StatusBanner error={metrics.error} />
 
+      {/* Search and categories on one card (DUNE.md §3, 86% over the sky): its counts are never straight on the sky. */}
+      <div className="space-y-3 rounded-panel bg-paper-sky p-3 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="search"
@@ -78,7 +94,7 @@ export function MetricsDictionary() {
         </p>
       </div>
 
-      <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-1 border-b border-line pb-2">
+      <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-1">
         {(["all", ...cats] as const).map((c) => (
           <button
             key={c}
@@ -90,8 +106,11 @@ export function MetricsDictionary() {
             className={`h-7 rounded-control px-2.5 text-label ${cat === c ? "bg-dune text-ink-soft" : "text-muted hover:text-ink-soft"}`}
           >
             {c === "all" ? "All" : CATEGORY_LABEL[c]}
+            {/* How many metrics the registry has in the category (the Metrics artboard). */}
+            {all.length > 0 && <span className="num ml-1.5 text-meta text-muted">{formatCount(c === "all" ? all.length : all.filter((m) => m.category === c).length)}</span>}
           </button>
         ))}
+      </div>
       </div>
 
       {metrics.isPending ? (
@@ -108,6 +127,7 @@ export function MetricsDictionary() {
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 }
@@ -136,7 +156,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
     });
   };
   return (
-    <article id={m.id} aria-labelledby={`${m.id}-h`} className={`space-y-3 rounded-panel bg-paper p-panel ${targeted ? "shadow-[inset_2px_0_0_var(--hand)]" : ""}`}>
+    <Reveal as="article" id={m.id} aria-labelledby={`${m.id}-h`} className={`space-y-3 rounded-panel bg-paper p-panel ${targeted ? "shadow-[inset_2px_0_0_var(--hand)]" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id={`${m.id}-h`} className="text-section font-semibold text-ink">
@@ -159,7 +179,12 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
         </button>
       </div>
 
-      {m.tells_you && <p className="max-w-prose text-prose text-ink-soft">{m.tells_you}</p>}
+      {m.tells_you && (
+        <div className="max-w-prose">
+          <h3 className="text-label font-medium text-muted">Tells you</h3>
+          <p className="text-prose text-ink-soft">{m.tells_you}</p>
+        </div>
+      )}
 
       <div className="space-y-1">
         <h3 className="text-label font-medium text-muted">Formula</h3>
@@ -169,7 +194,7 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
 
       {m.misleads && (
         <div className="max-w-prose border-l-2 border-caution pl-3">
-          <h3 className="text-label font-medium text-muted">When it misleads</h3>
+          <h3 className="text-label font-medium text-muted">Can mislead</h3>
           <p className="text-label text-ink-soft">{m.misleads}</p>
         </div>
       )}
@@ -224,6 +249,6 @@ function MetricEntry({ m, names, targeted }: { m: MetricDefinition; names: Map<s
       <p className="text-meta text-muted">
         In screen files: <code className="font-code">{m.id}</code>
       </p>
-    </article>
+    </Reveal>
   );
 }

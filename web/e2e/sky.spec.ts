@@ -596,21 +596,25 @@ test.describe("the sky is never straight behind a real figure", () => {
       return { veiled, out };
     });
 
-  for (const path of ["/settings", "/research/SYN0001", "/saved", "/screener/SYN0001", "/metrics", "/fund", "/"]) {
+  // Pages that have put every figure on a card or a well and opened their body: Home with its acts
+  // (WT-59), the rest with useSkyOpen (WT-62). The others keep the veil until they do.
+  // Still veiled: the screener list (two loose counts, and WT-62 changes nothing there) and About
+  // (a page of prose with no cards).
+  const OPEN = new Set(["/", "/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/screener/SYN0001", "/fund", "/saved", "/settings", "/presets", "/metrics", "/lab"]);
+  for (const path of ["/settings", "/research/SYN0001", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", "/library", "/saved", "/presets", "/screener", "/screener/SYN0001", "/metrics", "/lab", "/about", "/fund", "/"]) {
     test(`${path}: every figure has a card, a well, the body's veil or the band's text shade behind it`, async ({ page }) => {
       await page.goto(`${path}?mock=ok`);
       await ready(page);
       await page.waitForLoadState("networkidle");
-      await expect(page.locator("[data-sky-header]")).toHaveCount(path === "/metrics" ? 0 : 1);
+      await expect(page.locator("[data-sky-header]")).toHaveCount(1); // every page has a header band (/metrics since WT-62)
       const result = await unshaded(page);
-      // Home declares its acts and opens its body (WT-59); the others have not yet.
-      expect(result.veiled).toBe(path !== "/");
+      expect(result.veiled).toBe(!OPEN.has(path));
       expect(result.out).toEqual([]);
     });
   }
 
   test("the veil starts at the foot of the header band, at a card's 86%, and the header keeps the full sky", async ({ page }) => {
-    await page.goto("/settings?mock=ok");
+    await page.goto("/about?mock=ok"); // a page that has not opened its body (Settings, used here before, has since WT-62)
     await ready(page);
     await expect(page.locator("[data-sky-header]")).toHaveCount(1);
     const facts = await page.evaluate(() => {

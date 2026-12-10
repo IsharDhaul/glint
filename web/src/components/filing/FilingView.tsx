@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
-import { Backdrop } from "@/components/ui/Backdrop";
+import { useId, useRef, type ReactNode } from "react";
+import { AddToWatchlist } from "@/components/company/AddToWatchlist";
+import { useSkyOpen } from "@/components/sky/useSkyActs";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
+import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Provenance } from "@/components/ui/Provenance";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { DateText, Id } from "@/components/ui/Type";
 import { isMockMode } from "@/lib/api/config";
-import { useFilingText } from "@/lib/api/hooks";
+import { useCompany, useFilingText } from "@/lib/api/hooks";
+import { shownName } from "@/lib/names";
 import { sourceHref } from "@/lib/company";
 import {
   type Excerpt,
@@ -21,57 +26,68 @@ import {
   sectionSizes,
   sectionTitle,
 } from "@/lib/filing";
-import type { Place } from "@/lib/sky";
 import { formatCount, formatDate } from "@/lib/format";
 
 const WRAP = "mx-auto w-full max-w-290 px-4 sm:px-10";
+// A card over the sky (DUNE.md §3: 86% of the card colour). Every figure below the header sits
+// on one, so the page's body can be open to the sky (useSkyOpen).
+const CARD = "rounded-panel bg-paper-sky shadow-card ring-1 ring-line";
 
+/**
+ * One part of the filing (the mock canvas's Filing artboard): a one-word label in plain words,
+ * a line saying what the part holds, then the content at the page's full measure.
+ */
 function Part({
-  title,
-  lead,
+  stage,
+  about,
   children,
 }: {
-  title: string;
-  lead?: ReactNode;
+  stage: string;
+  about: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={`${WRAP} py-12`}>
-      <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <div>
-          <h2
-            id={id}
-            className="font-display text-headline font-medium text-ink"
-          >
-            {title}
-          </h2>
-          {lead && <p className="mt-2 text-label text-ink-soft">{lead}</p>}
-        </div>
-        <div className="min-w-0">{children}</div>
+    <section aria-labelledby={id} className={`${WRAP} py-10`}>
+      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2
+          id={id}
+          className="font-display text-prose font-semibold text-brand-soft"
+        >
+          {stage}
+        </h2>
+        <p className="text-meta text-muted">{about}</p>
       </div>
+      {children}
     </section>
   );
 }
 
-/** Water between the parts: the filing runs from what matters most down to the fine print. */
-const Water = ({ photo }: { photo: Place }) => (
-  <Backdrop photo={photo} shade="tile" className="h-36 sm:h-48" />
-);
-
-/** The filing's own words, with the phrases the reader found inside them marked. */
+/**
+ * The filing's own words, with the phrases the reader found inside them marked. `lead` is the
+ * one line that opens the page, set large in the display face as a title is; every other
+ * quotation reads in the body face (DUNE.md §4).
+ */
 function Quote({
   excerpt,
   inner = [],
   f,
+  lead = false,
 }: {
   excerpt: Excerpt;
   inner?: readonly Excerpt[];
   f: FilingText;
+  lead?: boolean;
 }) {
   return (
     <figure>
-      <blockquote className="max-w-165 font-display text-report text-ink">
+      <blockquote
+        className={
+          lead
+            ? "max-w-195 font-display text-title font-medium text-ink"
+            : "max-w-165 text-report text-ink"
+        }
+      >
         {marked(excerpt, inner).map((r, i) =>
           r.mark ? (
             <mark
@@ -96,30 +112,38 @@ const Missing = ({ children }: { children: ReactNode }) => (
   <p className="text-label text-ink-soft">{children}</p>
 );
 
+/** One row of the fine print: what it is, then the value. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-x-3 border-t border-line py-1.5 first:border-t-0 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
+      <dt className="text-muted">{label}</dt>
+      <dd className="min-w-0 text-ink-soft">{children}</dd>
+    </div>
+  );
+}
+
 function Body({ f }: { f: FilingText }) {
   const groups = riskGroups(f.risk_headings);
   const risks = f.risk_headings.filter((h) => h.level !== 1).length;
   const { found, absent } = keywordSplit(f);
   const sizes = sectionSizes(f);
   const edgar = sourceHref(f.url);
+  // The risk list is the page's primary card: the one box the sky points at. No rail outside Home.
+  const primary = useRef<HTMLDivElement>(null);
+  useSkyFocus(primary, { rail: false, disabled: groups.length === 0 });
   return (
     <>
-      <Part
-        title="What it does"
-        lead="The company's own one-line description of its business."
-      >
+      <Part stage="Business" about="In one line, in the company's own words.">
         {f.one_liner ? (
-          <Quote excerpt={f.one_liner} f={f} />
+          <Quote excerpt={f.one_liner} f={f} lead />
         ) : (
           <Missing>{nullReasonText(f.one_liner_null_reason)}</Missing>
         )}
       </Part>
 
-      <Water photo="filing-falls-strip" />
-
       <Part
-        title="Who it depends on"
-        lead="Sentences that name a customer at 10% or more of revenue or receivables."
+        stage="Revenue"
+        about="Who it depends on: sentences that name a customer at 10% or more of revenue or receivables."
       >
         {f.customers === null ? (
           <Missing>{nullReasonText(f.searched_null_reason)}</Missing>
@@ -139,8 +163,8 @@ function Body({ f }: { f: FilingText }) {
       </Part>
 
       <Part
-        title="Dates to watch"
-        lead="Sentences that give a date on which something expires or ends."
+        stage="Dates"
+        about="Sentences that give a date on which something expires or ends."
       >
         {f.expiries === null ? (
           <Missing>{nullReasonText(f.searched_null_reason)}</Missing>
@@ -163,27 +187,25 @@ function Body({ f }: { f: FilingText }) {
         )}
       </Part>
 
-      <Water photo="filing-stream-strip" />
-
       <Part
-        title="What could go wrong"
-        lead={
-          f.risk_headings.length > 0 ? (
-            <>
-              The <span className="num text-ink">{formatCount(risks)}</span>{" "}
-              risk factors the company lists, by its own headings.
-            </>
-          ) : undefined
-        }
+        stage="Risks"
+        about="What the filing warns about, under the company's own headings."
       >
         {groups.length === 0 ? (
           <Missing>{nullReasonText(f.risk_headings_null_reason)}</Missing>
         ) : (
-          <div className="space-y-8">
+          <Reveal className="max-w-200">
+          <div ref={primary} className={`${CARD} space-y-7 p-5`}>
+            <p className="text-label text-ink-soft">
+              <span className="num font-semibold text-ink">
+                {formatCount(risks)}
+              </span>{" "}
+              risk factors, as the company lists them.
+            </p>
             {groups.map((g, i) => (
               <div key={g.title ?? i}>
                 {g.title && (
-                  <h3 className="font-display text-title font-medium text-ink">
+                  <h3 className="text-prose font-semibold text-ink">
                     {g.title}
                   </h3>
                 )}
@@ -195,19 +217,21 @@ function Body({ f }: { f: FilingText }) {
               </div>
             ))}
           </div>
+          </Reveal>
         )}
       </Part>
 
       <Part
-        title="Words worth a second look"
-        lead="How often the filing uses words that often go with trouble. A count asks where to read; it isn't a verdict."
+        stage="Words"
+        about="How often the filing uses words that often go with trouble. A count asks where to read; it isn't a verdict."
       >
         {f.keywords === null ? (
           <Missing>{nullReasonText(f.searched_null_reason)}</Missing>
         ) : (
           <>
             {found.length > 0 && (
-              <ul className="divide-y divide-line border-y border-line">
+              <Reveal className="max-w-200">
+              <ul className={`${CARD} divide-y divide-line px-4`}>
                 {found.map((k) => (
                   <li
                     key={k.keyword}
@@ -231,6 +255,7 @@ function Body({ f }: { f: FilingText }) {
                   </li>
                 ))}
               </ul>
+              </Reveal>
             )}
             {absent.length > 0 && (
               <p className="mt-4 text-label text-ink-soft">
@@ -241,13 +266,12 @@ function Body({ f }: { f: FilingText }) {
         )}
       </Part>
 
-      <Water photo="filing-stream" />
-
       <Part
-        title="Where the words are"
-        lead="Every section of the filing, with its length. The longest sections are where the company had the most to say."
+        stage="Sections"
+        about="Every section of the filing, with its length. The longest sections are where the company had the most to say."
       >
-        <ol className="space-y-2">
+        <Reveal className="max-w-200">
+        <ol className={`${CARD} space-y-2 p-5`}>
           {sizes.map(({ section, chars, share }) => (
             <li
               key={`${section.document}-${section.key}`}
@@ -273,27 +297,31 @@ function Body({ f }: { f: FilingText }) {
             </li>
           ))}
         </ol>
+        </Reveal>
       </Part>
 
-      <Backdrop photo="filing-lake" shade="side" className="mt-6">
-        <section aria-label="The source" className={`${WRAP} py-16`}>
-          <h2 className="font-display text-headline font-medium text-ink">
-            The source
-          </h2>
-          <div className="mt-4 max-w-160 space-y-2 text-label text-ink">
-            <p>
-              {f.form} filed{" "}
-              <DateText iso={f.filed}>{formatDate(f.filed)}</DateText>
-              {f.report_date && (
-                <>
-                  , for the period to{" "}
-                  <DateText iso={f.report_date}>
-                    {formatDate(f.report_date)}
-                  </DateText>
-                </>
-              )}
-              . Accession <Id>{f.accession}</Id>.
-            </p>
+      <Part stage="Details" about="Accession, documents, dates.">
+        <h3 className="font-display text-headline font-medium text-ink">
+          The fine print
+        </h3>
+        <Reveal className="mt-4 max-w-200">
+        <dl className={`${CARD} px-5 py-3 text-label`}>
+          <Fact label="Filing">
+            {f.form} filed{" "}
+            <DateText iso={f.filed}>{formatDate(f.filed)}</DateText>
+          </Fact>
+          {f.report_date && (
+            <Fact label="Period">
+              Fiscal year to{" "}
+              <DateText iso={f.report_date}>
+                {formatDate(f.report_date)}
+              </DateText>
+            </Fact>
+          )}
+          <Fact label="Accession">
+            <Id>{f.accession}</Id>
+          </Fact>
+          <Fact label="Documents">
             <ul className="space-y-1">
               {f.documents.map((d) => (
                 <li key={d.name}>
@@ -304,53 +332,64 @@ function Body({ f }: { f: FilingText }) {
                 </li>
               ))}
             </ul>
-            <p className="text-ink-soft">
-              Every quotation above is the document&apos;s text at a recorded
-              position, unchanged. Read by extractor{" "}
-              <Id>{f.extractor_version}</Id>; no model was used.
-            </p>
-            {edgar && (
-              <p>
-                <a
-                  href={edgar}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-brand underline underline-offset-2"
-                >
-                  Open the filing on SEC EDGAR
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            )}
-          </div>
-        </section>
-      </Backdrop>
+          </Fact>
+          <Fact label="Read by">
+            Extractor <Id>{f.extractor_version}</Id>; no model was used.
+          </Fact>
+        </dl>
+        </Reveal>
+        <p className="mt-4 max-w-160 text-label text-ink-soft">
+          Every quotation above is the document&apos;s text at a recorded
+          position, unchanged.
+        </p>
+        {edgar && (
+          <p className="mt-2 text-label">
+            <a
+              href={edgar}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-brand underline underline-offset-2"
+            >
+              Open the filing on SEC EDGAR
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        )}
+      </Part>
     </>
   );
 }
 
 /**
- * The annual report (HANDOFF.md §5, water): a company's latest 10-K read from what matters most
- * down to the fine print, in the filing's own words. Nothing here is written or chosen by a
- * model: the engine's extractor finds sentences by rule and records where each one sits. The
- * page never fetches a filing; with none on disk it says what to run.
+ * The annual report (HANDOFF.md §5; labels and layout from the mock canvas's Filing artboard): a
+ * company's latest 10-K read from what matters most down to the fine print, in the filing's own
+ * words. Nothing here is written or chosen by a model: the engine's extractor finds sentences by
+ * rule and records where each one sits. The page never fetches a filing; with none on disk it
+ * says what to run.
  */
 export function FilingView({ ticker }: { ticker: string }) {
   const q = useFilingText(ticker);
   const f = q.data?.filing ?? null;
   const reason = q.data?.null_reason ?? null;
+  const edgar = f ? sourceHref(f.url) : null;
+  useSkyOpen(); // every figure below the header sits on a card (e2e/sky.spec.ts checks it)
+  // The company's name is asked for only when there is no filing to name it (a sample filing's
+  // ticker may not be in the build at all, and that lookup would fail).
+  const c = useCompany(q.data && !f ? ticker : null).data?.company;
   return (
     <main>
       <PageHeader
-        photo="filing-falls"
+        photo="filing"
         crumb={
           <>
             <Link
-              href={`/research/${encodeURIComponent(ticker)}`}
-              className="underline underline-offset-2"
+              href={`/screener/${encodeURIComponent(ticker)}`}
+              className="inline-flex items-center gap-1 underline underline-offset-2"
             >
-              {ticker} research
+              <Icon name="chevron-right" className="rotate-180" />
+              Screener
             </Link>
+            <span>Filings</span>
             {f && (
               <Provenance
                 kind="real"
@@ -359,15 +398,12 @@ export function FilingView({ ticker }: { ticker: string }) {
             )}
           </>
         }
-        title={
-          f
-            ? `${f.company_name ?? ticker}, annual report`
-            : `${ticker}, annual report`
-        }
+        // "Adobe annual report": the filing's own company name, else the build's, else the ticker.
+        title={`${f?.company_name ?? (c ? shownName(c) : ticker)} annual report`}
         lead={
           f ? (
             <>
-              Form {f.form}
+              <b className="num font-semibold">{ticker}</b> Form {f.form}
               {f.report_date && (
                 <>
                   {" "}
@@ -377,12 +413,37 @@ export function FilingView({ ticker }: { ticker: string }) {
                   </DateText>
                 </>
               )}
-              , read from what matters most down to the fine print. Every line
-              quoted is the filing&apos;s own.
+              , filed <DateText iso={f.filed}>{formatDate(f.filed)}</DateText>.
+              What matters most comes first.
             </>
           ) : (
-            "The latest 10-K, read from what matters most down to the fine print."
+            <>
+              <b className="num font-semibold">{ticker}</b> The latest 10-K.
+              What matters most comes first.
+            </>
           )
+        }
+        actions={
+          <>
+            <Link
+              href={`/research/${encodeURIComponent(ticker)}`}
+              className="inline-flex h-ctl items-center rounded-control bg-brand px-3 text-label font-medium text-on-brand hover:bg-brand-soft"
+            >
+              Open research report
+            </Link>
+            <AddToWatchlist ticker={ticker} />
+            {edgar && (
+              <a
+                href={edgar}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex h-ctl items-center rounded-control border border-line-strong bg-paper px-3 text-label text-ink-soft hover:border-ink-soft"
+              >
+                Open on EDGAR
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </>
         }
       />
       {q.error ? (

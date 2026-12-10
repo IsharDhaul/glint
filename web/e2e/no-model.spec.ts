@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 // The call reader is listed only while NEXT_PUBLIC_GLINT_CALLS=1 (WT-61).
 const CALLS = process.env.NEXT_PUBLIC_GLINT_CALLS === "1";
-const PAGES = ["/", "/screener", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0100", "/research/SYN0001/filing", "/pitches", "/pitches/mock-pitch-long", ...(CALLS ? ["/calls", "/calls/fict-03-2026q3"] : []), "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/saved", "/presets", "/metrics", "/about", "/settings", "/lab"];
+const PAGES = ["/", "/screener", "/screener/SYN0001", "/research/SYN0001", "/research/SYN0100", "/research/SYN0001/filing", "/research/AAPL/filing", "/pitches", "/pitches/mock-pitch-long", ...(CALLS ? ["/calls", "/calls/fict-03-2026q3"] : []), "/fund", "/fund/room", "/fund/room/00000000000000000000000000000062", "/library", "/saved", "/presets", "/metrics", "/about", "/settings", "/lab"];
 const READS = new Set(["POST /api/screen"]);
 
 for (const path of PAGES) {

@@ -1,10 +1,13 @@
 "use client";
 
+import { useSkyOpen } from "@/components/sky/useSkyActs";
 import Link from "next/link";
 import { type ChangeEvent, type FormEvent, useId, useMemo, useRef, useState } from "react";
+import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { notify } from "@/components/ui/Toast";
@@ -37,6 +40,8 @@ import { screenParam } from "@/lib/screen/url";
 
 const FIELD = "h-ctl w-full rounded-control border border-line-strong bg-well px-3 text-label text-ink placeholder:text-muted";
 const ROW = "block w-full rounded-control border-t border-line px-4 py-3.5 text-left transition-colors duration-150 ease-out hover:bg-dune/40 aria-[current]:bg-dune aria-[current]:shadow-[inset_2px_0_0_var(--hand)]";
+// The two lists sit on a card (DUNE.md §3, 86% over the sky), so their counts are never straight on the sky.
+const LIST_CARD = "overflow-hidden rounded-panel bg-paper-sky shadow-card ring-1 ring-line [&>li:first-child>button]:border-t-0";
 const SHOWN_TICKERS = 8;
 
 type Selected = { kind: "screen" | "watchlist"; id: string };
@@ -270,7 +275,7 @@ function ScreenTrail({ screen, defs, onDeleted }: { screen: SavedScreen; defs: D
   const steps = runs.data ? trail(runs.data.runs) : [];
   const why = diff.data ? reasons(diff.data.diff, defs) : [];
   return (
-    <section aria-labelledby="saved-trail-h" className="rounded-panel border border-line bg-paper p-6 shadow-card">
+    <Reveal as="section" aria-labelledby="saved-trail-h" className="rounded-panel border border-line bg-paper p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="saved-trail-h" className="font-display text-title font-medium text-ink">
           {screen.name}, run by run
@@ -314,7 +319,7 @@ function ScreenTrail({ screen, defs, onDeleted }: { screen: SavedScreen; defs: D
           </ul>
         </div>
       )}
-    </section>
+    </Reveal>
   );
 }
 
@@ -336,7 +341,7 @@ function WatchlistPanel({ list, onDeleted }: { list: Watchlist; onDeleted: () =>
     add.mutate({ id: list.id, ticker: t }, { onSuccess: () => setTicker("") });
   };
   return (
-    <section aria-labelledby="saved-list-h" className="rounded-panel border border-line bg-paper p-6 shadow-card">
+    <Reveal as="section" aria-labelledby="saved-list-h" className="rounded-panel border border-line bg-paper p-6 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="saved-list-h" className="font-display text-title font-medium text-ink">
           {list.name}
@@ -444,7 +449,7 @@ function WatchlistPanel({ list, onDeleted }: { list: Watchlist; onDeleted: () =>
           onSubmit={(text) => note.mutate({ id: list.id, ticker: noting.ticker, note: text || null }, { onSuccess: () => setOpen(null) })}
         />
       )}
-    </section>
+    </Reveal>
   );
 }
 
@@ -563,18 +568,22 @@ export function SavedPage() {
     recordOpened(kind === "screen" ? "Saved screen" : "Watchlist", label, "/saved");
   };
   const loading = !screensQ.data || !listsQ.data;
+  // The open screen or watchlist is the page's primary card: the one box the sky points at. No rail outside Home.
+  const panel = useRef<HTMLDivElement>(null);
+  useSkyFocus(panel, { rail: false, disabled: loading || !selected || Boolean(screensQ.error || listsQ.error) });
+  useSkyOpen(); // the lists and the open panel are cards; nothing else carries a figure
 
   return (
     <main>
       <PageHeader
-        photo="saved-trail"
+        photo="saved"
         crumb={
           <Link href="/library" className="underline underline-offset-2">
             Library
           </Link>
         }
         title="Saved screens"
-        lead="Each saved screen runs again on every new build, and shows who joined and who dropped out. Watchlists keep the companies you want to come back to."
+        lead="Each screen reruns on every build and shows who joined and who dropped out."
       />
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         {screensQ.error || listsQ.error ? (
@@ -598,7 +607,7 @@ export function SavedPage() {
                 {screens.length === 0 ? (
                   <EmptyState title="No saved screens yet">Build a screen in the screener and choose Save. It will run again on every new build.</EmptyState>
                 ) : (
-                  <ul aria-label="Saved screens">
+                  <ul aria-label="Saved screens" className={LIST_CARD}>
                     {screens.map((s) => (
                       <li key={s.id}>
                         <button type="button" aria-current={is("screen", s.id)} onClick={() => pick("screen", s.id, s.name)} className={ROW}>
@@ -627,7 +636,7 @@ export function SavedPage() {
                 {lists.length === 0 ? (
                   <EmptyState title="No watchlists yet">Make a list, then add companies to it by ticker.</EmptyState>
                 ) : (
-                  <ul aria-label="Watchlists">
+                  <ul aria-label="Watchlists" className={LIST_CARD}>
                     {lists.map((w) => (
                       <li key={w.id}>
                         <button type="button" aria-current={is("watchlist", w.id)} onClick={() => pick("watchlist", w.id, w.name)} className={ROW}>
@@ -643,7 +652,7 @@ export function SavedPage() {
                 )}
               </section>
             </div>
-            <div className="min-w-0">
+            <div ref={panel} className="min-w-0">
               {screen ? <ScreenTrail key={screen.id} screen={screen} defs={defs} onDeleted={() => setPicked(null)} /> : list ? <WatchlistPanel key={list.id} list={list} onDeleted={() => setPicked(null)} /> : <p className="text-label text-ink-soft">Nothing saved yet.</p>}
             </div>
           </div>

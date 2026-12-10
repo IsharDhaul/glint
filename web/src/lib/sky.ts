@@ -17,12 +17,28 @@ export const skySrc = (name: SkyImage): string => `/sky/${name}.jpg`;
 export const SKY_CREDIT = "Sky: NASA, ESA, CSA, STScI, JPL-Caltech";
 
 /**
- * Where a backdrop sits: the name each page gave its header or band in Lamplight, kept so pages
- * need no edit while the sky stands still. They no longer pick a photo: every header shows the
- * Cliffs (DUNE.md §6). They still name the band, for the shared-element morph between pages and
- * for tests (`data-backdrop`). WT-62 can retire them as it rolls Dune out page by page.
+ * Where a backdrop sits: the name of a page's header band. It picks no photo (every header shows
+ * the Cliffs, DUNE.md §6); it names the band for the shared-element morph between pages and for
+ * tests (`data-backdrop`). A page and the pages under it share one name, so the band morphs
+ * between them (the screener and a company; the pitch list and a pitch).
  */
 export const PLACES = [
+  "screener",
+  "research",
+  "filing",
+  "pitch",
+  "fund",
+  "library",
+  "saved",
+  "presets",
+  "metrics",
+  "about",
+  "settings",
+  "lab",
+  // Lamplight's names, kept only where a file WT-62 does not own still passes them: Home's own
+  // bands (WT-59 rebuilds it), the hidden call reader (WT-61), the dev pages (the kitchen sink
+  // passes research-rings and room-mushrooms) and layout/nav.ts's Library doors. Whoever next
+  // edits those files retires the name here.
   "home-hero",
   "home-closing",
   "home-fern",
@@ -30,22 +46,13 @@ export const PLACES = [
   "home-trunks",
   "home-teal-mist",
   "home-tall-trees",
-  "screener-floor",
   "research-rings",
-  "filing-falls",
-  "filing-falls-strip",
-  "filing-stream-strip",
-  "filing-stream",
-  "filing-lake",
-  "pitch-clearing",
   "calls-mist",
   "room-mushrooms",
-  "fund-canopy",
   "library-old-growth",
   "saved-trail",
   "presets-cones",
   "metrics-leaf",
-  "settings-roots",
 ] as const;
 
 export type Place = (typeof PLACES)[number];

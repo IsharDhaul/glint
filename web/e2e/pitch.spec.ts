@@ -11,7 +11,7 @@ test("pitches lists both sides and opens the long one", async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await rows.filter({ hasText: "Long SYN0001" }).getByRole("link").click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-long/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Long SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, long");
   await expect(page.getByRole("note")).toContainText("No narrative. This pitch was made without a model.");
   await expect(page.getByRole("main").locator('[data-provenance="real"]')).toContainText("figures from the report, no narrative");
 });
@@ -40,7 +40,7 @@ test("the deck opens on the call, and every figure on a slide has a source in th
   await expect(figures).toHaveCount(6);
   const bars = slide.getByRole("list", { name: "Revenue by fiscal year" }).getByRole("listitem");
   await expect(bars).toHaveCount(5);
-  const sources = page.getByRole("list", { name: "Sources on this slide" }).getByRole("listitem");
+  const sources = page.getByRole("list", { name: "Numbers on this slide, each with its source" }).getByRole("listitem");
   await expect(sources).toHaveCount(11);
   await expect(sources.first()).toContainText("Glint metric");
   // The value on the slide is the value in the panel, tile and bar alike.
@@ -78,11 +78,47 @@ test("the strip walks the deck: peers table, valuation, risks, sizing; unwritten
   await expect(slide).toContainText("of the fund is the largest size every limit allows.");
 });
 
+test("a slide wears the deck's four colours: sand ground, dark ink, a bronze kicker, a copper mark and latest bar", async ({ page }) => {
+  await page.goto("/pitches/mock-pitch-long?mock=ok");
+  await page.getByRole("navigation", { name: "Slides" }).getByRole("button", { name: /Thesis/ }).click();
+  const slide = page.getByRole("region", { name: "Slide", exact: true }).getByRole("article");
+  await expect(slide).toHaveAttribute("data-slide", "thesis");
+  await expect(page.locator("[data-slide-place]")).toHaveText("Slide 2 of 6, Thesis");
+  // Colours as the browser paints them, in sRGB, whatever notation the tokens use.
+  const painted = await slide.evaluate((el) => {
+    const rgb = (colour: string) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const g = canvas.getContext("2d")!;
+      g.fillStyle = colour;
+      g.fillRect(0, 0, 1, 1);
+      return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const bars = [...el.querySelectorAll('[aria-label="Revenue by fiscal year"] rect')];
+    return {
+      ground: rgb(getComputedStyle(el).backgroundColor),
+      ink: rgb(getComputedStyle(el.querySelector("h2")!).color),
+      kicker: rgb(getComputedStyle(el.querySelector("[data-kicker]")!).color),
+      mark: rgb(getComputedStyle(el.querySelector("[data-title-mark]")!).backgroundColor),
+      bar: rgb(getComputedStyle(bars[0]!).fill),
+      latestBar: rgb(getComputedStyle(bars.at(-1)!).fill),
+    };
+  });
+  // engine/glint/pitch/deck.py: PAPER #EDE3CF, INK #1C1611, BRONZE #7A4E2A, COPPER #C98A52 (±1 for rounding).
+  const near = (got: number[], want: number[]) => got.forEach((v, i) => expect(Math.abs(v - want[i]!)).toBeLessThanOrEqual(1));
+  near(painted.ground, [0xed, 0xe3, 0xcf]);
+  near(painted.ink, [0x1c, 0x16, 0x11]);
+  near(painted.kicker, [0x7a, 0x4e, 0x2a]);
+  near(painted.mark, [0xc9, 0x8a, 0x52]);
+  near(painted.bar, [0x7a, 0x4e, 0x2a]);
+  near(painted.latestBar, [0xc9, 0x8a, 0x52]);
+});
+
 test("Short switches to the other side, which the fund can't act on", async ({ page }) => {
   await page.goto("/pitches/mock-pitch-long?mock=ok");
   await page.getByRole("radiogroup", { name: "Side of the pitch" }).getByRole("radio", { name: "Short" }).click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, short");
   await expect(page.getByRole("complementary", { name: "Sources and sizing" })).toContainText("The fund can't act on this pitch: mandate version 1 allows no shorts.");
 });
 
@@ -91,7 +127,7 @@ test("the research report makes a pitch", async ({ page }) => {
   await expect(page.getByRole("note").filter({ hasText: "Plain view." })).toBeVisible();
   await page.getByRole("navigation", { name: "Next steps" }).getByRole("button", { name: "Pitch it short" }).click();
   await expect(page).toHaveURL(/\/pitches\/mock-pitch-short/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short SYN0001");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001, short");
 });
 
 test("an unknown pitch says so", async ({ page }) => {
