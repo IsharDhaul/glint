@@ -287,6 +287,13 @@ class LlmSurface(StrEnum):
     TOOL = "tool"  # no company numbers sent at all
 
 
+class LadderStep(StrEnum):
+    """A step of the spend ladder (WT-68): month-to-date spend past a threshold in config."""
+
+    REDUCE = "reduce"  # holding reviews for triggered names only; the reflection is skipped
+    ESSENTIAL = "essential"  # only debates a person starts run
+
+
 class LlmMode(StrEnum):
     """GLINT_LLM_MODE. Tests always replay; a missing recording fails."""
 

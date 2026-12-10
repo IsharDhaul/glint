@@ -30,7 +30,7 @@ class GatewayConfig:
     @classmethod
     def resolve(cls, settings: Settings, llm: LlmConfig | None = None) -> "GatewayConfig":
         cfg = llm or load_llm()
-        models = dict(cfg.models)
+        models = cfg.models.roles()
         if settings.llm_model:
             models[ModelRole.REASONING] = settings.llm_model
         if settings.llm_fast_model:
