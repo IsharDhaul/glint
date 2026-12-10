@@ -6,6 +6,9 @@
 
   09:15 in the Mac's local time, which should be Europe/London: SEC rebuilds the bulk files
   about 03:00 ET (08:00 London) and Massive serves yesterday's bars after midnight ET (SPEC §4.8).
+  When the refresh succeeds, `glint fund review` with the batch flag reviews the holdings that are due, with
+  the analysts' turns sent as one Message Batch at half price (WT-68). It waits for the batch until
+  batch.deadline (08:30 New York, config/llm.yaml); a trade still stops at your decision.
   `make schedule-install` substitutes __REPO__, __UV__ and __HOME__.
 -->
 <plist version="1.0">
@@ -17,7 +20,7 @@
     <array>
         <string>/bin/bash</string>
         <string>-c</string>
-        <string>cd '__REPO__/engine' &amp;&amp; exec '__UV__' run glint refresh</string>
+        <string>cd '__REPO__/engine' &amp;&amp; '__UV__' run glint refresh &amp;&amp; exec '__UV__' run glint fund review --batch</string>
     </array>
 
     <key>StartCalendarInterval</key>

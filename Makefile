@@ -70,7 +70,7 @@ synthetic:  ## rebuild the synthetic build + web mocks
 SCHEDULE_LABEL := com.glint.refresh
 SCHEDULE_PLIST := $(HOME)/Library/LaunchAgents/$(SCHEDULE_LABEL).plist
 
-schedule-install:  ## launchd: `glint refresh` daily at 09:15 London (optional; scripts/launchd)
+schedule-install:  ## launchd: `glint refresh`, then `glint fund review --batch`, daily at 09:15 London (optional; scripts/launchd)
 	@[[ "$$(readlink /etc/localtime)" == *Europe/London ]] || \
 		echo "warning: this Mac's time zone isn't Europe/London; 09:15 is local time"
 	@mkdir -p "$(HOME)/GlintData/logs" "$(HOME)/Library/LaunchAgents"
@@ -79,7 +79,7 @@ schedule-install:  ## launchd: `glint refresh` daily at 09:15 London (optional; 
 	plutil -lint "$(SCHEDULE_PLIST)"
 	-launchctl bootout gui/$$(id -u) "$(SCHEDULE_PLIST)" 2>/dev/null
 	launchctl bootstrap gui/$$(id -u) "$(SCHEDULE_PLIST)"
-	@echo "installed: glint refresh at 09:15 daily from $(CURDIR); logs in ~/GlintData/logs"
+	@echo "installed: glint refresh, then glint fund review --batch, at 09:15 daily from $(CURDIR); logs in ~/GlintData/logs"
 
 schedule-remove:  ## remove the launchd job
 	-launchctl bootout gui/$$(id -u) "$(SCHEDULE_PLIST)"
