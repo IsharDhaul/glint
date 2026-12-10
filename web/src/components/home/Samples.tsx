@@ -144,10 +144,10 @@ export function ReportSample() {
           Build <DateText iso={buildDate(r.build_id)}>{buildDate(r.build_id)}</DateText>
         </>
       }
-      source={<>figures from the stored ADBE report, cited as it cites them; the sentences are Glint&apos;s</>}
+      source={<>figures from the stored {SAMPLE.company.ticker} report, cited as it cites them; the sentences are Glint&apos;s</>}
     >
       <p className="text-prose text-ink-soft sm:text-section">
-        Adobe&apos;s return on invested capital was <Cited lead>{formatFrac(roic.value)}</Cited>. Stock pay ran at <Cited>{formatFrac(sbc.value)}</Cited> of revenue, and buybacks took{" "}
+        {SAMPLE.company.name}&apos;s return on invested capital was <Cited lead>{formatFrac(roic.value)}</Cited>. Stock pay ran at <Cited>{formatFrac(sbc.value)}</Cited> of revenue, and buybacks took{" "}
         <Cited>{formatUsd(buybacks.value)}</Cited> of <Cited>{formatUsd(fcf.value)}</Cited> in free cash flow over the last twelve months. How long can buybacks run this close to free cash flow?
       </p>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-control bg-well px-4 py-3 text-meta">

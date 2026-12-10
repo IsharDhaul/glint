@@ -13,7 +13,8 @@ import { useReducedMotion } from "@/components/ui/motion";
 import { Provenance } from "@/components/ui/Provenance";
 import { Reveal } from "@/components/ui/Reveal";
 import { DateText } from "@/components/ui/Type";
-import { useMeta, useMetrics } from "@/lib/api/hooks";
+import { ApiError } from "@/lib/api/client";
+import { useDebates, useMeta, useMetrics, usePitches } from "@/lib/api/hooks";
 import { formatCount, formatDateEt } from "@/lib/format";
 import { AMBIENT, CURVE, DURATION } from "@/lib/motion/tokens";
 import { AskBar } from "./AskBar";
@@ -72,17 +73,14 @@ function Words({ text, className = "" }: { text: string; className?: string }) {
 /** The lead's figure: the companies in the current build, from /api/meta. Never typed in. */
 function Lead() {
   const meta = useMeta();
-  const n = meta.data?.universe_counts?.companies;
+  const n = meta.data?.universe_counts?.companies ?? null;
+  // Until the build answers, the sentence keeps its room but isn't shown, so the figure arriving
+  // moves nothing. With no count (no build, or the API down) it says "the" SEC filers: no figure.
+  const settled = !meta.isPending;
   return (
-    <p className="sky-text home-in max-w-175 text-lead text-ink-soft sm:text-lead-home" style={{ "--i": 0 } as React.CSSProperties}>
+    <p className={`sky-text home-in max-w-175 text-lead text-ink-soft sm:text-lead-home ${settled ? "" : "invisible"}`} style={{ "--i": 0 } as React.CSSProperties}>
       Nebula screens{" "}
-      {n != null ? (
-        <span className="num text-ink">{formatCount(n)}</span>
-      ) : meta.error ? (
-        "the"
-      ) : (
-        <span aria-hidden className="inline-block h-[0.9em] w-[4.6ch] translate-y-[0.1em] rounded-control bg-line" />
-      )}{" "}
+      {n != null ? <span className="num text-ink">{formatCount(n)}</span> : settled ? "the" : <span className="num">0,000</span>}{" "}
       SEC filers, writes the research and builds the pitch. Every figure links to its source.
     </p>
   );
@@ -191,12 +189,26 @@ function Proof({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
   const companies = m?.universe_counts?.companies ?? null;
   const count = metrics.data?.metrics.length ?? null;
   const filings = m?.as_of.fundamentals ?? null;
-  const failed = meta.error || metrics.error;
-  const figure = (value: ReactNode | null) => value ?? (failed ? <span title="The build's details didn't load.">—</span> : <span aria-hidden className="inline-block h-[0.8em] w-[3ch] rounded-control bg-line" />);
-  const items: { key: string; value: ReactNode | null; label: string }[] = [
-    { key: "companies", value: companies != null ? <Count value={companies} format={(v) => formatCount(Math.round(v))} progress={progress} /> : null, label: "SEC filers in this build" },
-    { key: "metrics", value: count != null ? <Count value={count} format={(v) => formatCount(Math.round(v))} progress={progress} /> : null, label: "metrics, each with its formula" },
-    { key: "filings", value: filings ? <DateText iso={filings}>{formatDateEt(filings)}</DateText> : null, label: "filings read up to" },
+  const NO_BUILD = "No build yet: run glint refresh.";
+  /** The figure; while it loads a placeholder; once answered without it, "—" and why. */
+  const figure = (value: ReactNode | null, q: { isPending: boolean; error: unknown }, why: string) => {
+    if (value != null) return value;
+    if (q.isPending) return <span aria-hidden className="inline-block h-[0.8em] w-[3ch] rounded-control bg-line" />;
+    const reason = q.error instanceof ApiError && q.error.kind === "no_build" ? NO_BUILD : q.error ? "The build's details didn't load." : why;
+    return (
+      <span title={reason}>
+        —<span className="sr-only"> ({reason})</span>
+      </span>
+    );
+  };
+  const items: { key: string; value: ReactNode; label: string }[] = [
+    {
+      key: "companies",
+      value: figure(companies != null ? <Count value={companies} format={(v) => formatCount(Math.round(v))} progress={progress} /> : null, meta, NO_BUILD),
+      label: "SEC filers in this build",
+    },
+    { key: "metrics", value: figure(count != null ? <Count value={count} format={(v) => formatCount(Math.round(v))} progress={progress} /> : null, metrics, NO_BUILD), label: "metrics, each with its formula" },
+    { key: "filings", value: figure(filings ? <DateText iso={filings}>{formatDateEt(filings)}</DateText> : null, meta, NO_BUILD), label: "filings read up to" },
   ];
   return (
     <section ref={sectionRef} aria-labelledby="proof-h" className={`${WRAP} py-20 sm:py-28`}>
@@ -209,7 +221,7 @@ function Proof({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
       <ul aria-label="From this build" className="mt-8 grid gap-4 sm:grid-cols-3">
         {items.map((f) => (
           <Reveal as="li" key={f.key} data-testid={`proof-${f.key}`} className="rounded-tile bg-paper-sky p-6 ring-1 ring-line sm:p-7">
-            <p className="num font-display text-stat font-semibold text-ink">{figure(f.value)}</p>
+            <p className="num font-display text-stat font-semibold text-ink">{f.value}</p>
             <p className="mt-2 text-label text-ink-soft">{f.label}</p>
           </Reveal>
         ))}
@@ -294,6 +306,13 @@ export function Home() {
   ]);
 
   const t = SAMPLE.company.ticker;
+  const name = SAMPLE.company.name;
+  // The sample's pitch and debate were frozen from one install's database: they open where they
+  // are stored, and anywhere else (mock mode, another install) the pitches and the room open.
+  const pitches = usePitches();
+  const debates = useDebates();
+  const pitchStored = pitches.data?.pitches.some((p) => p.id === SAMPLE.pitch.id) ?? false;
+  const debateStored = debates.data?.debates.some((d) => d.id === SAMPLE.debate.id) ?? false;
   return (
     <main>
       <style href="home-hero" precedence="default">
@@ -322,7 +341,7 @@ export function Home() {
           id="read"
           sectionRef={read}
           flip
-          you="What protects Adobe's margin?"
+          you={`What protects ${name}'s margin?`}
           title="Read with sources."
           body="The business, the numbers, the valuation and the risks. Every figure opens the filing it came from."
           link={{ href: `/research/${t}`, text: "Read the report" }}
@@ -334,12 +353,16 @@ export function Home() {
         <Scene
           id="pitch"
           sectionRef={pitch}
-          you="Pitch Adobe long"
+          you={`Pitch ${name} ${SAMPLE.pitch.direction}`}
           title="Build the pitch."
           body="Thesis, peers, valuation and risks, on slides, each figure the report's. Export to PowerPoint."
-          link={{ href: `/pitches/${SAMPLE.pitch.id}`, text: "Open the pitch" }}
+          link={{ href: "/pitches", text: "Open the pitches" }}
         >
-          <Exhibit href={`/pitches/${SAMPLE.pitch.id}`} label={`Open the ${SAMPLE.pitch.direction} pitch for ${SAMPLE.company.name}`} testId="exhibit-pitch">
+          <Exhibit
+            href={pitchStored ? `/pitches/${SAMPLE.pitch.id}` : "/pitches"}
+            label={pitchStored ? `Open the ${SAMPLE.pitch.direction} pitch for ${name}` : "Open the stored pitches"}
+            testId="exhibit-pitch"
+          >
             <PitchSample />
           </Exhibit>
         </Scene>
@@ -347,12 +370,16 @@ export function Home() {
           id="debate"
           sectionRef={debate}
           flip
-          you="Should the fund buy Adobe?"
+          you={`Should the fund buy ${name}?`}
           title="Argue the trade."
           body="An analyst proposes. A risk manager pushes back. A portfolio manager sizes it. Code checks the mandate between turns, and you approve or reject."
           link={{ href: `/fund/room?ticker=${t}&action=buy`, text: "Open the agent room" }}
         >
-          <Exhibit href={`/fund/room/${SAMPLE.debate.id}`} label={`Open the recorded debate on ${SAMPLE.company.name}`} testId="exhibit-debate">
+          <Exhibit
+            href={debateStored ? `/fund/room/${SAMPLE.debate.id}` : "/fund/room"}
+            label={debateStored ? `Open the recorded debate on ${name}` : "Open the recorded debates"}
+            testId="exhibit-debate"
+          >
             <DebateSample />
           </Exhibit>
         </Scene>

@@ -138,6 +138,53 @@ describe("ask: tickers that are also words", () => {
   });
 });
 
+describe("ask: sentences that only look like trades, sides or screens (review, WT-59)", () => {
+  it.each([
+    // Trade verbs inside a question about the company are research.
+    ["How much cash does Apple hold?", "research", { ticker: "AAPL" }],
+    ["Why does Apple buy back so many shares?", "research", { ticker: "AAPL" }],
+    ["Does Intel own a foundry?", "research", { ticker: "INTC" }],
+    ["What would Adobe add to its margin?", "research", { ticker: "ADBE" }],
+    ["Find companies that own their factories", "screen", {}],
+    // A request to trade is still one.
+    ["buy Adobe", "debate", { ticker: "ADBE", action: "buy" }],
+    ["Is Adobe a buy?", "debate", { ticker: "ADBE", action: "buy" }],
+    ["Let's sell INTC", "debate", { ticker: "INTC", action: "sell" }],
+    // "long" and "short" in ordinary phrases are not a side.
+    ["How long has Apple paid a dividend?", "research", { ticker: "AAPL" }],
+    ["Why did Intel fall short of estimates?", "research", { ticker: "INTC" }],
+    ["Does Adobe have a long history of buybacks?", "research", { ticker: "ADBE" }],
+    // A side placed like a call is one.
+    ["Long Adobe", "pitch", { ticker: "ADBE", side: "long" }],
+    ["Adobe short?", "pitch", { ticker: "ADBE", side: "short" }],
+    ["go long Intel", "pitch", { ticker: "INTC", side: "long" }],
+    ["short INTC", "pitch", { ticker: "INTC", side: "short" }],
+    // A capitalised verb or adjective beside the name, and names split by a comma.
+    ["Analyze Adobe", "research", { ticker: "ADBE" }],
+    ["Summarize Intel's moat", "research", { ticker: "INTC" }],
+    ["Is Adobe Cheap?", "research", { ticker: "ADBE" }],
+    ["Compare Adobe, Intel", "research", { ticker: "ADBE" }],
+    // A named company beats "show me", "find" and a preset's name; many companies stay a screen.
+    ["Show me Adobe's margins", "research", { ticker: "ADBE" }],
+    ["list Adobe's risks", "research", { ticker: "ADBE" }],
+    ["Find Adobe's latest 10-K", "filing", { ticker: "ADBE" }],
+    ["Is Apple quality at a reasonable price?", "research", { ticker: "AAPL" }],
+    ["Find stocks like INTC", "screen", {}],
+    ["Find Quality compounders", "screen", { preset: PRESETS[0] }],
+    // A sentence in capitals: its words are words.
+    ["SHOULD THE FUND BUY ADBE", "debate", { ticker: "ADBE", action: "buy" }],
+    ["SHOULD THE FUND BUY ADOBE", "debate", { ticker: "ADBE", action: "buy" }],
+  ] as const)("%s → %s", async (text, intent, extra) => {
+    expect(await ask(text, SOURCES)).toMatchObject({ intent, ...extra });
+  });
+
+  it("a name tried in parts still stays within the search limit", async () => {
+    searched.length = 0;
+    expect(await ask("Analyze Adobe", COUNTING)).toMatchObject({ ticker: "ADBE" });
+    expect(searched).toEqual(["Analyze Adobe", "Adobe"]);
+  });
+});
+
 describe("ask: misses are said, not guessed", () => {
   it("a name the build doesn't have stays unresolved, and the bar stays put", async () => {
     const a = await ask("Pitch Zorblax long", SOURCES);

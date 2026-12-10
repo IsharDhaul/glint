@@ -167,7 +167,7 @@ export function PromptBar({
       </form>
       {/* Room is kept for the line, so a sentence arriving never pushes the page down. It sits on a
           chip: it can carry a figure (a cost), and a figure never sits straight on the sky. */}
-      <div className="mt-3 flex min-h-14 items-start justify-center">
+      <div className="mt-3 flex min-h-24 items-start justify-center sm:min-h-14">
         <p id={statusId} role="status" aria-live="polite" className={`max-w-full rounded-control px-3 py-1.5 text-label text-ink-soft ${status ? "bg-raised-sky ring-1 ring-line" : ""}`}>
           {status}
         </p>

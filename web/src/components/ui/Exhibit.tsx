@@ -2,7 +2,7 @@
 
 import { animate, motion, type MotionValue, motionValue, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
 import Link from "next/link";
-import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { tiltToward, TILT } from "@/components/home/tilt";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { useReducedMotion } from "@/components/ui/motion";
@@ -85,6 +85,16 @@ export function Exhibit({
   const armed = hydrated && !reduced;
   useSkyFocus(outer);
 
+  // Hydrated while already on screen (a reload that kept its scroll): it stays played, before the
+  // first paint, so the sample never empties and fills again.
+  useLayoutEffect(() => {
+    if (!armed || played) return;
+    const r = outer.current?.getBoundingClientRect();
+    // Seen already: at least 40% of it on screen (one only peeking in at the bottom still plays).
+    if (r && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) > r.height * 0.4) setPlayed(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [armed]);
+
   const scale = useMotionValue(1);
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
@@ -131,9 +141,10 @@ export function Exhibit({
     }
   };
 
-  const settle = () => {
+  /** Back to rest. `force`: even while hovered or focused (another exhibit took the lift). */
+  const settle = (force = false) => {
     const s = state.current;
-    if (s.hover || s.focus || !s.active) return;
+    if (!s.active || (!force && (s.hover || s.focus))) return;
     s.active = false;
     if (lifted?.get() === id) lifted.set(null);
     if (outer.current) delete outer.current.dataset.active;
@@ -149,8 +160,13 @@ export function Exhibit({
 
   // Another exhibit lifted: this one recedes. None lifted: it comes back.
   useMotionValueEvent(lifted ?? NONE, "change", (v) => {
-    if (!lifted || state.current.active) return;
+    if (!lifted) return;
     const back = typeof v === "string" && v !== id;
+    if (state.current.active) {
+      if (!back) return;
+      // One lifted at a time: focused here, then hovered there, this one settles and recedes.
+      settle(true);
+    }
     go(dim, back ? RECEDE.opacity : 1, back ? "lift" : "settle");
     if (!reduced) go(scale, back ? RECEDE.scale : 1, back ? "lift" : "settle");
   });

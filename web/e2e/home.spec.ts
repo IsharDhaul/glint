@@ -108,6 +108,8 @@ const PRESET_URL = /\/screener\?(preset=quality-compounders$|s=)/;
 const landed = async (page: Page, where: RegExp) => {
   await expect(page).toHaveURL(where, { timeout: 15_000 });
   if (where === PRESET_URL) await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quality compounders");
+  // The room arrives by a client-side route: its form is filled all the same, and nothing starts.
+  if (/fund\/room\?/.test(where.source)) await expect(page.getByLabel("Ticker")).toHaveValue("ADBE");
 };
 
 const EXAMPLES: [string, RegExp, string][] = [
@@ -207,6 +209,13 @@ test.describe("home", () => {
     await page.keyboard.press("ControlOrMeta+k");
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // In the closing bar too: ⌘K there opens the palette, it doesn't jump back to the hero.
+    const close = page.locator("#ask-close");
+    await close.focus();
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
     // Elsewhere ⌘K still opens the palette at once.
     await page.goto("/screener?mock=ok");
     await page.waitForLoadState("networkidle");
@@ -284,6 +293,69 @@ test.describe("home exhibits (MOTION.md §7)", () => {
     await expect(ex).toHaveAttribute("data-played", "true");
     expect((await pose(page, "debate")).scale).toBeLessThan(1.002);
     await context.close();
+  });
+
+  test("no layout shift while the page loads: the lead's figure and the bar's line keep their room", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shifts: { at: number; what: string }[]; __fontsAt: number };
+      w.__shifts = [];
+      w.__fontsAt = 0;
+      // Fonts are "in" once the frame after they report loaded has been drawn: the swap can land a frame late.
+      document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(() => requestAnimationFrame(() => (w.__fontsAt = performance.now()))));
+      new PerformanceObserver((list) => {
+        // Home's own content: what is inside <main>.
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node?: Node | null }[] })[]) {
+          const moved = (e.sources ?? []).map((s) => s.node).filter((n): n is Node => !!n && !!document.querySelector("main")?.contains(n));
+          if (!e.hadRecentInput && e.value > 0 && moved.length)
+            w.__shifts.push({ at: e.startTime, what: `${e.value.toFixed(4)} ${moved.map((n) => (n instanceof Element ? n : n.parentElement)?.outerHTML?.slice(0, 120)).join(" | ")}` });
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto("/?mock=ok");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText(/^Nebula screens 300 SEC filers/)).toBeVisible();
+    await page.waitForTimeout(1500);
+    // The shell's web fonts swap in as they load and move the top bar and the headline by a hair on
+    // every page (0.006; a follow-up in docs/decisions/WT-59.md). What counts is everything after.
+    const shifts = await page.evaluate(() => {
+      const w = window as unknown as { __shifts: { at: number; what: string }[]; __fontsAt: number };
+      return w.__shifts.filter((s) => s.at > w.__fontsAt).map((s) => s.what);
+    });
+    expect(shifts).toEqual([]);
+  });
+
+  test("the samples' pitch and debate open pages that exist here: the stored ones where they are stored, else the lists", async ({ page }) => {
+    await page.goto("/?mock=ok");
+    await page.waitForLoadState("networkidle");
+    // Mock mode doesn't hold the pitch and debate the samples were frozen from.
+    const pitch = page.getByRole("link", { name: "Open the stored pitches", exact: true });
+    const debate = page.getByRole("link", { name: "Open the recorded debates", exact: true });
+    await expect(pitch).toHaveAttribute("href", "/pitches");
+    await expect(debate).toHaveAttribute("href", "/fund/room");
+    await expect(page.getByRole("link", { name: "Open the pitches", exact: true })).toHaveAttribute("href", "/pitches");
+    for (const [link, where] of [
+      [pitch, /\/pitches$/],
+      [debate, /\/fund\/room$/],
+    ] as const) {
+      await link.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(where, { timeout: 15_000 });
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await page.goBack();
+      await page.waitForLoadState("networkidle");
+    }
+  });
+
+  test("with no build: the figures say \u201c\u2014\u201d and why, and the lead names no figure", async ({ page }) => {
+    await page.goto("/?mock=nobuild");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText(/^Nebula screens the SEC filers/)).toBeVisible();
+    for (const id of ["companies", "metrics", "filings"]) {
+      const tile = page.getByTestId(`proof-${id}`);
+      await expect(tile).toContainText("—");
+      await expect(tile.locator("[title]")).toHaveAttribute("title", /./);
+    }
   });
 
   test("no layout shift from hovering the exhibits or scrolling the page", async ({ page }) => {

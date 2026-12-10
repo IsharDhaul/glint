@@ -70,8 +70,8 @@ function CostLine({ reading }: { reading: Reading }) {
   });
   const u = usage.data;
   if (!kind || !u) return null;
-  if (!u.model_available) return <> No model key is set, so nothing there can call one.</>;
-  if (kind === "debate") return <> Starting a debate there calls Nebula&apos;s agents, and a run stops at {formatUsd(u.run_budget_usd)}.</>;
+  if (!u.model_available) return <> No model key is set, so nothing there can use one.</>;
+  if (kind === "debate") return <> Starting a debate there runs Nebula&apos;s agents, and a run stops at {formatUsd(u.run_budget_usd)}.</>;
   const sections = research.data?.report?.sections.length ?? null;
   const c = costView(u, sections);
   if (c.estimate !== null)
@@ -81,7 +81,7 @@ function CostLine({ reading }: { reading: Reading }) {
         Writing its narrative costs about <span className="num text-ink">{formatUsd(c.estimate)}</span> ({formatCount(sections ?? 0)} sections at your average this month); opening it costs nothing.
       </>
     );
-  return <> Writing its narrative calls Nebula, and a run stops at {formatUsd(c.runCap)}; opening it costs nothing.</>;
+  return <> Writing its narrative asks Nebula, and a run stops at {formatUsd(c.runCap)}; opening it costs nothing.</>;
 }
 
 /** The text while the page opens (MOTION.md §9: the text always says what the sky shows). */
@@ -129,7 +129,8 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
       if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) return;
-      if (document.activeElement === input.current || document.querySelector("[role='dialog']")) return;
+      // In either bar ⌘K is the palette's; elsewhere on Home it focuses this one.
+      if (document.activeElement?.closest(".prompt-bar") || document.querySelector("[role='dialog']")) return;
       e.preventDefault();
       input.current?.focus();
     };
@@ -137,9 +138,12 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     return () => document.removeEventListener("keydown", onKey, { capture: true });
   }, [shortcut, input]);
 
+  // One request at a time: a second click while the first is still finding its page is ignored.
+  const sending = useRef(false);
   const send = async (raw: string) => {
     const t = raw.trim();
-    if (!t) return;
+    if (!t || sending.current) return;
+    sending.current = true;
     setText(t);
     let r = reading?.text === t ? reading : null;
     if (!r) {
@@ -148,6 +152,7 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
         const asked = await ask(t, s);
         r = { text: t, asked, dest: destination(asked, s.pitches) };
       } catch {
+        sending.current = false;
         setState("miss");
         setSaid("Glint's API didn't answer, so nothing was opened. Try again in a moment.");
         return;
@@ -155,6 +160,7 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
       setReading(r);
     }
     if (!r.dest.href) {
+      sending.current = false;
       setState("miss");
       setSaid(r.dest.says);
       return;

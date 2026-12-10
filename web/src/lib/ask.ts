@@ -69,9 +69,13 @@ const has = (re: RegExp, s: string) => re.test(s);
 
 const DEBATE_ASK = /\b(should (the|my|our|this) fund|should we (buy|sell|trim|add|own|hold)|debate|argue|agent room)\b/;
 const PITCH_ASK = /\b(pitch(es|ing)?|slides?|deck|powerpoint)\b/;
-const TRADE_VERB = /\b(buy|sell|trim|add to|own|hold|position in)\b/;
-// "long" and "short" as a side, not "long-term", "short list" or "in the long run".
-const SIDE_WORD = /\b(long|short)\b(?![-\s]?(term|list|run|ago|time|while|way|story|interest))/;
+// A request to trade: the sentence starts with the trade ("buy Adobe", "trim my ADBE"), asks
+// whether a company is "a buy", or names a position. "How much cash does Apple hold?" and "Why
+// does Apple buy back shares?" are questions about the company, not trades.
+const TRADE_ASK =
+  /^(?:(?:let'?s|please|i want to|i'd like to|we should|i should)\s+)?(?:buy|sell|trim|add to|exit|take a position in|open a position in)\b|\b(?:is|are)\s+\S+(?:\s+\S+)?\s+an?\s+(?:buy|sell)\b|\bposition in\b/;
+// Many companies, not one: a screen even when a company is named ("stocks like NVDA").
+const MANY = /\b(companies|stocks|names|businesses|firms|which|all)\b/;
 const SCREEN_ASK = /\b(find|screen|screener|filter|list|show me|search for|which (companies|stocks)|stocks? (with|that|under|over|trading)|companies (with|that|under|over|trading))\b/;
 // A condition: a comparison with a figure, "under 20x earnings", "ROIC above 15%", "at least 10%".
 const CONDITION = /\b(under|below|over|above|at least|at most|more than|less than|greater than|between)\s+\$?\d[\d.,]*\s*(x|%|times|percent|[kmb]n?\b|billion|million)?(\s+(earnings|sales|revenue|fcf|free cash flow|ebitda|book|growth|margin|yield))?/g;
@@ -111,7 +115,7 @@ function words(text: string): { w: string; start: number }[] {
   for (const m of text.matchAll(/\$?[A-Za-z0-9][A-Za-z0-9&'’.-]*/g)) {
     // Trailing full stops and apostrophes are punctuation ("Adobe." "Adobe's").
     const w = m[0].replace(/['’]s$/i, "").replace(/[.'’-]+$/, "");
-    if (w) out.push({ w, start: m.index });
+    if (w) out.push({ w, start: m.index + (m[0].startsWith("$") && !w.startsWith("$") ? 1 : 0) });
   }
   return out;
 }
@@ -119,6 +123,9 @@ function words(text: string): { w: string; start: number }[] {
 /** The phrases that may name a company, best first: tickers, then capitalised names, then plain words. */
 export function candidates(text: string): Candidate[] {
   const ws = words(text);
+  // A sentence written all in capitals: its words are words, not tickers (unless after `$`).
+  const lettered = ws.filter(({ w }) => /[A-Za-z]{2,}/.test(w));
+  const shouting = lettered.length >= 3 && lettered.every(({ w }) => w === w.toUpperCase());
   const tickers: Candidate[] = [];
   const names: Candidate[] = [];
   const plain: Candidate[] = [];
@@ -127,17 +134,20 @@ export function candidates(text: string): Candidate[] {
     if (run.length) names.push({ text: run.join(" "), kind: "name" });
     run = [];
   };
-  ws.forEach(({ w }, i) => {
+  ws.forEach(({ w, start }, i) => {
     const lower = w.toLowerCase();
+    // A comma, a colon or a full stop ends a name ("Compare Adobe, Intel").
+    const prev = ws[i - 1];
+    if (prev && /[,;:!?()]|\.\s/.test(text.slice(prev.start + prev.w.length, start))) flush();
     if (w.startsWith("$") && w.length > 1) {
       flush();
       tickers.push({ text: w.slice(1).toUpperCase(), kind: "ticker" });
       return;
     }
     const caps = TICKER_SHAPE.test(w) && w === w.toUpperCase() && /[A-Z]/.test(w);
-    if (caps && !NOT_TICKERS.has(w) && !QUARTER_OR_YEAR.test(w)) {
+    if (caps && !NOT_TICKERS.has(w) && !QUARTER_OR_YEAR.test(w) && !(shouting && VOCAB.has(lower))) {
       flush();
-      tickers.push({ text: w, kind: "ticker" });
+      tickers.push({ text: w, kind: shouting ? "name" : "ticker" });
       return;
     }
     const capitalised = /^[A-Z][a-z]/.test(w) || (/^[A-Z]/.test(w) && w.includes("-"));
@@ -185,13 +195,45 @@ export function presetIn(text: string, presets: readonly PresetRef[]): PresetRef
   return best?.p;
 }
 
+// "long" and "short" as a side. Not "long-term", "short list", "how long", "as long as", "fall
+// short of", "a long history": the word before and the word after rule those out.
+const NOT_SIDE_BEFORE = new Set("how as so in for too very no any the a an fall falls fell falling come comes came coming run runs ran cut cuts stop stopped sell sold".split(" "));
+const NOT_SIDE_AFTER = new Set(
+  "of on term list run ago time while way story interest before after since enough as have has had did does do will would can been haul history runway track record".split(" "),
+);
+const SIDE_CALL_BEFORE = new Set("go going get getting be stay went i'm im".split(" "));
+
+/**
+ * The side a sentence asks for, if any. `strict` (no "pitch" in the sentence): the side must also
+ * be placed like a call: first ("Long Adobe"), last ("Adobe long?"), after "go" ("go short
+ * Intel"), or right before a name or ticker ("long ADBE").
+ */
+function sideIn(text: string, strict: boolean): Side | undefined {
+  const t = text.replace(/\s+/g, " ").trim();
+  for (const m of t.matchAll(/\b(long|short)\b/gi)) {
+    const at = m.index;
+    const before = t.slice(0, at).trimEnd();
+    const after = t.slice(at + m[0].length);
+    const prev = (/([A-Za-z'’]+)$/.exec(before)?.[1] ?? "").toLowerCase();
+    const nextRaw = /^[\s-]*([$A-Za-z0-9'’.]+)/.exec(after)?.[1] ?? "";
+    const next = nextRaw.toLowerCase();
+    if (/^-/.test(after) || NOT_SIDE_BEFORE.has(prev) || NOT_SIDE_AFTER.has(next)) continue;
+    const side = m[1]!.toLowerCase() as Side;
+    if (!strict) return side;
+    const first = before === "";
+    const last = /^\s*([,.!?;:]|$)/.test(after);
+    const called = SIDE_CALL_BEFORE.has(prev);
+    const named = /^(\$|[A-Z])/.test(nextRaw);
+    if (first || last || called || named) return side;
+  }
+  return undefined;
+}
+
 /** The rules. Pure: the sentence and the preset list in, what it reads like out. */
 export function read(text: string, presets: readonly PresetRef[] = []): Reading {
   const s = text.toLowerCase().replace(/\s+/g, " ").trim();
   const preset = presetIn(s, presets);
   const conditions = [...s.matchAll(CONDITION)].map((m) => m[0].trim());
-  const sideMatch = SIDE_WORD.exec(s);
-  const side: Side | undefined = sideMatch ? (sideMatch[1] as Side) : undefined;
   const actionMatch = /\b(buy|sell|trim|add)\b/.exec(s);
   const action = (actionMatch?.[1] as Action | undefined) ?? undefined;
   const cands = candidates(text);
@@ -199,10 +241,17 @@ export function read(text: string, presets: readonly PresetRef[] = []): Reading 
 
   if (!s) return { intent: null, ...base };
   if (has(DEBATE_ASK, s) && !has(PITCH_ASK, s)) return { intent: "debate", action: action ?? "buy", ...base };
-  if (has(PITCH_ASK, s)) return { intent: "pitch", side: side ?? "long", ...base };
-  if (has(TRADE_VERB, s)) return { intent: "debate", action: action ?? "buy", ...base };
+  if (has(PITCH_ASK, s)) return { intent: "pitch", side: sideIn(text, false) ?? "long", ...base };
+  if (has(TRADE_ASK, s)) return { intent: "debate", action: action ?? "buy", ...base };
+  const side = sideIn(text, true);
   if (side && cands.length) return { intent: "pitch", side, ...base };
-  if (preset || has(SCREEN_ASK, s) || conditions.length) return { intent: "screen", ...(preset ? { preset } : {}), ...base };
+  // One company named (not a word of the preset's name): its report or filing, even after "show
+  // me" or "find" ("Show me Adobe's margins"), unless the sentence asks about many.
+  const inPreset = preset ? norm(preset.name) : "";
+  const named = cands.some((c) => c.kind !== "word" && !inPreset.includes(norm(c.text)));
+  const many = has(MANY, s) || conditions.length > 0;
+  if (named && has(FILING_ASK, s)) return { intent: "filing", ...base };
+  if ((preset || has(SCREEN_ASK, s) || conditions.length) && (!named || many)) return { intent: "screen", ...(preset ? { preset } : {}), ...base };
   if (has(FILING_ASK, s)) return { intent: "filing", ...base };
   // A name or a ticker reads as research on its own; a plain lower-case word only beside a question.
   if (cands.some((c) => c.kind !== "word") || has(RESEARCH_ASK, s)) return { intent: "research", ...base };
@@ -223,6 +272,26 @@ export function accepts(c: Candidate, hit: Hit): boolean {
   return (hit.match === "name_prefix" || hit.match === "exact") && name.startsWith(phrase);
 }
 
+/** The most company searches one request makes. */
+export const MAX_SEARCHES = 4;
+
+/**
+ * A name, then its shorter runs of words: a capitalised verb or adjective can join a company's
+ * name ("Analyze Adobe", "Is Adobe Cheap?"). Longest first; at equal length, the later words
+ * first, because the extra word is usually the sentence's first.
+ */
+function parts(c: Candidate): Candidate[] {
+  const ws = c.text.split(" ");
+  if (c.kind !== "name" || ws.length < 2) return [c];
+  const out: Candidate[] = [c];
+  for (let n = ws.length - 1; n >= 1; n--)
+    for (let i = ws.length - n; i >= 0; i--) {
+      const text = ws.slice(i, i + n).join(" ");
+      if (!/^\d+$/.test(text)) out.push({ text, kind: "name" });
+    }
+  return out;
+}
+
 /**
  * Ask: read the sentence, then find the company it names through the company search. The same
  * signature can later be answered by a model; callers never see the difference.
@@ -236,7 +305,7 @@ export async function ask(text: string, sources: AskSources): Promise<Asked> {
   if (!r.intent || !NEEDS_COMPANY.includes(r.intent)) return out;
   // Plain lower-case words are tried only when nothing was written like a name or a ticker.
   const strong = r.candidates.filter((c) => c.kind !== "word");
-  const tries = (strong.length ? strong : r.candidates).slice(0, 4);
+  const tries = (strong.length ? strong : r.candidates).flatMap(parts).slice(0, MAX_SEARCHES);
   for (const c of tries) {
     const hits = await sources.search(c.text);
     const hit = hits.find((h) => accepts(c, h));
