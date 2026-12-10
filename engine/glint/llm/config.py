@@ -10,6 +10,7 @@ model, because it was chosen for that purpose (docs/decisions/WT-68.md).
 """
 
 from dataclasses import dataclass
+from datetime import time
 from pathlib import Path
 from typing import Literal
 
@@ -33,6 +34,9 @@ class GatewayConfig:
     context_ttl: Literal["5m", "1h"]
     ladder: Thresholds
     batch_price_fraction: float | None  # share of list price a batched call pays (WT-68)
+    batch_purposes: tuple[str, ...]  # purposes that may batch (NEBULA.md N7)
+    batch_deadline: time | None  # New York time: results not back by then are asked live
+    batch_poll_seconds: int | None
     mode: LlmMode
     cache_dir: Path
     api_key: str | None
@@ -58,6 +62,9 @@ class GatewayConfig:
             context_ttl=cfg.cache.context_ttl,
             ladder=Thresholds(cfg.ladder.reduce_usd, cfg.ladder.essential_usd),
             batch_price_fraction=cfg.batch.price_fraction,
+            batch_purposes=tuple(cfg.batch.purposes),
+            batch_deadline=cfg.batch.deadline,
+            batch_poll_seconds=cfg.batch.poll_seconds,
             mode=LlmMode(settings.llm_mode),
             cache_dir=settings.llm_cache_dir,
             api_key=settings.anthropic_api_key,

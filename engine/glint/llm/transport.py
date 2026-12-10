@@ -8,12 +8,16 @@ recording no longer matches. Replay never touches the network, and a missing rec
 
 import hashlib
 import json
+from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import asdict, dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, Protocol, cast
 
 import anthropic
 from anthropic.types import Message, TextBlock
+from anthropic.types.messages import MessageBatch
 from pydantic import BaseModel
 
 from glint.core.errors import GlintError
@@ -120,21 +124,7 @@ class AnthropicTransport:
             raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
         except anthropic.APIConnectionError as exc:
             raise ModelCallError(f"API connection failed: {exc}") from exc
-        text = "".join(b.text for b in msg.content if isinstance(b, TextBlock))
-        u = msg.usage
-        written_1h = u.cache_creation.ephemeral_1h_input_tokens if u.cache_creation else 0
-        return RawResponse(
-            model=msg.model,
-            text=text,
-            stop_reason=msg.stop_reason,
-            usage=Usage(
-                input_tokens=u.input_tokens,
-                output_tokens=u.output_tokens,
-                cache_read_tokens=u.cache_read_input_tokens or 0,
-                cache_write_tokens=u.cache_creation_input_tokens or 0,
-                cache_write_1h_tokens=written_1h or 0,
-            ),
-        )
+        return _raw(msg)
 
 
 def output_schema(model: type[BaseModel]) -> dict[str, Any]:
@@ -209,3 +199,142 @@ def write_recording(folder: Path, request: Request, response: RawResponse, note:
         },
     )
     return path
+
+
+# --- Message Batches (WT-68 step 3) -------------------------------------------------------------
+
+
+class BatchStatus(StrEnum):
+    IN_PROGRESS = "in_progress"  # also "canceling": results aren't final yet
+    ENDED = "ended"
+
+
+@dataclass(frozen=True)
+class BatchResult:
+    """One request's outcome: a response, or why there is none (errored, canceled, expired)."""
+
+    custom_id: str
+    response: RawResponse | None
+    error: str | None
+
+
+class BatchTransport(Protocol):
+    def submit(self, items: Sequence[tuple[str, Request]]) -> str: ...
+    def status(self, batch_id: str) -> BatchStatus: ...
+    def results(self, batch_id: str) -> list[BatchResult]: ...
+    def cancel(self, batch_id: str) -> None: ...
+
+
+class AnthropicBatchTransport:
+    """The live batch path: `messages.batches` create, retrieve, results and cancel."""
+
+    def __init__(self, api_key: str, timeout_s: float = 120.0) -> None:
+        self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout_s)
+
+    def submit(self, items: Sequence[tuple[str, Request]]) -> str:
+        requests = [{"custom_id": cid, "params": body} for cid, body in items]
+        try:
+            create = self._client.messages.batches.create  # pyright: ignore[reportUnknownMemberType]
+            batch: MessageBatch = create(requests=requests)  # pyright: ignore[reportArgumentType]
+        except anthropic.APIStatusError as exc:
+            raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
+        except anthropic.APIConnectionError as exc:
+            raise ModelCallError(f"API connection failed: {exc}") from exc
+        return batch.id
+
+    def status(self, batch_id: str) -> BatchStatus:
+        batch = self._client.messages.batches.retrieve(batch_id)
+        return BatchStatus.ENDED if batch.processing_status == "ended" else BatchStatus.IN_PROGRESS
+
+    def results(self, batch_id: str) -> list[BatchResult]:
+        out: list[BatchResult] = []
+        for item in self._client.messages.batches.results(batch_id):
+            r = item.result
+            if r.type == "succeeded":
+                out.append(BatchResult(item.custom_id, _raw(r.message), None))
+            elif r.type == "errored":
+                out.append(BatchResult(item.custom_id, None, f"errored: {r.error.error.message}"))
+            else:
+                out.append(BatchResult(item.custom_id, None, r.type))
+        return out
+
+    def cancel(self, batch_id: str) -> None:
+        with suppress(anthropic.APIStatusError):  # it may have ended since the last poll
+            self._client.messages.batches.cancel(batch_id)
+
+
+def _raw(msg: Message) -> RawResponse:
+    text = "".join(b.text for b in msg.content if isinstance(b, TextBlock))
+    u = msg.usage
+    written_1h = u.cache_creation.ephemeral_1h_input_tokens if u.cache_creation else 0
+    return RawResponse(
+        model=msg.model,
+        text=text,
+        stop_reason=msg.stop_reason,
+        usage=Usage(
+            input_tokens=u.input_tokens,
+            output_tokens=u.output_tokens,
+            cache_read_tokens=u.cache_read_input_tokens or 0,
+            cache_write_tokens=u.cache_creation_input_tokens or 0,
+            cache_write_1h_tokens=written_1h or 0,
+        ),
+    )
+
+
+class ReplayBatchTransport:
+    """A batch answered from recordings: ends at once, every result from its request's file.
+
+    The batch id is a hash of the requests' keys, so a replay is the same every time. A request
+    with no recording raises, as live replay does.
+    """
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self._batches: dict[str, list[tuple[str, Request]]] = {}
+
+    def submit(self, items: Sequence[tuple[str, Request]]) -> str:
+        keys = "".join(request_key(body) for _, body in items)
+        batch_id = "msgbatch_replay_" + hashlib.sha256(keys.encode()).hexdigest()[:16]
+        self._batches[batch_id] = list(items)
+        return batch_id
+
+    def status(self, batch_id: str) -> BatchStatus:
+        return BatchStatus.ENDED
+
+    def results(self, batch_id: str) -> list[BatchResult]:
+        replay = ReplayTransport(self.folder)
+        return [BatchResult(cid, replay.send(body), None) for cid, body in self._batches[batch_id]]
+
+    def cancel(self, batch_id: str) -> None:
+        return None
+
+
+class RecordingBatchTransport:
+    """Live, and each succeeded result saved where replay (live or batch) will look for it."""
+
+    def __init__(self, inner: BatchTransport, folder: Path) -> None:
+        self.inner = inner
+        self.folder = folder
+        self._batches: dict[str, dict[str, Request]] = {}
+
+    def submit(self, items: Sequence[tuple[str, Request]]) -> str:
+        batch_id = self.inner.submit(items)
+        self._batches[batch_id] = dict(items)
+        return batch_id
+
+    def status(self, batch_id: str) -> BatchStatus:
+        return self.inner.status(batch_id)
+
+    def results(self, batch_id: str) -> list[BatchResult]:
+        out = self.inner.results(batch_id)
+        bodies = self._batches.get(batch_id, {})
+        for r in out:
+            if r.response is not None and r.custom_id in bodies:
+                write_recording(
+                    self.folder, bodies[r.custom_id], r.response,
+                    note=f"recorded live in batch {batch_id}",
+                )  # fmt: skip
+        return out
+
+    def cancel(self, batch_id: str) -> None:
+        self.inner.cancel(batch_id)

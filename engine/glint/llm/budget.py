@@ -137,10 +137,15 @@ def check_budget(
     monthly_cap: float,
     run_cap: float,
     warn_fraction: float,
+    price_fraction: float = 1.0,
 ) -> BudgetCheck:
-    """Whether `request` may be sent, given what's already spent (including earlier attempts)."""
+    """Whether `request` may be sent, given what's already spent (including earlier attempts).
+
+    `price_fraction`: the share of list price the request pays (a batched request, WT-68)."""
     model = request["model"]
     est = estimate_cost(price, request) if price is not None else None
+    if est is not None:
+        est *= price_fraction
     if est is None:
         why = "no price" if price is None else "no cache prices, or a prompt beyond its price"
         return BudgetCheck(

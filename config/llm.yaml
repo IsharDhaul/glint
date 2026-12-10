@@ -59,11 +59,17 @@ ladder:
 
 # The Batch API (NEBULA.md N7): scheduled, independent calls only; the room you watch never
 # batches. price_fraction: a batched call pays 50% of list price on input and output
-# (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10). The purposes, the
-# deadline and the poll interval are set with the batch path (WT-68 step 3); until then nothing
-# batches, and price_fraction only prices savings in `glint llm usage`.
+# (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10).
+# purposes: the scheduled, independent calls that may batch: a holding review's analyst turn,
+# the weekly reflection (WT-67), evidence guidance labels. Work a person starts never batches.
+# deadline: New York time. Results not back by then are asked live; a batch run started after
+# it doesn't batch at all. 08:30 leaves over four hours after the 09:15 London refresh (04:15 in
+# New York); most batches end within an hour. poll_seconds: how often a waiting run asks.
 batch:
   price_fraction: 0.50
+  purposes: [agent_review, reflection, evidence_guidance]
+  deadline: "08:30:00"
+  poll_seconds: 60
 
 # Grounding (principle 10): one retry carrying the reason, then the plain view.
 retry:

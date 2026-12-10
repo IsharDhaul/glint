@@ -19,14 +19,18 @@ from pathlib import Path
 from glint.contracts.enums import LlmMode
 from glint.core.paths import Paths
 from glint.core.settings import Settings, get_settings
+from glint.llm.batch import BatchTransport
 from glint.llm.cache import AnswerCache
 from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
 from glint.llm.transport import (
+    AnthropicBatchTransport,
     AnthropicTransport,
     FillMissingTransport,
     LlmError,
+    RecordingBatchTransport,
     RecordingTransport,
+    ReplayBatchTransport,
     ReplayTransport,
     Transport,
 )
@@ -68,6 +72,26 @@ def make_transport(
         if missing_only:
             return FillMissingTransport(live, recordings_dir(suite))
         return RecordingTransport(live, recordings_dir(suite))
+    return live
+
+
+def make_batch_transport(cfg: GatewayConfig, suite: str | None) -> BatchTransport | None:
+    """The Message Batches transport for the configured mode (WT-68), the same rules as
+    `make_transport`: replay from recordings under pytest, live with a key, recorded on request.
+    None: no model is reachable (live, no key), so nothing batches."""
+    if under_pytest() and cfg.mode is not LlmMode.REPLAY:
+        raise LlmError("tests replay recordings: open the gateway with GLINT_LLM_MODE=replay")
+    if cfg.mode is LlmMode.REPLAY:
+        if suite is None:
+            raise LlmError("replay mode needs a suite of recordings")
+        return ReplayBatchTransport(recordings_dir(suite))
+    live = AnthropicBatchTransport(cfg.api_key) if cfg.api_key else None
+    if cfg.mode is LlmMode.RECORD:
+        if live is None:
+            raise LlmError("record mode calls the API: set ANTHROPIC_API_KEY")
+        if suite is None:
+            raise LlmError("record mode needs a suite to save recordings into")
+        return RecordingBatchTransport(live, recordings_dir(suite))
     return live
 
 

@@ -37,6 +37,7 @@ from glint.contracts.llm import GroundingResult
 from glint.contracts.user import LlmCallRow, LlmLadderEventRow
 from glint.core.log import get_logger, log_event
 from glint.llm import ladder
+from glint.llm.batch import BatchCollected, BatchRun, Prefetch
 from glint.llm.budget import (
     BudgetCheck,
     Verdict,
@@ -60,6 +61,7 @@ from glint.llm.transport import (
     Transport,
     Usage,
     output_schema,
+    request_key,
 )
 from glint.user.db import UserDatabase, new_id
 
@@ -187,7 +189,7 @@ def parse_answer[T: BaseModel](raw: RawResponse, schema: type[T]) -> tuple[T | N
 
 
 @dataclass(frozen=True)
-class _Call:
+class PreparedCall:
     """Everything one `complete` was asked, resolved (model, max_tokens, owner)."""
 
     purpose: str
@@ -233,6 +235,8 @@ class _Tally:
     row_id: str | None = None  # the call's llm_calls row, written when the first send is reserved
     created_at: datetime | None = None
     pending: float = 0.0  # the reserved estimate for a request whose actual cost isn't known yet
+    batch_id: str | None = None  # the Message Batch the first attempt went through (WT-68)
+    price_fraction: float = 1.0  # the share of list price that attempt paid
 
 
 class Gateway:
@@ -252,6 +256,8 @@ class Gateway:
         self.user_db = user_db
         self.cache = cache
         self.clock = clock
+        self.collector: BatchRun | None = None  # set while a batch is collecting (WT-68)
+        self._prefetched: dict[str, Prefetch] = {}  # request key → a batch's answer
 
     def complete[T: BaseModel](
         self,
@@ -277,11 +283,56 @@ class Gateway:
         `work` says what the call is part of: near the cap the spend ladder holds back optional
         work (`glint.llm.ladder`). The default, work a person started, is never held back.
         """
+        call = self.prepare(
+            purpose=purpose,
+            prompt=prompt,
+            inputs=inputs,
+            schema=schema,
+            model_role=model_role,
+            surface=surface,
+            context=context,
+            run_id=run_id,
+            ref_kind=ref_kind,
+            ref_id=ref_id,
+        )
+        rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
+        tally = _Tally()
+        hit = self._from_cache(call, schema, rules, tally)
+        if hit is not None:
+            return hit  # an answer-cache hit costs nothing, so the ladder lets it through
+        collector = self.collector
+        if collector is not None and collector.batchable(purpose, work):
+            collector.queue(call, work)
+            raise BatchCollected(purpose)
+        held = self.hold(work, purpose=purpose, run_id=run_id, ref_kind=ref_kind, ref_id=ref_id)
+        if held is not None:
+            return self._finish(call, tally, None, PlainReason.SPEND_LADDER, message=held.message)
+        if self.transport is None:
+            return self._finish(
+                call, tally, None, PlainReason.NO_API_KEY, message="no ANTHROPIC_API_KEY"
+            )
+        return self._ask(call, schema, rules, tally, self.transport)
+
+    def prepare(
+        self,
+        *,
+        purpose: str,
+        prompt: Prompt,
+        inputs: Mapping[str, Any],
+        schema: type[BaseModel],
+        model_role: ModelRole,
+        surface: LlmSurface,
+        context: Mapping[str, Any] | None = None,
+        run_id: str | None = None,
+        ref_kind: str | None = None,
+        ref_id: str | None = None,
+    ) -> PreparedCall:
+        """Everything a call will send, resolved (model, max_tokens, TTL, owner); sends nothing."""
         if surface is LlmSurface.TOOL:
             sent = numeric_inputs({"inputs": inputs, "context": context or {}})
             if sent:
                 raise ValueError(f"the tool surface sends no company numbers; got {sent}")
-        call = _Call(
+        return PreparedCall(
             purpose=purpose,
             prompt=prompt,
             inputs=inputs,
@@ -304,19 +355,73 @@ class Gateway:
             ),
             ttl=self.cfg.context_ttl,
         )
-        rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
+
+    # --- the batch path (WT-68 step 3; glint.llm.batch) ---------------------------------------
+
+    def cached(self, call: PreparedCall) -> bool:
+        """The answer cache holds an answer for this call (the gateway would read it)."""
+        if self.cache is None or self.cfg.mode is LlmMode.RECORD:
+            return False
+        return self.cache.get(call.cache_key) is not None
+
+    def would_hold(self, work: Work) -> bool:
+        """The spend ladder would hold `work` back now (no event is written)."""
+        if work is Work.REQUESTED:
+            return False
+        with closing(self.user_db.connect()) as con:
+            spent = month_to_date(con, self.user_db.ensure().id, self.clock())
+        return ladder.check(work, spent, self.cfg.ladder) is not None
+
+    def reserve_batched(
+        self, call: PreparedCall, request: Request, price_fraction: float
+    ) -> tuple[str, datetime, float] | None:
+        """Reserve a batched call at the batch price: (row id, created_at, estimate), or None
+        when the caps or the price refuse it (it then runs live, and is refused there). The row
+        is a reservation like a live call's: attempts 0 until an answer is used."""
         tally = _Tally()
-        hit = self._from_cache(call, schema, rules, tally)
-        if hit is not None:
-            return hit  # an answer-cache hit costs nothing, so the ladder lets it through
-        held = self.hold(work, purpose=purpose, run_id=run_id, ref_kind=ref_kind, ref_id=ref_id)
-        if held is not None:
-            return self._finish(call, tally, None, PlainReason.SPEND_LADDER, message=held.message)
-        if self.transport is None:
-            return self._finish(
-                call, tally, None, PlainReason.NO_API_KEY, message="no ANTHROPIC_API_KEY"
+        price = self.cfg.prices.get(call.model)
+        budget = self._reserve(price, request, call, tally, price_fraction)
+        if budget.verdict is not Verdict.OK:
+            return None
+        assert tally.row_id is not None and tally.created_at is not None
+        return tally.row_id, tally.created_at, tally.pending
+
+    def release(self, row_ids: list[str]) -> None:
+        """Drop reservations for a batch that was never submitted: nothing was sent."""
+        with closing(self.user_db.connect()) as con:
+            con.executemany("DELETE FROM llm_calls WHERE id = ?", [(i,) for i in row_ids])
+
+    def mark_batched(self, row_ids: list[str], batch_id: str) -> None:
+        with closing(self.user_db.connect()) as con:
+            con.executemany(
+                "UPDATE llm_calls SET batch_id = ? WHERE id = ?", [(batch_id, i) for i in row_ids]
             )
-        return self._ask(call, schema, rules, tally, self.transport)
+
+    def prefetch(self, answers: Mapping[str, Prefetch]) -> None:
+        """A batch's results: the next call sending exactly that request uses it first."""
+        self._prefetched.update(answers)
+
+    def settle_unused(self, prefetches: list[Prefetch]) -> None:
+        """Settle the rows of batched answers nobody asked for, and forget them."""
+        with closing(self.user_db.connect()) as con:
+            for f in prefetches:
+                key = next((k for k, v in self._prefetched.items() if v is f), None)
+                if key is None:
+                    continue  # used: its call settled it
+                del self._prefetched[key]
+                if f.response is not None:  # billed, never read
+                    u = f.response.usage
+                    cost = actual_cost(self.cfg.prices[f.model], u) * f.price_fraction
+                    con.execute(
+                        "UPDATE llm_calls SET cost_usd = ?, input_tokens = ?, output_tokens = ?,"
+                        " cache_read_tokens = ?, cache_write_tokens = ?,"
+                        " cache_write_1h_tokens = ?, attempts = 1 WHERE id = ?",
+                        (cost, u.input_tokens, u.output_tokens, u.cache_read_tokens,
+                         u.cache_write_tokens, u.cache_write_1h_tokens, f.row_id),
+                    )  # fmt: skip
+                elif f.returned:  # errored: not billed
+                    con.execute("UPDATE llm_calls SET cost_usd = 0 WHERE id = ?", (f.row_id,))
+                # never returned: the estimate stays (what was billed is unknown)
 
     def hold(
         self,
@@ -362,7 +467,7 @@ class Gateway:
 
     def _ask[T: BaseModel](
         self,
-        call: _Call,
+        call: PreparedCall,
         schema: type[T],
         rules: GroundingRules,
         tally: _Tally,
@@ -380,7 +485,7 @@ class Gateway:
 
     def _attempts[T: BaseModel](
         self,
-        call: _Call,
+        call: PreparedCall,
         schema: type[T],
         rules: GroundingRules,
         tally: _Tally,
@@ -391,29 +496,39 @@ class Gateway:
         feedback: tuple[str, str] | None = None
         for attempt in range(1, self.cfg.max_attempts + 1):
             request = call.request(feedback)
-            budget = self._reserve(price, request, call, tally)
-            tally.warned = tally.warned or budget.warn
-            if budget.verdict is not Verdict.OK:
-                partial = _grounding(tally, None) if tally.attempts else None
-                reason = _BUDGET_REASONS[budget.verdict]
-                return self._finish(
-                    call, tally, None, reason, grounding=partial, message=budget.message
-                )
-            if budget.warn:
-                log_event(log, "llm_budget_warning", month_usd=budget.month_usd)
-            tally.attempts = attempt
-            started = time.perf_counter()
-            try:
-                raw = transport.send(request)
-            except ModelCallError as exc:
-                tally.pending = 0.0  # a failed request isn't billed
-                return self._finish(call, tally, None, PlainReason.MODEL_ERROR, message=str(exc))
-            finally:
-                tally.latency_s += time.perf_counter() - started
-            assert price is not None  # the budget check refuses an unpriced model
-            tally.usage = tally.usage + raw.usage
-            tally.cost += actual_cost(price, raw.usage)
-            tally.pending = 0.0
+            raw = self._prefetched_answer(request, tally) if attempt == 1 else None
+            if raw is None:
+                budget = self._reserve(price, request, call, tally)
+                tally.warned = tally.warned or budget.warn
+                if budget.verdict is not Verdict.OK:
+                    partial = _grounding(tally, None) if tally.attempts else None
+                    reason = _BUDGET_REASONS[budget.verdict]
+                    return self._finish(
+                        call, tally, None, reason, grounding=partial, message=budget.message
+                    )
+                if budget.warn:
+                    log_event(log, "llm_budget_warning", month_usd=budget.month_usd)
+                tally.attempts = attempt
+                started = time.perf_counter()
+                try:
+                    raw = transport.send(request)
+                except ModelCallError as exc:
+                    tally.pending = 0.0  # a failed request isn't billed
+                    return self._finish(
+                        call, tally, None, PlainReason.MODEL_ERROR, message=str(exc)
+                    )
+                finally:
+                    tally.latency_s += time.perf_counter() - started
+                assert price is not None  # the budget check refuses an unpriced model
+                tally.usage = tally.usage + raw.usage
+                tally.cost += actual_cost(price, raw.usage)
+                tally.pending = 0.0
+            else:
+                assert price is not None  # it was reserved, so it was priced
+                tally.attempts = 1
+                tally.usage = tally.usage + raw.usage
+                tally.cost += actual_cost(price, raw.usage) * tally.price_fraction
+                tally.pending = 0.0
             if raw.stop_reason == "refusal":
                 return self._finish(call, tally, None, PlainReason.REFUSAL, message="refused")
             answer, why = parse_answer(raw, schema)
@@ -430,8 +545,23 @@ class Gateway:
             call, tally, None, PlainReason.GROUNDING_FAILED, grounding=grounding, message=message
         )
 
+    def _prefetched_answer(self, request: Request, tally: _Tally) -> RawResponse | None:
+        """The batch's answer to exactly this request, adopting its reserved row; None to ask
+        live. A result that never came back is charged at its estimate first (billing unknown).
+        """
+        pre = self._prefetched.pop(request_key(request), None)
+        if pre is None:
+            return None
+        tally.row_id, tally.created_at, tally.batch_id = pre.row_id, pre.created_at, pre.batch_id
+        tally.price_fraction = pre.price_fraction
+        if pre.response is not None:
+            return pre.response
+        if not pre.returned:
+            tally.cost += pre.estimate_usd
+        return None
+
     def _from_cache[T: BaseModel](
-        self, call: _Call, schema: type[T], rules: GroundingRules, tally: _Tally
+        self, call: PreparedCall, schema: type[T], rules: GroundingRules, tally: _Tally
     ) -> Completion[T] | None:
         """A stored answer that still passes today's checks, for $0; else None (a miss)."""
         if self.cache is None or self.cfg.mode is LlmMode.RECORD:
@@ -451,7 +581,7 @@ class Gateway:
         )
         return self._finish(call, tally, answer, None, grounding=grounding)
 
-    def _to_cache(self, call: _Call, answer: BaseModel, attempts: int) -> None:
+    def _to_cache(self, call: PreparedCall, answer: BaseModel, attempts: int) -> None:
         if self.cache is None:
             return
         self.cache.put(
@@ -465,7 +595,7 @@ class Gateway:
 
     def _finish[T: BaseModel](
         self,
-        call: _Call,
+        call: PreparedCall,
         tally: _Tally,
         answer: T | None,
         reason: PlainReason | None,
@@ -496,7 +626,9 @@ class Gateway:
             messages=[message] if message else [],
         )
 
-    def _row(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> LlmCallRow:
+    def _row(
+        self, call: PreparedCall, tally: _Tally, grounding: GroundingResult | None
+    ) -> LlmCallRow:
         """The call's one `llm_calls` row as it stands: known cost plus any reservation."""
         assert tally.row_id is not None and tally.created_at is not None
         return LlmCallRow(
@@ -522,14 +654,20 @@ class Gateway:
             ref_id=call.ref_id,
             created_at=tally.created_at,
             cache_write_1h_tokens=tally.usage.cache_write_1h_tokens,
+            batch_id=tally.batch_id,
         )
 
-    def _settle(self, call: _Call, tally: _Tally, grounding: GroundingResult | None) -> None:
+    def _settle(self, call: PreparedCall, tally: _Tally, grounding: GroundingResult | None) -> None:
         with closing(self.user_db.connect()) as con:
             update_call(con, self._row(call, tally, grounding))
 
     def _reserve(
-        self, price: ModelPrice | None, request: Request, call: _Call, tally: _Tally
+        self,
+        price: ModelPrice | None,
+        request: Request,
+        call: PreparedCall,
+        tally: _Tally,
+        price_fraction: float = 1.0,
     ) -> BudgetCheck:
         """Check the caps and, if the request may go, reserve its estimate, in one transaction.
 
@@ -551,6 +689,7 @@ class Gateway:
                     monthly_cap=self.cfg.monthly_budget_usd,
                     run_cap=self.cfg.run_budget_usd,
                     warn_fraction=self.cfg.warn_fraction,
+                    price_fraction=price_fraction,
                 )
                 if budget.verdict is Verdict.OK:
                     assert budget.estimate_usd is not None
