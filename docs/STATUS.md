@@ -113,5 +113,6 @@ Fix PRs on real-build findings, by owning worktree. ✅ merged.
 | #84 | WT-06 | ✅ | 2026-11-24 | fix: Strive (ASST) priced at its common stock, not the SATS preferred (`non_common_symbols`); $7.76B → $1.31B |
 | #87 | WT-06 | ✅ | 2026-11-24 | fix: Great Elm (GEG) priced at its common stock, not the GEGGL notes (`non_common_symbols`); $763.5M → $66.3M |
 | #88 | WT-03, WT-06 | ✅ | 2026-11-24 | IFRS bonds as non-current debt fallback; TSMC bonds + current financial assets summed from its 20-F (ROIC 51.3% → 39.1%); FY-history wording for share-count change and ROIC |
+| #177 | WT-26 | ✅ | 2026-12-10 | fix: a partial sale that a split leaves below one whole share is refused with a reason, never written as a zero-quantity fill (hold 2, sell 1 placed before a 10-for-1: 0.1 → 0, `IntegrityError`); the fraction stays held, a whole-position sale still sells it; no cash in lieu. The hypothesis case found in WT-62 is pinned with `@example`. Also `test_env_example_parses` no longer reads the shell's `MASSIVE_API_KEY`. docs/decisions/WT-26.md |
 
 Status: ⬜ not started · 🟨 building · 🟦 in review · ✅ merged · ⛔ blocked (say on what) · ⏸ deferred (PLAN.md §9.2) · ↪ superseded (say by what)
