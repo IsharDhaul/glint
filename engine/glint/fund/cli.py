@@ -333,6 +333,22 @@ def _detail(kind: str, p: dict[str, object]) -> str:
                 f"{ticker} · {p.get('reason')} · by {by}{at} · {n} turn{'' if n == 1 else 's'}"
                 f" · model {spent}"
             )
+        case "review":  # WT-66: the analyst's answer in a holding review
+            if not p.get("hold"):
+                said = f"{p.get('answer')} proposed"
+            elif not p.get("forced"):
+                said = f"hold ({p.get('reason')})"
+            else:
+                said = f"hold ({p.get('reason')}, by code: the analyst answered {p.get('answer')})"
+            prob = p.get("p_thesis")
+            at = f" · p_thesis {_num(prob, '.1%')} (its estimate)" if prob is not None else ""
+            shown = _count(p.get("evidence_shown"))
+            cost = p.get("cost_usd")
+            spent = f"${cost:,.4f}" if isinstance(cost, (int, float)) else "—"
+            return (
+                f"{ticker} · {said}{at} · {shown} new filing{'' if shown == 1 else 's'} shown"
+                f" · model {spent}"
+            )
         case _:
             return ""
 
@@ -346,4 +362,5 @@ def _short(ref: object) -> str:
 
 
 app.add_typer(agents_cli.run_app, name="run")
+app.add_typer(agents_cli.review_app, name="review")  # WT-66
 app.add_typer(scorecard_cli.app, name="scorecard")  # WT-63

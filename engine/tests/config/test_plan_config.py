@@ -82,9 +82,10 @@ def test_agents_config_loads_with_the_gate() -> None:
     assert (gate.min_days_since_first_decision, gate.min_reviewed_decisions) == (90, 20)
     assert cfg.debate.max_revisions == 1
     assert cfg.abstain.min_p_thesis == 0.55  # WT-64 (docs/decisions/WT-64.md)
-    # The holding-review block is a skeleton until WT-66 sets its values (principle 8).
-    assert cfg.reviews.every_days is None and cfg.reviews.max_per_session is None
-    assert cfg.reviews.regime.trend_sessions is None
+    # The holding-review block (WT-66, docs/decisions/WT-66.md): every value is set.
+    reviews = cfg.reviews.model_dump()
+    assert all(v is not None for v in (*reviews.values(), *reviews["regime"].values()))
+    assert (cfg.reviews.every_days, cfg.reviews.move_sigma) == (7, 2.0)  # the brief's start
 
 
 def test_scorecard_config_loads_and_judges_at_a_review_horizon(tmp_path: Path) -> None:

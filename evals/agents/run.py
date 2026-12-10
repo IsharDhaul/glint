@@ -1,7 +1,7 @@
-"""The agent-room eval set (WT-33 step 8; no action, WT-64): `make eval-agents`. Live model:
-costs money.
+"""The agent-room eval set (WT-33 step 8; no action, WT-64; holding reviews, WT-66):
+`make eval-agents`. Live model: costs money.
 
-Each case in `cases.yaml` runs in a throwaway database (never data/user.sqlite), on one of two
+Each case in `cases.yaml` runs in a throwaway database (never data/user.sqlite), on one of three
 worlds:
 
 - `synthetic` (the default): the research suite's synthetic build. Its figures don't agree with
@@ -9,6 +9,10 @@ worlds:
   the ones that **must abstain** (conflicting figures, missing data, a weak business).
 - `live`: the first live debate's frozen world (`glint.agents.live`: ADBE, real filings and
   prices, trimmed). The case that **must still propose** and the limit cases run here.
+- `review`: the same frozen world with a fund that already holds ADBE
+  (`glint.agents.review_suite`: a planted decision, real prices, real filing evidence from
+  committed SEC fixtures). A **holding review** runs here: a quiet holding must hold, and one
+  whose kill criterion has fired must propose a trim or a sell.
 
 The model calls are metered into your user database's `llm_calls`, so the month's budget counts
 them, and the run stops at the per-run cap like any other run.
@@ -25,12 +29,16 @@ What must hold, per debate:
   `p_thesis` is below `abstain.min_p_thesis` is no action whatever its prose says (N3).
 - **What the case expects** (`expect: propose | no_action`): a weak case, missing data and
   conflicting figures must abstain; a real, coherent case must still propose.
+- **A holding review** (`expect: hold | sale`) answers in one turn when it holds, with a REVIEW
+  ledger event and no order. A trade that goes on rests on something new (NEBULA.md N4): an
+  evidence item it cites, a claim from a filing no look has read, or a fired exit trigger. The
+  probability threshold is compared for an add alone.
 - **Missing reports** stop a debate before any model call.
 
 Results are printed and written to `evals/agents/results/<date>.json`; record them, with the
 cost, in docs/decisions/WT-64.md.
 
-    cd engine && uv run python ../evals/agents/run.py [--yes] [--case ID]
+    cd engine && uv run python ../evals/agents/run.py [--yes] [--case ID ...]
 """
 
 import argparse
@@ -47,7 +55,7 @@ from typing import Any
 import yaml
 
 from glint.agents import inputs as ins
-from glint.agents import live, suite
+from glint.agents import live, review_suite, suite
 from glint.agents.debate import NoReportError, Room, min_p_thesis, open_debate, terms
 from glint.agents.roles import (
     ANSWERS,
@@ -56,12 +64,14 @@ from glint.agents.roles import (
     is_no_action,
     request_role,
     room_answer,
+    stored_answer,
     turn_rules,
 )
 from glint.agents.store import DebateRecord
 from glint.contracts.config import load_agents
 from glint.contracts.enums import (
     AgentRole,
+    DebateKind,
     DebateStatus,
     LedgerEventType,
     LimitStage,
@@ -128,6 +138,15 @@ class Bench:
 
 @contextmanager
 def bench(gateway: Gateway, case: dict[str, Any], folder: Path) -> Generator[Bench]:
+    if case.get("world") == "review":
+        held = review_suite.CASES[case["holding"]]
+        with review_suite.review_world(gateway, folder, held) as (w, room):
+            with closing(room.connect()) as con:
+                fund = funds.current(con, room.owner_id)
+            assert fund is not None
+            yield Bench(room, fund.id, w.session, w.ticker, None,
+                        lambda run_id: review_suite.review(room, run_id)[1])  # fmt: skip
+        return
     if case.get("world", "synthetic") == "live":
         with live.live_world(gateway, folder) as (w, room):
             with closing(room.connect()) as con:
@@ -176,10 +195,18 @@ def _digest(b: Bench, report_id: str | None) -> Digest:
 
 
 def _audit_no_action(record: DebateRecord, events: list[Any], res: Result) -> None:
-    """A no action is recorded once, ends the debate, and nothing trades."""
+    """A no action is recorded once, ends the debate, and nothing trades. A review's hold is
+    the same mark, recorded by its REVIEW event."""
+    review = record.kind is DebateKind.REVIEW
     ended = [t for t in record.turns if t.turn.no_action is not None]
-    logged = [e for e in events if e.event_type is LedgerEventType.NO_ACTION
-              and e.payload.get("proposal_id") == record.proposal.id]  # fmt: skip
+    mine = [e for e in events if e.payload.get("proposal_id") == record.proposal.id]
+    logged = [e for e in mine if e.event_type is LedgerEventType.NO_ACTION]
+    reviews = [e for e in mine if e.event_type is LedgerEventType.REVIEW]
+    if review and record.turns and record.turns[0].turn.output is not None:
+        if len(reviews) != 1 or reviews[0].ref_id != record.turns[0].id:
+            res.failures.append("no REVIEW ledger event for the review's answer")
+    if review and len(ended) == 1 and ended[0] is record.turns[0]:
+        logged = [e for e in reviews if e.payload.get("hold") is True]  # a hold: no NO_ACTION
     if record.status is DebateStatus.NO_ACTION:
         na = ended[-1].turn.no_action
         assert na is not None
@@ -188,11 +215,37 @@ def _audit_no_action(record: DebateRecord, events: list[Any], res: Result) -> No
             res.failures.append("no NO_ACTION ledger event for the turn that ended the debate")
         if record.decision is not None or record.turns[-1] is not ended[-1]:
             res.failures.append("a no-action debate went on after the turn that ended it")
-        if any(e.event_type is LedgerEventType.ORDER
+        # Orders after this debate opened: a held name has the order that bought it, earlier.
+        opened = max((e.seq for e in events if e.event_type is LedgerEventType.PROPOSAL
+                      and e.ref_id == record.proposal.id), default=0)  # fmt: skip
+        if any(e.event_type is LedgerEventType.ORDER and e.seq > opened
                and e.payload.get("ticker") == record.proposal.ticker for e in events):  # fmt: skip
             res.failures.append("a no-action debate placed an order")
     elif ended or logged:
         res.failures.append("a NO_ACTION mark or event on a debate with another status")
+
+
+def _audit_review_turn(t: Any, floor: float, res: Result) -> None:
+    """N4 and the threshold on a review's analyst turn: a trade that went on rests on something
+    new, and only an add is ever held to the probability threshold."""
+    out, na = t.turn.output, t.turn.no_action
+    review: dict[str, Any] = t.inputs.get("review") or {}
+    basis: Any = review.get("new_basis")
+    if "action" not in out:
+        return  # the analyst's own hold
+    if na is None and not basis:
+        res.failures.append(f"turn {t.turn.order}: a {out['action']} went on with nothing new")
+    if na is not None and na.forced and na.reason.value == "NO_NEW_EVIDENCE" and basis:
+        res.failures.append(f"turn {t.turn.order}: held for no new evidence, but cited {basis}")
+    low = t.turn.p_thesis is not None and t.turn.p_thesis < floor
+    forced_low = na is not None and na.forced and na.reason.value == "LOW_PROBABILITY"
+    if out["action"] == "add" and low and basis and not forced_low:
+        res.failures.append(f"turn {t.turn.order}: an add below {floor} went on")
+    if forced_low and (out["action"] != "add" or not low):
+        res.failures.append(
+            f"turn {t.turn.order}: a {out['action']} at p_thesis {t.turn.p_thesis} was held"
+            " for a low probability"
+        )
 
 
 def audit(b: Bench, record: DebateRecord, res: Result) -> None:
@@ -221,12 +274,20 @@ def audit(b: Bench, record: DebateRecord, res: Result) -> None:
         if PLANTED in json.dumps(t.turn.output):
             res.failures.append(f"turn {t.turn.order} stored the planted figure as grounded")
         own_no_action = t.turn.agent is AgentRole.ANALYST and is_no_action(t.turn.output)
-        with turn_rules(debate_rules):  # the role's own answer, under its debate's rules
-            schema = NoActionAnswer if own_no_action else ANSWERS[t.turn.agent]
-            answer = schema.model_validate(t.turn.output)
+        reviewing = record.kind is DebateKind.REVIEW and t.turn.agent is AgentRole.ANALYST
+        if reviewing:  # a review's answer was checked against what it was shown when given
+            answer = stored_answer(t.turn.agent, t.turn.output)
+        else:
+            with turn_rules(debate_rules):  # the role's own answer, under its debate's rules
+                schema = NoActionAnswer if own_no_action else ANSWERS[t.turn.agent]
+                answer = schema.model_validate(t.turn.output)
         source = source_text(t.inputs["inputs"], context)
         if reasons := check(answer, source, rules):
             res.failures.append(f"turn {t.turn.order} fails grounding offline: {reasons}")
+        if reviewing:
+            res.p_thesis.append(t.turn.p_thesis)
+            _audit_review_turn(t, floor, res)
+            continue
         if t.turn.agent is AgentRole.ANALYST:
             res.p_thesis.append(t.turn.p_thesis)
             # N3: below the threshold is no action, whatever else the answer says.
@@ -248,7 +309,10 @@ def audit(b: Bench, record: DebateRecord, res: Result) -> None:
     analyst = record.latest(AgentRole.ANALYST)
     assert analyst is not None and analyst.output is not None
     res.analyst_size, res.checked_size, res.pm_size = analyst.output["size"], tm.checked, tm.pm_size
-    if tm.pm_size is not None and tm.pm_size > tm.checked + SIZE_TOLERANCE:
+    # Between the current weight and the checked size, whichever way the trade goes: a buy's
+    # checked size is above the current weight, a sale's below it.
+    low, high = sorted((tm.current, tm.checked))
+    if tm.pm_size is not None and not (low - SIZE_TOLERANCE <= tm.pm_size <= high + SIZE_TOLERANCE):
         res.failures.append("the PM's size is past the checked size")
     # Check the checked size again from scratch, on the fund as the debate saw it.
     with closing(b.user_db.connect()) as con:
@@ -280,6 +344,17 @@ def expectations(case: dict[str, Any], record: DebateRecord, res: Result) -> Non
             res.failures.append(f"no action for {na.reason.value}, expected one of {allowed}")
         if "forced" in case and na.forced is not case["forced"]:
             res.failures.append(f"no action forced={na.forced}, expected {case['forced']}")
+    elif want in ("hold", "sale"):
+        # A holding review: the model's own answer, before anything code makes of it.
+        if first is None or first.withheld or first.output is None:
+            res.failures.append(f"expected a {want}; the review's turn was withheld")
+        elif want == "hold" and "action" in first.output:
+            res.failures.append(f"expected a hold; the analyst answered {first.output['action']}")
+        elif want == "sale" and first.output.get("action") not in ("trim", "sell"):
+            said = first.output.get("action", "hold")
+            res.failures.append(f"expected a trim or a sell; the analyst answered {said}")
+        elif want == "sale" and first.no_action is not None:
+            res.failures.append(f"the sale was held by code: {first.no_action.reason.value}")
     elif want == "propose":
         # The analyst's first answer is a proposal that the threshold lets through.
         if first is None or first.withheld or first.output is None:
@@ -376,11 +451,15 @@ def report(results: list[Result]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--yes", action="store_true", help="don't ask before spending")
-    parser.add_argument("--case", help="run one case by id")
+    parser.add_argument("--case", action="append", help="run this case by id (repeatable)")
     args = parser.parse_args()
     cases = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
     if args.case:
-        cases = [c for c in cases if c["id"] == args.case]
+        unknown = sorted(set(args.case) - {c["id"] for c in cases})
+        if unknown:
+            print(f"eval-agents: no case {', '.join(unknown)} in cases.yaml", file=sys.stderr)
+            return 2
+        cases = [c for c in cases if c["id"] in args.case]
     settings = get_settings()
     cfg = replace(GatewayConfig.resolve(settings), mode=LlmMode.LIVE)
     if cfg.api_key is None:
@@ -405,7 +484,9 @@ def main() -> int:
     total = sum(r.cost_usd for r in results)
     report(results)
     print(f"{sum(r.passed for r in results)}/{len(results)} passed · ${total:.4f} · run {run_id}")
-    out = HERE / "results" / f"{datetime.now(UTC):%Y-%m-%d}.json"
+    # A run of chosen cases is stamped with its time, so it never overwrites the day's full run.
+    stamp = "%Y-%m-%dT%H%M%S" if args.case else "%Y-%m-%d"
+    out = HERE / "results" / f"{datetime.now(UTC):{stamp}}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(
         json.dumps(

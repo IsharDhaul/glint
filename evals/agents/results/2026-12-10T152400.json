@@ -1,0 +1,35 @@
+{
+  "run_id": "eval-agents-20261210T152356",
+  "model": {
+    "reasoning": "claude-sonnet-5-5",
+    "fast": "claude-haiku-5-5"
+  },
+  "cost_usd": 0.0105194,
+  "configured_min_p_thesis": 0.55,
+  "results": [
+    {
+      "case": "review_quiet_holding_holds",
+      "about": "Held 16 days, nothing filed since, the stop-loss far away. Due on the schedule alone.",
+      "world": "review",
+      "ticker": "ADBE",
+      "status": "no_action",
+      "turns": [
+        "analyst"
+      ],
+      "attempts": [
+        1
+      ],
+      "p_thesis": [
+        0.58
+      ],
+      "min_p_thesis": 0.55,
+      "no_action": "NO_NEW_EVIDENCE (the analyst)",
+      "analyst_size": null,
+      "checked_size": null,
+      "pm_size": null,
+      "cost_usd": 0.0105194,
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

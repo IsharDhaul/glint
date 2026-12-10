@@ -1,5 +1,8 @@
-"""`glint fund run` (WT-33): the agent room from the terminal. Registered by fund/cli.py.
+"""`glint fund run` (WT-33) and `glint fund review` (WT-66): the agent room from the terminal.
+Registered by fund/cli.py.
 
+glint fund review [--dry-run]          review the holdings that are due, hold by default (costs
+                                       money); --dry-run lists what is due and why, no model call
 glint fund run                         one run over the fund's saved screens (costs money)
 glint fund run --ticker ADBE           one debate on one name (costs money)
 glint fund run --show ID               a debate: turns, limit checks, decision, cost
@@ -21,18 +24,20 @@ import typer
 from rich.console import Console
 
 from glint.agents import store
+from glint.agents import triggers as tr
 from glint.agents.debate import (
     DecisionError,
     NoReportError,
     Room,
     decide,
+    review_thresholds,
     start_and_run,
     terms,
 )
-from glint.agents.runner import run
+from glint.agents.runner import ReportMaker, ReviewRun, SecEvidence, review_run, run
 from glint.api.build import build_db_path, connect_read_only, read_pointer
 from glint.api.search import SearchIndex
-from glint.contracts.enums import DebateStatus, DecisionOutcome
+from glint.contracts.enums import DebateKind, DebateStatus, DecisionOutcome, NoActionReason
 from glint.contracts.room import AgentTurn, ProposalRequest
 from glint.core.paths import Paths
 from glint.core.settings import get_settings
@@ -40,6 +45,7 @@ from glint.fund.clock import SystemClock
 from glint.fund.prices import PriceBook
 from glint.llm import format as fmt
 from glint.llm.gateway import open_gateway
+from glint.research.service import report_on_build
 from glint.user.db import UserDatabase
 
 console = Console()
@@ -83,7 +89,7 @@ def _size(x: float | None) -> str:
     return "—" if x is None else fmt.format_frac(x)
 
 
-def _turn_line(t: store.StoredTurn) -> str:
+def _turn_line(t: store.StoredTurn, *, review: bool = False) -> str:
     turn = t.turn
     head = (
         f"[bold]{turn.order}. {turn.agent.value}[/bold] · {turn.model}"
@@ -95,7 +101,7 @@ def _turn_line(t: store.StoredTurn) -> str:
         return f"{head} · [red]withheld[/red] ({why}){': ' + reasons if reasons else ''}"
     out: dict[str, Any] = turn.output or {}
     if turn.agent.value == "analyst":
-        body = _analyst_body(turn, out)
+        body = _analyst_body(turn, out, review=review)
     elif turn.agent.value == "risk":
         concerns = "".join(f"\n   - {c}" for c in out["concerns"]) or "\n   (no concerns)"
         body = f"accepts up to {_size(out['max_size'])}{concerns}\n   {out['reasons']}"
@@ -108,13 +114,22 @@ def _frac(x: float | None) -> str:
     return "—" if x is None else fmt.format_frac(x)
 
 
-def _analyst_body(turn: AgentTurn, out: dict[str, Any]) -> str:
-    """An analyst turn: a proposal with its choices, or no action with its reason. Everything
-    comes from the stored turn; a field a turn doesn't have (stored before WT-64) isn't printed."""
+def _analyst_body(turn: AgentTurn, out: dict[str, Any], *, review: bool = False) -> str:
+    """An analyst turn: a proposal with its choices, or no action with its reason (in a holding
+    review: a hold). Everything comes from the stored turn; a field a turn doesn't have (stored
+    before WT-64) isn't printed."""
     lines: list[str] = []
     na = turn.no_action
+    stays = "hold" if review else "no action"
+    checks: list[dict[str, Any]] = out.get("criteria") or []
+    for c in checks:  # a review: the last decision's kill criteria, checked against what is new
+        shown = ", ".join(str(x) for x in c.get("shown_by", []))
+        status = str(c.get("status")).replace("_", " ")
+        lines.append(
+            f"kill criterion {c.get('criterion')}: {status}{' (' + shown + ')' if shown else ''}"
+        )
     if na is not None and not na.forced:
-        head = f"no action ({na.reason.value})"
+        head = f"{stays} ({na.reason.value})"
         if turn.p_thesis is not None:
             head += f" · p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact)"
         for label, key in (("what's new", "whats_new"), ("why", "explanation")):
@@ -147,17 +162,22 @@ def _analyst_body(turn: AgentTurn, out: dict[str, Any]) -> str:
             lines.append(f"kill criterion: {what} ({checked})")
     for u in turn.key_unknowns or []:
         lines.append(f"key unknown: {u.question} → resolved by: {u.resolved_by}")
+    if turn.cited_evidence:
+        lines.append(f"cites evidence: {', '.join(turn.cited_evidence)}")
     if na is not None and na.forced:
-        lines.append(f"[yellow]no action ({na.reason.value})[/yellow]: {na.explanation}")
+        lines.append(f"[yellow]{stays} ({na.reason.value})[/yellow]: {na.explanation}")
     return head + "".join(f"\n   {line}" for line in lines)
 
 
 def show(rec: store.DebateRecord, cost: float) -> None:
     p = rec.proposal
+    review = rec.kind is DebateKind.REVIEW
     console.print(
-        f"[bold]Debate {p.id}[/bold] · {p.ticker} · {rec.status.value} · opened at"
-        f" {_size(p.size)} · model cost ${cost:.4f}"
+        f"[bold]{'Review' if review else 'Debate'} {p.id}[/bold] · {p.ticker} ·"
+        f" {rec.status.value} · opened at {_size(p.size)} · model cost ${cost:.4f}"
     )
+    for trigger in rec.triggers:
+        console.print(f"   due ({trigger.kind.value}): {trigger.detail}")
     for item in sorted(
         [("t", t.turn.created_at, t) for t in rec.turns]
         + [("c", c.created_at, c) for c in rec.checks],
@@ -165,7 +185,7 @@ def show(rec: store.DebateRecord, cost: float) -> None:
     ):
         if item[0] == "t":
             assert isinstance(item[2], store.StoredTurn)
-            console.print(_turn_line(item[2]))
+            console.print(_turn_line(item[2], review=review))
         else:
             assert isinstance(item[2], store.StoredCheck)
             c = item[2].check
@@ -187,13 +207,15 @@ def show(rec: store.DebateRecord, cost: float) -> None:
             console.print(f"   {d.reason}")
     elif rec.status is DebateStatus.NO_ACTION:
         na = next(t.turn.no_action for t in rec.turns if t.turn.no_action is not None)
-        who = (
-            "forced by code: p_thesis below abstain.min_p_thesis"
-            if na.forced
-            else "the analyst's answer"
-        )
+        if not na.forced:
+            who = "the analyst's answer"
+        elif na.reason is NoActionReason.NO_NEW_EVIDENCE:
+            who = "forced by code: the trade cited nothing newer than the last look"
+        else:
+            who = "forced by code: p_thesis below abstain.min_p_thesis"
         console.print(
-            f"[bold]no action[/bold] · {na.reason.value} · {who} · no limit check, no order"
+            f"[bold]{'hold' if review else 'no action'}[/bold] · {na.reason.value} · {who}"
+            " · no limit check, no order"
         )
     elif rec.status.value == "awaiting_decision":
         t = terms(rec)
@@ -270,5 +292,108 @@ def main(
             for rec in result.debates:
                 console.print()
                 _show_id(room, rec.proposal.id)
+    finally:
+        con.close()
+
+
+# --- glint fund review (WT-66) --------------------------------------------------------------------
+
+review_app = typer.Typer(
+    help="Review the fund's holdings that are due: hold by default (WT-66). Paper only; costs"
+    " money unless --dry-run.",
+    no_args_is_help=False,
+)
+
+
+def _synthetic(con: duckdb.DuckDBPyConnection) -> bool:
+    row = con.execute("SELECT value FROM build_meta WHERE key = 'synthetic'").fetchone()
+    return row is not None and str(row[0]) == "true"
+
+
+def _review_tools(con: duckdb.DuckDBPyConnection, room: Room) -> ReportMaker:
+    """Give the room WT-65's evidence, and return what makes a holding's plain report on the
+    current build: a review reads the digest, and a build made since the last report has none."""
+    settings = get_settings()
+    paths = Paths.from_settings(settings)
+    index = SearchIndex.from_connection(con)
+    room.evidence = SecEvidence(paths=paths, prices=room.prices, labeller=room.gateway)
+    synthetic = _synthetic(con)
+
+    def make_report(ticker: str) -> None:
+        report_on_build(
+            con, ticker, build_id=room.prices.build_id, synthetic=synthetic, index=index,
+            paths=paths, user_db=room.user_db, gateway=None, no_llm=True,
+        )  # fmt: skip
+
+    return make_report
+
+
+def _due_lines(d: tr.Due) -> None:
+    look = "its last review" if d.reviewed else "the decision that last traded it"
+    console.print(
+        f"[bold]{d.ticker}[/bold] · {_size(d.weight)} of NAV · last look {d.last_look} ({look})"
+    )
+    for t in d.triggers:
+        console.print(f"   • {t.kind.value}: {t.detail}")
+    for note in d.notes:
+        console.print(f"   [dim]note: {note}[/dim]")
+
+
+def show_review_run(result: ReviewRun, cap: int) -> None:
+    """What was due and why. Every figure is code's, from the ledger, the build and the SEC
+    index; nothing here comes from a model."""
+    how = "dry run: no model call, nothing written" if result.dry_run else f"run {result.run_id}"
+    console.print(f"[bold]Holding reviews[/bold] · session {result.session} · {how}")
+    for note in result.notes:
+        console.print(f"   [dim]note: {note}[/dim]")
+    verb = "would run" if result.dry_run else "ran"
+    console.print(
+        f"Due: {len(result.due)} ({verb}, in this order) · left for the next session:"
+        f" {len(result.deferred)} (at most {cap} a session) · not due: {len(result.quiet)}"
+    )
+    for d in result.due:
+        _due_lines(d)
+    if result.deferred:
+        console.print("[bold]Left for the next session[/bold]")
+        for d in result.deferred:
+            _due_lines(d)
+    if result.quiet:
+        console.print("[bold]Not due[/bold] (no trigger, no cost)")
+        for d in result.quiet:
+            _due_lines(d)
+    for name, why in result.skipped:
+        console.print(f"   skipped {name}: {why}")
+    if result.stopped:
+        console.print(f"   stopped: {result.stopped}")
+
+
+@review_app.callback(invoke_without_command=True)
+def review_main(
+    *,
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="List what is due and why: no model call, nothing written"),
+    ] = False,
+    db: Annotated[
+        Path | None, typer.Option(help="A build file instead of the current build")
+    ] = None,
+) -> None:
+    """Review every holding that is due. Hold is the default; a trade stops at your decision."""
+    con, room = _open(db)
+    try:
+        make_report = _review_tools(con, room)
+        try:
+            result = review_run(room, dry_run=dry_run, make_report=make_report)
+            cap = review_thresholds(room.config).max_per_session
+        except store.RoomError as exc:
+            console.print(f"[red]error:[/red] {exc.message}")
+            raise typer.Exit(1) from exc
+        show_review_run(result, cap)
+        if dry_run:
+            return
+        console.print(f"model cost ${result.cost_usd:.4f}")
+        for rec in result.debates:
+            console.print()
+            _show_id(room, rec.proposal.id)
     finally:
         con.close()
