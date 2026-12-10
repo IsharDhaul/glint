@@ -6,7 +6,7 @@ from dataclasses import replace
 import duckdb
 
 from glint.agents import store
-from glint.agents.debate import open_debate, run_debate
+from glint.agents.debate import open_debate, run_debate, start_and_run
 from glint.agents.events import stream, timeline
 from glint.agents.runner import run
 from glint.contracts.enums import AgentRole, DebateStatus
@@ -14,6 +14,7 @@ from glint.contracts.room import ProposalRequest
 from glint.contracts.screen import Screen
 from glint.user.repos import SavedScreens
 from tests.agents.conftest import Setup, analyst_answer, claim, happy, pm_answer, risk_answer
+from tests.llm.test_budget import spend
 
 
 def save_screen(s: Setup) -> None:
@@ -67,6 +68,46 @@ def test_the_run_stops_at_the_run_budget(setup: Setup, cur: duckdb.DuckDBPyConne
     assert turn.turn.withheld and turn.inputs["withheld_because"] == "run_budget"
     assert result.stopped is not None and "budget" in result.stopped
     assert s.transport.sent == []  # refused before anything was sent
+
+
+def _spent(s: Setup, usd: float) -> None:
+    spend(s.room.user_db, usd, at=s.room.gateway.clock())
+
+
+def test_the_spend_ladders_essential_step_stops_the_nightly_run(
+    setup: Setup, cur: duckdb.DuckDBPyConnection
+) -> None:
+    # WT-68: the run's debates are scheduled work; at $48 month to date only work a person
+    # starts runs. The run says why, sends nothing and writes one ladder event.
+    s = setup
+    save_screen(s)
+    happy(s)
+    _spent(s, 48.0)
+    result = run(s.room, cur)
+    assert result.debates == [] and s.transport.sent == []
+    assert result.stopped is not None and "essential" in result.stopped
+    with closing(s.room.connect()) as con:
+        steps = con.execute("SELECT step, ref_kind FROM llm_ladder_events").fetchall()
+    assert [tuple(r) for r in steps] == [("essential", "fund")]
+
+
+def test_at_the_reduce_step_the_nightly_run_still_debates(
+    setup: Setup, cur: duckdb.DuckDBPyConnection
+) -> None:
+    s = setup
+    save_screen(s)
+    happy(s)
+    _spent(s, 40.0)
+    result = run(s.room, cur)
+    assert [d.proposal.ticker for d in result.debates] == [s.ticker]
+
+
+def test_a_debate_a_person_starts_runs_at_the_essential_step(setup: Setup) -> None:
+    s = setup
+    happy(s)
+    _spent(s, 48.0)
+    record = start_and_run(s.room, ProposalRequest(ticker=s.ticker))  # --ticker, or the page
+    assert record.status is DebateStatus.AWAITING_DECISION and s.transport.sent
 
 
 def test_the_run_without_a_model_proposes_nothing(

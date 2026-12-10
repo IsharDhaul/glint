@@ -6,32 +6,70 @@ version: 1
 models:
   reasoning: claude-sonnet-5-5    # research narratives, pitches, agent turns
   fast: claude-haiku-5-5          # classification (the call classifier)
+  # A purpose named here uses its own model; any other uses its role's (WT-68, NEBULA.md N8).
+  # The PM turn and the weekly reflection see everything, so they get the strongest model.
+  by_purpose:
+    agent_pm: claude-opus-5-5
+    reflection: claude-opus-5-5   # WT-67's weekly reflection
 
 # List prices in USD per million tokens, with the date they were checked (PLAN.md §8, sources
 # there). null: not checked yet; the gateway refuses to estimate a call it can't price.
-# Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-04 (first-party
-# Claude API, global routing). cache_write is the 5-minute write, the only TTL the gateway uses.
-# Sonnet 5.5 cache hits are 0.05x input (footnote on that page); Haiku 5.5 uses the usual 0.1x.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10 (first-party
+# Claude API, global routing). cache_write is the 5-minute write (1.25x input), cache_write_1h the
+# one-hour write (2x input). Opus 5.5 and Sonnet 5.5 cache hits are 0.05x input (footnote on that
+# page); Haiku 5.5 uses the usual 0.1x.
 prices:
+  claude-opus-5-5:
+    input_per_mtok: 4.00
+    output_per_mtok: 20.00
+    cache_read_per_mtok: 0.20
+    cache_write_per_mtok: 5.00
+    cache_write_1h_per_mtok: 8.00
+    max_prompt_tokens: null       # one price across the 1M context
+    checked: 2026-12-10
   claude-sonnet-5-5:
     input_per_mtok: 2.00
     output_per_mtok: 10.00
     cache_read_per_mtok: 0.10
     cache_write_per_mtok: 2.50
+    cache_write_1h_per_mtok: 4.00
     max_prompt_tokens: null       # one price across the 1M context
-    checked: 2026-12-04
+    checked: 2026-12-10
   claude-haiku-5-5:
     input_per_mtok: 0.10
     output_per_mtok: 0.50
     cache_read_per_mtok: 0.01
     cache_write_per_mtok: 0.125
+    cache_write_1h_per_mtok: 0.20
     max_prompt_tokens: 100000     # above this, Haiku 5.5 costs more; the gateway refuses
-    checked: 2026-12-04
+    checked: 2026-12-10
 
 budget:
   monthly_usd: 50.00              # also set as the hard limit in the Anthropic Console (D10)
   run_usd: 1.00                   # per run (D22)
   warn_fraction: 0.80
+
+# The spend ladder (WT-68): month-to-date spend at which optional work stops, so a nightly run
+# can't walk the month into the cap. reduce: holding reviews only for names with a trigger, no
+# weekly reflection. essential: only work a person starts (a debate from the room, research, a
+# pitch). Each piece of work held back writes an llm_ladder_events row.
+ladder:
+  reduce_usd: 40.00
+  essential_usd: 48.00
+
+# The Batch API (NEBULA.md N7): scheduled, independent calls only; the room you watch never
+# batches. price_fraction: a batched call pays 50% of list price on input and output
+# (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10).
+# purposes: the scheduled, independent calls that may batch: a holding review's analyst turn,
+# the weekly reflection (WT-67), evidence guidance labels. Work a person starts never batches.
+# deadline: New York time. Results not back by then are asked live; a batch run started after
+# it doesn't batch at all. 08:30 leaves over four hours after the 09:15 London refresh (04:15 in
+# New York); most batches end within an hour. poll_seconds: how often a waiting run asks.
+batch:
+  price_fraction: 0.50
+  purposes: [agent_review, reflection, evidence_guidance]
+  deadline: "08:30:00"
+  poll_seconds: 60
 
 # Grounding (principle 10): one retry carrying the reason, then the plain view.
 retry:

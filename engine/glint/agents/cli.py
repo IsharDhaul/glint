@@ -44,7 +44,7 @@ from glint.core.settings import get_settings
 from glint.fund.clock import SystemClock
 from glint.fund.prices import PriceBook
 from glint.llm import format as fmt
-from glint.llm.gateway import open_gateway
+from glint.llm.gateway import make_batch_transport, open_gateway
 from glint.research.service import report_on_build
 from glint.user.db import UserDatabase
 
@@ -377,13 +377,22 @@ def review_main(
     db: Annotated[
         Path | None, typer.Option(help="A build file instead of the current build")
     ] = None,
+    batch: Annotated[
+        bool,
+        typer.Option(
+            "--batch",
+            help="Send the analysts' turns as one Message Batch at half price and wait for it"
+            " (until batch.deadline, New York time); for the scheduled run after the refresh",
+        ),
+    ] = False,
 ) -> None:
     """Review every holding that is due. Hold is the default; a trade stops at your decision."""
     con, room = _open(db)
     try:
         make_report = _review_tools(con, room)
+        transport = make_batch_transport(room.gateway.cfg, None) if batch and not dry_run else None
         try:
-            result = review_run(room, dry_run=dry_run, make_report=make_report)
+            result = review_run(room, dry_run=dry_run, make_report=make_report, batch=transport)
             cap = review_thresholds(room.config).max_per_session
         except store.RoomError as exc:
             console.print(f"[red]error:[/red] {exc.message}")

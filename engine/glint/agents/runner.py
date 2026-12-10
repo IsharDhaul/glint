@@ -9,6 +9,9 @@
 4. Debate each candidate until the day's quota is met (`max_proposals_per_day`, counting
    PROPOSAL events at this session) or the run's model budget is spent (D22). Every debate in a
    run shares one run id, so the gateway's per-run cap covers the whole run.
+5. The run's debates are scheduled work (WT-68): at the spend ladder's essential step the run
+   proposes nothing and says why. A debate started with `--ticker` or from the room page is
+   work a person started and still runs.
 
 Without a reachable model (no key) the run proposes nothing and says why: a debate with no
 model would only be withheld turns.
@@ -34,10 +37,13 @@ from glint.agents.debate import (
     NoReportError,
     Room,
     current_report,
+    open_review,
     review_thresholds,
+    run_debate,
     start_and_run,
     start_review,
 )
+from glint.agents.roles import REVIEW_PURPOSE
 from glint.agents.store import DebateRecord, RoomError
 from glint.agents.store import read as read_debate
 from glint.contracts.enums import DebateKind, DebateStatus, LedgerEventType, TradeAction
@@ -57,8 +63,11 @@ from glint.fund import mandate as mandates
 from glint.fund import store as funds
 from glint.fund.broker import pending_orders
 from glint.fund.prices import PriceBook
+from glint.llm.batch import BatchCollected, BatchRun, BatchTransport, deadline_at
 from glint.llm.budget import run_spent
 from glint.llm.client import Gateway, PlainReason
+from glint.llm.ladder import Work
+from glint.llm.transport import ModelCallError
 from glint.research.digest import Digest
 from glint.screen.engine import registry_for_build, run_screen
 from glint.screen.validate import InvalidScreenError
@@ -67,7 +76,7 @@ from glint.user.repos import SavedScreens
 
 BUDGET_REASONS = frozenset(
     {PlainReason.RUN_BUDGET.value, PlainReason.MONTHLY_BUDGET.value, PlainReason.UNPRICED.value,
-     PlainReason.NO_API_KEY.value}
+     PlainReason.NO_API_KEY.value, PlainReason.SPEND_LADDER.value}
 )  # fmt: skip
 
 
@@ -126,14 +135,20 @@ def proposed_this_session(
 
 def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
     """One run: debates up to the day's quota, within the run budget."""
+    try:
+        return _run(room, cur)
+    finally:
+        room.work = Work.REQUESTED  # the room goes back to work a person starts
+
+
+def _run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
     owner = room.owner_id
     run_id = room.run_id or new_id()
-    room.run_id = run_id
+    # nobody asked for these debates, so they are scheduled work: the spend ladder may stop them
+    room.run_id, room.work = run_id, Work.SCHEDULED
     session = room.clock.session()
     result = RunResult(run_id=run_id, session=session.isoformat())
-    quota = room.config.debate.max_proposals_per_day
-    if quota is None:
-        raise ValueError("max_proposals_per_day isn't set in config/agents.yaml (principle 8)")
+    quota = _quota(room)
     if room.gateway.transport is None:
         result.stopped = "no model: ANTHROPIC_API_KEY isn't set"
         return result
@@ -143,10 +158,12 @@ def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
             result.stopped = "no fund yet: start one with `glint fund init`"
             return result
         engine.advance(con, owner, fund.id, room.prices, session)
+        result.stopped = _ladder_stop(room, run_id, fund.id)
+        if result.stopped is not None:  # the fills above still happen: they cost no model call
+            return result
         found, problems = candidates(cur, con, owner)
         result.skipped.extend(problems)
-        done_today = proposed_this_session(con, owner, fund.id, session.isoformat())
-        reviewed = reviewed_this_session(con, owner, fund.id, session.isoformat())
+        done_today, reviewed = _done(con, owner, fund.id, session)
     if not found and not problems:
         result.stopped = "no candidates: save a screen first"
     for c in found:
@@ -182,6 +199,30 @@ def run(room: Room, cur: duckdb.DuckDBPyConnection) -> RunResult:
 
 
 BUDGET_SPENT = "the run's model budget is spent"
+
+
+def _quota(room: Room) -> int:
+    quota = room.config.debate.max_proposals_per_day
+    if quota is None:
+        raise ValueError("max_proposals_per_day isn't set in config/agents.yaml (principle 8)")
+    return quota
+
+
+def _done(
+    con: sqlite3.Connection, owner: str, fund_id: str, session: date
+) -> tuple[set[str], set[str]]:
+    """(CIKs proposed this session, CIKs reviewed this session)."""
+    day = session.isoformat()
+    return (
+        proposed_this_session(con, owner, fund_id, day),
+        reviewed_this_session(con, owner, fund_id, day),
+    )
+
+
+def _ladder_stop(room: Room, run_id: str, fund_id: str) -> str | None:
+    """Why the spend ladder holds the whole run back (one event), or None (WT-68)."""
+    hold = room.gateway.hold(Work.SCHEDULED, run_id=run_id, ref_kind="fund", ref_id=fund_id)
+    return None if hold is None else hold.message
 
 
 def _precheck(
@@ -490,12 +531,22 @@ def _not_yet_debated(
 
 
 def review_run(
-    room: Room, *, dry_run: bool = False, make_report: ReportMaker | None = None
+    room: Room,
+    *,
+    dry_run: bool = False,
+    make_report: ReportMaker | None = None,
+    batch: BatchTransport | None = None,
 ) -> ReviewRun:
     """Review every holding that is due, up to the session's cap, triggered names first.
 
     `dry_run`: list what is due and why. No model is asked, no document is fetched and nothing
-    is written: the fund isn't even advanced, so the list is for the book as it stands."""
+    is written: the fund isn't even advanced, so the list is for the book as it stands.
+
+    `batch` (WT-68, NEBULA.md N7): the analysts' review turns go through the Message Batches API
+    at half price. Each review is opened and run up to its analyst's call, which is queued
+    instead of sent; the batch is submitted and waited for (until `batch.deadline`, New York
+    time); then the reviews run as usual and each analyst turn takes the batch's answer as its
+    first attempt, grounded like a live one. A turn not back in time is asked live."""
     owner = room.owner_id
     run_id = room.run_id or new_id()
     room.run_id = run_id
@@ -528,14 +579,138 @@ def review_run(
     if room.gateway.transport is None:
         result.stopped = "no model: ANTHROPIC_API_KEY isn't set"
         return result
+    batch_run = _batch_for(room, batch, run_id, result)
+    opened: dict[str, tuple[ins.ReviewContext, str]] = {}  # ticker → (context, proposal id)
+    try:
+        if batch_run is not None:
+            _collect_reviews(
+                room, result, session=session, make_report=make_report, run_id=run_id,
+                batch_run=batch_run, opened=opened,
+            )  # fmt: skip
+        _run_reviews(
+            room, result, session=session, make_report=make_report, run_id=run_id,
+            opened=opened,
+        )  # fmt: skip
+    finally:
+        if batch_run is not None:
+            batch_run.close()
+        room.work = Work.REQUESTED
+    with closing(room.connect()) as con:
+        result.cost_usd = run_spent(con, owner, run_id)
+    return result
+
+
+def review_work(due: tr.Due) -> Work:
+    """A review because something happened is triggered work; a routine weekly look is not
+    (the spend ladder's reduce step keeps only the first, WT-68)."""
+    return Work.REVIEW_TRIGGERED if due.event else Work.REVIEW
+
+
+def _ladder_skips(room: Room, d: tr.Due, run_id: str) -> str | None:
+    hold = room.gateway.hold(
+        review_work(d), purpose=REVIEW_PURPOSE, run_id=run_id, ref_kind="holding", ref_id=d.ticker
+    )
+    return None if hold is None else hold.message
+
+
+def _batch_for(
+    room: Room, transport: BatchTransport | None, run_id: str, result: ReviewRun
+) -> BatchRun | None:
+    """A batch for this run, or None: no transport, or the deadline has already passed."""
+    cfg = room.gateway.cfg
+    if transport is None:
+        return None
+    if cfg.batch_deadline is None or cfg.batch_poll_seconds is None:
+        result.notes.append("batch.deadline isn't set in config/llm.yaml: the reviews ran live")
+        return None
+    now = room.gateway.clock()
+    if now >= deadline_at(now, cfg.batch_deadline):
+        result.notes.append(
+            f"past today's batch deadline ({cfg.batch_deadline:%H:%M} New York): the reviews ran"
+            " live"
+        )
+        return None
+    return BatchRun(room.gateway, transport, run_id=run_id)
+
+
+def _collect_reviews(
+    room: Room,
+    result: ReviewRun,
+    *,
+    session: date,
+    make_report: ReportMaker | None,
+    run_id: str,
+    batch_run: BatchRun,
+    opened: dict[str, tuple[ins.ReviewContext, str]],
+) -> None:
+    """Open each due review and run it up to its first model call, which is queued if it may
+    batch; submit the batch and wait for it. Nothing is asked live here, so every opened review
+    reaches the run loop in the same state, and the run loop finishes each one (a review opened
+    here never stays running). If the batch fails, the reviews are asked live."""
     for d in result.due:
-        with closing(room.connect()) as con:
-            if run_spent(con, owner, run_id) >= room.gateway.cfg.run_budget_usd:
-                result.stopped = BUDGET_SPENT
-                break
+        if room.gateway.would_hold(review_work(d)):
+            continue  # the run loop says why (one event)
+        room.work = review_work(d)
         try:
             ctx = prepare_review(room, d, session, make_report, run_id)
-            record = start_review(room, ctx)
+            record = open_review(room, ctx)
+        except RoomError:
+            continue  # the run loop meets the same problem and says so
+        opened[d.ticker] = (ctx, record.proposal.id)
+        with batch_run.collecting():
+            try:
+                run_debate(room, record.proposal.id, review=ctx)
+            except BatchCollected:
+                pass
+            except Exception:
+                pass
+    if not batch_run.queued:
+        return
+    try:
+        batch_run.submit()
+        outcome = batch_run.wait()
+    except ModelCallError as exc:
+        result.notes.append(f"the batch failed ({exc.message}): the reviews ran live")
+        return
+    result.notes.append(
+        f"batch {outcome.batch_id}: {outcome.answered} of {outcome.submitted} analyst"
+        f" turns answered at the batch price, {outcome.late} not back by"
+        f" {outcome.deadline:%H:%M} New York and {outcome.errored} errored (asked live)"
+    )
+
+
+def _run_reviews(
+    room: Room,
+    result: ReviewRun,
+    *,
+    session: date,
+    make_report: ReportMaker | None,
+    run_id: str,
+    opened: dict[str, tuple[ins.ReviewContext, str]],
+) -> None:
+    """Run each due review. One the batch pass opened is always finished: its analyst answer
+    is paid for, and a call the caps or the ladder refuse ends it withheld, so it never stays
+    running. Others are held back by the ladder, the run budget or an earlier stop."""
+    owner = room.owner_id
+    for d in result.due:
+        if d.ticker not in opened:
+            if result.stopped is not None:
+                continue
+            held = _ladder_skips(room, d, run_id)
+            if held is not None:
+                result.skipped.append((d.ticker, held))
+                continue
+            with closing(room.connect()) as con:
+                if run_spent(con, owner, run_id) >= room.gateway.cfg.run_budget_usd:
+                    result.stopped = BUDGET_SPENT
+                    continue
+        room.work = review_work(d)
+        try:
+            if d.ticker in opened:
+                record = _finish_opened(room, *opened[d.ticker])
+            else:
+                ctx = prepare_review(room, d, session, make_report, run_id)
+                record = start_review(room, ctx)
         except RoomError as exc:  # no report, or the holding is gone: say so and go on
             result.skipped.append((d.ticker, exc.message))
             continue
@@ -544,8 +719,15 @@ def review_run(
             continue
         result.debates.append(record)
         if record.status is DebateStatus.WITHHELD and _budget_stop(record):
-            result.stopped = "the model budget is spent (or no model is reachable)"
-            break
+            result.stopped = (
+                result.stopped or "the model budget is spent (or no model is reachable)"
+            )
+
+
+def _finish_opened(room: Room, ctx: ins.ReviewContext, proposal_id: str) -> DebateRecord:
+    """Run a review the batch phase opened, unless it already ran there."""
     with closing(room.connect()) as con:
-        result.cost_usd = run_spent(con, owner, run_id)
-    return result
+        record = read_debate(con, room.owner_id, proposal_id)
+    if record.turns or record.status is not DebateStatus.RUNNING:
+        return record
+    return run_debate(room, proposal_id, review=ctx)

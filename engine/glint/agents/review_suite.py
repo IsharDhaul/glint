@@ -35,8 +35,8 @@ import tempfile
 import zipfile
 from collections.abc import Generator
 from contextlib import closing, contextmanager
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, replace
+from datetime import date, time, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +58,9 @@ from glint.fund import store as funds
 from glint.fund.clock import ReplayClock
 from glint.fund.ledger import WALL, Recorder
 from glint.fund.prices import PriceBook
+from glint.llm.batch import NEW_YORK
 from glint.llm.client import Completion, Gateway
+from glint.llm.gateway import make_batch_transport
 from glint.llm.transport import RawResponse, Request, Usage
 from glint.research.store import save_report
 from glint.user.db import UserDatabase
@@ -268,3 +270,33 @@ def run(gateway: Gateway, run_id: str) -> list[Completion[Any]]:
             review(room, run_id)
             copy_run_calls(room.user_db, gateway.user_db, run_id)
     return completions
+
+
+BATCH_SUITE = "agents_review_suite_run_batch"  # `resolve_suite`'s folder for `run_batch`
+
+
+def run_batch(gateway: Gateway, run_id: str) -> list[Completion[Any]]:
+    """The quiet review through the batch path (WT-68): its analyst turn sent as a real Message
+    Batch at half price. `glint llm record glint.agents.review_suite:run_batch` (about $0.03).
+
+    The deadline is an hour from now whatever the hour (config's 08:30 is for the morning run),
+    so the recording doesn't depend on when it is made."""
+    transport = make_batch_transport(gateway.cfg, BATCH_SUITE)
+    completions: list[Completion[Any]] = []
+    with (
+        tempfile.TemporaryDirectory() as tmp,
+        review_world(gateway, Path(tmp), CASES["quiet"]) as (_, room),
+    ):
+        room.on_completion = completions.append
+        room.gateway.cfg = replace(room.gateway.cfg, batch_deadline=_an_hour_on(room.gateway))
+        room.run_id = run_id
+        result = review_run(room, batch=transport)
+        if len(result.debates) != 1 or not any(n.startswith("batch ") for n in result.notes):
+            raise RuntimeError(f"the batch suite expected one batched review: {result.notes}")
+        copy_run_calls(room.user_db, gateway.user_db, run_id)
+    return completions
+
+
+def _an_hour_on(gateway: Gateway) -> time:
+    local = gateway.clock().astimezone(NEW_YORK)
+    return min(local + timedelta(hours=1), local.replace(hour=23, minute=59)).time()

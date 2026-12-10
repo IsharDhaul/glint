@@ -16,12 +16,15 @@ from glint.llm.config import GatewayConfig
 from glint.llm.gateway import make_transport, open_gateway, recordings_dir
 from glint.llm.suites import GATEWAY_INPUTS, resolve_suite
 from glint.llm.transport import (
+    FillMissingTransport,
     LlmError,
     RawResponse,
     RecordingTransport,
     ReplayTransport,
     Request,
     Usage,
+    recording_path,
+    write_recording,
 )
 from glint.user.db import UserDatabase
 from tests.conftest import make_settings
@@ -105,8 +108,10 @@ def test_record_command_runs_the_suite_and_writes_recordings(
     folder = tmp_path / "fixtures" / "gateway"
     api = FakeApi(GOOD_NOTE)
 
-    def fake_open(_settings: object, *, suite: str, cfg: GatewayConfig) -> Gateway:
-        assert cfg.mode is LlmMode.RECORD and suite == "gateway"
+    def fake_open(
+        _settings: object, *, suite: str, cfg: GatewayConfig, missing_only: bool
+    ) -> Gateway:
+        assert cfg.mode is LlmMode.RECORD and suite == "gateway" and not missing_only
         db = UserDatabase(db_dir / "user.sqlite")
         return Gateway(cfg, RecordingTransport(api, folder), db)
 
@@ -132,3 +137,19 @@ def test_record_command_needs_a_key(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(llm_cli, "get_settings", lambda: no_key)
     result = runner.invoke(app, ["llm", "record", "gateway", "--yes"])
     assert result.exit_code == 2 and "needs ANTHROPIC_API_KEY" in result.output
+
+
+def test_fill_missing_replays_what_is_recorded_and_sends_only_the_rest(tmp_path: Path) -> None:
+    # WT-68: re-recording one turn of a suite must not pay for, or move, the others.
+    folder = tmp_path / "rec"
+    api = FakeApi(GOOD_NOTE)
+    old = {"model": "claude-sonnet-5-5", "messages": [{"role": "user", "content": "a"}]}
+    new = {"model": "claude-opus-5-5", "messages": [{"role": "user", "content": "a"}]}
+    kept = RawResponse(model="claude-sonnet-5-5", text="kept", stop_reason="end_turn",
+                       usage=Usage(1, 1))  # fmt: skip
+    write_recording(folder, old, kept, note="planted by a test")
+    t = FillMissingTransport(api, folder)
+    assert t.send(old).text == "kept"
+    t.send(new)
+    assert t.sent == 1 and [r["model"] for r in api.requests] == ["claude-opus-5-5"]
+    assert recording_path(folder, new).exists()

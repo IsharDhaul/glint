@@ -135,6 +135,7 @@ from glint.fund.prices import PriceBook
 from glint.llm import format as fmt
 from glint.llm.client import Completion, Gateway
 from glint.llm.grounding import TickerResolver
+from glint.llm.ladder import Work
 from glint.research.digest import Digest
 from glint.research.store import get_digest, get_report, latest_report
 from glint.user.db import UserDatabase
@@ -171,6 +172,7 @@ class Room:
     tickers: TickerResolver | None = None
     config: AgentsConfig = field(default_factory=load_agents)
     run_id: str | None = None  # groups calls under one per-run budget; default: per debate
+    work: Work = Work.REQUESTED  # the spend ladder's kind (WT-68): the nightly run is SCHEDULED
     rec: Recorder = WALL
     on_event: Callable[[str], None] | None = None  # called with the debate id after each write
     on_completion: Callable[[Completion[Any]], None] | None = None  # each gateway answer
@@ -608,6 +610,7 @@ class _Debate:
                 run_id=self.run_id,
                 ref_kind="proposal",
                 ref_id=self.pid,
+                work=r.work,
             )
         self.turns += 1
         if r.on_completion is not None:

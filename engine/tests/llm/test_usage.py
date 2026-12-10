@@ -127,6 +127,6 @@ def test_cli_usage(db_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     result = runner.invoke(app, ["llm", "usage"])
     assert result.exit_code == 0, result.output
     assert "$0.1342 of $50.00 (0.3%)" in result.output
-    assert "1 calls, 0 cache hits" in result.output
+    assert "1 calls, 0 answered from Glint's answer cache" in result.output
     assert "research_narrative" in result.output
     assert "Model: off (no ANTHROPIC_API_KEY)" in result.output
