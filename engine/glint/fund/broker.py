@@ -9,13 +9,16 @@ build, has stopped trading (its last close is older than P), would sell more tha
 
 **Quantities** are whole shares, rounded down, so an order never costs more than it was sized
 at. The exception is selling a whole position, which sells exactly what is held: after a split
-that can be a fraction of a share (paper, so no cash in lieu).
+that can be a fraction of a share. No cash in lieu: an issuer pays it at a price the build
+doesn't have, so the fraction stays held until a sale of the whole position sells it.
 
 **Fill.** At the fill session's close: price = close × (1 + slippage) for a buy, × (1 − slippage)
 for a sell, slippage and commission from the fund's current mandate. Sells fill before buys in a
 session, so a sale's proceeds can pay for a purchase at the same close. A buy whose cost is above
 the cash on hand at that close is rejected (cash never goes negative); so is an order whose name
-has no close that session. A split between placing and filling scales the order by its ratio.
+has no close that session. A split between placing and filling scales the order by its ratio,
+and a buy or a partial sale is rounded down to whole shares on the new basis; if that leaves less
+than one share, the order is refused with a reason (never a zero-quantity fill).
 
 The broker checks no mandate limits: the limit checker (WT-22) runs at proposal and at decision
 time, before an order reaches the broker (principle 11).
@@ -240,7 +243,16 @@ class PaperBroker:
                 if quantity >= held - books.QUANTITY_EPSILON:
                     quantity = held  # the whole position, fraction included
                 elif ratio != 1.0:
-                    quantity = _whole(quantity)
+                    quantity = _whole(quantity)  # whole shares on the new basis, rounded down
+                    if quantity < 1:
+                        self._reject_order(
+                            fund_id,
+                            o,
+                            session,
+                            f"after the {o.ticker} split the sale is less than one whole share"
+                            f" and not the whole position ({held:g} held); no cash in lieu",
+                        )
+                        continue
                 if b.cash + quantity * price - limits.commission_per_order < 0:
                     self._reject_order(
                         fund_id,
