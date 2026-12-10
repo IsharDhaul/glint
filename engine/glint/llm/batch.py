@@ -34,7 +34,7 @@ estimates never count on one.
 
 import time
 from collections.abc import Callable, Generator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from datetime import time as clock_time
@@ -50,7 +50,9 @@ from glint.llm.prompts import Prompt
 from glint.llm.transport import (
     BatchResult,
     BatchStatus,
+    BatchSubmitUncertainError,
     BatchTransport,
+    ModelCallError,
     RawResponse,
     Request,
     request_key,
@@ -209,7 +211,12 @@ class BatchRun:
             return None
         try:
             batch_id = self.transport.submit(items)
-        except BaseException:
+        except (
+            BatchSubmitUncertainError
+        ):  # it may have been accepted and billed: keep the estimates
+            self._prefetched.clear()
+            raise
+        except BaseException:  # refused, or never sent: nothing was billed
             self.gateway.release([f.row_id for f in self._prefetched.values()])
             self._prefetched.clear()
             raise
@@ -228,22 +235,12 @@ class BatchRun:
         deadline = deadline_at(self.gateway.clock(), cfg.batch_deadline)
         if self.batch_id is None:
             return BatchOutcome(None, 0, 0, 0, 0, deadline)
-        ended = False
-        while True:
-            if self.transport.status(self.batch_id) is BatchStatus.ENDED:
-                ended = True
-                break
-            if self.gateway.clock() >= deadline:
+        try:
+            self._poll(deadline, cfg.batch_poll_seconds)
+        except ModelCallError as exc:  # the API failed mid-wait: whatever isn't back is late
+            log_event(log, "llm_batch_failed", batch_id=self.batch_id, error=str(exc))
+            with suppress(ModelCallError):
                 self.transport.cancel(self.batch_id)
-                log_event(log, "llm_batch_late", batch_id=self.batch_id)
-                break
-            self.sleep(cfg.batch_poll_seconds)
-        if ended:
-            by_id = {f.custom_id: f for f in self._prefetched.values()}
-            for r in self.transport.results(self.batch_id):
-                f = by_id.get(r.custom_id)
-                if f is not None:
-                    f.response, f.error, f.returned = r.response, r.error, True
         self.gateway.prefetch(self._prefetched)
         fs = list(self._prefetched.values())
         answered = sum(1 for f in fs if f.response is not None)
@@ -251,6 +248,20 @@ class BatchRun:
         late = sum(1 for f in fs if not f.returned)
         log_event(log, "llm_batch_done", batch_id=self.batch_id, answered=answered, late=late)
         return BatchOutcome(self.batch_id, len(fs), answered, errored, late, deadline)
+
+    def _poll(self, deadline: datetime, poll_seconds: int) -> None:
+        assert self.batch_id is not None
+        while self.transport.status(self.batch_id) is not BatchStatus.ENDED:
+            if self.gateway.clock() >= deadline:
+                self.transport.cancel(self.batch_id)
+                log_event(log, "llm_batch_late", batch_id=self.batch_id)
+                return
+            self.sleep(poll_seconds)
+        by_id = {f.custom_id: f for f in self._prefetched.values()}
+        for r in self.transport.results(self.batch_id):
+            f = by_id.get(r.custom_id)
+            if f is not None:
+                f.response, f.error, f.returned = r.response, r.error, True
 
     def close(self) -> None:
         """Settle every answer the real run didn't ask for (see the module's note on money)."""

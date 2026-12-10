@@ -8,8 +8,8 @@ recording no longer matches. Replay never touches the network, and a missing rec
 
 import hashlib
 import json
-from collections.abc import Sequence
-from contextlib import suppress
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -42,6 +42,11 @@ class ModelCallError(LlmError):
     """The API refused or failed the request (after the SDK's own retries)."""
 
     code = "LLM_CALL_FAILED"
+
+
+class BatchSubmitUncertainError(ModelCallError):
+    """Submitting a batch failed in transit (a timeout, a dropped connection): it may have been
+    accepted and billed, so its reservations stay (erring high, WT-21)."""
 
 
 @dataclass(frozen=True)
@@ -239,16 +244,19 @@ class AnthropicBatchTransport:
         except anthropic.APIStatusError as exc:
             raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
         except anthropic.APIConnectionError as exc:
-            raise ModelCallError(f"API connection failed: {exc}") from exc
+            raise BatchSubmitUncertainError(f"API connection failed: {exc}") from exc
         return batch.id
 
     def status(self, batch_id: str) -> BatchStatus:
-        batch = self._client.messages.batches.retrieve(batch_id)
+        with _mapped():
+            batch = self._client.messages.batches.retrieve(batch_id)
         return BatchStatus.ENDED if batch.processing_status == "ended" else BatchStatus.IN_PROGRESS
 
     def results(self, batch_id: str) -> list[BatchResult]:
+        with _mapped():
+            items = list(self._client.messages.batches.results(batch_id))
         out: list[BatchResult] = []
-        for item in self._client.messages.batches.results(batch_id):
+        for item in items:
             r = item.result
             if r.type == "succeeded":
                 out.append(BatchResult(item.custom_id, _raw(r.message), None))
@@ -259,8 +267,19 @@ class AnthropicBatchTransport:
         return out
 
     def cancel(self, batch_id: str) -> None:
-        with suppress(anthropic.APIStatusError):  # it may have ended since the last poll
+        with suppress(anthropic.APIStatusError), _mapped():  # it may have ended since the poll
             self._client.messages.batches.cancel(batch_id)
+
+
+@contextmanager
+def _mapped() -> Generator[None]:
+    """SDK errors as `ModelCallError`, as `AnthropicTransport.send` raises them."""
+    try:
+        yield
+    except anthropic.APIStatusError as exc:
+        raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
+    except anthropic.APIConnectionError as exc:
+        raise ModelCallError(f"API connection failed: {exc}") from exc
 
 
 def _raw(msg: Message) -> RawResponse:

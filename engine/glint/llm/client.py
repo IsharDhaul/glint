@@ -21,6 +21,7 @@ The request (docs/decisions/WT-21.md has the dated reasoning):
 """
 
 import json
+import threading
 import time
 from collections.abc import Callable, Mapping
 from contextlib import closing
@@ -237,10 +238,14 @@ class _Tally:
     pending: float = 0.0  # the reserved estimate for a request whose actual cost isn't known yet
     batch_id: str | None = None  # the Message Batch the first attempt went through (WT-68)
     price_fraction: float = 1.0  # the share of list price that attempt paid
+    fell_back: bool = False  # the batch gave no answer (late or errored): asked live instead
 
 
 class Gateway:
-    """One per process (or per test). Thread-safe: each call opens its own SQLite connection."""
+    """One per process (or per test). Calls are thread-safe: each opens its own SQLite
+    connection. The batch path's state is not shared safely: `collector` is set by one command
+    for its own calls (`glint fund review --batch`), so a gateway serving other threads (the API)
+    must never collect. Prefetched answers are taken under a lock."""
 
     def __init__(
         self,
@@ -258,6 +263,7 @@ class Gateway:
         self.clock = clock
         self.collector: BatchRun | None = None  # set while a batch is collecting (WT-68)
         self._prefetched: dict[str, Prefetch] = {}  # request key → a batch's answer
+        self._lock = threading.Lock()  # guards `_prefetched`
 
     def complete[T: BaseModel](
         self,
@@ -297,14 +303,17 @@ class Gateway:
         )
         rules = GroundingRules(surface, self.cfg.verdict_phrases, tickers)
         tally = _Tally()
+        collector = self.collector
+        if collector is not None:  # collecting: queue what may batch, and stop the caller here
+            if collector.batchable(purpose, work):
+                collector.queue(call, work)
+            raise BatchCollected(purpose)
         hit = self._from_cache(call, schema, rules, tally)
         if hit is not None:
             return hit  # an answer-cache hit costs nothing, so the ladder lets it through
-        collector = self.collector
-        if collector is not None and collector.batchable(purpose, work):
-            collector.queue(call, work)
-            raise BatchCollected(purpose)
-        held = self.hold(work, purpose=purpose, run_id=run_id, ref_kind=ref_kind, ref_id=ref_id)
+        held = None
+        if not self._has_prefetched(call):  # a batch's answer is already paid for: it is used
+            held = self.hold(work, purpose=purpose, run_id=run_id, ref_kind=ref_kind, ref_id=ref_id)
         if held is not None:
             return self._finish(call, tally, None, PlainReason.SPEND_LADDER, message=held.message)
         if self.transport is None:
@@ -399,16 +408,24 @@ class Gateway:
 
     def prefetch(self, answers: Mapping[str, Prefetch]) -> None:
         """A batch's results: the next call sending exactly that request uses it first."""
-        self._prefetched.update(answers)
+        with self._lock:
+            self._prefetched.update(answers)
+
+    def _has_prefetched(self, call: PreparedCall) -> bool:
+        if not self._prefetched:
+            return False
+        with self._lock:
+            return request_key(call.request()) in self._prefetched
 
     def settle_unused(self, prefetches: list[Prefetch]) -> None:
         """Settle the rows of batched answers nobody asked for, and forget them."""
+        with self._lock:
+            unused = [f for f in prefetches if any(v is f for v in self._prefetched.values())]
+            self._prefetched = {k: v for k, v in self._prefetched.items() if v not in unused}
+        if unused:
+            log_event(log, "llm_batch_unused", answers=len(unused))
         with closing(self.user_db.connect()) as con:
-            for f in prefetches:
-                key = next((k for k, v in self._prefetched.items() if v is f), None)
-                if key is None:
-                    continue  # used: its call settled it
-                del self._prefetched[key]
+            for f in unused:
                 if f.response is not None:  # billed, never read
                     u = f.response.usage
                     cost = actual_cost(self.cfg.prices[f.model], u) * f.price_fraction
@@ -549,13 +566,15 @@ class Gateway:
         """The batch's answer to exactly this request, adopting its reserved row; None to ask
         live. A result that never came back is charged at its estimate first (billing unknown).
         """
-        pre = self._prefetched.pop(request_key(request), None)
+        with self._lock:
+            pre = self._prefetched.pop(request_key(request), None)
         if pre is None:
             return None
         tally.row_id, tally.created_at, tally.batch_id = pre.row_id, pre.created_at, pre.batch_id
         tally.price_fraction = pre.price_fraction
         if pre.response is not None:
             return pre.response
+        tally.fell_back = True
         if not pre.returned:
             tally.cost += pre.estimate_usd
         return None
@@ -647,7 +666,7 @@ class Gateway:
             cost_usd=tally.cost + tally.pending,
             cache_hit=tally.cache_hit,
             grounded=None if grounding is None else grounding.passed,
-            attempts=tally.attempts,
+            attempts=tally.attempts + tally.fell_back,  # a batch that gave no answer was a try
             latency_ms=round(tally.latency_s * 1000),
             run_id=call.run_id,
             ref_kind=call.ref_kind,

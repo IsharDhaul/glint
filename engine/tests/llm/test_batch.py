@@ -21,6 +21,8 @@ from glint.llm.ladder import Work
 from glint.llm.transport import (
     BatchResult,
     BatchStatus,
+    BatchSubmitUncertainError,
+    ModelCallError,
     RawResponse,
     ReplayBatchTransport,
     ReplayTransport,
@@ -202,7 +204,7 @@ def test_the_deadline_cancels_and_asks_live(
     # what the batch billed is unknown, so its estimate stays; the live answer is added
     [(cost, attempts, row_batch, _)] = _rows(user_db)
     assert cost == pytest.approx(est * 0.5 + actual_cost(price, Usage(1_000, 100)))
-    assert attempts == 1 and row_batch == "msgbatch_stuck"
+    assert attempts == 2 and row_batch == "msgbatch_stuck"  # the batch try, then live
 
 
 def test_an_errored_result_costs_nothing_and_is_asked_live(
@@ -247,8 +249,8 @@ def test_work_a_person_started_never_batches(
     run = BatchRun(gateway, ReplayBatchTransport(recordings))
     with pytest.raises(ValueError, match="never batches"):
         _add(run, Work.REQUESTED)
-    # a requested call made while collecting just runs (here: the refusing transport)
-    with run.collecting(), pytest.raises(AssertionError, match="asked live"):
+    # while collecting, a requested call stops its caller like any other, but isn't queued
+    with run.collecting(), pytest.raises(BatchCollected):
         _ask(gateway, Work.REQUESTED)
     assert run.queued == 0
 
@@ -276,3 +278,87 @@ def test_the_deadline_is_new_york_time() -> None:
     at = deadline_at(NOW, time(8, 30))
     assert at.hour == 8 and at.minute == 30 and str(at.tzinfo) == "America/New_York"
     assert at > NOW  # NOW is 07:00 in New York
+
+
+class Failing(Stuck):
+    """A batch API that fails: on submit (refused, or lost in transit) or while polling."""
+
+    def __init__(self, on: str) -> None:
+        super().__init__()
+        self.on = on
+
+    def submit(self, items: Sequence[tuple[str, Request]]) -> str:
+        if self.on == "refused":
+            raise ModelCallError("API 400: bad request")
+        if self.on == "transit":
+            raise BatchSubmitUncertainError("API connection failed: timed out")
+        return super().submit(items)
+
+    def status(self, batch_id: str) -> BatchStatus:
+        raise ModelCallError("API 529: overloaded")
+
+
+def test_a_refused_submit_releases_its_reservations(
+    bcfg: GatewayConfig, user_db: UserDatabase, recordings: Path
+) -> None:
+    gateway = _gateway(bcfg, Refuses(), user_db, Clock(NOW))
+    run = BatchRun(gateway, Failing("refused"))
+    _add(run)
+    with pytest.raises(ModelCallError):
+        run.submit()
+    assert _rows(user_db) == []  # nothing was billed
+
+
+def test_a_submit_lost_in_transit_keeps_its_estimates(
+    bcfg: GatewayConfig, user_db: UserDatabase, recordings: Path
+) -> None:
+    gateway = _gateway(bcfg, Refuses(), user_db, Clock(NOW))
+    run = BatchRun(gateway, Failing("transit"))
+    _add(run)
+    with pytest.raises(BatchSubmitUncertainError):
+        run.submit()
+    [(cost, attempts, batch_id, _)] = _rows(user_db)  # it may have been accepted: err high
+    assert cost > 0 and attempts == 0 and batch_id is None
+
+
+def test_a_failure_while_polling_is_late_and_asked_live(
+    bcfg: GatewayConfig, user_db: UserDatabase, recordings: Path, plant: Planter
+) -> None:
+    plant(GOOD, inputs=INPUTS)
+    clock = Clock(NOW)
+    live = Counting(recordings)
+    gateway = _gateway(bcfg, live, user_db, clock)
+    failing = Failing("poll")
+    run = BatchRun(gateway, failing, run_id="r1", sleep=clock.sleep)
+    _add(run)
+    run.submit()
+    outcome = run.wait()
+    assert outcome.late == 1 and failing.canceled
+    assert _ask(gateway).answer is not None and live.sent == 1
+
+
+def test_a_prefetched_answer_is_used_even_when_the_ladder_would_hold(
+    bcfg: GatewayConfig, user_db: UserDatabase, recordings: Path, plant: Planter
+) -> None:
+    """The batch's own reservations can carry the month past a step: the answer is paid for."""
+    plant(GOOD, inputs=INPUTS)
+    clock = Clock(NOW)
+    gateway = _gateway(bcfg, Refuses(), user_db, clock)
+    run = BatchRun(gateway, ReplayBatchTransport(recordings), run_id="r1", sleep=clock.sleep)
+    _add(run, Work.REVIEW)
+    run.submit()
+    run.wait()
+    gateway.cfg = replace(bcfg, ladder=replace(bcfg.ladder, reduce_usd=0.0, essential_usd=0.0))
+    assert gateway.would_hold(Work.REVIEW)
+    assert _ask(gateway, Work.REVIEW).answer is not None
+
+
+def test_collecting_stops_at_a_call_that_may_not_batch_without_queueing_it(
+    bcfg: GatewayConfig, user_db: UserDatabase, recordings: Path
+) -> None:
+    """Nothing runs during collection, so every opened caller resumes from the same state."""
+    gateway = _gateway(replace(bcfg, batch_purposes=()), Refuses(), user_db, Clock(NOW))
+    run = BatchRun(gateway, ReplayBatchTransport(recordings))
+    with run.collecting(), pytest.raises(BatchCollected):
+        _ask(gateway)
+    assert run.queued == 0 and _rows(user_db) == []

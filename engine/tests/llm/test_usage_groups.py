@@ -31,6 +31,7 @@ def row(
     hit: bool = False,
     batch: str | None = None,
     at: datetime = NOW,
+    attempts: int | None = None,
 ) -> LlmCallRow:
     inp, read, write, write_1h = tokens
     return LlmCallRow(
@@ -49,7 +50,7 @@ def row(
         cost_usd=cost,
         cache_hit=hit,
         grounded=True,
-        attempts=0 if hit else 1,
+        attempts=(0 if hit else 1) if attempts is None else attempts,
         latency_ms=0,
         run_id=None,
         ref_kind=None,
@@ -114,6 +115,24 @@ def test_batch_saving_is_list_price_minus_what_was_paid(seeded: UserDatabase) ->
     labels = got[("evidence_guidance",)]
     assert (labels.batch_calls, labels.batch_saving_usd) == (1, pytest.approx(0.01))
     assert got[("agent_pm",)].batch_saving_usd == 0.0
+
+
+def test_a_batched_call_that_also_went_live_claims_no_saving(db_dir: Path) -> None:
+    """A grounding retry, or a result late or errored, adds a full-price live attempt to the
+    batched row; metering doesn't split the two prices, so no saving is claimed for it."""
+    db = UserDatabase(db_dir / "user.sqlite")
+    owner = db.ensure().id
+    with closing(db.connect()) as con:
+        record_call(con, row(owner, "agent_review", "claude-sonnet-5-5", 0.01, batch="b1"))
+        record_call(
+            con,
+            row(owner, "agent_review", "claude-sonnet-5-5", 0.03, tokens=(0, 5_000, 0, 0),
+                batch="b1", attempts=2),
+        )  # fmt: skip
+    [g] = groups(db, [GroupBy.PURPOSE])
+    assert g.batch_calls == 2 and g.cost_usd == pytest.approx(0.04)
+    assert g.batch_saving_usd == pytest.approx(0.01)  # the batch-only call alone
+    assert g.cache_saving_usd == 0.0  # the mixed row's reads aren't claimed
 
 
 def test_no_saving_is_claimed_without_a_price(seeded: UserDatabase) -> None:

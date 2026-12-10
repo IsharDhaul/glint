@@ -91,8 +91,11 @@ class UsageGroup:
     `cache_saving_usd` = cache-read tokens at (input − read price) minus the write premium paid
     (5-minute writes at write − input, one-hour writes at their own rate − input); a batched
     call's saving is scaled by the batch price fraction. `batch_saving_usd` = what batched calls
-    would have cost at list price minus what they cost. Answer-cache hits are counted, not priced:
-    they store no tokens. A saving is None when a model in the group has no price, or batched
+    would have cost at list price minus what they cost. Only a call the batch answered alone (a
+    batch id and one attempt) claims either saving: a call that also went live (a grounding retry,
+    or a result errored or not back by the deadline) mixes prices metering doesn't split, so it
+    claims none, and the savings err low. Answer-cache hits are counted, not priced: they store no
+    tokens. A saving is None when a model in the group has no price, or batched
     calls exist without a batch price fraction.
     """
 
@@ -115,7 +118,8 @@ class UsageGroup:
 class _Cell:
     purpose: str
     model: str
-    batched: bool
+    batched: bool  # has a batch id
+    mixed: bool  # batched, but a live attempt was added (or no answer was used): claims no saving
     calls: int
     cost: float
     hits: int
@@ -148,16 +152,26 @@ def usage_groups(
 ) -> list[UsageGroup]:
     """The month's usage grouped by `by` (purpose, model or both, in that order), by cost."""
     rows = con.execute(
-        "SELECT purpose, model, batch_id IS NOT NULL, COUNT(*), COALESCE(SUM(cost_usd), 0),"
+        "SELECT purpose, model, batch_id IS NOT NULL, batch_id IS NOT NULL AND attempts != 1,"
+        " COUNT(*), COALESCE(SUM(cost_usd), 0),"
         " COALESCE(SUM(cache_hit), 0), COALESCE(SUM(input_tokens), 0),"
         " COALESCE(SUM(cache_read_tokens), 0), COALESCE(SUM(cache_write_tokens), 0),"
         " COALESCE(SUM(cache_write_1h_tokens), 0)"
         " FROM llm_calls WHERE owner_id = ? AND created_at >= ?"
-        " GROUP BY purpose, model, batch_id IS NOT NULL",
+        " GROUP BY 1, 2, 3, 4",
         (owner_id, iso(month_start(now))),
     ).fetchall()
     cells = [
-        _Cell(str(r[0]), str(r[1]), bool(r[2]), int(r[3]), float(r[4]), int(r[5]), *map(int, r[6:]))
+        _Cell(
+            str(r[0]),
+            str(r[1]),
+            bool(r[2]),
+            bool(r[3]),
+            int(r[4]),
+            float(r[5]),
+            int(r[6]),
+            *map(int, r[7:]),
+        )
         for r in rows
     ]
     groups: dict[tuple[str, ...], list[_Cell]] = {}
@@ -179,6 +193,8 @@ def _group(
     for c in cells:
         price = prices.get(c.model)
         saving = _cache_saving(price, c) if price is not None else None
+        if c.mixed:
+            continue  # claims no saving (see the class's note)
         if c.batched:
             if batch_fraction is None:
                 saving, batch = None, None
