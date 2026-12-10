@@ -553,5 +553,6 @@ class PitchNoteCode(StrEnum):
     REFUSAL = "refusal"
     MODEL_ERROR = "model_error"
     GROUNDING_FAILED = "grounding_failed"
+    SPEND_LADDER = "spend_ladder"  # optional work held back near the monthly cap (WT-68)
     UNRESOLVED = "unresolved"  # grounded, but a figure resolves to no claim in the report
     NOT_REQUESTED = "not_requested"  # the plain pitch: the words weren't asked for

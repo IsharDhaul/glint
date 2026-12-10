@@ -3139,7 +3139,7 @@ export interface components {
          *     own two.
          * @enum {string}
          */
-        PitchNoteCode: "no_api_key" | "monthly_budget" | "run_budget" | "unpriced" | "refusal" | "model_error" | "grounding_failed" | "unresolved" | "not_requested";
+        PitchNoteCode: "no_api_key" | "monthly_budget" | "run_budget" | "unpriced" | "refusal" | "model_error" | "grounding_failed" | "spend_ladder" | "unresolved" | "not_requested";
         /** PitchRequest */
         PitchRequest: {
             /** Report Id */

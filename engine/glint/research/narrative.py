@@ -68,6 +68,7 @@ PLAIN_MESSAGES: dict[str, str] = {
     PlainReason.REFUSAL: "The model declined to write this section.",
     PlainReason.MODEL_ERROR: "The model call failed.",
     PlainReason.GROUNDING_FAILED: "The model's text failed Glint's grounding check twice.",
+    PlainReason.SPEND_LADDER: "Held back: this month's spend is near the cap.",
     "no_llm": "The narrative wasn't requested (--no-llm).",
     "unresolved": "The model's text had a figure that resolves to no claim.",
 }

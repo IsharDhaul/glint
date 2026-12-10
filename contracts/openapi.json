@@ -11503,6 +11503,7 @@
           "refusal",
           "model_error",
           "grounding_failed",
+          "spend_ladder",
           "unresolved",
           "not_requested"
         ],
