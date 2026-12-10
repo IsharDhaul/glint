@@ -47,7 +47,7 @@ export async function listDebates(): Promise<S["DebateListResponse"]> {
   const all = { ...room.debate, ...planted(room) };
   const debates = Object.values(all)
     // The running debate has finished once its third read has answered (getDebate).
-    .map(({ debate: x }) => ({ id: x.id, ticker: x.ticker, status: decided.get(x.id)?.debate.status ?? (x.id === RUNNING_ID && runningReads > 2 ? "awaiting_decision" : x.status), created_at: x.created_at }))
+    .map(({ debate: x }) => ({ id: x.id, ticker: x.ticker, status: decided.get(x.id)?.debate.status ?? (x.id === RUNNING_ID && runningReads > 2 ? "awaiting_decision" : x.status), created_at: x.created_at, kind: x.kind ?? "proposal" }))
     .sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
   return { ...room.debates, debates };
 }

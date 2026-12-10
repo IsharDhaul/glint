@@ -210,11 +210,65 @@ class AbstainConfig(_Config):
     )
 
 
+class RegimeConfig(_Config):
+    """The market figures a holding review shows (WT-66 step 2): figures, never a verdict."""
+
+    trend_sessions: int | None = Field(
+        gt=1, description="SPY's close against its average over this many sessions"
+    )
+    volatility_sessions: int | None = Field(
+        gt=1, description="Sessions of SPY daily returns in one realised-volatility reading"
+    )
+    volatility_history_sessions: int | None = Field(
+        gt=1, description="The reading's percentile is taken among this many sessions' readings"
+    )
+    volatility_min_history_sessions: int | None = Field(
+        gt=1,
+        description="With fewer readings than this the percentile is missing, with the reason; "
+        "between this and the full history it is given over what the build holds, and says so",
+    )
+
+
+class ReviewsConfig(_Config):
+    """When a holding is due for review, and how many reviews a session runs (WT-66, NEBULA.md
+    N4). Null: not set yet; a review refuses to run until every value is set."""
+
+    every_days: int | None = Field(
+        gt=0, description="Calendar days after a holding's last review when the next is due"
+    )
+    move_sigma: float | None = Field(
+        gt=0,
+        description="A close-to-close return beyond this many standard deviations of the "
+        "name's earlier daily returns makes a review due",
+    )
+    move_sessions: int | None = Field(
+        gt=1, description="Sessions of daily returns the standard deviation is taken over"
+    )
+    trigger_near: float | None = Field(
+        ge=0,
+        description="An exit trigger within this of firing makes a review due: a fraction of "
+        "return since the fill (0.05 is five percentage points)",
+    )
+    brake_near: float | None = Field(
+        ge=0,
+        description="The fund's drawdown within this of the mandate's drawdown brake makes "
+        "every holding due: a fraction of NAV",
+    )
+    max_per_session: int | None = Field(
+        gt=0, description="At most this many reviews a session; triggered names first"
+    )
+    max_evidence_items: int | None = Field(
+        gt=0, description="At most this many evidence items in one review's inputs, newest first"
+    )
+    regime: RegimeConfig
+
+
 class AgentsConfig(_Config):
     version: int
     debate: DebateConfig
     review_horizons_days: list[int] = Field(min_length=1)
     abstain: AbstainConfig
+    reviews: ReviewsConfig
     autonomy_gate: AutonomyGate
 
     @model_validator(mode="after")

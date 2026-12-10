@@ -14,7 +14,21 @@ abstain:                          # when code turns an answer into no action (NE
   min_p_thesis: 0.55              # below this p_thesis a proposal becomes no action
                                   # (decisions/WT-64.md)
 
-autonomy_gate:                    # both must hold before autonomous mode can be switched on
+reviews:                          # holding reviews (NEBULA.md N4); WT-66 sets every value
+  every_days: null                # calendar days after the last review when the next is due
+  move_sigma: null                # a daily move beyond this many standard deviations
+  move_sessions: null             # sessions of daily returns the deviation is taken over
+  trigger_near: null              # an exit trigger within this of firing (fraction of return)
+  brake_near: null                # drawdown within this of the mandate's brake (fraction of NAV)
+  max_per_session: null           # reviews a session, triggered names first
+  max_evidence_items: null        # evidence items in one review's inputs, newest first
+  regime:                         # shown as figures, never as a verdict
+    trend_sessions: null          # SPY against its average over this many sessions
+    volatility_sessions: null     # sessions in one realised-volatility reading
+    volatility_history_sessions: null      # the percentile is taken among this many readings
+    volatility_min_history_sessions: null  # fewer than this: the percentile is missing
+
+autonomy_gate:                  # both must hold before autonomous mode can be switched on
   min_days_since_first_decision: 90
   min_reviewed_decisions: 20
   reviewed_horizon_days: 30

@@ -36,6 +36,7 @@ from glint.contracts.enums import (
     FundMode,
     KillCriterionKind,
     LimitStage,
+    ProposalAction,
     TradeAction,
 )
 from glint.contracts.room import (
@@ -88,7 +89,7 @@ def insert_proposal(
     fund_id: str,
     ticker: str,
     cik: str,
-    action: TradeAction,
+    action: TradeAction | ProposalAction,
     direction: Direction,
     size: float,
     report_id: str | None,
@@ -233,7 +234,7 @@ def _proposal(row: sqlite3.Row) -> Proposal:
         fund_id=row["fund_id"],
         ticker=row["ticker"],
         cik=row["cik"],
-        action=TradeAction(row["action"]),
+        action=ProposalAction(row["action"]),
         direction=Direction(row["direction"]),
         size=float(row["size"]),
         report_id=row["report_id"],

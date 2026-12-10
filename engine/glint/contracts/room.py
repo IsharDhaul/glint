@@ -8,13 +8,17 @@ from pydantic import BaseModel, ConfigDict, Field
 from glint.contracts.api import ApiResponse
 from glint.contracts.enums import (
     AgentRole,
+    DebateKind,
     DebateStatus,
     DecisionOutcome,
     Direction,
     FundMode,
+    HoldReason,
     KillCriterionKind,
     LimitStage,
     NoActionReason,
+    ProposalAction,
+    ReviewTriggerKind,
     TradeAction,
 )
 from glint.contracts.fund import LimitResult
@@ -38,7 +42,9 @@ class Proposal(_Model):
     fund_id: str
     ticker: str
     cik: str
-    action: TradeAction
+    action: ProposalAction = Field(
+        description="The trade asked for, or `hold` when the debate is a holding review (WT-66)"
+    )
     direction: Direction
     size: float
     report_id: str | None
@@ -72,12 +78,16 @@ class KeyUnknown(_Model):
 
 
 class NoAction(_Model):
-    """Why a turn ended its debate with no action (WT-64, NEBULA.md N3)."""
+    """Why a turn ended its debate with no action (WT-64, NEBULA.md N3). In a holding review
+    (WT-66) no action is a hold: the holding stays as it is."""
 
-    reason: NoActionReason
+    reason: NoActionReason | HoldReason = Field(
+        description="A no-action reason, or a reason only a review's hold has (THESIS_INTACT)"
+    )
     forced: bool = Field(
-        description="True when code turned the answer into no action (`p_thesis` below "
-        "`abstain.min_p_thesis`); the model's own answer stays in `output`. False when the "
+        description="True when code turned the answer into no action: `p_thesis` below "
+        "`abstain.min_p_thesis`, or a review's trade that cites nothing newer than the last "
+        "review (NEBULA.md N4). The model's own answer stays in `output`. False when the "
         "analyst answered no action itself."
     )
     explanation: str | None = Field(
@@ -124,6 +134,11 @@ class AgentTurn(_Model):
     no_action: NoAction | None = Field(
         default=None, description="Set on the turn that ended the debate with no action"
     )
+    cited_evidence: list[str] | None = Field(
+        default=None,
+        description="Evidence item ids (WT-65) the analyst's answer cites in a holding review "
+        "(WT-66); empty when it cites none. Null outside a review.",
+    )
 
 
 class LimitCheck(_Model):
@@ -144,11 +159,23 @@ class Decision(_Model):
     created_at: datetime
 
 
+class ReviewTrigger(_Model):
+    """One reason a holding was due for review (WT-66). Code's, never a model's."""
+
+    kind: ReviewTriggerKind
+    detail: str = Field(description="The reason in words, with the figures code compared")
+
+
 class DebateSummary(_Model):
     id: str = Field(description="The proposal id")
     ticker: str
     status: DebateStatus
     created_at: datetime
+    kind: DebateKind = Field(
+        default=DebateKind.PROPOSAL,
+        description="`review`: a holding review (WT-66), where no action is a hold. A debate "
+        "stored before WT-66 is a proposal.",
+    )
 
 
 class Debate(DebateSummary):
@@ -156,6 +183,10 @@ class Debate(DebateSummary):
     turns: list[AgentTurn]
     checks: list[LimitCheck]
     decision: Decision | None
+    triggers: list[ReviewTrigger] = Field(
+        default_factory=list[ReviewTrigger],
+        description="Why a review was due, as stored when it opened. Empty for a proposal.",
+    )
 
 
 class DebateListResponse(ApiResponse):
