@@ -37,6 +37,36 @@ test("a preset card's count matches the screener's", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Results" }).getByText(new RegExp(`^${n} compan`))).toBeVisible();
 });
 
+test("titles and leads say what the page is, with counts from the API (WT-62)", async ({ page }) => {
+  const h1 = page.getByRole("heading", { level: 1 });
+  const header = page.locator("[data-shade='header']").first();
+
+  await page.goto("/presets?mock=ok");
+  // The count in the title is the number of presets the API lists, in words.
+  await expect(h1).toHaveText("Twelve starting screens");
+  await expect(page.getByRole("article")).toHaveCount(12);
+  await expect(header).toContainText("Published strategies and common rules of thumb. Each says what it misses.");
+  await expect(header.getByRole("link", { name: "Library" })).toHaveAttribute("href", "/library");
+
+  await page.goto("/metrics?mock=ok");
+  await expect(h1).toHaveText("Every metric, defined.");
+  await expect(page.getByRole("article").first()).toBeVisible();
+  const metrics = await page.getByRole("article").count();
+  await expect(header).toContainText(`${String(metrics)} metrics. Each shows its formula, its filing tags, its period and where it misleads.`);
+
+  await page.goto("/saved?mock=ok");
+  await expect(h1).toHaveText("Saved screens");
+  await expect(header).toContainText("Each screen reruns on every build and shows who joined and who dropped out.");
+
+  await page.goto("/settings?mock=ok");
+  await expect(h1).toHaveText("Settings");
+  await expect(header).toContainText("Your mandate, your budget and the rules the agents cannot change.");
+
+  await page.goto("/library?mock=ok");
+  await expect(h1).toHaveText("Library");
+  await expect(header).toContainText("Saved work, starting screens, metric definitions and methods.");
+});
+
 test("metric dictionary: search, category tabs, anchors", async ({ page }) => {
   await page.goto("/metrics?mock=ok");
   await expect(page.getByRole("article").first()).toBeVisible();

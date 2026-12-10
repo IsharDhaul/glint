@@ -61,9 +61,9 @@ test("company flags name their evidence in words (finding 6)", async ({ page }) 
   await expect(flags).not.toContainText("market cap to adv");
 });
 
-test("the fund has its canopy photo and dates are New York dates (findings 4, 5)", async ({ page }) => {
+test("the fund has its header band and dates are New York dates (findings 4, 5)", async ({ page }) => {
   await load(page, "/fund");
-  await expect(page.locator('[data-backdrop="fund-canopy"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="fund"]')).toBeVisible();
   await load(page, "/settings");
   await expect(page.getByRole("main")).not.toContainText(/\d{4}-\d{2}-\d{2}T\d{2}:/);
 });
@@ -104,7 +104,7 @@ test("WT-62 the constellation on a real company: one star per fiscal year the bu
   for (const star of await stars.all()) {
     const year = await star.getAttribute("data-star");
     const cells = (await figure.locator(`tr[data-year="${year}"]`).locator("th, td").allTextContents()).map((t) => t.trim());
-    const growth = cells[2] === "—" ? "no growth figure" : cells[2];
+    const growth = cells[2]!.startsWith("—") ? "no growth figure" : cells[2]; // a dash carries its reason in a tooltip
     expect(await star.locator("title").textContent()).toBe(`${cells[0]}: ${cells[1]}, ${growth}`);
   }
   // Growth is the API's: every year but the oldest has a figure on a company with ten clean years.

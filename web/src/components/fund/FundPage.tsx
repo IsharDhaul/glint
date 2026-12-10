@@ -28,7 +28,7 @@ function Card({ title, note, primary = false, children }: { title: string; note?
   const box = useRef<HTMLDivElement>(null);
   useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
-    <Reveal as="section" aria-labelledby={id}>
+    <Reveal as="section" aria-labelledby={id} className="relative hover:z-1 focus-within:z-1">
       <div ref={box} className="space-y-4 rounded-panel border border-line bg-paper p-5 shadow-card">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id={id} className="font-display text-title font-medium text-ink">
@@ -45,7 +45,7 @@ function Card({ title, note, primary = false, children }: { title: string; note?
 function Kpi({ label, value, lines }: { label: string; value: ReactNode; lines: ReactNode[] }) {
   const id = useId();
   return (
-    <Reveal as="section" aria-labelledby={id} className="rounded-panel border border-line bg-paper p-5 shadow-card">
+    <Reveal as="section" aria-labelledby={id} className="relative rounded-panel border border-line bg-paper p-5 shadow-card hover:z-1 focus-within:z-1">
       <h2 id={id} className="text-label text-ink-soft">
         {label}
       </h2>
@@ -170,7 +170,7 @@ export function FundPage() {
   return (
     <main>
       <PageHeader
-        photo="fund-canopy"
+        photo="fund"
         title="Your fund"
         lead={
           f ? (

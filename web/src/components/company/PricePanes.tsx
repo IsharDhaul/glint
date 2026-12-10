@@ -110,7 +110,7 @@ export function PricePanes({
       const all = c.panes();
       all[0]?.setStretchFactor(size.price);
       panes.forEach((_, i) => all[i + 1]?.setStretchFactor(size.pane));
-      // A pane's title sits a few pixels under the pane's top edge: an empty first line is the gap.
+      // A pane's title sits a few pixels under the pane's top edge: a first line holding one space is the gap (the library skips a line with no text at all, so an empty one adds nothing).
       // Set flush to the top it ran through the line that separates the panes.
       const title = (i: number, text: string) => {
         const pane = all[i];
@@ -119,7 +119,7 @@ export function PricePanes({
             horzAlign: "left",
             vertAlign: "top",
             lines: [
-              { text: "", color: colors.muted, fontSize: 1, lineHeight: TITLE_GAP },
+              { text: " ", color: colors.muted, fontSize: 1, lineHeight: TITLE_GAP },
               { text, color: colors.muted, fontSize: 12 },
             ],
           });

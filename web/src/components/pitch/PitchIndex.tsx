@@ -20,7 +20,7 @@ export function PitchIndex() {
   return (
     <main>
       <PageHeader
-        photo="pitch-clearing"
+        photo="pitch"
         title="Pitches"
         lead="A research report turned into a long or a short case, one slide per part of the argument. Every figure on a slide is the report's, with its source beside it, and the size comes from the fund's mandate."
       />

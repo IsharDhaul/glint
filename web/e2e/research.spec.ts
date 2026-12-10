@@ -11,7 +11,7 @@ test("R on a company's detail page opens its report", async ({ page }) => {
   await page.keyboard.press("r");
   await expect(page).toHaveURL(/\/research\/SYN0001$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("SYN0001");
-  await expect(page.locator('[data-backdrop="research-rings"]')).toBeVisible();
+  await expect(page.locator('[data-backdrop="research"]')).toBeVisible();
 });
 
 test("a plain report says why it has no narrative and shows every figure with its source", async ({ page }) => {
@@ -42,7 +42,7 @@ test("revenue is a constellation: one star per fiscal year, and every star's fig
   for (const star of await stars.all()) {
     const year = await star.getAttribute("data-star");
     const cells = (await figure.locator(`tr[data-year="${year}"]`).locator("th, td").allTextContents()).map((t) => t.trim());
-    const growth = cells[2] === "—" ? "no growth figure" : cells[2];
+    const growth = cells[2]!.startsWith("—") ? "no growth figure" : cells[2]; // a dash carries its reason in a tooltip
     expect(await star.locator("title").textContent()).toBe(`${cells[0]}: ${cells[1]}, ${growth}`);
     const box = (await star.boundingBox())!;
     centres.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
@@ -53,12 +53,19 @@ test("revenue is a constellation: one star per fiscal year, and every star's fig
     expect(centres[i]!.y).toBeLessThan(centres[i - 1]!.y);
   }
   // The latest year carries its label. The oldest has no year before it, so no growth figure: a dash, never a number.
-  await expect(figure.locator("svg text").last()).toHaveText("FY2025");
-  await expect(figure.locator('tr[data-year="FY2016"] td').last()).toHaveText("—");
-  await expect(figure.locator('tr[data-year="FY2025"]')).toHaveText(/FY2025\s*\$598M\s*\+14\.4%/);
+  // A year is named by the day it ended (the API's own date), never by a made-up fiscal-year label.
+  await expect(figure.locator("svg text").last()).toHaveText("2025-12-03");
+  await expect(figure.locator('tr[data-year="2016-12-05"] td').last()).toContainText("—");
+  await expect(figure.locator('tr[data-year="2025-12-03"]')).toHaveText(/Year to 2025-12-03\s*\$598M\s*\+14\.4%/);
   // The report's own revenue figures for the same years agree with the table.
   await expect(page.getByRole("region", { name: "The numbers" })).toContainText("2025 $598M");
-  await expect(figure.getByRole("img")).toHaveAccessibleName(/constellation of 10 stars, one per fiscal year from FY2016 to FY2025/);
+  await expect(figure.getByRole("img")).toHaveAccessibleName(/constellation of 10 stars, one per fiscal year, from the year ended 2016-12-05 to the year ended 2025-12-03/);
+});
+
+test("a company with no revenue history says why there is no chart, instead of leaving a hole", async ({ page }) => {
+  await page.goto("/research/SYN0010?mock=ok");
+  await expect(page.locator('[data-constellation="none"]')).toHaveText(/This build keeps no fiscal years of revenue history for SYN0010/);
+  await expect(page.locator("figure[data-constellation]")).toHaveCount(0);
 });
 
 test("contents jump to a section; a ticker with no report says how to write one", async ({ page }) => {

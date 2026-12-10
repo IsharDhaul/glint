@@ -368,7 +368,7 @@ export function PitchCanvas({ id }: { id: string }) {
   const c = company.data?.company;
   useSkyOpen(); // slides are paper, the panel is on cards, the strip's numbers on the ground's colour
   // The canvas with the slide is the page's primary card: the one box the sky points at, once it is drawn. No rail outside Home.
-  useSkyFocus(stage, { rail: false, disabled: !(pitch && report && current) });
+  useSkyFocus(stage, { rail: false, disabled: !(pitch && report && current) || Boolean(q.error || reportQ.error) });
 
   // Left and right move between slides, on the page and while presenting.
   useEffect(() => {
@@ -398,7 +398,7 @@ export function PitchCanvas({ id }: { id: string }) {
   return (
     <main>
       <PageHeader
-        photo="pitch-clearing"
+        photo="pitch"
         crumb={
           <>
             {pitch && (

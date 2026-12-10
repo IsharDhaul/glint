@@ -72,6 +72,8 @@ test("a synthetic company says it has no filings and points to the real sample; 
   await page.goto("/research/SYN0001?mock=ok");
   await page.getByRole("navigation", { name: "Next steps" }).getByRole("link", { name: "Annual report" }).click();
   await expect(page).toHaveURL(/\/research\/SYN0001\/filing/);
+  // With no filing to name the company, the title takes the build's name for it, not the bare ticker.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Co 0001 annual report");
   const none = page.getByRole("region", { name: "No filing to show" });
   await expect(none).toContainText("SYN0001 is a synthetic company, so it has no filings.");
   await expect(none).toContainText("Opening this page never downloads anything.");

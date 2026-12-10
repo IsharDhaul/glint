@@ -70,7 +70,7 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
       ) : empty ? (
         <p className="text-label text-muted">Nothing in the plain view: this section is narrative, and this report has none.</p>
       ) : null}
-      {section.key === "numbers" && <RevenueConstellation ticker={report.ticker} />}
+      {section.key === "numbers" && <RevenueConstellation ticker={report.ticker} reportBuild={report.build_id} />}
       {/* Each card rises as it enters, tied to scroll (MOTION.md §5); shown at once without the sky or under reduced motion. */}
       {figures.length > 0 && (
         <Reveal>
@@ -82,7 +82,9 @@ function SectionBlock({ section, report, names }: { section: Section; report: Re
         </Reveal>
       )}
       {section.key === "valuation" && (
-        <Reveal>
+        // Raised above the cards after it while the pointer or focus is inside: a reveal is its own
+        // stacking layer, and the panel's tooltips would otherwise be drawn under the next card.
+        <Reveal className="relative hover:z-1 focus-within:z-1">
           <ValuationPanel ticker={report.ticker} />
         </Reveal>
       )}
@@ -152,7 +154,7 @@ export function ResearchReport({ ticker }: { ticker: string }) {
   return (
     <main className="flex min-h-[calc(100dvh-var(--banner-h)-var(--header-h))] flex-col">
       <PageHeader
-        photo="research-rings"
+        photo="research"
         crumb={
           <>
             <Link href={detail} className="underline underline-offset-2">

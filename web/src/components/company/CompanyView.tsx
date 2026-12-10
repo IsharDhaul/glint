@@ -262,7 +262,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
   // On the page the card rises as it enters (MOTION.md §5); the drawer is a sheet and holds still.
   return page ? (
-    <Reveal as="section" className="space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card" aria-label={title}>
+    <Reveal as="section" className="relative space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card hover:z-1 focus-within:z-1" aria-label={title}>
       {body}
     </Reveal>
   ) : (

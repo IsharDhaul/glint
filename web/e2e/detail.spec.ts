@@ -27,7 +27,7 @@ test("opened from a screen: a verdict sentence and one tile per filter", async (
 test("opened on its own: no verdict, the header on the sky with the price and market cap in it, sections as cards", async ({ page }) => {
   await page.goto("/screener/SYN0001?mock=ok");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("SYN0001 Synthetic Co 0001");
-  const header = page.locator('[data-backdrop="screener-floor"]');
+  const header = page.locator('[data-backdrop="screener"]');
   await expect(header).toBeVisible();
   // The Detail artboard: price and market cap sit in the header, at the right of the name.
   await expect(header.getByRole("term")).toHaveText(["Price", "Market cap"]);

@@ -127,6 +127,57 @@ test.describe("keyboard only", () => {
     expect(ring).toBe(true);
   });
 
+  test("Saved: Tab reaches a screen in the list and Enter opens its run history", async ({ page }) => {
+    await page.goto("/saved?mock=ok");
+    const rows = page.getByRole("list", { name: "Saved screens" }).getByRole("button");
+    await expect(rows).toHaveCount(3);
+    // Past the crumb and "New screen", the first screen; one more Tab is the second.
+    for (let i = 0; i < 40 && !(await rows.nth(1).evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+    await expect(rows.nth(1)).toBeFocused();
+    const name = (await rows.nth(1).locator("span").first().locator("span").first().textContent())!;
+    await page.keyboard.press("Enter");
+    await expect(rows.nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("heading", { level: 2, name: `${name}, run by run` })).toBeVisible();
+  });
+
+  test("Research: a contents link by keyboard brings its section into view, and D goes back to the company", async ({ page }) => {
+    await page.goto("/research/SYN0001?mock=ok");
+    const link = page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: "Valuation" });
+    await expect(link).toBeVisible();
+    for (let i = 0; i < 60 && !(await link.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 2, name: "Valuation" })).toBeInViewport();
+    await page.keyboard.press("d");
+    await expect(page).toHaveURL(/\/screener\/SYN0001$/);
+  });
+
+  test("Fund: the ledger's view switch and a trade's trail open by keyboard", async ({ page }) => {
+    await page.goto("/fund?mock=ok");
+    const ledger = page.getByRole("region", { name: "Ledger" });
+    await expect(ledger).toBeVisible();
+    // A trade's record opens to its trail with Enter (the default view lists orders and changes).
+    const toggle = ledger.getByRole("button", { name: /show the trade's trail/ }).first();
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(ledger.locator("button[aria-expanded='true']")).toHaveCount(1);
+    await expect(ledger.locator("[data-trail]")).toBeVisible();
+    // The view switch is a pair of radios: Space on the other one changes the view.
+    const everything = ledger.getByRole("radio", { name: "Everything" });
+    await everything.focus();
+    await page.keyboard.press("Space");
+    await expect(everything).toBeChecked();
+    await expect(ledger.getByRole("radio", { name: "Orders and changes" })).not.toBeChecked();
+  });
+
+  test("Company: R opens the research report and the header's figures are not a tab stop", async ({ page }) => {
+    await page.goto("/screener/SYN0001?mock=ok");
+    await expect(page.getByRole("region", { name: "Key metrics" })).toBeVisible();
+    expect(await tabIntoMain(page)).toContain("Back to the screener");
+    await page.keyboard.press("r");
+    await expect(page).toHaveURL(/\/research\/SYN0001$/);
+  });
+
   test("Metrics: search by typing, then a category by keyboard", async ({ page }) => {
     await page.goto("/metrics?mock=ok");
     await expect(page.getByRole("article").first()).toBeVisible();

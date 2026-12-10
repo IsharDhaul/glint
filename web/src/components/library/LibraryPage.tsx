@@ -90,7 +90,7 @@ export function LibraryPage() {
                 <li key={r.href}>
                   <Link href={r.href} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-3 hover:bg-dune/40">
                     <span className="min-w-0 flex-1 text-ink">{r.label}</span>
-                    <span className="w-40 text-prose text-ink-soft">{r.kind}</span>
+                    <span className="w-32 text-prose text-ink-soft sm:w-40">{r.kind}</span>
                     <DateText iso={r.at} className="w-24 text-right text-meta text-muted">
                       {formatDate(r.at)}
                     </DateText>

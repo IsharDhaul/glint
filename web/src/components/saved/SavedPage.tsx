@@ -570,7 +570,7 @@ export function SavedPage() {
   const loading = !screensQ.data || !listsQ.data;
   // The open screen or watchlist is the page's primary card: the one box the sky points at. No rail outside Home.
   const panel = useRef<HTMLDivElement>(null);
-  useSkyFocus(panel, { rail: false, disabled: loading || !selected });
+  useSkyFocus(panel, { rail: false, disabled: loading || !selected || Boolean(screensQ.error || listsQ.error) });
   useSkyOpen(); // the lists and the open panel are cards; nothing else carries a figure
 
   return (

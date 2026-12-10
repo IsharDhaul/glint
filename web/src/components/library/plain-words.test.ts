@@ -12,7 +12,10 @@ import { describe, expect, it } from "vitest";
 // It lives beside the Library because WT-62 owns this folder; it covers every page.
 
 const SRC = path.resolve(__dirname, "../..");
-const WORDS = new Set(["ring", "rings", "river", "rivers", "fog", "grove", "groves", "canopy", "seed", "seeds", "root", "roots"]);
+// A word is one of these or begins with one: rings, rivers, foggy, groves, canopy, canopies,
+// seeded, rooted. (`string`, `during` and `spring` do not begin with one, so they pass.)
+const STEMS = ["ring", "river", "fog", "grove", "canop", "seed", "root"];
+const isPlaceWord = (word: string) => STEMS.some((stem) => word.startsWith(stem));
 
 // Files this worktree does not own and their owners have not rewritten yet. Each still has
 // Lamplight wording; each is its owner's to clear, and this list shrinks as they do.
@@ -21,10 +24,6 @@ const NOT_YET = [
   "components/calls/", // hidden behind its flag (WT-61, DUNE.md D8); restyled when it returns
   "app/dev/", // dev pages: illustrative, never linked
 ];
-
-// Band names two pages must change together (see docs/decisions/WT-62.md, step 1): Home's steps
-// morph into these pages' headers by name, and Home is WT-59's file.
-const SHARED_WITH_HOME = new Set(["fund-canopy", "research-rings"]);
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -45,8 +44,11 @@ function placeWords(text: string): string[] {
     .map((token) => token.replace(/^["'`${}(?:]+|["'`${}),;?:]+$/g, ""))
     .filter((token) => !RING_UTILITY.test(token) && !token.includes("--focus-ring"))
     .flatMap((token) => token.toLowerCase().match(/[a-z]+/g) ?? [])
-    .filter((word) => WORDS.has(word));
+    .filter(isPlaceWord);
 }
+
+/** What only code contains: an arrow, a statement's end, a comparison, a boolean join, an assignment. */
+const CODE = /=>|;|[=!]==?|&&|\|\||\s=\s/;
 
 /** Text between tags and string literals, with comments and imports removed. */
 function readerText(source: string): string[] {
@@ -56,8 +58,9 @@ function readerText(source: string): string[] {
     .replace(/^import .*$/gm, "");
   const out: string[] = [];
   for (const m of code.matchAll(/"([^"\\\n]*)"|'([^'\\\n]*)'|`([^`]*)`/g)) out.push(m[1] ?? m[2] ?? m[3] ?? "");
-  // JSX text: between a tag's `>` and the next `<`, when it reads as words and not as code.
-  for (const m of code.matchAll(/>([^<>{}]+)</g)) if (!/=>|[;=]|\b(?:const|return|if)\b/.test(m[1] ?? "")) out.push(m[1] ?? "");
+  // JSX text: from a tag's `>` or an expression's `}` to the next `<` or `{`, when it reads as
+  // words and not as code. So `<p>{n} rings</p>` is read, and so is `<p>The canopy's return</p>`.
+  for (const m of code.matchAll(/[>}]([^<>{}]+)(?=[<{])/g)) if (!CODE.test(m[1] ?? "")) out.push(m[1] ?? "");
   return out;
 }
 
@@ -67,8 +70,12 @@ describe("plain words", () => {
     expect(placeWords("has-[a:focus-visible]:shadow-[var(--focus-ring)]")).toEqual([]);
     expect(placeWords("Revenue by fiscal year, as rings")).toEqual(["rings"]);
     expect(placeWords("fund-canopy")).toEqual(["canopy"]);
-    expect(placeWords("a string during rendering")).toEqual([]);
+    expect(placeWords("rooted in seeded canopies")).toEqual(["rooted", "seeded", "canopies"]);
+    expect(placeWords("a string during rendering, offering a spring")).toEqual([]);
     expect(readerText('const root = useRef<HTMLDivElement>(null); // the root\nreturn <p title="The river line">Open</p>;')).toEqual(["The river line", "Open"]);
+    // Text beside an expression, and text that happens to hold a keyword, are both read.
+    expect(readerText("<p>{n} rings</p>").flatMap(placeWords)).toEqual(["rings"]);
+    expect(readerText("<p>The canopy's return</p>").flatMap(placeWords)).toEqual(["canopy"]);
   });
 
   it("no page shows a Lamplight place word, and no band is named for one", () => {
@@ -77,7 +84,6 @@ describe("plain words", () => {
       const rel = path.relative(SRC, file);
       if (NOT_YET.some((dir) => rel.startsWith(dir))) continue;
       for (const text of readerText(readFileSync(file, "utf8"))) {
-        if (SHARED_WITH_HOME.has(text)) continue;
         const words = placeWords(text);
         if (words.length > 0) offenders.push(`${rel}: ${words.join(", ")} in "${text.trim().slice(0, 80)}"`);
       }

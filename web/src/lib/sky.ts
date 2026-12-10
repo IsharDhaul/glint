@@ -23,7 +23,11 @@ export const SKY_CREDIT = "Sky: NASA, ESA, CSA, STScI, JPL-Caltech";
  * between them (the screener and a company; the pitch list and a pitch).
  */
 export const PLACES = [
+  "screener",
+  "research",
   "filing",
+  "pitch",
+  "fund",
   "library",
   "saved",
   "presets",
@@ -31,12 +35,10 @@ export const PLACES = [
   "about",
   "settings",
   "lab",
-  // Lamplight's names, kept only where a file WT-62 does not own still passes them: Home (WT-59
-  // rebuilds it), the hidden call reader (WT-61), the dev pages and layout/nav.ts's Library doors.
-  // Four of them (screener-floor, research-rings, pitch-clearing, fund-canopy) are also what the
-  // screener, research, pitch and fund pages pass, because Home's steps morph into those pages'
-  // headers by name: both sides have to change in one edit. Whoever next edits those files
-  // retires the name here.
+  // Lamplight's names, kept only where a file WT-62 does not own still passes them: Home's own
+  // bands (WT-59 rebuilds it), the hidden call reader (WT-61), the dev pages (the kitchen sink
+  // passes research-rings and room-mushrooms) and layout/nav.ts's Library doors. Whoever next
+  // edits those files retires the name here.
   "home-hero",
   "home-closing",
   "home-fern",
@@ -44,12 +46,9 @@ export const PLACES = [
   "home-trunks",
   "home-teal-mist",
   "home-tall-trees",
-  "screener-floor",
   "research-rings",
-  "pitch-clearing",
   "calls-mist",
   "room-mushrooms",
-  "fund-canopy",
   "library-old-growth",
   "saved-trail",
   "presets-cones",

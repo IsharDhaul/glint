@@ -82,7 +82,7 @@ export function CompanyPage({ ticker }: { ticker: string }) {
     <main className="flex min-h-[calc(100dvh-var(--banner-h)-var(--header-h))] flex-col">
       <PageHeader
         compact
-        photo="screener-floor"
+        photo="screener"
         crumb={
           <Link href={backHref} className="inline-flex items-center gap-1 text-label text-brand underline underline-offset-2">
             <Icon name="chevron-right" className="rotate-180" />

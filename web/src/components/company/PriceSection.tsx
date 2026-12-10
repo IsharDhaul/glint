@@ -95,7 +95,7 @@ export function PriceSection({ ticker, current, defs }: { ticker: string; curren
 
   return (
     // The card rises as it enters (MOTION.md §5) and is the page's primary card: the one box the sky points at.
-    <Reveal as="section" aria-label="Price">
+    <Reveal as="section" aria-label="Price" className="relative hover:z-1 focus-within:z-1">
     <div ref={box} className="space-y-3 rounded-panel border border-line bg-paper p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-display text-title font-medium text-ink">Price against SPY</h2>
