@@ -154,3 +154,6 @@ max_tokens:
   call_classifier: 1000           # WT-30: one label and a one-sentence quote, in JSON
   pitch_section: 1500             # WT-54: one pitch section, about 80 words of prose in JSON
   evidence_guidance: 4000         # WT-65: every guidance unit of one release, quoted, in JSON
+  nebula_chat: 16000              # WT-70: one round of a chat (thinking, then tool calls or the
+                                  # answer). The estimate assumes all of it, so on Opus 5.5 a
+                                  # round reserves $0.32 of the $1.00 a reply may spend

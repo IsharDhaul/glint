@@ -5,8 +5,9 @@ for the run when the caller passes a `run_id`. Before every request the gateway 
 cost as an upper bound and refuses if spend plus the estimate would pass either cap.
 
 The estimate (docs/decisions/WT-21.md): input tokens = characters of the system prompt and
-messages ÷ 2, priced at the higher of the input and cache-write rates (the prompt may be written
-to the cache); output = `max_tokens` (it caps thinking and answer together) at the output rate.
+messages (and of the tools and the answer's schema, when a chat round sends tools) ÷ 2, priced
+at the higher of the input and cache-write rates (the prompt may be written to the cache);
+output = `max_tokens` (it caps thinking and answer together) at the output rate.
 Prices come from `config/llm.yaml` with the date they were checked. A model with no price, or a
 prompt above the size its price covers (Haiku 5.5 above 100,000 tokens), can't be estimated, so
 the request isn't sent.
@@ -54,8 +55,15 @@ def run_spent(con: sqlite3.Connection, owner_id: str, run_id: str | None) -> flo
 
 
 def estimate_input_tokens(request: Request) -> int:
-    text = canonical({"system": request["system"], "messages": request["messages"]})
-    return math.ceil(len(text) / CHARS_PER_TOKEN_ESTIMATE)
+    """Characters ÷ 2 of what the model reads. A request with no tools (every `complete()`) is
+    counted exactly as it was before tools existed. A chat round's tools are read too, and so is
+    its answer's schema: the API adds its own instructions for using tools on top, so a round's
+    margin is thinner than an answer's and everything the request shows is counted."""
+    parts = {"system": request["system"], "messages": request["messages"]}
+    if "tools" in request:
+        parts["tools"] = request["tools"]
+        parts["output_config"] = request["output_config"]
+    return math.ceil(len(canonical(parts)) / CHARS_PER_TOKEN_ESTIMATE)
 
 
 def cache_ttls(request: Request) -> set[str]:

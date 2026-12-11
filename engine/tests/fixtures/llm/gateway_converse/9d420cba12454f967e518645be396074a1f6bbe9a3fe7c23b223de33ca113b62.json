@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "note": "recorded live",
+  "request": {
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": [
+          {
+            "cache_control": {
+              "type": "ephemeral"
+            },
+            "text": "How has Example Corp's return on invested capital moved over its last three fiscal years? Its ticker is EXMP.",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "output_config": {
+      "effort": "medium",
+      "format": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "The conversation check's answer: prose that restates the tool's figures, and the list.",
+          "properties": {
+            "answer": {
+              "description": "Two or three plain sentences answering the question",
+              "title": "Answer",
+              "type": "string"
+            },
+            "figures": {
+              "description": "Every figure restated in `answer`, each exactly as the tool printed it",
+              "items": {
+                "type": "string"
+              },
+              "title": "Figures",
+              "type": "array"
+            }
+          },
+          "required": [
+            "answer",
+            "figures"
+          ],
+          "title": "ConverseAnswer",
+          "type": "object"
+        },
+        "type": "json_schema"
+      }
+    },
+    "system": [
+      {
+        "cache_control": {
+          "type": "ephemeral"
+        },
+        "text": "You are checking that Glint's model gateway can hold a conversation with tools, end to end. Glint is a stock screener that takes every number from a filing or from a calculation in code, so the point of this check is that figures travel from a tool to your answer without changing.\n\nThe company in this check is fictional. Example Corp does not exist, and every figure about it is illustrative. Treat the tools as the only source of facts about it. You know nothing else about it, and nothing you remember about any real company applies.\n\n# The tools\n\nYou have two tools, and both only read.\n\n- `company_snapshot` finds a company by its ticker. It returns the company's id inside Glint, its name, its sector, the month its fiscal year ends, and a few headline figures with the date they are as of.\n- `metric_history` returns one metric for one company, by fiscal year, oldest first. It takes the company's id, not its ticker, so it can only be called after `company_snapshot` has returned that id. It also returns the metric's formula and its period basis.\n\nWork in this order, one tool call at a time:\n\n1. Call `company_snapshot` with the ticker the person gave you.\n2. When it has answered, call `metric_history` with the id it returned and the metric the person asked about.\n3. When that has answered, write your answer. Do not call a tool a second time: the results do not change.\n\nNever guess an id or a figure to save a step. If a tool says a value is missing, say that it is missing and give the reason the tool gave.\n\n# Your answer\n\nAnswer in the JSON format you are given. It has two fields.\n\n- `answer`: two or three plain sentences for a person who asked the question. Say how the metric moved across the fiscal years the tool returned, oldest first, and restate each year's value exactly as the tool printed it. Say which formula and period basis the figures rest on, in the tool's own words. Say that the company is fictional.\n- `figures`: every figure you restated in `answer`, each written exactly as the tool printed it, in the order you used them.\n\nDescribe what the figures show and stop there. Do not say whether the company is a good investment, and do not forecast.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "type": "text"
+      }
+    ],
+    "tool_choice": {
+      "type": "auto"
+    },
+    "tools": [
+      {
+        "description": "Find a company by its ticker. Call this first: it returns the company's id inside Glint (which `metric_history` needs), its name, sector, fiscal year end and a few headline figures with their as-of date.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. EXMP",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "SnapshotInput",
+          "type": "object"
+        },
+        "name": "company_snapshot",
+        "strict": true
+      },
+      {
+        "description": "One metric for one company by fiscal year, oldest first, with its formula and period basis. Call this after `company_snapshot`, with the id it returned.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "company_id": {
+              "description": "The id `company_snapshot` returned for the company",
+              "title": "Company Id",
+              "type": "string"
+            },
+            "metric": {
+              "description": "Which metric: return on invested capital, revenue or operating margin",
+              "enum": [
+                "roic",
+                "revenue",
+                "operating_margin"
+              ],
+              "title": "Metric"
+            }
+          },
+          "required": [
+            "company_id",
+            "metric"
+          ],
+          "title": "HistoryInput",
+          "type": "object"
+        },
+        "name": "metric_history",
+        "strict": true
+      }
+    ]
+  },
+  "response": {
+    "blocks": [
+      {
+        "caller": {
+          "type": "direct"
+        },
+        "id": "toolu_01WaF9Gd4b2xYh27u76BfVu1",
+        "input": {
+          "ticker": "EXMP"
+        },
+        "name": "company_snapshot",
+        "type": "tool_use"
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "refusal_category": null,
+    "stop_reason": "tool_use",
+    "usage": {
+      "cache_read_tokens": 0,
+      "cache_write_1h_tokens": 0,
+      "cache_write_tokens": 2148,
+      "input_tokens": 4,
+      "output_tokens": 55
+    }
+  }
+}

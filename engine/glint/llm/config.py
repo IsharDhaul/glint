@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 
 from glint.contracts.config import LlmConfig, ModelPrice, load_llm
-from glint.contracts.enums import LlmMode, ModelRole
+from glint.contracts.enums import ChatEffort, LlmMode, ModelRole
 from glint.core.settings import Settings
 from glint.llm.ladder import Thresholds
 
@@ -40,6 +40,10 @@ class GatewayConfig:
     mode: LlmMode
     cache_dir: Path
     api_key: str | None
+    # Nebula's chat (the `chat` block; WT-70): the models and efforts a conversation may ask for.
+    # Empty: the chat is not set up, and `Gateway.converse` refuses every round.
+    chat_models: tuple[str, ...] = ()
+    chat_efforts: tuple[ChatEffort, ...] = ()
 
     @classmethod
     def resolve(cls, settings: Settings, llm: LlmConfig | None = None) -> "GatewayConfig":
@@ -68,6 +72,8 @@ class GatewayConfig:
             mode=LlmMode(settings.llm_mode),
             cache_dir=settings.llm_cache_dir,
             api_key=settings.anthropic_api_key,
+            chat_models=tuple(m.id for m in cfg.chat.models) if cfg.chat else (),
+            chat_efforts=tuple(cfg.chat.efforts) if cfg.chat else (),
         )
 
     def model_for(self, role: ModelRole, purpose: str | None = None) -> str:
@@ -75,6 +81,11 @@ class GatewayConfig:
         if purpose is not None and purpose in self.by_purpose:
             return self.by_purpose[purpose]
         return self.models[role]
+
+    def role_of(self, model: str) -> ModelRole:
+        """The role a model chosen by id is metered under: `fast` if it is the fast role's model,
+        else `reasoning` (a chat picks its model by id, and `llm_calls.model_role` needs one)."""
+        return ModelRole.FAST if model == self.models[ModelRole.FAST] else ModelRole.REASONING
 
     @property
     def model_available(self) -> bool:

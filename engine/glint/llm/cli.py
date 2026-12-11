@@ -3,7 +3,7 @@
 from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -11,6 +11,8 @@ from glint.contracts.enums import LlmMode
 from glint.core.paths import Paths
 from glint.core.settings import get_settings
 from glint.llm import format as fmt
+from glint.llm.chat import Round
+from glint.llm.client import Completion
 from glint.llm.config import GatewayConfig
 from glint.llm.gateway import open_gateway, recordings_dir
 from glint.llm.ladder import Thresholds, holds_this_month, ladder_step
@@ -157,6 +159,19 @@ def prompt_cache_line(pc: PromptCache) -> str:
     )
 
 
+def result_status(r: Completion[Any] | Round) -> str:
+    """One recorded call in a few words: an answer's check, or what a chat round did."""
+    if not r.ok:
+        return f"plain view ({r.plain_reason})"
+    if not isinstance(r, Round):
+        return "grounded"
+    did = (
+        "called " + ", ".join(str(u["name"]) for u in r.tool_uses) if r.wants_tools else "answered"
+    )
+    read = fmt.format_count(r.usage.cache_read_tokens)
+    return f"{did} ({r.effort.value} effort; {read} prompt tokens read from the cache)"
+
+
 @app.command()
 def record(
     suite: Annotated[str, typer.Argument(help="A suite name (e.g. gateway) or module:function")],
@@ -195,9 +210,9 @@ def record(
     total = 0.0
     for r in results:
         total += r.cost_usd
-        status = "grounded" if r.ok else f"plain view ({r.plain_reason})"
         typer.echo(
-            f"  {r.prompt_name} v{r.prompt_version} on {r.model}: {status}, ${r.cost_usd:.4f}"
+            f"  {r.prompt_name} v{r.prompt_version} on {r.model}: {result_status(r)},"
+            f" ${r.cost_usd:.4f}"
         )
     written = sorted(folder.glob("*.json")) if folder.exists() else []
     typer.echo(f"{len(results)} calls, ${total:.4f}; {len(written)} recordings in {folder}")
