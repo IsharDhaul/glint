@@ -18,7 +18,7 @@ from glint.api.build import BuildManager
 from glint.api.routers import nebula as routes
 from glint.contracts.db import DB_SCHEMA_VERSION, CurrentPointer
 from glint.contracts.enums import ChatEffort
-from glint.contracts.nebula import ChatEvent
+from glint.contracts.nebula import ChatEvent, ChatUserMessage
 from glint.core.paths import Paths
 from glint.llm.client import Gateway
 from glint.llm.transport import BlockResponse, Request
@@ -220,6 +220,47 @@ def test_without_a_build_the_pickers_and_the_list_still_answer(
         r = c.post(URL, json=Q)
         assert r.status_code == 503 and r.json()["error"] == "NO_BUILD"
         assert c.get(URL).json()["conversations"] == []
+
+
+def test_a_chat_left_working_by_a_stopped_process_is_ended_when_the_chats_are_next_read(
+    client: TestClient, synthetic: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner = synthetic.user_db.ensure().id
+    with closing(synthetic.user_db.connect()) as con:
+        chats = Conversations(con, owner)
+        stuck = chats.create("Cut off", "claude-sonnet-5-5", ChatEffort.MEDIUM)
+        chats.begin_reply(stuck.id, stuck.model, stuck.effort)
+        chats.append(stuck.id, "t1", ChatUserMessage(text="q"))
+    monkeypatch.setattr(routes, "_RECOVERED", set[Path]())
+    listed = client.get(URL).json()["conversations"]
+    assert [(c["id"], c["status"]) for c in listed] == [(stuck.id, "idle")]
+    read = client.get(f"{URL}/{stuck.id}").json()
+    assert [i["kind"] for i in read["items"]] == ["user", "plain"]
+    assert read["items"][-1]["plain"]["reason"] == "model_error"
+    # The stream of an idle chat sends what is stored and ends.
+    assert [e.kind for e in events(client, stuck.id)] == ["item", "item", "status"]
+
+
+def test_a_reply_that_cannot_be_queued_is_ended_and_the_chat_takes_messages_again(
+    client: TestClient, model: Model, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = routes.runner_for
+
+    def no_runner(_db: UserDatabase) -> Any:
+        raise RuntimeError("no worker")
+
+    monkeypatch.setattr(routes, "runner_for", no_runner)
+    refused = client.post(URL, json=Q)
+    assert refused.status_code == 503
+    (chat,) = client.get(URL).json()["conversations"]
+    assert chat["status"] == "idle"
+    kinds = [i["kind"] for i in client.get(f"{URL}/{chat['id']}").json()["items"]]
+    assert kinds == ["user", "plain"]
+    monkeypatch.setattr(routes, "runner_for", real)
+    model.rounds = [answers("Here now.")]
+    assert client.post(f"{URL}/{chat['id']}/messages", json=Q).status_code == 202
+    events(client, chat["id"])
+    assert client.get(f"{URL}/{chat['id']}").json()["items"][-1]["kind"] == "answer"
 
 
 def test_a_plain_view_ends_the_stream_too(client: TestClient, model: Model) -> None:

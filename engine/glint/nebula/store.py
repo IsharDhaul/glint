@@ -61,6 +61,13 @@ def _dumps(value: Any) -> str:
     return orjson.dumps(value, option=orjson.OPT_SORT_KEYS).decode()
 
 
+def _dumps_as_is(value: Any) -> str:
+    """JSON in the order given. For `api_json`: a tool call's input goes back to the model in
+    the key order the model wrote it, so a later reply's request matches the earlier one's
+    byte for byte and reads the prompt cache instead of rewriting it."""
+    return orjson.dumps(value).decode()
+
+
 def _conversation(row: sqlite3.Row) -> ConversationRow:
     deleted = row["deleted_at"]
     return ConversationRow(
@@ -311,7 +318,7 @@ class Conversations:
                     turn_id,
                     kind.value,
                     _dumps(payload.model_dump(mode="json")),
-                    None if api is None else _dumps(api),
+                    None if api is None else _dumps_as_is(api),
                     llm_call_id,
                     build_id,
                     model,

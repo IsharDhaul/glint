@@ -18,6 +18,7 @@ included) goes back exactly as it came (docs/decisions/WT-70.md). A user message
 the `<context>` block it was sent with, so what changes between replies never touches `system`.
 """
 
+import hashlib
 import json
 import logging
 import re
@@ -32,7 +33,13 @@ from pydantic import BaseModel, Field, ValidationError
 
 from glint.api.build import Build
 from glint.contracts.config import LlmChat, load_llm
-from glint.contracts.enums import ChatEffort, ChatItemKind, ChatPlainReason, LlmSurface
+from glint.contracts.enums import (
+    ChatEffort,
+    ChatItemKind,
+    ChatPlainReason,
+    ChatStatus,
+    LlmSurface,
+)
 from glint.contracts.llm import GroundingResult
 from glint.contracts.nebula import (
     ChatAction,
@@ -47,15 +54,17 @@ from glint.core.errors import GlintError
 from glint.core.paths import Paths
 from glint.fund import store as funds
 from glint.llm import grounding
-from glint.llm.chat import Round
+from glint.llm.chat import Round, without_thinking
 from glint.llm.client import Gateway
 from glint.llm.prompts import Prompt, load_prompt
 from glint.llm.reasons import PlainReason
+from glint.llm.transport import canonical
 from glint.nebula import tools as toolbox
 from glint.nebula.store import ConversationBusyError, Conversations, title_from
 from glint.nebula.tools.base import SYNTHETIC_NOTICE, FilingReader, Ids, ToolContext, ToolOutput
 from glint.scorecard.read import read_only
 from glint.user.db import UserDatabase, new_id
+from glint.user.repos import NotFoundError
 
 log = logging.getLogger(__name__)
 
@@ -119,6 +128,19 @@ class NebulaAnswer(BaseModel):
 # --- what a reply needs --------------------------------------------------------------------------
 
 
+def chat_prompt() -> Prompt:
+    """The brief, versioned by everything a chat's thinking is tied to: its own text, Glint's
+    grounding rules, the tools as sent and the answer's schema. A change to any of them is a new
+    version in `llm_calls`, which is how a later reply knows a chat was started under another
+    (see `_under_another_brief`). The version is never part of a request."""
+    prompt = load_prompt(PROMPT_PATH)
+    sent = [t.param() for t in sorted(toolbox.specs(), key=lambda t: t.name)]
+    digest = hashlib.sha256(
+        canonical({"tools": sent, "answer": NebulaAnswer.model_json_schema()}).encode()
+    ).hexdigest()[:8]
+    return Prompt(prompt.name, f"{prompt.version}+tools.{digest}", prompt.system)
+
+
 def chat_config() -> LlmChat:
     cfg = load_llm().chat
     if cfg is None:
@@ -139,7 +161,7 @@ class Chat:
     filing_reader: FilingReader | None = None
     make_id: Callable[[], str] = new_id
     now: Callable[[], str] | None = None
-    prompt: Prompt = field(default_factory=lambda: load_prompt(PROMPT_PATH))
+    prompt: Prompt = field(default_factory=chat_prompt)
 
     @property
     def owner_id(self) -> str:
@@ -194,6 +216,13 @@ ALREADY_READ = (
     "does not change. It was not run again. Do not call a tool to mark time: if you have what "
     "the question needs, write the answer now, in the JSON format."
 )
+REFUSED_LABEL = "A step that was not run"
+REFUSED_ERROR = "Not run: its input held a verdict word"
+VERDICT_INPUT = (
+    "Not run: the input holds the verdict phrase “{phrase}”. A tool's input is shown to the "
+    "person as a step, and research describes and asks; it doesn't judge. Name what to look up "
+    "or what the screen filters on, without that word, and call the tool again if you need it."
+)
 """What a repeated identical call gets back. A model that may only answer in JSON sometimes
 repeats a cheap call instead of answering; each repeat costs one of the reply's few rounds, so
 the loop says so instead of printing the same figures under new ids."""
@@ -236,11 +265,17 @@ def context_block(chat: Chat) -> str:
     return "<context>\n" + "\n".join(lines) + "\n</context>"
 
 
-def user_message(context: str, text: str) -> Message:
-    return {
-        "role": "user",
-        "content": [{"type": "text", "text": context}, {"type": "text", "text": text}],
-    }
+NEW_REPLY = "A new reply starts here, with all of its rounds."
+"""Sent before a message that follows a reply which stopped after tool results (a cap, the round
+limit): the last thing in the history is then that reply's countdown ("Rounds left: one…"), which
+is no longer true."""
+
+
+def user_message(context: str, text: str, *, after_results: bool = False) -> Message:
+    blocks = [{"type": "text", "text": context}, {"type": "text", "text": text}]
+    if after_results:
+        blocks.insert(0, {"type": "text", "text": NEW_REPLY})
+    return {"role": "user", "content": blocks}
 
 
 def history(rows: Sequence[ConversationItemRow]) -> list[Message]:
@@ -318,13 +353,17 @@ def source_text(rows: Sequence[ConversationItemRow]) -> list[str]:
 
 
 def next_ids(rows: Sequence[ConversationItemRow]) -> Ids:
-    """Where a chat's figure and excerpt ids go on from: one past everything already printed."""
-    figures = excerpts = 0
+    """Where a chat's figure and excerpt ids go on from: one past the highest printed. Not a
+    count: a tool that failed after printing some figures used ids no result holds, and a count
+    would hand the ids after that gap out a second time."""
+    figure = excerpt = 0
     for row in rows:
         if row.kind is ChatItemKind.TOOL_RESULT:
-            figures += len(row.payload_json.get("figures", []))
-            excerpts += len(row.payload_json.get("excerpts", []))
-    return Ids(figure=figures + 1, excerpt=excerpts + 1)
+            for f in row.payload_json.get("figures", []):
+                figure = max(figure, int(str(f["id"])[1:]))
+            for e in row.payload_json.get("excerpts", []):
+                excerpt = max(excerpt, int(str(e["id"])[1:]))
+    return Ids(figure=figure + 1, excerpt=excerpt + 1)
 
 
 # --- taking a message ----------------------------------------------------------------------------
@@ -400,33 +439,64 @@ def _ask(
         if key in _LIVE:
             raise ConversationBusyError("Nebula is still answering this chat's last message")
         _LIVE.add(key)  # claimed here, released by `reply` (or below, if the message isn't taken)
+    began = False
     try:
         try:
             row = chats.begin_reply(conversation_id, model, effort)
         except ConversationBusyError:
             # Marked working by a reply no longer running in this process (it stopped
             # mid-reply): end that reply with a plain view, so the chat can go on.
-            last = chats.items(conversation_id)[-1]
-            chats.append(
-                conversation_id,
-                last.turn_id,
-                ChatPlain(reason=ChatPlainReason.MODEL_ERROR, message=INTERRUPTED, grounding=None),
-                build_id=chat.build.build_id,
-            )
-            chats.end_reply(conversation_id)
+            _end_interrupted(chats, conversation_id)
             row = chats.begin_reply(conversation_id, model, effort)
+        began = True
         turn_id = chat.make_id()
+        earlier = [r for r in chats.items(conversation_id) if r.api_json is not None]
+        after_results = bool(earlier) and earlier[-1].kind is ChatItemKind.TOOL_RESULT
         chats.append(
             conversation_id,
             turn_id,
             ChatUserMessage(text=text),
-            api=user_message(context_block(chat), text),
+            api=user_message(context_block(chat), text, after_results=after_results),
         )
     except BaseException:
+        if began:
+            chats.end_reply(conversation_id)  # the message was not taken: the chat is not working
         with _LIVE_LOCK:
             _LIVE.discard(key)
         raise
     return row, turn_id
+
+
+def _end_interrupted(chats: Conversations, conversation_id: str) -> None:
+    """End a reply that stopped mid-way: a plain view on its own turn, and the chat idle."""
+    stored = chats.items(conversation_id)
+    if stored and stored[-1].kind not in (ChatItemKind.ANSWER, ChatItemKind.PLAIN):
+        chats.append(
+            conversation_id,
+            stored[-1].turn_id,
+            ChatPlain(reason=ChatPlainReason.MODEL_ERROR, message=INTERRUPTED, grounding=None),
+        )
+    chats.end_reply(conversation_id)
+
+
+def recover_interrupted(user_db: UserDatabase) -> int:
+    """End every reply this process is not running: chats left `working` by a process that
+    stopped mid-reply (an API restart). The page can't send to a working chat, so without this
+    such a chat would stay stuck. Called once when a process first serves the chats; returns how
+    many it ended. Which replies are alive is known per process: a reply another process is
+    still writing (`glint nebula ask` in a terminal) would be ended here and go on to store its
+    answer after the plain view."""
+    owner_id = user_db.ensure().id
+    ended = 0
+    with closing(user_db.connect()) as con:
+        chats = Conversations(con, owner_id)
+        for row in chats.all():
+            with _LIVE_LOCK:
+                live = (user_db.path.resolve(), row.id) in _LIVE
+            if row.status is ChatStatus.WORKING and not live:
+                _end_interrupted(chats, row.id)
+                ended += 1
+    return ended
 
 
 def abandon(chat: Chat, conversation_id: str, turn_id: str) -> None:
@@ -461,6 +531,9 @@ class _Reply:
     conversation: ConversationRow
     turn_id: str
     cost: float = 0.0
+    before: list[Message] = field(default_factory=list[Message])
+    """A rejected answer and its correction, not yet stored: they ride on the next item that is
+    (the retry's first tool call, or its answer), so the history replays them where they were."""
     asked: set[tuple[str, str]] = field(default_factory=set[tuple[str, str]])  # this reply's calls
 
     def plain(
@@ -494,7 +567,12 @@ def reply(chat: Chat, conversation_id: str, turn_id: str) -> None:
     try:
         with closing(chat.user_db.connect()) as con:
             chats = chat.conversations(con)
-            run = _Reply(chat, chats, chats.get(conversation_id), turn_id)
+            try:
+                conversation = chats.get(conversation_id)
+            except NotFoundError:
+                chats.end_reply(conversation_id)  # deleted since the message: nothing to answer
+                return
+            run = _Reply(chat, chats, conversation, turn_id)
             try:
                 _run(run)
             except Exception:
@@ -519,6 +597,17 @@ def _history_tokens(run: _Reply) -> int:
     return int(row[0]) if row is not None else 0
 
 
+def _under_another_brief(run: _Reply) -> bool:
+    """An earlier round of this chat was asked under another version of the brief, the tools or
+    the answer's schema (`chat_prompt`)."""
+    rows = run.chats.con.execute(
+        "SELECT DISTINCT prompt_version FROM llm_calls"
+        " WHERE owner_id = ? AND ref_kind = 'conversation' AND ref_id = ?",
+        (run.chats.owner_id, run.conversation.id),
+    ).fetchall()
+    return any(str(r[0]) != run.chat.prompt.version for r in rows)
+
+
 def _run(run: _Reply) -> None:
     chat, conversation = run.chat, run.conversation
     rows = run.chats.items(conversation.id)
@@ -538,7 +627,11 @@ def _run(run: _Reply) -> None:
         ctx.filing_reader = chat.filing_reader
     known = _printed(rows)
     views = [r.payload_json for r in rows if r.kind is ChatItemKind.TOOL_RESULT]
-    failed_once: tuple[Message, Message] | None = None
+    if _under_another_brief(run):
+        # Its thinking was produced under another system prompt or tool set: sent as it is the
+        # API may refuse the history. Leaving out all of the thinking is always allowed.
+        messages = without_thinking(messages)
+    retried = False
     first_reasons: list[str] = []
     for round_no in range(chat.cfg.max_tool_rounds):
         got = chat.gateway.converse(
@@ -568,11 +661,11 @@ def _run(run: _Reply) -> None:
         answer, reasons = _check(chat, ctx, got.text, sources, known)
         if answer is not None and not reasons:
             api: Message = got.assistant_message()
-            if failed_once is not None:
-                api["before"] = list(failed_once)
+            if run.before:
+                api["before"], run.before = run.before, []
             result = GroundingResult(
                 passed=True,
-                attempts=2 if failed_once else 1,
+                attempts=2 if retried else 1,
                 reasons=first_reasons,
                 fallback=False,
             )
@@ -585,8 +678,8 @@ def _run(run: _Reply) -> None:
                 **run.totals(),
             )
             return
-        if failed_once is not None or round_no == chat.cfg.max_tool_rounds - 1:
-            attempts = 2 if failed_once else 1
+        if retried or round_no == chat.cfg.max_tool_rounds - 1:
+            attempts = 2 if retried else 1
             run.plain(
                 ChatPlainReason.GROUNDING_FAILED,
                 GroundingResult(
@@ -597,9 +690,9 @@ def _run(run: _Reply) -> None:
                 ),
             )
             return
-        first_reasons = reasons
-        failed_once = (got.assistant_message(), _correction(reasons))
-        messages.extend(failed_once)
+        retried, first_reasons = True, reasons
+        run.before = [got.assistant_message(), _correction(reasons)]
+        messages.extend(run.before)
     run.plain(ChatPlainReason.TOOL_ROUNDS)
 
 
@@ -639,18 +732,27 @@ def _tool_round(
     has left (`rounds_left`), which is kept with the last result so the history replays it."""
     uses = got.tool_uses
     shares = _shares(got.blocks)
+    refused: dict[str, str] = {}
     for use, share in zip(uses, shares, strict=True):
         raw = cast(dict[str, Any], use.get("input") or {})
+        call_id, name = str(use["id"]), str(use["name"])
+        phrase = _verdict_in(run.chat, raw)
+        if phrase is not None:
+            refused[call_id] = phrase
+        api: Message = {"role": "assistant", "content": share}
+        if run.before:
+            api["before"], run.before = run.before, []
         run.chats.append(
             run.conversation.id,
             run.turn_id,
-            ChatToolCall(
-                call_id=str(use["id"]),
-                tool=str(use["name"]),
-                label=toolbox.label(str(use["name"]), raw),
-                input=raw,
+            # A step row shows the call's input and label before any check, so a call whose
+            # input holds a verdict word is stored without them (C1, C2).
+            ChatToolCall(call_id=call_id, tool=name, label=REFUSED_LABEL, input={})
+            if phrase is not None
+            else ChatToolCall(
+                call_id=call_id, tool=name, label=toolbox.label(name, raw), input=raw
             ),
-            api={"role": "assistant", "content": share},
+            api=api,
             llm_call_id=got.call_id,
         )
     blocks: list[dict[str, Any]] = []
@@ -658,11 +760,16 @@ def _tool_round(
         name, call_id = str(use["name"]), str(use["id"])
         raw = cast(dict[str, Any], use.get("input") or {})
         asked = (name, json.dumps(raw, sort_keys=True))
-        if asked in run.asked:
-            out: ToolOutput = toolbox.failed(ALREADY_READ.format(tool=name))
+        if call_id in refused:
+            out: ToolOutput = ToolOutput(
+                text=VERDICT_INPUT.format(phrase=refused[call_id]), summary="", error=REFUSED_ERROR
+            )
+        elif asked in run.asked:
+            out = toolbox.failed(ALREADY_READ.format(tool=name))
         else:
-            run.asked.add(asked)
             out = toolbox.run_tool(ctx, name, raw)
+            if out.ok:
+                run.asked.add(asked)  # a call that failed may be asked again, and fail again
         block: dict[str, Any] = {"type": "tool_result", "tool_use_id": call_id, "content": out.text}
         if not out.ok:
             block["is_error"] = True
@@ -694,6 +801,18 @@ def _tool_round(
 
 
 _COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+
+
+def _verdict_in(chat: Chat, raw: dict[str, Any]) -> str | None:
+    """The first of the research surface's verdict phrases found in a tool call's input (a
+    screen's name, a lookup's words), or None. Matched as `grounding.check` matches prose: whole
+    words, any case, a space also matching a hyphen."""
+    text = json.dumps(raw, ensure_ascii=False)
+    for phrase in chat.gateway.cfg.verdict_phrases:
+        words = r"[\s\-]+".join(re.escape(w) for w in phrase.split())
+        if re.search(rf"(?<![A-Za-z]){words}(?![A-Za-z])", text, re.IGNORECASE):
+            return phrase
+    return None
 
 
 def rounds_left(left: int) -> str:

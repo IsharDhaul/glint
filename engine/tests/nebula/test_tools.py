@@ -16,6 +16,7 @@ from glint.api.lzstring import decompress_from_encoded_uri_component
 from glint.contracts.enums import ChatFigureSource, NoteCode
 from glint.contracts.nebula import ChatFigure
 from glint.contracts.screen import Screen
+from glint.filingtext.service import cached_filing_text
 from glint.llm import grounding
 from glint.llm.chat import MAX_OPTIONAL_PARAMETERS, MAX_STRICT_TOOLS, MAX_UNION_PARAMETERS
 from glint.llm.chat import schema_load as load
@@ -50,6 +51,19 @@ SYNTHETIC_CALLS: list[tuple[str, dict[str, Any]]] = [
     ("build_meta", {}),
 ]
 RAW_NUMBER = re.compile(r"(?<![\w.])0\.\d{3,}")  # a fraction printed raw, e.g. 0.1524
+
+
+def digests(world: World) -> dict[str, str]:
+    """A hash of the world's two databases, and of any write-ahead log that holds something: a
+    write that had not reached the main file yet would sit there. A reader of a WAL database
+    creates an empty log and a shared-memory index beside it (`-shm`); neither is data."""
+    out: dict[str, str] = {}
+    for base in (world.build.path, world.user_db.path):
+        for p in sorted(base.parent.glob(base.name + "*")):
+            if p.name.endswith("-shm") or p.stat().st_size == 0:
+                continue
+            out[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
 
 
 def suite_ticker(world: World) -> str:
@@ -89,8 +103,7 @@ def test_each_tool_answers_on_the_synthetic_world_and_writes_nothing(
 ) -> None:
     if "ticker" in raw:
         raw = {**raw, "ticker": suite_ticker(synthetic)}
-    path = synthetic.user_db.path
-    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    before = digests(synthetic)
     ctx = context(synthetic)
     out = tools.run_tool(ctx, name, raw)
     assert out.ok, out.error
@@ -112,8 +125,7 @@ def test_each_tool_answers_on_the_synthetic_world_and_writes_nothing(
         for token in grounding.figures(f.text):
             if not isinstance(token, str):
                 assert any(token.matches(s) for s in printed.get(token.value, [])), f
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == before
-    assert not list(path.parent.glob("user.sqlite-wal")) or path.read_bytes()  # still readable
+    assert digests(synthetic) == before
 
 
 def test_ids_go_on_across_calls_and_are_unique_in_a_chat(synthetic: World) -> None:
@@ -265,6 +277,43 @@ def test_the_frozen_world_quotes_the_annual_report_verbatim(frozen: World) -> No
     missing = tools.run_tool(ctx, "filing_text", {"ticker": "ORCL"})
     assert missing.ok and missing.summary == "not fetched yet" and missing.excerpts == []
     assert missing.view is not None and missing.view["null_reason"] == "not_fetched"
+
+
+FROZEN_CALLS: list[tuple[str, dict[str, Any]]] = [
+    ("explain_metric", {"ticker": "ADBE", "metric": "roic"}),  # recomputes from the raw files
+    ("filing_text", {"ticker": "ADBE"}),
+    ("company_snapshot", {"ticker": "ADBE", "categories": []}),
+    ("metric_history", {"ticker": "ADBE", "metric": "gross_margin"}),
+    ("financials", {"ticker": "ADBE", "basis": "fy", "line_items": ["revenue"], "periods": 3}),
+    ("prices", {"ticker": "ADBE"}),
+    ("valuation", {"ticker": "ADBE"}),
+    ("comps", {"ticker": "ADBE"}),
+    ("fund_state", {}),
+    ("stored_research", {"ticker": "ADBE"}),
+]
+
+
+@pytest.mark.parametrize(("name", "raw"), FROZEN_CALLS, ids=[c[0] for c in FROZEN_CALLS])
+def test_each_tool_on_real_figures_writes_to_neither_database(
+    frozen: World, name: str, raw: dict[str, Any]
+) -> None:
+    before = digests(frozen)
+    out = tools.run_tool(context(frozen), name, raw)
+    assert out.ok, out.error
+    assert not RAW_NUMBER.search(out.text), RAW_NUMBER.search(out.text)
+    assert digests(frozen) == before
+
+
+def test_the_default_filing_reader_reads_the_disk_and_says_what_is_missing(frozen: World) -> None:
+    """With no reader of its own a world uses `cached_filing_text`: here the raw folder holds no
+    SEC download, so the tool says so, fetches nothing (sockets are blocked) and writes nothing."""
+    ctx = context(frozen)
+    ctx.filing_reader = cached_filing_text
+    before = digests(frozen)
+    out = tools.run_tool(ctx, "filing_text", {"ticker": "ADBE"})
+    assert out.ok and out.excerpts == [] and out.summary == "no annual report available"
+    assert out.view is not None and out.view["null_reason"] == "unavailable"
+    assert digests(frozen) == before
 
 
 def test_the_frozen_world_says_it_is_trimmed(frozen: World) -> None:

@@ -13,6 +13,7 @@ import pytest
 from glint.contracts.enums import ChatEffort, ChatItemKind, ChatPlainReason, ChatStatus
 from glint.contracts.nebula import ChatToolCall, ChatUserMessage
 from glint.contracts.user import ConversationItemRow
+from glint.llm.prompts import Prompt, load_prompt
 from glint.llm.transport import BlockResponse, Usage
 from glint.nebula import loop, store, tools
 from glint.nebula.loop import Chat, history, reply, send, start
@@ -144,8 +145,10 @@ def test_a_planted_figure_is_retried_once_then_withheld_with_the_results_kept(
     resent = model.sent[3]["messages"]
     assert "99.9%" not in json.dumps(resent)
     assert [m["role"] for m in resent] == ["user", "assistant", "user"]
-    # The kept result, the countdown that followed it, then the new message (context, words).
-    assert [b["type"] for b in resent[2]["content"]] == ["tool_result", "text", "text", "text"]
+    # The kept result and the countdown that followed it, then the new message: a line saying a
+    # new reply starts (that countdown is no longer true), the context, the words.
+    assert [b["type"] for b in resent[2]["content"]] == ["tool_result", *["text"] * 4]
+    assert resent[2]["content"][2]["text"] == loop.NEW_REPLY
 
 
 def test_a_retry_that_passes_is_the_answer_and_keeps_what_the_model_saw(
@@ -434,6 +437,206 @@ def test_the_notes_are_the_model_s_own_and_only_what_is_shown_is_checked(
     assert "99.9" not in json.dumps(rows[-1].payload_json)
     # A countdown is the loop's own words: it is not something a figure can be traced to.
     assert not any("Rounds left" in part for part in loop.source_text(rows))
+
+
+def test_a_retry_that_calls_a_tool_keeps_the_rejected_turn_where_it_happened(
+    synthetic: World, tmp_path: Path, snapshot_call: tuple[dict[str, Any], str, str]
+) -> None:
+    raw, margin, fid = snapshot_call
+    bad = answers("Its operating margin is 99.9%.")
+    script = [
+        calls(("tu_1", "company_snapshot", raw)),
+        bad,
+        calls(("tu_2", "prices", {"ticker": raw["ticker"]})),  # the retry reads more first
+        answers(f"Its operating margin is {margin}.", cites=[fid]),
+        answers("Nothing to add."),
+    ]
+    chat, model = chat_over(synthetic, tmp_path, script)
+    assert model is not None
+    cid = ask(chat)
+    rows = items(chat, cid)
+    assert [r.kind.value for r in rows] == [
+        "user",
+        "tool_call",
+        "tool_result",
+        "tool_call",
+        "tool_result",
+        "answer",
+    ]
+    # The rejected turn and its correction ride on the first item stored after them.
+    second_call, final = rows[3].api_json, rows[5].api_json
+    assert second_call is not None and final is not None
+    assert [m["role"] for m in second_call["before"]] == ["assistant", "user"]
+    assert "before" not in final
+    answer = store.item(rows[5]).answer
+    assert answer is not None and answer.grounding.attempts == 2
+    # So the next reply resends the conversation in the order it happened.
+    ask(chat, "Anything else?", cid)
+    resent = unmarked(model.sent[4]["messages"])
+    assert [m["role"] for m in resent] == [*["user", "assistant"] * 4, "user"]
+    assert resent[3]["content"] == bad.blocks
+    assert "invented number 99.9%" in resent[4]["content"][0]["text"]
+    assert resent[5]["content"] == script[2].blocks
+    assert resent[:-2] == unmarked(model.sent[3]["messages"])
+    assert resent[-2] == {"role": "assistant", "content": script[3].blocks}
+
+
+def test_a_retry_that_calls_a_tool_and_fails_again_still_replays_in_order(
+    synthetic: World, tmp_path: Path, snapshot_call: tuple[dict[str, Any], str, str]
+) -> None:
+    raw, _, _ = snapshot_call
+    bad = answers("Its operating margin is 99.9%.")
+    chat, model = chat_over(
+        synthetic,
+        tmp_path,
+        [bad, calls(("tu_1", "company_snapshot", raw)), bad, answers("In words only.")],
+    )
+    assert model is not None
+    cid = ask(chat)
+    assert [r.kind.value for r in items(chat, cid)] == ["user", "tool_call", "tool_result", "plain"]
+    ask(chat, "Then in words?", cid)
+    resent = model.sent[3]["messages"]
+    assert [m["role"] for m in resent] == ["user", "assistant", "user", "assistant", "user"]
+    assert resent[3]["content"][-1]["type"] == "tool_use"
+
+
+def test_ids_never_repeat_after_a_tool_that_failed_part_way(
+    synthetic: World,
+    tmp_path: Path,
+    snapshot_call: tuple[dict[str, Any], str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw, _, _ = snapshot_call
+    real = tools.TOOLS["prices"]
+
+    def breaks(ctx: tools.ToolContext, i: Any) -> tools.ToolOutput:
+        real.run(ctx, i)  # prints its figures, taking their ids…
+        raise RuntimeError("…and then fails")
+
+    monkeypatch.setitem(
+        tools.TOOLS,
+        "prices",
+        tools.Tool("prices", real.description, real.input, breaks, real.label),
+    )
+    chat, model = chat_over(
+        synthetic,
+        tmp_path,
+        [
+            calls(("tu_1", "company_snapshot", raw)),
+            calls(("tu_2", "prices", {"ticker": raw["ticker"]})),
+            calls(("tu_3", "valuation", {"ticker": raw["ticker"]})),
+            answers("Read."),
+            calls(("tu_4", "mandate", {})),
+            answers("Read again."),
+        ],
+    )
+    assert model is not None
+    cid = ask(chat)
+    ask(chat, "And the mandate?", cid)
+    results = [r.payload_json for r in items(chat, cid) if r.kind is ChatItemKind.TOOL_RESULT]
+    assert [p["ok"] for p in results] == [True, False, True, True]
+    ids = [f["id"] for p in results for f in p["figures"]]
+    assert len(ids) == len(set(ids))
+    numbers = [int(i[1:]) for i in ids]
+    assert numbers == sorted(numbers) and numbers[-1] > len(ids)  # a gap, and no id twice
+
+
+def test_a_message_whose_reply_cannot_start_is_ended_not_left_working(
+    synthetic: World, tmp_path: Path
+) -> None:
+    chat, model = chat_over(synthetic, tmp_path, [answers("Here now.")])
+    assert model is not None
+    row, turn = start(chat, Q)
+    loop.abandon(chat, row.id, turn)
+    rows = items(chat, row.id)
+    assert [r.kind.value for r in rows] == ["user", "plain"]
+    assert status(chat, row.id) is ChatStatus.IDLE
+    ask(chat, "Again", row.id)
+    assert items(chat, row.id)[-1].kind is ChatItemKind.ANSWER
+
+
+def test_replies_a_stopped_process_left_working_are_ended(synthetic: World, tmp_path: Path) -> None:
+    chat, _ = chat_over(synthetic, tmp_path, [])
+    stuck, _ = start(chat, Q)
+    live, _ = start(chat, "Still being answered")
+    loop._LIVE.discard(loop._key(chat, stuck.id))  # pyright: ignore[reportPrivateUsage]
+    assert loop.recover_interrupted(chat.user_db) == 1
+    rows = items(chat, stuck.id)
+    assert [r.kind.value for r in rows] == ["user", "plain"]
+    assert rows[1].payload_json["message"] == loop.INTERRUPTED
+    assert status(chat, stuck.id) is ChatStatus.IDLE
+    assert status(chat, live.id) is ChatStatus.WORKING  # this process is still answering it
+    assert loop.recover_interrupted(chat.user_db) == 0
+    loop._LIVE.clear()  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_chat_started_under_another_brief_is_sent_without_its_thinking(
+    synthetic: World, tmp_path: Path, snapshot_call: tuple[dict[str, Any], str, str]
+) -> None:
+    raw, _, _ = snapshot_call
+    chat, model = chat_over(
+        synthetic,
+        tmp_path,
+        [calls(("tu_1", "company_snapshot", raw)), answers("Read."), answers("Same brief.")],
+    )
+    assert model is not None
+    cid = ask(chat)
+    ask(chat, "Again", cid)
+
+    def thinking(request: dict[str, Any]) -> int:
+        return sum(b["type"] == "thinking" for m in request["messages"] for b in m["content"])
+
+    assert thinking(model.sent[2]) == 1  # the same brief: its turn goes back as it came
+    # The brief, a tool or the answer's schema changed since: the version in llm_calls differs.
+    chat.prompt = Prompt(chat.prompt.name, "2+rules.2+tools.changed", chat.prompt.system)
+    model.rounds.append(answers("Another brief."))
+    ask(chat, "And now", cid)
+    assert thinking(model.sent[3]) == 0
+    assert [b["type"] for b in model.sent[3]["messages"][1]["content"]] == ["tool_use"]
+    assert items(chat, cid)[-1].kind is ChatItemKind.ANSWER
+
+
+def test_the_brief_s_version_covers_the_tools_and_the_answer_s_schema(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    version = loop.chat_prompt().version
+    assert version.startswith("1+rules.") and "+tools." in version
+    real = tools.TOOLS["build_meta"]
+    monkeypatch.setitem(
+        tools.TOOLS,
+        "build_meta",
+        tools.Tool("build_meta", real.description + " Reworded.", real.input, real.run, real.label),
+    )
+    assert loop.chat_prompt().version != version
+    assert loop.chat_prompt().system == load_prompt(loop.PROMPT_PATH).system
+
+
+def test_a_tool_input_with_a_verdict_word_is_not_run_or_shown(
+    synthetic: World, tmp_path: Path
+) -> None:
+    screen = {
+        "dsl_version": 1,
+        "name": "Undervalued compounders",
+        "filters": {"op": "and", "children": [{"metric": "roic", "cmp": "gte", "value": 0.1}]},
+    }
+    chat, model = chat_over(
+        synthetic,
+        tmp_path,
+        [
+            calls(("tu_1", "run_screen", {"preset": "", "screen": json.dumps(screen)})),
+            answers("I ran no screen."),
+        ],
+    )
+    assert model is not None
+    rows = items(chat, ask(chat, "Find me some bargains"))
+    call, result = store.item(rows[1]).tool_call, store.item(rows[2]).tool_result
+    assert call is not None and call.input == {} and call.label == loop.REFUSED_LABEL
+    assert result is not None and not result.ok and result.error == loop.REFUSED_ERROR
+    assert result.figures == [] and result.view is None
+    # The model is told which phrase; the page is shown none of it.
+    assert "undervalued" in model.sent[1]["messages"][-1]["content"][0]["content"]
+    shown = json.dumps([r.payload_json for r in rows[1:]]).lower()
+    assert "undervalued" not in shown and "compounders" not in shown
 
 
 def test_history_answers_a_call_left_without_its_result(synthetic: World) -> None:

@@ -103,6 +103,26 @@ def test_items_take_the_next_seq_and_come_back_as_the_page_reads_them(
     assert items[0].model is None and items[0].cost_usd is None
 
 
+def test_an_api_message_is_kept_in_the_key_order_it_came_in(
+    con: sqlite3.Connection, owner: str
+) -> None:
+    chats = Conversations(con, owner)
+    a = chats.create("A", MODEL, ChatEffort.MEDIUM)
+    use = {
+        "type": "tool_use",
+        "id": "tu",
+        "name": "prices",
+        "input": {"ticker": "X", "b": 1, "a": 2},
+    }
+    call = ChatToolCall(call_id="tu", tool="prices", label="Reading", input={"ticker": "X"})
+    row = chats.append(a.id, "t1", call, api={"role": "assistant", "content": [use]})
+    assert row.api_json is not None
+    block = row.api_json["content"][0]
+    # The model's own order, so a later request sends the same bytes and reads the prompt cache.
+    assert list(block) == ["type", "id", "name", "input"]
+    assert list(block["input"]) == ["ticker", "b", "a"]
+
+
 def test_items_are_insert_only(con: sqlite3.Connection, owner: str) -> None:
     chats = Conversations(con, owner)
     a = chats.create("A", MODEL, ChatEffort.MEDIUM)

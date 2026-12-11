@@ -12,7 +12,9 @@ Another owner's chat, and a deleted one, are 404 on every route.
 """
 
 import sqlite3
+import threading
 from contextlib import closing
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
@@ -61,6 +63,26 @@ def model_available() -> bool:
     return GatewayConfig.resolve(get_settings()).model_available
 
 
+_RECOVERED: set[Path] = set()
+_RECOVERED_LOCK = threading.Lock()
+
+
+def _recover(db: UserDatabase) -> None:
+    """Once per process and user database: end the replies a stopped process left `working`
+    (`loop.recover_interrupted`). A reload of the API mid-reply would otherwise leave a chat the
+    page can't send to."""
+    key = db.path.resolve()
+    with _RECOVERED_LOCK:
+        if key in _RECOVERED:
+            return
+        _RECOVERED.add(key)
+    try:
+        loop.recover_interrupted(db)
+    except sqlite3.Error:
+        with _RECOVERED_LOCK:
+            _RECOVERED.discard(key)  # try again on the next request
+
+
 def _chat(build: Build, db: UserDatabase, paths: Paths) -> loop.Chat:
     return loop.Chat(user_db=db, gateway=make_gateway(db), build=build, paths=paths)
 
@@ -72,6 +94,7 @@ def _missing(conversation_id: str) -> ApiError:
 def _read(
     db: UserDatabase, owner_id: str, conversation_id: str
 ) -> tuple[ConversationSummary, list[ConversationItem]]:
+    _recover(db)
     try:
         with closing(db.connect()) as con:
             chats = Conversations(con, owner_id)
@@ -102,9 +125,11 @@ def _run(chat: loop.Chat, conversation_id: str, turn_id: str) -> None:
         runner_for(chat.user_db).submit(
             JOB_KIND, run, ref_kind="conversation", ref_id=conversation_id
         )
-    except sqlite3.Error as exc:
+    except Exception as exc:  # whatever stopped it, the message's reply must not stay claimed
         loop.abandon(chat, conversation_id, turn_id)
-        raise ApiError(503, ErrorCode.USER_DB_UNAVAILABLE, f"user database: {exc}") from exc
+        raise ApiError(
+            503, ErrorCode.USER_DB_UNAVAILABLE, f"the reply could not be started: {exc}"
+        ) from exc
 
 
 @router.get("/api/nebula/options")
@@ -126,6 +151,7 @@ def options(request: Request) -> NebulaOptionsResponse:
 def list_conversations(
     request: Request, owner: CurrentOwner, db: UserDb
 ) -> ConversationListResponse:
+    _recover(db)
     with closing(db.connect()) as con:
         rows = Conversations(con, owner.id).all()
     return ConversationListResponse(
@@ -213,6 +239,7 @@ def send_message(
     db: UserDb,
 ) -> ConversationResponse:
     """Add a message to a chat; the reply runs in the background. 409 while a reply is running."""
+    _recover(db)
     chat = _chat(build, db, builds.paths)
     try:
         _, turn_id = loop.send(chat, conversation_id, body.text, body.model, body.effort)

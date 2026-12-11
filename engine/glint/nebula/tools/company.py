@@ -8,7 +8,6 @@ metrics stage's own functions (`metrics.trace.recompute`, `metrics.explain.expla
 explain route does.
 """
 
-import json
 from datetime import date
 from typing import Any, Literal, cast
 
@@ -381,7 +380,7 @@ def _input_text(ln: InputLine, registry: MetricRegistry) -> tuple[str, float | b
     if isinstance(raw, bool):
         return fmt.format_bool(raw), raw, ln.unit or ""
     if isinstance(raw, date):
-        return raw.isoformat(), None, ln.unit or ""
+        return raw.isoformat(), None, ln.unit or ""  # the caller keeps the date as its value
     value = float(cast(float, raw))
     if ln.kind == "metric" and ln.metric_id and (d := registry.get(ln.metric_id)) is not None:
         return fmt.format_metric(d.id, d.unit, value), value, d.unit.value
@@ -453,6 +452,9 @@ def explain_metric(ctx: ToolContext, i: ExplainMetricInput) -> ToolOutput:
     p.line("Inputs, as the computation read them:")
     for ln in lines:
         text, value, unit = _input_text(ln, registry)
+        shown: float | bool | str | None = value
+        if isinstance(ln.value, date):
+            shown = text  # a date input is a value, not a missing one
         input_note = (
             CellNote(code=NoteCode(ln.note_code), message=ln.note or "")
             if ln.value is None and ln.note_code
@@ -466,7 +468,7 @@ def explain_metric(ctx: ToolContext, i: ExplainMetricInput) -> ToolOutput:
         p.add(
             ln.label,
             text,
-            value=value,
+            value=shown,
             unit=unit or None,
             source=_INPUT_SOURCE[ln.kind],
             ticker=ticker,
@@ -686,8 +688,8 @@ def prices(ctx: ToolContext, i: PricesInput) -> ToolOutput:
     ).fetchall()
     for day, split_from, split_to in splits:
         p.line(
-            f"Split on {day.isoformat()}: {json.dumps(float(split_to))} new shares for every "
-            f"{json.dumps(float(split_from))} held."
+            f"Split on {day.isoformat()}: {fmt.format_value(Unit.TEXT, float(split_to))} new "
+            f"shares for every {fmt.format_value(Unit.TEXT, float(split_from))} held."
         )
     return p.output(
         f"{count_words(len(p.figures), 'figure')} as of {as_of.isoformat()}",
