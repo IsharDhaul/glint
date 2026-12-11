@@ -12,6 +12,7 @@ An item keeps two things: `payload_json`, what the page shows (`glint.contracts.
 
 import re
 import sqlite3
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -140,9 +141,20 @@ def item(row: ConversationItemRow) -> ConversationItem:
 class Conversations:
     """Create, list, read, rename, hide and add to one owner's chats."""
 
-    def __init__(self, con: sqlite3.Connection, owner_id: str) -> None:
+    def __init__(
+        self,
+        con: sqlite3.Connection,
+        owner_id: str,
+        *,
+        make_id: Callable[[], str] = new_id,
+        now: Callable[[], str] = now_utc,
+    ) -> None:
+        """`make_id` and `now` are where ids and stamps come from: the mock export passes
+        deterministic ones, so the exported chats regenerate byte for byte."""
         self.con = con
         self.owner_id = owner_id
+        self._id = make_id
+        self._now = now
 
     # --- chats ------------------------------------------------------------------------------
 
@@ -165,8 +177,8 @@ class Conversations:
         return _conversation(row)
 
     def create(self, title: str, model: str, effort: ChatEffort) -> ConversationRow:
-        now = now_utc()
-        conversation_id = new_id()
+        now = self._now()
+        conversation_id = self._id()
         with write(self.con):
             self.con.execute(
                 "INSERT INTO conversations (id, owner_id, title, model, effort, status,"
@@ -208,7 +220,7 @@ class Conversations:
             self.con.execute(
                 "UPDATE conversations SET deleted_at = ?"
                 " WHERE id = ? AND owner_id = ? AND deleted_at IS NULL",
-                (now_utc(), conversation_id, self.owner_id),
+                (self._now(), conversation_id, self.owner_id),
             )
 
     def begin_reply(self, conversation_id: str, model: str, effort: ChatEffort) -> ConversationRow:
@@ -223,7 +235,7 @@ class Conversations:
                     ChatStatus.WORKING.value,
                     model,
                     effort.value,
-                    now_utc(),
+                    self._now(),
                     conversation_id,
                     self.owner_id,
                     ChatStatus.IDLE.value,
@@ -240,7 +252,7 @@ class Conversations:
         with write(self.con):
             self.con.execute(
                 "UPDATE conversations SET status = ?, updated_at = ? WHERE id = ? AND owner_id = ?",
-                (ChatStatus.IDLE.value, now_utc(), conversation_id, self.owner_id),
+                (ChatStatus.IDLE.value, self._now(), conversation_id, self.owner_id),
             )
 
     # --- items ------------------------------------------------------------------------------
@@ -272,7 +284,7 @@ class Conversations:
     ) -> ConversationItemRow:
         """Add one item with the chat's next `seq`. The chat must be this owner's; a reply that
         is still running may add to a chat that was hidden meanwhile (its items are kept)."""
-        item_id = new_id()
+        item_id = self._id()
         kind = _KIND[type(payload)]
         with write(self.con):
             owned = self.con.execute(
@@ -286,7 +298,7 @@ class Conversations:
                 " WHERE conversation_id = ?",
                 (conversation_id,),
             ).fetchone()[0]
-            now = now_utc()
+            now = self._now()
             self.con.execute(
                 "INSERT INTO conversation_items (id, owner_id, conversation_id, seq, turn_id,"
                 " kind, payload_json, api_json, llm_call_id, build_id, model, effort, cost_usd,"

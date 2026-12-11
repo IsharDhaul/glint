@@ -1,0 +1,866 @@
+{
+  "cik": "0000796343",
+  "company_name": "ADOBE INC.",
+  "accession": "0000796343-26-000003",
+  "form": "10-K",
+  "filed": "2026-01-15",
+  "report_date": "2025-11-28",
+  "primary_document": "adbe-20251128.htm",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm",
+  "extractor_version": "v2-51518789-7f3669a5",
+  "documents": [
+    {
+      "name": "adbe-20251128.htm",
+      "type": "10-K",
+      "read": true,
+      "reason": "primary document",
+      "chars": 344358,
+      "sha256": "3ea126195db9c6059f3114dd58f9f9ace6d66d856d8b1289bd1385f7fc02df5e"
+    }
+  ],
+  "sections": [
+    {
+      "document": "adbe-20251128.htm",
+      "key": "1",
+      "title": "ITEM 1. BUSINESS",
+      "start": 8321,
+      "body_start": 8337,
+      "end": 71303,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "1A",
+      "title": "ITEM 1A. RISK FACTORS",
+      "start": 71303,
+      "body_start": 71324,
+      "end": 140794,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "1B",
+      "title": "ITEM 1B. UNRESOLVED STAFF COMMENTS",
+      "start": 140794,
+      "body_start": 140828,
+      "end": 140835,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "1C",
+      "title": "ITEM 1C. CYBERSECURITY",
+      "start": 140835,
+      "body_start": 140857,
+      "end": 145140,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "2",
+      "title": "ITEM 2. PROPERTIES",
+      "start": 145140,
+      "body_start": 145158,
+      "end": 146375,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "3",
+      "title": "ITEM 3. LEGAL PROCEEDINGS",
+      "start": 146375,
+      "body_start": 146400,
+      "end": 146564,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "4",
+      "title": "ITEM 4. MINE SAFETY DISCLOSURES",
+      "start": 146564,
+      "body_start": 146595,
+      "end": 146641,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "5",
+      "title": "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+      "start": 146641,
+      "body_start": 146757,
+      "end": 148147,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "6",
+      "title": "ITEM 6. [RESERVED]",
+      "start": 148147,
+      "body_start": 148165,
+      "end": 148187,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "7",
+      "title": "ITEM 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+      "start": 148187,
+      "body_start": 148280,
+      "end": 194801,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "7A",
+      "title": "ITEM 7A. QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+      "start": 194801,
+      "body_start": 194868,
+      "end": 202982,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "8",
+      "title": "ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
+      "start": 202982,
+      "body_start": 203033,
+      "end": 329424,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "9",
+      "title": "ITEM 9. CHANGES IN AND DISAGREEMENTS WITH ACCOUNTANTS ON ACCOUNTING AND FINANCIAL DISCLOSURE",
+      "start": 329424,
+      "body_start": 329516,
+      "end": 329523,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "9A",
+      "title": "ITEM 9A. CONTROLS AND PROCEDURES",
+      "start": 329523,
+      "body_start": 329555,
+      "end": 332581,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "9B",
+      "title": "ITEM 9B. OTHER INFORMATION",
+      "start": 332581,
+      "body_start": 332607,
+      "end": 332614,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "9C",
+      "title": "ITEM 9C. DISCLOSURE REGARDING FOREIGN JURISDICTIONS THAT PREVENT INSPECTIONS",
+      "start": 332614,
+      "body_start": 332690,
+      "end": 332737,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "10",
+      "title": "ITEM 10. DIRECTORS, EXECUTIVE OFFICERS AND CORPORATE GOVERNANCE",
+      "start": 332737,
+      "body_start": 332800,
+      "end": 334173,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "11",
+      "title": "ITEM 11. EXECUTIVE COMPENSATION",
+      "start": 334173,
+      "body_start": 334204,
+      "end": 334450,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "12",
+      "title": "ITEM 12. SECURITY OWNERSHIP OF CERTAIN BENEFICIAL OWNERS AND MANAGEMENT AND RELATED STOCKHOLDER MATTERS",
+      "start": 334450,
+      "body_start": 334553,
+      "end": 334821,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "13",
+      "title": "ITEM 13. CERTAIN RELATIONSHIPS AND RELATED TRANSACTIONS, AND DIRECTOR INDEPENDENCE",
+      "start": 334821,
+      "body_start": 334903,
+      "end": 335148,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "14",
+      "title": "ITEM 14. PRINCIPAL ACCOUNTANT FEES AND SERVICES",
+      "start": 335148,
+      "body_start": 335195,
+      "end": 335424,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "15",
+      "title": "ITEM 15. EXHIBITS, FINANCIAL STATEMENT SCHEDULES",
+      "start": 335424,
+      "body_start": 335472,
+      "end": 341937,
+      "mode": "item"
+    },
+    {
+      "document": "adbe-20251128.htm",
+      "key": "16",
+      "title": "ITEM 16. FORM 10-K SUMMARY",
+      "start": 341937,
+      "body_start": 341963,
+      "end": 344358,
+      "mode": "item"
+    }
+  ],
+  "one_liner": {
+    "accession": "0000796343-26-000003",
+    "document": "adbe-20251128.htm",
+    "section": "1",
+    "start": 8347,
+    "end": 8396,
+    "text": "Adobe’s mission is to empower everyone to create."
+  },
+  "one_liner_null_reason": null,
+  "risk_headings": [
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 71973,
+        "end": 72163,
+        "text": "We may be unsuccessful at innovating in response to rapid technological or industry changes to meet customer needs, which could cause our business and financial results to suffer materially."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 74086,
+        "end": 74254,
+        "text": "We participate in rapidly evolving and intensely competitive markets, and, if we do not compete effectively, our business and financial results could materially suffer."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 77043,
+        "end": 77195,
+        "text": "Issues relating to the development and use of AI in our solutions may result in reputational harm, liability and adverse business and financial results."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 81681,
+        "end": 81787,
+        "text": "If our reputation or our brands are damaged, our business and financial results may be adversely affected."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 84427,
+        "end": 84623,
+        "text": "We may not realize the anticipated benefits of acquisitions, investments or other strategic transactions, and they may disrupt our business and adversely affect our business and financial results."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 88788,
+        "end": 88962,
+        "text": "If we are unable to recruit and retain key personnel, our business may be harmed, and our hybrid work model may present challenges, which could adversely impact our business."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 90783,
+        "end": 91021,
+        "text": "Service interruptions or failures of our information technology systems or those of third parties may impair the availability of our solutions, which may expose us to liability, damage our reputation and harm our future financial results."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 94446,
+        "end": 94628,
+        "text": "Security incidents, improper access to or disclosure of our customers’ data or other cybersecurity incidents may harm our reputation and materially and adversely affect our business."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 101532,
+        "end": 101814,
+        "text": "If we are unable to develop, manage and maintain our sales channels, including our direct sales force, third-party distributors, and sales partners, or third-party relationships upon which we rely for critical business operations, our revenue and business may be adversely affected."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 105144,
+        "end": 105326,
+        "text": "We face various risks associated with operating as a multinational corporation, and global adverse economic and geopolitical conditions may harm our business and financial condition."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 108895,
+        "end": 109037,
+        "text": "Some of our enterprise solutions have extended and complex sales cycles, which may increase our costs and make our sales cycles unpredictable."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 111403,
+        "end": 111667,
+        "text": "We are, and may in the future become, subject to litigation, regulatory inquiries, investigations and other actions, which could result in an unfavorable outcome and have an adverse effect on our business, financial condition, results of operations and cash flows."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 114359,
+        "end": 114474,
+        "text": "We are subject to risks associated with compliance with laws and regulations globally, which may harm our business."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 116898,
+        "end": 117074,
+        "text": "Increasing regulatory focus on privacy and security issues and expanding laws and regulatory requirements could impact our business models and expose us to increased liability."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 123622,
+        "end": 123834,
+        "text": "Our intellectual property portfolio is a valuable asset and we may not be able to protect our intellectual property rights, including our source code, from infringement or unauthorized copying, use or disclosure."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 126239,
+        "end": 126348,
+        "text": "Changes in tax rules and regulations or interpretations thereof may adversely affect our effective tax rates."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 128762,
+        "end": 128877,
+        "text": "Contracting with government entities exposes us to additional risks inherent in the government procurement process."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 130669,
+        "end": 130937,
+        "text": "If there is a change in subscriptions or renewals in a reporting period, this could cause our financial results to suffer and may not be immediately reflected in our revenue and financial results for that period because we recognize revenue over the subscription term."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 132861,
+        "end": 132981,
+        "text": "We are subject to fluctuations in foreign currency exchange rates and may not be able to effectively hedge our exposure."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 134003,
+        "end": 134126,
+        "text": "If our goodwill or intangible assets become impaired, then we could be required to record a significant charge to earnings."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 134752,
+        "end": 134867,
+        "text": "Our existing and future debt obligations may adversely affect our financial condition and future financial results."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 136902,
+        "end": 136922,
+        "text": "General Risk Factors"
+      },
+      "level": 1
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 136923,
+        "end": 137089,
+        "text": "Catastrophic events, including events associated with climate change, may disrupt our business and adversely affect our financial condition and results of operations."
+      },
+      "level": 2
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "1A",
+        "start": 138585,
+        "end": 138656,
+        "text": "Our stock price has been volatile and your investment could lose value."
+      },
+      "level": 2
+    }
+  ],
+  "risk_headings_null_reason": null,
+  "customers": [
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "8",
+        "start": 254840,
+        "end": 254999,
+        "text": "For all periods presented, there were no customers that represented at least 10% of net revenue or that were responsible for over 10% of our trade receivables."
+      },
+      "percents": [
+        {
+          "accession": "0000796343-26-000003",
+          "document": "adbe-20251128.htm",
+          "section": "8",
+          "start": 254917,
+          "end": 254920,
+          "text": "10%"
+        },
+        {
+          "accession": "0000796343-26-000003",
+          "document": "adbe-20251128.htm",
+          "section": "8",
+          "start": 254970,
+          "end": 254973,
+          "text": "10%"
+        }
+      ]
+    }
+  ],
+  "expiries": [
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 176221,
+        "end": 176339,
+        "text": "During fiscal 2024, we incurred a $1 billion termination fee which resulted from termination of the Figma transaction."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 176228,
+        "end": 176239,
+        "text": "fiscal 2024"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 178168,
+        "end": 178631,
+        "text": "Our effective tax rate for fiscal 2025 decreased by approximately two percentage points compared to fiscal 2024, primarily due to the impact of the Figma acquisition termination fee incurred in the prior year, which was not deductible for financial statement purposes, partially offset by a net tax expense related to stock-based compensation recorded in fiscal 2025 as compared to a net tax benefit related to stock-based compensation recorded in the prior year."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 178195,
+        "end": 178206,
+        "text": "fiscal 2025"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 191982,
+        "end": 192120,
+        "text": "We lease certain facilities and data centers under non-cancellable operating lease arrangements that expire at various dates through 2038."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7",
+        "start": 192107,
+        "end": 192119,
+        "text": "through 2038"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7A",
+        "start": 196292,
+        "end": 196390,
+        "text": "As of November 28, 2025, all contracts were set to expire at various dates through September 2027."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "7A",
+        "start": 196298,
+        "end": 196315,
+        "text": "November 28, 2025"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "8",
+        "start": 272881,
+        "end": 272930,
+        "text": "We also have one land lease that expires in 2091."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "8",
+        "start": 272922,
+        "end": 272929,
+        "text": "in 2091"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "8",
+        "start": 280439,
+        "end": 280548,
+        "text": "We also had federal and state capital loss carryforwards of $1.13 billion, most of which will expire in 2029."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "8",
+        "start": 280540,
+        "end": 280547,
+        "text": "in 2029"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "10",
+        "start": 332801,
+        "end": 333362,
+        "text": "The information required by this Item 10 of Form 10-K (other than the information set forth below) will be included under the captions “Director Nominees for Election for a One-Year Term Expiring in 2027”, “Proposal 1 – Election of Directors”, “Corporate Governance Guidelines & Codes of Business Conduct and Ethics”, and “Committees of the Board” in our 2026 Proxy Statement to be filed with the SEC in connection with the solicitation of proxies for Adobe’s 2026 Annual Meeting of Stockholders (“2026 Proxy Statement”) and is incorporated herein by reference."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "10",
+        "start": 332997,
+        "end": 333004,
+        "text": "in 2027"
+      }
+    },
+    {
+      "excerpt": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "15",
+        "start": 339736,
+        "end": 339887,
+        "text": "Termination Agreement, dated as of December 17, 2023, by and among Adobe Inc., Saratoga Merger Sub I, Inc., Saratoga Merger Sub II, LLC and Figma, Inc."
+      },
+      "date": {
+        "accession": "0000796343-26-000003",
+        "document": "adbe-20251128.htm",
+        "section": "15",
+        "start": 339771,
+        "end": 339788,
+        "text": "December 17, 2023"
+      }
+    }
+  ],
+  "keywords": [
+    {
+      "keyword": "going concern",
+      "total": 0,
+      "by_section": {},
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "material weakness",
+      "total": 1,
+      "by_section": {
+        "8": 1
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "restatement",
+      "total": 0,
+      "by_section": {},
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "impairment",
+      "total": 25,
+      "by_section": {
+        "1A": 4,
+        "7": 2,
+        "8": 19
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "goodwill",
+      "total": 20,
+      "by_section": {
+        "1A": 4,
+        "8": 16
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "litigation",
+      "total": 20,
+      "by_section": {
+        "1A": 11,
+        "8": 9
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "investigation",
+      "total": 12,
+      "by_section": {
+        "1A": 7,
+        "8": 5
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "covenant",
+      "total": 9,
+      "by_section": {
+        "1A": 3,
+        "7": 1,
+        "8": 5
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "default",
+      "total": 3,
+      "by_section": {
+        "7": 1,
+        "8": 2
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "tariff",
+      "total": 4,
+      "by_section": {
+        "1A": 4
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "export control",
+      "total": 4,
+      "by_section": {
+        "1A": 4
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "sanction",
+      "total": 6,
+      "by_section": {
+        "1A": 6
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "China",
+      "total": 2,
+      "by_section": {
+        "1": 1,
+        "1A": 1
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "supply chain",
+      "total": 7,
+      "by_section": {
+        "1": 5,
+        "1A": 1,
+        "7": 1
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "shortage",
+      "total": 0,
+      "by_section": {},
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "cybersecurity",
+      "total": 36,
+      "by_section": {
+        "1": 1,
+        "1A": 12,
+        "1C": 23
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "restructuring",
+      "total": 0,
+      "by_section": {},
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "layoff",
+      "total": 0,
+      "by_section": {},
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "concentration",
+      "total": 3,
+      "by_section": {
+        "8": 3
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "inflation",
+      "total": 2,
+      "by_section": {
+        "1A": 2
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "recession",
+      "total": 3,
+      "by_section": {
+        "1A": 2,
+        "7": 1
+      },
+      "boilerplate_skipped": 0
+    },
+    {
+      "keyword": "artificial intelligence",
+      "total": 2,
+      "by_section": {
+        "1": 1,
+        "1A": 1
+      },
+      "boilerplate_skipped": 0
+    }
+  ],
+  "searched_null_reason": null
+}
