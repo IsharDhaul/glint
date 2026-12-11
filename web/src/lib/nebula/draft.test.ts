@@ -73,11 +73,25 @@ describe("the arrival's mode", () => {
   });
 
   it("start marks it pending with the bar it came from; land hands it over once", () => {
-    arrivals.start("first", "ask");
-    expect(arrivals.get()).toEqual({ mode: "first", from: "ask", pending: true });
-    expect(arrivals.land()).toEqual({ mode: "first", from: "ask", pending: true });
+    arrivals.start("first", "ask", { width: 712 });
+    expect(arrivals.get()).toEqual({ mode: "first", from: "ask", pending: true, glide: true, width: 712 });
+    expect(arrivals.land()).toEqual({ mode: "first", from: "ask", pending: true, glide: true, width: 712 });
     expect(arrivals.get().pending).toBe(false);
     arrivals.clear();
-    expect(arrivals.get()).toEqual({ mode: "instant", from: null, pending: false });
+    expect(arrivals.get()).toEqual({ mode: "instant", from: null, pending: false, glide: false, width: 0 });
+  });
+
+  it("an instant arrival never glides; a bar under the top bar can be told not to", () => {
+    arrivals.start("instant", "ask");
+    expect(arrivals.get().glide).toBe(false);
+    arrivals.start("first", "ask", { glide: false });
+    expect(arrivals.get().glide).toBe(false);
+  });
+
+  it("the way back remembers which Home bar the words came from", () => {
+    arrivals.start("first", "ask-close");
+    arrivals.clear();
+    arrivals.start("back", null);
+    expect(arrivals.lastFrom()).toBe("ask-close");
   });
 });

@@ -3,7 +3,7 @@
 // bar writes here and travels to /nebula; the composer mounts with what is here, so a keystroke
 // made while the page changes lands in the draft and is never lost. Nothing here sends anything.
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 
 export interface Draft {
   text: string;
@@ -42,14 +42,45 @@ export const draft = {
   },
 };
 
-const getText = (): string => current.text;
-const getServerText = (): string => "";
+/** The caret of the focused text box, if it holds exactly `text`; else the end of `text`. */
+function caretFor(text: string): [number, number] {
+  const el = typeof document === "undefined" ? null : document.activeElement;
+  if (el instanceof HTMLTextAreaElement && el.value === text) return [el.selectionStart, el.selectionEnd];
+  return [text.length, text.length];
+}
 
-/** The draft's words as React state: `[text, setText]`, for a controlled text box. */
+/**
+ * The draft's words as React state: `[text, setText]`, for a controlled text box. Setting keeps
+ * the caret where the focused box has it, so the composer can put it back in the same place.
+ *
+ * It subscribes in a layout effect, inside the commit that mounts the box, and not in a passive
+ * effect as useSyncExternalStore does. A box that is not yet listening when a key lands has React
+ * put its old value back after the key's event, and the next key then writes that shorter text over
+ * the draft: a lost keystroke (the arrival's e2e test caught exactly that).
+ */
 export function useDraftText(): [string, (text: string) => void] {
-  const text = useSyncExternalStore(draft.subscribe, getText, getServerText);
-  const set = useCallback((t: string) => draft.set(t), []);
+  const [text, setLocal] = useState(() => current.text);
+  useLayoutEffect(() => {
+    const sync = () => setLocal(current.text);
+    // A key that landed between this box's render and its commit is in the draft already.
+    sync();
+    return draft.subscribe(sync);
+  }, []);
+  const set = useCallback((t: string) => draft.set(t, ...caretFor(t)), []);
   return [text, set];
+}
+
+/**
+ * Put the whole draft, and its caret, in a text box now, in the DOM: for the composer's commit on
+ * arrival. Its render may be older than the last key pressed on Home, and the next key can reach
+ * the box before React renders again; landing on the shorter text, that key would write it back
+ * over the draft. React's own state catches up on the next render (useDraftText's listener), and
+ * a key pressed before then still reads right, because the box already holds every character.
+ */
+export function fillBox(el: HTMLTextAreaElement): void {
+  const d = current;
+  if (el.value !== d.text) el.value = d.text;
+  el.setSelectionRange(d.start, d.end);
 }
 
 // ---------------------------------------------------------------------------------- the trigger
@@ -105,9 +136,19 @@ export interface Arrival {
   from: BarId | null;
   /** True from the trigger until the composer has taken the words (or Home has them back). */
   pending: boolean;
+  /**
+   * Whether the bar may glide: false when it sat partly under the top bar (its glide would cross
+   * it). The composer also drops the glide when its width is not `width` (the text would stretch).
+   */
+  glide: boolean;
+  /** The travelling bar's width, px, when it left. */
+  width: number;
 }
 
-let arrival: Arrival = { mode: "instant", from: null, pending: false };
+const NONE: Arrival = Object.freeze({ mode: "instant", from: null, pending: false, glide: false, width: 0 });
+let arrival: Arrival = NONE;
+/** The Home bar the last arrival came from: the one that glides back. */
+let lastFrom: BarId | null = null;
 
 /** Pure: the mode an arrival takes. */
 export function arrivalMode(o: { still: boolean; viewTransitions: boolean; arrivedBefore: boolean }): Exclude<ArrivalMode, "back"> {
@@ -127,10 +168,15 @@ export const arrivals = {
   get: (): Arrival => arrival,
   /** Has this tab arrived at /nebula from Home before? */
   arrivedBefore: (): boolean => storage()?.getItem(ARRIVED_KEY) === "1",
+  /** The Home bar the last arrival came from. */
+  lastFrom: (): BarId | null => lastFrom,
   /** The trigger fired: remember the mode and the bar, and that this tab has now arrived once. */
-  start(mode: ArrivalMode, from: BarId | null): void {
-    arrival = { mode, from, pending: true };
-    if (mode === "first" || mode === "again" || mode === "instant") storage()?.setItem(ARRIVED_KEY, "1");
+  start(mode: ArrivalMode, from: BarId | null, o: { glide?: boolean; width?: number } = {}): void {
+    arrival = { mode, from, pending: true, glide: o.glide ?? mode !== "instant", width: o.width ?? 0 };
+    if (mode !== "back") {
+      lastFrom = from;
+      storage()?.setItem(ARRIVED_KEY, "1");
+    }
   },
   /** The page the words went to has them: nothing is pending. The mode is kept for the CSS until `clear`. */
   land(): Arrival {
@@ -139,6 +185,6 @@ export const arrivals = {
     return was;
   },
   clear(): void {
-    arrival = { mode: "instant", from: null, pending: false };
+    arrival = NONE;
   },
 };

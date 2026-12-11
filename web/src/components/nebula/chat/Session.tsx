@@ -4,7 +4,7 @@ import { useQueries } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { EXAMPLES, FILING_START } from "@/components/home/AskBar";
+import { EXAMPLES, FILING_START, useArrivalLanding } from "@/components/home/AskBar";
 import { useSky } from "@/components/sky/SkyProvider";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/components/ui/motion";
@@ -20,6 +20,7 @@ import { type Conversation, type Item, modelLabel, printed, replies, working, wo
 import { costLine, replyCosts } from "@/lib/nebula/cost";
 import { useFreePath } from "@/lib/nebula/free";
 import { useLiveChat } from "@/lib/nebula/live";
+import { useDraftText } from "@/lib/nebula/draft";
 import { useNebulaChoice } from "@/lib/nebula/useChoice";
 import { chatIdFrom, COMPOSER_ID, type Go } from "./NebulaShell";
 import { NebulaPickers } from "./Pickers";
@@ -116,9 +117,11 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const send = useSendMessage();
   const still = useReducedMotion();
   const sky = useSky();
-  const [text, setText] = useState("");
+  // The words are the draft Home's bar shares (WT-73): typed there, they are here on arrival.
+  const [text, setText] = useDraftText();
   const [glide, setGlide] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+  useArrivalLanding(input);
   const bar = useRef<HTMLFormElement>(null);
   const answer = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
