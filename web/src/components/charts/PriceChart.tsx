@@ -17,6 +17,13 @@ export type PriceMarker = { time: string; label: string };
 
 const COLORS = ["chart-a", "chart-b", "chart-c", "muted", "ink", "line", "line-strong", "hand"] as const;
 
+/**
+ * Pixels kept free after the last bar. The time axis centres a date label on its bar, so a label on
+ * the last session ran past the plot and the price scale cut it ("20:"). This chart's and
+ * company/PricePanes' time scales both keep it.
+ */
+export const LAST_LABEL_ROOM = 26;
+
 /** The default for `markers`: one array, so leaving the prop out doesn't recreate the chart. */
 const NO_MARKERS: PriceMarker[] = [];
 
@@ -82,7 +89,7 @@ export function PriceChart({
         autoSize: true,
         layout: { attributionLogo: true, background: { type: lc.ColorType.Solid, color: "transparent" }, fontFamily: "IBM Plex Sans, system-ui, sans-serif" },
         rightPriceScale: { mode: percent ? lc.PriceScaleMode.Percentage : lc.PriceScaleMode.Normal, borderVisible: false },
-        timeScale: { borderVisible: false },
+        timeScale: { borderVisible: false, rightOffsetPixels: LAST_LABEL_ROOM },
         crosshair: { mode: lc.CrosshairMode.Magnet },
         localization: percent ? undefined : { priceFormatter: (v: number) => formatPrice(v) },
       });

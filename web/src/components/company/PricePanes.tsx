@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { IChartApi, ISeriesApi, Time } from "lightweight-charts";
-import type { PriceSeries } from "@/components/charts/PriceChart";
+import { LAST_LABEL_ROOM, type PriceSeries } from "@/components/charts/PriceChart";
 import { formatDate, formatPrice } from "@/lib/format";
 import { barOnOrAfter, nextStop } from "@/lib/panes";
 import { useTokenColors } from "@/lib/tokens.dom";
@@ -30,8 +30,6 @@ const SIZES = { wide: { price: 240, pane: 96 }, narrow: { price: 200, pane: 84 }
 const AXIS = 30;
 /** Pixels between a pane's top edge and its title. */
 const TITLE_GAP = 7;
-/** Pixels kept free after the last bar, so the last date label fits beside the price scale. */
-const LAST_LABEL_ROOM = 26;
 
 export function PricePanes({
   label,

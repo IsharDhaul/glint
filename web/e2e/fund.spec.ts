@@ -101,3 +101,42 @@ test("phones: no sideways scroll", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Positions" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+// The chart draws its time axis on a canvas: a date label centred on the last session used to run
+// past the plot's right edge, where the price scale cut it ("20:"). The axis canvas is the plot's
+// width, so the rightmost ink on it must stop short of its right edge (WT-62 follow-up).
+for (const width of [1440, 390]) {
+  test(`the last date label stays inside the plot at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/fund?mock=ok");
+    const chart = page.getByRole("region", { name: "Value against SPY" }).locator("[data-price-chart]");
+    await expect(chart).toHaveAttribute("data-ready", "true");
+    await chart.scrollIntoViewIfNeeded();
+    await expect(async () => {
+      const axis = await chart.evaluate((root) => {
+        const rows = root.querySelectorAll("table tr");
+        const cells = [...rows[rows.length - 1]!.querySelectorAll("td")];
+        const cell = cells.reduce((a, b) => (b.getBoundingClientRect().width > a.getBoundingClientRect().width ? b : a));
+        let ink = -1;
+        let canvasWidth = 0;
+        for (const canvas of cell.querySelectorAll("canvas")) {
+          const { width: w, height: h } = canvas;
+          canvasWidth = w;
+          const data = canvas.getContext("2d")!.getImageData(0, 0, w, h).data;
+          for (let x = w - 1; x > ink; x--) {
+            let lit = false;
+            for (let y = 0; y < h && !lit; y++) lit = data[(y * w + x) * 4 + 3]! > 0;
+            if (lit) {
+              ink = x;
+              break;
+            }
+          }
+        }
+        return { ink, canvasWidth, ratio: window.devicePixelRatio };
+      });
+      expect(axis.ink, "the time axis has labels").toBeGreaterThan(0);
+      // At least 2 CSS pixels clear of the edge: a cut label's glyphs reach it.
+      expect((axis.canvasWidth - 1 - axis.ink) / axis.ratio).toBeGreaterThanOrEqual(2);
+    }).toPass({ timeout: 5000 });
+  });
+}

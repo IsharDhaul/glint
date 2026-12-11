@@ -3,7 +3,6 @@
 // Home takes over its job (WT-59). Calls shows only behind its flag (WT-61, DUNE.md D8).
 
 import { callsEnabled } from "@/lib/features";
-import type { Place } from "@/lib/sky";
 
 export type NavEntry =
   | { kind: "link"; label: string; href: string; match: (path: string) => boolean }
@@ -45,12 +44,4 @@ export const FOOTER_LINKS: { label: string; href: string }[] = [
   { label: "Metrics", href: "/metrics" },
   { label: "Library", href: "/library" },
   { label: "Settings", href: "/settings" },
-];
-
-/** The four doors of the Library. `photo` names each door's band (lib/sky.ts); it picks no picture. */
-export const LIBRARY_DOORS: { label: string; href: string; photo: Place; what: string }[] = [
-  { label: "Saved", href: "/saved", photo: "saved-trail", what: "Your screens and watchlists, and how each screen's results changed build by build." },
-  { label: "Presets", href: "/presets", photo: "presets-cones", what: "Ready-made screens, each saying how much of the universe it keeps and what it misses." },
-  { label: "Metrics", href: "/metrics", photo: "metrics-leaf", what: "All 71 metrics: formula, the filing tags behind it, what it tells you and how it can mislead." },
-  { label: "How Glint works", href: "/about", photo: "library-old-growth", what: "Where the numbers come from, what is excluded and why, and what Glint will not do." },
 ];

@@ -30,10 +30,11 @@ const useRoomSample = () => useQuery({ queryKey: ["lab-sample", "room"], queryFn
 const useLedgerSample = () => useQuery({ queryKey: ["lab-sample", "ledger"], queryFn: async () => (await import("../../../mocks/fund_ledger.json")).default.events as unknown as LedgerEvent[], ...STATIC });
 
 /**
- * One preview: what is being built and what it still needs on the left, the replay on the right.
- * It rises as it enters (MOTION.md §5). `primary` is the one preview the sky points at: the first.
+ * One preview: what it is and, under `list.heading`, where it is now (shipped) or what it still
+ * needs (to come) on the left, the replay on the right. It rises as it enters (MOTION.md §5).
+ * `primary` is the one preview the sky points at: the first.
  */
-function Preview({ id, title, status, children, needs, about, primary = false }: { id: string; title: string; status: string; about: ReactNode; needs: string[]; primary?: boolean; children: ReactNode }) {
+function Preview({ id, title, status, children, list, about, primary = false }: { id: string; title: string; status: string; about: ReactNode; list: { heading: string; items: ReactNode[] }; primary?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useSkyFocus(box, { rail: false, disabled: !primary }); // no rail outside Home
   return (
@@ -45,10 +46,10 @@ function Preview({ id, title, status, children, needs, about, primary = false }:
           {title}
         </h2>
         <div className="mt-2 space-y-2 text-label text-ink-soft">{about}</div>
-        <h3 className="mt-5 text-label font-semibold text-ink">Before it ships</h3>
+        <h3 className="mt-5 text-label font-semibold text-ink">{list.heading}</h3>
         <ul className="mt-1.5 list-disc space-y-1 pl-5 text-label text-ink-soft">
-          {needs.map((n) => (
-            <li key={n}>{n}</li>
+          {list.items.map((n, i) => (
+            <li key={i}>{n}</li>
           ))}
         </ul>
       </div>
@@ -198,8 +199,8 @@ function DigestPreview() {
 }
 
 /**
- * The Lab (HANDOFF.md §5, motion rule 3): previews of what is being built next, each replaying
- * a recording the engine made. Nothing here is live: no model is called, no order is placed and
+ * The Lab (HANDOFF.md §5, motion rule 3): previews of what shipped lately and what is being built
+ * next, each replaying a recording the engine made. A shipped preview says where it is now. Nothing here is live: no model is called, no order is placed and
  * no figure describes a real company. Each replay carries its label, runs only while on screen,
  * can be paused and stops after three loops; reduced motion shows the final frame.
  */
@@ -210,39 +211,55 @@ export function LabPage() {
       <PageHeader
         photo="lab"
         title="Lab"
-        lead="What is being built next, shown on recordings. Nothing here is live: no model is called, no order is placed, and the companies are synthetic."
+        lead="What shipped lately and what is being built next, shown on recordings. Nothing here is live: no model is called, no order is placed, and the companies are synthetic."
       />
       <div className="mx-auto w-full max-w-290 px-4 pb-16 sm:px-10">
         <Preview
           id="lab-report"
           primary
-          status="Next"
+          status="Built"
           title="Ask for a written report from the page"
           about={
             <>
-              <p>Today a report opens in its plain view: every figure with its source, no prose. The engine can already have Nebula write it; the page can&apos;t ask yet.</p>
+              <p>A report opens in its plain view: every figure with its source, no prose. On a company&apos;s research page, Write the narrative has Nebula write it, and shows the cost before anything is spent.</p>
               <p>
                 This replays a report the engine recorded. Each section is written over the report&apos;s own figures, then checked: a number in the words that isn&apos;t one of those figures fails the check, and the plain view is shown instead.
               </p>
             </>
           }
-          needs={["A button on the research page that shows the cost before anything is spent", "Progress while the sections are written", "An API key and a budget set on your machine"]}
+          list={{
+            heading: "Where it is",
+            items: [
+              "On each company's research page, under Write the narrative",
+              "This month's spend, what the run stops at and, once you have written reports, an estimate, all before you ask; only Start the run calls a model",
+              "It needs an API key and a budget on your machine; without them the page says why and offers the plain report",
+            ],
+          }}
         >
           <ReportPreview />
         </Preview>
         <Preview
           id="lab-debate"
-          status="Next"
+          status="Built"
           title="Start a debate from the page"
           about={
             <>
               <p>
-                The <Link href="/fund/room" className="text-brand underline underline-offset-2">agent room</Link> shows debates that already ran. Starting one is still a command.
+                The <Link href="/fund/room" className="text-brand underline underline-offset-2">agent room</Link> starts a debate on the company you name, with the month&apos;s model spend shown first, and shows each turn as it arrives.
               </p>
               <p>This replays a recorded debate as it would arrive: the analyst proposes, the mandate is checked in code, the risk manager answers, the portfolio manager sizes it, and it waits for you.</p>
             </>
           }
-          needs={["A Start button with the cost shown first", "Turns arriving live over the event stream the engine already has", "The month's spend shown beside it"]}
+          list={{
+            heading: "Where it is",
+            items: [
+              <>
+                In the <Link href="/fund/room" className="text-brand underline underline-offset-2">agent room</Link>, under Start a debate
+              </>,
+              "This month's model spend and the cap on one run, shown before you start",
+              "Turns and mandate checks arriving over the engine's event stream",
+            ],
+          }}
         >
           <DebatePreview />
         </Preview>
@@ -256,18 +273,29 @@ export function LabPage() {
               <p>This replays the sample fund&apos;s ledger, one day at a time, in the ledger&apos;s own sentences. It only shows days when something happened.</p>
             </>
           }
-          needs={["The gate itself, checked in code on every run", "Kill switches: one manual, and automatic ones for a drawdown, failed checks, stale data and the budget", "A scheduled run after the morning refresh"]}
+          list={{ heading: "Before it ships", items: ["The gate itself, checked in code on every run", "Kill switches: one manual, and automatic ones for a drawdown, failed checks, stale data and the budget", "A scheduled run after the morning refresh"] }}
         >
           <DigestPreview />
         </Preview>
+        <section aria-labelledby="lab-shipped" className="border-t border-line py-12">
+          <h2 id="lab-shipped" className="font-display text-title font-medium text-ink">
+            Also built, with nothing recorded to show here
+          </h2>
+          <ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-label text-ink-soft">
+            <li>
+              The pitch in words: <code className="font-code">glint pitch TICKER</code> has Nebula write the thesis, variant view, catalysts, risks and what would change our mind over the report&apos;s figures, checked the same way. A pitch page shows those words labelled as a model&apos;s; a pitch made from the page has figures only.
+            </li>
+            <li>
+              Renaming, exporting and importing saved screens, and a note on each watchlist company, on <Link href="/saved" className="text-brand underline underline-offset-2">Saved</Link>.
+            </li>
+          </ul>
+        </section>
         <section aria-labelledby="lab-also" className="border-t border-line py-12">
           <h2 id="lab-also" className="font-display text-title font-medium text-ink">
             Also planned, with nothing recorded to show yet
           </h2>
           <ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-label text-ink-soft">
-            <li>The pitch in words: thesis, catalysts and what would change our mind, written by Nebula over the report&apos;s figures and checked the same way.</li>
             <li>A valuation range on the pitch, once Glint computes a low and a high for each method.</li>
-            <li>Renaming and exporting saved screens, and notes on watchlist companies.</li>
           </ul>
         </section>
       </div>
