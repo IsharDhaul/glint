@@ -6,6 +6,7 @@ import { MOCK_DATA } from "./data";
 import { AssumptionError, mockDcf } from "./dcf";
 import { mockCompany, mockCsv, mockExplain, mockDistribution, mockHistoryPoints, mockScreen, mockSearch, mockSectors } from "./generate";
 import { mockPresets } from "./presets";
+import { MockNebula, type NebulaMockFile, readPlain } from "./nebula";
 import { decide, getDebate, listDebates, roomReport } from "./room";
 import { noFundYet, readScenario, startFreshFund } from "./scenario";
 import { mockSnapshot } from "./store";
@@ -104,6 +105,46 @@ const userHandlers: HttpHandler[] = [
   user("delete", "/api/watchlists/:id/items/:ticker", ({ params }) => userStore.removeItem(params.id!, params.ticker!)),
 ];
 
+// Nebula's chat (WT-72): saved chats and one scripted reply until WT-71's engine answers. The
+// store keeps chats in localStorage; `?plain=<reason>` makes new replies end in that plain view.
+let nebulaStore: Promise<MockNebula> | null = null;
+const nebula = () =>
+  (nebulaStore ??= import("../../mocks/nebula.json").then((m) => new MockNebula(m.default as unknown as NebulaMockFile, { plain: readPlain, empty: () => readScenario() === "empty" })));
+
+type NebulaRoute = (store: MockNebula, req: { params: Record<string, string>; url: URL; body: unknown }) => MockResult<unknown>;
+
+function chat(method: "get" | "post" | "patch" | "delete", path: string, handle: NebulaRoute): HttpHandler {
+  return http[method](`*${path}`, async ({ params, request }) => {
+    const blocked = await gate();
+    if (blocked) return blocked;
+    let body: unknown = null;
+    if (method === "post" || method === "patch") body = await request.json().catch(() => null);
+    return reply(handle(await nebula(), { params: params as Record<string, string>, url: new URL(request.url), body }));
+  });
+}
+
+const nebulaHandlers: HttpHandler[] = [
+  chat("get", "/api/nebula/options", (s) => s.options()),
+  chat("get", "/api/nebula/conversations", (s) => s.list()),
+  chat("post", "/api/nebula/conversations", (s, { body }) => s.start(body as S["ChatMessageIn"] | null)),
+  chat("get", "/api/nebula/conversations/:id", (s, { params }) => s.get(params.id!)),
+  chat("patch", "/api/nebula/conversations/:id", (s, { params, body }) => s.rename(params.id!, body as S["ConversationRename"] | null)),
+  chat("delete", "/api/nebula/conversations/:id", (s, { params, url }) => s.remove(params.id!, confirmOf(url))),
+  chat("post", "/api/nebula/conversations/:id/messages", (s, { params, body }) => s.send(params.id!, body as S["ChatMessageIn"] | null)),
+  // Mock mode has no event stream: the page reads the chat on a timer instead, as the room does.
+  http.get("*/api/nebula/conversations/:id/events", () => new HttpResponse(null, { status: 404 })),
+  // `?plain=monthly_budget` and `?plain=no_api_key`: the meter says so too, so the line under the
+  // composer can say it before anything is sent. Any other time this passes to the usage route below.
+  http.get("*/api/usage", async () => {
+    const p = readPlain();
+    if (p !== "monthly_budget" && p !== "no_api_key") return undefined;
+    const blocked = await gate();
+    if (blocked) return blocked;
+    const usage = ((await import("../../mocks/room.json")).default as unknown as { usage: S["UsageResponse"] }).usage;
+    return HttpResponse.json<S["UsageResponse"]>(p === "monthly_budget" ? { ...usage, spent_usd: usage.monthly_budget_usd } : { ...usage, model_available: false });
+  }),
+];
+
 // "*/api/..." matches whatever base URL the client uses (NEXT_PUBLIC_GLINT_API_URL).
 // As the API refuses them (api/routers/calls.py, calls/model.py CALL_ID_RE): only fictional call
 // ids exist, so a real company's ticker can never open a transcript (principle 13).
@@ -112,6 +153,7 @@ const NO_REAL_TRANSCRIPTS = "No transcript source yet: Glint has only fictional 
 
 export const handlers: HttpHandler[] = [
   ...userHandlers,
+  ...nebulaHandlers,
   http.get("*/api/health", async () => (await gate()) ?? HttpResponse.json<S["HealthResponse"]>({ build_id: buildId, status: "ok" })),
 
   // Fictional calls (WT-28). The mock holds the transcripts and reads of two companies, so the
