@@ -818,6 +818,7 @@ class Gateway:
             schema=schema,
             effort=level,
             max_tokens=call.max_tokens,
+            ttl=self.cfg.context_ttl,
         )
         tally = _Tally()
         transport = self.transport

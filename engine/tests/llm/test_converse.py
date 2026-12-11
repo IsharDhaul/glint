@@ -16,7 +16,13 @@ from typer.testing import CliRunner
 from glint.cli import app
 from glint.contracts.enums import ChatEffort, LlmSurface, ModelRole
 from glint.contracts.user import LlmCallRow
-from glint.llm.budget import actual_cost, estimate_cost, estimate_input_tokens, month_to_date
+from glint.llm.budget import (
+    actual_cost,
+    cache_ttls,
+    estimate_cost,
+    estimate_input_tokens,
+    month_to_date,
+)
 from glint.llm.chat import (
     CHAT_PURPOSE,
     ChatRequestError,
@@ -193,18 +199,97 @@ def test_the_request_carries_the_tools_the_effort_and_the_history_in_order() -> 
     # The history is the caller's, in order, and an assistant turn goes back block for block.
     assert [m["role"] for m in request["messages"]] == ["user", "assistant", "user"]
     assert [b["type"] for b in request["messages"][1]["content"]] == ["thinking", "tool_use"]
-    assert request["messages"][1]["content"][0] == CALL[0]
+    assert request["messages"][1]["content"][0] == CALL[0]  # no mark on a thinking block
     assert request["messages"][1]["content"][1]["input"] == {"ticker": "EXMP"}
     for forbidden in ("thinking", "temperature", "top_p", "top_k", "stream", "fallbacks"):
         assert forbidden not in request
     assert build(SECOND) == build(SECOND)  # pure: the same arguments give the same body
 
 
+def marks(request: Request) -> list[str]:
+    """Where a request's cache breakpoints sit, in the order the API renders the prefix."""
+    found = [f"tools.{i}" for i, t in enumerate(request.get("tools", [])) if "cache_control" in t]
+    found += [f"system.{i}" for i, b in enumerate(request["system"]) if "cache_control" in b]
+    for i, message in enumerate(request["messages"]):
+        found += [
+            f"messages.{i}.{j}" for j, b in enumerate(message["content"]) if "cache_control" in b
+        ]
+    return found
+
+
+def unmarked(request: Request) -> Request:
+    """The request as the model reads it: the same body with the cache marks taken off."""
+    bare = {**request, "system": [{"type": "text", "text": request["system"][0]["text"]}]}
+    bare["messages"] = [
+        {
+            **m,
+            "content": [{k: v for k, v in b.items() if k != "cache_control"} for b in m["content"]],
+        }
+        for m in request["messages"]
+    ]
+    return bare
+
+
 def test_a_round_is_the_one_before_plus_what_was_appended() -> None:
-    first, second = build(QUESTION), build(SECOND)
+    """What a prompt cache needs: round two's prefix is round one's request, byte for byte."""
+    first, second = unmarked(build(QUESTION)), unmarked(build(SECOND))
     assert canonical(second["tools"]) == canonical(first["tools"])
-    assert second["system"][0]["text"] == first["system"][0]["text"]
-    assert second["messages"][0]["content"][0]["text"] == first["messages"][0]["content"][0]["text"]
+    assert canonical(second["system"]) == canonical(first["system"])
+    assert canonical(second["messages"][:1]) == canonical(first["messages"])
+
+
+# --- step 5: caching -----------------------------------------------------------------------------
+
+
+def test_a_round_has_two_breakpoints_the_prefix_and_the_last_message() -> None:
+    first = build(QUESTION)
+    assert marks(first) == ["system.0", "messages.0.0"]
+    assert first["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert first["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert cache_ttls(first) == {"5m"}  # what the estimate prices the prompt's write at
+
+    # The next round: the same prefix mark, and the other has moved to the new last block (the
+    # tool's result). The earlier message is sent without one, as it was first written.
+    second = build(SECOND)
+    assert marks(second) == ["system.0", "messages.2.0"]
+    assert second["messages"][2]["content"][0]["type"] == "tool_result"
+    assert "cache_control" not in RESULT["content"][0]  # the caller's copy is never marked
+
+    hour = build(SECOND, ttl="1h")
+    assert marks(hour) == marks(second) and cache_ttls(hour) == {"1h"}
+    assert hour["system"][0]["cache_control"] == {"type": "ephemeral", "ttl": "1h"}
+
+
+def test_the_message_breakpoint_sits_on_the_last_block_that_can_carry_one() -> None:
+    # A turn that ends in thinking (a thinking block can't be marked): the block before it.
+    ends_in_thinking = [*QUESTION, {"role": "assistant", "content": [ANSWER[1], ANSWER[0]]}]
+    assert marks(build(ends_in_thinking)) == ["system.0", "messages.1.0"]
+    # An instruction added mid-conversation is last: the turn before it carries the mark.
+    with_note = [*SECOND, {"role": "system", "content": "The build changed overnight."}]
+    assert marks(build(with_note)) == ["system.0", "messages.2.0"]
+    # Empty text can't be cached either.
+    padded = [
+        {"role": "user", "content": [{"type": "text", "text": "q"}, {"type": "text", "text": ""}]}
+    ]
+    assert marks(build(padded)) == ["system.0", "messages.0.0"]
+
+
+def test_marks_a_caller_left_in_the_history_are_dropped() -> None:
+    """The API allows four breakpoints; a long chat must not collect one per round."""
+    stale = [
+        {
+            "role": "user",
+            "content": [{"type": "text", "text": "q", "cache_control": {"type": "ephemeral"}}],
+        },
+        {"role": "assistant", "content": CALL},
+        {
+            "role": "user",
+            "content": [{**RESULT["content"][0], "cache_control": {"type": "ephemeral"}}],
+        },
+        {"role": "assistant", "content": ANSWER},
+        {"role": "user", "content": "And its margin?"},
+    ]
+    assert marks(build(stale)) == ["system.0", "messages.4.0"]
 
 
 def test_a_string_message_is_sent_as_one_text_block_and_the_callers_copy_is_untouched() -> None:

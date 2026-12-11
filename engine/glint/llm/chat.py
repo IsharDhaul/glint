@@ -20,6 +20,9 @@ The gateway asks once and never loops: the loop, the tools and grounding are the
 - **Effort** is always sent (`output_config.effort`): the models' own defaults differ.
 - **Thinking** is left to the model (adaptive). Its blocks come back with empty text and a
   signature, and go back unchanged: the caller appends `round.blocks` and never edits them.
+- **Caching.** Two breakpoints: the end of `system` (which covers the tools, since the API
+  renders tools first) and the last block of the last message, so each round reads the whole
+  earlier conversation from the cache and writes only what is new.
 - **`system` and `tools` must be the same on every round of a conversation.** A thinking block is
   tied to everything sent before it; change the system prompt or a tool and the API may refuse
   the history. What changes between replies goes in a message at the end.
@@ -28,7 +31,7 @@ The gateway asks once and never loops: the loop, the tools and grounding are the
 import copy
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel
 
@@ -42,6 +45,9 @@ Message = dict[str, Any]
 CHAT_PURPOSE = "nebula_chat"
 """The purpose a chat round is metered under, and its key in `max_tokens` (config/llm.yaml)."""
 
+# Blocks a cache breakpoint may sit on. A thinking block can't carry one (it is cached as part of
+# the turn it belongs to), so the breakpoint goes on the nearest block before it that can.
+_CACHEABLE = frozenset({"text", "tool_use", "tool_result", "image", "document"})
 _THINKING = frozenset({"thinking", "redacted_thinking"})
 
 
@@ -116,7 +122,7 @@ class Round:
 
 def _content(message: Mapping[str, Any]) -> list[Block]:
     """A message's content as blocks, with no cache marks: a string becomes one text block, so a
-    message is the same JSON on every round it is sent."""
+    message is the same JSON whether or not it is the one that carries the breakpoint."""
     content = message["content"]
     if isinstance(content, str):
         return [{"type": "text", "text": content}]
@@ -126,9 +132,22 @@ def _content(message: Mapping[str, Any]) -> list[Block]:
     return blocks
 
 
-def chat_messages(messages: Sequence[Mapping[str, Any]]) -> list[Message]:
-    """The caller's messages as sent: copies, in order (the caller's own are never changed)."""
-    return [{**m, "content": _content(m)} for m in messages]
+def chat_messages(
+    messages: Sequence[Mapping[str, Any]], breakpoint_: Mapping[str, Any]
+) -> list[Message]:
+    """The caller's messages as sent: copies, in order, with one cache breakpoint on the last
+    block that can carry one (the caller's own are never changed, and any mark they carry is
+    dropped, so a request has two breakpoints however long the chat)."""
+    out: list[Message] = [{**m, "content": _content(m)} for m in messages]
+    for message in reversed(out):
+        if message.get("role") == "system":
+            continue  # an instruction added mid-conversation: mark the turn before it
+        for block in reversed(cast(list[Block], message["content"])):
+            kind = block.get("type")
+            if kind in _CACHEABLE and (kind != "text" or block.get("text")):
+                block["cache_control"] = dict(breakpoint_)
+                return out
+    return out
 
 
 def build_chat_request(
@@ -140,19 +159,27 @@ def build_chat_request(
     schema: type[BaseModel],
     effort: ChatEffort,
     max_tokens: int,
+    ttl: Literal["5m", "1h"] = "5m",
 ) -> Request:
     """The exact body sent for one round. Pure: the same arguments give the same bytes, and a
-    round's request is the previous round's plus what was appended."""
+    round's request is the previous round's plus what was appended (and a moved breakpoint).
+
+    `ttl` is the breakpoints' lifetime, the gateway's one setting (`cache.context_ttl`): "5m" is
+    sent as the bare `{"type": "ephemeral"}`.
+    """
     if not messages:
         raise ChatRequestError("a round needs at least one message")
     names = [t.name for t in tools]
     if len(set(names)) != len(names):
         raise ChatRequestError(f"two tools share a name: {sorted(names)}")
+    breakpoint_: dict[str, Any] = {"type": "ephemeral"}
+    if ttl == "1h":
+        breakpoint_["ttl"] = "1h"
     request: Request = {
         "model": model,
         "max_tokens": max_tokens,
-        "system": [{"type": "text", "text": system}],
-        "messages": chat_messages(messages),
+        "system": [{"type": "text", "text": system, "cache_control": dict(breakpoint_)}],
+        "messages": chat_messages(messages, breakpoint_),
         "output_config": {
             "effort": effort.value,
             "format": {"type": "json_schema", "schema": output_schema(schema)},

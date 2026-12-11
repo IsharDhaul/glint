@@ -167,6 +167,7 @@ def plant_chat_round(
         schema=Answer,
         effort=effort,
         max_tokens=cfg.max_tokens[CHAT_PURPOSE],
+        ttl=cfg.context_ttl,
     )
     response = BlockResponse(model, blocks, stop_reason, usage, refusal_category)
     return write_recording(folder, request, response, note="planted by a test")
