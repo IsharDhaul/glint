@@ -45,6 +45,9 @@ export const queryKeys = {
   calls: ["calls"] as const,
   call: (id: string) => ["call", id] as const,
   callStress: (id: string) => ["call-stress", id] as const,
+  nebulaOptions: ["nebula", "options"] as const,
+  conversations: ["nebula", "conversations"] as const,
+  conversation: (id: string) => ["nebula", "conversation", id] as const,
 };
 
 export function useMeta() {
@@ -473,5 +476,68 @@ export function useImportScreens() {
   return useMutation({
     mutationFn: (body: components["schemas"]["SavedScreensExport"]) => unwrap(api.POST("/api/screens/import", { body })),
     onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.savedScreens, exact: true }),
+  });
+}
+
+// --- Nebula's chat (WT-72, docs/nebula/CHAT.md) ------------------------------------------------
+// Reading costs nothing. Sending a message is the only call here that can spend (CHAT.md C3, C5).
+
+type ChatMessageIn = components["schemas"]["ChatMessageIn"];
+
+/** The composer's two pickers (config/llm.yaml `chat`). */
+export function useNebulaOptions() {
+  return useQuery({ queryKey: queryKeys.nebulaOptions, queryFn: () => unwrap(api.GET("/api/nebula/options")), ...STATIC, retry: false });
+}
+
+/** Every chat, newest first; deleted ones are not listed. */
+export function useConversations() {
+  return useQuery({ queryKey: queryKeys.conversations, queryFn: () => unwrap(api.GET("/api/nebula/conversations")), staleTime: 30_000 });
+}
+
+/** Start a chat with its first message. The reply runs in the background; follow it with the chat's events. */
+export function useStartConversation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ChatMessageIn) => unwrap(api.POST("/api/nebula/conversations", { body })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.conversation(res.conversation.id), res);
+      void client.invalidateQueries({ queryKey: queryKeys.conversations, exact: true });
+    },
+  });
+}
+
+/** Add a message to a chat. The chat goes with the message, and the answer is filed under the
+ * chat it names, so a send still in flight when you open another chat lands where it was sent. */
+export function useSendMessage() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: ChatMessageIn }) => unwrap(api.POST("/api/nebula/conversations/{conversation_id}/messages", { params: { path: { conversation_id: id } }, body })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.conversation(res.conversation.id), res);
+      void client.invalidateQueries({ queryKey: queryKeys.conversations, exact: true });
+    },
+  });
+}
+
+export function useRenameConversation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => unwrap(api.PATCH("/api/nebula/conversations/{conversation_id}", { params: { path: { conversation_id: id } }, body: { title } })),
+    onSuccess: (res) => {
+      client.setQueryData(queryKeys.conversation(res.conversation.id), res);
+      void client.invalidateQueries({ queryKey: queryKeys.conversations, exact: true });
+    },
+  });
+}
+
+/** Delete a chat: it is hidden, not erased (CHAT.md C7). The API wants its exact title back. */
+export function useDeleteConversation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) => unwrapEmpty(api.DELETE("/api/nebula/conversations/{conversation_id}", { params: { path: { conversation_id: id }, query: { confirm: title } } })),
+    onSuccess: (_, { id }) => {
+      client.removeQueries({ queryKey: queryKeys.conversation(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.conversations, exact: true });
+    },
   });
 }

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useSky } from "@/components/sky/SkyProvider";
+import { NebulaPickers } from "@/components/nebula/chat/Pickers";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { PromptBar, type PromptState } from "@/components/ui/PromptBar";
 import { api, unwrap } from "@/lib/api/client";
@@ -87,11 +88,11 @@ function CostLine({ reading }: { reading: Reading }) {
 /** The text while the page opens (MOTION.md §9: the text always says what the sky shows). */
 export const sendingText = (d: Destination): string => (d.says.startsWith("Opens ") ? `Opening ${d.says.slice(6).split(". ")[0]!.replace(/\.$/, "")}…` : d.says);
 
-export function AskBar({ id, shortcut = false, inputRef: given, className = "" }: { id: string; shortcut?: boolean; inputRef?: RefObject<HTMLInputElement | null>; className?: string }) {
+export function AskBar({ id, shortcut = false, inputRef: given, className = "" }: { id: string; shortcut?: boolean; inputRef?: RefObject<HTMLTextAreaElement | null>; className?: string }) {
   const router = useRouter();
   const sky = useSky();
   const load = useSources();
-  const own = useRef<HTMLInputElement>(null);
+  const own = useRef<HTMLTextAreaElement>(null);
   const input = given ?? own;
   const bar = useRef<HTMLFormElement>(null);
   const [text, setText] = useState("");
@@ -210,6 +211,7 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
         status={status}
         inputRef={input}
         barRef={bar}
+        pickers={<NebulaPickers />}
       />
       <ul aria-label="Examples" data-attention={state === "miss" ? "true" : undefined} className="group/examples mt-4 flex flex-wrap justify-center gap-2.5">
         {EXAMPLES.map((ex) => (

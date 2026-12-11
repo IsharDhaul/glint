@@ -56,7 +56,7 @@ export function Lamplight() {
         <Wordmark size="display" />
         <Wordmark />
         <Wordmark size="footer" />
-        <p className="max-w-prose text-prose">The brand is the word, in Cormorant Garamond Bold. There is no logo mark. The agent is Nebula; the fast model is Spark.</p>
+        <p className="max-w-prose text-prose">The brand is the word, in Cormorant Garamond Bold. There is no logo mark. The agent is Nebula, Glint&apos;s only product name; a model is shown by Anthropic&apos;s own name (Haiku 5.5, Sonnet 5.5, Opus 5.5), and effort by Anthropic&apos;s levels (DUNE.md D11).</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
