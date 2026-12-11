@@ -36,6 +36,20 @@ PLAN_STUBS: list[tuple[str, str, str, dict[str, object] | None, str]] = [
      "WT-33"),
     ("PUT", "/api/room/mode", "/api/room/mode", {"mode": "human"}, "WT-35"),
     ("GET", "/api/fund/scorecard", "/api/fund/scorecard", None, "WT-63"),
+    # Nebula's chat (docs/nebula/CHAT.md).
+    ("GET", "/api/nebula/options", "/api/nebula/options", None, "WT-71"),
+    ("GET", "/api/nebula/conversations", "/api/nebula/conversations", None, "WT-71"),
+    ("POST", "/api/nebula/conversations", "/api/nebula/conversations", {"text": "hi"}, "WT-71"),
+    ("GET", "/api/nebula/conversations/{conversation_id}", "/api/nebula/conversations/c1", None,
+     "WT-71"),
+    ("PATCH", "/api/nebula/conversations/{conversation_id}", "/api/nebula/conversations/c1",
+     {"title": "t"}, "WT-71"),
+    ("DELETE", "/api/nebula/conversations/{conversation_id}",
+     "/api/nebula/conversations/c1?confirm=t", None, "WT-71"),
+    ("POST", "/api/nebula/conversations/{conversation_id}/messages",
+     "/api/nebula/conversations/c1/messages", {"text": "hi"}, "WT-71"),
+    ("GET", "/api/nebula/conversations/{conversation_id}/events",
+     "/api/nebula/conversations/c1/events", None, "WT-71"),
 ]  # fmt: skip
 
 # Endpoints whose worktree has landed: still listed above (OpenAPI coverage in test_app.py reads

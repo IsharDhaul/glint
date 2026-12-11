@@ -17,6 +17,9 @@ from glint.contracts.enums import (
     AgentRole,
     AssumptionSetter,
     Basis,
+    ChatEffort,
+    ChatItemKind,
+    ChatStatus,
     ClaimSource,
     DecisionOutcome,
     Direction,
@@ -33,7 +36,7 @@ from glint.contracts.enums import (
     ValuationKind,
 )
 
-USER_SCHEMA_VERSION = 4
+USER_SCHEMA_VERSION = 5
 """The highest migration number. `glint.user.db` refuses a database newer than this."""
 
 OWNERLESS_TABLES = frozenset({"owners", "schema_migrations"})
@@ -53,6 +56,7 @@ INSERT_ONLY_TABLES = (
     "outcome_reviews",
     "ledger_events",
     "llm_ladder_events",
+    "conversation_items",
 )
 """Triggers reject UPDATE and DELETE on these (principle 12). Corrections are new rows."""
 
@@ -409,6 +413,43 @@ class LedgerEventRow(_Row):
     created_at: datetime
 
 
+# --- Nebula's chat (docs/nebula/CHAT.md; USER_SCHEMA_VERSION 5) --------------------------------
+
+
+class ConversationRow(_Row):
+    """A saved chat with Nebula. Deleting sets `deleted_at`: hidden, never erased."""
+
+    id: str
+    owner_id: str
+    title: str
+    model: str
+    effort: ChatEffort
+    status: ChatStatus
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime | None
+
+
+class ConversationItemRow(_Row):
+    """One step of a chat, in order. Insert-only. `payload_json` is what the page shows;
+    `api_json` is the message as the model API had it, replayed unchanged as history."""
+
+    id: str
+    owner_id: str
+    conversation_id: str
+    seq: int
+    turn_id: str
+    kind: ChatItemKind
+    payload_json: dict[str, Any]
+    api_json: dict[str, Any] | None
+    llm_call_id: str | None
+    build_id: str | None
+    model: str | None
+    effort: ChatEffort | None
+    cost_usd: float | None
+    created_at: datetime
+
+
 ROW_MODELS: dict[str, type[_Row]] = {
     "schema_migrations": SchemaMigrationRow,
     "owners": OwnerRow,
@@ -436,5 +477,7 @@ ROW_MODELS: dict[str, type[_Row]] = {
     "outcome_reviews": OutcomeReviewRow,
     "ledger_events": LedgerEventRow,
     "llm_ladder_events": LlmLadderEventRow,
+    "conversations": ConversationRow,
+    "conversation_items": ConversationItemRow,
 }
 """Every table in user.sqlite, in migration order, with its row model."""

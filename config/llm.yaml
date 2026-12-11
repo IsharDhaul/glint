@@ -73,6 +73,24 @@ batch:
   deadline: "08:30:00"
   poll_seconds: 60
 
+# Nebula's chat (docs/nebula/CHAT.md). models: what the composer's model picker offers, by
+# Anthropic's own names; each needs a price above. efforts: Anthropic's effort levels, lowest
+# first. The defaults are what a new chat starts with (CHAT.md C4: Sonnet 5.5 at medium, where
+# Anthropic's guidance for multistep tool use on Sonnet 5.5 starts). max_tool_rounds: model calls
+# in one reply, at most; a reply also stops at budget.run_usd. max_history_tokens: past this a
+# chat asks for a new one, since every reply resends its history.
+chat:
+  models:
+    - {id: claude-haiku-5-5, label: Haiku 5.5}
+    - {id: claude-sonnet-5-5, label: Sonnet 5.5}
+    - {id: claude-opus-5-5, label: Opus 5.5}
+  efforts: [low, medium, high, xhigh, max]
+  default_model: claude-sonnet-5-5
+  default_effort: medium
+  max_tool_rounds: 8
+  max_message_chars: 8000
+  max_history_tokens: 150000
+
 # Grounding (principle 10): one retry carrying the reason, then the plain view.
 retry:
   max_attempts: 2

@@ -25,6 +25,7 @@ from glint.api.routers import (
     me,
     meta,
     mode,
+    nebula,
     nl,
     pitches,
     prices,
@@ -90,6 +91,8 @@ def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None 
         app.include_router(module.router, responses=ERROR_RESPONSES)
     for module in (room, mode, filings):
         app.include_router(module.router, responses=ERROR_RESPONSES)
+    # Nebula's chat (docs/nebula/CHAT.md): 501 stubs from its contract PR; WT-71 fills them.
+    app.include_router(nebula.router, responses=ERROR_RESPONSES)
 
     @app.middleware("http")
     async def _request_log(  # pyright: ignore[reportUnusedFunction]
