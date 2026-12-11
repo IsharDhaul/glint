@@ -13,7 +13,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Protocol, cast
+from typing import Any, Protocol, cast, runtime_checkable
 
 import anthropic
 from anthropic.types import Message, TextBlock
@@ -42,6 +42,11 @@ class ModelCallError(LlmError):
     """The API refused or failed the request (after the SDK's own retries)."""
 
     code = "LLM_CALL_FAILED"
+
+
+class ModelCallUncertainError(ModelCallError):
+    """A request failed in transit (a timeout, a dropped connection) after the SDK's retries: it
+    may have been answered and billed, so its reservation stays (erring high, WT-21)."""
 
 
 class BatchSubmitUncertainError(ModelCallError):
@@ -97,8 +102,49 @@ class RawResponse:
         )
 
 
+@dataclass(frozen=True)
+class BlockResponse:
+    """A chat round as the API returned it (WT-70): every content block in order, as the API's
+    own JSON (a thinking block with its signature, text, a tool call), why it stopped, its usage.
+
+    The blocks are kept as they came, never rebuilt, because an assistant turn has to go back to
+    the API exactly as it was returned (docs/decisions/WT-70.md).
+    """
+
+    model: str
+    blocks: list[dict[str, Any]]
+    stop_reason: str | None
+    usage: Usage
+    refusal_category: str | None = None  # `stop_details.category`, on a refusal that names one
+
+    @property
+    def text(self) -> str:
+        return "".join(str(b.get("text", "")) for b in self.blocks if b.get("type") == "text")
+
+    def to_json(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> "BlockResponse":
+        return cls(
+            model=data["model"],
+            blocks=data["blocks"],
+            stop_reason=data["stop_reason"],
+            usage=Usage(**data["usage"]),
+            refusal_category=data.get("refusal_category"),
+        )
+
+
 class Transport(Protocol):
     def send(self, request: Request) -> RawResponse: ...
+
+
+@runtime_checkable
+class ChatTransport(Protocol):
+    """A transport that can also return a response's blocks. Every transport in this module can;
+    `complete()` needs only `Transport`, so a test's stand-in for it need not."""
+
+    def send_blocks(self, request: Request) -> BlockResponse: ...
 
 
 def canonical(obj: object) -> str:
@@ -114,11 +160,26 @@ def request_key(request: Request) -> str:
     return hashlib.sha256(canonical(request).encode()).hexdigest()
 
 
+CHAT_TIMEOUT_S = 600.0
+"""How long one chat round may take. A round thinks and answers inside `max_tokens.nebula_chat`,
+which at a high effort can run past the 120 seconds a single answer gets; 600 is the SDK's own
+default. The request isn't streamed: the thread shows steps, and the answer arrives whole."""
+
+
 class AnthropicTransport:
     """The live path. Constructing it opens nothing; replay never builds one."""
 
-    def __init__(self, api_key: str, timeout_s: float = 120.0) -> None:
-        self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout_s)
+    def __init__(
+        self,
+        api_key: str,
+        timeout_s: float = 120.0,
+        *,
+        http_client: Any = None,
+        max_retries: int = anthropic.DEFAULT_MAX_RETRIES,
+    ) -> None:
+        self._client = anthropic.Anthropic(
+            api_key=api_key, timeout=timeout_s, http_client=http_client, max_retries=max_retries
+        )
 
     def send(self, request: Request) -> RawResponse:
         try:
@@ -130,6 +191,27 @@ class AnthropicTransport:
         except anthropic.APIConnectionError as exc:
             raise ModelCallError(f"API connection failed: {exc}") from exc
         return _raw(msg)
+
+    def send_blocks(self, request: Request) -> BlockResponse:
+        """One chat round. The blocks are read from the response body itself, not from the SDK's
+        objects, so what is stored and sent back is exactly what the API returned."""
+        try:
+            client = self._client.with_options(timeout=CHAT_TIMEOUT_S)
+            create = client.messages.with_raw_response.create  # pyright: ignore[reportUnknownMemberType]
+            raw = cast(Any, create(**request))
+        except anthropic.APIStatusError as exc:
+            raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
+        except anthropic.APIConnectionError as exc:
+            raise ModelCallUncertainError(f"API connection failed: {exc}") from exc
+        msg = cast(Message, raw.parse())
+        body = cast(dict[str, Any], raw.json())
+        return BlockResponse(
+            model=msg.model,
+            blocks=cast(list[dict[str, Any]], body["content"]),
+            stop_reason=msg.stop_reason,
+            usage=_usage(msg),
+            refusal_category=msg.stop_details.category if msg.stop_details else None,
+        )
 
 
 def output_schema(model: type[BaseModel]) -> dict[str, Any]:
@@ -150,6 +232,12 @@ class ReplayTransport:
         self.folder = folder
 
     def send(self, request: Request) -> RawResponse:
+        return RawResponse.from_json(self._recorded(request))
+
+    def send_blocks(self, request: Request) -> BlockResponse:
+        return BlockResponse.from_json(self._recorded(request))
+
+    def _recorded(self, request: Request) -> dict[str, Any]:
         path = recording_path(self.folder, request)
         if not path.exists():
             raise MissingRecordingError(
@@ -157,7 +245,7 @@ class ReplayTransport:
                 "record it with `glint llm record <suite>` (costs money)"
             )
         data = json.loads(path.read_text())
-        return RawResponse.from_json(data["response"])
+        return cast(dict[str, Any], data["response"])
 
 
 class RecordingTransport:
@@ -169,6 +257,11 @@ class RecordingTransport:
 
     def send(self, request: Request) -> RawResponse:
         response = self.inner.send(request)
+        write_recording(self.folder, request, response, note="recorded live")
+        return response
+
+    def send_blocks(self, request: Request) -> BlockResponse:
+        response = _chat(self.inner).send_blocks(request)
         write_recording(self.folder, request, response, note="recorded live")
         return response
 
@@ -191,8 +284,22 @@ class FillMissingTransport:
         self.sent += 1
         return self.record.send(request)
 
+    def send_blocks(self, request: Request) -> BlockResponse:
+        if recording_path(self.replay.folder, request).exists():
+            return self.replay.send_blocks(request)
+        self.sent += 1
+        return self.record.send_blocks(request)
 
-def write_recording(folder: Path, request: Request, response: RawResponse, note: str) -> Path:
+
+def _chat(transport: Transport) -> ChatTransport:
+    if not isinstance(transport, ChatTransport):
+        raise LlmError(f"{type(transport).__name__} can't return a chat round (no send_blocks)")
+    return transport
+
+
+def write_recording(
+    folder: Path, request: Request, response: RawResponse | BlockResponse, note: str
+) -> Path:
     path = recording_path(folder, request)
     write_json_atomic(
         path,
@@ -284,19 +391,18 @@ def _mapped() -> Generator[None]:
 
 def _raw(msg: Message) -> RawResponse:
     text = "".join(b.text for b in msg.content if isinstance(b, TextBlock))
+    return RawResponse(model=msg.model, text=text, stop_reason=msg.stop_reason, usage=_usage(msg))
+
+
+def _usage(msg: Message) -> Usage:
     u = msg.usage
     written_1h = u.cache_creation.ephemeral_1h_input_tokens if u.cache_creation else 0
-    return RawResponse(
-        model=msg.model,
-        text=text,
-        stop_reason=msg.stop_reason,
-        usage=Usage(
-            input_tokens=u.input_tokens,
-            output_tokens=u.output_tokens,
-            cache_read_tokens=u.cache_read_input_tokens or 0,
-            cache_write_tokens=u.cache_creation_input_tokens or 0,
-            cache_write_1h_tokens=written_1h or 0,
-        ),
+    return Usage(
+        input_tokens=u.input_tokens,
+        output_tokens=u.output_tokens,
+        cache_read_tokens=u.cache_read_input_tokens or 0,
+        cache_write_tokens=u.cache_creation_input_tokens or 0,
+        cache_write_1h_tokens=written_1h or 0,
     )
 
 
