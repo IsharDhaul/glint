@@ -49,7 +49,14 @@ from glint.llm.budget import (
     run_spent,
 )
 from glint.llm.cache import AnswerCache, cache_key
-from glint.llm.chat import CHAT_PURPOSE, ChatRequestError, Round, ToolSpec, build_chat_request
+from glint.llm.chat import (
+    CHAT_PURPOSE,
+    ChatRequestError,
+    Round,
+    ToolSpec,
+    build_chat_request,
+    stop_outcome,
+)
 from glint.llm.config import GatewayConfig
 from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
 from glint.llm.ladder import Hold, Work
@@ -782,7 +789,9 @@ class Gateway:
 
         The round is reserved against the monthly cap and, with the caller's `run_id`, the run
         cap, exactly as `complete` reserves, and writes one `llm_calls` row. A cap that stops it
-        comes back as `plain_reason`; nothing raises. It is work a person started, so the spend
+        comes back as `plain_reason`; nothing raises. So does a round that stopped for any
+        reason but a tool call or the end of its turn (`glint.llm.chat.stop_outcome`): it is paid
+        for and metered, and gives no blocks. It is work a person started, so the spend
         ladder never holds it, and neither the answer cache nor a batch is involved: a round's
         answer depends on a history no cache key holds, and a person is waiting for it.
         Grounding is the caller's too: `Round.text` is checked with `glint.llm.grounding.check`.
@@ -861,7 +870,8 @@ class Gateway:
         tally.usage = raw.usage
         tally.cost = actual_cost(price, raw.usage)
         tally.pending = 0.0
-        return self._round(call, tally, raw, None, None)
+        reason, message = stop_outcome(raw.stop_reason, raw.refusal_category, call.max_tokens)
+        return self._round(call, tally, raw, reason, message)
 
     def _round(
         self,

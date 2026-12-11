@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import BaseModel, create_model
 from typer.testing import CliRunner
 
 from glint.cli import app
@@ -27,7 +28,10 @@ from glint.llm.chat import (
     CHAT_PURPOSE,
     ChatRequestError,
     Round,
+    ToolSpec,
     build_chat_request,
+    schema_load,
+    stop_outcome,
     without_thinking,
 )
 from glint.llm.client import Gateway, PlainReason, build_request
@@ -315,6 +319,40 @@ def test_no_messages_or_two_tools_with_one_name_are_refused() -> None:
         build(tools=[TOOLS[0], TOOLS[0]])
 
 
+def shape(name: str, *, optional: int = 0, unions: int = 0) -> type[BaseModel]:
+    """An input with one required field, `optional` defaulted ones and `unions` `str | None`s."""
+    fields: dict[str, Any] = {"ticker": (str, ...)}
+    fields |= {f"o{i}": (int, 0) for i in range(optional)}
+    fields |= {f"u{i}": (str | None, ...) for i in range(unions)}
+    return create_model(name, **fields)
+
+
+def test_schemas_past_the_apis_limits_are_refused_where_the_tools_are_defined() -> None:
+    """20 strict tools, 24 optional parameters and 16 union-typed ones a request, the answer's
+    schema included; the API answers 400 past any of them."""
+    assert schema_load(build()["tools"][1]["input_schema"]) == (0, 0)
+    nested = {
+        "properties": {"rows": {"items": {"properties": {"v": {"type": ["number", "null"]}}}}}
+    }
+    assert schema_load(nested) == (2, 1)  # `rows` and `v` aren't required; `v` is a union
+
+    def tools(n: int, **each: int) -> list[ToolSpec]:
+        return [ToolSpec(f"t{i:02}", "d", shape(f"T{i}", **each)) for i in range(n)]
+
+    assert len(build(tools=tools(20))["tools"]) == 20
+    with pytest.raises(ChatRequestError, match="21 strict tools: the API takes at most 20"):
+        build(tools=tools(21))
+    assert build(tools=tools(4, optional=6))  # 24 optional parameters: the limit itself
+    with pytest.raises(ChatRequestError, match="25 optional parameters"):
+        build(tools=tools(5, optional=5))
+    assert build(tools=tools(4, unions=4))
+    with pytest.raises(ChatRequestError, match="17 union-typed parameters"):
+        build(tools=[*tools(4, unions=4), ToolSpec("extra", "d", shape("E", unions=1))])
+    # The answer's schema counts too.
+    with pytest.raises(ChatRequestError, match="25 optional parameters"):
+        build(tools=tools(4, optional=6), schema=shape("Wide", optional=1))
+
+
 def test_a_round_comes_back_with_its_blocks_as_the_api_returned_them(
     gateway: Gateway, plant_round: RoundPlanter
 ) -> None:
@@ -522,3 +560,54 @@ def test_usage_shows_chat_rounds_under_their_model(db_dir: Path, tmp_path: Path)
     assert ["nebula_chat", SONNET, "1", "0", "$0.0520"] in [line[:5] for line in lines]
     assert ["nebula_chat", HAIKU, "1"] in [line[:3] for line in lines]
     assert actual_cost(cfg.prices[SONNET], Usage(1_000, 5_000)) == pytest.approx(0.052)
+
+
+# --- step 6: refusals and stops ------------------------------------------------------------------
+
+
+def test_only_a_tool_call_or_the_end_of_the_turn_carries_on() -> None:
+    assert stop_outcome("tool_use", None, 16_000) == (None, None)
+    assert stop_outcome("end_turn", None, 16_000) == (None, None)
+    assert stop_outcome("refusal", "cyber", 16_000) == (PlainReason.REFUSAL, "refused (cyber)")
+    assert stop_outcome("refusal", None, 16_000) == (PlainReason.REFUSAL, "refused")
+    for stop, words in (
+        ("max_tokens", "cut off at max_tokens (16000)"),
+        ("pause_turn", "only a server tool's loop pauses"),
+        ("model_context_window_exceeded", "filled the model's context window"),
+        ("stop_sequence", "unexpected stop reason 'stop_sequence'"),
+        (None, "unexpected stop reason None"),
+    ):
+        reason, message = stop_outcome(stop, None, 16_000)
+        assert reason is PlainReason.MODEL_ERROR and message is not None and words in message
+
+
+STOPPED_SHORT: list[tuple[str, str | None, PlainReason, str]] = [
+    ("refusal", "general_harms", PlainReason.REFUSAL, "refused (general_harms)"),
+    ("max_tokens", None, PlainReason.MODEL_ERROR, "cut off at max_tokens"),
+    ("pause_turn", None, PlainReason.MODEL_ERROR, "paused"),
+    ("model_context_window_exceeded", None, PlainReason.MODEL_ERROR, "context window"),
+]
+
+
+@pytest.mark.parametrize("case", STOPPED_SHORT, ids=[c[0] for c in STOPPED_SHORT])
+def test_a_round_that_stopped_short_is_a_plain_reason_paid_for_once(
+    gateway: Gateway,
+    spy: Spy,
+    user_db: UserDatabase,
+    plant_round: RoundPlanter,
+    case: tuple[str, str | None, PlainReason, str],
+) -> None:
+    stop, category, reason, words = case
+    cut = [CALL[0], {"type": "text", "text": '{"answer": "ROIC was', "citations": None}]
+    plant_round(
+        cut, messages=QUESTION, stop_reason=stop, refusal_category=category, usage=Usage(1_000, 500)
+    )
+    got = say(gateway)
+    assert got.plain_reason is reason and words in got.messages[0]
+    assert got.stop_reason == stop and not got.ok and not got.wants_tools
+    assert got.blocks == [] and got.text == ""  # nothing to append, nothing to show
+    # Asked once, never again by the gateway; what it used is billed and metered.
+    assert len(spy.sent) == 1
+    (row,) = rows(user_db)
+    assert row.id == got.call_id and row.attempts == 1 and row.grounded is None
+    assert row.cost_usd == pytest.approx(got.cost_usd) == pytest.approx(0.007)

@@ -23,6 +23,8 @@ The gateway asks once and never loops: the loop, the tools and grounding are the
 - **Caching.** Two breakpoints: the end of `system` (which covers the tools, since the API
   renders tools first) and the last block of the last message, so each round reads the whole
   earlier conversation from the cache and writes only what is new.
+- **Stops.** Only `tool_use` and `end_turn` carry a conversation on. A refusal, a round cut off
+  at `max_tokens`, a paused turn and a full context window each come back as a plain reason.
 - **`system` and `tools` must be the same on every round of a conversation.** A thinking block is
   tied to everything sent before it; change the system prompt or a tool and the API may refuse
   the history. What changes between replies goes in a message at the end.
@@ -45,6 +47,14 @@ Message = dict[str, Any]
 CHAT_PURPOSE = "nebula_chat"
 """The purpose a chat round is metered under, and its key in `max_tokens` (config/llm.yaml)."""
 
+# Anthropic's limits on the strict schemas of one request: its strict tools, and its optional and
+# union-typed parameters counted across every tool's input and the answer's schema. Past any of
+# them the API answers 400 (build-with-claude/structured-outputs, "Schema complexity limits",
+# read 2026-12-11). Checked here so a tool set that can't be sent fails where it is defined.
+MAX_STRICT_TOOLS = 20
+MAX_OPTIONAL_PARAMETERS = 24
+MAX_UNION_PARAMETERS = 16
+
 # Blocks a cache breakpoint may sit on. A thinking block can't carry one (it is cached as part of
 # the turn it belongs to), so the breakpoint goes on the nearest block before it that can.
 _CACHEABLE = frozenset({"text", "tool_use", "tool_result", "image", "document"})
@@ -53,7 +63,8 @@ _THINKING = frozenset({"thinking", "redacted_thinking"})
 
 class ChatRequestError(LlmError):
     """A round that can't be asked as given (a model or effort the chat doesn't offer, no
-    messages, two tools with one name). Raised before anything is sent or reserved."""
+    messages, two tools with one name, schemas past the API's limits). Raised before anything is
+    sent or reserved."""
 
     code = "LLM_CHAT_REQUEST"
 
@@ -118,6 +129,78 @@ class Round:
     def assistant_message(self) -> Message:
         """The round as the next request's assistant turn, unchanged (thinking blocks included)."""
         return {"role": "assistant", "content": copy.deepcopy(self.blocks)}
+
+
+def stop_outcome(
+    stop_reason: str | None, refusal_category: str | None, max_tokens: int
+) -> tuple[PlainReason | None, str | None]:
+    """What a round's stop reason means for the caller: (None, None) to carry on, else the plain
+    reason and its words. Only `tool_use` and `end_turn` carry on.
+
+    None of the others is sent again by the gateway: a refusal would be refused again, a round
+    cut off at `max_tokens` would be cut off again at the same price, and a turn only pauses
+    (`pause_turn`) when a server tool's loop does, which the gateway never sends.
+    """
+    if stop_reason in ("tool_use", "end_turn"):
+        return None, None
+    if stop_reason == "refusal":
+        category = f" ({refusal_category})" if refusal_category else ""
+        return PlainReason.REFUSAL, f"refused{category}"
+    if stop_reason == "max_tokens":
+        return PlainReason.MODEL_ERROR, (
+            f"the round was cut off at max_tokens ({max_tokens}), which thinking and the answer "
+            "share; a lower effort thinks less"
+        )
+    if stop_reason == "pause_turn":
+        return PlainReason.MODEL_ERROR, (
+            "the turn paused (pause_turn): only a server tool's loop pauses, and the gateway "
+            "sends none"
+        )
+    if stop_reason == "model_context_window_exceeded":
+        return PlainReason.MODEL_ERROR, "the conversation filled the model's context window"
+    return PlainReason.MODEL_ERROR, f"unexpected stop reason {stop_reason!r}"
+
+
+def schema_load(schema: object) -> tuple[int, int]:
+    """(optional parameters, union-typed parameters) in a JSON schema, nested objects and
+    `$defs` included: a property not listed in `required`, and one typed `anyOf` or with a list
+    of types (`str | None` is both)."""
+    optional = unions = 0
+    stack: list[object] = [schema]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(cast(list[object], node))
+        if not isinstance(node, dict):
+            continue
+        obj = cast(dict[str, object], node)
+        stack.extend(obj.values())
+        properties = obj.get("properties")
+        if not isinstance(properties, dict):
+            continue
+        required = obj.get("required")
+        listed = set(cast(list[str], required)) if isinstance(required, list) else set[str]()
+        for name, spec in cast(dict[str, object], properties).items():
+            optional += name not in listed
+            if isinstance(spec, dict):
+                typed = cast(dict[str, object], spec)
+                unions += "anyOf" in typed or isinstance(typed.get("type"), list)
+    return optional, unions
+
+
+def _check_schema_limits(request: Request) -> None:
+    tools = cast(list[dict[str, Any]], request.get("tools", []))
+    schemas = [t["input_schema"] for t in tools]
+    schemas.append(request["output_config"]["format"]["schema"])
+    loads = [schema_load(s) for s in schemas]
+    optional, unions = sum(o for o, _ in loads), sum(u for _, u in loads)
+    for count, limit, what in (
+        (len(tools), MAX_STRICT_TOOLS, "strict tools"),
+        (optional, MAX_OPTIONAL_PARAMETERS, "optional parameters across the tools and the answer"),
+        (unions, MAX_UNION_PARAMETERS, "union-typed parameters across the tools and the answer"),
+    ):
+        if count > limit:
+            raise ChatRequestError(f"{count} {what}: the API takes at most {limit} in one request")
 
 
 def _content(message: Mapping[str, Any]) -> list[Block]:
@@ -188,6 +271,7 @@ def build_chat_request(
     if tools:
         request["tools"] = [t.param() for t in sorted(tools, key=lambda t: t.name)]
         request["tool_choice"] = {"type": "auto"}
+    _check_schema_limits(request)
     return request
 
 
