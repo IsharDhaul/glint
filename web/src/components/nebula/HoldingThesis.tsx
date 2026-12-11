@@ -9,7 +9,7 @@ import { useDebates } from "@/lib/api/hooks";
 import { formatDateEt } from "@/lib/format";
 import { type Debate, STATUS_LABEL } from "@/lib/room";
 import { useDebateBodies } from "./api";
-import { debatesOn, isHold, latestThesis, noActionTurn, THESIS_DEPTH } from "./thesis";
+import { debatesOn, isHold, latestThesis, noActionTurn, THESIS_DEPTH, uncheckedRevision } from "./thesis";
 import { NextReviewBlock, NextReviewFold } from "./NextReview";
 import { EstimateBlock, KeyUnknowns, KillCriteria } from "./ThesisFields";
 import { reasonShort } from "./words";
@@ -77,7 +77,7 @@ export function HoldingThesis({ ticker }: { ticker: string }) {
         <Provenance kind="illustrative" detail="the analyst's words and choices, written by a model; the probability and range are Nebula's estimates" />
         {thesis.estimate && (
           <Part debate={thesis.estimate.debate}>
-            <EstimateBlock p={thesis.estimate.value.p} upside={thesis.estimate.value.upside} downside={thesis.estimate.value.downside} />
+            <EstimateBlock p={thesis.estimate.value.p} upside={thesis.estimate.value.upside} downside={thesis.estimate.value.downside} revised={uncheckedRevision(thesis.estimate.turn, thesis.estimate.debate)} />
           </Part>
         )}
         {thesis.kill && (

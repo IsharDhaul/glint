@@ -166,20 +166,50 @@ def test_the_model_is_never_shown_the_threshold_s_value(setup: Setup) -> None:
     assert rec.turns[0].inputs["abstain"] == {"min_p_thesis": 0.4321}
 
 
-def test_a_revision_below_the_threshold_ends_the_debate_too(setup: Setup) -> None:
+def test_a_revision_below_the_threshold_goes_on_to_the_pm(setup: Setup) -> None:
+    """The threshold applies to the first proposal only (decided 2026-12-11, WT-64's option 3):
+    a revision the risk manager talked down goes on to the PM and your decision, its p_thesis
+    shown, and its row says no threshold was compared with it."""
     s = setup
     c = claim(s)
     s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, size=0.30, p_thesis=0.7))
     s.transport.say(AgentRole.RISK, risk_answer(0.06))
     s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, size=0.06, p_thesis=0.5))
+    s.transport.say(AgentRole.PM, pm_answer("approve", 0.06))
+    rec = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
+    assert rec.status is DebateStatus.AWAITING_DECISION
+    assert s.transport.roles_sent() == [
+        AgentRole.ANALYST, AgentRole.RISK, AgentRole.ANALYST, AgentRole.PM,
+    ]  # fmt: skip
+    assert all(t.turn.no_action is None for t in rec.turns)
+    first, _risk, revised, _pm = rec.turns
+    assert first.inputs["abstain"] == {"min_p_thesis": FLOOR}  # compared
+    assert revised.inputs["abstain"] == {"min_p_thesis": None}  # not compared
+    assert revised.turn.p_thesis == 0.5
+    assert [c.check.stage.value for c in rec.checks] == ["proposal", "revision"]
+    assert not events(s, LedgerEventType.NO_ACTION)
+    # The PM is shown the revision's p_thesis as the analyst's estimate; never the threshold.
+    pm_sent = orjson.dumps(s.transport.sent[-1]).decode()
+    assert "0.55" not in pm_sent and "55.0%" not in pm_sent
+    assert terms(rec).pm_size == pytest.approx(0.06)
+
+
+def test_the_analyst_s_own_no_action_at_the_revision_names_no_threshold(setup: Setup) -> None:
+    s = setup
+    c = claim(s)
+    s.transport.say(AgentRole.ANALYST, analyst_answer(s.ticker, c, size=0.30, p_thesis=0.7))
+    s.transport.say(AgentRole.RISK, risk_answer(0.06))
+    s.transport.say_no_action(no_action_answer(s.ticker, [c]))
     rec = start_and_run(s.room, ProposalRequest(ticker=s.ticker))
     assert rec.status is DebateStatus.NO_ACTION
-    assert s.transport.roles_sent() == [AgentRole.ANALYST, AgentRole.RISK, AgentRole.ANALYST]
     assert [t.turn.no_action is not None for t in rec.turns] == [False, False, True]
+    na = rec.turns[-1].turn.no_action
+    assert na is not None and not na.forced and na.min_p_thesis is None
+    assert rec.turns[-1].inputs["abstain"] == {"min_p_thesis": None}
     assert len(rec.checks) == 1  # the proposal's check; none on the revision
     ev = events(s, LedgerEventType.NO_ACTION)[0]
     assert [x["agent"] for x in ev.payload["turns"]] == ["analyst", "risk", "analyst"]
-    assert len(ev.payload["checks"]) == 1
+    assert ev.payload["min_p_thesis"] is None and len(ev.payload["checks"]) == 1
 
 
 def test_abstention_is_a_pure_rule() -> None:
@@ -191,6 +221,36 @@ def test_abstention_is_a_pure_rule() -> None:
     assert low is not None and low["forced"] is True and low["min_p_thesis"] == 0.6
     own = abstention(NoActionAnswer.model_validate(no_action_answer("SYNA", [])), cfg)
     assert own is not None and own["forced"] is False and own["min_p_thesis"] is None
+    # A revision isn't compared with the threshold (decided 2026-12-11): it goes on.
+    revised = AnalystAnswer.model_validate({**base, "p_thesis": 0.01})
+    assert abstention(revised, cfg, revision=True) is None
+    own = abstention(
+        NoActionAnswer.model_validate(no_action_answer("SYNA", [])), cfg, revision=True
+    )
+    assert own is not None and own["forced"] is False
+
+
+def test_the_revision_rule_does_not_read_the_threshold() -> None:
+    """The value is read where it is compared (principle 8): a revision never reads it."""
+    unset = load_agents().model_copy(update={"abstain": AbstainConfig(min_p_thesis=None)})
+    base = analyst_answer("SYNA", "metric.roic")
+    assert (
+        abstention(AnalystAnswer.model_validate({**base, "p_thesis": 0.3}), unset, revision=True)
+        is None
+    )
+    with pytest.raises(store.RoomError, match=r"abstain\.min_p_thesis"):
+        abstention(AnalystAnswer.model_validate({**base, "p_thesis": 0.3}), unset)
+
+
+def test_a_revision_with_no_probability_is_refused() -> None:
+    """Code can't compare what isn't there: a revision with no p_thesis does not trade, and its
+    record names no threshold, since none applies to a revision."""
+    cfg = load_agents()
+    bare = AnalystAnswer.model_validate({**analyst_answer("SYNA", "metric.roic"), "p_thesis": None})
+    forced = abstention(bare, cfg, revision=True)
+    assert forced is not None and forced["forced"] is True
+    assert forced["reason"] == "LOW_PROBABILITY" and forced["min_p_thesis"] is None
+    assert "no p_thesis" in forced["explanation"] and "revision" in forced["explanation"]
 
 
 def test_a_proposal_with_no_probability_does_not_trade() -> None:

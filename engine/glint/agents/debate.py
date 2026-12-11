@@ -5,15 +5,19 @@ Order of play, for one proposal:
 1. **Analyst** proposes: what's new, thesis, variant view, valuation, the strongest case
    against; then action, size, cited claims, `p_thesis`, upside and downside, exit triggers, kill
    criteria, key unknowns, review horizon, conviction. Or it answers **no action**, with a reason.
-   Code also turns a proposal whose `p_thesis` is below `abstain.min_p_thesis`
-   (config/agents.yaml) into no action, whatever the prose says (NEBULA.md N3). Either way the
-   debate ends there, as "no action": no limit check, no further turn, no order.
+   Code also turns a first proposal whose `p_thesis` is below `abstain.min_p_thesis`
+   (config/agents.yaml), or missing, into no action, whatever the prose says (NEBULA.md N3).
+   Either way the debate ends there, as "no action": no limit check, no further turn, no order.
 2. **Limit check** (`proposal` stage) on the analyst's size. If it fails, the trade is cut to the
    largest size every limit passes; if no size passes, the debate is **blocked**.
 3. **Risk** reads the checked proposal and gives the largest size it accepts.
 4. **At most one analyst revision** (`max_revisions`), when risk accepts less than the checked
-   size, then a **limit check** (`revision` stage) on the revised size. A revision may be no
-   action too, chosen or forced, and ends the debate the same way.
+   size, then a **limit check** (`revision` stage) on the revised size. The threshold is not
+   compared with a revision (WT-64's option 3, decided 2026-12-11): a risk manager who talks the
+   size down shouldn't veto a trade it accepted, so a revision with a lower `p_thesis` goes on to
+   the PM with its `p_thesis` shown. A revision may still be no action, the analyst's own answer
+   or a revision with no `p_thesis` at all (code can't compare what isn't there), and that ends
+   the debate the same way.
 5. **PM**: approve, resize or reject, within the checked size (code cuts anything larger).
 6. **Your decision** (human mode): approve at any size up to the checked size, or reject.
    Autonomous decisions exist in code (`decide_autonomously`) but can't be reached until WT-35's
@@ -39,8 +43,11 @@ transaction is held while a model is asked: the gateway writes its own `llm_call
 
 **No action** writes no `decisions` row: nobody decided on a trade. The turn that ended the
 debate is stored as the model gave it (a forced no action keeps the whole proposal), with the
-reason, who chose it and the threshold in force beside its inputs, and a NO_ACTION ledger event
-is appended in the same transaction, naming every turn and check as a DECISION event does.
+reason and who chose it beside its inputs, and a NO_ACTION ledger event is appended in the same
+transaction, naming every turn and check as a DECISION event does. Every analyst turn stores
+`abstain.min_p_thesis` beside its inputs: the value where the threshold applied to that answer,
+null where it didn't (a revision; a review's hold, trim or sell). Rows stored before 2026-12-11
+keep the value on a revision too: then it was compared.
 
 **A holding review (WT-66)** is a debate on a name the fund already owns, opened by code when a
 trigger fires (`triggers.py`), never by a request. It differs in four ways:
@@ -276,18 +283,26 @@ def min_p_thesis(config: AgentsConfig) -> float:
     return floor
 
 
+def threshold_applies(*, revision: bool) -> bool:
+    """Whether `abstain.min_p_thesis` is compared with an analyst answer in a proposal debate:
+    with the first proposal only (WT-64's option 3, decided 2026-12-11), never a revision."""
+    return not revision
+
+
 def abstention(
-    answer: AnalystAnswer | NoActionAnswer, config: AgentsConfig
+    answer: AnalystAnswer | NoActionAnswer, config: AgentsConfig, *, revision: bool = False
 ) -> dict[str, Any] | None:
     """Why this analyst answer ends the debate with no action, or None when it is a proposal
-    that goes on to the limit checker.
+    that goes on (to the limit checker; a revision, to its own check and then the PM).
 
     Two ways (NEBULA.md N3). The analyst answered no action itself: its reason and its words.
-    Or code forces it: a proposal whose `p_thesis` is below `abstain.min_p_thesis`, or
-    missing, is no action, whatever its prose, size or conviction say. Limits are code
-    (principle 11): nothing in the answer can argue past the threshold, and the model is never
-    shown it."""
-    floor = min_p_thesis(config)
+    Or code forces it: a first proposal whose `p_thesis` is below `abstain.min_p_thesis`
+    (strictly), or missing, is no action, whatever its prose, size or conviction say. Limits are
+    code (principle 11): nothing in the answer can argue past the threshold, and the model is
+    never shown it. A revision (`revision=True`) is not compared with the threshold: a lower
+    `p_thesis` after the risk manager's challenge goes on. A revision with no `p_thesis` is still
+    no action, since code can't compare what isn't there. A review's add is compared as a first
+    proposal is (`review_ruling`). The threshold is read from config only where it is compared."""
     if isinstance(answer, NoActionAnswer):
         return {
             "reason": answer.reason.value,
@@ -295,6 +310,21 @@ def abstention(
             "explanation": answer.explanation,
             "min_p_thesis": None,
         }
+    if answer.p_thesis is None and revision:
+        # As below, not reachable inside a debate today; the threshold doesn't apply, so none
+        # is named.
+        return {
+            "reason": NoActionReason.LOW_PROBABILITY.value,
+            "forced": True,
+            "explanation": (
+                "Code turned this revision into no action: it gives no p_thesis, and code"
+                " can't compare what isn't there."
+            ),
+            "min_p_thesis": None,
+        }
+    if revision:
+        return None
+    floor = min_p_thesis(config)
     if answer.p_thesis is None:
         # Inside a debate the schema requires a probability, so this isn't reachable today. If a
         # proposal ever arrives without one, code can't compare it: it does not trade.
@@ -556,6 +586,7 @@ class _Debate:
     turns: int = 0
     no_action: dict[str, Any] | None = None  # set by the analyst turn that ended the debate
     review: ins.ReviewContext | None = None  # a holding review: what it read and is held to
+    analyst_turns: int = 0  # analyst turns taken so far: the second one is a revision
 
     @property
     def pid(self) -> str:
@@ -597,6 +628,7 @@ class _Debate:
         # A review's analyst answers under the review prompt and format; its risk manager and
         # PM, if a trade gets that far, are the room's.
         reviewing = self.review is not None and role is AgentRole.ANALYST
+        revision = role is AgentRole.ANALYST and self.analyst_turns > 0
         with turn_rules(self.rules):
             c = r.gateway.complete(
                 purpose=REVIEW_PURPOSE if reviewing else PURPOSES[role],
@@ -613,6 +645,8 @@ class _Debate:
                 work=r.work,
             )
         self.turns += 1
+        if role is AgentRole.ANALYST:
+            self.analyst_turns += 1
         if r.on_completion is not None:
             r.on_completion(c)
         record_inputs = {
@@ -629,25 +663,29 @@ class _Debate:
             record_inputs["withheld_because"] = c.plain_reason.value if c.plain_reason else None
             record_inputs["grounding_reasons"] = c.grounding.reasons if c.grounding else []
         ruling: ReviewRuling | None = None
+        threshold: float | None = None  # abstain.min_p_thesis, where it is compared
         if self.review is not None and isinstance(answer, ReviewHold | ReviewTrade):
             # What code made of the answer goes beside the inputs: what was new that it rested
-            # on, and the threshold only when one was compared (an add).
+            # on, and the threshold where one was compared (an add), null where none was.
             ruling = review_ruling(answer, r.config, self.review)
             record_inputs["review"] = {
                 "last_look": self.review.position.last_answered.session.isoformat(),
                 "new_basis": ruling.basis,
                 "evidence_shown": self.review.filings_shown,
             }
-            if ruling.threshold_applied:
-                record_inputs["abstain"] = {"min_p_thesis": min_p_thesis(r.config)}
+            threshold = min_p_thesis(r.config) if ruling.threshold_applied else None
+            record_inputs["abstain"] = {"min_p_thesis": threshold}
             self.no_action = ruling.no_action
             if self.no_action is not None:
                 record_inputs["no_action"] = self.no_action
         elif isinstance(answer, AnalystAnswer | NoActionAnswer):
-            # The threshold in force goes beside the inputs, so the row says what code compared
-            # the answer with. It is never in `inputs`: the model isn't shown it.
-            record_inputs["abstain"] = {"min_p_thesis": min_p_thesis(r.config)}
-            self.no_action = abstention(answer, r.config)
+            # The threshold goes beside the inputs where it applies (the first proposal), so the
+            # row says what code compared the answer with; null on a revision, which isn't
+            # compared. It is never in `inputs`: the model isn't shown it.
+            if threshold_applies(revision=revision):
+                threshold = min_p_thesis(r.config)
+            record_inputs["abstain"] = {"min_p_thesis": threshold}
+            self.no_action = abstention(answer, r.config, revision=revision)
             if self.no_action is not None:
                 record_inputs["no_action"] = self.no_action
         with closing(r.connect()) as con, ledger.transaction(con):
@@ -668,7 +706,7 @@ class _Debate:
             elif self.no_action is not None and answer is not None:
                 _append_no_action(
                     con, r, self.state, pid=self.pid, turn_id=tid, no_action=self.no_action,
-                    answer=answer,
+                    answer=answer, threshold=threshold,
                 )  # fmt: skip
         _notify(r, self.pid)
         return answer, c
@@ -709,8 +747,10 @@ def _append_no_action(
     turn_id: str,
     no_action: dict[str, Any],
     answer: BaseModel,
+    threshold: float | None,
 ) -> None:
-    """The NO_ACTION ledger event, in the transaction that stores the turn it points at."""
+    """The NO_ACTION ledger event, in the transaction that stores the turn it points at.
+    `threshold`: `abstain.min_p_thesis` where it applied to the turn, else None (a revision)."""
     owner = room.owner_id
     record = store.read(con, owner, pid)
     ledger.append(
@@ -719,7 +759,7 @@ def _append_no_action(
             "proposal_id": pid, "ticker": record.proposal.ticker, "cik": record.proposal.cik,
             "action": record.proposal.action.value, "reason": no_action["reason"],
             "forced": no_action["forced"], "p_thesis": getattr(answer, "p_thesis", None),
-            "min_p_thesis": min_p_thesis(room.config), "build_id": room.prices.build_id,
+            "min_p_thesis": threshold, "build_id": room.prices.build_id,
             "turns": _turns_payload(record), "checks": _checks_payload(record),
             "cost_usd": store.debate_cost(con, owner, pid),
         },

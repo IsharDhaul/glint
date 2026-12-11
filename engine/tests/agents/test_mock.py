@@ -42,12 +42,13 @@ def test_mock_debates_are_deterministic_and_await_a_decision(tmp_path: Path) -> 
     assert listed.debates[0].status is DebateStatus.NO_ACTION
 
     # The other: the first live debate replayed on its frozen world, served by id, not listed.
-    # Its revision's probability is below the threshold, so code made it no action: the turn
-    # carries the typed decision fields the room page will show (WT-69).
+    # The threshold applies to its first proposal only (decided 2026-12-11), so its revision
+    # goes on to the PM and it waits for a decision; the turns carry the typed decision fields.
     (replayed,) = (r for k, r in served.items() if k != synthetic.id)
-    _recorded(replayed.debate, forced=True)
+    assert replayed.debate.status is DebateStatus.AWAITING_DECISION
+    assert all(t.grounded and t.no_action is None for t in replayed.debate.turns)
     assert [t.agent for t in replayed.debate.turns] == [AgentRole.ANALYST, AgentRole.RISK,
-                                                        AgentRole.ANALYST]  # fmt: skip
+                                                        AgentRole.ANALYST, AgentRole.PM]  # fmt: skip
     first = replayed.debate.turns[0]
     assert first.p_thesis is not None and first.kill_criteria and first.key_unknowns is not None
     world = live.load_world()
@@ -55,7 +56,7 @@ def test_mock_debates_are_deterministic_and_await_a_decision(tmp_path: Path) -> 
     assert replayed.build_id == world.build_id
     assert replayed.debate.proposal.report_id == world.report.id
     assert replayed.debate.report_build_id == world.report.build_id
-    assert replayed.debate.order is None  # no action: nothing was ordered
+    assert replayed.debate.order is None  # nothing is ordered until a decision
 
     # The decided one (CONTRACT after WT-54): the live debate approved through the engine, so
     # its order and fill session are the paper broker's, and its build is its report's.

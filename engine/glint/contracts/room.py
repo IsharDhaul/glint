@@ -87,16 +87,22 @@ class NoAction(_Model):
         description="A no-action reason, or a reason only a review's hold has (THESIS_INTACT)"
     )
     forced: bool = Field(
-        description="True when code turned the answer into no action: `p_thesis` below "
-        "`abstain.min_p_thesis`, or a review's trade that cites nothing newer than the last "
-        "review (NEBULA.md N4). The model's own answer stays in `output`. False when the "
-        "analyst answered no action itself."
+        description="True when code turned the answer into no action: a first proposal's "
+        "`p_thesis` below `abstain.min_p_thesis` or missing (a revision is not compared with "
+        "the threshold; one with no `p_thesis` is still refused), a review's add below it, or a "
+        "review's trade that cites nothing newer than the last review (NEBULA.md N4). The "
+        "model's own answer stays in `output`. False when the analyst answered no action itself."
     )
     explanation: str | None = Field(
         default=None, description="The analyst's words, or the rule code applied"
     )
     min_p_thesis: float | None = Field(
-        default=None, ge=0, le=1, description="The threshold in force, when forced"
+        default=None,
+        ge=0,
+        le=1,
+        description="The threshold this answer was compared with, when forced by it. Null for a "
+        "revision: the threshold applies to the first proposal (rows stored before 2026-12-11 "
+        "may carry it on a revision, when revisions were compared).",
     )
 
 
@@ -117,7 +123,8 @@ class AgentTurn(_Model):
         ge=0,
         le=1,
         description="The analyst's probability that the thesis plays out by the review "
-        "horizon. The agent's estimate, never a fact.",
+        "horizon. The agent's estimate, never a fact. Code compares it with "
+        "`abstain.min_p_thesis` on a first proposal and a review's add, never on a revision.",
     )
     upside: float | None = Field(
         default=None,

@@ -6,6 +6,7 @@ import type { components } from "@/lib/api/types";
 import { sourceHref } from "@/lib/company";
 import { formatCount, formatFrac } from "@/lib/format";
 import { type Debate, parseTrigger, triggerText, type Turn } from "@/lib/room";
+import { uncheckedRevision } from "./thesis";
 import { evidenceRef, reasonLong } from "./words";
 
 type S = components["schemas"];
@@ -31,8 +32,14 @@ function Block({ title, children, label }: { title: string; children: ReactNode;
   );
 }
 
-/** The probability and the range, each labelled as Nebula's estimate. */
-export function EstimateBlock({ p, upside, downside }: { p: number; upside: number | null; downside: number | null }) {
+/** What a revision's probability says beside it: the threshold wasn't compared with it. */
+export const FIRST_PROPOSAL_ONLY = "the threshold applies to the first proposal";
+
+/**
+ * The probability and the range, each labelled as Nebula's estimate. `revised`: a revision's
+ * probability, which code did not compare with the threshold (`uncheckedRevision`); it says so.
+ */
+export function EstimateBlock({ p, upside, downside, revised = false }: { p: number; upside: number | null; downside: number | null; revised?: boolean }) {
   return (
     <Block title="How likely, and how far" label="Nebula's estimates">
       <ul className="space-y-1 text-label text-ink-soft">
@@ -40,6 +47,11 @@ export function EstimateBlock({ p, upside, downside }: { p: number; upside: numb
           Chance the thesis plays out by the review: <span className="num font-semibold text-ink">{formatFrac(p)}</span>
           {" "}<EstimateTag />
         </li>
+        {revised && (
+          <li data-threshold="first-proposal" className="text-muted">
+            Revised to <span className="num">{formatFrac(p)}</span>; {FIRST_PROPOSAL_ONLY} (<code className="font-code">abstain.min_p_thesis</code>), so code didn&apos;t compare this one with it.
+          </li>
+        )}
         {(upside !== null || downside !== null) && (
           <li data-field="range">
             Over the review horizon, good case <span className="num font-semibold text-ink">{upside !== null ? formatFrac(upside) : "—"}</span>, bad case{" "}
@@ -196,7 +208,7 @@ export function TurnFields({ turn, debate }: { turn: Turn; debate: Debate }) {
         <p className="text-report text-ink-soft">{against}</p>
       </Block>
     ),
-    turn.p_thesis != null && <EstimateBlock key="est" p={turn.p_thesis} upside={turn.upside ?? null} downside={turn.downside ?? null} />,
+    turn.p_thesis != null && <EstimateBlock key="est" p={turn.p_thesis} upside={turn.upside ?? null} downside={turn.downside ?? null} revised={uncheckedRevision(turn, debate)} />,
     turn.kill_criteria && turn.kill_criteria.length > 0 && <KillCriteria key="kill" items={turn.kill_criteria} />,
     turn.key_unknowns && turn.key_unknowns.length > 0 && <KeyUnknowns key="unk" items={turn.key_unknowns} />,
     turn.cited_evidence != null && <CitedEvidence key="ev" ids={turn.cited_evidence} cik={debate.proposal.cik} />,

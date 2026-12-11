@@ -206,7 +206,10 @@ class AbstainConfig(_Config):
     """When code turns an analyst's answer into no action (WT-64, NEBULA.md N3)."""
 
     min_p_thesis: float | None = Field(
-        ge=0, le=1, description="Below this `p_thesis` the answer becomes no action"
+        ge=0,
+        le=1,
+        description="Below this `p_thesis` a debate's first proposal, or a review's add, becomes "
+        "no action; a revision is not compared",
     )
 
 

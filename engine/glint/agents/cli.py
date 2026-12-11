@@ -89,7 +89,7 @@ def _size(x: float | None) -> str:
     return "—" if x is None else fmt.format_frac(x)
 
 
-def _turn_line(t: store.StoredTurn, *, review: bool = False) -> str:
+def _turn_line(t: store.StoredTurn, *, review: bool = False, revision: bool = False) -> str:
     turn = t.turn
     head = (
         f"[bold]{turn.order}. {turn.agent.value}[/bold] · {turn.model}"
@@ -101,7 +101,7 @@ def _turn_line(t: store.StoredTurn, *, review: bool = False) -> str:
         return f"{head} · [red]withheld[/red] ({why}){': ' + reasons if reasons else ''}"
     out: dict[str, Any] = turn.output or {}
     if turn.agent.value == "analyst":
-        body = _analyst_body(turn, out, review=review)
+        body = _analyst_body(turn, out, review=review, revision=revision)
     elif turn.agent.value == "risk":
         concerns = "".join(f"\n   - {c}" for c in out["concerns"]) or "\n   (no concerns)"
         body = f"accepts up to {_size(out['max_size'])}{concerns}\n   {out['reasons']}"
@@ -114,10 +114,27 @@ def _frac(x: float | None) -> str:
     return "—" if x is None else fmt.format_frac(x)
 
 
-def _analyst_body(turn: AgentTurn, out: dict[str, Any], *, review: bool = False) -> str:
+UNCHECKED = "the threshold applies to the first proposal"
+"""Beside a revision's p_thesis: code didn't compare it with `abstain.min_p_thesis` (2026-12-11)."""
+
+
+def unchecked_revision(turn: AgentTurn, *, review: bool, revision: bool) -> bool:
+    """A proposal debate's revision that code did not compare with the threshold. A revision
+    forced to no action with the threshold named was stored under WT-64's first rule, when
+    revisions were compared: it is shown as it was decided."""
+    if review or not revision:
+        return False
+    na = turn.no_action
+    return not (na is not None and na.forced and na.min_p_thesis is not None)
+
+
+def _analyst_body(
+    turn: AgentTurn, out: dict[str, Any], *, review: bool = False, revision: bool = False
+) -> str:
     """An analyst turn: a proposal with its choices, or no action with its reason (in a holding
     review: a hold). Everything comes from the stored turn; a field a turn doesn't have (stored
-    before WT-64) isn't printed."""
+    before WT-64) isn't printed. A revision's p_thesis says the threshold wasn't compared with it
+    (`unchecked_revision`): never shown as a pass."""
     lines: list[str] = []
     na = turn.no_action
     stays = "hold" if review else "no action"
@@ -132,6 +149,8 @@ def _analyst_body(turn: AgentTurn, out: dict[str, Any], *, review: bool = False)
         head = f"{stays} ({na.reason.value})"
         if turn.p_thesis is not None:
             head += f" · p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact)"
+            if unchecked_revision(turn, review=review, revision=revision):
+                head += f"; {UNCHECKED}"
         for label, key in (("what's new", "whats_new"), ("why", "explanation")):
             if out.get(key):
                 lines.append(f"{label}: {out[key]}")
@@ -142,9 +161,15 @@ def _analyst_body(turn: AgentTurn, out: dict[str, Any], *, review: bool = False)
             f" (the agent's choice) · review in {out['review_horizon_days']} days"
         )
         if turn.p_thesis is not None:
+            prob = f"p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact)"
+            if unchecked_revision(turn, review=review, revision=revision):
+                prob = (
+                    f"p_thesis revised to {_frac(turn.p_thesis)} (the agent's estimate, not a"
+                    f" fact); {UNCHECKED}"
+                )
             lines.append(
-                f"p_thesis {_frac(turn.p_thesis)} (the agent's estimate, not a fact) · upside"
-                f" {_frac(turn.upside)} · downside {_frac(turn.downside)} (the agent's choices)"
+                f"{prob} · upside {_frac(turn.upside)} · downside {_frac(turn.downside)}"
+                " (the agent's choices)"
             )
         for label, key in (
             ("what's new", "whats_new"), ("thesis", "thesis"), ("variant view", "variant_view"),
@@ -178,6 +203,7 @@ def show(rec: store.DebateRecord, cost: float) -> None:
     )
     for trigger in rec.triggers:
         console.print(f"   due ({trigger.kind.value}): {trigger.detail}")
+    analyst = 0
     for item in sorted(
         [("t", t.turn.created_at, t) for t in rec.turns]
         + [("c", c.created_at, c) for c in rec.checks],
@@ -185,7 +211,8 @@ def show(rec: store.DebateRecord, cost: float) -> None:
     ):
         if item[0] == "t":
             assert isinstance(item[2], store.StoredTurn)
-            console.print(_turn_line(item[2], review=review))
+            console.print(_turn_line(item[2], review=review, revision=analyst > 0))
+            analyst += item[2].turn.agent.value == "analyst"
         else:
             assert isinstance(item[2], store.StoredCheck)
             c = item[2].check
@@ -206,13 +233,19 @@ def show(rec: store.DebateRecord, cost: float) -> None:
         if d.reason:
             console.print(f"   {d.reason}")
     elif rec.status is DebateStatus.NO_ACTION:
-        na = next(t.turn.no_action for t in rec.turns if t.turn.no_action is not None)
+        ended = next(t.turn for t in rec.turns if t.turn.no_action is not None)
+        na = ended.no_action
+        assert na is not None
         if not na.forced:
             who = "the analyst's answer"
         elif na.reason is NoActionReason.NO_NEW_EVIDENCE:
             who = "forced by code: the trade cited nothing newer than the last look"
+        elif ended.p_thesis is None:
+            who = "forced by code: no p_thesis to compare"
+        elif review:
+            who = "forced by code: the add's p_thesis below abstain.min_p_thesis"
         else:
-            who = "forced by code: p_thesis below abstain.min_p_thesis"
+            who = "forced by code: the first proposal's p_thesis below abstain.min_p_thesis"
         console.print(
             f"[bold]{'hold' if review else 'no action'}[/bold] · {na.reason.value} · {who}"
             " · no limit check, no order"

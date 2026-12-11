@@ -83,9 +83,14 @@ def _replay(tmp_path: Path) -> Gateway:
     )  # fmt: skip
 
 
-def test_recorded_live_debate_is_no_action_under_the_configured_threshold(tmp_path: Path) -> None:
-    """The recorded analyst proposes at the threshold, the risk manager questions its
-    probability, and its revision comes in below the threshold: code ends the debate (N3)."""
+def test_recorded_live_debate_reaches_the_pm_under_the_configured_threshold(
+    tmp_path: Path,
+) -> None:
+    """The recorded analyst proposes at the threshold (0.55, not below it), the risk manager
+    questions its probability and accepts 4.0%, and the analyst revises to 4.0% at 0.52. The
+    threshold applies to the first proposal only (decided 2026-12-11, WT-64's option 3), so the
+    revision goes on to the PM and the debate waits for your decision. Under WT-64's first rule
+    code ended it at the revision."""
     floor = load_agents().abstain.min_p_thesis
     assert floor is not None
     with live.live_world(_replay(tmp_path), tmp_path / "world") as (world, room):
@@ -94,34 +99,40 @@ def test_recorded_live_debate_is_no_action_under_the_configured_threshold(tmp_pa
         with closing(room.connect()) as con:
             [fund_id] = [r[0] for r in con.execute("SELECT id FROM funds")]
             events = ledger.events(con, owner, fund_id)
-    assert rec.status is DebateStatus.NO_ACTION, rec.status
+    assert rec.status is DebateStatus.AWAITING_DECISION, rec.status
     assert [t.turn.agent for t in rec.turns] == [AgentRole.ANALYST, AgentRole.RISK,
-                                                 AgentRole.ANALYST]  # fmt: skip
+                                                 AgentRole.ANALYST, AgentRole.PM]  # fmt: skip
     assert all(t.turn.grounded and not t.turn.withheld for t in rec.turns)
     assert all(t.turn.prompt_version.startswith("3+rules.") for t in rec.turns)
-    first, _risk, revised = (t.turn for t in rec.turns)
+    assert all(t.turn.no_action is None for t in rec.turns)
+    first, _risk, revised, _pm = rec.turns
 
     # The first proposal carries every decision field, and its probability is not below the
     # threshold, so it went on to the limit checker and the risk manager.
-    assert first.p_thesis is not None and first.p_thesis >= floor and first.no_action is None
-    assert first.upside is not None and first.upside > 0
-    assert first.downside is not None and -1 < first.downside < 0
-    assert first.kill_criteria and 1 <= len(first.kill_criteria) <= 3
-    kinds = {k.kind for k in first.kill_criteria}
+    p1 = first.turn
+    assert p1.p_thesis == floor == 0.55
+    assert first.inputs["abstain"] == {"min_p_thesis": floor}
+    assert p1.upside is not None and p1.upside > 0
+    assert p1.downside is not None and -1 < p1.downside < 0
+    assert p1.kill_criteria and 1 <= len(p1.kill_criteria) <= 3
+    kinds = {k.kind for k in p1.kill_criteria}
     assert kinds == {KillCriterionKind.EXIT_TRIGGER, KillCriterionKind.FILING_CONDITION}
-    assert first.key_unknowns is not None and len(first.key_unknowns) <= 3
-    assert rec.checks[0].check.stage is LimitStage.PROPOSAL and rec.checks[0].check.passed
+    assert p1.key_unknowns is not None and len(p1.key_unknowns) <= 3
 
-    # The revision's own answer is kept whole; code, not the model, made it no action.
-    assert revised.p_thesis is not None and revised.p_thesis < floor
-    assert revised.output is not None and revised.output["action"] == "buy"
-    na = revised.no_action
-    assert na is not None and na.forced and na.reason is NoActionReason.LOW_PROBABILITY
-    assert na.min_p_thesis == floor
-    assert len(rec.checks) == 1 and rec.decision is None  # no check on the revision, no PM
-    [logged] = [e for e in events if e.event_type is LedgerEventType.NO_ACTION]
-    assert logged.payload["forced"] is True and logged.payload["p_thesis"] == revised.p_thesis
-    assert [x["agent"] for x in logged.payload["turns"]] == ["analyst", "risk", "analyst"]
+    # The revision: 4.0% at 0.52, below the threshold but not compared with it.
+    p2 = revised.turn
+    assert p2.p_thesis is not None and p2.p_thesis == 0.52 < floor
+    assert p2.output is not None and p2.output["action"] == "buy"
+    assert p2.output["size"] == pytest.approx(0.04)
+    assert revised.inputs["abstain"] == {"min_p_thesis": None}
+    assert [c.check.stage for c in rec.checks] == [LimitStage.PROPOSAL, LimitStage.REVISION]
+    assert all(c.check.passed for c in rec.checks)
+
+    # It waits for you; nothing has been ordered, and no NO_ACTION event was written.
+    t = terms(rec)
+    assert t.pm_size is not None and 0 < t.pm_size <= t.checked == pytest.approx(0.04)
+    assert rec.decision is None
+    assert not [e for e in events if e.event_type is LedgerEventType.NO_ACTION]
     assert not [e for e in events if e.event_type is LedgerEventType.ORDER]
 
 
