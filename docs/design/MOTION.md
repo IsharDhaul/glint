@@ -15,7 +15,7 @@ Every moving thing does one of four jobs. If it does none, cut it.
 
 Rules:
 
-1. **Calm amplitude, rich structure.** Many layers, each moving a little. Nothing moves more than 64 px or faster than 400 ms unless the user is driving it.
+1. **Calm amplitude, rich structure.** Many layers, each moving a little. Nothing moves more than 64 px or faster than 400 ms unless the user is driving it. The arrival at Nebula (§9a) is the one scripted move that does: the person is typing, so they are driving it.
 2. **Scrubbed, not triggered.** Scroll effects follow scroll position, so scrolling back reverses them. Nothing plays once and stays.
 3. **Springs for anything a hand drives** (cursor, scroll, hover). **Curves for anything the app drives** (enter, exit, route change).
 4. **Content never waits for motion.** Text is readable on first paint. The sky fades in behind it.
@@ -142,6 +142,7 @@ Guard rails: the tilt never moves text more than 3 px; scale never causes layout
 - An exhibit that opens its page morphs into that page's header (shared element), `slow`, `standard`.
 - During the change the star field eases 24 px in the direction of travel and settles: forward goes right, back goes left.
 - Without browser support the route changes instantly.
+- Inside one shell the shell stays: between `/nebula` and a chat, or one chat and another, only the thread crossfades. The chat list does not fade.
 
 ## 9. Nebula at work
 
@@ -154,6 +155,43 @@ Guard rails: the tilt never moves text more than 3 px; scale never causes layout
 | Failed | dust returns to drift; no red flash | what failed and what to do |
 
 No motion plays on page load that calls a model (principle: no model call on load).
+
+On `/nebula` the states are the same, with the composer as the prompt bar and the answer as the result. The text while streaming is the step Nebula is on ("Reading ADBE's metrics"). The answer arrives whole, after its figures are checked: it fades in and rises 8 px over `base`. Words never stream (docs/nebula/CHAT.md C1). A step row ticks in over `slow`. On the first send of a new chat the composer moves from the middle of the pane to the foot of the thread over `slow`, `standard`.
+
+## 9a. Arriving at Nebula
+
+Agreed 11 Dec 2026 (docs/nebula/CHAT.md §6; built by WT-73). Typing in Home's bar takes you to `/nebula`. This is the one scripted move over 64 px (§1 rule 1): the person is typing.
+
+**Trigger.** The first printable character in either Home bar. A paste counts. Not during IME composition, and not with ⌘ or Ctrl held. Travelling sends nothing.
+
+**What must hold.** Typing is never blocked. Home's input takes keys until the new page is in, and the composer takes focus and the caret in the same commit, so no keystroke is lost.
+
+**Timeline** (the first arrival in a session, sky moving). The bar on Home and the composer on `/nebula` are one component at one size, so the bar only translates and its text stays live.
+
+| Element | Role | Starts | Duration | Motion |
+|---|---|---|---|---|
+| Prompt bar | lead | 0 ms | `slow`, `standard` | glides from its place on Home to the composer's place |
+| Home's content | leaves | 0 ms | `base`, `exit` | fades (the route crossfade of §8) |
+| Dust | the signature | 0 ms | `scene` | two spiral arms, at most three quarters of a turn, closing to a ring on the bar's edge; then released to its idle orbit |
+| Star field | with the dust | 0 ms | `scene` | turns at most 3° about the bar's centre and dollies 1 to 1.03; back on the `settle` spring |
+| Greeting | support | 120 ms | `base`, `enter` | fades in, rises 8 px |
+| Chat list | support | 160 ms | `slow`, `enter` | fades in, 16 px from the left, as one move |
+
+The ring closes as the bar settles. At 3° no star moves more than about 40 px on a 1440 px window.
+
+**What does not move.** The chat list's rows (one entrance per container: the list carries them). The top bar and the footer. The chips and pickers inside the bar, which ride with it. Nothing changes brightness.
+
+**Other cases**
+
+| Case | What happens |
+|---|---|
+| A second arrival in the same session | the glide and the crossfade only, on `base`. No galaxy |
+| Back to Home | the bar glides back on `base`. No galaxy. The draft stays in the bar |
+| Reduced motion, or a still sky | the route changes at once; focus and the draft move the same way |
+| No view-transition support | the route changes at once; the dust still turns if the sky is moving |
+| A second trigger while travelling | ignored |
+
+**Feel check.** Step through a recording between 300 and 500 ms: the ring should close on the bar as it lands, not after. The spiral should read as one turn of a galaxy, not as a drain.
 
 ## 10. How to build it
 
@@ -209,7 +247,7 @@ web/src/components/ui/Reveal.tsx         rise-on-enter, scrubbed (§5)
 
 | Kind | What |
 |---|---|
-| Unit (Vitest) | spring step converges; depth mapping; focus choice (hover beats centre; none when nothing is near); constellation points never fall inside the box; reduced motion returns final values |
+| Unit (Vitest) | spring step converges; depth mapping; focus choice (hover beats centre; none when nothing is near); constellation points never fall inside the box; reduced motion returns final values; the arrival's spiral starts where the dust is, ends on the ring, and never grows its radius |
 | e2e (Playwright) | home at reduced motion matches a stored screenshot; hovering an exhibit gives a scale above 1 and neighbours an opacity below 1; keyboard focus does the same; the last card on every page reaches full opacity at the bottom of the page; no console errors |
 | Perf (`perf` marker) | scripted scroll of the home page: average sky frame under 4 ms, no long task over 50 ms |
 | axe | clean at 1440 and 390 with the sky on |

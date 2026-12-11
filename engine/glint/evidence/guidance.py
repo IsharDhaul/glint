@@ -1,7 +1,7 @@
 """Guidance sentences in a press release, labelled by the fast model (WT-65 step 5).
 
 The release's units (`release.units`: sentences and table rows, with offsets) go to the fast model
-(Haiku 5.5, "Spark") through the WT-21 gateway, in one call per release. It returns the guidance
+(Haiku 5.5) through the WT-21 gateway, in one call per release. It returns the guidance
 units, each with a quote and a label: raised, lowered, reaffirmed, issued or withdrawn. Units it
 doesn't return are not guidance.
 
