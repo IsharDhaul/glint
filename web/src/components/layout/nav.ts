@@ -33,8 +33,8 @@ export const NAV_MAIN: NavEntry[] = navMain();
 
 export const NAV_SETTINGS: NavEntry & { kind: "link" } = { kind: "link", label: "Settings", href: "/settings", match: under("/settings") };
 
-/** The bar's one primary action: the prompt on Home, where Nebula takes a request. */
-export const ASK_NEBULA: NavEntry & { kind: "link" } = { kind: "link", label: "Ask Nebula", href: "/", match: (path) => path === "/" };
+/** The bar's one primary action: Nebula's own page, which opens on a new chat with the caret in the composer (WT-72). */
+export const ASK_NEBULA: NavEntry & { kind: "link" } = { kind: "link", label: "Ask Nebula", href: "/nebula", match: under("/nebula") };
 
 /** Narrow screens: the same entries, plus Settings, from the bar's Menu. */
 export const NAV_ALL: NavEntry[] = [...NAV_MAIN, NAV_SETTINGS];

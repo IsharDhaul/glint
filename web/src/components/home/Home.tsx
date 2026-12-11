@@ -256,27 +256,24 @@ function Rules() {
   );
 }
 
+/** Nebula, one card (DUNE.md D11): what it does, and that the model and effort are yours to pick by Anthropic's names. */
 function Models() {
   return (
     <section aria-labelledby="models-h" className={`${WRAP} pb-24`}>
       <h2 id="models-h" className="sr-only">
-        Nebula and Spark
+        Nebula
       </h2>
-      <div className="grid gap-px overflow-hidden rounded-tile bg-line ring-1 ring-line sm:grid-cols-2">
-        <div className="bg-raised-sky p-6 sm:p-8">
-          <p className="flex items-center gap-2.5 font-display text-title font-semibold text-ink">
-            <Icon name="spark" className="fill-current text-[1rem] text-brand" />
-            Nebula
-          </p>
-          <p className="mt-2 text-prose text-ink-soft">The thorough one. Research reports, pitches and the three-agent debate.</p>
-        </div>
-        <div className="bg-raised-sky p-6 sm:p-8">
-          <p className="flex items-center gap-2.5 font-display text-title font-semibold text-ink">
-            <Icon name="spark" className="text-[1rem] text-brand-soft" />
-            Spark
-          </p>
-          <p className="mt-2 text-prose text-ink-soft">The fast one, for quick jobs. Turning a sentence into a screen is next; until then the bar opens the screener and says what it left out.</p>
-        </div>
+      <div className="overflow-hidden rounded-tile bg-raised-sky p-6 ring-1 ring-line sm:p-8">
+        <p className="flex items-center gap-2.5 font-display text-title font-semibold text-ink">
+          <Icon name="spark" className="fill-current text-[1rem] text-brand" />
+          Nebula
+        </p>
+        <p className="mt-2 max-w-prose text-prose text-ink-soft">
+          Answers your questions with the build&apos;s figures and their sources, and writes the research reports, the pitches and the three-agent debate. You pick the model and the effort for each reply, shown by Anthropic&apos;s own names.
+        </p>
+        <Link href="/nebula" className="mt-4 inline-flex items-center gap-1.5 text-label text-brand underline underline-offset-2">
+          Ask Nebula
+        </Link>
       </div>
     </section>
   );

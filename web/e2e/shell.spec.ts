@@ -48,13 +48,14 @@ test.describe("wide screens", () => {
     await expect(nav.getByRole("link", { name: "Screener" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("Ask Nebula is the one primary action, and goes home to the prompt", async ({ page }) => {
+  test("Ask Nebula is the one primary action, and opens Nebula's page with the composer focused (WT-72)", async ({ page }) => {
     await page.goto("/presets?mock=ok");
     const ask = page.getByRole("banner").getByRole("link", { name: "Ask Nebula" });
-    await expect(ask).toHaveAttribute("href", "/");
+    await expect(ask).toHaveAttribute("href", "/nebula");
     await expect(page.getByRole("banner").getByRole("link", { name: "Open your fund" })).toHaveCount(0);
     await ask.click();
-    await expect(page).toHaveURL(/\/(\?|$)/);
+    await expect(page).toHaveURL(/\/nebula(\?|$)/);
+    await expect(page.locator("#nebula-composer")).toBeFocused();
   });
 
   test("Lab is out of the bar; its page still answers, under the sky", async ({ page }) => {
