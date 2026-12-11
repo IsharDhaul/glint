@@ -2,8 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 // Nebula's chat (WT-72, docs/nebula/CHAT.md). Every /api/nebula route is the mock's (mocks/nebula.ts):
-// one scripted reply on a clock, four steps then the answer, from a real Adobe report and labelled
-// illustrative. `?plain=<reason>` ends the reply in that plain view instead.
+// one scripted reply on a clock, four steps then the answer. The reply is WT-71's export
+// (web/mocks/nebula.json): a recorded answer on real Adobe figures, labelled illustrative.
+// `?plain=<reason>` ends the reply in that plain view instead.
 
 const Q = "What protects Adobe's margin?";
 const SEEDED = "0000000000000000000000000000c701";
@@ -82,27 +83,27 @@ test.describe("desktop", () => {
     const reply = lastReply(page);
     await expect(reply.locator("[data-you]")).toContainText(Q);
     // The text says the running step while it works.
-    await expect(reply.locator("[data-working]")).toContainText(/Reading ADBE’s (metrics|gross margin history)/);
+    await expect(reply.locator("[data-working]")).toContainText(/Looking up “Adobe”|Reading ADBE’s (metrics|annual report)/);
     await expect(reply.locator("[data-step-row][data-done]")).toHaveCount(4, { timeout: 15_000 });
     const answer = reply.locator("[data-answer]");
     await expect(answer).toBeVisible();
     await expect(reply.locator("[data-working]")).toHaveCount(0);
     expect(await reply.locator("[data-step-row]").allInnerTexts()).toEqual([
-      "Read ADBE’s metrics · 14 figures",
-      "Read ADBE’s gross margin history · 5 fiscal years",
-      "Read ADBE’s operating margin history · 5 fiscal years",
-      expect.stringMatching(/^Ran ADBE’s DCF and reverse DCF/),
+      "Looked up “Adobe” · 1 match",
+      "Read ADBE’s metrics · 24 figures",
+      "Read ADBE’s annual report · 34 excerpts",
+      "Compared ADBE with its peers · 33 peers, 5 metrics",
     ]);
     // Every cited figure links to its line under Sources, which says where it came from.
     const cites = answer.locator("a[data-cite]");
-    await expect(cites).toHaveCount(10);
+    await expect(cites).toHaveCount(11);
     const first = cites.first();
     const target = (await first.getAttribute("href"))!.slice(1);
     await expect(answer.locator(`[id="${target}"]`)).toContainText(/accession|market price|computed by Glint/);
     for (const h of ["What I don’t know", "Questions this raises", "Sources"]) await expect(answer.getByRole("heading", { name: h })).toBeVisible();
     await expect(answer.getByText("A choice, not a fact").first()).toBeVisible();
-    await expect(answer.locator("[data-action]")).toHaveCount(5);
-    await expect(answer.locator("[data-reply-footer]")).toContainText(/Sonnet 5\.5\s*·\s*Medium effort\s*·\s*cost \$0\.04\s*·\s*build 20261205T221429Z/);
+    await expect(answer.locator("[data-action]")).toHaveCount(3);
+    await expect(answer.locator("[data-reply-footer]")).toContainText(/Sonnet 5\.5\s*·\s*Medium effort\s*·\s*cost \$0\.04\s*·\s*build 20261211T091610Z/);
     // The sky followed: sent, streaming at the first step, done on the answer.
     const seen = await work(page);
     expect(seen.indexOf("sent")).toBeGreaterThan(-1);
@@ -115,7 +116,7 @@ test.describe("desktop", () => {
     const row = list(page).getByRole("link", { name: Q }).first();
     await expect(row).toHaveAttribute("aria-current", "page");
     await expect(lastReply(page).locator("[data-step-row][data-done]")).toHaveCount(4);
-    await expect(lastReply(page).locator("[data-answer] a[data-cite]")).toHaveCount(10);
+    await expect(lastReply(page).locator("[data-answer] a[data-cite]")).toHaveCount(11);
     expect(page.url()).toBe(url);
   });
 
@@ -189,7 +190,7 @@ test.describe("desktop", () => {
     const effort = page.getByRole("combobox", { name: "Effort" });
     await expect(model).toHaveText("Sonnet 5.5", { useInnerText: true });
     await expect(effort).toHaveText("Medium", { useInnerText: true });
-    await expect(page.locator('[data-cost-line="estimate"]')).toHaveText("About $0.04 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month.");
+    await expect(page.locator('[data-cost-line="estimate"]')).toHaveText("About $0.02 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month.");
     const width = (await model.boundingBox())!.width;
 
     await model.focus();
@@ -320,7 +321,7 @@ test.describe("desktop", () => {
     });
     await open(page);
     await page.waitForTimeout(800);
-    expect(await page.evaluate(() => (window as unknown as { __lines: string[] }).__lines)).toEqual(["About $0.04 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month."]);
+    expect(await page.evaluate(() => (window as unknown as { __lines: string[] }).__lines)).toEqual(["About $0.02 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month."]);
   });
 
   test("switching chats keeps the list in place: no remount, no fade", async ({ page }) => {
@@ -329,11 +330,11 @@ test.describe("desktop", () => {
     const rows = list(page).locator("[data-chat]");
     await rows.nth(1).click();
     await expect(page).toHaveURL(/\/nebula\/0+c702$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How has Adobe's operating margin moved over five years?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find quality compounders and tell me who nearly made it");
     await rows.nth(0).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(Q);
     await page.goBack();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How has Adobe's operating margin moved over five years?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find quality compounders and tell me who nearly made it");
     await expect(list(page)).toHaveAttribute("data-kept", "");
     expect(await list(page).evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe("nebula-chats");
   });
@@ -343,7 +344,9 @@ test.describe("desktop", () => {
     await axe(page, "empty 1440");
     await page.goto(`/nebula/${SEEDED}?mock=ok`);
     await expect(lastReply(page).locator("[data-answer]")).toBeVisible();
-    for (const b of await lastReply(page).locator("[data-step-row] button").all()) await b.click();
+    // Every step that printed something opens; a step with nothing to open (a company lookup) has a disabled row.
+    for (const b of await lastReply(page).locator("[data-step-row] button:enabled").all()) await b.click();
+    await expect(lastReply(page).locator('[data-step-row] button[aria-expanded="true"]')).toHaveCount(3);
     await axe(page, "chat 1440");
   });
 });

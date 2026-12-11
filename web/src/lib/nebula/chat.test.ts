@@ -12,7 +12,7 @@ describe("replies", () => {
     const rs = replies(stored.items);
     expect(rs).toHaveLength(1);
     expect(rs[0]!.user?.text).toBe("What protects Adobe's margin?");
-    expect(rs[0]!.steps.map((s) => s.call.tool)).toEqual(["company_snapshot", "metric_history", "metric_history", "valuation"]);
+    expect(rs[0]!.steps.map((s) => s.call.tool)).toEqual(["find_company", "company_snapshot", "filing_text", "comps"]);
     expect(rs[0]!.steps.every((s) => s.result !== null)).toBe(true);
     expect(rs[0]!.end?.kind).toBe("answer");
     expect(working(rs)).toBeNull();
@@ -25,7 +25,7 @@ describe("replies", () => {
     expect(rs[0]!.steps).toHaveLength(2);
     expect(rs[0]!.steps[1]!.result).toBeNull();
     expect(working(rs)).toBe(rs[0]);
-    expect(workingText(rs[0]!)).toBe("Reading ADBE’s gross margin history…");
+    expect(workingText(rs[0]!)).toBe("Reading ADBE’s metrics…");
   });
 
   it("says what is happening before the first step and between rounds", () => {
@@ -91,9 +91,11 @@ describe("linkFigures", () => {
   it("links every cited figure in the mock's answer", () => {
     const end = stored.items.find((i) => i.answer)!;
     const { figures } = printed(stored.items);
-    const cited = end.answer!.cites.map((id) => figures.get(id)!);
+    // An answer cites figures and filing excerpts; the figures are the ones linked in its prose.
+    const cited = end.answer!.cites.flatMap((id) => (figures.has(id) ? [figures.get(id)!] : []));
+    expect(cited.length).toBeGreaterThan(0);
     const linked = linkFigures(end.answer!.text, cited).filter((s) => s.figure);
-    expect(linked.map((s) => s.figure!.id).sort()).toEqual([...end.answer!.cites].sort());
+    expect(linked.map((s) => s.figure!.id).sort()).toEqual(cited.map((f) => f.id).sort());
   });
 });
 

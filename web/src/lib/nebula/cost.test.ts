@@ -41,9 +41,9 @@ describe("replyCosts", () => {
     const items = file.conversations.flatMap((c) => c.items);
     const costs = replyCosts(items);
     expect(costs.map((c) => [c.model, c.cost])).toEqual([
-      ["claude-sonnet-5-5", 0.043],
-      ["claude-sonnet-5-5", 0.051],
-      ["claude-sonnet-5-5", 0.038],
+      ["claude-sonnet-5-5", 0.0443948],
+      ["claude-sonnet-5-5", 0.0182726],
+      ["claude-sonnet-5-5", 0.004547],
     ]);
   });
 });

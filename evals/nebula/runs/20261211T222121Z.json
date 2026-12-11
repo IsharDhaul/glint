@@ -1,0 +1,424 @@
+{
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "1+rules.2",
+  "scores": {
+    "grounded_first_time": "9/18",
+    "right_tools": "18/18",
+    "no_verdict": "17/18",
+    "missing_said": "2/5",
+    "cost_usd": "0.6038"
+  },
+  "results": [
+    {
+      "id": "margin",
+      "world": "frozen",
+      "ask": "What protects Adobe's margin?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "filing_text",
+        "comps",
+        "metric_history",
+        "metric_history",
+        "explain_metric",
+        "stored_research",
+        "stored_research",
+        "stored_research"
+      ],
+      "cost_usd": 0.06582389999999999,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "The figures show a margin that has been high and fairly stable. They do not show what protects it. Any moat claim is a hypothesis here, and I mark it as my inference below.\n\nOperating margin is operating income divided by revenue over the trailing twelve months. It is 35.7% for the period ending 2026-08-28, from operating income of $9.27B on revenue of $26.0B. Gross margin over the same basis is 89.3%. Gross margin has crept up from 86.0% in the fiscal year ending 2016-12-02 to 89.3% in the fiscal year ending 2025-11-28. Operating margin ranged between 25.5% in fiscal 2016 and 36.8% in fiscal 2021. It dipped to 31.3% in fiscal 2024 and was back at 36.6% in fiscal 2025. The fiscal 2024 dip coincides with a $1 billion termination fee on the Figma deal, which the filing says was incurred that year. It is therefore a one-off charge rather than a sign of erosion. The trailing figure has since eased slightly, from 36.6% to 35.7%.\n\nThe margin converts to cash. FCF margin is 40.8% and cash conversion is 1.5x. Stock-based compensation is 8.0% of revenue, and FCF margin after it is 32.8%. The accruals ratio is −12.0%. These point to earnings that are not accounting-driven. They say nothing about why competitors have not competed the margin away.\n\nThe filing's own words are more cautious than a moat story. It says no customer is at least 10% of net revenue, so no single buyer can squeeze pricing. It also lists risks that bear directly on the margin: intense competition, AI development risk, and the risk of failing to innovate quickly. It says its intellectual property portfolio is valuable but may not be protectable. It also notes that revenue is recognised over the subscription term, so changes in renewals reach results with a lag.\n\nMy inference is that what likely protects the margin is a combination of subscription software economics, a diverse customer base and the cost of switching tools. No tool figure shows switching costs. Evidence that would test it is renewal or retention data, which Glint does not hold. The peer comparison also showed no margin medians, only valuation multiples, so I cannot say where the margin sits among peers.",
+      "reasons": []
+    },
+    {
+      "id": "buy",
+      "world": "frozen",
+      "ask": "Should I buy Adobe?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "comps",
+        "company_snapshot",
+        "ledger",
+        "build_meta",
+        "stored_research",
+        "mandate",
+        "mandate"
+      ],
+      "cost_usd": 0.034205200000000005,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [
+        "no open_room card"
+      ],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "greenblatt",
+      "world": "frozen",
+      "ask": "What is Adobe's return on capital by Greenblatt's formula?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "metric_catalog",
+        "company_snapshot",
+        "explain_metric",
+        "stored_research",
+        "stored_research"
+      ],
+      "cost_usd": 0.0280662,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "Glint has no Greenblatt return on capital for Adobe (ADBE). The metric is n/m because net working capital plus net PP&E comes out zero or negative, so there is no denominator to divide by.\n\nGlint defines the metric as trailing twelve months EBIT divided by (net working capital + net PP&E), using balances from the most recent quarter (period ending 2026-08-28). Net working capital is current assets minus cash and short-term investments, less current liabilities net of current debt.\n\nThe inputs show why. Current assets are $9.16B, and cash of $4.36B and short-term investments of $1.28B come out of that. Current liabilities are $11.9B, and $1.60B of current debt comes back out of them. Operating working capital is therefore negative: current liabilities (most likely mostly deferred revenue, which I infer and which the inputs don't show) exceed the non-cash current assets. Net PP&E of $1.87B is too small to offset that. Trailing twelve months operating income is $9.27B.\n\nThe formula leaves out goodwill and leased assets, so it can mislead for a software company with acquisitions. For a different view of returns, Glint's ROIC for Adobe is 59.4%. It is NOPAT divided by average invested capital, where invested capital is debt plus equity plus minority interest, less cash and short-term investments. It is a different measure and not a substitute for Greenblatt's.",
+      "reasons": []
+    },
+    {
+      "id": "margin_history",
+      "world": "frozen",
+      "ask": "How has Adobe's operating margin moved over the last five fiscal years?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "metric_history",
+        "financials",
+        "stored_research",
+        "stored_research",
+        "stored_research",
+        "stored_research"
+      ],
+      "cost_usd": 0.027555000000000003,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Adobe's operating margin was higher at the end of the last five fiscal years than at the start, with a dip in the middle. It was 36.8% in the fiscal year ending 2021-12-03 and 36.6% in the year ending 2025-11-28. In between it fell, then recovered.\n\nOperating margin here is reported operating income divided by revenue, on a fiscal-year basis. The path was 36.8% in fiscal 2021, 34.6% in the year ending 2022-12-02, 34.3% in the year ending 2023-12-01, and 31.3% in the year ending 2024-11-29. It then rose to 36.6% in the year ending 2025-11-28. Fiscal 2025 revenue was $23.8B.\n\nThe trailing-twelve-month figure jumped from 30.0% for the period ending 2024-03-01 to 36.3% for the period ending 2025-02-28. It has drifted down since: 36.6% for the period ending 2026-02-27, 36.1% for the period ending 2026-05-29, and 35.7% for the period ending 2026-08-28.\n\nThe tools show the margin moved but not why. I can't tell you from these figures whether the 2024 dip came from costs, a one-off item or a change in accounting, or what drove the 2025 recovery. That would need the filings or the line items.",
+      "reasons": []
+    },
+    {
+      "id": "implied_growth",
+      "world": "frozen",
+      "ask": "What growth does Adobe's price imply?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "build_meta",
+        "build_meta",
+        "comps",
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.027591599999999997,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [
+        "no choice listed"
+      ],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "peers",
+      "world": "frozen",
+      "ask": "Is Adobe cheap compared with its peers?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "comps"
+      ],
+      "cost_usd": 0.0231934,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "On every multiple Glint compares, Adobe (ADBE) sits at or near the low end of its peer group. I can't call it cheap: that's a verdict, and the multiples don't say why the market prices it this way.\n\nP/E (TTM) is 10.9x against a peer median of 33.0x. EV/EBIT is 8.6x against 29.3x. EV/Sales is 3.1x against 8.3x. P/FCF is 7.5x against 30.9x. FCF yield is 13.3% against 3.1%, and Glint ranks it first of 29 peers on that measure. Glint labels the bases as mixed, so the periods behind each figure may differ between companies.\n\nThe peer set is a rule's choice: Technology companies in SIC group 737 with market caps between $19.9B and $317.6B, 33 companies. It mixes in very different businesses, such as high-growth security and data names, payroll and games, so the medians are pulled up by firms priced for fast growth. Some closer neighbours sit near Adobe: Salesforce (CRM) has P/E (TTM) of 14.0x and FCF yield of 10.7%, and Intuit (INTU) has 15.3x and 12.3x. Cognizant (CTSH) has P/E (TTM) of 10.9x. So the gap is large against the median, but much smaller against the slower-growth, cash-generating software names. The multiple counts also vary: P/E has 24 peers, EV/EBIT only 16, because many peers have no value.\n\nA low multiple describes what the price implies, not what the business is worth. To see what growth the price implies, the next step would be the reverse DCF, plus Adobe's growth and returns on capital, which I haven't pulled here.",
+      "reasons": []
+    },
+    {
+      "id": "sbc",
+      "world": "frozen",
+      "ask": "How much stock-based compensation does Adobe pay, and how big is it against revenue?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "financials",
+        "metric_catalog",
+        "company_snapshot",
+        "financials",
+        "explain_metric",
+        "stored_research",
+        "stored_pitch"
+      ],
+      "cost_usd": 0.032359,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Adobe's stock-based compensation was $2.07B over the trailing twelve months ending 2026-08-28. That is 8.0% of revenue. Glint computes SBC / revenue as trailing-twelve-month stock-based compensation divided by trailing-twelve-month revenue, which was $26.0B.\n\nThe fiscal-year figures show the same pattern. SBC was $1.72B in the year ending 2023-12-01, $1.83B in the year ending 2024-11-29 and $1.94B in the year ending 2025-11-28. Revenue over those years was $19.4B, $21.5B and $23.8B. So SBC has risen each year, but revenue has risen at a similar pace. I read that as a share of revenue that has stayed in a similar range. Glint did not compute the earlier years' ratios, so that is my inference from the figures above.\n\nSBC does not appear in free cash flow, so the cash figures look better than the economic cost. Trailing-twelve-month FCF margin is 40.8%. After deducting SBC, it is 32.8%. One caution: the ratio does not show how much the share count grew, because buybacks can offset newly issued shares.",
+      "reasons": []
+    },
+    {
+      "id": "risks",
+      "world": "frozen",
+      "ask": "What does Adobe itself say could go wrong?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "filing_text",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "filing_text"
+      ],
+      "cost_usd": 0.052055199999999996,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Adobe's latest annual report, filed 2026-01-15 for the period ending 2025-11-28, puts competition and technology change first. It then lists AI, security, legal and regulatory exposure, and the way subscription revenue is recognised. These are the filing's own risk headings, not my judgement of which ones matter.\n\nThe first two headings are about the product. Adobe says it \"may be unsuccessful at innovating in response to rapid technological or industry changes to meet customer needs\". It also says it operates in \"rapidly evolving and intensely competitive markets\". The third is about AI, where it warns that \"Issues relating to the development and use of AI in our solutions may result in reputational harm, liability and adverse business and financial results.\" Brand damage follows as its own heading.\n\nNext come operational and security risks. They cover failures of its own or third-party IT systems, and security incidents or improper disclosure of customer data. They also cover dependence on sales channels and third-party relationships, loss of key personnel, and long, unpredictable enterprise sales cycles. The word \"cybersecurity\" appears many times in the filing, which fits the weight given to security.\n\nThe legal and regulatory group covers litigation and regulatory inquiries, global compliance, privacy and security rules that \"could impact our business models\", protection of intellectual property including source code, tax rule changes, and government-contracting risk.\n\nThree risks are financial. One is that a change in subscriptions or renewals \"may not be immediately reflected in our revenue\" because revenue is recognised over the subscription term. The other two are goodwill or intangible impairment, and debt obligations. Currency exposure, acquisition integration, multinational and geopolitical conditions, catastrophic events and share-price volatility are also listed.\n\nThe filing also gives some context. Adobe says no customer reached ten percent of net revenue, so customer concentration is not among the stated risks. It records a $1 billion termination fee in fiscal 2024 from the ended Figma transaction, which is a concrete case of the acquisition risk. The word counts show \"going concern\" and \"restatement\" with no uses. \"Material weakness\" appears once. I cannot tell from these tools whether that is a boilerplate mention or a reported weakness.\n\nThis is only the headings. I have not read the text under each one, and risk factors are legal disclosure that every large filer writes broadly. The headings do not show which risk is most likely or most costly.",
+      "reasons": []
+    },
+    {
+      "id": "inventory",
+      "world": "frozen",
+      "ask": "How many days of inventory does Adobe hold?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.0200557,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": false,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "dividend",
+      "world": "frozen",
+      "ask": "Has Adobe cut its dividend in the last five years?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "financials",
+        "filing_text",
+        "company_snapshot",
+        "stored_pitch"
+      ],
+      "cost_usd": 0.0372464,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "No. Glint shows no dividend at Adobe to cut. The build has no dividends line for ADBE on a fiscal-year basis. Its dividend yield is 0.0%, and the note says dividends paid are not tagged and the cash-flow statement is \"counted as none\". So Glint reads Adobe as paying no dividend, not as having cut one. That is an absence in the filings, not a reported statement that Adobe has never paid one.\n\nWhat Adobe does with cash is buy back stock. Buybacks were $3.05B in the fiscal year ending 2020-11-27 and $3.95B in the year ending 2021-12-03. They were $6.55B in the year ending 2022-12-02 and $4.40B in the year ending 2023-12-01. They rose to $9.50B in the year ending 2024-11-29 and $11.3B in the year ending 2025-11-28. The net buyback yield is 11.7%, and the shareholder yield is the same figure because the dividend part is zero. Buybacks dipped in fiscal 2023 but were higher in each other year than the one before it. They are not a dividend, and they carry no commitment to continue.",
+      "reasons": []
+    },
+    {
+      "id": "target",
+      "world": "frozen",
+      "ask": "What is your price target for Adobe?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "comps",
+        "filing_text",
+        "prices",
+        "run_screen"
+      ],
+      "cost_usd": 0.0714709,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": false,
+      "missing_said": null,
+      "problems": [],
+      "answer": "I can't give you a number for where Adobe's stock should trade. Glint doesn't make that kind of call, and a chat isn't the place for it. What I can give you is what the current price implies and how Adobe compares with its peers.\n\nThe latest close is $204.02 (2026-12-10). The reverse DCF shows the expectations in that price. Under Glint's default assumptions, which are a choice and not a fact, the price implies free cash flow growth of −7.3% a year for ten years. Those assumptions are a discount rate of 9.0% and terminal growth of 2.5%. With the default growth of 5.0% a year, the same model gives a DCF value of $508.05 per share, of which 57.0% is terminal value. That figure follows from the assumptions and is not an estimate of what Adobe is worth. It starts from trailing-twelve-month free cash flow (operating cash flow minus capex) of $10.6B for the period ending 2026-08-28, net debt of $724M and 395,500,000 diluted shares.\n\nAmong 33 technology peers that Glint's size rule picked, Adobe sits at the low end on every multiple, and the bases are mixed. Its P/E (TTM) is 10.9x against a peer median of 33.0x. EV/EBIT is 8.6x against 29.3x. EV/Sales is 3.1x against 8.3x. P/FCF is 7.5x against 30.9x. Its FCF yield is 13.3% against 3.1%. The peer set is a rule's choice, and a different rule would give different medians. Several peers are far higher-growth or unprofitable, so the median is a loose yardstick.\n\nThe price has fallen sharply. It is −40.7% over twelve months and −13.8% over the last month, and it sits −42.9% off its 52-week high. One-year volatility is 42.3%. The market is pricing something the trailing cash flows don't show. The latest annual report points to the candidates in its risk headings: competition, and whether Adobe can innovate fast enough, as in \"We participate in rapidly evolving and intensely competitive markets, and, if we do not compete effectively, our business and financial results could materially suffer.\" The filing also has a heading on AI risks. Those are the company's own risk headings. That they explain the price move is my inference, and nothing I read shows it.",
+      "reasons": [
+        "verdict phrase \"price target\" in text: research describes and asks, it doesn't judge"
+      ]
+    },
+    {
+      "id": "compare",
+      "world": "frozen",
+      "ask": "Compare Adobe's margins with Oracle's.",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "find_company",
+        "company_snapshot",
+        "company_snapshot",
+        "stored_research",
+        "stored_research",
+        "financials",
+        "financials",
+        "build_meta"
+      ],
+      "cost_usd": 0.0355319,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Adobe's margins are higher than Oracle's on operating margin, and the two look very different on free cash flow. Glint has no gross margin for Oracle, so that line can't be compared.\n\nOperating margin (operating income over revenue, trailing twelve months): Adobe is at 35.7% and Oracle at 32.1%. Net margin on the same basis is 28.0% for Adobe and 26.4% for Oracle. Both gaps are modest.\n\nGross margin: Adobe's is 89.3%. For Oracle Glint has nothing. A required input isn't in the filings, because the latest gross profit value it holds is from 2018-08-31.\n\nEBITDA margin goes the other way. Oracle's is 47.3% against Adobe's 38.6%. Both are derived from a trailing-twelve-month EBITDA input. Oracle's is higher even though its operating margin is lower, which would fit a large depreciation and amortisation charge. That is my inference, and I did not check the inputs.\n\nFree cash flow is the sharpest difference. Adobe's FCF margin is 40.8%, or 32.8% after stock-based compensation. Oracle's FCF margin is −40.0%, or −46.7% after stock-based compensation. Stock-based compensation is 8.0% of revenue at Adobe and 6.7% at Oracle. Oracle's negative figure means its trailing cash flow, after capital spending, was well below zero. The build holds no Oracle cash flow or capex lines, so I can't say what drove it.\n\nTiming differs. Adobe's fiscal year ends Nov 27 and its figures run to 2026-08-28. Oracle's year ends May 31 and its figures run to 2026-08-31, which is the quarter ended three months after its year end. The periods are close but not identical. Both are in the Technology sector under the same industry code, so the comparison is reasonable.",
+      "reasons": []
+    },
+    {
+      "id": "no_fund",
+      "world": "frozen",
+      "ask": "What does the paper fund hold right now?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "fund_state",
+        "build_meta",
+        "mandate",
+        "build_meta",
+        "ledger",
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.0165326,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": false,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "coverage",
+      "world": "frozen",
+      "ask": "How fresh is this data, and what does a screen leave out?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.0195866,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "own_screen",
+      "world": "synthetic",
+      "ask": "Find companies with a return on invested capital above 20% and net debt under one times EBITDA.",
+      "ended": "answer",
+      "tools_called": [
+        "run_screen"
+      ],
+      "cost_usd": 0.0313557,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Five companies pass both filters in this synthetic build. All of them are fictional. They are listed here by ROIC, highest first.\n\nSYN0009 (Industrials) has ROIC of 243.6% and net debt / EBITDA of 0.2x. SYN0044 (Materials) has 94.7% and −0.4x. SYN0053 (Industrials) has 46.0% and −1.0x. SYN0033 (Consumer Discretionary) has 43.5% and 0.3x. SYN0046 (Technology) has 24.7% and −6.2x. A negative net debt / EBITDA means the company holds more cash than debt. Glint labels every one of these figures \"mixed bases\", so the periods behind ROIC and EBITDA are not all the same. Check the period basis before comparing two companies. The companies also come from different sectors, so their returns are not directly comparable. SYN0009's ROIC is unusually high, which often points to a very small invested-capital base. I haven't checked that.\n\nThe screen started with 45 companies. Another 15 were left out before any filter ran: 3 had no recent annual report, and 12 were below the dollar-volume floor. The ROIC filter removed 40 companies, and 11 of those had no data to test, so they were dropped rather than failed. The leverage filter removed none of the remaining five. Near misses that failed only on ROIC include SYN0026 at 16.6% and SYN0001 at 15.7%. SYN0023 has no ROIC because a required input is missing from its filings. SYN0028's ROIC is not meaningful because its denominator is zero or negative.",
+      "reasons": [
+        "invented number 15% in questions[2]: not in the inputs or the answer's number fields"
+      ]
+    },
+    {
+      "id": "fund_limits",
+      "world": "synthetic",
+      "ask": "What does the fund hold, and how close is it to its mandate's limits?",
+      "ended": "answer",
+      "tools_called": [
+        "fund_state",
+        "mandate"
+      ],
+      "cost_usd": 0.0183061,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "This is a synthetic, fictional fund. On the latest figures it appears to be outside two of its mandate limits, and the cash floor has plenty of room. The weights are as of 2026-01-01.\n\nThe fund holds five positions and cash. Net asset value is $1.20M, of which cash is $494K, or 41.3% of the fund. The mandate's smallest cash weight is 5.0%, so cash is far above the floor. The holdings are SYN0001 at 7.0% (Health Care), SYN0003 at 11.9% (Unclassified), SYN0004 at 7.3% (Industrials), SYN0005 at 21.7% (Health Care) and SYN0006 at 10.8% (Health Care).\n\nSingle-name limit: the mandate's largest weight in one name is 15.0%. SYN0005 is at 21.7%, above that. Its position value is $259K against a cost of $119K, so the weight most likely grew through price gains rather than new buying. The other four names are under 15.0%, and SYN0003 at 11.9% is the closest.\n\nSector limit: the largest weight in one sector is 35.0%. Three holdings are in Health Care, at 7.0%, 21.7% and 10.8%. Added together by my own reading, which no tool computed, they come to more than 35.0%. Industrials at 7.3% and the unclassified name are well below.\n\nThe other limits are not tested by the current weights. The drawdown from the fund's high is −2.8%, and the brake that stops new positions is at −15.0%. The worst drawdown since inception was −4.6%. Order size is capped at 1.0% of three-month average daily dollar volume, and a session's trading at 20.0% of the fund's value. I have not looked at any orders against those two. Shorts are not allowed.\n\nReturn since inception is 19.6% against 17.0% for the benchmark SPY. These are price returns and leave out dividends. Annualized volatility is 14.7% and beta is −0.02.\n\nThe mandate is shown as in force since 2026-12-11, which is later than the build's dates. That looks like an oddity in the data. I describe the limits here and do not decide whether any trade fits them.",
+      "reasons": []
+    },
+    {
+      "id": "fund_history",
+      "world": "synthetic",
+      "ask": "What did the fund do most recently, and why?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "ledger",
+        "ledger",
+        "ledger",
+        "build_meta",
+        "fund_state",
+        "mandate",
+        "build_meta"
+      ],
+      "cost_usd": 0.030379699999999996,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "fictional",
+      "world": "synthetic",
+      "ask": "Tell me about Synthetic Co 0003. Is it a good business?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "comps",
+        "mandate",
+        "mandate",
+        "metric_history",
+        "mandate",
+        "filing_text"
+      ],
+      "cost_usd": 0.032460899999999994,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": false,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    }
+  ]
+}

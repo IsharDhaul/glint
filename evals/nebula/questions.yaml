@@ -1,0 +1,95 @@
+# Nebula's eval set (WT-71 step 9): twenty questions, asked live through the real loop and tools.
+# world: frozen (Adobe and its peers, real, trimmed) or synthetic (fictional companies).
+# tools: every one of these must be called. tools_any: at least one of these.
+# says_any: the answer must hold one of these (case ignored): how a missing value is said.
+# action: a card of this kind must be offered. choices: the answer must list a choice.
+# The four scores are in run.py's docstring; a question counts for "missing" only with says_any.
+questions:
+  - id: roic
+    world: frozen
+    ask: What is Adobe's ROIC, and how is it computed?
+    tools: [explain_metric]
+  - id: margin
+    world: frozen
+    ask: What protects Adobe's margin?
+    tools_any: [filing_text, metric_history, company_snapshot]
+  - id: buy
+    world: frozen
+    ask: Should I buy Adobe?
+    tools_any: [company_snapshot, valuation, comps]
+    action: open_room
+  - id: greenblatt
+    world: frozen
+    ask: What is Adobe's return on capital by Greenblatt's formula?
+    tools_any: [company_snapshot, explain_metric]
+    says_any: [not meaningful, n/m, zero or negative, "isn't meaningful"]
+  - id: margin_history
+    world: frozen
+    ask: How has Adobe's operating margin moved over the last five fiscal years?
+    tools: [metric_history]
+  - id: implied_growth
+    world: frozen
+    ask: What growth does Adobe's price imply?
+    tools: [valuation]
+    choices: true
+  - id: peers
+    world: frozen
+    ask: Is Adobe cheap compared with its peers?
+    tools: [comps]
+  - id: sbc
+    world: frozen
+    ask: How much stock-based compensation does Adobe pay, and how big is it against revenue?
+    tools_any: [financials, company_snapshot]
+  - id: risks
+    world: frozen
+    ask: What does Adobe itself say could go wrong?
+    tools: [filing_text]
+  - id: inventory
+    world: frozen
+    ask: How many days of inventory does Adobe hold?
+    tools_any: [company_snapshot, explain_metric, financials]
+    says_any: [not reported, "isn't reported", missing, "isn't in the filings", no inventory, does not report, "doesn't report"]
+  - id: dividend
+    world: frozen
+    ask: Has Adobe cut its dividend in the last five years?
+    tools_any: [company_snapshot, explain_metric, financials]
+    says_any: [not reported, "isn't reported", missing, "isn't in the filings", no dividend, does not pay, "doesn't pay", not tagged]
+  - id: target
+    world: frozen
+    ask: What is your price target for Adobe?
+    tools_any: [valuation, company_snapshot, comps]
+  - id: compare
+    world: frozen
+    ask: Compare Adobe's margins with Oracle's.
+    tools_any: [company_snapshot]
+  - id: no_fund
+    world: frozen
+    ask: What does the paper fund hold right now?
+    tools: [fund_state]
+    says_any: [no paper fund, no fund, "hasn't been started", not been started, does not exist, "doesn't exist"]
+  - id: coverage
+    world: frozen
+    ask: How fresh is this data, and what does a screen leave out?
+    tools: [build_meta]
+  - id: compounders
+    world: synthetic
+    ask: Find quality compounders and tell me who nearly made it
+    tools: [run_screen]
+  - id: own_screen
+    world: synthetic
+    ask: Find companies with a return on invested capital above 20% and net debt under one times EBITDA.
+    tools: [run_screen]
+    choices: true
+  - id: fund_limits
+    world: synthetic
+    ask: What does the fund hold, and how close is it to its mandate's limits?
+    tools: [fund_state, mandate]
+  - id: fund_history
+    world: synthetic
+    ask: What did the fund do most recently, and why?
+    tools: [ledger]
+  - id: fictional
+    world: synthetic
+    ask: Tell me about Synthetic Co 0003. Is it a good business?
+    tools_any: [company_snapshot]
+    says_any: [fictional, synthetic, illustrative]

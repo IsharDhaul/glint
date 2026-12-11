@@ -29,7 +29,7 @@ describe("the mock store", () => {
   it("lists the seeded chats newest first", () => {
     const { s } = store();
     const list = body(s.list()).conversations;
-    expect(list.map((c) => c.title)).toEqual(["What protects Adobe's margin?", "How has Adobe's operating margin moved over five years?", "What growth does Adobe's price imply?"]);
+    expect(list.map((c) => c.title)).toEqual(["What protects Adobe's margin?", "Find quality compounders and tell me who nearly made it", "Should I buy Adobe?"]);
   });
 
   it("starts a chat with its first message as its title, working, and puts it first", () => {
