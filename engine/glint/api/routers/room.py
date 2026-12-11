@@ -20,6 +20,7 @@ from glint.agents import store
 from glint.agents.debate import DecisionError, NoReportError, Room, open_debate, run_debate
 from glint.agents.debate import decide as decide_trade
 from glint.agents.events import stream
+from glint.agents.runner import SecEvidence, next_reviews
 from glint.api.build import Build
 from glint.api.deps import CurrentBuild, response_build_id
 from glint.api.errors import ApiError
@@ -32,9 +33,11 @@ from glint.contracts.room import (
     DebateResponse,
     DecisionRequest,
     DecisionResponse,
+    NextReviewsResponse,
     ProposalRequest,
     RoomEvent,
 )
+from glint.core.paths import Paths
 from glint.core.settings import get_settings
 from glint.fund.clock import SystemClock
 from glint.fund.prices import PriceBook
@@ -119,6 +122,30 @@ def list_debates(request: Request, owner: CurrentOwner, db: UserDb) -> DebateLis
     with closing(db.connect()) as con:
         debates = store.summaries(con, owner.id)
     return DebateListResponse(build_id=response_build_id(request), debates=debates)
+
+
+def review_paths() -> Paths:
+    """Where the SEC download is: a review's filing index is read from it (tests replace it)."""
+    return Paths.from_settings()
+
+
+@router.get("/api/fund/reviews/next", tags=["fund"])
+def get_next_reviews(
+    request: Request, build: CurrentBuild, owner: CurrentOwner, db: UserDb
+) -> NextReviewsResponse:
+    """When each holding is next reviewed, as `glint fund review --dry-run` would judge it now:
+    due now (with what fires), due from a date (the last look + `reviews.every_days`), or
+    unavailable with the reason. Reads the ledger, the build's prices and the SEC filing index
+    on disk; asks no model and writes nothing. 404 with no fund."""
+    room = _room(build, db)
+    room.evidence = SecEvidence(paths=review_paths(), prices=room.prices, labeller=None)
+    found = next_reviews(room)
+    if found is None:
+        raise ApiError(404, ErrorCode.NOT_FOUND, "No fund yet: start one with POST /api/fund/init")
+    return NextReviewsResponse(
+        build_id=response_build_id(request), session=found.session,
+        processed_through=found.processed_through, reviews=found.reviews, notes=found.notes,
+    )  # fmt: skip
 
 
 @router.get("/api/room/debates/{debate_id}")

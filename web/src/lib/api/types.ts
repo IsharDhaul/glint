@@ -1046,6 +1046,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fund/reviews/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Next Reviews
+         * @description When each holding is next reviewed, as `glint fund review --dry-run` would judge it now:
+         *     due now (with what fires), due from a date (the last look + `reviews.every_days`), or
+         *     unavailable with the reason. Reads the ledger, the build's prices and the SEC filing index
+         *     on disk; asks no model and writes nothing. 404 with no fund.
+         */
+        get: operations["get_next_reviews_api_fund_reviews_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/room/debates/{debate_id}": {
         parameters: {
             query?: never;
@@ -3001,6 +3024,103 @@ export interface components {
             distance: number | null;
             /** @description Why the compared value (or the percentile/median it goes through) is null; null when it is present */
             note?: components["schemas"]["CellNote"] | null;
+        };
+        /**
+         * NextReview
+         * @description When a holding is next reviewed, as `glint fund review --dry-run` would judge it at
+         *     `NextReviewsResponse.session` (WT-66's triggers and cap). Code's, never a model's: a date
+         *     is a config threshold applied to a stored date, and nothing is estimated.
+         */
+        NextReview: {
+            /** Ticker */
+            ticker: string;
+            /** Cik */
+            cik: string | null;
+            status: components["schemas"]["NextReviewStatus"];
+            /**
+             * Due From
+             * @description due_now: the session. scheduled: the last look + `reviews.every_days` calendar days; the review runs at the first session on or after it, sooner if a trigger fires first. unavailable: null, and `note` says why
+             */
+            due_from: string | null;
+            /**
+             * Triggers
+             * @description due_now: what fires, in code's words
+             */
+            triggers?: components["schemas"]["ReviewTrigger"][];
+            /**
+             * Deferred
+             * @description due_now, but past the session's cap (`reviews.max_per_session`): it waits for the next session, triggered names and larger positions first
+             * @default false
+             */
+            deferred: boolean;
+            /**
+             * Last Look
+             * @description The latest review of the holding, or the decision that last traded it
+             */
+            last_look?: string | null;
+            /**
+             * Reviewed
+             * @description False: never reviewed; the last look is a decision
+             */
+            reviewed?: boolean | null;
+            /**
+             * Every Days
+             * @description `reviews.every_days`, as used
+             */
+            every_days?: number | null;
+            /** @description Set when unavailable */
+            note?: components["schemas"]["NextReviewNote"] | null;
+            /**
+             * Notes
+             * @description What couldn't be checked (filings unread, moves that couldn't be judged): a trigger it hides may make the review due sooner
+             */
+            notes?: string[];
+        };
+        /**
+         * NextReviewNote
+         * @description Why a holding has no next review date.
+         */
+        NextReviewNote: {
+            code: components["schemas"]["NextReviewNoteCode"];
+            /** Message */
+            message: string;
+        };
+        /**
+         * NextReviewNoteCode
+         * @description Why a holding has no next review date (`NextReview.note`).
+         * @enum {string}
+         */
+        NextReviewNoteCode: "no_decision" | "open_trade" | "config_unset";
+        /**
+         * NextReviewStatus
+         * @description When a holding is next reviewed (`NextReview`), as `glint fund review` would judge it.
+         * @enum {string}
+         */
+        NextReviewStatus: "due_now" | "scheduled" | "unavailable";
+        /** NextReviewsResponse */
+        NextReviewsResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /**
+             * Session
+             * @description The session the check is for (the clock's)
+             */
+            session: string | null;
+            /**
+             * Processed Through
+             * @description The fund's last processed session; a review run first brings it to `session`
+             */
+            processed_through: string | null;
+            /**
+             * Reviews
+             * @description One per holding, by ticker
+             */
+            reviews: components["schemas"]["NextReview"][];
+            /** Notes */
+            notes?: string[];
         };
         /**
          * NlScreenRequest
@@ -9157,6 +9277,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DebateListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_next_reviews_api_fund_reviews_next_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextReviewsResponse"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */

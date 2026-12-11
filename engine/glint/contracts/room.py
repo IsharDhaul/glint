@@ -16,6 +16,8 @@ from glint.contracts.enums import (
     HoldReason,
     KillCriterionKind,
     LimitStage,
+    NextReviewNoteCode,
+    NextReviewStatus,
     NoActionReason,
     ProposalAction,
     ReviewTriggerKind,
@@ -164,6 +166,59 @@ class ReviewTrigger(_Model):
 
     kind: ReviewTriggerKind
     detail: str = Field(description="The reason in words, with the figures code compared")
+
+
+class NextReviewNote(_Model):
+    """Why a holding has no next review date."""
+
+    code: NextReviewNoteCode
+    message: str
+
+
+class NextReview(_Model):
+    """When a holding is next reviewed, as `glint fund review --dry-run` would judge it at
+    `NextReviewsResponse.session` (WT-66's triggers and cap). Code's, never a model's: a date
+    is a config threshold applied to a stored date, and nothing is estimated."""
+
+    ticker: str
+    cik: str | None
+    status: NextReviewStatus
+    due_from: date | None = Field(
+        description="due_now: the session. scheduled: the last look + `reviews.every_days`"
+        " calendar days; the review runs at the first session on or after it, sooner if a"
+        " trigger fires first. unavailable: null, and `note` says why"
+    )
+    triggers: list[ReviewTrigger] = Field(
+        default_factory=list[ReviewTrigger], description="due_now: what fires, in code's words"
+    )
+    deferred: bool = Field(
+        default=False,
+        description="due_now, but past the session's cap (`reviews.max_per_session`): it waits"
+        " for the next session, triggered names and larger positions first",
+    )
+    last_look: date | None = Field(
+        default=None,
+        description="The latest review of the holding, or the decision that last traded it",
+    )
+    reviewed: bool | None = Field(
+        default=None, description="False: never reviewed; the last look is a decision"
+    )
+    every_days: int | None = Field(default=None, description="`reviews.every_days`, as used")
+    note: NextReviewNote | None = Field(default=None, description="Set when unavailable")
+    notes: list[str] = Field(
+        default_factory=list[str],
+        description="What couldn't be checked (filings unread, moves that couldn't be judged):"
+        " a trigger it hides may make the review due sooner",
+    )
+
+
+class NextReviewsResponse(ApiResponse):
+    session: date | None = Field(description="The session the check is for (the clock's)")
+    processed_through: date | None = Field(
+        description="The fund's last processed session; a review run first brings it to `session`"
+    )
+    reviews: list[NextReview] = Field(description="One per holding, by ticker")
+    notes: list[str] = Field(default_factory=list[str])
 
 
 class DebateOrder(_Model):

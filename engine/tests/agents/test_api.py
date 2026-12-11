@@ -226,3 +226,18 @@ def test_errors(client: TestClient, user_db: UserDatabase) -> None:
     assert client.get("/api/room/debates/missing/events").status_code == 404
     r = client.post("/api/room/decisions/missing", json={"outcome": "reject"})
     assert r.status_code == 404
+
+
+def test_next_reviews_404_without_a_fund_then_one_row_per_holding(
+    client: TestClient, data: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = Paths(raw_dir=tmp_path / "raw", db_dir=data)
+    monkeypatch.setattr(room_router, "review_paths", lambda: paths)
+    r = client.get("/api/fund/reviews/next")
+    assert r.status_code == 404, r.text
+    assert client.post("/api/fund/init", json={"name": "Test fund"}).status_code == 200
+    r = client.get("/api/fund/reviews/next")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["build_id"] == BUILD and body["reviews"] == []  # nothing held yet
+    assert body["session"] == body["processed_through"]  # init processes its first session

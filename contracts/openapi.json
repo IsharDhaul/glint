@@ -5568,6 +5568,79 @@
         }
       }
     },
+    "/api/fund/reviews/next": {
+      "get": {
+        "tags": [
+          "room",
+          "fund"
+        ],
+        "summary": "Get Next Reviews",
+        "description": "When each holding is next reviewed, as `glint fund review --dry-run` would judge it now:\ndue now (with what fires), due from a date (the last look + `reviews.every_days`), or\nunavailable with the reason. Reads the ledger, the build's prices and the SEC filing index\non disk; asks no model and writes nothing. 404 with no fund.",
+        "operationId": "get_next_reviews_api_fund_reviews_next_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextReviewsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_SCREEN / INVALID_REQUEST, with the field path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "NOT_IMPLEMENTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NO_BUILD / SCHEMA_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/room/debates/{debate_id}": {
       "get": {
         "tags": [
@@ -11173,6 +11246,226 @@
           "distance"
         ],
         "title": "NearMiss"
+      },
+      "NextReview": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NextReviewStatus"
+          },
+          "due_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due From",
+            "description": "due_now: the session. scheduled: the last look + `reviews.every_days` calendar days; the review runs at the first session on or after it, sooner if a trigger fires first. unavailable: null, and `note` says why"
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewTrigger"
+            },
+            "type": "array",
+            "title": "Triggers",
+            "description": "due_now: what fires, in code's words"
+          },
+          "deferred": {
+            "type": "boolean",
+            "title": "Deferred",
+            "description": "due_now, but past the session's cap (`reviews.max_per_session`): it waits for the next session, triggered names and larger positions first",
+            "default": false
+          },
+          "last_look": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Look",
+            "description": "The latest review of the holding, or the decision that last traded it"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed",
+            "description": "False: never reviewed; the last look is a decision"
+          },
+          "every_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Days",
+            "description": "`reviews.every_days`, as used"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextReviewNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when unavailable"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "What couldn't be checked (filings unread, moves that couldn't be judged): a trigger it hides may make the review due sooner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "cik",
+          "status",
+          "due_from"
+        ],
+        "title": "NextReview",
+        "description": "When a holding is next reviewed, as `glint fund review --dry-run` would judge it at\n`NextReviewsResponse.session` (WT-66's triggers and cap). Code's, never a model's: a date\nis a config threshold applied to a stored date, and nothing is estimated."
+      },
+      "NextReviewNote": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/NextReviewNoteCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "NextReviewNote",
+        "description": "Why a holding has no next review date."
+      },
+      "NextReviewNoteCode": {
+        "type": "string",
+        "enum": [
+          "no_decision",
+          "open_trade",
+          "config_unset"
+        ],
+        "title": "NextReviewNoteCode",
+        "description": "Why a holding has no next review date (`NextReview.note`)."
+      },
+      "NextReviewStatus": {
+        "type": "string",
+        "enum": [
+          "due_now",
+          "scheduled",
+          "unavailable"
+        ],
+        "title": "NextReviewStatus",
+        "description": "When a holding is next reviewed (`NextReview`), as `glint fund review` would judge it."
+      },
+      "NextReviewsResponse": {
+        "properties": {
+          "build_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Id",
+            "description": "Build that served this response; null if none"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session",
+            "description": "The session the check is for (the clock's)"
+          },
+          "processed_through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed Through",
+            "description": "The fund's last processed session; a review run first brings it to `session`"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/NextReview"
+            },
+            "type": "array",
+            "title": "Reviews",
+            "description": "One per holding, by ticker"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "session",
+          "processed_through",
+          "reviews"
+        ],
+        "title": "NextReviewsResponse"
       },
       "NlScreenRequest": {
         "properties": {

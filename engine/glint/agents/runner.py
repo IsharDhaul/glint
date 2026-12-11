@@ -46,8 +46,15 @@ from glint.agents.debate import (
 from glint.agents.roles import REVIEW_PURPOSE
 from glint.agents.store import DebateRecord, RoomError
 from glint.agents.store import read as read_debate
-from glint.contracts.enums import DebateKind, DebateStatus, LedgerEventType, TradeAction
-from glint.contracts.room import ProposalRequest, ReviewTrigger
+from glint.contracts.enums import (
+    DebateKind,
+    DebateStatus,
+    LedgerEventType,
+    NextReviewNoteCode,
+    NextReviewStatus,
+    TradeAction,
+)
+from glint.contracts.room import NextReview, NextReviewNote, ProposalRequest, ReviewTrigger
 from glint.contracts.screen import Screen
 from glint.core.errors import GlintError
 from glint.core.http import SecGateway
@@ -444,6 +451,98 @@ def review_candidates(
             )
         )
     return found, problems
+
+
+@dataclass
+class NextReviews:
+    """Each holding's next review at `session` (`GET /api/fund/reviews/next`)."""
+
+    session: date
+    processed_through: date | None
+    reviews: list[NextReview]
+    notes: list[str]
+
+
+def next_reviews(room: Room) -> NextReviews | None:
+    """When each holding is next reviewed, judged as `review_run(dry_run=True)` judges it: the
+    same triggers, the same cap, the same session. Asks no model, fetches no document and
+    writes nothing. None when there is no fund.
+
+    A holding due now names what fires; one that isn't is due from its last look +
+    `reviews.every_days` (a trigger can make it sooner); one that can't be reviewed says why,
+    with no date. Nothing here guesses: the date is a config threshold on a stored date."""
+    owner = room.owner_id
+    session = room.clock.session()
+    with closing(room.connect()) as con:
+        fund = funds.current(con, owner)
+        if fund is None:
+            return None
+        processed = engine.last_processed(con, owner, fund.id)
+        notes: list[str] = []
+        if processed is None or processed < session:
+            notes.append(
+                f"the fund is processed through {processed}; a review run would first bring it"
+                f" to {session}, and fills on the way can change what is due"
+            )
+        try:
+            th = review_thresholds(room.config)
+        except RoomError as exc:
+            book = books.book_at(con, owner, fund.id, fund.starting_capital, session)
+            held = sorted(t for t in book.positions if book.quantity(t) > books.QUANTITY_EPSILON)
+            note = NextReviewNote(code=NextReviewNoteCode.CONFIG_UNSET, message=str(exc))
+            unset = [
+                NextReview(
+                    ticker=t,
+                    cik=None,
+                    status=NextReviewStatus.UNAVAILABLE,
+                    due_from=None,
+                    note=note,
+                )
+                for t in held
+            ]
+            return NextReviews(session, processed, unset, notes)
+        found, problems = review_candidates(room, con, fund, session)
+        done = reviewed_this_session(con, owner, fund.id, session.isoformat())
+        proposed = proposed_this_session(con, owner, fund.id, session.isoformat())
+        unavailable: list[NextReview] = []
+        for ticker, message in problems:
+            pos = ins.position(con, owner, fund, ticker, session)
+            code = NextReviewNoteCode.NO_DECISION if pos is None else NextReviewNoteCode.OPEN_TRADE
+            unavailable.append(
+                NextReview(
+                    ticker=ticker,
+                    cik=None if pos is None else pos.cik,
+                    status=NextReviewStatus.UNAVAILABLE,
+                    due_from=None,
+                    note=NextReviewNote(code=code, message=message),
+                )
+            )
+    fresh = [d for d in found if d.cik not in done and d.cik not in proposed]
+    _, deferred = tr.within_cap(fresh, len(done), th.max_per_session)
+    waiting = {d.cik for d in deferred}
+    reviews = list(unavailable)
+    for d in found:
+        base = NextReview(
+            ticker=d.ticker,
+            cik=d.cik,
+            status=NextReviewStatus.SCHEDULED,
+            due_from=d.last_look + timedelta(days=th.every_days),
+            last_look=d.last_look,
+            reviewed=d.reviewed,
+            every_days=th.every_days,
+            notes=list(d.notes),
+        )
+        if d.triggers and d in fresh:
+            base = base.model_copy(
+                update={
+                    "status": NextReviewStatus.DUE_NOW,
+                    "due_from": session,
+                    "triggers": list(d.triggers),
+                    "deferred": d.cik in waiting,
+                }
+            )
+        reviews.append(base)
+    return NextReviews(session, processed, sorted(reviews, key=lambda r: r.ticker), notes)
 
 
 def open_trade(

@@ -441,6 +441,22 @@ class ReviewTriggerKind(StrEnum):
     BRAKE_NEAR = "brake_near"  # the fund is within `brake_near` of the drawdown brake
 
 
+class NextReviewStatus(StrEnum):
+    """When a holding is next reviewed (`NextReview`), as `glint fund review` would judge it."""
+
+    DUE_NOW = "due_now"  # a trigger fires at this session
+    SCHEDULED = "scheduled"  # nothing fires yet: due from last look + `reviews.every_days`
+    UNAVAILABLE = "unavailable"  # no date can be given; the note says why
+
+
+class NextReviewNoteCode(StrEnum):
+    """Why a holding has no next review date (`NextReview.note`)."""
+
+    NO_DECISION = "no_decision"  # held with no decision on record: nothing to review it by
+    OPEN_TRADE = "open_trade"  # a trade on the name waits for a decision or a fill
+    CONFIG_UNSET = "config_unset"  # a `reviews` threshold in config/agents.yaml is still null
+
+
 class NoActionReason(StrEnum):
     """Why a debate ended with no action (WT-64). The analyst picks one; code sets
     LOW_PROBABILITY when `p_thesis` is below `abstain.min_p_thesis` in config/agents.yaml."""

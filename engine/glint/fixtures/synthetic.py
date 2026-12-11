@@ -964,6 +964,10 @@ def run(
         from glint.agents import mock as room_mock  # noqa: PLC0415
 
         room_mock.export_mocks(mocks_dir)
+        # Each holding's next review for the illustrative fund (web/mocks/fund_next_reviews.json)
+        from glint.agents import review_mock  # noqa: PLC0415  (same cycle as the room mock)
+
+        review_mock.export_mock(db_path, fund_db, mocks_dir)
         # WT-45: a real annual report (the committed Apple 10-K fixture) for the filing page
         filing_mock.export_mocks(mocks_dir, BUILD_ID)
         # WT-32: a long and a short plain pitch from the first company's research report
