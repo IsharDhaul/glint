@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import nebulaJson from "../../../mocks/nebula.json";
 import type { NebulaMockFile } from "@/mocks/nebula";
-import { chatsByDay, type Figure, groundingReasons, type Item, linkFigures, modelLabel, printed, replies, stepLine, titleFrom, working, workingText } from "./chat";
+import { chatsByDay, type Figure, groundingReasons, type Item, linkFigures, linkParagraphs, modelLabel, printed, replies, stepLine, titleFrom, working, workingText } from "./chat";
 
 const file = nebulaJson as unknown as NebulaMockFile;
 const stored = file.conversations[0]!;
@@ -76,6 +76,17 @@ describe("linkFigures", () => {
   it("never links a figure inside a longer number or after a sign", () => {
     expect(linkFigures("It fell −8.7% and 18.7% and 8.75", [fig("a", "8.7")]).some((s) => s.figure)).toBe(false);
     expect(linkFigures("At $217.81.", [fig("p", "$217.81")]).find((s) => s.figure)?.text).toBe("$217.81");
+  });
+  it("never links inside a longer number written with commas", () => {
+    expect(linkFigures("Revenue was 1,234,567 then 1,234.", [fig("r", "1,234")]).find((s) => s.figure)?.text).toBe("1,234");
+    expect(linkFigures("Revenue was 1,234,567.", [fig("r", "1,234")]).some((s) => s.figure)).toBe(false);
+    expect(linkFigures("It was 1,234, then less.", [fig("r", "1,234")]).some((s) => s.figure)).toBe(true);
+  });
+  it("links across paragraphs as one answer: two figures that print the same keep their order", () => {
+    const paras = linkParagraphs("The TTM margin is 89.3%.\n\nIn FY2025 it was 89.3% too.", [fig("ttm", "89.3%"), fig("fy", "89.3%")]);
+    expect(paras).toHaveLength(2);
+    expect(paras.map((p) => p.filter((s) => s.figure).map((s) => s.figure!.id))).toEqual([["ttm"], ["fy"]]);
+    expect(paras.map((p) => p.map((s) => s.text).join(""))).toEqual(["The TTM margin is 89.3%.", "In FY2025 it was 89.3% too."]);
   });
   it("links every cited figure in the mock's answer", () => {
     const end = stored.items.find((i) => i.answer)!;

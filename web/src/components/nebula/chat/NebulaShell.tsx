@@ -1,5 +1,6 @@
 "use client";
 
+import { ASK_NEBULA } from "@/components/layout/nav";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
@@ -47,8 +48,19 @@ export function NebulaShell() {
       go(null);
       requestAnimationFrame(() => document.getElementById(COMPOSER_ID)?.focus());
     };
+    // The narrow menu's "Ask Nebula" is a menu item that routes; on /nebula already, nothing
+    // re-renders, and the menu puts focus back on its button as it closes. Focus the composer
+    // after that. (Enter and Space on a menu item are clicks too.)
+    const onItem = (e: MouseEvent) => {
+      const item = (e.target as Element | null)?.closest?.('[role="menuitem"]');
+      if (item?.textContent?.trim().startsWith(ASK_NEBULA.label)) requestAnimationFrame(() => document.getElementById(COMPOSER_ID)?.focus());
+    };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    document.addEventListener("click", onItem);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("click", onItem);
+    };
   }, [go]);
   const narrow = "max-[1099px]:!flex-none max-[1099px]:!overflow-visible";
   const count = list.data?.conversations.length ?? null;

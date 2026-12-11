@@ -189,7 +189,7 @@ test.describe("desktop", () => {
     const effort = page.getByRole("combobox", { name: "Effort" });
     await expect(model).toHaveText("Sonnet 5.5", { useInnerText: true });
     await expect(effort).toHaveText("Medium", { useInnerText: true });
-    await expect(page.locator('[data-cost-line="estimate"]')).toHaveText(/^About \$0\.04 a reply with Sonnet 5\.5, at your average this month \(3 replies\)\.$/);
+    await expect(page.locator('[data-cost-line="estimate"]')).toHaveText("About $0.04 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month.");
     const width = (await model.boundingBox())!.width;
 
     await model.focus();
@@ -198,7 +198,7 @@ test.describe("desktop", () => {
     await page.getByRole("option", { name: "Opus 5.5" }).click();
     await expect(model).toHaveText("Opus 5.5", { useInnerText: true });
     expect((await model.boundingBox())!.width).toBe(width);
-    await expect(page.locator('[data-cost-line="cap"]')).toHaveText("No reply with Opus 5.5 yet this month to average. A reply stops at $1.00, the cap on one reply.");
+    await expect(page.locator('[data-cost-line="cap"]')).toHaveText("No reply with Opus 5.5 in your recent chats this month to average. A reply stops at $1.00, the cap on one reply.");
 
     await effort.click();
     expect(await page.getByRole("option").allInnerTexts()).toEqual(["Low", "Medium", "High", "Extra high", "Max"]);
@@ -281,6 +281,48 @@ test.describe("desktop", () => {
     expect(await shifts(page)).toEqual([]);
   });
 
+  // A shift right after input is not counted by the observer (hadRecentInput), so the two moves the
+  // person makes are checked by position: nothing above the composer moves as it grows, and a
+  // picker's new label moves nothing beside it.
+  test("growing the composer and changing a picker move nothing else", async ({ page }) => {
+    await page.goto(`/nebula/${SEEDED}?mock=ok`);
+    await expect(lastReply(page).locator("[data-answer]")).toBeVisible();
+    await page.waitForTimeout(600);
+    const top = async () => {
+      const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const you = (await lastReply(page).locator("[data-you]").boundingBox())!;
+      return [h1.y, you.y];
+    };
+    const send = page.getByRole("button", { name: /send/i }).last();
+    const before = await top();
+    const sendAt = (await send.boundingBox())!.x;
+    await composer(page).focus();
+    for (let i = 0; i < 5; i++) await composer(page).press("Shift+Enter");
+    await page.waitForTimeout(300);
+    expect(await top()).toEqual(before);
+    const effort = page.getByRole("combobox", { name: "Effort" });
+    const effortAt = (await effort.boundingBox())!;
+    await page.getByRole("combobox", { name: "Model" }).click();
+    await page.getByRole("option", { name: "Haiku 5.5" }).click();
+    await page.waitForTimeout(300);
+    expect((await effort.boundingBox())!).toEqual(effortAt);
+    expect((await send.boundingBox())!.x).toBe(sendAt);
+  });
+
+  test("the cost line says one thing on load: it waits for the earlier chats instead of changing its mind", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __lines: string[] };
+      w.__lines = [];
+      new MutationObserver(() => {
+        const t = document.querySelector("[data-cost-line]")?.textContent ?? "";
+        if (t && w.__lines.at(-1) !== t) w.__lines.push(t);
+      }).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+    await open(page);
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as unknown as { __lines: string[] }).__lines)).toEqual(["About $0.04 a reply with Sonnet 5.5: the average of its 3 replies in your recent chats this month."]);
+  });
+
   test("switching chats keeps the list in place: no remount, no fade", async ({ page }) => {
     await open(page);
     await list(page).evaluate((el) => el.setAttribute("data-kept", ""));
@@ -325,6 +367,21 @@ test.describe("phone", () => {
     await expect(lastReply(page).locator("[data-answer]")).toBeVisible({ timeout: 15_000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await axe(page, "chat 390");
+  });
+
+  test("the menu's Ask Nebula focuses the composer, on /nebula and from a chat", async ({ page }) => {
+    for (const path of ["/nebula", `/nebula/${SEEDED}`]) {
+      await page.goto(`${path}?mock=ok`);
+      await page.waitForLoadState("networkidle");
+      const menu = page.getByRole("banner").getByRole("button", { name: /^Menu/ });
+      await menu.focus();
+      await page.keyboard.press("Enter");
+      const item = page.getByRole("menuitem", { name: "Ask Nebula" });
+      await item.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/nebula(\?|$)/);
+      await expect(composer(page)).toBeFocused();
+    }
   });
 
   test("no layout shift at 390 from the first step to the answer", async ({ page }) => {

@@ -14,11 +14,11 @@ describe("costLine", () => {
     const line = costLine({ ...base, history: [at("claude-sonnet-5-5", 0.03), at("claude-sonnet-5-5", 0.05), at("claude-sonnet-5-5", 0.05), at("claude-opus-5-5", 0.4), at("claude-sonnet-5-5", 0.9, "2026-11-30T23:00:00Z")] });
     expect(line).toMatchObject({ kind: "estimate", replies: 2 });
     expect(line.kind === "estimate" && line.estimate).toBeCloseTo(0.04);
-    expect(line.text).toBe("About $0.04 a reply with Sonnet 5.5, at your average this month (2 replies).");
+    expect(line.text).toBe("About $0.04 a reply with Sonnet 5.5: the average of its 2 replies in your recent chats this month.");
   });
   it("follows the model: with no reply on it this month, it says the cap one reply stops at", () => {
     const line = costLine({ ...base, model: "claude-opus-5-5", modelName: "Opus 5.5", history: [at("claude-sonnet-5-5", 0.04)] });
-    expect(line).toEqual({ kind: "cap", cap: 1, text: "No reply with Opus 5.5 yet this month to average. A reply stops at $1.00, the cap on one reply." });
+    expect(line).toEqual({ kind: "cap", cap: 1, text: "No reply with Opus 5.5 in your recent chats this month to average. A reply stops at $1.00, the cap on one reply." });
   });
   it("says Nebula can't answer with no key, or with the budget spent", () => {
     expect(costLine({ ...base, modelAvailable: false, history: [] }).kind).toBe("no_key");
@@ -30,6 +30,13 @@ describe("costLine", () => {
 });
 
 describe("replyCosts", () => {
+  it("leaves out a reply that ran no model: it cost nothing and says nothing of the next one", () => {
+    const items = file.conversations[0]!.items;
+    const end = items.at(-1)!;
+    const free = { ...end, id: "free", kind: "plain" as const, answer: null, plain: { reason: "no_api_key" as const, message: "No key.", grounding: null }, cost_usd: 0 };
+    expect(replyCosts([...items, free]).map((c) => c.id)).toEqual([end.id]);
+  });
+
   it("reads each finished reply's own totals and nothing else", () => {
     const items = file.conversations.flatMap((c) => c.items);
     const costs = replyCosts(items);

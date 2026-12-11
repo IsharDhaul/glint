@@ -506,13 +506,14 @@ export function useStartConversation() {
   });
 }
 
-/** Add a message to a chat. */
-export function useSendMessage(id: string) {
+/** Add a message to a chat. The chat goes with the message, and the answer is filed under the
+ * chat it names, so a send still in flight when you open another chat lands where it was sent. */
+export function useSendMessage() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: ChatMessageIn) => unwrap(api.POST("/api/nebula/conversations/{conversation_id}/messages", { params: { path: { conversation_id: id } }, body })),
+    mutationFn: ({ id, body }: { id: string; body: ChatMessageIn }) => unwrap(api.POST("/api/nebula/conversations/{conversation_id}/messages", { params: { path: { conversation_id: id } }, body })),
     onSuccess: (res) => {
-      client.setQueryData(queryKeys.conversation(id), res);
+      client.setQueryData(queryKeys.conversation(res.conversation.id), res);
       void client.invalidateQueries({ queryKey: queryKeys.conversations, exact: true });
     },
   });

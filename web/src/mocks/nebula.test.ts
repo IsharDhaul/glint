@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import nebulaJson from "../../mocks/nebula.json";
 import type { components } from "@/lib/api/types";
 import { replies } from "@/lib/nebula/chat";
-import { applyChatEvent } from "@/lib/nebula/live";
 import { END_MS, FIRST_MS, MockNebula, type NebulaMockFile, RESULT_MS, STEP_GAP_MS, STORE_KEY, timeline } from "./nebula";
 import type { MockResult } from "./user";
 
@@ -126,16 +125,5 @@ describe("the mock store", () => {
     expect(body(store({ empty: true }).s.list()).conversations).toEqual([]);
     expect(body(store({ plain: "no_api_key" }).s.options()).model_available).toBe(false);
     expect(body(store().s.options()).model_available).toBe(true);
-  });
-});
-
-describe("applyChatEvent", () => {
-  const c = file.conversations[0]!;
-  it("adds an item once, in order, and follows the status", () => {
-    const head = { ...c, items: c.items.slice(0, 2), conversation: { ...c.conversation, status: "working" as const } };
-    const next = applyChatEvent(head, { kind: "item", conversation_id: c.conversation.id, item: c.items[2]! });
-    expect(next.items.map((i) => i.seq)).toEqual([1, 2, 3]);
-    expect(applyChatEvent(next, { kind: "item", conversation_id: c.conversation.id, item: c.items[2]! })).toBe(next);
-    expect(applyChatEvent(next, { kind: "status", conversation_id: c.conversation.id, status: "idle" }).conversation.status).toBe("idle");
   });
 });

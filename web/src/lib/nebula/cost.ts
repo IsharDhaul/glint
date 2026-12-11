@@ -18,15 +18,18 @@ export type CostLine =
   | { kind: "estimate"; text: string; estimate: number; replies: number }
   | { kind: "cap"; text: string; cap: number };
 
-/** The totals of every finished reply among the items: an answer or a plain view with a cost. */
+/** The totals of every finished reply among the items that ran a model: an answer or a plain view
+ * with a cost above zero. A reply stopped before any call (no key, the budget spent) cost nothing
+ * because no model ran, and would only pull the average down. */
 export function replyCosts(items: readonly Item[]): ReplyCost[] {
-  return items.flatMap((it) => ((it.answer || it.plain) && it.model && typeof it.cost_usd === "number" ? [{ id: it.id, model: it.model, cost: it.cost_usd, at: it.created_at }] : []));
+  return items.flatMap((it) => ((it.answer || it.plain) && it.model && typeof it.cost_usd === "number" && it.cost_usd > 0 ? [{ id: it.id, model: it.model, cost: it.cost_usd, at: it.created_at }] : []));
 }
 
 /**
  * What a reply with `model` costs. With no key or the month's budget spent, it says Nebula can't
  * answer (the free path is then the answer). Otherwise the average of this month's replies on that
- * model, when there are any; with none, the cap one reply stops at (CHAT.md C12).
+ * model among the chats the page has read (the open one and the newest few), said as exactly that;
+ * with none, the cap one reply stops at (CHAT.md C12).
  */
 export function costLine({ usage, modelAvailable, model, modelName, history }: { usage: Usage; modelAvailable: boolean; model: string; modelName: string; history: readonly ReplyCost[] }): CostLine {
   if (!modelAvailable || !usage.model_available) return { kind: "no_key", text: "No model key is set, so Nebula can’t answer here. Set ANTHROPIC_API_KEY and restart the API. The free path below costs nothing." };
@@ -39,7 +42,7 @@ export function costLine({ usage, modelAvailable, model, modelName, history }: {
   if (unique.length > 0) {
     const estimate = unique.reduce((s, h) => s + h.cost, 0) / unique.length;
     const n = unique.length;
-    return { kind: "estimate", estimate, replies: n, text: `About ${formatUsd(estimate)} a reply with ${modelName}, at your average this month (${formatCount(n)} ${n === 1 ? "reply" : "replies"}).` };
+    return { kind: "estimate", estimate, replies: n, text: `About ${formatUsd(estimate)} a reply with ${modelName}: the average of its ${n === 1 ? "one reply" : `${formatCount(n)} replies`} in your recent chats this month.` };
   }
-  return { kind: "cap", cap: c.runCap, text: `No reply with ${modelName} yet this month to average. A reply stops at ${formatUsd(c.runCap)}, the cap on one reply.` };
+  return { kind: "cap", cap: c.runCap, text: `No reply with ${modelName} in your recent chats this month to average. A reply stops at ${formatUsd(c.runCap)}, the cap on one reply.` };
 }

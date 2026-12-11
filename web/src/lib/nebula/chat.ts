@@ -199,7 +199,8 @@ export function linkFigures(text: string, cited: readonly Figure[]): Segment[] {
   // Before: no letter, digit, point, sign or dollar ("38.9%" holds "8.9%"; "−8.7%" is not "8.7%").
   const freeBefore = (c: string | undefined) => c === undefined || !/[\w.$−+-]/.test(c);
   // After: no letter, digit or per cent; a full stop ends the sentence unless a digit follows it.
-  const freeAfter = (c: string | undefined, next: string | undefined) => c === undefined || (c === "." ? !/\d/.test(next ?? "") : !/[\w%]/.test(c));
+  // A full stop or comma followed by a digit continues the number ("1,234" is not "1,234,567").
+  const freeAfter = (c: string | undefined, next: string | undefined) => c === undefined || (c === "." || c === "," ? !/\d/.test(next ?? "") : !/[\w%]/.test(c));
   for (const f of figs) {
     let from = 0;
     for (;;) {
@@ -224,6 +225,24 @@ export function linkFigures(text: string, cited: readonly Figure[]): Segment[] {
   }
   if (at < text.length) out.push({ text: text.slice(at) });
   return out;
+}
+
+/** The answer's paragraphs (split at blank lines), each with its figures linked. The links are
+ * made over the whole answer first, so each figure links once in the whole answer and two that
+ * print the same keep their order across paragraphs. */
+export function linkParagraphs(text: string, cited: readonly Figure[]): Segment[][] {
+  const out: Segment[][] = [[]];
+  for (const seg of linkFigures(text, cited)) {
+    if (seg.figure) {
+      out.at(-1)!.push(seg);
+      continue;
+    }
+    seg.text.split(/\n{2,}/).forEach((part, k) => {
+      if (k > 0) out.push([]);
+      if (part) out.at(-1)!.push({ text: part });
+    });
+  }
+  return out.filter((p) => p.length > 0);
 }
 
 /** Every figure and excerpt the chat's tools printed, by id (the answer cites them by id). */

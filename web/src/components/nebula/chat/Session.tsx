@@ -21,7 +21,7 @@ import { costLine, replyCosts } from "@/lib/nebula/cost";
 import { useFreePath } from "@/lib/nebula/free";
 import { useLiveChat } from "@/lib/nebula/live";
 import { useNebulaChoice } from "@/lib/nebula/useChoice";
-import { COMPOSER_ID, type Go } from "./NebulaShell";
+import { chatIdFrom, COMPOSER_ID, type Go } from "./NebulaShell";
 import { NebulaPickers } from "./Pickers";
 import { ReplyView, useOpenRows } from "./Thread";
 
@@ -30,7 +30,8 @@ export const COST_CHATS_READ = 8;
 
 const GLIDE = { duration: DURATION.slow / 1000, ease: CURVE.standard };
 
-/** Every finished reply this page has read: the open chat's and the newest chats' (for the cost line). */
+/** Every finished reply this page has read: the open chat's and the newest chats' (for the cost line).
+ * Null until the list and those chats are in, so the line never says "no reply yet" and then changes its mind. */
 function useHistory(open: Conversation | undefined) {
   const list = useConversations();
   const ids = (list.data?.conversations ?? []).slice(0, COST_CHATS_READ).map((c) => c.id);
@@ -42,6 +43,7 @@ function useHistory(open: Conversation | undefined) {
       retry: false,
     })),
   });
+  if (list.isPending || bodies.some((b) => b.isPending)) return null;
   const items: Item[] = [...(open?.items ?? []), ...bodies.flatMap((b) => b.data?.items ?? [])];
   return replyCosts(items);
 }
@@ -53,13 +55,15 @@ function UnderBar({ text, open, sendError, busy }: { text: string; open: Convers
   const history = useHistory(open);
   const free = useFreePath(text);
   const o = options.data;
-  const line = o && choice && usage.data ? costLine({ usage: usage.data, modelAvailable: o.model_available, model: choice.model, modelName: modelLabel(o, choice.model), history }) : null;
+  const line = o && choice && usage.data && history ? costLine({ usage: usage.data, modelAvailable: o.model_available, model: choice.model, modelName: modelLabel(o, choice.model), history }) : null;
   const blocked = line?.kind === "no_key" || line?.kind === "budget";
   const parts: ReactNode[] = [];
+  // One line at a time above the free path: the error, else "still answering", else the cost. So
+  // the line under the bar never grows by a line when a reply starts or shrinks when it ends.
   if (sendError) parts.push(<span key="err" className="block text-neg">{sendError}</span>);
   else if (busy) parts.push(<span key="busy" className="block">Nebula is still answering. Write your next message now; Send opens again when the answer is in.</span>);
-  if (line) parts.push(<span key="cost" data-cost-line={line.kind} className="block">{line.text}</span>);
-  else if (options.isError) parts.push(<span key="cost" className="block">Nebula’s options didn’t load, so the cost of a reply can’t be said yet.</span>);
+  else if (line) parts.push(<span key="cost" data-cost-line={line.kind} className="block">{line.text}</span>);
+  else if (!line && options.isError) parts.push(<span key="cost" className="block">Nebula’s options didn’t load, so the cost of a reply can’t be said yet.</span>);
   if (free)
     parts.push(
       <span key="free" data-free-path className="block">
@@ -109,7 +113,7 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const live = useLiveChat(id);
   const { options, choice } = useNebulaChoice();
   const start = useStartConversation();
-  const send = useSendMessage(id ?? "");
+  const send = useSendMessage();
   const still = useReducedMotion();
   const sky = useSky();
   const [text, setText] = useState("");
@@ -124,8 +128,10 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const missing = id !== null && live.error instanceof ApiError && live.error.status === 404;
   const rs = useMemo(() => (conv ? replies(conv.items) : []), [conv]);
   const { figures, excerpts } = useMemo(() => printed(conv?.items ?? []), [conv]);
-  const busy = conv?.conversation.status === "working" || start.isPending || send.isPending;
-  const err = start.error ?? send.error;
+  // A message in flight belongs to the chat it was sent in, not to whichever is open now.
+  const sending = (id === null && start.isPending) || (id !== null && send.isPending && send.variables?.id === id);
+  const busy = conv?.conversation.status === "working" || sending;
+  const err = (id === null ? start.error : null) ?? (send.variables?.id === id ? send.error : null);
   const sendError = err ? `Nebula didn’t get that message: ${err instanceof ApiError ? err.message : "Glint’s API didn’t answer"}. Your words are still in the box.` : null;
   useSkyWork(conv, bar, answer);
 
@@ -157,16 +163,27 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
       setGlide(!still);
       start.mutate(body, {
         onSuccess: (res) => {
+          // Only if you are still on the new chat: having opened another chat since, you stay there
+          // (the new one is in the list).
+          if (chatIdFrom(window.location.pathname) !== null) return;
           setText("");
           go(res.conversation.id, "replace");
         },
-        onError: () => sky.setWork("failed"),
+        onError: () => {
+          setGlide(false);
+          sky.setWork("failed");
+        },
       });
     } else
-      send.mutate(body, {
-        onSuccess: () => setText(""),
-        onError: () => sky.setWork("failed"),
-      });
+      send.mutate(
+        { id, body },
+        {
+          onSuccess: (res) => {
+            if (chatIdFrom(window.location.pathname) === res.conversation.id) setText("");
+          },
+          onError: () => sky.setWork("failed"),
+        },
+      );
   };
 
   const empty = id === null;
@@ -190,18 +207,20 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
       }}
       examples={EXAMPLES}
       sendDisabled={busy}
-      status={<UnderBar text={text} open={conv} sendError={sendError} busy={busy && !start.isPending && !send.isPending} />}
+      status={<UnderBar text={text} open={conv} sendError={sendError} busy={busy && !sending} />}
       inputRef={input}
       barRef={bar}
       pickers={<NebulaPickers />}
     />
   );
 
-  const header = (
+  // Mock mode's reply is made up around real figures, so it is labelled (principle 13). A real
+  // reply is not illustrative: each says its model, effort, cost and build under it instead.
+  const header = isMockMode() ? (
     <div className="flex flex-wrap items-center gap-2.5 text-meta text-ink-soft">
-      <Provenance kind="illustrative" detail={isMockMode() ? "mock mode replays one scripted reply; its figures are from a real Adobe report" : "written by a model; every figure in an answer is checked against what the tools printed"} />
+      <Provenance kind="illustrative" detail="mock mode replays one scripted reply; its figures are from a real Adobe report" />
     </div>
-  );
+  ) : null;
 
   let body: ReactNode;
   if (empty) {

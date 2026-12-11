@@ -11,7 +11,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { queryKeys, useUsage } from "@/lib/api/hooks";
 import { formatCount, formatDate, formatUsd } from "@/lib/format";
 import { costView } from "@/lib/generate";
-import { type ChatAction, EFFORT_LABEL, type Excerpt, type Figure, groundingReasons, type Item, linkFigures, modelLabel, type Options, PLAIN_TITLE, type Reply, type Step, stepLine, workingText } from "@/lib/nebula/chat";
+import { type ChatAction, EFFORT_LABEL, type Excerpt, type Figure, groundingReasons, type Item, linkParagraphs, modelLabel, type Options, PLAIN_TITLE, type Reply, type Step, stepLine, workingText } from "@/lib/nebula/chat";
 import { useFreePath } from "@/lib/nebula/free";
 import { CURVE, DURATION } from "@/lib/motion/tokens";
 
@@ -211,13 +211,13 @@ function AnswerCard({ end, replyKey, figures, excerpts, options, cardRef }: { en
   const citedFigures = a.cites.flatMap((id) => (figures.has(id) ? [figures.get(id)!] : []));
   const citedExcerpts = a.cites.flatMap((id) => (excerpts.has(id) ? [excerpts.get(id)!] : []));
   const anchor = (id: string) => `src-${replyKey}-${id}`;
-  const paragraphs = a.text.split(/\n{2,}/);
+  const paragraphs = linkParagraphs(a.text, citedFigures);
   return (
     <section ref={cardRef} aria-label="Nebula’s answer" data-answer className="rounded-panel bg-paper-sky px-4 py-4 shadow-card ring-1 ring-line sm:px-5">
       <div className="space-y-3 text-report text-ink-soft">
         {paragraphs.map((p, i) => (
           <p key={i}>
-            {linkFigures(p, citedFigures).map((s, j) =>
+            {p.map((s, j) =>
               s.figure ? (
                 <a key={j} href={`#${anchor(s.figure.id)}`} data-cite={s.figure.id} title={`${s.figure.label}: where it comes from`} className="num font-semibold text-ink underline decoration-brand-soft/70 decoration-dotted underline-offset-4 hover:decoration-solid">
                   {s.text}
