@@ -7,13 +7,16 @@ from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, datetime, time
 from pathlib import Path
+from typing import Any
 
 from glint.agents import review_suite as rs
 from glint.agents.roles import REVIEW_PURPOSE
 from glint.agents.runner import review_run
 from glint.contracts.enums import AgentRole, DebateStatus
+from glint.evidence.guidance import PURPOSE as GUIDANCE_PURPOSE
 from glint.llm.client import Gateway
 from glint.llm.gateway import recordings_dir
+from glint.llm.ladder import Work
 from glint.llm.transport import ReplayBatchTransport, ReplayTransport
 from glint.user.db import UserDatabase
 from tests.agents.conftest import gateway_config
@@ -147,3 +150,88 @@ def test_a_review_opened_for_the_batch_is_finished_even_if_the_ladder_now_holds(
     [rec] = run.debates  # finished, not left running
     assert rec.status is DebateStatus.NO_ACTION and rec.turns[0].turn.grounded
     assert run.skipped == [] and events == []  # the paid answer was used, not held
+
+
+# --- The evidence's guidance labels (WT-65's, wired to the batch here) -----------------------------
+
+
+def _label_calls(room: rs.Room) -> list[tuple[str | None, float, int, int]]:
+    with closing(room.connect()) as con:
+        return con.execute(
+            "SELECT batch_id, cost_usd, attempts, grounded FROM llm_calls"
+            " WHERE run_id = 'batch' AND purpose = ? ORDER BY created_at",
+            (GUIDANCE_PURPOSE,),
+        ).fetchall()
+
+
+def _spy(gateway: Gateway) -> list[tuple[str, Work]]:
+    seen: list[tuple[str, Work]] = []
+    real = gateway.complete
+
+    def complete(**kw: Any) -> Any:
+        seen.append((kw["purpose"], kw["work"]))
+        return real(**kw)
+
+    gateway.complete = complete  # type: ignore[method-assign]
+    return seen
+
+
+def test_a_review_s_labels_are_asked_as_the_review_s_work(tmp_path: Path) -> None:
+    """Live: the fired review's two September 8-Ks are labelled as triggered review work."""
+    with rs.review_world(_replay(tmp_path, BEFORE), tmp_path / "w", rs.CASES["fired"]) as (_, room):
+        seen = _spy(room.gateway)
+        run = review_run(room)
+    assert run.debates and run.debates[0].status is DebateStatus.AWAITING_DECISION
+    labels = [w for p, w in seen if p == GUIDANCE_PURPOSE]
+    assert labels and set(labels) == {Work.REVIEW_TRIGGERED}
+
+
+def test_a_batched_review_s_labels_go_in_a_batch_and_are_grounded_like_live_answers(
+    tmp_path: Path,
+) -> None:
+    """With `evidence_guidance` in `batch.purposes`, the labels are a batch of their own ahead
+    of the analysts' (an analyst reads the outlook sentences they pick). Every label is answered
+    from the batch, at the batch price, then grounded by the gateway as a live answer is. The
+    analyst's batched request is the live recording's, which holds the labelled evidence: had a
+    label differed from the live one, its replay would have failed."""
+    gateway = _replay(tmp_path, BEFORE)
+    gateway.cfg = replace(gateway.cfg, batch_purposes=(REVIEW_PURPOSE, GUIDANCE_PURPOSE))
+    with rs.review_world(gateway, tmp_path / "world", rs.CASES["fired"]) as (_, room):
+        room.run_id = "batch"
+        seen = _spy(room.gateway)
+        run = review_run(room, batch=ReplayBatchTransport(recordings_dir(rs.SUITE)))
+        labels = _label_calls(room)
+        calls = _calls(room)
+    [rec] = run.debates
+    assert rec.status is DebateStatus.AWAITING_DECISION and all(x.turn.grounded for x in rec.turns)
+    [label_note] = [n for n in run.notes if "guidance labels answered" in n]
+    [analyst_note] = [n for n in run.notes if "analyst turns answered" in n]
+    assert f"{len(labels)} of {len(labels)} guidance labels answered at the batch price" in (
+        label_note
+    )
+    assert "0 not back" in label_note and "1 of 1 analyst turns" in analyst_note
+    assert len(labels) == 2  # Adobe's two September releases
+    label_batch = {b for b, *_ in labels}
+    assert len(label_batch) == 1 and None not in label_batch  # one batch, none asked live
+    assert all(
+        cost > 0 and attempts == 1 and grounded == 1 for _, cost, attempts, grounded in labels
+    )
+    [analyst_batch] = {c[1] for c in calls if c[0] == REVIEW_PURPOSE}
+    assert analyst_batch not in label_batch  # the analysts' batch came after
+    # Each label was asked once through the gateway, as the review's work, and took its answer.
+    assert [w for p, w in seen if p == GUIDANCE_PURPOSE] == [Work.REVIEW_TRIGGERED] * 2
+
+
+def test_a_label_the_ladder_holds_is_not_batched(tmp_path: Path) -> None:
+    """Past the essential step nothing of a triggered review is queued: the review is held
+    before its evidence is read (one event), and no batch is sent."""
+    gateway = _replay(tmp_path, BEFORE)
+    gateway.cfg = replace(gateway.cfg, batch_purposes=(REVIEW_PURPOSE, GUIDANCE_PURPOSE))
+    with rs.review_world(gateway, tmp_path / "world", rs.CASES["fired"]) as (_, room):
+        room.run_id = "batch"
+        spend(room.user_db, 48.0, at=BEFORE)
+        run = review_run(room, batch=ReplayBatchTransport(recordings_dir(rs.SUITE)))
+        events = _ladder(room)
+        calls = _calls(room)
+    assert run.debates == [] and events == [("essential", "ADBE")]
+    assert not [n for n in run.notes if n.startswith("batch ")] and calls == []

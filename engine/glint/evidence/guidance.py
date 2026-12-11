@@ -14,6 +14,13 @@ quote is offsets into text that was already there (principle 10).
 
 A label is a model's choice; the quote is the fact. Every item carries the model and the prompt
 version that made its label.
+
+What the call is part of is the caller's `Work` (WT-68's spend ladder): a person's `glint evidence`
+is `requested` and never held back; a holding review passes its own kind. A label the ladder holds
+back is the gateway's plain view with reason `spend_ladder`: the release stays unlabelled, with
+that reason, and nothing is guessed. Given a `BatchRun` that hasn't been submitted, the call is
+queued in it instead of asked (`queue_release`); the same call made after the batch has ended
+takes the batch's answer and is grounded exactly as a live one.
 """
 
 from collections.abc import Sequence
@@ -27,11 +34,14 @@ from glint.contracts.enums import LlmSurface, ModelRole
 from glint.evidence.config import GuidanceRules
 from glint.evidence.models import GuidanceLabel
 from glint.evidence.release import Unit
+from glint.llm.batch import BatchRun
 from glint.llm.client import Completion, Gateway
+from glint.llm.ladder import Work
 from glint.llm.prompts import Prompt, load_prompt
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "evidence_guidance.md"
 PURPOSE = "evidence_guidance"
+REF_KIND = "press_release"
 
 # Characters a model may wrap a quote in. Stripped from the ends only.
 _WRAPPERS = " \t\n\"'“”‘’«»"
@@ -169,8 +179,12 @@ def label_release(
     prompt: Prompt | None = None,
     run_id: str | None = None,
     ref_id: str | None = None,
+    work: Work = Work.REQUESTED,
 ) -> tuple[Labelling, Completion[GuidanceAnswer]]:
-    """Label one release's guidance units. One gateway call (the gateway retries grounding once)."""
+    """Label one release's guidance units. One gateway call (the gateway retries grounding once).
+
+    `work` is what the call is part of, for the spend ladder; the default, a person's request, is
+    never held back. A call held back comes back unlabelled with reason `spend_ladder`."""
     p = prompt or load_guidance_prompt()
     sent, cut = sendable(units, text, rules)
     result = gateway.complete(
@@ -181,8 +195,9 @@ def label_release(
         model_role=ModelRole.FAST,
         surface=LlmSurface.RESEARCH,
         run_id=run_id,
-        ref_kind="press_release",
+        ref_kind=REF_KIND,
         ref_id=ref_id,
+        work=work,
     )
     if result.answer is None:
         reason = result.plain_reason.value if result.plain_reason else "no_answer"
@@ -213,3 +228,40 @@ def label_release(
         result.cache_hit,
     )
     return labelling, result
+
+
+def collecting(batch: BatchRun | None, work: Work) -> bool:
+    """Whether a label call is queued in `batch` rather than asked: the batch hasn't been
+    submitted yet, and the call may batch (not a person's request; `evidence_guidance` in
+    `batch.purposes`). Once the batch is submitted the call is asked, and the gateway uses the
+    batch's answer for it."""
+    return batch is not None and batch.batch_id is None and batch.batchable(PURPOSE, work)
+
+
+def queue_release(
+    batch: BatchRun,
+    *,
+    company: str,
+    document: str,
+    text: str,
+    units: Sequence[Unit],
+    rules: GuidanceRules,
+    work: Work,
+    prompt: Prompt | None = None,
+    ref_id: str | None = None,
+) -> bool:
+    """Queue the call `label_release` would make, unchanged, in `batch`. False: it won't batch
+    (the answer cache holds it, or the ladder would hold it back); asked later, it is answered
+    from the cache or held back with its reason, as a live call is."""
+    sent, _ = sendable(units, text, rules)
+    return batch.add(
+        purpose=PURPOSE,
+        prompt=prompt or load_guidance_prompt(),
+        inputs=unit_inputs(company, document, sent, text),
+        schema=GuidanceAnswer,
+        model_role=ModelRole.FAST,
+        surface=LlmSurface.RESEARCH,
+        work=work,
+        ref_kind=REF_KIND,
+        ref_id=ref_id,
+    )

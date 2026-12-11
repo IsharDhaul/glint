@@ -315,12 +315,20 @@ class SecEvidence:
             out.append(tr.Filing(ins.filing_id(f.accession), f.form, f.items, day))
         return out
 
-    def items(self, ticker: str, since: date, *, run_id: str | None) -> ins.Evidence:
+    def items(
+        self,
+        ticker: str,
+        since: date,
+        *,
+        run_id: str | None,
+        work: Work = Work.REQUESTED,
+        labels: BatchRun | None = None,
+    ) -> ins.Evidence:
         report = asyncio.run(
             evidence.build_report(
                 ticker, since, paths=self.paths, calendar=self._calendar(), sec=self.sec,
                 labeller=self.labeller, cfg=self.cfg, run_id=run_id,
-                no_llm_reason="no model gateway",
+                no_llm_reason="no model gateway", work=work, batch=labels,
             )
         )  # fmt: skip
         notes = [f"{n.accession}: {n.message}" for n in report.notes if n.code not in ROUTINE_NOTES]
@@ -576,11 +584,21 @@ ReportMaker = Callable[[str], None]
 
 
 def prepare_review(
-    room: Room, due: tr.Due, session: date, make_report: ReportMaker | None, run_id: str
+    room: Room,
+    due: tr.Due,
+    session: date,
+    make_report: ReportMaker | None,
+    run_id: str,
+    *,
+    labels: BatchRun | None = None,
 ) -> ins.ReviewContext:
     """Everything one review reads: the position, the digest on the current build, and the
     evidence no look has read. Fetches the evidence (and may ask the fast model for the outlook
-    sentences); raises `NoReportError` when there is no report and none can be made."""
+    sentences, as `room.work`: the review's own kind, so the spend ladder treats a label as the
+    review it is part of); raises `NoReportError` when there is no report and none can be made.
+
+    `labels`, a batch not yet submitted: the label calls are queued in it, and the context
+    returned is a collection pass's, to be thrown away (the batch pass, `_collect_labels`)."""
     owner = room.owner_id
     th = review_thresholds(room.config)
 
@@ -605,7 +623,9 @@ def prepare_review(
     if room.evidence is not None:
         since = pos.opened - timedelta(days=EVIDENCE_LOOKBACK_DAYS)
         try:
-            found = room.evidence.items(due.ticker, since, run_id=run_id)
+            found = room.evidence.items(
+                due.ticker, since, run_id=run_id, work=room.work, labels=labels
+            )
         except GlintError as exc:
             found = ins.Evidence(notes=(f"the evidence couldn't be read: {exc.message}",))
     return ins.review_context(
@@ -645,7 +665,11 @@ def review_run(
     at half price. Each review is opened and run up to its analyst's call, which is queued
     instead of sent; the batch is submitted and waited for (until `batch.deadline`, New York
     time); then the reviews run as usual and each analyst turn takes the batch's answer as its
-    first attempt, grounded like a live one. A turn not back in time is asked live."""
+    first attempt, grounded like a live one. A turn not back in time is asked live.
+
+    The evidence's guidance labels go first, in a batch of their own: an analyst reads the
+    outlook sentences the labels pick, so its request can't be built until they are back
+    (`_collect_labels`). Each label is the review's own `Work`."""
     owner = room.owner_id
     run_id = room.run_id or new_id()
     room.run_id = run_id
@@ -679,20 +703,29 @@ def review_run(
         result.stopped = "no model: ANTHROPIC_API_KEY isn't set"
         return result
     batch_run = _batch_for(room, batch, run_id, result)
+    label_run = (
+        None if batch_run is None else BatchRun(room.gateway, batch_run.transport, run_id=run_id)
+    )
     opened: dict[str, tuple[ins.ReviewContext, str]] = {}  # ticker → (context, proposal id)
     try:
-        if batch_run is not None:
-            _collect_reviews(
+        if batch_run is not None and label_run is not None:
+            _collect_labels(
                 room, result, session=session, make_report=make_report, run_id=run_id,
-                batch_run=batch_run, opened=opened,
+                label_run=label_run,
             )  # fmt: skip
+            if _before_deadline(room, result):
+                _collect_reviews(
+                    room, result, session=session, make_report=make_report, run_id=run_id,
+                    batch_run=batch_run, opened=opened,
+                )  # fmt: skip
         _run_reviews(
             room, result, session=session, make_report=make_report, run_id=run_id,
             opened=opened,
         )  # fmt: skip
     finally:
-        if batch_run is not None:
-            batch_run.close()
+        for r in (label_run, batch_run):
+            if r is not None:
+                r.close()
         room.work = Work.REQUESTED
     with closing(room.connect()) as con:
         result.cost_usd = run_spent(con, owner, run_id)
@@ -730,6 +763,58 @@ def _batch_for(
         )
         return None
     return BatchRun(room.gateway, transport, run_id=run_id)
+
+
+def _before_deadline(room: Room, result: ReviewRun) -> bool:
+    """The labels' batch can take the morning up: past the deadline, the analysts run live."""
+    cfg = room.gateway.cfg
+    assert cfg.batch_deadline is not None  # `_batch_for` checked it
+    now = room.gateway.clock()
+    if now < deadline_at(now, cfg.batch_deadline):
+        return True
+    result.notes.append(
+        f"past today's batch deadline ({cfg.batch_deadline:%H:%M} New York) after the labels'"
+        " batch: the analysts' turns ran live"
+    )
+    return False
+
+
+def _collect_labels(
+    room: Room,
+    result: ReviewRun,
+    *,
+    session: date,
+    make_report: ReportMaker | None,
+    run_id: str,
+    label_run: BatchRun,
+) -> None:
+    """Queue each due review's guidance labels (as the review's `Work`) in a batch of their
+    own, submit it and wait. The contexts built here are thrown away: each review's evidence is
+    read again after, and each label call then takes the batch's answer, grounded as a live
+    one. A label the answer cache holds, or the ladder would hold back, isn't queued (asked
+    later, it is a cache hit, or unlabelled with reason `spend_ladder` and one event). If the
+    batch fails, or a label isn't back by the deadline, the label is asked live."""
+    for d in result.due:
+        if room.gateway.would_hold(review_work(d)):
+            continue  # the run loop says why (one event)
+        room.work = review_work(d)
+        try:
+            prepare_review(room, d, session, make_report, run_id, labels=label_run)
+        except RoomError:
+            continue  # the run loop meets the same problem and says so
+    if not label_run.queued:
+        return
+    try:
+        label_run.submit()
+        outcome = label_run.wait()
+    except ModelCallError as exc:
+        result.notes.append(f"the labels' batch failed ({exc.message}): they were asked live")
+        return
+    result.notes.append(
+        f"batch {outcome.batch_id}: {outcome.answered} of {outcome.submitted} guidance labels"
+        f" answered at the batch price, {outcome.late} not back by"
+        f" {outcome.deadline:%H:%M} New York and {outcome.errored} errored (asked live)"
+    )
 
 
 def _collect_reviews(
