@@ -49,6 +49,8 @@ class ErrorCode(StrEnum):
     UNKNOWN_SCREEN = "UNKNOWN_SCREEN"  # 404: no saved screen with that id for this owner
     UNKNOWN_WATCHLIST = "UNKNOWN_WATCHLIST"  # 404: no watchlist with that id for this owner
     CONFIRMATION_REQUIRED = "CONFIRMATION_REQUIRED"  # 409: a delete without ?confirm=<its name>
+    UNKNOWN_CONVERSATION = "UNKNOWN_CONVERSATION"  # 404: no chat with that id for this owner
+    CONVERSATION_BUSY = "CONVERSATION_BUSY"  # 409: the chat already has a reply in progress
     INTERNAL = "INTERNAL"  # 500
 
 

@@ -50,6 +50,33 @@ def test_llm_cost_levers_are_validated() -> None:
     bad({"batch": {"price_fraction": 1.5}}, "price_fraction")
 
 
+def test_the_chat_block_offers_priced_models_and_its_defaults() -> None:
+    # Nebula's chat (docs/nebula/CHAT.md): the pickers' contents and where a reply stops.
+    cfg = load_llm()
+    chat = cfg.chat
+    assert chat is not None
+    assert [m.label for m in chat.models] == ["Haiku 5.5", "Sonnet 5.5", "Opus 5.5"]
+    assert all(m.id in cfg.prices for m in chat.models)
+    assert [e.value for e in chat.efforts] == ["low", "medium", "high", "xhigh", "max"]
+    assert (chat.default_model, chat.default_effort.value) == ("claude-sonnet-5-5", "medium")
+    assert chat.max_tool_rounds == 8
+
+    base = cfg.model_dump(mode="json")
+    assert LlmConfig.model_validate({k: v for k, v in base.items() if k != "chat"}).chat is None
+
+    def bad(change: dict[str, object], match: str) -> None:
+        with pytest.raises(ValidationError, match=match):
+            LlmConfig.model_validate({**base, "chat": {**base["chat"], **change}})
+
+    bad({"default_model": "claude-fable-5-2"}, "one of chat.models")
+    bad({"efforts": ["low"]}, "one of chat.efforts")
+    bad(
+        {"models": [*base["chat"]["models"], {"id": "claude-unpriced-9", "label": "X"}]}, "no price"
+    )
+    bad({"models": [base["chat"]["models"][1]] * 2}, "twice")
+    bad({"max_tool_rounds": 0}, "greater than 0")
+
+
 def test_mandate_config_loads_with_the_plan_defaults() -> None:
     cfg = load_mandate()
     assert cfg.starting_capital == 1_000_000

@@ -1158,6 +1158,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/nebula/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_nebula_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nebula/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Conversations */
+        get: operations["list_conversations_api_nebula_conversations_get"];
+        put?: never;
+        /** Start Conversation */
+        post: operations["start_conversation_api_nebula_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nebula/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_nebula_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Conversation */
+        delete: operations["delete_conversation_api_nebula_conversations__conversation_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Conversation */
+        patch: operations["rename_conversation_api_nebula_conversations__conversation_id__patch"];
+        trace?: never;
+    };
+    "/api/nebula/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Message */
+        post: operations["send_message_api_nebula_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/nebula/conversations/{conversation_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversation Events */
+        get: operations["conversation_events_api_nebula_conversations__conversation_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1474,6 +1562,302 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * ChatAction
+         * @description A next step the person may take. Opening a page costs nothing; an action that would call a
+         *     model says what it costs, and happens on the page it opens, never from the chat.
+         */
+        ChatAction: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "open_research" | "open_filing" | "open_screener" | "open_pitch" | "open_room" | "generate_report";
+            /** Label */
+            label: string;
+            /**
+             * Href
+             * @description A path in the app; built by code, never by the model
+             */
+            href: string;
+            /** Ticker */
+            ticker: string | null;
+            /**
+             * Costs
+             * @description True: the page it opens can go on to call a model
+             */
+            costs: boolean;
+        };
+        /**
+         * ChatAnswer
+         * @description Nebula's answer, after grounding. Research, not a decision: it describes and asks
+         *     (principle 5).
+         */
+        ChatAnswer: {
+            /**
+             * Text
+             * @description The prose. Every figure in it is one a tool printed
+             */
+            text: string;
+            /**
+             * Cites
+             * @description Ids of the figures and excerpts the prose rests on
+             */
+            cites: string[];
+            /**
+             * Choices
+             * @description Assumptions and filters Nebula chose, each in a sentence. Shown as choices
+             */
+            choices: string[];
+            /**
+             * Unknowns
+             * @description What it doesn't know
+             */
+            unknowns: string[];
+            /**
+             * Questions
+             * @description Questions this raises
+             */
+            questions: string[];
+            /** Actions */
+            actions: components["schemas"]["ChatAction"][];
+            grounding: components["schemas"]["GroundingResult"];
+        };
+        /**
+         * ChatEffort
+         * @description How hard the model works on a reply: Anthropic's own levels (`output_config.effort`).
+         * @enum {string}
+         */
+        ChatEffort: "low" | "medium" | "high" | "xhigh" | "max";
+        /**
+         * ChatEvent
+         * @description One server-sent event per stored item, and one each time the chat's status changes. An
+         *     answer is sent only after grounding (D21).
+         */
+        ChatEvent: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "item" | "status";
+            /** Conversation Id */
+            conversation_id: string;
+            item?: components["schemas"]["ConversationItem"] | null;
+            status?: components["schemas"]["ChatStatus"] | null;
+        };
+        /**
+         * ChatExcerpt
+         * @description Words quoted from a filing, verbatim, with their offsets.
+         */
+        ChatExcerpt: {
+            /**
+             * Id
+             * @description Unique within the chat; the answer cites excerpts by id
+             */
+            id: string;
+            /** Ticker */
+            ticker: string;
+            /** Accession */
+            accession: string;
+            /** Document */
+            document: string;
+            /** Section */
+            section: string | null;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Text */
+            text: string;
+        };
+        /**
+         * ChatFigure
+         * @description One figure a tool printed, with where it came from. The answer may write a figure only as
+         *     `text` shows it.
+         */
+        ChatFigure: {
+            /**
+             * Id
+             * @description Unique within the chat; the answer cites figures by id
+             */
+            id: string;
+            /**
+             * Label
+             * @description What the figure is, e.g. ROIC (TTM)
+             */
+            label: string;
+            /**
+             * Text
+             * @description The figure as printed, e.g. 38.1%; em dash or n/m when null
+             */
+            text: string;
+            /** Value */
+            value: number | boolean | string | null;
+            /** Unit */
+            unit: string | null;
+            source: components["schemas"]["ChatFigureSource"];
+            /** Ticker */
+            ticker: string | null;
+            /**
+             * Metric Id
+             * @description Set for a metric's value
+             */
+            metric_id: string | null;
+            /**
+             * Line Item
+             * @description Set for a line of the financials
+             */
+            line_item: string | null;
+            basis: components["schemas"]["Basis"] | null;
+            /** Period End */
+            period_end: string | null;
+            /**
+             * Tag
+             * @description The XBRL tag, when the value came from one
+             */
+            tag: string | null;
+            /**
+             * Accession
+             * @description The filing it came from, when it came from one
+             */
+            accession: string | null;
+            /** @description A null reason, or a note on a real value */
+            note: components["schemas"]["CellNote"] | null;
+            /**
+             * Choice
+             * @description True: it rests on an assumption somebody chose (a DCF output, a screen Nebula wrote). Shown labelled as a choice, never as a fact (principle 10)
+             */
+            choice: boolean;
+        };
+        /**
+         * ChatFigureSource
+         * @description Where a figure a tool printed came from.
+         * @enum {string}
+         */
+        ChatFigureSource: "metric" | "line_item" | "price" | "valuation" | "screen" | "fund" | "build";
+        /**
+         * ChatItemKind
+         * @description One stored step of a chat, in order (`conversation_items.kind`).
+         * @enum {string}
+         */
+        ChatItemKind: "user" | "tool_call" | "tool_result" | "answer" | "plain";
+        /**
+         * ChatMessageIn
+         * @description A message to Nebula: `POST /api/nebula/conversations` starts a chat with it, and
+         *     `POST …/{id}/messages` adds it to one. Sending is the only thing here that can spend.
+         */
+        ChatMessageIn: {
+            /** Text */
+            text: string;
+            /**
+             * Model
+             * @description null: the chat's, or the default
+             */
+            model?: string | null;
+            effort?: components["schemas"]["ChatEffort"] | null;
+        };
+        /** ChatModelOption */
+        ChatModelOption: {
+            /**
+             * Id
+             * @description The model id sent to the API, e.g. claude-sonnet-5-5
+             */
+            id: string;
+            /**
+             * Label
+             * @description Anthropic's own name for it, e.g. Sonnet 5.5
+             */
+            label: string;
+        };
+        /**
+         * ChatPlain
+         * @description A reply with no answer, and why. The tool results before it stay in the chat.
+         */
+        ChatPlain: {
+            reason: components["schemas"]["ChatPlainReason"];
+            /**
+             * Message
+             * @description The reason in a sentence, and what to do
+             */
+            message: string;
+            /** @description Set when the figure check failed */
+            grounding: components["schemas"]["GroundingResult"] | null;
+        };
+        /**
+         * ChatPlainReason
+         * @description Why a reply has no answer. The gateway's plain-view reasons (`glint.llm.client.PlainReason`,
+         *     same values; the spend ladder never holds a chat, which a person starts) and the chat's own
+         *     two.
+         * @enum {string}
+         */
+        ChatPlainReason: "no_api_key" | "monthly_budget" | "run_budget" | "unpriced" | "refusal" | "model_error" | "grounding_failed" | "tool_rounds" | "too_long";
+        /**
+         * ChatStatus
+         * @description Whether a chat has a reply in progress. One reply at a time.
+         * @enum {string}
+         */
+        ChatStatus: "idle" | "working";
+        /**
+         * ChatToolCall
+         * @description Nebula asked one of Glint's read-only tools.
+         */
+        ChatToolCall: {
+            /**
+             * Call Id
+             * @description Pairs this call with its result
+             */
+            call_id: string;
+            /**
+             * Tool
+             * @description The tool's name, e.g. explain_metric
+             */
+            tool: string;
+            /**
+             * Label
+             * @description The step in words, e.g. Reading ADBE's metrics
+             */
+            label: string;
+            /** Input */
+            input: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * ChatToolResult
+         * @description What the tool printed. `view` is the tool's own payload for the page (a screen's funnel, a
+         *     comps table); its shape belongs to the tool.
+         */
+        ChatToolResult: {
+            /** Call Id */
+            call_id: string;
+            /** Tool */
+            tool: string;
+            /** Ok */
+            ok: boolean;
+            /**
+             * Summary
+             * @description One line for the step row, e.g. 14 figures
+             */
+            summary: string;
+            /** Figures */
+            figures: components["schemas"]["ChatFigure"][];
+            /** Excerpts */
+            excerpts: components["schemas"]["ChatExcerpt"][];
+            /** View */
+            view: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Error
+             * @description Why the tool had nothing, in words; null when ok
+             */
+            error: string | null;
+        };
+        /** ChatUserMessage */
+        ChatUserMessage: {
+            /** Text */
+            text: string;
+        };
         /** Claim */
         Claim: {
             /** Id */
@@ -1646,6 +2030,95 @@ export interface components {
             within?: components["schemas"]["Within"] | null;
             /** @default fail */
             missing: components["schemas"]["MissingPolicy"];
+        };
+        /**
+         * ConversationItem
+         * @description One step of a chat. Exactly one of the payloads is set: the one `kind` names.
+         */
+        ConversationItem: {
+            /** Id */
+            id: string;
+            /** Seq */
+            seq: number;
+            /**
+             * Turn Id
+             * @description One reply: a question and everything up to its end
+             */
+            turn_id: string;
+            kind: components["schemas"]["ChatItemKind"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            user?: components["schemas"]["ChatUserMessage"] | null;
+            tool_call?: components["schemas"]["ChatToolCall"] | null;
+            tool_result?: components["schemas"]["ChatToolResult"] | null;
+            answer?: components["schemas"]["ChatAnswer"] | null;
+            plain?: components["schemas"]["ChatPlain"] | null;
+            /** Model */
+            model?: string | null;
+            effort?: components["schemas"]["ChatEffort"] | null;
+            /** Cost Usd */
+            cost_usd?: number | null;
+            /** Build Id */
+            build_id?: string | null;
+        };
+        /**
+         * ConversationListResponse
+         * @description `GET /api/nebula/conversations`: newest first; deleted chats are not listed.
+         */
+        ConversationListResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Conversations */
+            conversations: components["schemas"]["ConversationSummary"][];
+        };
+        /**
+         * ConversationRename
+         * @description `PATCH /api/nebula/conversations/{id}`.
+         */
+        ConversationRename: {
+            /** Title */
+            title: string;
+        };
+        /** ConversationResponse */
+        ConversationResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            conversation: components["schemas"]["ConversationSummary"];
+            /** Items */
+            items: components["schemas"]["ConversationItem"][];
+        };
+        /** ConversationSummary */
+        ConversationSummary: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Model
+             * @description The model the next reply uses: the last one picked
+             */
+            model: string;
+            effort: components["schemas"]["ChatEffort"];
+            status: components["schemas"]["ChatStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** CustomerMention */
         CustomerMention: {
@@ -1967,7 +2440,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "USER_DB_UNAVAILABLE" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "UNKNOWN_SCREEN" | "UNKNOWN_WATCHLIST" | "CONFIRMATION_REQUIRED" | "INTERNAL";
+        ErrorCode: "UNKNOWN_TICKER" | "UNKNOWN_PRESET" | "UNKNOWN_METRIC" | "INVALID_SCREEN" | "INVALID_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NO_BUILD" | "USER_DB_UNAVAILABLE" | "SCHEMA_MISMATCH" | "NOT_IMPLEMENTED" | "UNKNOWN_SCREEN" | "UNKNOWN_WATCHLIST" | "CONFIRMATION_REQUIRED" | "UNKNOWN_CONVERSATION" | "CONVERSATION_BUSY" | "INTERNAL";
         /** ErrorResponse */
         ErrorResponse: {
             /**
@@ -3024,6 +3497,37 @@ export interface components {
             distance: number | null;
             /** @description Why the compared value (or the percentile/median it goes through) is null; null when it is present */
             note?: components["schemas"]["CellNote"] | null;
+        };
+        /**
+         * NebulaOptionsResponse
+         * @description `GET /api/nebula/options`: the composer's two pickers, from `chat` in config/llm.yaml.
+         */
+        NebulaOptionsResponse: {
+            /**
+             * Build Id
+             * @description Build that served this response; null if none
+             */
+            build_id: string | null;
+            /** Models */
+            models: components["schemas"]["ChatModelOption"][];
+            /**
+             * Efforts
+             * @description The effort levels offered, lowest first
+             */
+            efforts: components["schemas"]["ChatEffort"][];
+            /** Default Model */
+            default_model: string;
+            default_effort: components["schemas"]["ChatEffort"];
+            /**
+             * Max Message Chars
+             * @description The longest message the composer may send
+             */
+            max_message_chars: number;
+            /**
+             * Model Available
+             * @description False without ANTHROPIC_API_KEY
+             */
+            model_available: boolean;
         };
         /**
          * NextReview
@@ -9684,6 +10188,550 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilingTextResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    options_api_nebula_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NebulaOptionsResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_conversations_api_nebula_conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_conversation_api_nebula_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_conversation_api_nebula_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_conversation_api_nebula_conversations__conversation_id__delete: {
+        parameters: {
+            query: {
+                /** @description The chat's exact title */
+                confirm: string;
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rename_conversation_api_nebula_conversations__conversation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_message_api_nebula_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVALID_SCREEN / INVALID_REQUEST, with the field path */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_IMPLEMENTED */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NO_BUILD / SCHEMA_MISMATCH */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    conversation_events_api_nebula_conversations__conversation_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events, one ChatEvent per stored item or status change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                    "application/json": components["schemas"]["ChatEvent"];
                 };
             };
             /** @description UNKNOWN_TICKER / UNKNOWN_PRESET / UNKNOWN_METRIC */

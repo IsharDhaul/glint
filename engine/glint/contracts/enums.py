@@ -572,3 +572,61 @@ class PitchNoteCode(StrEnum):
     SPEND_LADDER = "spend_ladder"  # optional work held back near the monthly cap (WT-68)
     UNRESOLVED = "unresolved"  # grounded, but a figure resolves to no claim in the report
     NOT_REQUESTED = "not_requested"  # the plain pitch: the words weren't asked for
+
+
+# --- Nebula's chat (docs/nebula/CHAT.md; contract for WT-70 to WT-73) ----------------------------
+
+
+class ChatEffort(StrEnum):
+    """How hard the model works on a reply: Anthropic's own levels (`output_config.effort`)."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    XHIGH = "xhigh"  # shown as "Extra high"
+    MAX = "max"
+
+
+class ChatStatus(StrEnum):
+    """Whether a chat has a reply in progress. One reply at a time."""
+
+    IDLE = "idle"
+    WORKING = "working"
+
+
+class ChatItemKind(StrEnum):
+    """One stored step of a chat, in order (`conversation_items.kind`)."""
+
+    USER = "user"  # what the person asked
+    TOOL_CALL = "tool_call"  # Nebula asked one of Glint's read-only tools
+    TOOL_RESULT = "tool_result"  # what the tool printed
+    ANSWER = "answer"  # the grounded answer; ends a reply
+    PLAIN = "plain"  # no answer, and why; ends a reply
+
+
+class ChatFigureSource(StrEnum):
+    """Where a figure a tool printed came from."""
+
+    METRIC = "metric"  # a metric's value from the build
+    LINE_ITEM = "line_item"  # a line of the normalized financials (tier 1)
+    PRICE = "price"  # a price or a price statistic (tier 2)
+    VALUATION = "valuation"  # a DCF or comps output: rests on assumptions, so it is a choice
+    SCREEN = "screen"  # a count or a rank from a screen run
+    FUND = "fund"  # the paper fund's own record
+    BUILD = "build"  # the build's facts: counts, as-of dates
+
+
+class ChatPlainReason(StrEnum):
+    """Why a reply has no answer. The gateway's plain-view reasons (`glint.llm.client.PlainReason`,
+    same values; the spend ladder never holds a chat, which a person starts) and the chat's own
+    two."""
+
+    NO_API_KEY = "no_api_key"
+    MONTHLY_BUDGET = "monthly_budget"
+    RUN_BUDGET = "run_budget"
+    UNPRICED = "unpriced"
+    REFUSAL = "refusal"
+    MODEL_ERROR = "model_error"
+    GROUNDING_FAILED = "grounding_failed"
+    TOOL_ROUNDS = "tool_rounds"  # the reply reached `chat.max_tool_rounds` without answering
+    TOO_LONG = "too_long"  # the chat passed `chat.max_history_tokens`: start a new one

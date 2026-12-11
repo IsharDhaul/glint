@@ -15,6 +15,7 @@ from glint.ingest import cli as ingest_cli
 from glint.ingest.prices import price_cli
 from glint.llm import cli as llm_cli
 from glint.metrics import cli as metrics_cli
+from glint.nebula import cli as nebula_cli
 from glint.pipeline import cli as pipeline_cli
 from glint.pitch import cli as pitch_cli
 from glint.quality import cli as quality_cli
@@ -66,3 +67,6 @@ app.add_typer(fund_cli.app, name="fund")
 
 # Wave 14 (Nebula, docs/nebula/NEBULA.md).
 app.add_typer(evidence_cli.app, name="evidence")
+
+# Wave 15 (Nebula's chat, docs/nebula/CHAT.md): a stub from its contract PR; WT-71 builds it.
+app.add_typer(nebula_cli.app, name="nebula")

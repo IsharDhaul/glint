@@ -11,7 +11,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from glint.contracts.enums import ModelRole
+from glint.contracts.enums import ChatEffort, ModelRole
 from glint.contracts.fund import MandateLimits, ScorecardSettings
 from glint.core.settings import REPO_ROOT
 
@@ -100,6 +100,36 @@ class LlmBatch(_Config):
     poll_seconds: int | None = Field(default=None, gt=0)
 
 
+class LlmChatModel(_Config):
+    id: str
+    label: str = Field(min_length=1, description="Anthropic's own name for the model")
+
+
+class LlmChat(_Config):
+    """Nebula's chat (docs/nebula/CHAT.md): what the composer offers and where a reply stops."""
+
+    models: list[LlmChatModel] = Field(min_length=1)
+    efforts: list[ChatEffort] = Field(min_length=1, description="Offered, lowest first")
+    default_model: str
+    default_effort: ChatEffort
+    max_tool_rounds: int = Field(gt=0, le=20, description="Model calls in one reply, at most")
+    max_message_chars: int = Field(gt=0)
+    max_history_tokens: int = Field(gt=0, description="Past this the chat asks for a new one")
+
+    @model_validator(mode="after")
+    def _defaults_offered(self) -> "LlmChat":
+        ids = [m.id for m in self.models]
+        if len(set(ids)) != len(ids):
+            raise ValueError("chat.models lists a model twice")
+        if len(set(self.efforts)) != len(self.efforts):
+            raise ValueError("chat.efforts lists a level twice")
+        if self.default_model not in ids:
+            raise ValueError("chat.default_model must be one of chat.models")
+        if self.default_effort not in self.efforts:
+            raise ValueError("chat.default_effort must be one of chat.efforts")
+        return self
+
+
 class LlmConfig(_Config):
     version: int
     models: LlmModels
@@ -111,10 +141,12 @@ class LlmConfig(_Config):
     cache: LlmCache = Field(default_factory=LlmCache)
     ladder: LlmLadder = Field(default_factory=LlmLadder)
     batch: LlmBatch = Field(default_factory=LlmBatch)
+    chat: LlmChat | None = Field(default=None, description="null: Nebula's chat is not set up")
 
     @model_validator(mode="after")
     def _models_priced(self) -> "LlmConfig":
-        unpriced = {m for m in self.models.all() if m not in self.prices}
+        chat_models = {m.id for m in self.chat.models} if self.chat else set[str]()
+        unpriced = {m for m in self.models.all() | chat_models if m not in self.prices}
         if unpriced:
             raise ValueError(f"no price for {sorted(unpriced)}")
         if self.cache.context_ttl == "1h":
