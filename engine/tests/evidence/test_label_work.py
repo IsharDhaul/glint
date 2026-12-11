@@ -91,12 +91,12 @@ def test_each_work_kind_reaches_the_gateway(
 @pytest.mark.parametrize(
     ("work", "spent", "step"),
     [
-        (Work.SCHEDULED, 40.0, None),  # scheduled work runs at reduce …
-        (Work.SCHEDULED, 48.0, "essential"),  # … and stops at essential
-        (Work.REVIEW, 40.0, "reduce"),  # a routine review's label stops at reduce
-        (Work.REVIEW_TRIGGERED, 40.0, None),
-        (Work.REVIEW_TRIGGERED, 48.0, "essential"),
-        (Work.REQUESTED, 48.0, None),  # a person's: never
+        (Work.SCHEDULED, 80.0, None),  # scheduled work runs at reduce …
+        (Work.SCHEDULED, 96.0, "essential"),  # … and stops at essential
+        (Work.REVIEW, 80.0, "reduce"),  # a routine review's label stops at reduce
+        (Work.REVIEW_TRIGGERED, 80.0, None),
+        (Work.REVIEW_TRIGGERED, 96.0, "essential"),
+        (Work.REQUESTED, 96.0, None),  # a person's: never
     ],
 )
 def test_a_label_is_held_back_at_its_work_s_step_with_its_reason(
@@ -133,7 +133,7 @@ def test_a_review_reads_a_held_label_s_filing_as_unread(
     """Through the review's evidence source: the hold is a note with its reason, and the filing
     stays unread, so the next review reads it again."""
     gw = replay_gateway(tmp_path)
-    spend(gw.user_db, 48.0, at=NOW)
+    spend(gw.user_db, 96.0, at=NOW)
     source = SecEvidence(paths=evidence_paths, prices=price_book(), labeller=gw, sec=_no_gateway)
     found = source.items("ADBE", SINCE, run_id="review", work=Work.REVIEW_TRIGGERED)
     assert Q3 in found.incomplete
@@ -150,7 +150,7 @@ def test_a_person_s_glint_evidence_is_never_held_back(
 ) -> None:
     """At the essential step, where only work a person started runs, `glint evidence` labels."""
     gw = replay_gateway(tmp_path / "llm")
-    spend(gw.user_db, 48.0, at=NOW)
+    spend(gw.user_db, 96.0, at=NOW)
     seen = _spy(gw)
 
     def fixed_calendar(_paths: Paths) -> Calendar:

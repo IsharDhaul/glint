@@ -10,7 +10,7 @@ Thresholds are `ladder.reduce_usd` and `ladder.essential_usd` in `config/llm.yam
 - **essential** (at or above `essential_usd`): only work a person started runs, such as a debate
   started from the room page, a research report or a pitch.
 
-The caps themselves ($50 a month, $1 a run) are unchanged and still enforced on every request; the
+The caps themselves ($100 a month, $1 a run) are unchanged and still enforced on every request; the
 ladder only decides which work is asked for before them. Work a person started is never held back.
 Each piece of work held back writes one insert-only `llm_ladder_events` row.
 """

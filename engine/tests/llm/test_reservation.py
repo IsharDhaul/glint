@@ -80,10 +80,10 @@ class Gate:
 def test_a_second_call_sees_the_first_ones_reservation(
     cfg: GatewayConfig, recordings: Path, user_db: UserDatabase, plant: Planter
 ) -> None:
-    """$50 minus 1.5 estimates spent: two concurrent calls can't both fit, and don't."""
+    """$100 minus 1.5 estimates spent: two concurrent calls can't both fit, and don't."""
     plant(GOOD, inputs=INPUTS)
     est = first_estimate(cfg)
-    spend(user_db, 50.0 - 1.5 * est)
+    spend(user_db, 100.0 - 1.5 * est)
     gate = Gate(ReplayTransport(recordings))
     gateway = Gateway(cfg, gate, user_db, clock=lambda: NOW)
 
@@ -93,7 +93,7 @@ def test_a_second_call_sees_the_first_ones_reservation(
     assert gate.entered.wait(5)  # the first call is in flight, its estimate reserved
     with closing(user_db.connect()) as con:
         in_flight = month_to_date(con, user_db.ensure().id, NOW)
-    assert in_flight == pytest.approx(50.0 - 0.5 * est)
+    assert in_flight == pytest.approx(100.0 - 0.5 * est)
 
     second = ask(gateway)  # same thread as the test: runs while the first is still waiting
     assert second.plain_reason is PlainReason.MONTHLY_BUDGET
@@ -104,7 +104,7 @@ def test_a_second_call_sees_the_first_ones_reservation(
     with closing(user_db.connect()) as con:
         settled = month_to_date(con, user_db.ensure().id, NOW)
     # The reservation settled to the actual cost (1,000 in + 100 out at Sonnet prices).
-    assert settled == pytest.approx(50.0 - 1.5 * est + 0.003)
+    assert settled == pytest.approx(100.0 - 1.5 * est + 0.003)
 
 
 def test_an_unexpected_error_after_sending_keeps_one_row_at_the_estimate(

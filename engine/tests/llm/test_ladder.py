@@ -22,9 +22,10 @@ GOOD = '{"note": "Revenue was $1.24B.", "conviction": 0.6}'
 T = Thresholds(reduce_usd=40.0, essential_usd=48.0)
 
 
-def test_config_sets_the_brief_thresholds() -> None:
+def test_config_sets_the_thresholds() -> None:
+    # 80% and 96% of the monthly budget, as WT-68's 40 and 48 were of 50.
     ladder = load_llm().ladder
-    assert (ladder.reduce_usd, ladder.essential_usd) == (40.0, 48.0)
+    assert (ladder.reduce_usd, ladder.essential_usd) == (80.0, 96.0)
 
 
 @pytest.mark.parametrize(
@@ -100,7 +101,7 @@ def test_below_the_ladder_every_kind_of_work_is_sent(
 def test_at_reduce_reviews_without_a_trigger_and_the_reflection_stop(
     cfg: GatewayConfig, user_db: UserDatabase, spy: Spy
 ) -> None:
-    spend(user_db, 40.0)
+    spend(user_db, 80.0)
     gw = Gateway(cfg, spy, user_db, clock=lambda: NOW)
     for w in (Work.REVIEW, Work.REFLECTION):
         result = ask(gw, w)
@@ -113,15 +114,15 @@ def test_at_reduce_reviews_without_a_trigger_and_the_reflection_stop(
         ("reduce", PURPOSE, "nightly"),
         ("reduce", PURPOSE, "nightly"),
     ]
-    assert rows[0]["spent_usd"] == 40.0 and rows[0]["threshold_usd"] == 40.0
+    assert rows[0]["spent_usd"] == 80.0 and rows[0]["threshold_usd"] == 80.0
     assert rows[0]["month"] == "2026-12-01"
 
 
 def test_at_essential_only_work_a_person_started_runs(
     cfg: GatewayConfig, user_db: UserDatabase, spy: Spy
 ) -> None:
-    spend(user_db, 30.0)
-    spend(user_db, 18.5)  # $48.50 this month
+    spend(user_db, 60.0)
+    spend(user_db, 36.5)  # $96.50 this month
     gw = Gateway(cfg, spy, user_db, clock=lambda: NOW)
     held = [w for w in Work if ask(gw, w).plain_reason is PlainReason.SPEND_LADDER]
     assert set(held) == set(Work) - {Work.REQUESTED}
@@ -135,7 +136,7 @@ def test_at_essential_only_work_a_person_started_runs(
 def test_last_months_spend_doesnt_count(
     cfg: GatewayConfig, user_db: UserDatabase, spy: Spy
 ) -> None:
-    spend(user_db, 49.0, at=datetime(2026, 11, 30, 23, 0, tzinfo=UTC))
+    spend(user_db, 99.0, at=datetime(2026, 11, 30, 23, 0, tzinfo=UTC))
     gw = Gateway(cfg, spy, user_db, clock=lambda: NOW)
     assert ask(gw, Work.REFLECTION).ok
 
@@ -143,7 +144,7 @@ def test_last_months_spend_doesnt_count(
 def test_a_caller_can_skip_a_whole_unit_before_building_a_prompt(
     cfg: GatewayConfig, user_db: UserDatabase
 ) -> None:
-    spend(user_db, 45.0)
+    spend(user_db, 90.0)
     gw = Gateway(cfg, None, user_db, clock=lambda: NOW)
     held = gw.hold(Work.REFLECTION, purpose="reflection", ref_kind="fund", ref_id="f1")
     assert held is not None and held.step is LadderStep.REDUCE
@@ -153,7 +154,7 @@ def test_a_caller_can_skip_a_whole_unit_before_building_a_prompt(
 
 
 def test_held_events_are_insert_only(cfg: GatewayConfig, user_db: UserDatabase) -> None:
-    spend(user_db, 45.0)
+    spend(user_db, 90.0)
     Gateway(cfg, None, user_db, clock=lambda: NOW).hold(Work.REVIEW)
     with closing(user_db.connect()) as con, pytest.raises(sqlite3.DatabaseError):
         con.execute("DELETE FROM llm_ladder_events")
@@ -162,7 +163,7 @@ def test_held_events_are_insert_only(cfg: GatewayConfig, user_db: UserDatabase) 
 def test_the_caps_still_apply_to_requested_work(
     cfg: GatewayConfig, user_db: UserDatabase, spy: Spy
 ) -> None:
-    spend(user_db, 49.9999)
+    spend(user_db, 99.9999)
     gw = Gateway(cfg, spy, user_db, clock=lambda: NOW)
     assert ask(gw, Work.REQUESTED).plain_reason is PlainReason.MONTHLY_BUDGET
 

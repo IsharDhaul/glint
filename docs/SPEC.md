@@ -1004,7 +1004,7 @@ NEXT_PUBLIC_GLINT_MOCK=0              # 1 = synthetic data with banner
 
 # Models (optional). Without a key, the model sections show the plain view and say why.
 # Unset values fall back to config/llm.yaml (roles claude-sonnet-5-5 / claude-haiku-5-5,
-# budget $50 a month and $1.00 a run); set these only to override it.
+# budget $100 a month and $1.00 a run); set these only to override it.
 ANTHROPIC_API_KEY=
 GLINT_LLM_MODEL=                      # reasoning role
 GLINT_LLM_FAST_MODEL=                 # classification role

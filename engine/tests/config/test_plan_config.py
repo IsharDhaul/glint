@@ -25,7 +25,7 @@ def test_llm_config_loads_with_every_role_priced() -> None:
     cfg = load_llm()
     assert cfg.models.roles()[ModelRole.REASONING] == "claude-sonnet-5-5"
     assert cfg.models.roles()[ModelRole.FAST] == "claude-haiku-5-5"
-    assert cfg.budget.monthly_usd == 50 and cfg.budget.run_usd == 1.00
+    assert cfg.budget.monthly_usd == 100 and cfg.budget.run_usd == 1.00
     assert cfg.retry.max_attempts == 2
 
 
@@ -33,7 +33,7 @@ def test_llm_cost_levers_are_validated() -> None:
     # WT-68's contract: every model named needs a price, a one-hour cache needs a one-hour write
     # price, and the ladder's steps rise and stay within the monthly budget.
     base = load_llm().model_dump(mode="json")
-    assert (base["ladder"]["reduce_usd"], base["ladder"]["essential_usd"]) == (40.0, 48.0)  # WT-68
+    assert (base["ladder"]["reduce_usd"], base["ladder"]["essential_usd"]) == (80.0, 96.0)  # WT-68
     bare = {k: v for k, v in base.items() if k not in ("ladder", "batch", "cache")}
     assert LlmConfig.model_validate(bare).ladder.reduce_usd is None  # the new blocks are optional
 
@@ -46,7 +46,7 @@ def test_llm_cost_levers_are_validated() -> None:
     no_1h = {m: {**p, "cache_write_1h_per_mtok": None} for m, p in base["prices"].items()}
     bad({"prices": no_1h, "cache": {"context_ttl": "1h"}}, "one-hour write price")
     bad({"ladder": {"reduce_usd": 48, "essential_usd": 40}}, "below")
-    bad({"ladder": {"reduce_usd": 40, "essential_usd": 60}}, "monthly budget")
+    bad({"ladder": {"reduce_usd": 40, "essential_usd": 120}}, "monthly budget")
     bad({"batch": {"price_fraction": 1.5}}, "price_fraction")
 
 

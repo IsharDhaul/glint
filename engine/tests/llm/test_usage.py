@@ -85,7 +85,7 @@ def test_summary_counts_this_month_for_this_owner(
         ("research_narrative", 3, 0.25),
         ("agent_turn", 1, 0.15),
     ]
-    assert (u.monthly_budget_usd, u.run_budget_usd, u.warn_fraction) == (50.0, 1.0, 0.8)
+    assert (u.monthly_budget_usd, u.run_budget_usd, u.warn_fraction) == (100.0, 1.0, 0.8)
     assert u.model_available  # replay mode reaches recordings
     assert u.build_id is None
 
@@ -107,7 +107,7 @@ def test_get_usage(api: tuple[TestClient, UserDatabase], monkeypatch: pytest.Mon
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["spent_usd"] == pytest.approx(0.13) and body["calls"] == 1
-    assert body["monthly_budget_usd"] == 50.0 and body["warn_fraction"] == 0.8
+    assert body["monthly_budget_usd"] == 100.0 and body["warn_fraction"] == 0.8
     assert body["by_purpose"] == [
         {"purpose": "research_narrative", "calls": 1, "cost_usd": pytest.approx(0.13)}
     ]
@@ -126,7 +126,7 @@ def test_cli_usage(db_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         record_call(con, call(db.ensure().id, "research_narrative", 0.1342, at=datetime.now(UTC)))
     result = runner.invoke(app, ["llm", "usage"])
     assert result.exit_code == 0, result.output
-    assert "$0.1342 of $50.00 (0.3%)" in result.output
+    assert "$0.1342 of $100.00 (0.1%)" in result.output
     assert "1 calls, 0 answered from Glint's answer cache" in result.output
     assert "research_narrative" in result.output
     assert "Model: off (no ANTHROPIC_API_KEY)" in result.output

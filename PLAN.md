@@ -37,7 +37,7 @@ Agreed with Ishar on 2 Dec 2026:
 | D7 | Hard limits are code. The model writes prose and picks assumptions and sizes within configured ranges; code computes every number and enforces every limit. |
 | D8 | Autonomous mode is earned: it can be switched on only after at least 90 days of human-approved decisions and at least 20 decisions with a 30-day review. A −15% drawdown switches the fund back to human mode. |
 | D9 | No transcript purchase. The stress detector is built and tested on fictional transcripts about fictional companies. It's a reading aid; agents don't see a stress score until a study on real transcripts says it predicts something. |
-| D10 | Claude API. $50 a month hard cap (set in the Anthropic Console and enforced in code). Tests replay recorded answers and cost nothing. |
+| D10 | Claude API. $100 a month hard cap (set in the Anthropic Console and enforced in code; $50 until 11 Dec 2026). Tests replay recorded answers and cost nothing. |
 | D11 | Forest and sand stay. Night (dark) is the default theme; Assay (light) is the other. The front end is rebuilt inside `web/`; the plumbing stays. **Amended 6 Dec 2026:** the design source of truth is `docs/design/HANDOFF.md` (Night tokens on a forest-green ground, one forest photograph per page; Assay undecided). Where they disagree, HANDOFF.md wins. |
 | D12 | Charts: Lightweight Charts for time series (with TradingView's attribution), visx for custom marks. Recharts goes once nothing uses it. |
 | D13 | A pitch deck is an export of the research digest (PPTX, plus a print layout for PDF), so deck and report can't disagree. |
@@ -146,7 +146,7 @@ State that changes (a proposal's status, the fund's mode, positions, cash) is de
 - **Three surfaces.** Research (reports): verdict phrases rejected. Fund (pitches, agent turns): verdicts allowed. Tool (natural-language screens, later): no company numbers sent at all.
 - **Grounding on every answer:** schema check; numbers only from inputs or the answer's own structured fields; every ticker resolved through the search index; one retry carrying the reason; then the plain view.
 - **Figures written once.** `engine/glint/llm/format.py` formats numbers exactly as `web/src/lib/format.ts` does (a parity test keeps them equal), so the figures a model reads match the page.
-- **Budget:** $50 a month and $1.00 per run, both enforced before a call is sent; warn at 80%; prices kept in `config/llm.yaml` with the date they were checked.
+- **Budget:** $100 a month ($50 until 11 Dec 2026) and $1.00 per run, both enforced before a call is sent; warn at 80%; prices kept in `config/llm.yaml` with the date they were checked.
 - **Prompt caching** for the digest that every debate turn re-reads.
 - **Tests replay recordings;** a missing recording fails the test.
 

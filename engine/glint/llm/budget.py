@@ -1,4 +1,4 @@
-"""The budget: $50 a month and $1.00 a run, both enforced before a request is sent (D10, D22).
+"""The budget: $100 a month and $1.00 a run, both enforced before a request is sent (D10, D22).
 
 Spend is the sum of `llm_calls.cost_usd`: month to date for the owner (calendar month, UTC), and
 for the run when the caller passes a `run_id`. Before every request the gateway estimates its

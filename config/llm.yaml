@@ -45,17 +45,19 @@ prices:
     checked: 2026-12-10
 
 budget:
-  monthly_usd: 50.00              # also set as the hard limit in the Anthropic Console (D10)
+  monthly_usd: 100.00             # also set as the hard limit in the Anthropic Console (D10);
+                                  # raised from 50 on 2026-12-11 for Nebula's chat (docs/nebula/CHAT.md)
   run_usd: 1.00                   # per run (D22)
   warn_fraction: 0.80
 
 # The spend ladder (WT-68): month-to-date spend at which optional work stops, so a nightly run
 # can't walk the month into the cap. reduce: holding reviews only for names with a trigger, no
 # weekly reflection. essential: only work a person starts (a debate from the room, research, a
-# pitch). Each piece of work held back writes an llm_ladder_events row.
+# pitch). Each piece of work held back writes an llm_ladder_events row. The steps sit at 80% and
+# 96% of the monthly budget, as they did at 40 and 48 of 50.
 ladder:
-  reduce_usd: 40.00
-  essential_usd: 48.00
+  reduce_usd: 80.00
+  essential_usd: 96.00
 
 # The Batch API (NEBULA.md N7): scheduled, independent calls only; the room you watch never
 # batches. price_fraction: a batched call pays 50% of list price on input and output
