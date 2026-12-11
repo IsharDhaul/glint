@@ -1,0 +1,183 @@
+"""One round of a conversation: what `Gateway.converse` sends, and what it hands back.
+
+    round = gateway.converse(
+        prompt=prompt, messages=history, tools=TOOLS, schema=Answer,
+        model="claude-sonnet-5-5", effort=ChatEffort.MEDIUM, run_id=reply_id, ref_id=chat_id,
+    )
+    if round.plain_reason is not None:   # a cap, a refusal, a cut-off: no blocks to keep
+        ...
+    history.append(round.assistant_message())   # exactly as the API returned it
+    if round.wants_tools:                        # answer every call, together, then ask again
+        ...
+    else:                                        # `round.text` is the answer's JSON
+        ...
+
+The gateway asks once and never loops: the loop, the tools and grounding are the caller's
+(docs/nebula/CHAT.md §3). docs/decisions/WT-70.md has the dated reasoning for the request:
+
+- **Tools** go out with `tool_choice: auto` and `strict: true`, sorted by name so the same set is
+  always the same bytes. A forced choice is a 400 on Sonnet 5.5 and Opus 5.5.
+- **Effort** is always sent (`output_config.effort`): the models' own defaults differ.
+- **Thinking** is left to the model (adaptive). Its blocks come back with empty text and a
+  signature, and go back unchanged: the caller appends `round.blocks` and never edits them.
+- **`system` and `tools` must be the same on every round of a conversation.** A thinking block is
+  tied to everything sent before it; change the system prompt or a tool and the API may refuse
+  the history. What changes between replies goes in a message at the end.
+"""
+
+import copy
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, cast
+
+from pydantic import BaseModel
+
+from glint.contracts.enums import ChatEffort
+from glint.llm.reasons import PlainReason
+from glint.llm.transport import LlmError, Request, Usage, output_schema
+
+Block = dict[str, Any]
+Message = dict[str, Any]
+
+CHAT_PURPOSE = "nebula_chat"
+"""The purpose a chat round is metered under, and its key in `max_tokens` (config/llm.yaml)."""
+
+_THINKING = frozenset({"thinking", "redacted_thinking"})
+
+
+class ChatRequestError(LlmError):
+    """A round that can't be asked as given (a model or effort the chat doesn't offer, no
+    messages, two tools with one name). Raised before anything is sent or reserved."""
+
+    code = "LLM_CHAT_REQUEST"
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    """A tool the model may call: its name, when to call it, and its input as a pydantic model.
+
+    The input model becomes a strict JSON schema (`additionalProperties: false`, every field
+    required), so a call's `input` always validates against the model.
+    """
+
+    name: str
+    description: str
+    input: type[BaseModel]
+
+    def param(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "input_schema": output_schema(self.input),
+            "strict": True,
+        }
+
+
+@dataclass(frozen=True)
+class Round:
+    """What one round gave: the API's blocks, or `plain_reason` and no blocks worth keeping."""
+
+    blocks: list[Block]  # every content block, in order, exactly as the API returned it
+    stop_reason: str | None
+    plain_reason: PlainReason | None
+    model: str
+    effort: ChatEffort
+    prompt_name: str
+    prompt_version: str
+    usage: Usage
+    cost_usd: float
+    call_id: str | None  # the llm_calls row; None when nothing was sent
+    budget_warning: bool = False
+    messages: list[str] = field(default_factory=list[str])
+
+    @property
+    def ok(self) -> bool:
+        return self.plain_reason is None
+
+    @property
+    def wants_tools(self) -> bool:
+        """The model stopped to call tools: answer every call in one user message, then ask
+        again."""
+        return self.ok and self.stop_reason == "tool_use"
+
+    @property
+    def tool_uses(self) -> list[Block]:
+        return [b for b in self.blocks if b.get("type") == "tool_use"]
+
+    @property
+    def text(self) -> str:
+        """The text blocks joined: on a round that ends the turn, the answer's JSON."""
+        return "".join(str(b.get("text", "")) for b in self.blocks if b.get("type") == "text")
+
+    def assistant_message(self) -> Message:
+        """The round as the next request's assistant turn, unchanged (thinking blocks included)."""
+        return {"role": "assistant", "content": copy.deepcopy(self.blocks)}
+
+
+def _content(message: Mapping[str, Any]) -> list[Block]:
+    """A message's content as blocks, with no cache marks: a string becomes one text block, so a
+    message is the same JSON on every round it is sent."""
+    content = message["content"]
+    if isinstance(content, str):
+        return [{"type": "text", "text": content}]
+    blocks = cast(list[Block], copy.deepcopy(list(content)))
+    for block in blocks:
+        block.pop("cache_control", None)
+    return blocks
+
+
+def chat_messages(messages: Sequence[Mapping[str, Any]]) -> list[Message]:
+    """The caller's messages as sent: copies, in order (the caller's own are never changed)."""
+    return [{**m, "content": _content(m)} for m in messages]
+
+
+def build_chat_request(
+    *,
+    model: str,
+    system: str,
+    messages: Sequence[Mapping[str, Any]],
+    tools: Sequence[ToolSpec],
+    schema: type[BaseModel],
+    effort: ChatEffort,
+    max_tokens: int,
+) -> Request:
+    """The exact body sent for one round. Pure: the same arguments give the same bytes, and a
+    round's request is the previous round's plus what was appended."""
+    if not messages:
+        raise ChatRequestError("a round needs at least one message")
+    names = [t.name for t in tools]
+    if len(set(names)) != len(names):
+        raise ChatRequestError(f"two tools share a name: {sorted(names)}")
+    request: Request = {
+        "model": model,
+        "max_tokens": max_tokens,
+        "system": [{"type": "text", "text": system}],
+        "messages": chat_messages(messages),
+        "output_config": {
+            "effort": effort.value,
+            "format": {"type": "json_schema", "schema": output_schema(schema)},
+        },
+    }
+    if tools:
+        request["tools"] = [t.param() for t in sorted(tools, key=lambda t: t.name)]
+        request["tool_choice"] = {"type": "auto"}
+    return request
+
+
+def without_thinking(messages: Sequence[Mapping[str, Any]]) -> list[Message]:
+    """The messages with every thinking block left out (text and tool calls stay).
+
+    For a conversation whose `system` or `tools` are no longer the ones its thinking was produced
+    under (a newer prompt version, a tool added since): sent as it is, the API may refuse it.
+    Leaving out all of the thinking is always allowed; leaving out some from the middle is not.
+    """
+    out: list[Message] = []
+    for m in messages:
+        content = m["content"]
+        if isinstance(content, str):
+            out.append(dict(m))
+            continue
+        kept = [copy.deepcopy(b) for b in content if b.get("type") not in _THINKING]
+        if kept:
+            out.append({**m, "content": kept})
+    return out

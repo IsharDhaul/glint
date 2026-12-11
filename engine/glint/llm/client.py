@@ -1,4 +1,5 @@
-"""`Gateway.complete`: the one way any Glint code asks a model for anything (PLAN.md §4.5).
+"""`Gateway.complete`: the way Glint code asks a model for one answer (PLAN.md §4.5).
+`Gateway.converse`, at the end, asks one round of a conversation with tools (`glint.llm.chat`).
 
     result = gateway.complete(
         purpose="research_narrative", prompt=prompt, inputs={...}, schema=Narrative,
@@ -23,17 +24,16 @@ The request (docs/decisions/WT-21.md has the dated reasoning):
 import json
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import StrEnum
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
 from glint.contracts.config import ModelPrice
-from glint.contracts.enums import LlmMode, LlmSurface, ModelRole
+from glint.contracts.enums import ChatEffort, LlmMode, LlmSurface, ModelRole
 from glint.contracts.llm import GroundingResult
 from glint.contracts.user import LlmCallRow, LlmLadderEventRow
 from glint.core.log import get_logger, log_event
@@ -49,14 +49,20 @@ from glint.llm.budget import (
     run_spent,
 )
 from glint.llm.cache import AnswerCache, cache_key
+from glint.llm.chat import CHAT_PURPOSE, ChatRequestError, Round, ToolSpec, build_chat_request
 from glint.llm.config import GatewayConfig
 from glint.llm.grounding import GroundingRules, TickerResolver, check, numeric_inputs
 from glint.llm.ladder import Hold, Work
 from glint.llm.metering import record_call, update_call
 from glint.llm.prompts import Prompt
+from glint.llm.reasons import PlainReason  # callers import it from here, as before
 from glint.llm.transport import (
     ZERO_USAGE,
+    BlockResponse,
+    ChatTransport,
+    LlmError,
     ModelCallError,
+    ModelCallUncertainError,
     RawResponse,
     Request,
     Transport,
@@ -69,19 +75,6 @@ from glint.user.db import UserDatabase, new_id
 log = get_logger("glint.llm")
 
 CacheTtl = Literal["5m", "1h"]
-
-
-class PlainReason(StrEnum):
-    """Why an answer was replaced by the plain view. Callers show it ("the model is off: …")."""
-
-    NO_API_KEY = "no_api_key"
-    MONTHLY_BUDGET = "monthly_budget"
-    RUN_BUDGET = "run_budget"
-    UNPRICED = "unpriced"  # no price in config/llm.yaml for this model or prompt size
-    REFUSAL = "refusal"
-    MODEL_ERROR = "model_error"
-    GROUNDING_FAILED = "grounding_failed"
-    SPEND_LADDER = "spend_ladder"  # optional work held back near the monthly cap (WT-68)
 
 
 @dataclass(frozen=True)
@@ -220,6 +213,47 @@ class PreparedCall:
             retry_feedback=feedback,
             ttl=self.ttl,
         )
+
+
+class _Metered(Protocol):
+    """What a call's `llm_calls` row and its reservation need to know about it: an answer
+    (`PreparedCall`) and a chat round (`ChatCall`) are metered by the same code."""
+
+    @property
+    def purpose(self) -> str: ...
+    @property
+    def prompt(self) -> Prompt: ...
+    @property
+    def surface(self) -> LlmSurface: ...
+    @property
+    def model_role(self) -> ModelRole: ...
+    @property
+    def model(self) -> str: ...
+    @property
+    def owner_id(self) -> str: ...
+    @property
+    def run_id(self) -> str | None: ...
+    @property
+    def ref_kind(self) -> str | None: ...
+    @property
+    def ref_id(self) -> str | None: ...
+
+
+@dataclass(frozen=True)
+class ChatCall:
+    """One round of a conversation, resolved (the checked model and effort, max_tokens, owner)."""
+
+    purpose: str
+    prompt: Prompt
+    surface: LlmSurface
+    model_role: ModelRole
+    model: str
+    effort: ChatEffort
+    max_tokens: int
+    owner_id: str
+    run_id: str | None
+    ref_kind: str | None
+    ref_id: str | None
 
 
 @dataclass
@@ -645,9 +679,7 @@ class Gateway:
             messages=[message] if message else [],
         )
 
-    def _row(
-        self, call: PreparedCall, tally: _Tally, grounding: GroundingResult | None
-    ) -> LlmCallRow:
+    def _row(self, call: _Metered, tally: _Tally, grounding: GroundingResult | None) -> LlmCallRow:
         """The call's one `llm_calls` row as it stands: known cost plus any reservation."""
         assert tally.row_id is not None and tally.created_at is not None
         return LlmCallRow(
@@ -676,7 +708,7 @@ class Gateway:
             batch_id=tally.batch_id,
         )
 
-    def _settle(self, call: PreparedCall, tally: _Tally, grounding: GroundingResult | None) -> None:
+    def _settle(self, call: _Metered, tally: _Tally, grounding: GroundingResult | None) -> None:
         with closing(self.user_db.connect()) as con:
             update_call(con, self._row(call, tally, grounding))
 
@@ -684,7 +716,7 @@ class Gateway:
         self,
         price: ModelPrice | None,
         request: Request,
-        call: PreparedCall,
+        call: _Metered,
         tally: _Tally,
         price_fraction: float = 1.0,
     ) -> BudgetCheck:
@@ -723,6 +755,139 @@ class Gateway:
                 con.execute("ROLLBACK")
                 raise
         return budget
+
+    # --- a conversation with tools (WT-70; glint.llm.chat) ------------------------------------
+
+    def converse(
+        self,
+        *,
+        prompt: Prompt,
+        messages: Sequence[Mapping[str, Any]],
+        tools: Sequence[ToolSpec],
+        schema: type[BaseModel],
+        model: str,
+        effort: ChatEffort | str,
+        run_id: str | None = None,
+        ref_id: str | None = None,
+        ref_kind: str = "conversation",
+        purpose: str = CHAT_PURPOSE,
+    ) -> Round:
+        """Ask one round of a conversation, and never a second: the loop is the caller's.
+
+        `prompt.system` is the system prompt, `messages` the conversation so far in the API's own
+        shape (assistant turns exactly as earlier rounds returned them), `tools` what the model
+        may call, `schema` the final answer's shape. `model` must be one of `chat.models` and
+        `effort` one of `chat.efforts` (config/llm.yaml), or the round is refused before anything
+        is sent (`ChatRequestError`).
+
+        The round is reserved against the monthly cap and, with the caller's `run_id`, the run
+        cap, exactly as `complete` reserves, and writes one `llm_calls` row. A cap that stops it
+        comes back as `plain_reason`; nothing raises. It is work a person started, so the spend
+        ladder never holds it, and neither the answer cache nor a batch is involved: a round's
+        answer depends on a history no cache key holds, and a person is waiting for it.
+        Grounding is the caller's too: `Round.text` is checked with `glint.llm.grounding.check`.
+        """
+        if model not in self.cfg.chat_models:
+            offered = ", ".join(self.cfg.chat_models) or "none: the chat block is not set"
+            raise ChatRequestError(f"model {model!r} is not one of chat.models ({offered})")
+        try:
+            level = ChatEffort(effort)
+        except ValueError:
+            raise ChatRequestError(f"effort {effort!r} is not one of Anthropic's levels") from None
+        if level not in self.cfg.chat_efforts:
+            offered = ", ".join(e.value for e in self.cfg.chat_efforts)
+            raise ChatRequestError(f"effort {level.value!r} is not one of chat.efforts ({offered})")
+        call = ChatCall(
+            purpose=purpose,
+            prompt=prompt,
+            surface=LlmSurface.RESEARCH,  # the chat is research, not the fund (CHAT.md C2)
+            model_role=self.cfg.role_of(model),
+            model=model,
+            effort=level,
+            max_tokens=self._max_tokens(purpose),
+            owner_id=self.user_db.ensure().id,
+            run_id=run_id,
+            ref_kind=ref_kind,
+            ref_id=ref_id,
+        )
+        request = build_chat_request(
+            model=model,
+            system=prompt.system,
+            messages=messages,
+            tools=tools,
+            schema=schema,
+            effort=level,
+            max_tokens=call.max_tokens,
+        )
+        tally = _Tally()
+        transport = self.transport
+        if transport is None:
+            return self._round(call, tally, None, PlainReason.NO_API_KEY, "no ANTHROPIC_API_KEY")
+        if not isinstance(transport, ChatTransport):
+            raise LlmError(f"{type(transport).__name__} can't hold a conversation (no send_blocks)")
+        try:
+            return self._one_round(call, request, tally, transport)
+        except BaseException:
+            # As in `_ask`: after a send, the row keeps the reserved estimate (billing unknown).
+            if tally.row_id is not None:
+                self._settle(call, tally, None)
+            raise
+
+    def _one_round(
+        self, call: ChatCall, request: Request, tally: _Tally, transport: ChatTransport
+    ) -> Round:
+        price = self.cfg.prices.get(call.model)
+        budget = self._reserve(price, request, call, tally)
+        tally.warned = budget.warn
+        if budget.verdict is not Verdict.OK:
+            return self._round(call, tally, None, _BUDGET_REASONS[budget.verdict], budget.message)
+        if budget.warn:
+            log_event(log, "llm_budget_warning", month_usd=budget.month_usd)
+        tally.attempts = 1
+        started = time.perf_counter()
+        try:
+            raw = transport.send_blocks(request)
+        except ModelCallUncertainError as exc:
+            # Lost in transit: it may have been answered and billed, so the estimate is its cost.
+            tally.cost, tally.pending = tally.pending, 0.0
+            return self._round(call, tally, None, PlainReason.MODEL_ERROR, str(exc))
+        except ModelCallError as exc:
+            tally.pending = 0.0  # a request the API refused isn't billed
+            return self._round(call, tally, None, PlainReason.MODEL_ERROR, str(exc))
+        finally:
+            tally.latency_s += time.perf_counter() - started
+        assert price is not None  # the budget check refuses an unpriced model
+        tally.usage = raw.usage
+        tally.cost = actual_cost(price, raw.usage)
+        tally.pending = 0.0
+        return self._round(call, tally, raw, None, None)
+
+    def _round(
+        self,
+        call: ChatCall,
+        tally: _Tally,
+        raw: BlockResponse | None,
+        reason: PlainReason | None,
+        message: str | None,
+    ) -> Round:
+        if reason is not None:
+            log_event(log, "llm_plain", purpose=call.purpose, reason=reason.value, detail=message)
+        if tally.row_id is not None:
+            self._settle(call, tally, None)  # `grounded` stays null: the caller grounds the answer
+        return Round(
+            blocks=list(raw.blocks) if raw is not None and reason is None else [],
+            stop_reason=raw.stop_reason if raw is not None else None,
+            plain_reason=reason,
+            model=call.model,
+            effort=call.effort,
+            prompt_name=call.prompt.name,
+            prompt_version=call.prompt.version,
+            usage=tally.usage,
+            cost_usd=tally.cost,
+            call_id=tally.row_id,
+            budget_warning=tally.warned,
+            messages=[message] if message else [],
+        )
 
     def _max_tokens(self, purpose: str) -> int:
         try:
