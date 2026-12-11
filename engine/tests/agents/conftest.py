@@ -37,8 +37,10 @@ from glint.fund import engine, ledger
 from glint.fund import store as funds
 from glint.fund.clock import ReplayClock
 from glint.fund.prices import PriceBook, Series
+from glint.llm.batch import BatchRun
 from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
+from glint.llm.ladder import Work
 from glint.llm.transport import RawResponse, Request, Usage
 from glint.research.service import make_report
 from glint.research.store import get_digest
@@ -297,6 +299,7 @@ class PlantedEvidence:
     notes: tuple[str, ...] = ()
     incomplete: frozenset[str] = frozenset()  # accessions whose text "couldn't be read" yet
     items_calls: int = 0
+    works: list[Work] = field(default_factory=list[Work])  # the Work each `items` call carried
 
     def filings(self, ticker: str, since: date) -> list[tr.Filing]:
         return [
@@ -305,8 +308,17 @@ class PlantedEvidence:
             if i.kind is EvidenceKind.FILING and i.filing_date >= since
         ]
 
-    def items(self, ticker: str, since: date, *, run_id: str | None) -> ins.Evidence:
+    def items(
+        self,
+        ticker: str,
+        since: date,
+        *,
+        run_id: str | None,
+        work: Work = Work.REQUESTED,
+        labels: BatchRun | None = None,
+    ) -> ins.Evidence:
         self.items_calls += 1
+        self.works.append(work)
         found = tuple(i for i in self.planted if i.filing_date >= since)
         return ins.Evidence(found, self.notes, self.incomplete)
 

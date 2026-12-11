@@ -6,7 +6,11 @@
    the broker's calendar).
 3. An 8-K's documents are fetched once through `core/http.py` into `raw/sec-text` (`fetch.py`);
    its press release is found by content (`release.py`), and its guidance sentences labelled by
-   the fast model when a model gateway is given (`guidance.py`).
+   the fast model when a model gateway is given (`guidance.py`), as the caller's `Work` (a
+   person's `glint evidence` is `requested` and never held back by the spend ladder). Given a
+   `BatchRun` not yet submitted, each label call is queued in it instead (the report is then a
+   collection pass: its releases say `queued in a batch` and it is thrown away), and the same
+   call asked after the batch ends takes the batch's answer, grounded as a live one.
 4. A 10-K's risk headings are compared with the previous 10-K's (`risk.py`), both extracted by
    WT-24's `filingtext`.
 
@@ -35,7 +39,13 @@ from glint.evidence.fetch import (
     press_release,
 )
 from glint.evidence.filings import FilingEvent, filings_since, page_events, previous_annual
-from glint.evidence.guidance import GuidanceAnswer, Labelling, label_release
+from glint.evidence.guidance import (
+    GuidanceAnswer,
+    Labelling,
+    collecting,
+    label_release,
+    queue_release,
+)
 from glint.evidence.models import (
     EvidenceItem,
     EvidenceKind,
@@ -58,8 +68,13 @@ from glint.filingtext.models import FilingText
 from glint.filingtext.service import Company, FilingTextError, extract_folder
 from glint.filingtext.service import resolve_company as _resolve_company
 from glint.ingest.sec.download import latest_folder
+from glint.llm.batch import BatchRun
 from glint.llm.client import Completion, Gateway
+from glint.llm.ladder import Work
 from glint.llm.prompts import Prompt
+
+BATCH_QUEUED = "queued in a batch: labelled once the batch ends"
+"""A label run's reason in a collection pass's report, which is thrown away (never shown)."""
 
 
 class EvidenceError(FilingTextError):
@@ -181,6 +196,7 @@ def label_press_release(
     cfg: EvidenceConfig,
     prompt: Prompt | None = None,
     run_id: str | None = None,
+    work: Work = Work.REQUESTED,
 ) -> tuple[Labelling, Completion[GuidanceAnswer]]:
     """One model call over the release's units: the same inputs from `glint evidence`, the eval
     and the recording suite, so a recording or an eval score is about what the command sends."""
@@ -196,6 +212,34 @@ def label_press_release(
         rules=cfg.guidance,
         prompt=prompt,
         run_id=run_id,
+        ref_id=f"{accession}/{document.name}",
+        work=work,
+    )
+
+
+def queue_press_release(
+    batch: BatchRun,
+    release: PressRelease,
+    *,
+    company: str,
+    form: str,
+    accession: str,
+    cfg: EvidenceConfig,
+    work: Work,
+) -> bool:
+    """Queue in `batch` exactly the call `label_press_release` makes (the same request, so the
+    batch's answer is the one the later call takes). False: it won't batch (see `queue_release`)."""
+    doc, document = release.doc, release.choice.document
+    if doc is None or document is None:
+        raise EvidenceError(f"{accession}: no press release to label")
+    return queue_release(
+        batch,
+        company=company,
+        document=f"{document.type} of {form}",
+        text=doc.text,
+        units=release.units(cfg),
+        rules=cfg.guidance,
+        work=work,
         ref_id=f"{accession}/{document.name}",
     )
 
@@ -245,6 +289,8 @@ def current_report_items(
     labeller: Gateway | None,
     run_id: str | None = None,
     no_llm_reason: str = "no model gateway (--no-llm)",
+    work: Work = Work.REQUESTED,
+    batch: BatchRun | None = None,
 ) -> None:
     release = press_release(fetched, cfg)
     choice, doc = release.choice, release.doc
@@ -295,6 +341,14 @@ def current_report_items(
     if labeller is None:
         out.labels.append(_label_run(f, name, None, no_llm_reason))
         return
+    if collecting(batch, work):
+        assert batch is not None
+        queue_press_release(
+            batch, release, company=company.name, form=f.form, accession=f.accession, cfg=cfg,
+            work=work,
+        )  # fmt: skip
+        out.labels.append(_label_run(f, name, None, BATCH_QUEUED))
+        return
     lab, _ = label_press_release(
         labeller,
         release,
@@ -303,6 +357,7 @@ def current_report_items(
         accession=f.accession,
         cfg=cfg,
         run_id=run_id,
+        work=work,
     )
     out.labels.append(_label_run(f, name, lab, None))
     for sp in lab.spans:
@@ -464,9 +519,15 @@ async def build_report(
     text_cfg: FilingTextConfig | None = None,
     run_id: str | None = None,
     no_llm_reason: str = "no model gateway (--no-llm)",
+    work: Work = Work.REQUESTED,
+    batch: BatchRun | None = None,
 ) -> EvidenceReport:
     """Every evidence item for `ticker` since `since`. `sec` makes the SEC gateway; it is opened
-    only when a document still has to be fetched."""
+    only when a document still has to be fetched.
+
+    `work` is what the label calls are part of (the default: a person asked, so the spend
+    ladder never holds them back). `batch`, not yet submitted: the label calls are queued in it
+    and the report is a collection pass (see the module's note)."""
     cfg = cfg or load_config()
     text_cfg = text_cfg or load_text_config()
     company = resolve_company(ticker, paths)
@@ -509,6 +570,8 @@ async def build_report(
                 labeller=labeller,
                 run_id=run_id,
                 no_llm_reason=no_llm_reason,
+                work=work,
+                batch=batch,
             )
         elif f.form in cfg.filings.annual_forms:
             prev = previous[f.accession]

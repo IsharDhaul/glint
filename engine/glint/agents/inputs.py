@@ -58,6 +58,8 @@ from glint.fund.prices import PriceBook
 from glint.fund.reviews import parse_trigger
 from glint.fund.store import FundRecord
 from glint.llm import format as fmt
+from glint.llm.batch import BatchRun
+from glint.llm.ladder import Work
 from glint.research.digest import Digest
 from glint.research.narrative import model_view
 
@@ -501,9 +503,20 @@ class EvidenceSource(Protocol):
         from. Fetches no document and asks no model: this is all the triggers read."""
         ...
 
-    def items(self, ticker: str, since: date, *, run_id: str | None) -> Evidence:
+    def items(
+        self,
+        ticker: str,
+        since: date,
+        *,
+        run_id: str | None,
+        work: Work = Work.REQUESTED,
+        labels: BatchRun | None = None,
+    ) -> Evidence:
         """The same filings as evidence items with their text. May fetch documents and ask the
-        fast model which press-release sentences are about the outlook."""
+        fast model which press-release sentences are about the outlook, as `work` (the room's:
+        the spend ladder may hold a label back, and it then stays unlabelled with its reason).
+        `labels`, a batch not yet submitted: the label calls are queued in it instead, and what
+        comes back is a collection pass, to be thrown away."""
         ...
 
 

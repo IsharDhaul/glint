@@ -32,6 +32,7 @@ from glint.contracts.enums import (
 from glint.contracts.room import ProposalRequest
 from glint.evidence.models import GuidanceLabel
 from glint.fund import store as funds
+from glint.llm.ladder import Work
 from glint.llm.transport import Request
 from tests.agents.conftest import (
     NOT_TOLD,
@@ -475,3 +476,31 @@ def test_the_review_answer_format_is_its_own(held: Held) -> None:
                          "cited_evidence", "p_thesis", "key_unknowns"}  # fmt: skip
     sent = json.loads(schema)["format"]["schema"]
     assert list(sent["properties"])[:5] == ["criteria", "ticker", "whats_new", "hold", "trade"]
+
+
+# --- The evidence is read as the review's own work (the spend ladder, WT-68) ----------------------
+
+
+def test_a_review_reads_its_evidence_as_its_own_work(held: Held) -> None:
+    """A routine look asks for its labels as `review`, a look a trigger started as
+    `review_triggered`, so the ladder holds a label back exactly when it would hold the review."""
+    h = held
+    h.go(due_session(h))
+    say_review(h.s.transport, "trade", trade_answer(h.s.ticker, claim(h.s), "sell", 0.0))
+    review_run(h.room)
+    assert h.evidence.works == [Work.REVIEW]
+    fill = h.room.prices.close(h.s.ticker, h.filled)
+    assert fill is not None
+    later = due_session(h, due_session(h))
+    h.room.prices = with_closes(
+        h.room.prices,
+        h.s.ticker,
+        flat_from(h.room.prices, h.s.ticker, h.session(later), fill * 0.8),
+    )
+    h.go(later + 1)
+    say_review(h.s.transport, "trade", trade_answer(h.s.ticker, claim(h.s), "sell", 0.0))
+    h.s.transport.say(AgentRole.RISK, risk_answer(0.0))
+    h.s.transport.say(AgentRole.PM, pm_answer("approve", 0.0))
+    review_run(h.room)
+    assert h.evidence.works == [Work.REVIEW, Work.REVIEW_TRIGGERED]
+    assert h.room.work is Work.REQUESTED  # the room goes back to work a person starts
