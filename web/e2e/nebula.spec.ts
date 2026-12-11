@@ -108,6 +108,29 @@ test.describe("desktop", () => {
     await expect(page.getByRole("region", { name: "Your decision" })).toBeVisible();
   });
 
+  test("a holding's next review: the engine's reason with no date on /fund, and under 'Why this review' in the room", async ({ page }) => {
+    // The illustrative fund's orders have no decision on record, so the engine gives every holding
+    // no date, with its reason (web/mocks/fund_next_reviews.json). Nothing on the page makes one up.
+    await page.goto("/fund?mock=ok");
+    const fold = page.locator('[data-next-review-fold="SYN0003"]');
+    const open = fold.getByRole("button", { name: "Next review of SYN0003" });
+    await open.focus();
+    await page.keyboard.press("Enter");
+    const next = fold.locator('[data-next-review="SYN0003"]');
+    await expect(next).toContainText("Next review: no date");
+    await expect(next).toContainText("Held with no decision on record: nothing to review it by.");
+    await expect(next).not.toContainText(/\d{4}-\d{2}-\d{2}/);
+    // The holding with a thesis carries it in its thesis panel, after the last review.
+    const thesis = page.locator('[data-thesis="SYN0001"]');
+    await thesis.getByRole("button", { name: "Nebula's thesis on SYN0001" }).click();
+    await expect(thesis.locator('[data-next-review="SYN0001"]')).toContainText("Next review: no date");
+    await axe(page, "/fund with the next review open");
+    // In the room, a review of a name the fund doesn't hold now says it has no next review.
+    await page.goto(`/fund/room/${REVIEW_TRADE}?mock=ok`);
+    const why = page.getByRole("region", { name: "Why this review" });
+    await expect(why.locator('[data-next-review="ADBE"]')).toContainText("doesn't list ADBE: it lists the fund's holdings only, so ADBE has no next review.");
+  });
+
   test("there is no lessons queue until WT-67", async ({ page }) => {
     const res = await page.goto("/fund/lessons?mock=ok");
     expect(res?.status()).toBe(404);

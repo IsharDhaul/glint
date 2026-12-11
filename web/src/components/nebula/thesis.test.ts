@@ -76,11 +76,14 @@ describe("a holding's thesis", () => {
     expect(text).toContain(`good case ${formatFrac(0.3)}, bad case ${formatFrac(-0.25)} Nebula's estimates`);
     expect(text).toContain("Sell if it falls 25.0% from cost");
     expect(text).toContain("Last reviewed");
-    expect(text).not.toMatch(/Next review/); // no API returns it yet ("the next review reads it" is a kill criterion)
+    expect(text).not.toMatch(/Next review:/); // nothing until the engine's next review is read (nextReview.test.ts)
   });
 
-  it("is absent when nothing on the name states a thesis", () => {
-    expect(renderWith(createElement(HoldingThesis, { ticker: "SYN0003" }), cache())).toBe("");
+  it("has no thesis panel when nothing on the name states a thesis, only the next review's fold", () => {
+    const html = renderWith(createElement(HoldingThesis, { ticker: "SYN0003" }), cache());
+    expect(html).not.toContain("data-thesis");
+    expect(html).toContain('data-next-review-fold="SYN0003"');
+    expect(textOf(html)).toBe("Next review of SYN0003");
   });
 });
 
