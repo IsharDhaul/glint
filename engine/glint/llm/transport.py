@@ -8,7 +8,8 @@ recording no longer matches. Replay never touches the network, and a missing rec
 
 import hashlib
 import json
-from collections.abc import Generator, Sequence
+import time
+from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -164,6 +165,15 @@ CHAT_TIMEOUT_S = 600.0
 """How long one chat round may take. A round thinks and answers inside `max_tokens.nebula_chat`,
 which at a high effort can run past the 120 seconds a single answer gets; 600 is the SDK's own
 default. The request isn't streamed: the thread shows steps, and the answer arrives whole."""
+CHAT_CONNECT_TIMEOUT_S = 10.0  # reaching the API at all; the 600 seconds are for its answer
+CHAT_STATUS_RETRIES = 2
+"""A chat round is tried again only after an HTTP status that means it was not run (409, 429,
+5xx), after 1 then 2 seconds. A timeout or a dropped connection is never tried again: the first
+try may have been answered and billed, and a second answer would be metered as the only one."""
+
+
+def _not_run(status: int) -> bool:
+    return status in (409, 429) or status >= 500
 
 
 class AnthropicTransport:
@@ -175,11 +185,12 @@ class AnthropicTransport:
         timeout_s: float = 120.0,
         *,
         http_client: Any = None,
-        max_retries: int = anthropic.DEFAULT_MAX_RETRIES,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._client = anthropic.Anthropic(
-            api_key=api_key, timeout=timeout_s, http_client=http_client, max_retries=max_retries
+            api_key=api_key, timeout=timeout_s, http_client=http_client
         )
+        self._sleep = sleep
 
     def send(self, request: Request) -> RawResponse:
         try:
@@ -194,24 +205,35 @@ class AnthropicTransport:
 
     def send_blocks(self, request: Request) -> BlockResponse:
         """One chat round. The blocks are read from the response body itself, not from the SDK's
-        objects, so what is stored and sent back is exactly what the API returned."""
-        try:
-            client = self._client.with_options(timeout=CHAT_TIMEOUT_S)
-            create = client.messages.with_raw_response.create  # pyright: ignore[reportUnknownMemberType]
-            raw = cast(Any, create(**request))
-        except anthropic.APIStatusError as exc:
-            raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
-        except anthropic.APIConnectionError as exc:
-            raise ModelCallUncertainError(f"API connection failed: {exc}") from exc
-        msg = cast(Message, raw.parse())
-        body = cast(dict[str, Any], raw.json())
-        return BlockResponse(
-            model=msg.model,
-            blocks=cast(list[dict[str, Any]], body["content"]),
-            stop_reason=msg.stop_reason,
-            usage=_usage(msg),
-            refusal_category=msg.stop_details.category if msg.stop_details else None,
+        objects, so what is stored and sent back is exactly what the API returned.
+
+        The SDK's own retries are off here (`CHAT_STATUS_RETRIES` has the rule that replaces them).
+        """
+        client = self._client.with_options(
+            timeout=anthropic.Timeout(CHAT_TIMEOUT_S, connect=CHAT_CONNECT_TIMEOUT_S),
+            max_retries=0,
         )
+        create = client.messages.with_raw_response.create  # pyright: ignore[reportUnknownMemberType]
+        for attempt in range(CHAT_STATUS_RETRIES + 1):
+            try:
+                raw = cast(Any, create(**request))
+            except anthropic.APIStatusError as exc:
+                if attempt < CHAT_STATUS_RETRIES and _not_run(exc.status_code):
+                    self._sleep(float(2**attempt))
+                    continue
+                raise ModelCallError(f"API {exc.status_code}: {exc.message}") from exc
+            except anthropic.APIConnectionError as exc:
+                raise ModelCallUncertainError(f"API connection failed: {exc}") from exc
+            msg = cast(Message, raw.parse())
+            body = cast(dict[str, Any], raw.json())
+            return BlockResponse(
+                model=msg.model,
+                blocks=cast(list[dict[str, Any]], body["content"]),
+                stop_reason=msg.stop_reason,
+                usage=_usage(msg),
+                refusal_category=msg.stop_details.category if msg.stop_details else None,
+            )
+        raise AssertionError("unreachable: the last try returns or raises")
 
 
 def output_schema(model: type[BaseModel]) -> dict[str, Any]:

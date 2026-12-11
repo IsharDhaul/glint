@@ -63,8 +63,8 @@ _THINKING = frozenset({"thinking", "redacted_thinking"})
 
 class ChatRequestError(LlmError):
     """A round that can't be asked as given (a model or effort the chat doesn't offer, no
-    messages, two tools with one name, schemas past the API's limits). Raised before anything is
-    sent or reserved."""
+    messages or a malformed one, no run id, two tools with one name, schemas past the API's
+    limits). Raised before anything is sent or reserved."""
 
     code = "LLM_CHAT_REQUEST"
 
@@ -132,17 +132,27 @@ class Round:
 
 
 def stop_outcome(
-    stop_reason: str | None, refusal_category: str | None, max_tokens: int
+    stop_reason: str | None,
+    refusal_category: str | None,
+    max_tokens: int,
+    blocks: Sequence[Mapping[str, Any]],
 ) -> tuple[PlainReason | None, str | None]:
     """What a round's stop reason means for the caller: (None, None) to carry on, else the plain
-    reason and its words. Only `tool_use` and `end_turn` carry on.
+    reason and its words. Only `tool_use` with a call in it and `end_turn` with an answer in it
+    carry on: a turn with neither has nothing the next request could be built on.
 
     None of the others is sent again by the gateway: a refusal would be refused again, a round
     cut off at `max_tokens` would be cut off again at the same price, and a turn only pauses
     (`pause_turn`) when a server tool's loop does, which the gateway never sends.
     """
-    if stop_reason in ("tool_use", "end_turn"):
-        return None, None
+    if stop_reason == "tool_use":
+        if any(b.get("type") == "tool_use" for b in blocks):
+            return None, None
+        return PlainReason.MODEL_ERROR, "the model stopped to call a tool and sent no call"
+    if stop_reason == "end_turn":
+        if any(b.get("type") == "text" and str(b.get("text", "")).strip() for b in blocks):
+            return None, None
+        return PlainReason.MODEL_ERROR, "the model ended its turn with no answer"
     if stop_reason == "refusal":
         category = f" ({refusal_category})" if refusal_category else ""
         return PlainReason.REFUSAL, f"refused{category}"
@@ -162,29 +172,37 @@ def stop_outcome(
 
 
 def schema_load(schema: object) -> tuple[int, int]:
-    """(optional parameters, union-typed parameters) in a JSON schema, nested objects and
-    `$defs` included: a property not listed in `required`, and one typed `anyOf` or with a list
-    of types (`str | None` is both)."""
+    """(optional parameters, union-typed schemas) in a JSON schema: a property not listed in its
+    object's `required`, and any schema typed `anyOf` or with a list of types (`str | None` is
+    one), wherever it sits (nested objects, array items, `$defs`).
+
+    The schema is walked by its keywords, so a property that happens to be called `properties`
+    or `required` is a property like any other.
+    """
     optional = unions = 0
     stack: list[object] = [schema]
     while stack:
         node = stack.pop()
-        if isinstance(node, list):
-            stack.extend(cast(list[object], node))
         if not isinstance(node, dict):
             continue
         obj = cast(dict[str, object], node)
-        stack.extend(obj.values())
+        unions += "anyOf" in obj or isinstance(obj.get("type"), list)
         properties = obj.get("properties")
-        if not isinstance(properties, dict):
-            continue
-        required = obj.get("required")
-        listed = set(cast(list[str], required)) if isinstance(required, list) else set[str]()
-        for name, spec in cast(dict[str, object], properties).items():
-            optional += name not in listed
-            if isinstance(spec, dict):
-                typed = cast(dict[str, object], spec)
-                unions += "anyOf" in typed or isinstance(typed.get("type"), list)
+        if isinstance(properties, dict):
+            required = obj.get("required")
+            listed = set(cast(list[str], required)) if isinstance(required, list) else set[str]()
+            specs = cast(dict[str, object], properties)
+            optional += sum(name not in listed for name in specs)
+            stack.extend(specs.values())
+        stack.append(obj.get("items"))
+        for key in ("anyOf", "allOf", "oneOf", "prefixItems"):
+            members = obj.get(key)
+            if isinstance(members, list):
+                stack.extend(cast(list[object], members))
+        for key in ("$defs", "definitions"):
+            defs = obj.get(key)
+            if isinstance(defs, dict):
+                stack.extend(cast(dict[str, object], defs).values())
     return optional, unions
 
 
@@ -203,16 +221,29 @@ def _check_schema_limits(request: Request) -> None:
             raise ChatRequestError(f"{count} {what}: the API takes at most {limit} in one request")
 
 
-def _content(message: Mapping[str, Any]) -> list[Block]:
+def _content(index: int, message: Mapping[str, Any]) -> list[Block]:
     """A message's content as blocks, with no cache marks: a string becomes one text block, so a
-    message is the same JSON whether or not it is the one that carries the breakpoint."""
-    content = message["content"]
+    message is the same JSON whether or not it is the one that carries the breakpoint.
+
+    A mark is dropped from a block and from the blocks nested in a tool result. A tool call's
+    `input` is the model's own and is never touched, whatever its keys are called.
+    """
+    content = message.get("content")
+    if not isinstance(message.get("role"), str) or not isinstance(content, str | list):
+        raise ChatRequestError(f"message {index} needs a role and its content (text or blocks)")
     if isinstance(content, str):
         return [{"type": "text", "text": content}]
-    blocks = cast(list[Block], copy.deepcopy(list(content)))
+    blocks = copy.deepcopy(cast(list[object], content))
     for block in blocks:
-        block.pop("cache_control", None)
-    return blocks
+        if not isinstance(block, dict):
+            raise ChatRequestError(f"message {index}: every content block is an object")
+        marked = cast(Block, block)
+        marked.pop("cache_control", None)
+        nested = marked.get("content")
+        for inner in cast(list[object], nested) if isinstance(nested, list) else []:
+            if isinstance(inner, dict):
+                cast(Block, inner).pop("cache_control", None)
+    return cast(list[Block], blocks)
 
 
 def chat_messages(
@@ -221,7 +252,7 @@ def chat_messages(
     """The caller's messages as sent: copies, in order, with one cache breakpoint on the last
     block that can carry one (the caller's own are never changed, and any mark they carry is
     dropped, so a request has two breakpoints however long the chat)."""
-    out: list[Message] = [{**m, "content": _content(m)} for m in messages]
+    out: list[Message] = [{**m, "content": _content(i, m)} for i, m in enumerate(messages)]
     for message in reversed(out):
         if message.get("role") == "system":
             continue  # an instruction added mid-conversation: mark the turn before it

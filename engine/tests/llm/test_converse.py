@@ -39,6 +39,7 @@ from glint.llm.config import GatewayConfig
 from glint.llm.metering import read_calls, record_call
 from glint.llm.transport import (
     BlockResponse,
+    LlmError,
     ModelCallError,
     ModelCallUncertainError,
     RawResponse,
@@ -96,6 +97,7 @@ def say(
     run_id: str | None = None,
     ref_id: str | None = None,
 ) -> Round:
+    """One round. With no `run_id` it is a reply of its own, as a first round is."""
     return gateway.converse(
         prompt=CHAT_PROMPT,
         messages=messages,
@@ -103,7 +105,7 @@ def say(
         schema=Answer,
         model=model,
         effort=effort,
-        run_id=run_id,
+        run_id=run_id or f"reply-{new_id()}",
         ref_id=ref_id,
     )
 
@@ -295,6 +297,21 @@ def test_marks_a_caller_left_in_the_history_are_dropped() -> None:
     ]
     assert marks(build(stale)) == ["system.0", "messages.4.0"]
 
+    # A mark nested inside a tool result's own blocks goes too; a tool call's input is the model's
+    # and keeps every key, even one called `cache_control`.
+    inner = {"type": "text", "text": "15.2%", "cache_control": {"type": "ephemeral", "ttl": "1h"}}
+    call = {**CALL[1], "input": {"ticker": "EXMP", "cache_control": "a tool's own argument"}}
+    nested = [
+        *QUESTION,
+        {"role": "assistant", "content": [CALL[0], call]},
+        {"role": "user", "content": [{**RESULT["content"][0], "content": [inner]}]},
+    ]
+    request = build(nested)
+    assert marks(request) == ["system.0", "messages.2.0"] and cache_ttls(request) == {"5m"}
+    assert request["messages"][2]["content"][0]["content"] == [{"type": "text", "text": "15.2%"}]
+    assert request["messages"][1]["content"][1]["input"] == call["input"]
+    assert "cache_control" in inner  # the caller's own block is untouched
+
 
 def test_a_string_message_is_sent_as_one_text_block_and_the_callers_copy_is_untouched() -> None:
     mine = [{"role": "user", "content": "hello"}, {"role": "assistant", "content": CALL}, RESULT]
@@ -315,6 +332,11 @@ def test_with_no_tools_the_request_names_none() -> None:
 def test_no_messages_or_two_tools_with_one_name_are_refused() -> None:
     with pytest.raises(ChatRequestError, match="at least one message"):
         build([])
+    for malformed in ({"role": "user"}, {"role": "user", "content": None}, {"content": "hi"}):
+        with pytest.raises(ChatRequestError, match="message 1 needs a role and its content"):
+            build([*QUESTION, malformed])
+    with pytest.raises(ChatRequestError, match="every content block is an object"):
+        build([{"role": "user", "content": ["hi"]}])
     with pytest.raises(ChatRequestError, match="share a name"):
         build(tools=[TOOLS[0], TOOLS[0]])
 
@@ -335,6 +357,14 @@ def test_schemas_past_the_apis_limits_are_refused_where_the_tools_are_defined() 
         "properties": {"rows": {"items": {"properties": {"v": {"type": ["number", "null"]}}}}}
     }
     assert schema_load(nested) == (2, 1)  # `rows` and `v` aren't required; `v` is a union
+    # A property may be called anything: `properties` and `required` are names here, not keywords.
+    named = build(
+        tools=[ToolSpec("t", "d", create_model("N", properties=(str, ...), required=(str, ...)))]
+    )
+    assert schema_load(named["tools"][0]["input_schema"]) == (0, 0)
+    # A union counts wherever it sits: in an array's items, and in a `$defs` model.
+    listed = {"properties": {"xs": {"type": "array", "items": {"anyOf": [{"type": "integer"}]}}}}
+    assert schema_load({**listed, "required": ["xs"]}) == (0, 1)
 
     def tools(n: int, **each: int) -> list[ToolSpec]:
         return [ToolSpec(f"t{i:02}", "d", shape(f"T{i}", **each)) for i in range(n)]
@@ -566,10 +596,20 @@ def test_usage_shows_chat_rounds_under_their_model(db_dir: Path, tmp_path: Path)
 
 
 def test_only_a_tool_call_or_the_end_of_the_turn_carries_on() -> None:
-    assert stop_outcome("tool_use", None, 16_000) == (None, None)
-    assert stop_outcome("end_turn", None, 16_000) == (None, None)
-    assert stop_outcome("refusal", "cyber", 16_000) == (PlainReason.REFUSAL, "refused (cyber)")
-    assert stop_outcome("refusal", None, 16_000) == (PlainReason.REFUSAL, "refused")
+    assert stop_outcome("tool_use", None, 16_000, CALL) == (None, None)
+    assert stop_outcome("end_turn", None, 16_000, ANSWER) == (None, None)
+    assert stop_outcome("refusal", "cyber", 16_000, []) == (PlainReason.REFUSAL, "refused (cyber)")
+    assert stop_outcome("refusal", None, 16_000, []) == (PlainReason.REFUSAL, "refused")
+    # A turn with nothing the next request could be built on is not a round to carry on from.
+    blank = [{"type": "text", "text": "  "}]
+    for stop, blocks, words in (
+        ("tool_use", ANSWER, "sent no call"),
+        ("tool_use", [], "sent no call"),
+        ("end_turn", [CALL[0]], "no answer"),
+        ("end_turn", [CALL[0], *blank], "no answer"),
+    ):
+        reason, message = stop_outcome(stop, None, 16_000, blocks)
+        assert reason is PlainReason.MODEL_ERROR and message is not None and words in message
     for stop, words in (
         ("max_tokens", "cut off at max_tokens (16000)"),
         ("pause_turn", "only a server tool's loop pauses"),
@@ -577,7 +617,7 @@ def test_only_a_tool_call_or_the_end_of_the_turn_carries_on() -> None:
         ("stop_sequence", "unexpected stop reason 'stop_sequence'"),
         (None, "unexpected stop reason None"),
     ):
-        reason, message = stop_outcome(stop, None, 16_000)
+        reason, message = stop_outcome(stop, None, 16_000, ANSWER)
         assert reason is PlainReason.MODEL_ERROR and message is not None and words in message
 
 
@@ -611,3 +651,59 @@ def test_a_round_that_stopped_short_is_a_plain_reason_paid_for_once(
     (row,) = rows(user_db)
     assert row.id == got.call_id and row.attempts == 1 and row.grounded is None
     assert row.cost_usd == pytest.approx(got.cost_usd) == pytest.approx(0.007)
+
+
+def test_an_empty_turn_is_a_plain_reason_not_a_round_to_append(
+    gateway: Gateway, user_db: UserDatabase, plant_round: RoundPlanter
+) -> None:
+    plant_round([CALL[0]], messages=QUESTION, stop_reason="end_turn", usage=Usage(1_000, 500))
+    got = say(gateway)
+    assert got.plain_reason is PlainReason.MODEL_ERROR and got.messages == [
+        "the model ended its turn with no answer"
+    ]
+    assert got.blocks == [] and rows(user_db)[0].cost_usd == pytest.approx(0.007)
+
+
+# --- review fixes --------------------------------------------------------------------------------
+
+
+def test_a_round_must_name_the_reply_it_belongs_to(gateway: Gateway, spy: Spy) -> None:
+    """The run cap bounds a reply's rounds only if every round carries the reply's run id."""
+    with pytest.raises(ChatRequestError, match="needs the run_id"):
+        gateway.converse(
+            prompt=CHAT_PROMPT,
+            messages=QUESTION,
+            tools=TOOLS,
+            schema=Answer,
+            model=SONNET,
+            effort=ChatEffort.MEDIUM,
+            run_id="",
+        )
+    assert spy.sent == []
+
+
+def test_a_transport_that_cannot_return_blocks_is_an_error_before_anything_is_reserved(
+    cfg: GatewayConfig, user_db: UserDatabase
+) -> None:
+    class TextOnly:
+        def send(self, request: Request) -> RawResponse:
+            raise AssertionError("never asked")
+
+    with pytest.raises(LlmError, match="can't hold a conversation"):
+        say(Gateway(cfg, TextOnly(), user_db))
+    assert rows(user_db) == []
+
+
+def test_a_long_haiku_chat_stops_as_unpriced(gateway: Gateway, spy: Spy) -> None:
+    """Config prices Haiku 5.5 up to 100,000 prompt tokens, and the estimate counts characters
+    ÷ 2: past about 200,000 characters a Haiku round is not sent (the recorded known limit)."""
+    long_history = [{"role": "user", "content": "x" * 210_000}]
+    got = say(gateway, long_history, model=HAIKU)
+    assert got.plain_reason is PlainReason.UNPRICED and spy.sent == []
+    assert "beyond its price" in got.messages[0]
+
+
+def test_the_estimate_counts_the_answers_schema_for_a_round() -> None:
+    request = build()
+    counted = canonical({k: request[k] for k in ("system", "messages", "tools", "output_config")})
+    assert estimate_input_tokens(request) == -(-len(counted) // 2)

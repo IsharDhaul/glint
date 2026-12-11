@@ -774,7 +774,7 @@ class Gateway:
         schema: type[BaseModel],
         model: str,
         effort: ChatEffort | str,
-        run_id: str | None = None,
+        run_id: str,
         ref_id: str | None = None,
         ref_kind: str = "conversation",
         purpose: str = CHAT_PURPOSE,
@@ -785,7 +785,9 @@ class Gateway:
         shape (assistant turns exactly as earlier rounds returned them), `tools` what the model
         may call, `schema` the final answer's shape. `model` must be one of `chat.models` and
         `effort` one of `chat.efforts` (config/llm.yaml), or the round is refused before anything
-        is sent (`ChatRequestError`).
+        is sent (`ChatRequestError`). `run_id` names the reply the round belongs to and is
+        required: the run cap is what bounds a reply's rounds, and a round with no run would be
+        a run of its own and never reach it.
 
         The round is reserved against the monthly cap and, with the caller's `run_id`, the run
         cap, exactly as `complete` reserves, and writes one `llm_calls` row. A cap that stops it
@@ -796,6 +798,8 @@ class Gateway:
         answer depends on a history no cache key holds, and a person is waiting for it.
         Grounding is the caller's too: `Round.text` is checked with `glint.llm.grounding.check`.
         """
+        if not run_id:
+            raise ChatRequestError("a round needs the run_id of the reply it belongs to")
         if model not in self.cfg.chat_models:
             offered = ", ".join(self.cfg.chat_models) or "none: the chat block is not set"
             raise ChatRequestError(f"model {model!r} is not one of chat.models ({offered})")
@@ -870,7 +874,9 @@ class Gateway:
         tally.usage = raw.usage
         tally.cost = actual_cost(price, raw.usage)
         tally.pending = 0.0
-        reason, message = stop_outcome(raw.stop_reason, raw.refusal_category, call.max_tokens)
+        reason, message = stop_outcome(
+            raw.stop_reason, raw.refusal_category, call.max_tokens, raw.blocks
+        )
         return self._round(call, tally, raw, reason, message)
 
     def _round(

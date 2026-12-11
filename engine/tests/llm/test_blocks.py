@@ -90,10 +90,11 @@ def answers(status: int, body: dict[str, Any]) -> Handler:
     return lambda request: httpx2.Response(status, json=body)
 
 
-def live(handler: Handler) -> AnthropicTransport:
-    """The live transport over a mock HTTP layer: the SDK runs, no socket opens."""
+def live(handler: Handler, naps: list[float] | None = None) -> AnthropicTransport:
+    """The live transport over a mock HTTP layer: the SDK runs, no socket opens, no real sleep."""
     client = httpx2.Client(transport=httpx2.MockTransport(handler))
-    return AnthropicTransport("sk-test", http_client=client, max_retries=0)
+    waited = naps if naps is not None else []
+    return AnthropicTransport("sk-test", http_client=client, sleep=waited.append)
 
 
 def test_blocks_survive_json_unchanged() -> None:
@@ -162,12 +163,38 @@ def test_the_live_path_reports_a_refusals_category_and_the_one_hour_writes() -> 
 
 def test_the_live_path_tells_a_refused_request_from_one_lost_in_transit() -> None:
     error = {"type": "error", "error": {"type": "invalid_request_error", "message": "bad tool"}}
+    naps: list[float] = []
     with pytest.raises(ModelCallError, match="API 400") as refused:
-        live(answers(400, error)).send_blocks(REQUEST)
+        live(answers(400, error), naps).send_blocks(REQUEST)
     assert not isinstance(refused.value, ModelCallUncertainError)  # a 400 isn't billed
+    assert naps == []  # and asking again would get the same answer
+
+    tries: list[httpx2.Request] = []
 
     def dropped(request: httpx2.Request) -> httpx2.Response:
+        tries.append(request)
         raise httpx2.ReadTimeout("timed out", request=request)
 
     with pytest.raises(ModelCallUncertainError, match="connection"):
-        live(dropped).send_blocks(REQUEST)  # it may have been answered, and billed
+        live(dropped, naps).send_blocks(REQUEST)
+    # It may have been answered, and billed: it is never sent a second time, or a second answer
+    # would be metered as the only one.
+    assert len(tries) == 1 and naps == []
+
+
+def test_the_live_path_tries_again_only_after_a_status_that_means_not_run() -> None:
+    overloaded = {"type": "error", "error": {"type": "overloaded_error", "message": "busy"}}
+    statuses = [529, 429, 200]
+    naps: list[float] = []
+
+    def flaky(request: httpx2.Request) -> httpx2.Response:
+        status = statuses.pop(0)
+        return httpx2.Response(status, json=api_body() if status == 200 else overloaded)
+
+    assert live(flaky, naps).send_blocks(REQUEST) == RESPONSE
+    assert statuses == [] and naps == [1.0, 2.0]
+
+    naps.clear()
+    with pytest.raises(ModelCallError, match="API 529"):
+        live(answers(529, overloaded), naps).send_blocks(REQUEST)
+    assert naps == [1.0, 2.0]  # three tries in all, then the plain reason
