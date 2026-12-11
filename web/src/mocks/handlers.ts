@@ -280,6 +280,7 @@ export const handlers: HttpHandler[] = [
   http.get("*/api/fund/positions", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_positions.json")).default)),
   http.get("*/api/fund/nav", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_nav.json")).default)),
   // The scorecard the engine computes for the illustrative fund (WT-63's export, shown by WT-69).
+  http.get("*/api/fund/reviews/next", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_next_reviews.json")).default)),
   http.get("*/api/fund/scorecard", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_scorecard.json")).default)),
   http.get("*/api/fund/ledger", async () => (await gate()) ?? noFund() ?? HttpResponse.json((await import("../../mocks/fund_ledger.json")).default)),
   http.post("*/api/fund/init", async () => {

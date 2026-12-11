@@ -1,0 +1,88 @@
+{
+  "build_id": "synthetic",
+  "notes": [],
+  "processed_through": "2026-01-01",
+  "reviews": [
+    {
+      "cik": null,
+      "deferred": false,
+      "due_from": null,
+      "every_days": null,
+      "last_look": null,
+      "note": {
+        "code": "no_decision",
+        "message": "held with no decision on record: nothing to review it by"
+      },
+      "notes": [],
+      "reviewed": null,
+      "status": "unavailable",
+      "ticker": "SYN0001",
+      "triggers": []
+    },
+    {
+      "cik": null,
+      "deferred": false,
+      "due_from": null,
+      "every_days": null,
+      "last_look": null,
+      "note": {
+        "code": "no_decision",
+        "message": "held with no decision on record: nothing to review it by"
+      },
+      "notes": [],
+      "reviewed": null,
+      "status": "unavailable",
+      "ticker": "SYN0003",
+      "triggers": []
+    },
+    {
+      "cik": null,
+      "deferred": false,
+      "due_from": null,
+      "every_days": null,
+      "last_look": null,
+      "note": {
+        "code": "no_decision",
+        "message": "held with no decision on record: nothing to review it by"
+      },
+      "notes": [],
+      "reviewed": null,
+      "status": "unavailable",
+      "ticker": "SYN0004",
+      "triggers": []
+    },
+    {
+      "cik": null,
+      "deferred": false,
+      "due_from": null,
+      "every_days": null,
+      "last_look": null,
+      "note": {
+        "code": "no_decision",
+        "message": "held with no decision on record: nothing to review it by"
+      },
+      "notes": [],
+      "reviewed": null,
+      "status": "unavailable",
+      "ticker": "SYN0005",
+      "triggers": []
+    },
+    {
+      "cik": null,
+      "deferred": false,
+      "due_from": null,
+      "every_days": null,
+      "last_look": null,
+      "note": {
+        "code": "no_decision",
+        "message": "held with no decision on record: nothing to review it by"
+      },
+      "notes": [],
+      "reviewed": null,
+      "status": "unavailable",
+      "ticker": "SYN0006",
+      "triggers": []
+    }
+  ],
+  "session": "2026-01-01"
+}
