@@ -7,7 +7,7 @@ test("mock mode serves every hook with synthetic data", async ({ page }) => {
   await expect(page.getByTestId("hook-screen")).toContainText("Universe → ROIC ≥ 15.0%");
   await expect(page.getByTestId("hook-screen")).toContainText("Synthetic data");
   await expect(page.getByTestId("hook-search")).toContainText("SYN00");
-  await expect(page.getByTestId("hook-company")).toContainText("Synthetic Co");
+  await expect(page.getByTestId("hook-company")).toContainText(/Synthetic (\w+ )*Co\b/); // "Synthetic Co 0001", "Synthetic Quality Co"
 });
 
 test("mock scenarios drive the API-down and no-build errors", async ({ page }) => {

@@ -427,10 +427,11 @@
             "SYN5740",
             "SYN5758",
             "SYN5837",
-            "SYN5915"
+            "SYN5915",
+            "SYNQ"
           ],
-          "total": 123,
-          "universe_count": 4350
+          "total": 124,
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-1w",
@@ -558,10 +559,11 @@
             "SYN5740",
             "SYN5758",
             "SYN5837",
-            "SYN5915"
+            "SYN5915",
+            "SYNQ"
           ],
-          "total": 122,
-          "universe_count": 4350
+          "total": 123,
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-2w",
@@ -690,10 +692,11 @@
             "SYN5740",
             "SYN5758",
             "SYN5837",
-            "SYN5915"
+            "SYN5915",
+            "SYNQ"
           ],
-          "total": 123,
-          "universe_count": 4350
+          "total": 124,
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-3w",
@@ -822,10 +825,11 @@
             "SYN5740",
             "SYN5758",
             "SYN5837",
-            "SYN5915"
+            "SYN5915",
+            "SYNQ"
           ],
-          "total": 123,
-          "universe_count": 4350
+          "total": 124,
+          "universe_count": 4352
         }
       ],
       "screen_id": "mock-screen-1"
@@ -1145,7 +1149,7 @@
             "SYN5981"
           ],
           "total": 305,
-          "universe_count": 4350
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-1w",
@@ -1459,7 +1463,7 @@
             "SYN5981"
           ],
           "total": 305,
-          "universe_count": 4350
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-2w",
@@ -1774,7 +1778,7 @@
             "SYN5981"
           ],
           "total": 306,
-          "universe_count": 4350
+          "universe_count": 4352
         },
         {
           "build_id": "synthetic-3w",
@@ -2089,7 +2093,7 @@
             "SYN5981"
           ],
           "total": 306,
-          "universe_count": 4350
+          "universe_count": 4352
         }
       ],
       "screen_id": "mock-screen-2"
@@ -2233,10 +2237,11 @@
             "SYN5839",
             "SYN5845",
             "SYN5879",
-            "SYN5932"
+            "SYN5932",
+            "SYNW"
           ],
-          "total": 132,
-          "universe_count": 1396
+          "total": 133,
+          "universe_count": 1397
         },
         {
           "build_id": "synthetic-1w",
@@ -2373,10 +2378,11 @@
             "SYN5839",
             "SYN5845",
             "SYN5879",
-            "SYN5932"
+            "SYN5932",
+            "SYNW"
           ],
-          "total": 131,
-          "universe_count": 1396
+          "total": 132,
+          "universe_count": 1397
         },
         {
           "build_id": "synthetic-2w",
@@ -2514,10 +2520,11 @@
             "SYN5839",
             "SYN5845",
             "SYN5879",
-            "SYN5932"
+            "SYN5932",
+            "SYNW"
           ],
-          "total": 132,
-          "universe_count": 1396
+          "total": 133,
+          "universe_count": 1397
         },
         {
           "build_id": "synthetic-3w",
@@ -2655,10 +2662,11 @@
             "SYN5839",
             "SYN5845",
             "SYN5879",
-            "SYN5932"
+            "SYN5932",
+            "SYNW"
           ],
-          "total": 132,
-          "universe_count": 1396
+          "total": 133,
+          "universe_count": 1397
         }
       ],
       "screen_id": "mock-screen-3"
@@ -2797,10 +2805,11 @@
             "SYN5740",
             "SYN5758",
             "SYN5837",
-            "SYN5915"
+            "SYN5915",
+            "SYNQ"
           ],
-          "total": 123,
-          "universe_count": 4350
+          "total": 124,
+          "universe_count": 4352
         },
         "name": "Quality compounders",
         "screen": {
@@ -3222,7 +3231,7 @@
             "SYN5981"
           ],
           "total": 305,
-          "universe_count": 4350
+          "universe_count": 4352
         },
         "name": "Dilution watch",
         "screen": {
@@ -3434,10 +3443,11 @@
             "SYN5839",
             "SYN5845",
             "SYN5879",
-            "SYN5932"
+            "SYN5932",
+            "SYNW"
           ],
-          "total": 132,
-          "universe_count": 1396
+          "total": 133,
+          "universe_count": 1397
         },
         "name": "Cash-rich small caps",
         "screen": {

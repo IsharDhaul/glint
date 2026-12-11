@@ -130,8 +130,8 @@ test.describe("home", () => {
     await page.goto("/?mock=ok");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your own Analyst");
     await expect(page.getByText("Nebula, Glint's own Agentic Hedge Fund")).toBeVisible();
-    // The lead's figure is the build's own: mock mode's meta says 300 companies.
-    await expect(page.getByText(/^Nebula screens 300 SEC filers, writes the research and builds the pitch\./)).toBeVisible();
+    // The lead's figure is the build's own: mock mode's meta says 302 companies (300 drawn, and the coherent pair).
+    await expect(page.getByText(/^Nebula screens 302 SEC filers, writes the research and builds the pitch\./)).toBeVisible();
     await expect(page.getByRole("form", { name: "Ask Nebula" }).first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Ask Nebula" }).first()).toBeVisible();
     await expect(page.getByRole("list", { name: "Examples" }).first().getByRole("button")).toHaveText(EXAMPLES.map(([t]) => t));
@@ -314,7 +314,7 @@ test.describe("home exhibits (MOTION.md §7)", () => {
     });
     await page.goto("/?mock=ok");
     await page.waitForLoadState("networkidle");
-    await expect(page.getByText(/^Nebula screens 300 SEC filers/)).toBeVisible();
+    await expect(page.getByText(/^Nebula screens 302 SEC filers/)).toBeVisible();
     await page.waitForTimeout(1500);
     // The shell's web fonts swap in as they load and move the top bar and the headline by a hair on
     // every page (0.006; a follow-up in docs/decisions/WT-59.md). What counts is everything after.

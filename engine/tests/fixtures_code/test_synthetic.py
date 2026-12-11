@@ -11,9 +11,10 @@ from glint.contracts.db import DB_SCHEMA_VERSION
 from glint.contracts.enums import NON_NULL_NOTE_CODES, NoteCode
 from glint.contracts.metrics import load_registry
 from glint.core.paths import Paths
-from glint.fixtures import synthetic
+from glint.fixtures import coherent, synthetic
 
 N = 300
+PAIR = len(coherent.PROFILES)  # `run` adds the coherent pair (fixtures/coherent.py) after the N
 
 
 @pytest.fixture
@@ -28,15 +29,18 @@ def test_rows_are_unmistakably_synthetic(
 ) -> None:
     db_path, _, _ = built
     with duckdb.connect(str(db_path), read_only=True) as con:
-        assert con.execute("SELECT count(*) FROM metrics_snapshot").fetchone() == (N,)
+        assert con.execute("SELECT count(*) FROM metrics_snapshot").fetchone() == (N + PAIR,)
         assert con.execute("SELECT DISTINCT kind FROM companies").fetchall() == [("synthetic",)]
         assert con.execute("SELECT DISTINCT kind FROM metrics_snapshot").fetchall() == [
             ("synthetic",)
         ]
         names = con.execute(
             "SELECT min(primary_ticker), max(name), min(cik) FROM companies"
+            " WHERE cik < '9100000000'"
         ).fetchone()
         assert names == ("SYN0001", f"Synthetic Co {N:04d}", "9000000001")
+        pair = con.execute("SELECT primary_ticker FROM companies WHERE cik >= '9100000000'")
+        assert pair.fetchall() == [("SYNQ",), ("SYNW",)]
         meta = dict(con.execute("SELECT key, value FROM build_meta").fetchall())
         assert meta["synthetic"] == "true"
         assert meta["db_schema_version"] == str(DB_SCHEMA_VERSION)
@@ -81,7 +85,7 @@ def test_api_meta_reports_synthetic(built: tuple[Path, Path, synthetic.Synthetic
     body = r.json()
     assert body["synthetic"] is True
     assert body["build_id"] == "synthetic"
-    assert body["universe_counts"]["companies"] == N
+    assert body["universe_counts"]["companies"] == N + PAIR
 
 
 def test_mocks_exported(built: tuple[Path, Path, synthetic.SyntheticBuild]) -> None:
@@ -140,16 +144,20 @@ def test_dcf_inputs_follow_the_build_metrics(
     cap and shares x price = market cap, so a DCF on them agrees with the metrics beside it."""
     db_path, _, build = built
     with duckdb.connect(str(db_path), read_only=True) as con:
+        # The coherent pair has full filings of its own (tests/fixtures_code/test_coherent.py).
+        drawn = "cik < '9100000000'"
         fcf = dict(
-            con.execute("SELECT cik, value FROM financials WHERE line_item = 'fcf'").fetchall()
+            con.execute(
+                f"SELECT cik, value FROM financials WHERE line_item = 'fcf' AND {drawn}"
+            ).fetchall()
         )
         sh = dict(
             con.execute(
-                "SELECT cik, value FROM financials WHERE line_item = 'diluted_shares'"
+                f"SELECT cik, value FROM financials WHERE line_item = 'diluted_shares' AND {drawn}"
             ).fetchall()
         )
         kinds = con.execute(
-            "SELECT DISTINCT line_item, basis, unit FROM financials ORDER BY 1"
+            f"SELECT DISTINCT line_item, basis, unit FROM financials WHERE {drawn} ORDER BY 1"
         ).fetchall()
     assert kinds == [("diluted_shares", "q", "shares"), ("fcf", "ttm", "USD")]
     checked = 0

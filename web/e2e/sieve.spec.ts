@@ -23,7 +23,7 @@ test("selecting a stage lists the companies it removed; Include moves the thresh
   await expect(roic).toHaveAttribute("aria-expanded", "true");
   const panel = page.getByRole("region", { name: /Companies removed by ROIC/ });
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole("listitem").first()).toContainText(/SYN\d{4}/);
+  await expect(panel.getByRole("listitem").first()).toContainText(/SYN(?:\d{4}|[QW])/);
 
   const include = panel.getByRole("button", { name: /^Include \([\d,]+ results\)/ }).first();
   const preview = Number((await include.innerText()).match(/\(([\d,]+) results\)/)?.[1]?.replace(/,/g, ""));

@@ -38013,6 +38013,322 @@
           "message": "Synthetic: a required input for return_3m is missing."
         }
       }
+    },
+    {
+      "cik": "9100000001",
+      "ticker": "SYNQ",
+      "name": "Synthetic Quality Co",
+      "display_name": "Synthetic Quality",
+      "sector": "Industrials",
+      "accounting_standard": "us-gaap",
+      "rank": null,
+      "rank_score": null,
+      "factor_contributions": {},
+      "values": {
+        "price": 45.76,
+        "market_cap": 8751281052.8,
+        "enterprise_value": 8134588146.799999,
+        "revenue_ttm": 2558805936.0,
+        "avg_dollar_volume_3m": 37118999.912380956,
+        "pe_ttm": 22.295023933911466,
+        "earnings_yield": 0.04485305792737755,
+        "ev_ebit": 15.155196739830101,
+        "ebit_ev": 0.06598396689710084,
+        "ev_ebitda": 12.728100731511987,
+        "ev_sales": 3.179056306050401,
+        "p_fcf": 20.607145742763763,
+        "fcf_yield": 0.04852685628969999,
+        "pb": 4.003714561384418,
+        "dividend_yield": 0.014791415361821119,
+        "buyback_yield": 0.012871133074164135,
+        "shareholder_yield": 0.027662548435985253,
+        "ncav_to_mcap": 0.09440238052184068,
+        "gross_margin": 0.4376239601626436,
+        "operating_margin": 0.20976674606244933,
+        "ebitda_margin": 0.2497667462813014,
+        "net_margin": 0.1534003460276481,
+        "fcf_margin": 0.16596497296854792,
+        "roe": 0.18884074925082042,
+        "roa": 0.11509375059791836,
+        "roic": 0.273009111914881,
+        "greenblatt_roc": 0.43211499215265364,
+        "cash_conversion": 1.375257477474189,
+        "sbc_to_revenue": 0.024999999843677085,
+        "fcf_after_sbc_margin": 0.14096497312487086,
+        "revenue_growth_yoy": 0.09077441661364971,
+        "revenue_cagr_3y": 0.09350161728819795,
+        "revenue_cagr_5y": 0.09368394312832917,
+        "eps_growth_yoy": 0.1330895037016433,
+        "ebit_growth_yoy": 0.11738454592685121,
+        "fcf_growth_yoy": 0.12223007162384891,
+        "gross_margin_change_yoy": 0.003996417869344848,
+        "operating_margin_change_yoy": 0.004995523035179555,
+        "share_count_change_yoy": -0.011999998018355273,
+        "rule_of_40": 0.25673938958219766,
+        "net_debt": -616692906.0,
+        "net_debt_to_ebitda": -0.9649326169100076,
+        "debt_to_equity": 0.4220704692894966,
+        "current_ratio": 4.668054936196115,
+        "quick_ratio": 3.9849603437005436,
+        "interest_coverage": 13.45599416928741,
+        "altman_z": 6.455464197606355,
+        "cash_to_mcap": 0.175888592505838,
+        "goodwill_to_assets": 0.11387911966447048,
+        "asset_turnover": 0.7502835135533165,
+        "dso": 49.44579167960786,
+        "dio": 71.91931180496915,
+        "dpo": 43.15158708298149,
+        "cash_conversion_cycle": 78.21351640159553,
+        "capex_to_revenue": 0.04499999995310312,
+        "capex_to_dna": 1.1250000036638184,
+        "piotroski_f": 8.0,
+        "accruals_ratio": -0.043189790522418274,
+        "payout_ratio": 0.32977495950822755,
+        "fcf_payout_ratio": 0.30480885210280256,
+        "dps_no_cut_5y": true,
+        "return_1m": 0.060486674391657,
+        "return_3m": 0.18029404178488506,
+        "return_6m": 0.12460063897763574,
+        "return_12m": 0.15760182140146717,
+        "momentum_12_1": 0.09157601821401462,
+        "pct_from_52w_high": -0.03009749894022895,
+        "volatility_1y": 0.24394035861049496,
+        "data_coverage": 1.0,
+        "days_since_filing": 54.0,
+        "flag_count": 0.0
+      },
+      "notes": {
+        "debt_to_equity": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq"
+        },
+        "ebit_ev": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "ebitda_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: ebitda_ttm"
+        },
+        "enterprise_value": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, preferred_mrq (not tagged, counted as none), minority_interest_mrq (not tagged, counted as none)"
+        },
+        "ev_ebit": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "ev_ebitda": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value, ebitda_ttm"
+        },
+        "ev_sales": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "fcf_after_sbc_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_growth_yoy": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm, fcf_ttm_1y"
+        },
+        "fcf_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_payout_ratio": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_yield": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "greenblatt_roc": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: debt_current_mrq"
+        },
+        "net_debt": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq"
+        },
+        "net_debt_to_ebitda": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, ebitda_ttm"
+        },
+        "p_fcf": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "roic": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, minority_interest_mrq (not tagged, counted as none), total_debt_mrq_1y, minority_interest_mrq_1y (not tagged, counted as none)"
+        },
+        "rule_of_40": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_margin"
+        }
+      }
+    },
+    {
+      "cik": "9100000002",
+      "ticker": "SYNW",
+      "name": "Synthetic Weak Twin Co",
+      "display_name": "Synthetic Weak Twin",
+      "sector": "Industrials",
+      "accounting_standard": "us-gaap",
+      "rank": null,
+      "rank_score": null,
+      "factor_contributions": {},
+      "values": {
+        "price": 9.74,
+        "market_cap": 489899997.34000003,
+        "enterprise_value": 671263679.3400002,
+        "revenue_ttm": 1455019340.0,
+        "avg_dollar_volume_3m": 1520343.7301587302,
+        "pe_ttm": 14.09042501801426,
+        "earnings_yield": 0.07097018001384094,
+        "ev_ebit": 7.182233099239214,
+        "ebit_ev": 0.139232462408652,
+        "ev_ebitda": 4.0385832900022995,
+        "ev_sales": 0.46134347557194677,
+        "p_fcf": 7.222369829535412,
+        "fcf_yield": 0.13845870865135776,
+        "pb": 0.25380777386068126,
+        "dividend_yield": 0.007016213551057619,
+        "buyback_yield": -0.005940067392938516,
+        "shareholder_yield": 0.001076146158119103,
+        "ncav_to_mcap": 0.23577223030649955,
+        "gross_margin": 0.26961953577881653,
+        "operating_margin": 0.06423398812004795,
+        "ebitda_margin": 0.11423398812004794,
+        "net_margin": 0.02389541502589237,
+        "fcf_margin": 0.04661857003220315,
+        "roe": 0.018257298462011497,
+        "roa": 0.01128062282110018,
+        "roic": 0.03395615157382171,
+        "greenblatt_roc": 0.05855392018474947,
+        "cash_conversion": 4.043393677302114,
+        "sbc_to_revenue": 0.011999999945017914,
+        "fcf_after_sbc_margin": 0.03461857008718523,
+        "revenue_growth_yoy": -0.03604019905392675,
+        "revenue_cagr_3y": -0.03129716904535096,
+        "revenue_cagr_5y": -0.030250156559331165,
+        "eps_growth_yoy": -0.2572462197042056,
+        "ebit_growth_yoy": -0.14256713313373537,
+        "fcf_growth_yoy": -0.05346089933975917,
+        "gross_margin_change_yoy": -0.0079803909824126,
+        "operating_margin_change_yoy": -0.00798039133157559,
+        "share_count_change_yoy": 0.029999985347843428,
+        "rule_of_40": 0.010578370978276401,
+        "net_debt": 181363682.0,
+        "net_debt_to_ebitda": 1.0911544272120497,
+        "debt_to_equity": 0.4058700169044319,
+        "current_ratio": 3.7807038856107544,
+        "quick_ratio": 2.632245010498083,
+        "interest_coverage": 1.934701449784654,
+        "altman_z": 1.8727327825054338,
+        "cash_to_mcap": 1.2289181450682225,
+        "goodwill_to_assets": 0.20358505113777775,
+        "asset_turnover": 0.47208315105123005,
+        "dso": 70.48399763194901,
+        "dio": 113.04645283216188,
+        "dpo": 54.06569490743808,
+        "cash_conversion_cycle": 129.4647555566728,
+        "capex_to_revenue": 0.05,
+        "capex_to_dna": 1.0,
+        "piotroski_f": 5.0,
+        "accruals_ratio": -0.034331376169766226,
+        "payout_ratio": 0.09886143095155295,
+        "fcf_payout_ratio": 0.05067368906873607,
+        "dps_no_cut_5y": false,
+        "return_1m": -0.06615532118887824,
+        "return_3m": -0.21324717285945072,
+        "return_6m": -0.2838235294117647,
+        "return_12m": -0.2536398467432951,
+        "momentum_12_1": -0.20076628352490433,
+        "pct_from_52w_high": -0.509813789632612,
+        "volatility_1y": 0.44126382922861523,
+        "data_coverage": 1.0,
+        "days_since_filing": 54.0,
+        "flag_count": 1.0
+      },
+      "notes": {
+        "debt_to_equity": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq"
+        },
+        "ebit_ev": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "ebitda_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: ebitda_ttm"
+        },
+        "enterprise_value": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, preferred_mrq (not tagged, counted as none), minority_interest_mrq (not tagged, counted as none)"
+        },
+        "ev_ebit": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "ev_ebitda": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value, ebitda_ttm"
+        },
+        "ev_sales": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: enterprise_value"
+        },
+        "fcf_after_sbc_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_growth_yoy": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm, fcf_ttm_1y"
+        },
+        "fcf_margin": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_payout_ratio": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "fcf_yield": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "greenblatt_roc": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: debt_current_mrq"
+        },
+        "net_debt": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq"
+        },
+        "net_debt_to_ebitda": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, ebitda_ttm"
+        },
+        "p_fcf": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_ttm"
+        },
+        "roic": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: total_debt_mrq, minority_interest_mrq (not tagged, counted as none), total_debt_mrq_1y, minority_interest_mrq_1y (not tagged, counted as none)"
+        },
+        "rule_of_40": {
+          "code": "DERIVED_INPUT",
+          "message": "uses derived input: fcf_margin"
+        }
+      }
     }
   ]
 }

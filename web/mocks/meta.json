@@ -8,12 +8,12 @@
     "prices": "2026-01-01"
   },
   "universe_counts": {
-    "companies": 300,
+    "companies": 302,
     "by_kind": {
-      "synthetic": 300
+      "synthetic": 302
     },
     "by_exchange": {
-      "NYSE": 116,
+      "NYSE": 118,
       "Nasdaq": 172,
       "NYSE American": 12
     },

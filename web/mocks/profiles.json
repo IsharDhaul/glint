@@ -9973,6 +9973,69 @@
           }
         }
       ]
+    },
+    "9100000001": {
+      "header": {
+        "cik": "9100000001",
+        "name": "Synthetic Quality Co",
+        "display_name": "Synthetic Quality",
+        "tickers": [
+          "SYNQ"
+        ],
+        "primary_ticker": "SYNQ",
+        "exchange": "NYSE",
+        "sector": "Industrials",
+        "sic": 3561,
+        "sic_description": "Synthetic SIC 3561",
+        "kind": "synthetic",
+        "is_foreign_filer": false,
+        "is_reit": false,
+        "has_facts": true,
+        "accounting_standard": "us-gaap",
+        "filer_category": "Large accelerated filer",
+        "fiscal_year_end": "1231",
+        "reporting_currency": "USD",
+        "last_annual_date": "2025-02-20",
+        "last_quarterly_date": "2025-11-09"
+      },
+      "is_stale": false,
+      "flags": []
+    },
+    "9100000002": {
+      "header": {
+        "cik": "9100000002",
+        "name": "Synthetic Weak Twin Co",
+        "display_name": "Synthetic Weak Twin",
+        "tickers": [
+          "SYNW"
+        ],
+        "primary_ticker": "SYNW",
+        "exchange": "NYSE",
+        "sector": "Industrials",
+        "sic": 3561,
+        "sic_description": "Synthetic SIC 3561",
+        "kind": "synthetic",
+        "is_foreign_filer": false,
+        "is_reit": false,
+        "has_facts": true,
+        "accounting_standard": "us-gaap",
+        "filer_category": "Accelerated filer",
+        "fiscal_year_end": "1231",
+        "reporting_currency": "USD",
+        "last_annual_date": "2025-02-20",
+        "last_quarterly_date": "2025-11-09"
+      },
+      "is_stale": false,
+      "flags": [
+        {
+          "flag_id": "thin_coverage",
+          "severity": "caution",
+          "question": "EBIT covers interest less than 2 times. How exposed is it to rates or a downturn?",
+          "evidence": {
+            "interest_coverage": 1.934701449784654
+          }
+        }
+      ]
     }
   }
 }

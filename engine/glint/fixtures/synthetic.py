@@ -56,6 +56,7 @@ from glint.core.log import get_logger, log_event
 from glint.core.paths import Paths
 from glint.core.settings import REPO_ROOT
 from glint.filingtext import mock as filing_mock
+from glint.fixtures import coherent as pair_mod
 from glint.fixtures import dcf_mock
 from glint.fixtures.synthetic_prices import SeriesSpec, benchmark_spec, build_frames
 from glint.flags.engine import load_rules
@@ -331,6 +332,9 @@ class SyntheticBuild:
     values: list[dict[str, float | bool | None]]
     notes: list[dict[str, tuple[NoteCode, str]]]
     flags: list[list[tuple[str, str, dict[str, Any]]]]
+    coherent: pair_mod.CoherentBuild | None = None
+    """The two companies the engine computes from synthetic filings (`fixtures/coherent.py`),
+    after the others; None unless `generate(..., coherent_pair=True)`."""
 
 
 def _flag_thresholds() -> dict[str, Any]:
@@ -393,7 +397,12 @@ def _extreme_notes(
         notes[b.metric_id] = (NoteCode.EXTREME_VALUE, text)
 
 
-def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
+def generate(
+    n: int, seed: int, registry: MetricRegistry, *, coherent_pair: bool = False
+) -> SyntheticBuild:
+    """`n` companies whose metrics are drawn one by one (`_model`), and, with `coherent_pair`,
+    the two whose metrics the engine computes from synthetic filings (`fixtures/coherent.py`).
+    The pair has generators of its own, so the `n` companies are the same either way."""
     rng = random.Random(seed)
     companies = _companies(n, rng)
     all_values: list[dict[str, float | bool | None]] = []
@@ -438,7 +447,12 @@ def generate(n: int, seed: int, registry: MetricRegistry) -> SyntheticBuild:
         all_values.append(values)
         all_notes.append(notes)
         all_flags.append(flags)
-    return SyntheticBuild(companies, all_values, all_notes, all_flags)
+    pair = (
+        pair_mod.build(seed, registry, as_of_fundamentals=AS_OF, as_of_prices=PRICES_AS_OF)
+        if coherent_pair
+        else None
+    )
+    return SyntheticBuild(companies, all_values, all_notes, all_flags, pair)
 
 
 # --- Writing ------------------------------------------------------------------------------------
@@ -558,6 +572,8 @@ def write_build(
         bars, splits = price_frames(build)
         _write_table(con, "prices_daily", bars, work)
         _write_table(con, "price_splits", splits, work)
+        if build.coherent is not None:
+            pair_mod.write(con, build.coherent, work)
 
 
 def _financials(build: SyntheticBuild) -> pl.DataFrame:
@@ -692,19 +708,48 @@ def _dump(path: Path, data: Any) -> None:
     path.write_bytes(orjson.dumps(data, option=orjson.OPT_INDENT_2) + b"\n")
 
 
-def _mock_universe_counts(companies: list[Company]) -> dict[str, Any]:
+def _mock_universe_counts(records: list[dict[str, Any]]) -> dict[str, Any]:
     """`/api/meta` universe counts for the companies the mocks actually carry, so mock mode
     never reports a universe its screens can't see (principle 6)."""
     by_exchange: dict[str, int] = {}
-    for c in companies:
-        by_exchange[c.exchange.value] = by_exchange.get(c.exchange.value, 0) + 1
+    for r in records:
+        by_exchange[r["exchange"]] = by_exchange.get(r["exchange"], 0) + 1
     return {
-        "companies": len(companies),
-        "by_kind": {Kind.SYNTHETIC.value: len(companies)},
+        "companies": len(records),
+        "by_kind": {Kind.SYNTHETIC.value: len(records)},
         "by_exchange": by_exchange,
-        "foreign_filers": sum(c.is_foreign for c in companies),
-        "stale": sum(c.is_stale for c in companies),
+        "foreign_filers": sum(bool(r["is_foreign_filer"]) for r in records),
+        "stale": sum(bool(r["is_stale"]) for r in records),
     }
+
+
+MockEntry = tuple[
+    dict[str, Any],
+    dict[str, float | bool | None],
+    dict[str, tuple[NoteCode, str]],
+    list[tuple[str, str, dict[str, Any]]],
+]
+
+
+def _mock_entries(build: SyntheticBuild, n: int = MOCK_COMPANIES) -> list[MockEntry]:
+    """The companies the mocks carry: the first `n`, then the coherent pair if the build has it.
+    Each as its `companies` record (with `is_stale`), values, notes and flags."""
+    out: list[MockEntry] = [
+        ({**_company_record(c), "is_stale": c.is_stale}, v, notes, flags)
+        for c, v, notes, flags in list(
+            zip(build.companies, build.values, build.notes, build.flags, strict=True)
+        )[:n]
+    ]
+    if build.coherent is not None:
+        out += pair_mod.entries(build.coherent)
+    return out
+
+
+def mock_tickers(build: SyntheticBuild, n: int = MOCK_PRICE_TICKERS) -> list[str]:
+    """The first `n` tickers, then the coherent pair's: the companies whose prices, research,
+    valuation and DCF cases the mocks carry."""
+    pair = [p.ticker for p in build.coherent.profiles] if build.coherent is not None else []
+    return [c.ticker for c in build.companies[:n]] + pair
 
 
 def export_mocks(
@@ -716,11 +761,10 @@ def export_mocks(
     - companies.json: one screen-result row per company (every metric, with its null reasons).
     - profiles.json: each company's header, stale flag and flags, exactly as the build has them,
       plus the screen settings the mock's filter logic needs (from config/thresholds.yaml).
-    - history.json: sparkline series; period ends are shared, so they're stored once.
+    - history.json: sparkline series; period ends are shared, so they're stored once. The
+      coherent pair's history is the engine's, on its own period ends (`points`).
     The mock serves these as they are: it never invents a value, a flag or a history point."""
-    picked = list(zip(build.companies, build.values, build.notes, build.flags, strict=True))[
-        :MOCK_COMPANIES
-    ]
+    picked = _mock_entries(build)
     counts = _mock_universe_counts([p[0] for p in picked])
     _dump(out / "meta.json", {**meta, "universe_counts": counts})
     metrics = MetricsResponse(build_id=BUILD_ID, metrics=registry.live())
@@ -728,14 +772,15 @@ def export_mocks(
     rows: list[dict[str, Any]] = []
     profiles: dict[str, Any] = {}
     series: dict[str, Any] = {}
-    for c, values, notes, flags in picked:
-        record = _company_record(c)
+    by_cik = {c.cik: c for c in build.companies}
+    for record, values, notes, flags in picked:
+        cik = record["cik"]
         row = ResultRow(
-            cik=c.cik,
-            ticker=c.ticker,
-            name=c.name,
-            display_name=display_name(c.name),
-            sector=c.sector,
+            cik=cik,
+            ticker=record["primary_ticker"],
+            name=record["name"],
+            display_name=record["display_name"],
+            sector=Sector(record["sector"]),
             accounting_standard=record["taxonomy"],
             rank=None,
             rank_score=None,
@@ -747,9 +792,9 @@ def export_mocks(
         header = CompanyHeader.model_validate(
             {k: record[_HEADER_COLUMN.get(k, k)] for k in CompanyHeader.model_fields}
         )
-        profiles[c.cik] = {
+        profiles[cik] = {
             "header": header.model_dump(mode="json"),
-            "is_stale": c.is_stale,
+            "is_stale": record["is_stale"],
             "flags": [
                 FlagOut(
                     flag_id=FlagId(fid),
@@ -760,7 +805,8 @@ def export_mocks(
                 for fid, q, ev in sorted(flags)
             ],
         }
-        series[c.cik] = _history_series(c, values)
+        if (c := by_cik.get(cik)) is not None:
+            series[cik] = _history_series(c, values)
     _dump(out / "companies.json", {"build_id": BUILD_ID, "synthetic": True, "rows": rows})
     config = load_screen_config()
     _dump(out / "profiles.json", {
@@ -774,10 +820,32 @@ def export_mocks(
     })  # fmt: skip
     _export_prices(build, out)
     periods = {basis: [d.isoformat() for d in ends] for basis, ends in _history_periods().items()}
+    points = _own_points(build.coherent) if build.coherent is not None else {}
     # Compact: ~1,200 series, and the file ships in the mock-mode bundle.
     (out / "history.json").write_bytes(
-        orjson.dumps({"build_id": BUILD_ID, "periods": periods, "series": series}) + b"\n"
+        orjson.dumps({"build_id": BUILD_ID, "periods": periods, "series": series, "points": points})
+        + b"\n"
     )
+
+
+OWN_POINT_METRICS = (*HISTORY_METRICS, "revenue_growth_yoy")
+
+
+def _own_points(pair: pair_mod.CoherentBuild) -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """history.json `points`: the coherent pair's history as the engine stored it, on the pair's
+    own period ends (31 December years, quarter-end TTMs), which the shared `periods` can't hold.
+    Per company and metric, FY points then TTM points, oldest first, as the API returns them."""
+    h = pair.metrics.history.filter(
+        pl.col("metric_id").is_in(OWN_POINT_METRICS) & pl.col("basis").is_in(["fy", "ttm"])
+    )
+    out: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for r in h.sort("cik", "metric_id", pl.col("basis") != "fy", "period_end").iter_rows(
+        named=True
+    ):
+        out.setdefault(r["cik"], {}).setdefault(r["metric_id"], []).append(
+            {"basis": r["basis"], "period_end": r["period_end"].isoformat(), "value": r["value"]}
+        )
+    return out
 
 
 def _export_prices(build: SyntheticBuild, out: Path) -> None:
@@ -790,6 +858,8 @@ def _export_prices(build: SyntheticBuild, out: Path) -> None:
         build.notes[:MOCK_PRICE_TICKERS], build.flags[:MOCK_PRICE_TICKERS],
     )  # fmt: skip
     bars, splits = price_frames(sub)
+    if build.coherent is not None:
+        bars = pl.concat([bars, build.coherent.bars])
     bodies: dict[str, Any] = {}
     for ticker in sorted(set(bars["ticker"].to_list())):
         resp = PricesResponse(
@@ -883,7 +953,9 @@ def export_parity(
     from glint.screen.engine import run_screen  # noqa: PLC0415 (heavy import, export only)
     from glint.screen.presets import load_presets  # noqa: PLC0415
 
-    sub = SyntheticBuild(build.companies[:n], build.values[:n], build.notes[:n], build.flags[:n])
+    sub = SyntheticBuild(
+        build.companies[:n], build.values[:n], build.notes[:n], build.flags[:n], build.coherent
+    )
     screens: list[dict[str, Any]] = [
         {**p.screen.model_dump(mode="json", exclude_none=True), "name": f"preset: {pid}"}
         for pid, p in load_presets(registry).items()
@@ -927,7 +999,7 @@ def run(
     from glint.api.routers.meta import meta_from_build  # noqa: PLC0415 (api imports are heavy)
 
     registry = load_registry(treat_all_as_live=True)
-    build = generate(n, seed, registry)
+    build = generate(n, seed, registry, coherent_pair=True)
     db_path = paths.build_db(BUILD_ID)
     write_build(build, registry, db_path, dcf_inputs=True)
     pointer = write_pointer(paths, db_path)
@@ -945,20 +1017,14 @@ def run(
             db_path, fund_db, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
         )
         # WT-25: comps and a default DCF for the same companies (web/mocks/valuation_*.json)
-        valuation_mock.export_mocks(
-            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
-        )
+        valuation_mock.export_mocks(db_path, mock_tickers(build), mocks_dir)
         # WT-53: the sliders' ranges and engine-computed DCF cases (valuation_config.json,
         # valuation_dcf_cases.json) that pin the browser mock's port of the DCF
-        dcf_mock.export_mocks(
-            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
-        )
+        dcf_mock.export_mocks(db_path, mock_tickers(build), mocks_dir)
         # WT-28: fictional calls and their stress reads (web/mocks/calls*.json)
         calls_mock.export_mocks(mocks_dir, BUILD_ID)
         # WT-29: plain research reports for the same companies (web/mocks/research.json)
-        research_mock.export_mocks(
-            db_path, [c.ticker for c in build.companies[:MOCK_PRICE_TICKERS]], mocks_dir
-        )
+        research_mock.export_mocks(db_path, mock_tickers(build), mocks_dir)
         # WT-48: the recorded agent-room debate, replayed (web/mocks/room.json). Imported here:
         # the recording suite builds its world with this module, so a top-level import is a cycle.
         from glint.agents import mock as room_mock  # noqa: PLC0415
@@ -970,10 +1036,14 @@ def run(
         review_mock.export_mock(db_path, fund_db, mocks_dir)
         # WT-45: a real annual report (the committed Apple 10-K fixture) for the filing page
         filing_mock.export_mocks(mocks_dir, BUILD_ID)
-        # WT-32: a long and a short plain pitch from the first company's research report
+        # WT-32: a long and a short plain pitch from the first company's research report, and
+        # from the coherent company's (reached from its research page; the list keeps the first)
         from glint.pitch import mock as pitch_mock  # noqa: PLC0415  (same cycle as the room mock)
 
-        pitch_mock.export_mocks(db_path, build.companies[0].ticker, mocks_dir)
+        pitch_mock.export_mocks(
+            db_path, build.companies[0].ticker, mocks_dir,
+            also=[build.coherent.profiles[0].ticker] if build.coherent is not None else [],
+        )  # fmt: skip
         # WT-49: the recorded written report the Lab replays (lab.json)
         from glint.research import lab_mock  # noqa: PLC0415  (same cycle as the room mock)
 

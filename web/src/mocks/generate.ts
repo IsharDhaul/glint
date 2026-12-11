@@ -25,6 +25,9 @@ export type MockHistory = {
   periods: Record<"fy" | "ttm", string[]>;
   /** cik → metric → basis → values, oldest first. */
   series: Record<string, Record<string, Partial<Record<"fy" | "ttm", (number | null)[]>>>>;
+  /** cik → metric → the build's own points (FY then TTM, oldest first), for a company whose history
+   *  isn't on the shared period ends: the coherent synthetic pair (engine/glint/fixtures/coherent.py). */
+  points?: Record<string, Record<string, S["HistoryPoint"][]>>;
 };
 
 export type MockData = {
@@ -245,7 +248,7 @@ export function mockCompany(data: MockData, ticker: string, screen: Screen | nul
     metrics[def.id] = { value: row.values[def.id] ?? null, note: row.notes[def.id] ?? (def.id in row.values ? null : SYNTHETIC_MISSING(def.id)) };
   }
   const history = Object.fromEntries(
-    Object.keys(data.history.series[row.cik] ?? {}).map((m) => [m, mockHistoryPoints(data, row.cik, m)]),
+    Object.keys({ ...data.history.series[row.cik], ...data.history.points?.[row.cik] }).map((m) => [m, mockHistoryPoints(data, row.cik, m)]),
   );
   const h = profile.header;
   // The filings behind the header's dates. Accession numbers are deliberately fake and link nowhere.
@@ -284,6 +287,8 @@ function mockRevenueGrowthFy(data: MockData, cik: string): S["HistoryPoint"][] {
 
 /** One metric's FY points then TTM points, oldest first, as the build stores them. */
 export function mockHistoryPoints(data: MockData, cik: string, metric: string): S["HistoryPoint"][] {
+  const own = data.history.points?.[cik]?.[metric];
+  if (own) return own;
   const series = data.history.series[cik]?.[metric];
   if (!series) return metric === "revenue_growth_yoy" ? mockRevenueGrowthFy(data, cik) : [];
   return (["fy", "ttm"] as const).flatMap((basis) =>

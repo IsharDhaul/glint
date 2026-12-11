@@ -282,6 +282,286 @@
         },
         "ticker": "SYN0001"
       }
+    },
+    "mock-pitch-synq-long": {
+      "build_id": "synthetic",
+      "pitch": {
+        "created_at": "2026-01-02T08:00:00Z",
+        "direction": "long",
+        "id": "mock-pitch-synq-long",
+        "prompt_version": null,
+        "report_id": "mock-synq-0103",
+        "sections": [
+          {
+            "claim_ids": [
+              "mock-synq-0018",
+              "mock-synq-0019",
+              "mock-synq-0020",
+              "mock-synq-0021",
+              "mock-synq-0022",
+              "mock-synq-0026",
+              "mock-synq-0027",
+              "mock-synq-0029",
+              "mock-synq-0046",
+              "mock-synq-0047",
+              "mock-synq-0048",
+              "mock-synq-0049",
+              "mock-synq-0050"
+            ],
+            "key": "thesis",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Thesis"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0076",
+              "mock-synq-0077",
+              "mock-synq-0078",
+              "mock-synq-0079",
+              "mock-synq-0080",
+              "mock-synq-0081",
+              "mock-synq-0082",
+              "mock-synq-0083",
+              "mock-synq-0084",
+              "mock-synq-0085",
+              "mock-synq-0086",
+              "mock-synq-0087",
+              "mock-synq-0088",
+              "mock-synq-0089",
+              "mock-synq-0090"
+            ],
+            "key": "variant_view",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Variant view"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0015",
+              "mock-synq-0016",
+              "mock-synq-0036",
+              "mock-synq-0037",
+              "mock-synq-0038",
+              "mock-synq-0040",
+              "mock-synq-0091",
+              "mock-synq-0092",
+              "mock-synq-0093",
+              "mock-synq-0094",
+              "mock-synq-0095",
+              "mock-synq-0096",
+              "mock-synq-0097",
+              "mock-synq-0098",
+              "mock-synq-0099",
+              "mock-synq-0100",
+              "mock-synq-0101"
+            ],
+            "key": "valuation",
+            "note": null,
+            "text": null,
+            "title": "Valuation"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0102"
+            ],
+            "key": "catalysts",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Catalysts"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0023",
+              "mock-synq-0024",
+              "mock-synq-0025",
+              "mock-synq-0031",
+              "mock-synq-0033",
+              "mock-synq-0034",
+              "mock-synq-0035"
+            ],
+            "key": "risks",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Risks"
+          },
+          {
+            "claim_ids": [],
+            "key": "change_our_mind",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "What would change our mind"
+          },
+          {
+            "claim_ids": [],
+            "key": "sizing",
+            "note": null,
+            "text": null,
+            "title": "Sizing"
+          }
+        ],
+        "sizing": {
+          "fund_can_act": true,
+          "mandate_version": 1,
+          "max_size": 0.14998799999999998
+        },
+        "ticker": "SYNQ"
+      }
+    },
+    "mock-pitch-synq-short": {
+      "build_id": "synthetic",
+      "pitch": {
+        "created_at": "2026-01-02T08:00:00Z",
+        "direction": "short",
+        "id": "mock-pitch-synq-short",
+        "prompt_version": null,
+        "report_id": "mock-synq-0103",
+        "sections": [
+          {
+            "claim_ids": [
+              "mock-synq-0018",
+              "mock-synq-0019",
+              "mock-synq-0020",
+              "mock-synq-0021",
+              "mock-synq-0022",
+              "mock-synq-0026",
+              "mock-synq-0027",
+              "mock-synq-0029",
+              "mock-synq-0046",
+              "mock-synq-0047",
+              "mock-synq-0048",
+              "mock-synq-0049",
+              "mock-synq-0050"
+            ],
+            "key": "thesis",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Thesis"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0076",
+              "mock-synq-0077",
+              "mock-synq-0078",
+              "mock-synq-0079",
+              "mock-synq-0080",
+              "mock-synq-0081",
+              "mock-synq-0082",
+              "mock-synq-0083",
+              "mock-synq-0084",
+              "mock-synq-0085",
+              "mock-synq-0086",
+              "mock-synq-0087",
+              "mock-synq-0088",
+              "mock-synq-0089",
+              "mock-synq-0090"
+            ],
+            "key": "variant_view",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Variant view"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0015",
+              "mock-synq-0016",
+              "mock-synq-0036",
+              "mock-synq-0037",
+              "mock-synq-0038",
+              "mock-synq-0040",
+              "mock-synq-0091",
+              "mock-synq-0092",
+              "mock-synq-0093",
+              "mock-synq-0094",
+              "mock-synq-0095",
+              "mock-synq-0096",
+              "mock-synq-0097",
+              "mock-synq-0098",
+              "mock-synq-0099",
+              "mock-synq-0100",
+              "mock-synq-0101"
+            ],
+            "key": "valuation",
+            "note": null,
+            "text": null,
+            "title": "Valuation"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0102"
+            ],
+            "key": "catalysts",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Catalysts"
+          },
+          {
+            "claim_ids": [
+              "mock-synq-0023",
+              "mock-synq-0024",
+              "mock-synq-0025",
+              "mock-synq-0031",
+              "mock-synq-0033",
+              "mock-synq-0034",
+              "mock-synq-0035"
+            ],
+            "key": "risks",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "Risks"
+          },
+          {
+            "claim_ids": [],
+            "key": "change_our_mind",
+            "note": {
+              "code": "not_requested",
+              "message": "The words weren't requested: this is the plain pitch, figures only."
+            },
+            "text": null,
+            "title": "What would change our mind"
+          },
+          {
+            "claim_ids": [],
+            "key": "sizing",
+            "note": null,
+            "text": null,
+            "title": "Sizing"
+          }
+        ],
+        "sizing": {
+          "fund_can_act": false,
+          "mandate_version": 1,
+          "max_size": 0.0
+        },
+        "ticker": "SYNQ"
+      }
     }
   }
 }
