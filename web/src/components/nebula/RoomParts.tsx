@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
 import type { Debate } from "@/lib/room";
 import { useDebateBodies } from "./api";
+import { NextReviewBlock } from "./NextReview";
 import { isHold, noActionTurn, type Summary } from "./thesis";
 import { reasonShort, triggerTitle } from "./words";
 
@@ -36,7 +37,7 @@ export function useListLines(debates: readonly Summary[] | undefined): (s: Summa
   return (s, fallback) => listLine(s, byId.get(s.id), fallback);
 }
 
-/** Why a holding was due for review, in code's words (WT-66). */
+/** Why a holding was due for review, in code's words (WT-66), and when the holding is next reviewed, as the engine judges it now. */
 export function ReviewTriggers({ debate }: { debate: Debate }) {
   if (debate.kind !== "review" || !debate.triggers || debate.triggers.length === 0) return null;
   return (
@@ -49,6 +50,9 @@ export function ReviewTriggers({ debate }: { debate: Debate }) {
           </li>
         ))}
       </ul>
+      <div className="mt-3 border-t border-line pt-3">
+        <NextReviewBlock ticker={debate.ticker} />
+      </div>
     </section>
   );
 }

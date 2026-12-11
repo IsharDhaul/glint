@@ -14,7 +14,14 @@ export function useScorecard(enabled = true) {
   return useQuery({ queryKey: scorecardKey, queryFn: () => unwrap(api.GET("/api/fund/scorecard")), enabled, staleTime: Infinity });
 }
 
-const debateQuery = (id: string) => ({
+export const nextReviewsKey = ["fund", "reviews", "next"] as const;
+
+/** When each holding is next reviewed, as the engine judges it at the clock's session (one read for every holding). */
+export function useNextReviews(enabled = true) {
+  return useQuery({ queryKey: nextReviewsKey, queryFn: () => unwrap(api.GET("/api/fund/reviews/next")), enabled, staleTime: Infinity });
+}
+
+const debateQuery =(id: string) => ({
   queryKey: queryKeys.debate(id),
   queryFn: () => unwrap(api.GET("/api/room/debates/{debate_id}", { params: { path: { debate_id: id } } })),
   staleTime: Infinity,

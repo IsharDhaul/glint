@@ -10,6 +10,7 @@ import { formatDateEt } from "@/lib/format";
 import { type Debate, STATUS_LABEL } from "@/lib/room";
 import { useDebateBodies } from "./api";
 import { debatesOn, isHold, latestThesis, noActionTurn, THESIS_DEPTH } from "./thesis";
+import { NextReviewBlock, NextReviewFold } from "./NextReview";
 import { EstimateBlock, KeyUnknowns, KillCriteria } from "./ThesisFields";
 import { reasonShort } from "./words";
 
@@ -47,8 +48,9 @@ function Part({ debate, children }: { debate: Debate; children: ReactNode }) {
 /**
  * A holding's latest thesis, opened from its row on the fund page (WT-69 step 2): the chance it
  * plays out and its range as Nebula's estimates, what would end it, what it doesn't know, and the
- * last review. Each part names the debate it came from. The next review is not shown: no API
- * returns it yet. Absent when no debate on the name states a thesis.
+ * last review. Each part names the debate it came from. The next review is the engine's
+ * (`GET /api/fund/reviews/next`). A holding no debate states a thesis on gets a fold with its next
+ * review alone.
  */
 export function HoldingThesis({ ticker }: { ticker: string }) {
   const list = useDebates();
@@ -63,7 +65,7 @@ export function HoldingThesis({ ticker }: { ticker: string }) {
   const debates = bodies.map((b) => b.data?.debate).filter((d): d is Debate => d !== undefined);
   const unread = on.filter((_, i) => bodies[i]?.error);
   const thesis = read && debates.length > 0 ? latestThesis(debates) : null;
-  if (!thesis) return null;
+  if (!thesis) return (list.data || list.error) && read ? <NextReviewFold ticker={ticker} /> : null;
   const newest = debates[0]!;
   return (
     <div data-thesis={ticker} className="order-last col-span-full">
@@ -109,6 +111,7 @@ export function HoldingThesis({ ticker }: { ticker: string }) {
             </Link>
           </p>
         )}
+        <NextReviewBlock ticker={ticker} />
       </div>
     </div>
   );
