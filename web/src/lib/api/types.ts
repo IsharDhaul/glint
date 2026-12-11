@@ -1165,7 +1165,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Options */
+        /**
+         * Options
+         * @description The composer's two pickers, from `chat` in config/llm.yaml. Needs no build and no key.
+         */
         get: operations["options_api_nebula_options_get"];
         put?: never;
         post?: never;
@@ -1185,7 +1188,11 @@ export interface paths {
         /** List Conversations */
         get: operations["list_conversations_api_nebula_conversations_get"];
         put?: never;
-        /** Start Conversation */
+        /**
+         * Start Conversation
+         * @description Start a chat with its first message; the reply runs in the background. 422 for a message
+         *     that is empty or too long, or a model or effort the chat doesn't offer.
+         */
         post: operations["start_conversation_api_nebula_conversations_post"];
         delete?: never;
         options?: never;
@@ -1204,7 +1211,11 @@ export interface paths {
         get: operations["get_conversation_api_nebula_conversations__conversation_id__get"];
         put?: never;
         post?: never;
-        /** Delete Conversation */
+        /**
+         * Delete Conversation
+         * @description Hide a chat (C7): it leaves the list and can't be opened; nothing is erased. 409 unless
+         *     `confirm` is its exact title.
+         */
         delete: operations["delete_conversation_api_nebula_conversations__conversation_id__delete"];
         options?: never;
         head?: never;
@@ -1221,7 +1232,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send Message */
+        /**
+         * Send Message
+         * @description Add a message to a chat; the reply runs in the background. 409 while a reply is running.
+         */
         post: operations["send_message_api_nebula_conversations__conversation_id__messages_post"];
         delete?: never;
         options?: never;
