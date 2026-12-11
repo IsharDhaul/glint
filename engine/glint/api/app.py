@@ -117,7 +117,9 @@ def create_app(builds: BuildManager | None = None, user_db: UserDatabase | None 
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=CORS_ORIGIN_REGEX,
-        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        # Every method a route uses: the web calls from another origin, so a method missing here
+        # fails its preflight in the browser (tests/api/test_build.py keeps the two in step).
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["content-type"],
         expose_headers=[BUILD_HEADER, "content-disposition"],
     )

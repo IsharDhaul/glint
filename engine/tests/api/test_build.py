@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import glint.api.build as build_module
+from glint.api.app import create_app
 from glint.api.build import (
     POINTER_CHECK_SECONDS,
     Build,
@@ -167,6 +168,26 @@ def test_cors_allows_only_local_web_ports(client: TestClient, origin: str, allow
         headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
     )
     assert (r.headers.get("access-control-allow-origin") == origin) is allowed
+
+
+def test_cors_allows_every_method_a_route_uses(client: TestClient) -> None:
+    """The web calls the API from another origin, so the browser asks first (a preflight). PATCH
+    was missing: renaming a saved screen or a watchlist, and editing a watchlist note, failed in
+    the browser while every same-origin test passed."""
+    paths: dict[str, dict[str, object]] = create_app().openapi()["paths"]
+    methods = {method.upper() for operations in paths.values() for method in operations}
+    assert "PATCH" in methods  # the saved-screen and watchlist renames
+    for method in sorted(methods):
+        r = client.options(
+            "/api/screens/s1",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": method,
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert r.status_code == 200, f"{method}: {r.text}"
+        assert method in r.headers["access-control-allow-methods"]
 
 
 # --- review fixes --------------------------------------------------------------------------------
