@@ -35,7 +35,7 @@ Nebula is Glint's agent (`docs/design/DUNE.md` D5): the analyst, risk manager an
 | N5 | Prompts carry structured history only: thesis versions, decisions, reviews, approved lessons. Never an earlier turn's prose. | Inherited goal drift: models copy drift from transcripts put in front of them. |
 | N6 | A lesson enters a prompt only after Ishar approves it, and it expires after 90 days unless approved again. | Lessons from a few noisy outcomes are guesses; a person decides. |
 | N7 | The Batch API is for scheduled work only (holding reviews, reflection, evidence labels). The room you watch stays live. | Batches take up to 24 hours; a debate you are watching can't wait. |
-| N8 | Opus 5.5 may run the PM turn and the weekly reflection; Sonnet 5.5 stays the default for every other turn, Haiku 5.5 (Spark) for labels. | The two calls that see everything get the strongest model at about $3 a month. |
+| N8 | Opus 5.5 may run the PM turn and the weekly reflection; Sonnet 5.5 stays the default for every other turn, Haiku 5.5 for labels. (The name Spark was retired on 11 Dec 2026: DUNE.md D11.) | The two calls that see everything get the strongest model at about $3 a month. |
 
 ## 3. The worktrees
 
@@ -101,7 +101,7 @@ At most three worktrees are active at once (README §8.2 rule 6). Today: WT-54 i
 Two different models are involved, and they are paid for differently.
 
 - **Build model:** the Claude Code session that writes each worktree's code. It runs on your Claude plan's usage, not Glint's API key.
-- **Runtime model:** what Nebula calls inside Glint, set in `config/llm.yaml` and paid from the $50 a month API budget.
+- **Runtime model:** what Nebula calls inside Glint, set in `config/llm.yaml` and paid from the monthly API budget ($50 when this was written; $100 from 11 Dec 2026).
 
 **Build model and effort per worktree**
 
@@ -124,6 +124,7 @@ How to read the effort levels: **medium** for well-specified, mechanical steps; 
 |---|---|---|
 | Analyst, risk, revision, review turns, research, pitch | Sonnet 5.5 | `models.reasoning` (today) |
 | PM turn, weekly reflection | Opus 5.5 (optional) | `models.by_purpose` (WT-68) |
-| Evidence labels, call labels (Spark) | Haiku 5.5 | `models.fast` (today) |
+| Evidence labels, call labels | Haiku 5.5 | `models.fast` (today) |
+| A reply in Nebula's chat (docs/nebula/CHAT.md) | the model picked in the composer; Sonnet 5.5 at Medium by default | `chat` in `config/llm.yaml` (wave 15) |
 
 Spend to build all seven: about $10 of runtime calls (recordings and evals), within the monthly cap. The report estimates a nightly Nebula at about $31 a month once 66 to 68 are in.

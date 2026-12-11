@@ -13,7 +13,8 @@ Glint is a tool for analysts. The home page is a prompt: you ask, the agent answ
 - Headline: **Your own Analyst**
 - Line above it: **Nebula, Glint's own Agentic Hedge Fund**
 - Lead: Nebula screens 7,955 SEC filers, writes the research and builds the pitch. Every figure links to its source.
-- The agent is **Nebula** (thorough: reports, pitches, the debate). The fast model is **Spark** (turns a sentence into a screen, labels calls). Names only: which model sits behind each stays in `config/`.
+- The agent is **Nebula**. It is the only product name (D11). Where a model is shown, it is shown by Anthropic's own name (Haiku 5.5, Sonnet 5.5, Opus 5.5), and effort by Anthropic's levels (Low, Medium, High, Extra high, Max). Which model does which job still lives in `config/`.
+- Nebula has its own page, `/nebula` (D12): a composer, the thread, earlier chats on the left. Typing in Home's bar takes you there.
 
 ## 2. Decisions (8 Dec 2026)
 
@@ -23,12 +24,14 @@ Glint is a tool for analysts. The home page is a prompt: you ask, the agent answ
 | D2 | Palette is Dune: espresso ground, sand ink, copper accent. | Chosen from four options; warm and quiet on dense pages. |
 | D3 | The sky is real telescope photography, graded to the palette, at about 16% strength. | "Hyper realistic", but never louder than the content. |
 | D4 | Motion is calm. Stars follow the cursor; the sky moves with scroll; home exhibits grow under the cursor. | See `MOTION.md`. |
-| D5 | The agent is named Nebula; the fast model Spark. | A light word, like Glint. |
+| D5 | The agent is named Nebula; the fast model Spark (the Spark name was retired by D11). | A light word, like Glint. |
 | D6 | Remove "Educational tool. Not investment advice." and "Paper money only" from the product UI and the deck. | Ishar's call. Provenance labels stay (D7). |
 | D7 | "Illustrative sample", "Fictional company" and "Synthetic build" labels stay everywhere. | Principles 3 and 13 are not wording. |
 | D8 | The call reader is hidden: no nav link, no home section, routes off behind a flag. Engine and API stay. | A feature for later. |
 | D9 | The agent room is laid out like an agent session: one transcript, tool rows, a plan beside it, the decision where the composer would be. | It is a session; it should read like one. |
 | D10 | Titles and main figures are larger; captions and labels smaller. | Hierarchy was flat. |
+| D11 | (11 Dec 2026) Spark is retired. Nebula is the only product name; models and effort are shown by Anthropic's names. Replaces the Spark half of D5 and §1's "names only". | Ishar's call: one name to learn, and the model you pick is the model you see. |
+| D12 | (11 Dec 2026) Nebula has its own page, `/nebula`, laid out like a chat, with a model behind it. Home's bar carries you there as you type. | See `docs/nebula/CHAT.md`; the arrival is `MOTION.md` §9a. |
 
 D6 changes a line in `CLAUDE.md` and in the engine's CLI output. WT-57 does that edit and nothing else in those files.
 
@@ -102,5 +105,7 @@ Four public images, graded once and committed under `web/public/sky/`:
 | 62 | dune-rollout | 57, 58 | L |
 
 Order: 57 and 61 first (61 is independent), then 58 and 60 together, then 59, then 62. At most three in flight.
+
+Wave 15 (WT-70 to WT-73) builds Nebula's page and the arrival: `docs/nebula/CHAT.md`.
 
 Done means what `HANDOFF.md` §7 says, plus: 60 frames a second on the home page on a 2020 laptop; reduced motion shows final states with a still sky; nothing in the product UI says "not investment advice".
