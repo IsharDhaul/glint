@@ -15,6 +15,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .cache/
+.hypothesis/
 
 # Web
 node_modules/
@@ -29,6 +30,8 @@ web/next-env.d.ts
 
 # Local scratch
 .pr.md
+.vscode/
+.impeccable/
 .DS_Store
 !.env.local.example
 

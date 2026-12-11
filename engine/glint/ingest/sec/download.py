@@ -9,6 +9,8 @@
   unchanged file carries its previous entry forward only if etag and size still match it (after a
   run that died midway, the meta can be newer than the last manifest).
 - `prune` keeps the newest `KEEP_FOLDERS` folders that have a marker file, plus anything newer.
+  One is enough: each zip changes daily, so every extra day is ~3 GB of disk, and the next day
+  seeds from the newest folder.
 """
 
 import hashlib
@@ -31,7 +33,7 @@ from glint.ingest.sec.covers import CoverReport, cover_targets, fetch_covers
 
 log = get_logger(__name__)
 
-KEEP_FOLDERS = 3
+KEEP_FOLDERS = 1
 MANIFEST = "manifest.json"
 _DATED = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 

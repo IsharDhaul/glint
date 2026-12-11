@@ -146,6 +146,18 @@ def test_prune_keeps_three_marked_folders_and_anything_newer(tmp_path: Path) -> 
     assert prune(sec, keep=5, marker="done") == []
 
 
+def test_prune_by_default_keeps_only_the_newest_marked_folder(tmp_path: Path) -> None:
+    sec = tmp_path / "sec"
+    for day in ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"]:
+        (sec / day).mkdir(parents=True)
+    for day in ["2026-12-09", "2026-12-10", "2026-12-11"]:
+        (sec / day / "done").write_text("")
+    removed = prune(sec, marker="done")
+    assert [p.name for p in removed] == ["2026-12-09", "2026-12-10"]
+    # 2026-12-12 is today's, still building; it stays.
+    assert [p.name for p in sorted(sec.iterdir())] == ["2026-12-11", "2026-12-12"]
+
+
 def test_crash_after_a_200_does_not_reuse_the_old_manifest_entry(
     settings: Settings, tmp_path: Path
 ) -> None:
