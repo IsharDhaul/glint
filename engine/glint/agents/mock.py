@@ -18,13 +18,13 @@ build. Its figures are real (filings and prices, trimmed), so under mock mode's 
 the page labels them real and names the research report they come from, as the mock AAPL filing
 is labelled real; its prose is labelled a model's, as in every debate.
 
-**Since WT-64 both debates end with no action** under the configured threshold: the synthetic
-one by the analyst's own answer (the suite company's figures conflict), the ADBE one forced by
-code at the revision. Neither awaits a decision. The web's mock handlers were written for a
-listed debate that does (`web/src/mocks/room.ts`), so the committed `web/mocks/room.json` still
-holds the prompt-2 debates until WT-69 redoes the room mock: after `glint fixtures synthetic`,
-restore that file (docs/decisions/WT-64.md). `live.debate(..., abstain=False)` replays a debate
-that awaits a decision, if the mock should carry one.
+**Under the configured threshold** the synthetic debate ends with the analyst's own no action
+(the suite company's figures conflict). The ADBE one awaits a decision: since 2026-12-11 the
+threshold is compared with the first proposal only (0.55, not below it), so its revision (0.52)
+goes on to the PM; under WT-64's first rule code forced it to no action at the revision. The
+committed `web/mocks/room.json` is hand-built (docs/decisions/WT-69.md) and keeps that forced
+debate as it was stored: after `glint fixtures synthetic`, restore that file
+(docs/decisions/WT-64.md).
 
 **A decided debate** (`decided`, CONTRACT after WT-54): the live debate replayed with the
 abstention rule off, then approved at the PM's size through the engine's own `decide`, so the

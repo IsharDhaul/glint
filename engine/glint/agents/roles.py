@@ -15,10 +15,13 @@ sets the size that can trade (principle 11).
 
 **Choices, not facts (principle 10).** `p_thesis`, `upside`, `downside`, the size, conviction and
 every threshold are number fields: the analyst's own choices, labelled as choices wherever they
-are shown. `p_thesis` is an estimate, never a fact. Code reads it once: below
-`abstain.min_p_thesis` (config/agents.yaml) the debate turns the proposal into no action, whatever
-the prose says (NEBULA.md N3; `debate.abstention`). The schema doesn't know the threshold, so the
-model's own answer is stored as it was given.
+are shown. `p_thesis` is an estimate, never a fact. Code compares it with
+`abstain.min_p_thesis` (config/agents.yaml) on the analyst's first proposal only: below it the
+debate turns that proposal into no action, whatever the prose says (NEBULA.md N3;
+`debate.abstention`). A revision after the risk manager's challenge isn't compared (decided
+2026-12-11); it goes on to the PM with its `p_thesis` shown. In a holding review only an add is
+compared. The schema doesn't know the threshold, so the model's own answer is stored as it was
+given.
 
 **Checked as part of grounding.** Some rules depend on the debate (the ticker, the digest's
 claim keys, the configured review horizons, the name's current weight). The debate sets them in

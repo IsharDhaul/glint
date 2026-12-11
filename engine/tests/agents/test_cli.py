@@ -20,7 +20,13 @@ from glint.llm.client import Gateway
 from glint.llm.config import GatewayConfig
 from glint.research.suite import write_suite_build
 from glint.user.db import UserDatabase
-from tests.agents.conftest import ScriptedTransport, analyst_answer, no_action_answer
+from tests.agents.conftest import (
+    ScriptedTransport,
+    analyst_answer,
+    no_action_answer,
+    pm_answer,
+    risk_answer,
+)
 from tests.agents.test_api import BUILD, TICKER, claim_for, plant
 from tests.api.conftest import point_at
 from tests.conftest import make_settings
@@ -109,7 +115,11 @@ def test_cli_shows_a_no_action_and_the_ledger_row(
     )
     assert "kill criterion: Free cash flow turns negative. (the next review reads it)" in out
     assert "key unknown: Does the margin hold through a weaker year?" in out
-    assert "no action · LOW_PROBABILITY · forced by code" in out
+    assert (
+        "no action · LOW_PROBABILITY · forced by code: the first proposal's p_thesis below"
+        " abstain.min_p_thesis" in out
+    )
+    assert "applies to the first proposal" not in out  # a first proposal is compared
     assert "below the fund's threshold (55.0%" in out
     assert "limit check" not in out.replace("no limit check", "")
 
@@ -141,3 +151,31 @@ def test_cli_run_without_saved_screens_says_so(db_dir: Path, cli_room: ScriptedT
     result = runner.invoke(app, ["fund", "run"])
     assert result.exit_code == 0, result.output
     assert "0 debate(s)" in result.output and "save a screen first" in result.output
+
+
+def test_cli_shows_a_revision_s_p_thesis_with_the_threshold_it_was_not_checked_against(
+    db_dir: Path, cli_room: ScriptedTransport
+) -> None:
+    """Decided 2026-12-11: the threshold applies to the first proposal only. A revision below it
+    goes on to the PM, and the CLI says the threshold wasn't compared with it, never a pass."""
+    assert runner.invoke(app, ["fund", "init"]).exit_code == 0
+    assert runner.invoke(app, ["research", TICKER, "--no-llm"]).exit_code == 0
+    with duckdb.connect(str(db_dir / "builds" / f"{BUILD}.duckdb"), read_only=True) as con:
+        cik = con.execute("SELECT cik FROM companies WHERE primary_ticker = ?", [TICKER]).fetchone()
+    assert cik is not None
+    c = claim_for(UserDatabase(Paths.from_settings().user_db), str(cik[0]))
+    cli_room.say(AgentRole.ANALYST, analyst_answer(TICKER, c, size=0.08, p_thesis=0.55))
+    cli_room.say(AgentRole.RISK, risk_answer(0.04))
+    cli_room.say(AgentRole.ANALYST, analyst_answer(TICKER, c, size=0.04, p_thesis=0.52))
+    cli_room.say(AgentRole.PM, pm_answer("approve", 0.04))
+    result = runner.invoke(app, ["fund", "run", "--ticker", TICKER])
+    assert result.exit_code == 0, result.output
+    out = result.output
+    assert "awaiting your decision" in out
+    lines = [x.strip() for x in out.splitlines() if x.strip().startswith("p_thesis")]
+    assert lines[0].startswith("p_thesis 55.0% (the agent's estimate, not a fact) · upside")
+    assert lines[1].startswith(
+        "p_thesis revised to 52.0% (the agent's estimate, not a fact); the threshold applies to"
+        " the first proposal · upside"
+    )
+    assert len(lines) == 2

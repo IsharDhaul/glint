@@ -64,6 +64,20 @@ export function latestThesis(debates: readonly Debate[]): Thesis | null {
   return { estimate, kill, unknowns, latest, review: debates.find((d) => d.kind === "review") ?? null };
 }
 
+/**
+ * A proposal debate's revision that code did not compare with the probability threshold: since
+ * 2026-12-11 `abstain.min_p_thesis` applies to the analyst's first proposal only, so a revision's
+ * probability is shown with that said, never as a pass. A revision forced to no action with the
+ * threshold named was stored under the earlier rule, when revisions were compared, and is shown as
+ * it was decided. A holding review is not a proposal debate: there only an add is compared.
+ */
+export function uncheckedRevision(turn: Turn, debate: Debate): boolean {
+  if (debate.kind === "review" || turn.agent !== "analyst") return false;
+  if (!debate.turns.some((t) => t.agent === "analyst" && t.order < turn.order)) return false;
+  const na = turn.no_action;
+  return !(na?.forced && na.min_p_thesis != null);
+}
+
 /** The turn in a debate that ended it with no action, if one did. */
 export const noActionTurn = (d: Debate): Turn | null => [...d.turns].sort((a, b) => b.order - a.order).find((t) => t.no_action) ?? null;
 

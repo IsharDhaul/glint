@@ -178,7 +178,12 @@ def test_a_fired_stop_loss_lets_a_sell_through_without_a_filing(held: Held) -> N
 # --- The probability threshold: an add alone -------------------------------------------------------
 
 
-def test_an_add_below_the_threshold_is_a_hold_and_a_sell_never_is(held: Held) -> None:
+@pytest.mark.parametrize(("action", "size"), [("sell", 0.0), ("trim", 0.03)])
+def test_an_add_below_the_threshold_is_a_hold_and_a_trim_or_sell_never_is(
+    held: Held, action: str, size: float
+) -> None:
+    """Unchanged by 2026-12-11's first-proposal rule (decisions/WT-66.md): a review's add must
+    clear the threshold; a trim or a sell never has to."""
     h = held
     day = h.go(due_session(h))
     h.evidence.planted = [filing_item(ACCESSION, day), text_item(ACCESSION, day, "A sentence.")]
@@ -202,7 +207,7 @@ def test_an_add_below_the_threshold_is_a_hold_and_a_sell_never_is(held: Held) ->
     # The threshold's value is beside the inputs, never in them.
     assert str(floor) not in json.dumps(sent_inputs(h.s.transport.sent[0]))
 
-    # A week later: a sell with the same low probability. The low probability is its reason.
+    # A week later: a trim or a sell with a low probability. The low probability is its reason.
     h.s.transport.sent.clear()
     day = h.go(due_session(h, due_session(h)))
     h.evidence.planted = [filing_item("0000000001-25-000043", day)]
@@ -210,13 +215,14 @@ def test_an_add_below_the_threshold_is_a_hold_and_a_sell_never_is(held: Held) ->
     say_review(
         h.s.transport,
         "trade",
-        trade_answer(h.s.ticker, c, "sell", 0.0, cited_evidence=[newer], p_thesis=0.2),
+        trade_answer(h.s.ticker, c, action, size, cited_evidence=[newer], p_thesis=0.2),
     )
-    h.s.transport.say(AgentRole.RISK, risk_answer(0.0))
-    h.s.transport.say(AgentRole.PM, pm_answer("approve", 0.0))
+    h.s.transport.say(AgentRole.RISK, risk_answer(size))
+    h.s.transport.say(AgentRole.PM, pm_answer("approve", size))
     [rec] = review_run(h.room).debates
     assert rec.status is DebateStatus.AWAITING_DECISION
-    assert "abstain" not in rec.turns[0].inputs  # no threshold was compared
+    assert rec.turns[0].turn.output is not None and rec.turns[0].turn.output["action"] == action
+    assert rec.turns[0].inputs["abstain"] == {"min_p_thesis": None}  # no threshold was compared
     assert rec.turns[0].turn.p_thesis == 0.2
 
 

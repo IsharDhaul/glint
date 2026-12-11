@@ -9,7 +9,7 @@ import roomJson from "../../../mocks/room.json";
 import { HoldingThesis } from "./HoldingThesis";
 import { renderWith, textOf } from "./render";
 import { listLine, REASONS_READ } from "./RoomParts";
-import { debatesOn, isHold, latestThesis, noActionTurn } from "./thesis";
+import { debatesOn, isHold, latestThesis, noActionTurn, uncheckedRevision } from "./thesis";
 import { NoActionBlock, TurnFields } from "./ThesisFields";
 import { evidenceRef, reasonLong, reasonShort, REASON_LONG, REASON_SHORT, triggerTitle } from "./words";
 
@@ -102,6 +102,33 @@ describe("turn fields in the transcript", () => {
     const turn = noActionTurn(d)!;
     const moved = { ...turn, no_action: { ...turn.no_action!, min_p_thesis: 0.6 } };
     expect(textOf(renderWith(createElement(NoActionBlock, { turn: moved, debate: d }), []))).toContain(`threshold of ${formatFrac(0.6)}`);
+  });
+
+  it("a revision's probability says the threshold applies to the first proposal, never a pass", () => {
+    // Since 2026-12-11 a revision isn't compared with the threshold: the same debate, as the rule
+    // now runs it, has the revision go on with no no-action record.
+    const d = body(FORCED);
+    const revision = { ...noActionTurn(d)!, no_action: null };
+    const now = { ...d, turns: d.turns.map((t) => (t.order === revision.order ? revision : t)) };
+    expect(uncheckedRevision(revision, now)).toBe(true);
+    const text = textOf(renderWith(createElement(TurnFields, { turn: revision, debate: now }), []));
+    expect(text).toContain(`Revised to ${formatFrac(0.52)}; the threshold applies to the first proposal`);
+    expect(text).not.toMatch(/threshold[^.]*(passe[sd]|clear|above|below)|(passe[sd]|clear|above|below)[^.]*threshold/);
+    const first = now.turns.find((t) => t.agent === "analyst" && t.order < revision.order)!;
+    expect(uncheckedRevision(first, now)).toBe(false);
+    expect(textOf(renderWith(createElement(TurnFields, { turn: first, debate: now }), []))).not.toContain("first proposal");
+  });
+
+  it("a revision stored under the earlier rule, forced by the threshold, is shown as it was decided", () => {
+    const d = body(FORCED);
+    const turn = noActionTurn(d)!;
+    expect(uncheckedRevision(turn, d)).toBe(false);
+    expect(textOf(renderWith(createElement(TurnFields, { turn, debate: d }), []))).not.toContain("applies to the first proposal");
+  });
+
+  it("a review's turns are not revisions of a proposal", () => {
+    const d = body(REVIEW_TRADE);
+    expect(d.turns.every((t) => !uncheckedRevision(t, d))).toBe(true);
   });
 
   it("a hold says so, in the analyst's words", () => {

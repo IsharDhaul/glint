@@ -23,9 +23,9 @@ that debate's own record stays in `data/user.sqlite`.
 **Recorded with the abstention rule off (WT-64).** `run` holds the debate with
 `abstain.min_p_thesis` at zero, so the recordings carry every turn the agents would take on their
 own, through to the PM. The threshold is never in a request, so the same recordings replay under
-the configured threshold too: there code stops the debate at the first analyst answer whose
-`p_thesis` is below it (`debate`, the default). One set of answers, two outcomes, and the only
-difference is a number in config/agents.yaml.
+the configured threshold too (`debate`, the default). Since 2026-12-11 the threshold is compared
+with the first proposal only, and this one's `p_thesis` (0.55) is not below 0.55, so under the
+configured threshold the debate also reaches the PM; until then the revision (0.52) ended it.
 
 **Where rows go.** As `glint.agents.suite`: a throwaway database, never `data/user.sqlite`
 (principle 9); the gateway's call rows are copied back so the month's spend counts.

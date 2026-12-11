@@ -11,8 +11,10 @@ debate:
 review_horizons_days: [30, 90]
 
 abstain:                          # when code turns an answer into no action (NEBULA.md N3)
-  min_p_thesis: 0.55              # below this p_thesis a proposal becomes no action
-                                  # (decisions/WT-64.md)
+  min_p_thesis: 0.55              # below this p_thesis the analyst's FIRST proposal becomes no
+                                  # action; a revision after the risk manager's challenge is not
+                                  # compared and goes on to the PM; in a holding review only an
+                                  # add is compared (decisions/WT-64.md, WT-66.md)
 
 reviews:                          # holding reviews (NEBULA.md N4, decisions/WT-66.md)
   every_days: 7                   # calendar days after the last look when the next is due

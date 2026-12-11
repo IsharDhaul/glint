@@ -1198,7 +1198,7 @@ export interface components {
             created_at: string;
             /**
              * P Thesis
-             * @description The analyst's probability that the thesis plays out by the review horizon. The agent's estimate, never a fact.
+             * @description The analyst's probability that the thesis plays out by the review horizon. The agent's estimate, never a fact. Code compares it with `abstain.min_p_thesis` on a first proposal and a review's add, never on a revision.
              */
             p_thesis?: number | null;
             /**
@@ -3159,7 +3159,7 @@ export interface components {
             reason: components["schemas"]["NoActionReason"] | components["schemas"]["HoldReason"];
             /**
              * Forced
-             * @description True when code turned the answer into no action: `p_thesis` below `abstain.min_p_thesis`, or a review's trade that cites nothing newer than the last review (NEBULA.md N4). The model's own answer stays in `output`. False when the analyst answered no action itself.
+             * @description True when code turned the answer into no action: a first proposal's `p_thesis` below `abstain.min_p_thesis` or missing (a revision is not compared with the threshold; one with no `p_thesis` is still refused), a review's add below it, or a review's trade that cites nothing newer than the last review (NEBULA.md N4). The model's own answer stays in `output`. False when the analyst answered no action itself.
              */
             forced: boolean;
             /**
@@ -3169,7 +3169,7 @@ export interface components {
             explanation?: string | null;
             /**
              * Min P Thesis
-             * @description The threshold in force, when forced
+             * @description The threshold this answer was compared with, when forced by it. Null for a revision: the threshold applies to the first proposal (rows stored before 2026-12-11 may carry it on a revision, when revisions were compared).
              */
             min_p_thesis?: number | null;
         };

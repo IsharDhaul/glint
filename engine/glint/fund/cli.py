@@ -323,8 +323,14 @@ def _detail(kind: str, p: dict[str, object]) -> str:
                 f" · model {spent}"
             )
         case "no_action":  # WT-64: a debate that ended with no action
-            by = "code (p_thesis below the threshold)" if p.get("forced") else "the analyst"
             prob = p.get("p_thesis")
+            by = (
+                "the analyst"
+                if not p.get("forced")
+                else "code (no p_thesis to compare)"
+                if prob is None
+                else "code (p_thesis below the threshold)"
+            )
             at = f" · p_thesis {_num(prob, '.1%')} (its estimate)" if prob is not None else ""
             n = _count(p.get("turns"))
             cost = p.get("cost_usd")
