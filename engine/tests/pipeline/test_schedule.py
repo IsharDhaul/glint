@@ -18,7 +18,8 @@ def test_template_renders_to_a_valid_plist() -> None:
     assert plist["Label"] == "com.glint.refresh"
     assert plist["StartCalendarInterval"] == {"Hour": 9, "Minute": 15}
     assert plist["ProgramArguments"][-1] == (
-        "cd '/Users/me/Glint Repo/engine' && exec '/opt/homebrew/bin/uv' run glint refresh"
+        "cd '/Users/me/Glint Repo/engine' && '/opt/homebrew/bin/uv' run glint refresh"
+        " && exec '/opt/homebrew/bin/uv' run glint fund review --batch"
     )
     assert plist["StandardOutPath"] == "/Users/me/GlintData/logs/refresh.out.log"
     assert plist["RunAtLoad"] is False
