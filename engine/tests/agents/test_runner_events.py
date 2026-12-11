@@ -77,12 +77,12 @@ def _spent(s: Setup, usd: float) -> None:
 def test_the_spend_ladders_essential_step_stops_the_nightly_run(
     setup: Setup, cur: duckdb.DuckDBPyConnection
 ) -> None:
-    # WT-68: the run's debates are scheduled work; at $48 month to date only work a person
+    # WT-68: the run's debates are scheduled work; at $96 month to date only work a person
     # starts runs. The run says why, sends nothing and writes one ladder event.
     s = setup
     save_screen(s)
     happy(s)
-    _spent(s, 48.0)
+    _spent(s, 96.0)
     result = run(s.room, cur)
     assert result.debates == [] and s.transport.sent == []
     assert result.stopped is not None and "essential" in result.stopped
@@ -97,7 +97,7 @@ def test_at_the_reduce_step_the_nightly_run_still_debates(
     s = setup
     save_screen(s)
     happy(s)
-    _spent(s, 40.0)
+    _spent(s, 80.0)
     result = run(s.room, cur)
     assert [d.proposal.ticker for d in result.debates] == [s.ticker]
 
@@ -105,7 +105,7 @@ def test_at_the_reduce_step_the_nightly_run_still_debates(
 def test_a_debate_a_person_starts_runs_at_the_essential_step(setup: Setup) -> None:
     s = setup
     happy(s)
-    _spent(s, 48.0)
+    _spent(s, 96.0)
     record = start_and_run(s.room, ProposalRequest(ticker=s.ticker))  # --ticker, or the page
     assert record.status is DebateStatus.AWAITING_DECISION and s.transport.sent
 

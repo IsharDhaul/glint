@@ -78,24 +78,24 @@ def spy(gateway: Gateway) -> Spy:
     return s
 
 
-def test_fifty_dollars_spent_refuses_before_sending(
+def test_the_monthly_budget_spent_refuses_before_sending(
     gateway: Gateway, spy: Spy, user_db: UserDatabase, plant: Planter
 ) -> None:
     plant(GOOD, inputs=INPUTS)
-    spend(user_db, 30.0)
-    spend(user_db, 20.0)
+    spend(user_db, 60.0)
+    spend(user_db, 40.0)
     result = ask(gateway)
     assert result.plain_reason is PlainReason.MONTHLY_BUDGET
     assert spy.sent == []  # nothing reached the model
     assert result.grounding is None and result.cost_usd == 0
-    assert "$50.00 spent of $50.00" in result.messages[0]
+    assert "$100.00 spent of $100.00" in result.messages[0]
 
 
 def test_last_months_spend_does_not_count(
     gateway: Gateway, spy: Spy, user_db: UserDatabase, plant: Planter
 ) -> None:
     plant(GOOD, inputs=INPUTS)
-    spend(user_db, 50.0, at=datetime(2026, 11, 30, 23, 59, 59, tzinfo=UTC))
+    spend(user_db, 100.0, at=datetime(2026, 11, 30, 23, 59, 59, tzinfo=UTC))
     assert ask(gateway).ok and len(spy.sent) == 1
 
 
@@ -103,7 +103,7 @@ def test_warns_at_eighty_percent_and_still_answers(
     gateway: Gateway, user_db: UserDatabase, plant: Planter
 ) -> None:
     plant(GOOD, inputs=INPUTS)
-    spend(user_db, 40.0)
+    spend(user_db, 80.0)
     result = ask(gateway)
     assert result.ok and result.budget_warning
 
@@ -150,7 +150,7 @@ def test_env_overrides_the_monthly_cap(tmp_path: Path) -> None:
     settings = make_settings(llm_monthly_budget_usd=5.0, llm_run_budget_usd=0.25)
     cfg = GatewayConfig.resolve(settings)
     assert (cfg.monthly_budget_usd, cfg.run_budget_usd) == (5.0, 0.25)
-    assert GatewayConfig.resolve(make_settings()).monthly_budget_usd == 50.0
+    assert GatewayConfig.resolve(make_settings()).monthly_budget_usd == 100.0
 
 
 # --- pricing ------------------------------------------------------------------------------------
