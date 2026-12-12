@@ -107,8 +107,11 @@ const WATCH_VT = () => {
     for (const a of document.getAnimations()) {
       const effect = a.effect as KeyframeEffect | null;
       const pseudo = effect?.pseudoElement;
-      if (!effect || !pseudo || !pseudo.startsWith("::view-transition")) continue;
-      const key = `${pseudo} ${a instanceof CSSAnimation ? a.animationName : "?"}`;
+      const name = a instanceof CSSAnimation ? a.animationName : "?";
+      // The view transition's own animations, and the arrival's on elements (sky.css `arrive-*`).
+      const part = !pseudo && effect?.target instanceof Element ? effect.target.getAttribute("data-arrival-part") : null;
+      if (!effect || !((pseudo && pseudo.startsWith("::view-transition")) || (part && name.startsWith("arrive-")))) continue;
+      const key = pseudo ? `${pseudo} ${name}` : `[${part}] ${name}`;
       if (w.__vt[key]) continue;
       const t = effect.getTiming();
       w.__vt[key] = { duration: Number(t.duration), easing: String(t.easing), delay: Number(t.delay), keyframes: effect.getKeyframes() as unknown as Record<string, unknown>[] };
@@ -151,6 +154,23 @@ test.describe("the glide (the sky moving)", () => {
     // The old snapshot is not faded in or out: it is hidden from the start (sky.css).
     expect(Object.keys(anims).some((k) => k.startsWith("::view-transition-old(nebula-bar)"))).toBe(false);
     expect(Object.keys(anims).some((k) => k.startsWith("::view-transition-new(nebula-bar)"))).toBe(false);
+  });
+
+  test("support: the greeting rises 8 px from 120 ms on `base`, the list comes 16 px from the left from 160 ms on `slow`", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type("Hello");
+    await landedWith(page, "Hello");
+    const anims = await vt(page);
+    const greeting = anims["[greeting] arrive-rise"];
+    expect(greeting, JSON.stringify(Object.keys(anims))).toBeTruthy();
+    expect([greeting!.duration, greeting!.delay, greeting!.keyframes[0]!.easing]).toEqual([240, 120, "cubic-bezier(0.05, 0.7, 0.1, 1)"]);
+    expect(greeting!.keyframes[0]).toMatchObject({ opacity: "0", translate: "0px 8px" });
+    const list = Object.entries(anims).find(([k]) => k.startsWith("::view-transition-new(nebula-chats)"))?.[1];
+    expect(list, JSON.stringify(Object.keys(anims))).toBeTruthy();
+    expect([list!.duration, list!.delay, list!.keyframes[0]!.easing]).toEqual([400, 160, "cubic-bezier(0.05, 0.7, 0.1, 1)"]);
+    expect(list!.keyframes[0]).toMatchObject({ opacity: "0", translate: "-16px" });
   });
 
   test("a second arrival in the session glides on `base`", async ({ page }) => {

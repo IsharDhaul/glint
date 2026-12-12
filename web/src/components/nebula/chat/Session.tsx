@@ -229,7 +229,7 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   let body: ReactNode;
   if (empty) {
     body = (
-      <div className="flex flex-1 flex-col justify-end pb-6">
+      <div data-arrival-part="greeting" className="flex flex-1 flex-col justify-end pb-6">
         {header}
         <h1 className="mt-4 font-display text-headline font-semibold text-ink">Ask Nebula</h1>
         <p className="mt-2 max-w-prose text-lead text-ink-soft">It reads this build’s filings and figures and answers with its sources. Each reply says its model, effort and cost.</p>
