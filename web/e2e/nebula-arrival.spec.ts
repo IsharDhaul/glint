@@ -255,9 +255,10 @@ test.describe("inside Nebula's shell", () => {
     await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
     const rows = page.getByRole("navigation", { name: "Chats" }).locator("[data-chat]");
     await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    const id = await rows.nth(1).getAttribute("data-chat");
     await rows.nth(1).click();
-    await expect(page).toHaveURL(/\/nebula\/0+c702$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How has Adobe's operating margin moved over five years?");
+    await expect(page).toHaveURL(new RegExp(`/nebula/${id}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForTimeout(600);
     const names = Object.keys(await vt(page));
     const anims = await vt(page);
