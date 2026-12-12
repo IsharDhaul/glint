@@ -10,7 +10,6 @@ An item keeps two things: `payload_json`, what the page shows (`glint.contracts.
 `api_json`, the message as the model API had it, which the loop replays unchanged as history.
 """
 
-import re
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
@@ -36,7 +35,10 @@ from glint.user.repos import ConfirmationError, NotFoundError, write
 TITLE_MAX = 80
 """A title's length, as the page cuts it (`titleFrom` in web/src/lib/nebula/chat.ts). Plumbing."""
 
-_TRAILING = re.compile(r"[\s,.;:–—-]+$")
+_TRAILING = " ,.;:–—-"
+"""What a cut title must not end on, before its ellipsis. Stripped as characters, not by a
+regular expression: the text is the person's own, and a pattern anchored at the end backtracks
+on a long run of these (CodeQL py/polynomial-redos)."""
 
 
 class ConversationBusyError(GlintError):
@@ -54,7 +56,7 @@ def title_from(text: str, max_chars: int = TITLE_MAX) -> str:
     cut = one[: max_chars - 1]
     at = cut.rfind(" ")
     head = cut[:at] if at > max_chars / 2 else cut
-    return _TRAILING.sub("", head) + "…"
+    return head.rstrip(_TRAILING) + "…"
 
 
 def _dumps(value: Any) -> str:
