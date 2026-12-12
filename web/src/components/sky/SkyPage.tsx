@@ -2,9 +2,19 @@
 
 // Route changes (docs/design/MOTION.md §8): the sky stays mounted and the page content crossfades
 // over `base` with React's <ViewTransition>. Without browser support the route changes instantly.
+// Inside one shell the shell stays: between /nebula and a chat, or one chat and another, the page
+// does not crossfade; the shell's own part does (SkyPart), so only the thread fades (WT-73).
 
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState, ViewTransition } from "react";
+
+/** The shell a path is drawn in: every path under /nebula is Nebula's one shell; any other path is its own. */
+export function shellOf(path: string): string {
+  return path === "/nebula" || path.startsWith("/nebula/") ? "/nebula" : path;
+}
+
+/** Whether a change of path crossfades the page: only between two shells. */
+export const crossfades = (from: string, to: string): boolean => shellOf(from) !== shellOf(to);
 
 /**
  * Wraps the page in the root layout. The crossfade is for a change of route only: a transition
@@ -35,7 +45,24 @@ export function SkyPage({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("click", note, true);
   }, []);
   return (
-    <ViewTransition update={shown === pathname ? "none" : "sky-page"} enter="none" exit="none" default="none">
+    <ViewTransition update={crossfades(shown, pathname) ? "sky-page" : "none"} enter="none" exit="none" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/**
+ * A part of a shell that crossfades when `part` changes (the open chat, in Nebula's shell), and
+ * on no other update: the rest of the shell stays put. The same `base` crossfade as a page's.
+ */
+export function SkyPart({ part, children }: { part: string | null; children: ReactNode }) {
+  const [shown, setShown] = useState(part);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one render per change of part, on purpose
+    setShown(part);
+  }, [part]);
+  return (
+    <ViewTransition update={shown === part ? "none" : "sky-part"} enter="none" exit="none" default="none">
       {children}
     </ViewTransition>
   );

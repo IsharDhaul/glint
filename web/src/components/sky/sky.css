@@ -159,6 +159,18 @@ html[data-sky] [data-sky-header] > .sky-photo {
 ::view-transition-new(.sky-page) {
   animation: var(--dur-base) var(--ease-enter) both sky-page-in;
 }
+/* A part of a shell (SkyPart: Nebula's thread when the chat changes) crossfades as a page does, in
+   place: the shell round it does not move. */
+::view-transition-group(.sky-part) {
+  animation: none;
+  overflow: clip;
+}
+::view-transition-old(.sky-part) {
+  animation: var(--dur-base) var(--ease-exit) both sky-page-out;
+}
+::view-transition-new(.sky-part) {
+  animation: var(--dur-base) var(--ease-enter) both sky-page-in;
+}
 @keyframes sky-page-out {
   to {
     opacity: 0;

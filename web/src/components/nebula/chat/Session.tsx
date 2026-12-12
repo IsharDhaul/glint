@@ -6,6 +6,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { EXAMPLES, FILING_START, SharedBar, useArrivalLanding } from "@/components/home/AskBar";
 import { useSky } from "@/components/sky/SkyProvider";
+import { SkyPart } from "@/components/sky/SkyPage";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/components/ui/motion";
 import { PromptBar } from "@/components/ui/PromptBar";
@@ -299,7 +300,10 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   return (
     <div className="flex h-full flex-col max-[1099px]:min-h-[calc(100dvh-var(--banner-h)-var(--shell-h)-3rem)]">
       <div className={`flex flex-1 flex-col ${empty ? "" : "min-[1100px]:overflow-y-auto"}`}>
-        <div className="mx-auto flex w-full max-w-190 flex-1 flex-col px-4 sm:px-6">{body}</div>
+        {/* Switching chats crossfades the thread alone (MOTION.md §8; the page doesn't, inside one shell). */}
+        <SkyPart part={id}>
+          <div className="mx-auto flex w-full max-w-190 flex-1 flex-col px-4 sm:px-6">{body}</div>
+        </SkyPart>
       </div>
       <motion.div
         key="composer"

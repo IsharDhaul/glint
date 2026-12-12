@@ -171,3 +171,34 @@ test.describe("the glide (the sky moving)", () => {
     expect(g?.duration).toBe(240);
   });
 });
+
+test.describe("inside Nebula's shell", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__glintSkyHold = true;
+    });
+    await page.addInitScript(WATCH_VT);
+  });
+
+  test("switching chats fades the thread on `base`, not the page, and not the list", async ({ page }) => {
+    await page.goto("/nebula?mock=ok");
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    const rows = page.getByRole("navigation", { name: "Chats" }).locator("[data-chat]");
+    await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    await rows.nth(1).click();
+    await expect(page).toHaveURL(/\/nebula\/0+c702$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How has Adobe's operating margin moved over five years?");
+    await page.waitForTimeout(600);
+    const names = Object.keys(await vt(page));
+    const anims = await vt(page);
+    const part = Object.entries(anims).filter(([k]) => /^::view-transition-(old|new)\(/.test(k) && /sky-page-(in|out)/.test(k));
+    expect(part.length, JSON.stringify(names)).toBeGreaterThan(0);
+    for (const [, a] of part) expect(a.duration).toBe(240);
+    // The page's own crossfade runs on the root's group: it must not.
+    expect(names.some((k) => /\(root\)/.test(k) && /sky-page/.test(k)), JSON.stringify(names)).toBe(false);
+    // The list keeps its place: its snapshots are not faded.
+    expect(names.some((k) => /-(old|new)\(nebula-chats\) sky-page/.test(k)), JSON.stringify(names)).toBe(false);
+  });
+});
