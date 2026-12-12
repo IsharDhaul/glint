@@ -88,6 +88,29 @@ test.describe("the arrival", () => {
     await landedWith(page, "Find quality compounders");
   });
 
+  test("a chip travels with its words and sends nothing; typing carries on in the composer", async ({ page }) => {
+    const writes = watchWrites(page);
+    await openHome(page);
+    await page.getByRole("list", { name: "Examples" }).first().getByRole("button", { name: "Should the fund buy Adobe?" }).click();
+    await landedWith(page, "Should the fund buy Adobe?");
+    await page.keyboard.type(" At what size?");
+    await expect(composer(page)).toHaveValue("Should the fund buy Adobe? At what size?");
+    await page.waitForLoadState("networkidle");
+    expect(writes).toEqual([]);
+  });
+
+  test("a second trigger while travelling is ignored: two quick chip clicks make one trip", async ({ page }) => {
+    await openHome(page);
+    const chips = page.getByRole("list", { name: "Examples" }).first();
+    await chips.getByRole("button", { name: "Pitch Adobe long, ten slides" }).click();
+    // The second click lands before the route has changed, or on /nebula's own chip: either way the
+    // first chip's words are the ones that arrive, and the history has one entry for the trip.
+    await chips.getByRole("button", { name: "What protects Adobe's margin?" }).click({ timeout: 1000 }).catch(() => undefined);
+    await landedWith(page, "Pitch Adobe long, ten slides");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/\?mock=ok$/);
+  });
+
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
     test("forty characters typed with no delay arrive the same", async ({ page }) => {

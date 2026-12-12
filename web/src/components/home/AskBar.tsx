@@ -100,11 +100,14 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
   // One trip: a second trigger while the page changes does nothing. The bar keeps taking keys
   // meanwhile (it is never read-only), and every key lands in the draft.
   const travelling = useRef(false);
-  const travel = () => {
+  // `words`: a chip's; otherwise the box's, as they are now. Read after the guard, so a second
+  // trigger while travelling changes nothing.
+  const travel = (words?: string) => {
     if (travelling.current) return;
     travelling.current = true;
     const el = input.current;
-    if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
+    if (words !== undefined) draft.set(words);
+    else if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
     const mode = arrivalMode({ still: still || prefersReducedMotion(), arrivedBefore: arrivals.arrivedBefore() });
     const glide = glides({ mode, viewTransitions: typeof document.startViewTransition === "function", covered: bar.current === null || covered(bar.current) });
     arrivals.start(mode, id, { glide, width: bar.current?.getBoundingClientRect().width ?? 0 });
@@ -188,8 +191,7 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
               type="button"
               onClick={() => {
                 // A chip travels with its words in the composer; it sends nothing (CHAT.md C5).
-                draft.set(ex);
-                travel();
+                travel(ex);
               }}
               className="inline-flex h-9.5 items-center rounded-full bg-ground/55 px-3.75 text-label text-ink-soft ring-1 ring-line transition-[color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-standard) hover:text-ink hover:ring-line-strong focus-visible:text-ink pointer-fine:hover:-translate-y-0.5"
             >
