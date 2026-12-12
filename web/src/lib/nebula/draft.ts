@@ -172,14 +172,56 @@ const storage = (): Storage | null => {
   }
 };
 
+/** The timer that clears the arrival's marks on <html>, so a new trip can cancel the last one's. */
+let unmark: ReturnType<typeof setTimeout> | null = null;
+const abandoned = new Set<() => void>();
+
+function clearMarks(): void {
+  if (unmark !== null) clearTimeout(unmark);
+  unmark = null;
+  if (typeof document === "undefined") return;
+  delete document.documentElement.dataset.arrival;
+  delete document.documentElement.dataset.arrivalGlide;
+}
+
 export const arrivals = {
   get: (): Arrival => arrival,
   /** Has this tab arrived at /nebula from Home before? */
   arrivedBefore: (): boolean => storage()?.getItem(ARRIVED_KEY) === "1",
   /** The trigger fired: remember the mode and the bar, and that this tab has now arrived once. */
   start(mode: ArrivalMode, from: BarId | null, o: { glide?: boolean; width?: number } = {}): void {
+    clearMarks();
     arrival = { mode, from, pending: true, glide: o.glide ?? mode !== "instant", width: o.width ?? 0 };
     storage()?.setItem(ARRIVED_KEY, "1");
+    // The marks the arrival's CSS keys on (sky.css): the mode, and no glide when it may not.
+    if (mode !== "instant" && typeof document !== "undefined") {
+      document.documentElement.dataset.arrival = mode;
+      if (!arrival.glide) document.documentElement.dataset.arrivalGlide = "off";
+    }
+  },
+  /** The composer found its box a different width from the travelling bar's: no glide. */
+  noGlide(): void {
+    if (typeof document !== "undefined" && document.documentElement.dataset.arrival) document.documentElement.dataset.arrivalGlide = "off";
+  },
+  /** The marks go `ms` after landing (the galaxy, and a frame to spare); a later route change is a plain one. */
+  unmarkAfter(ms: number): void {
+    if (unmark !== null) clearTimeout(unmark);
+    unmark = setTimeout(clearMarks, ms);
+  },
+  /**
+   * The trip went somewhere else (Back, or another link, before /nebula committed): nothing is
+   * pending, the marks go, and Home's bars may travel again. The draft stays.
+   */
+  abandon(): void {
+    if (!arrival.pending) return;
+    arrival = NONE;
+    clearMarks();
+    for (const f of abandoned) f();
+  },
+  /** Told when a trip is abandoned. Returns the unsubscribe. */
+  onAbandon(f: () => void): () => void {
+    abandoned.add(f);
+    return () => abandoned.delete(f);
   },
   /** The page the words went to has them: nothing is pending. The mode is kept for the CSS until `clear`. */
   land(): Arrival {
@@ -189,5 +231,6 @@ export const arrivals = {
   },
   clear(): void {
     arrival = NONE;
+    clearMarks();
   },
 };

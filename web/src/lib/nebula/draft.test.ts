@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { arrivalMode, arrivals, draft, glides, travelsOn, travelsOnCompositionEnd } from "./draft";
 
 afterEach(() => {
@@ -96,5 +96,62 @@ describe("the arrival's mode", () => {
     expect(arrivals.get().glide).toBe(false);
     arrivals.start("first", "ask", { glide: false });
     expect(arrivals.get().glide).toBe(false);
+  });
+});
+
+describe("a trip's lifecycle: the marks on <html>, landing, and a trip that goes elsewhere", () => {
+  // The unit tests run in Node: a stand-in for the one thing the marks touch.
+  const withDocument = () => {
+    const dataset: Record<string, string> = {};
+    vi.stubGlobal("document", { documentElement: { dataset } });
+    return dataset;
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("start marks <html> with the mode, and `off` when it may not glide; an instant trip marks nothing", () => {
+    const marks = withDocument();
+    arrivals.start("first", "ask", { glide: false });
+    expect(marks).toEqual({ arrival: "first", arrivalGlide: "off" });
+    arrivals.start("instant", "ask");
+    expect(marks).toEqual({});
+  });
+
+  it("the marks go after landing; a new trip cancels the last one's timer, so it keeps its own marks", () => {
+    vi.useFakeTimers();
+    const marks = withDocument();
+    arrivals.start("first", "ask");
+    arrivals.land();
+    arrivals.unmarkAfter(780);
+    vi.advanceTimersByTime(300);
+    // Back to Home and typing again, before the first trip's marks would have gone.
+    arrivals.start("again", "ask");
+    vi.advanceTimersByTime(600);
+    expect(marks).toEqual({ arrival: "again" });
+    arrivals.land();
+    arrivals.unmarkAfter(780);
+    vi.advanceTimersByTime(780);
+    expect(marks).toEqual({});
+  });
+
+  it("abandon: nothing pending, the marks go, Home's bars are told; the draft stays; a landed trip is left alone", () => {
+    const marks = withDocument();
+    const told = vi.fn();
+    const off = arrivals.onAbandon(told);
+    draft.set("What");
+    arrivals.start("first", "ask");
+    arrivals.abandon();
+    expect(arrivals.get().pending).toBe(false);
+    expect(marks).toEqual({});
+    expect(told).toHaveBeenCalledTimes(1);
+    expect(draft.get().text).toBe("What");
+    arrivals.start("again", "ask");
+    arrivals.land();
+    arrivals.abandon();
+    expect(told).toHaveBeenCalledTimes(1);
+    expect(marks).toEqual({ arrival: "again" });
+    off();
   });
 });

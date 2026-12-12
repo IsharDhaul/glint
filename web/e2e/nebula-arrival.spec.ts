@@ -147,7 +147,13 @@ const WATCH_VT = () => {
   if (start)
     Document.prototype.startViewTransition = function (this: Document, ...args: Parameters<Document["startViewTransition"]>) {
       const t = start.apply(this, args);
-      t.ready.then(read, () => undefined);
+      t.ready.then(
+        () => {
+          read();
+          (window as unknown as { __glideAtReady: string[] }).__glideAtReady = [...((window as unknown as { __glideAtReady?: string[] }).__glideAtReady ?? []), document.documentElement.dataset.arrivalGlide ?? "on"];
+        },
+        (e: unknown) => ((window as unknown as { __vtError: string }).__vtError = String(e)),
+      );
       return t;
     };
   const tick = () => {
@@ -179,7 +185,7 @@ test.describe("the glide (the sky moving)", () => {
     await landedWith(page, FORTY);
     const anims = await vt(page);
     const group = Object.entries(anims).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"));
-    expect(group, JSON.stringify(Object.keys(anims))).toBeTruthy();
+    expect(group, JSON.stringify([Object.keys(anims), await page.evaluate(() => [(window as unknown as { __glideAtReady?: string[] }).__glideAtReady, (window as unknown as { __vtError?: string }).__vtError])])).toBeTruthy();
     const [, g] = group!;
     expect(g.duration).toBe(400);
     // A CSS animation carries its curve on its keyframes.
@@ -447,5 +453,104 @@ test.describe("phones", () => {
     await openHome(page);
     await page.getByRole("list", { name: "Examples" }).first().getByRole("button", { name: "Should the fund buy Adobe?" }).tap();
     await landedWith(page, "Should the fund buy Adobe?");
+  });
+});
+
+// The review's cases (docs/decisions/WT-73.md, "review fixes").
+test.describe("trips that don't go to plan", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.slow();
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__glintSkyHold = true;
+    });
+    await page.addInitScript(WATCH_VT);
+  });
+
+  test("a trip overtaken by another link leaves nothing behind, and Home travels again after", async ({ page }) => {
+    // /nebula answers slowly, so the top bar's link is followed first.
+    let slow = true;
+    await page.route(
+      (u) => u.pathname === "/nebula",
+      async (route) => {
+        if (slow) await new Promise((r) => setTimeout(r, 4000));
+        await route.continue().catch(() => undefined);
+      },
+    );
+    await openHome(page);
+    await homeBar(page).focus();
+    await page.keyboard.type("W");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.arrival ?? null)).not.toBeNull();
+    await page.getByRole("banner").getByRole("link", { name: "Screener", exact: true }).click();
+    await expect(page).toHaveURL(/\/screener/);
+    await page.waitForTimeout(4500);
+    await expect(page).toHaveURL(/\/screener/);
+    expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).not.toHaveProperty("arrival");
+    // Nebula by its own link: no galaxy, no glide; the composer has the draft, as any visit does.
+    slow = false;
+    await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    await page.getByRole("banner").getByRole("link", { name: "Ask Nebula" }).click();
+    await expect(page).toHaveURL(/\/nebula$/);
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => window.__glintSky!.arrival())).toMatchObject({ count: 0 });
+    expect(Object.keys(await vt(page)).filter((k) => /nebula-bar/.test(k))).toEqual([]);
+    // Home again, by the wordmark (a reload would start the draft empty): its bar travels.
+    await page.getByRole("banner").getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/(\?mock=ok)?$/);
+    await expect(homeBar(page)).toHaveValue("W");
+    await homeBar(page).focus();
+    await homeBar(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
+    await page.keyboard.type("hat");
+    await landedWith(page, "What");
+  });
+
+  test("Back as soon as you arrive, then typing again: the second trip keeps its own timing", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type("first");
+    await landedWith(page, "first");
+    await page.goBack(); // well inside the first trip's 780 ms of marks
+    await expect(page).toHaveURL(/\/\?mock=ok$/);
+    await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    await homeBar(page).focus();
+    await homeBar(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
+    await page.keyboard.type("!");
+    await landedWith(page, "first!");
+    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
+    expect(g?.duration).toBe(240);
+  });
+
+  test("a chip in Home's other bar during a trip changes nothing: the typed words arrive", async ({ page }) => {
+    await openHome(page);
+    await homeBar(page).focus();
+    await page.keyboard.type("Hello");
+    await page.getByRole("list", { name: "Examples" }).nth(1).getByRole("button", { name: "Pitch Adobe long, ten slides" }).click({ timeout: 1000 }).catch(() => undefined);
+    await landedWith(page, "Hello");
+  });
+});
+
+test.describe("two widths", () => {
+  // Between 640 and 792 px the two pages' side paddings differ: the bar is in its place at once.
+  test.use({ viewport: { width: 700, height: 900 } });
+  test.slow();
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__glintSkyHold = true;
+    });
+    await page.addInitScript(WATCH_VT);
+  });
+
+  test("when Home's bar and the composer differ in width, nothing glides and the words arrive", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    const home = (await page.locator("form:has(#ask)").boundingBox())!.width;
+    await homeBar(page).focus();
+    await page.keyboard.type(FORTY);
+    await landedWith(page, FORTY);
+    const composerWidth = (await page.locator("form:has(#nebula-composer)").boundingBox())!.width;
+    expect(composerWidth).not.toBe(home);
+    // A group with `animation: none` runs no animation at all.
+    expect(Object.keys(await vt(page)).filter((k) => k.startsWith("::view-transition-group(nebula-bar)"))).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { flushSync } from "react-dom";
 import { NebulaPickers } from "@/components/nebula/chat/Pickers";
+import { noteLeaving } from "@/components/sky/SkyPage";
 import { useSky, useSkyStill } from "@/components/sky/SkyProvider";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { prefersReducedMotion } from "@/components/ui/motion";
@@ -97,27 +98,33 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     return () => document.removeEventListener("keydown", onKey, { capture: true });
   }, [shortcut, input]);
 
-  // One trip: a second trigger while the page changes does nothing. The bar keeps taking keys
-  // meanwhile (it is never read-only), and every key lands in the draft.
+  // One trip: a second trigger while the page changes does nothing, from this bar or Home's other
+  // one. The bar keeps taking keys meanwhile (it is never read-only), and every key lands in the draft.
   const travelling = useRef(false);
+  // A trip that went somewhere else (Back, or another link, first) frees the bar again.
+  useEffect(
+    () =>
+      arrivals.onAbandon(() => {
+        travelling.current = false;
+        setNamed(false);
+        setState("idle");
+      }),
+    [],
+  );
   // `words`: a chip's; otherwise the box's, as they are now. Read after the guard, so a second
   // trigger while travelling changes nothing.
   const travel = (words?: string) => {
-    if (travelling.current) return;
+    if (travelling.current || arrivals.get().pending) return;
     travelling.current = true;
     const el = input.current;
     if (words !== undefined) draft.set(words);
     else if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
     const mode = arrivalMode({ still: still || prefersReducedMotion(), arrivedBefore: arrivals.arrivedBefore() });
     const glide = glides({ mode, viewTransitions: typeof document.startViewTransition === "function", covered: bar.current === null || covered(bar.current) });
+    noteLeaving();
+    // The marks the arrival's CSS keys on (set by `start`), and the name, before the route changes.
     arrivals.start(mode, id, { glide, width: bar.current?.getBoundingClientRect().width ?? 0 });
-    if (mode !== "instant") {
-      // The marks the arrival's CSS keys on (sky.css), and the name, before the route changes.
-      const root = document.documentElement;
-      root.dataset.arrival = mode;
-      if (!glide) root.dataset.arrivalGlide = "off";
-      flushSync(() => setNamed(true));
-    }
+    if (mode !== "instant") flushSync(() => setNamed(true));
     setState("sent");
     router.push(NEBULA_PATH);
   };
@@ -216,21 +223,17 @@ export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) 
   useLayoutEffect(() => {
     if (!arrivals.get().pending) return;
     const a = arrivals.land();
+    // The marks go once the galaxy is done; a later route change is a plain one.
+    arrivals.unmarkAfter(ARRIVAL_MS);
     const el = input.current;
     if (!el) return;
-    const root = document.documentElement;
     // Two bars of different widths would stretch the text in flight: then no glide, the bar is in
     // its place at once (a window between the breakpoints where the two paddings differ).
     const form = el.closest("form");
-    if (a.mode !== "instant" && form && Math.abs(form.getBoundingClientRect().width - a.width) > 0.5) root.dataset.arrivalGlide = "off";
+    if (a.mode !== "instant" && form && Math.abs(form.getBoundingClientRect().width - a.width) > 0.5) arrivals.noGlide();
     // The galaxy, the first time in a session with the sky moving: it turns round the bar's box,
     // which the sky watches from here (MOTION.md §9a).
     if (a.mode === "first" && form) sky.arrive({ current: form });
-    // The marks go once the galaxy is done; a later route change is a plain one.
-    window.setTimeout(() => {
-      delete root.dataset.arrival;
-      delete root.dataset.arrivalGlide;
-    }, ARRIVAL_MS);
     fillBox(el);
     el.focus({ preventScroll: true });
     // Focusing can move the caret: put it back where it was on Home.

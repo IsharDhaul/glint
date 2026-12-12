@@ -7,6 +7,21 @@
 
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState, ViewTransition } from "react";
+import { arrivals } from "@/lib/nebula/draft";
+
+let lastNoted = -1;
+
+/**
+ * Note where the page is scrolled, the moment before a navigation: the page being left fades out
+ * there, not at the top (sky.css reads --sky-left-at). Written only when the scroll has changed.
+ * A click calls it; so does a trip from Home's bar, which is a route change with no click.
+ */
+export function noteLeaving(): void {
+  const at = Math.round(window.scrollY);
+  if (at === lastNoted) return;
+  lastNoted = at;
+  document.documentElement.style.setProperty("--sky-left-at", `${at}px`);
+}
 
 /** The shell a path is drawn in: every path under /nebula is Nebula's one shell; any other path is its own. */
 export function shellOf(path: string): string {
@@ -29,20 +44,14 @@ export function SkyPage({ children }: { children: ReactNode }) {
     // second render is the point: the boundary's `update` has to change back once the route is in.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one render per route change, on purpose
     setShown(pathname);
+    // A trip from Home's bar that ended somewhere other than /nebula (Back, or another link, first)
+    // leaves nothing behind (WT-73).
+    if (pathname !== "/nebula") arrivals.abandon();
   }, [pathname]);
-  // Where the page was scrolled when the reader last clicked: the page being left fades out there,
-  // not at the top (sky.css reads --sky-left-at). A click is the moment before a navigation; the
-  // property is written only when the scroll position has changed since the last one.
+  // Where the page was scrolled when the reader last clicked (noteLeaving).
   useEffect(() => {
-    let last = -1;
-    const note = () => {
-      const at = Math.round(window.scrollY);
-      if (at === last) return;
-      last = at;
-      document.documentElement.style.setProperty("--sky-left-at", `${at}px`);
-    };
-    document.addEventListener("click", note, true);
-    return () => document.removeEventListener("click", note, true);
+    document.addEventListener("click", noteLeaving, true);
+    return () => document.removeEventListener("click", noteLeaving, true);
   }, []);
   return (
     <ViewTransition update={crossfades(shown, pathname) ? "sky-page" : "none"} enter="none" exit="none" default="none">
