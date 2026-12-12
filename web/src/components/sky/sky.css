@@ -169,6 +169,33 @@ html[data-sky] [data-sky-header] > .sky-photo {
     opacity: 0;
   }
 }
+/* ------------------------------------------------------------------ the arrival at Nebula (MOTION.md §9a) */
+
+/* Home's bar and the composer are one bar at one size, so the group only translates: from Home's
+   place to the composer's over `slow`, `standard` (`base` on a later arrival and on the way back).
+   The old snapshot goes at once and the new one is not faded: what glides is the live composer,
+   with the words as they are typed. <html data-arrival> is set at the trigger and cleared once the
+   composer has landed (AskBar.tsx). */
+::view-transition-group(.nebula-bar) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-standard);
+}
+html[data-arrival="again"]::view-transition-group(.nebula-bar),
+html[data-arrival="back"]::view-transition-group(.nebula-bar) {
+  animation-duration: var(--dur-base);
+}
+::view-transition-old(.nebula-bar) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(.nebula-bar) {
+  animation: none;
+}
+/* No glide (the bar sat under the top bar, or the two bars are not one width): it is in its place at once. */
+html[data-arrival-glide="off"]::view-transition-group(.nebula-bar) {
+  animation: none;
+}
+
 /* Clicks during a crossfade reach the page. */
 ::view-transition {
   pointer-events: none;

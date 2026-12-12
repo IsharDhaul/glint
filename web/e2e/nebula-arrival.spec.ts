@@ -3,6 +3,11 @@ import { expect, type Page, test } from "@playwright/test";
 // The arrival at Nebula (WT-73, docs/design/MOTION.md §9a): typing in Home's bar carries you to
 // /nebula with your words in the composer. Typing is never blocked and no keystroke is lost; the
 // trip sends nothing.
+//
+// Full Chromium, which draws with the GPU where there is one, as a reader's browser does: there the
+// sky moves and the arrival plays (the default headless shell draws in software, where the sky
+// stands still and the route changes at once, MOTION.md §11). Reduced motion is tested beside it.
+test.use({ channel: "chromium" });
 
 /** Forty characters, typed with no delay between keys. */
 const FORTY = "What protects Adobe's margin over time??";
@@ -91,5 +96,78 @@ test.describe("the arrival", () => {
       await page.keyboard.type(FORTY);
       await landedWith(page, FORTY);
     });
+  });
+});
+
+/** Every animation of the arrival's view transition, as the page ran it: sampled each frame from the trigger. */
+const WATCH_VT = () => {
+  const w = window as unknown as { __vt: Record<string, { duration: number; easing: string; delay: number; keyframes: Record<string, unknown>[] }> };
+  w.__vt = {};
+  const tick = () => {
+    for (const a of document.getAnimations()) {
+      const effect = a.effect as KeyframeEffect | null;
+      const pseudo = effect?.pseudoElement;
+      if (!effect || !pseudo || !pseudo.startsWith("::view-transition")) continue;
+      const key = `${pseudo} ${a instanceof CSSAnimation ? a.animationName : "?"}`;
+      if (w.__vt[key]) continue;
+      const t = effect.getTiming();
+      w.__vt[key] = { duration: Number(t.duration), easing: String(t.easing), delay: Number(t.delay), keyframes: effect.getKeyframes() as unknown as Record<string, unknown>[] };
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: Record<string, { duration: number; easing: string; delay: number; keyframes: Record<string, unknown>[] }> }).__vt);
+
+test.describe("the glide (the sky moving)", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  test.beforeEach(async ({ page }) => {
+    // Each test is a new context, so a new session: its first arrival is the first.
+    await page.addInitScript(() => {
+      window.__glintSkyHold = true;
+    });
+    await page.addInitScript(WATCH_VT);
+  });
+
+  test("the bar only translates, over `slow` on `standard`; the old snapshot is hidden, so the live text is what moves", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type(FORTY);
+    await landedWith(page, FORTY);
+    const anims = await vt(page);
+    const group = Object.entries(anims).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"));
+    expect(group, JSON.stringify(Object.keys(anims))).toBeTruthy();
+    const [, g] = group!;
+    expect(g.duration).toBe(400);
+    // A CSS animation carries its curve on its keyframes.
+    expect(g.keyframes[0]!.easing).toBe("cubic-bezier(0.2, 0, 0, 1)");
+    // One size at both ends: the text is never scaled.
+    const first = g.keyframes[0]!;
+    const last = g.keyframes.at(-1)!;
+    expect(first.width).toBe(last.width);
+    expect(first.height).toBe(last.height);
+    expect(first.transform).not.toBe(last.transform);
+    // The old snapshot is not faded in or out: it is hidden from the start (sky.css).
+    expect(Object.keys(anims).some((k) => k.startsWith("::view-transition-old(nebula-bar)"))).toBe(false);
+    expect(Object.keys(anims).some((k) => k.startsWith("::view-transition-new(nebula-bar)"))).toBe(false);
+  });
+
+  test("a second arrival in the session glides on `base`", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type("first");
+    await landedWith(page, "first");
+    await page.goto("/?mock=ok");
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    await homeBar(page).focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("again");
+    await landedWith(page, "again");
+    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
+    expect(g?.duration).toBe(240);
   });
 });

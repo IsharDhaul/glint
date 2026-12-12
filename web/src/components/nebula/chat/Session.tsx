@@ -4,7 +4,7 @@ import { useQueries } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { EXAMPLES, FILING_START, useArrivalLanding } from "@/components/home/AskBar";
+import { EXAMPLES, FILING_START, SharedBar, useArrivalLanding } from "@/components/home/AskBar";
 import { useSky } from "@/components/sky/SkyProvider";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/components/ui/motion";
@@ -121,7 +121,7 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const [text, setText] = useDraftText();
   const [glide, setGlide] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
-  useArrivalLanding(input);
+  const arrival = useArrivalLanding(input);
   const bar = useRef<HTMLFormElement>(null);
   const answer = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -311,7 +311,10 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
         style={{ viewTransitionName: glide ? "none" : "nebula-composer" }}
         className={`z-10 shrink-0 ${empty ? "" : "sticky bottom-0 bg-gradient-to-t from-ground via-ground/90 to-transparent pt-3"}`}
       >
-        <div className="mx-auto w-full max-w-190 px-4 sm:px-6">{composer}</div>
+        <div className="mx-auto w-full max-w-190 px-4 sm:px-6">
+          {/* Home's bar glides here on arrival (WT-73): the same bar, one name while it travels. */}
+          <SharedBar named={arrival.named}>{composer}</SharedBar>
+        </div>
       </motion.div>
       {empty && (
         <div className="flex-1 pt-1 pb-10">

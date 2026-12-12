@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
+import { flushSync } from "react-dom";
 import { NebulaPickers } from "@/components/nebula/chat/Pickers";
 import { useSkyStill } from "@/components/sky/SkyProvider";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { prefersReducedMotion } from "@/components/ui/motion";
 import { PromptBar, type PromptState } from "@/components/ui/PromptBar";
+import { DURATION } from "@/lib/motion/tokens";
 import { arrivalMode, arrivals, draft, fillBox, travelsOn, travelsOnCompositionEnd, useDraftText } from "@/lib/nebula/draft";
 
 // Home's prompt bar (WT-59; the arrival since WT-73, docs/design/MOTION.md §9a). Typing in it
@@ -33,6 +35,35 @@ export const TRAVELLING_TEXT = "Opening Nebula with your words. Nothing is sent 
  */
 export const travelsOnSend = (): boolean => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
+/** The view-transition name the two bars share while the words travel, and the class its CSS keys on (sky.css). */
+export const BAR_NAME = "nebula-bar";
+
+/** How long the arrival's marks stay on <html> after the composer lands: the galaxy, and a frame to spare. */
+const ARRIVAL_MS = DURATION.scene + DURATION.instant;
+
+/**
+ * Whether a bar is partly under something drawn over it (the sticky top bar): its glide would be
+ * drawn across that, so it doesn't glide. Event time: reads layout once, at the trigger.
+ */
+function covered(bar: Element): boolean {
+  const r = bar.getBoundingClientRect();
+  if (r.top < 0) return true;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 2);
+  return hit !== null && !bar.contains(hit);
+}
+
+/**
+ * The bar, wrapped for the glide. It has a view-transition name only while the words travel, so
+ * no other route change pairs Home's bar with the composer (MOTION.md §1 rule 1: this move only).
+ */
+export function SharedBar({ named, children }: { named: boolean; children: React.ReactNode }) {
+  return (
+    <ViewTransition name={named ? BAR_NAME : undefined} share={BAR_NAME} enter="none" exit="none" update="none" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
 export function AskBar({ id, shortcut = false, inputRef: given, className = "" }: { id: string; shortcut?: boolean; inputRef?: RefObject<HTMLTextAreaElement | null>; className?: string }) {
   const router = useRouter();
   const still = useSkyStill();
@@ -41,6 +72,8 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
   const bar = useRef<HTMLFormElement>(null);
   const [text, setText] = useDraftText();
   const [state, setState] = useState<PromptState>("idle");
+  // The shared name, only while the words travel from this bar (or glide back to it).
+  const [named, setNamed] = useState(() => arrivals.get().pending && arrivals.get().mode === "back" && arrivals.get().from === id);
   // Dust frames the prompt bar (MOTION.md §5, acts 0 and 6); it is not a stop on the rail.
   useSkyFocus(bar, { rail: false });
 
@@ -72,7 +105,15 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     const el = input.current;
     if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
     const mode = arrivalMode({ still: still || prefersReducedMotion(), viewTransitions: typeof document.startViewTransition === "function", arrivedBefore: arrivals.arrivedBefore() });
-    arrivals.start(mode, id, { width: bar.current?.getBoundingClientRect().width ?? 0 });
+    const glide = mode !== "instant" && bar.current !== null && !covered(bar.current);
+    arrivals.start(mode, id, { glide, width: bar.current?.getBoundingClientRect().width ?? 0 });
+    if (mode !== "instant") {
+      // The marks the arrival's CSS keys on (sky.css), and the name, before the route changes.
+      const root = document.documentElement;
+      root.dataset.arrival = mode;
+      if (!glide) root.dataset.arrivalGlide = "off";
+      flushSync(() => setNamed(true));
+    }
     setState("sent");
     router.push(NEBULA_PATH);
   };
@@ -114,26 +155,31 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
 
   return (
     <div className={className}>
-      <PromptBar
-        id={id}
-        value={text}
-        onChange={setText}
-        onSubmit={() => travel()}
-        onAddFiling={() => {
-          draft.set(FILING_START);
-          const el = input.current;
-          if (el) {
-            el.focus();
-            requestAnimationFrame(() => el.setSelectionRange(FILING_START.length, FILING_START.length));
-          }
-        }}
-        examples={EXAMPLES}
-        state={state === "sent" ? "previewing" : "idle"}
-        status={state === "sent" ? TRAVELLING_TEXT : null}
-        inputRef={input}
-        barRef={bar}
-        pickers={<NebulaPickers />}
-      />
+      {/* The composer's width (WT-72's measure), so the bar only translates on the way. */}
+      <div className="mx-auto w-full max-w-178">
+        <SharedBar named={named}>
+          <PromptBar
+            id={id}
+            value={text}
+            onChange={setText}
+            onSubmit={() => travel()}
+            onAddFiling={() => {
+              draft.set(FILING_START);
+              const el = input.current;
+              if (el) {
+                el.focus();
+                requestAnimationFrame(() => el.setSelectionRange(FILING_START.length, FILING_START.length));
+              }
+            }}
+            examples={EXAMPLES}
+            state={state === "sent" ? "previewing" : "idle"}
+            status={state === "sent" ? TRAVELLING_TEXT : null}
+            inputRef={input}
+            barRef={bar}
+            pickers={<NebulaPickers />}
+          />
+        </SharedBar>
+      </div>
       <ul aria-label="Examples" className="group/examples mt-4 flex flex-wrap justify-center gap-2.5">
         {EXAMPLES.map((ex) => (
           <li key={ex}>
@@ -163,15 +209,27 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
  */
 export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) {
   const [landed] = useState(() => (arrivals.get().pending && arrivals.get().mode !== "back" ? arrivals.get() : null));
+  const [named, setNamed] = useState(() => landed !== null && landed.mode !== "instant");
   useLayoutEffect(() => {
     if (!arrivals.get().pending || arrivals.get().mode === "back") return;
-    arrivals.land();
+    const a = arrivals.land();
     const el = input.current;
     if (!el) return;
+    const root = document.documentElement;
+    // Two bars of different widths would stretch the text in flight: then no glide, the bar is in
+    // its place at once (a window between the breakpoints where the two paddings differ).
+    const form = el.closest("form");
+    if (a.mode !== "instant" && form && Math.abs(form.getBoundingClientRect().width - a.width) > 0.5) root.dataset.arrivalGlide = "off";
+    // The marks and the name go once the galaxy is done; a later route change is a plain one.
+    window.setTimeout(() => {
+      delete root.dataset.arrival;
+      delete root.dataset.arrivalGlide;
+      setNamed(false);
+    }, ARRIVAL_MS);
     fillBox(el);
     el.focus({ preventScroll: true });
     // Focusing can move the caret: put it back where it was on Home.
     fillBox(el);
   }, [input]);
-  return landed;
+  return { landed, named };
 }
