@@ -100,14 +100,16 @@ def suite_world(
     *,
     holding_weight: float | None = None,
     rec: Recorder = WALL,
+    coherent_pair: bool = False,
 ) -> Generator[SuiteWorld]:
     """Build everything in `folder`; `gateway` answers the debate (its user db is replaced).
     `holding_weight`: buy the holding to about this weight instead of `HOLDING_SHARES` (evals).
     `rec`: where row ids and stamps come from; mock mode passes a deterministic one so the
     exported debate regenerates byte for byte. Ids and stamps aren't in any request, so the
-    recordings replay under either."""
+    recordings replay under either. `coherent_pair`: the build adds SYNQ and SYNW
+    (`glint.agents.coherent_suite`); off, it is the build this suite's recordings were made on."""
     path = folder / "suite.duckdb"
-    cik = write_suite_build(path)
+    cik = write_suite_build(path, coherent_pair=coherent_pair)
     cur = duckdb.connect(str(path), read_only=True)
     try:
         prices = PriceBook.from_build(cur, BUILD_ID)
