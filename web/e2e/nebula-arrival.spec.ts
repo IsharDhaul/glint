@@ -223,7 +223,7 @@ test.describe("the glide (the sky moving)", () => {
     expect(Object.keys(anims).some((k) => k.startsWith("::view-transition-new(nebula-bar)"))).toBe(false);
   });
 
-  test("support: the greeting rises 8 px from 120 ms on `base`, the list comes 16 px from the left from 160 ms on `slow`", async ({ page }) => {
+  test("support: the greeting rises 8 px from 120 ms on `base`, the list comes 16 px from the left from 160 ms on `base`; both land with the bar", async ({ page }) => {
     await openHome(page);
     await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
     await homeBar(page).focus();
@@ -236,7 +236,10 @@ test.describe("the glide (the sky moving)", () => {
     expect(greeting!.keyframes[0]).toMatchObject({ opacity: "0", translate: "0px 8px" });
     const list = Object.entries(anims).find(([k]) => k.startsWith("::view-transition-new(nebula-chats)"))?.[1];
     expect(list, JSON.stringify(Object.keys(anims))).toBeTruthy();
-    expect([list!.duration, list!.delay, list!.keyframes[0]!.easing]).toEqual([400, 160, "cubic-bezier(0.05, 0.7, 0.1, 1)"]);
+    expect([list!.duration, list!.delay, list!.keyframes[0]!.easing]).toEqual([240, 160, "cubic-bezier(0.05, 0.7, 0.1, 1)"]);
+    // Nothing in support outlasts the lead (the bar's glide, `slow`).
+    expect(greeting!.delay + greeting!.duration).toBeLessThanOrEqual(400);
+    expect(list!.delay + list!.duration).toBeLessThanOrEqual(400);
     expect(list!.keyframes[0]).toMatchObject({ opacity: "0", translate: "-16px" });
   });
 
@@ -271,7 +274,7 @@ test.describe("inside Nebula's shell", () => {
     await page.addInitScript(WATCH_VT);
   });
 
-  test("switching chats fades the thread on `base`, not the page, and not the list", async ({ page }) => {
+  test("switching chats fades the thread on `fast`, not the page, and not the list", async ({ page }) => {
     await page.goto("/nebula?mock=ok");
     await page.waitForLoadState("networkidle");
     await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
@@ -286,7 +289,7 @@ test.describe("inside Nebula's shell", () => {
     const anims = await vt(page);
     const part = Object.entries(anims).filter(([k]) => /^::view-transition-(old|new)\(/.test(k) && /sky-page-(in|out)/.test(k));
     expect(part.length, JSON.stringify(names)).toBeGreaterThan(0);
-    for (const [, a] of part) expect(a.duration).toBe(240);
+    for (const [, a] of part) expect(a.duration).toBe(160);
     // The page's own crossfade runs on the root's group: it must not.
     expect(names.some((k) => /\(root\)/.test(k) && /sky-page/.test(k)), JSON.stringify(names)).toBe(false);
     // The list keeps its place: its snapshots are not faded.
