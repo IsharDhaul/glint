@@ -142,7 +142,7 @@ Guard rails: the tilt never moves text more than 3 px; scale never causes layout
 - An exhibit that opens its page morphs into that page's header (shared element), `slow`, `standard`.
 - During the change the star field eases 24 px in the direction of travel and settles: forward goes right, back goes left.
 - Without browser support the route changes instantly.
-- Inside one shell the shell stays: between `/nebula` and a chat, or one chat and another, only the thread crossfades. The chat list does not fade.
+- Inside one shell the shell stays: between `/nebula` and a chat, or one chat and another, only the thread crossfades, over `fast` (switching chats happens tens of times a day). The chat list does not fade.
 
 ## 9. Nebula at work
 
@@ -175,9 +175,9 @@ Agreed 11 Dec 2026 (docs/nebula/CHAT.md §6; built by WT-73). Typing in Home's b
 | Dust | the signature | 0 ms | `scene` | two spiral arms, at most three quarters of a turn, closing to a ring on the bar's edge; then released to its idle orbit |
 | Star field | with the dust | 0 ms | `scene` | turns at most 3° about the bar's centre and dollies 1 to 1.03; back on the `settle` spring |
 | Greeting | support | 120 ms | `base`, `enter` | fades in, rises 8 px |
-| Chat list | support | 160 ms | `slow`, `enter` | fades in, 16 px from the left, as one move |
+| Chat list | support | 160 ms | `base`, `enter` | fades in, 16 px from the left, as one move |
 
-The ring closes as the bar settles. At 3° no star moves more than about 40 px on a 1440 px window.
+The support lands by 400 ms, with the bar: nothing is still moving after the lead has settled. The ring closes as the bar settles. The turn is about the bar's centre, which on `/nebula` sits right of the window's centre, so the farthest corner moves furthest: on a 1440 × 900 window about 51 px with the turn and about 60 px with the dolly (WT-73 measured; about the window's centre it would be 44 px).
 
 **What does not move.** The chat list's rows (one entrance per container: the list carries them). The top bar and the footer. The chips and pickers inside the bar, which ride with it. Nothing changes brightness.
 
@@ -186,7 +186,7 @@ The ring closes as the bar settles. At 3° no star moves more than about 40 px o
 | Case | What happens |
 |---|---|
 | A second arrival in the same session | the glide and the crossfade only, on `base`. No galaxy |
-| Back to Home | the bar glides back on `base`. No galaxy. The draft stays in the bar |
+| Back to Home | the route changes at once: no glide. A browser Back starts no view transition in this stack (Next restores the route inside the popstate event, and React starts none for it), so §8's crossfade doesn't play on Back either. No galaxy. The draft stays in the bar |
 | Reduced motion, or a still sky | the route changes at once; focus and the draft move the same way |
 | No view-transition support | the route changes at once; the dust still turns if the sky is moving |
 | A second trigger while travelling | ignored |

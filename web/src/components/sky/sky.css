@@ -159,17 +159,18 @@ html[data-sky] [data-sky-header] > .sky-photo {
 ::view-transition-new(.sky-page) {
   animation: var(--dur-base) var(--ease-enter) both sky-page-in;
 }
-/* A part of a shell (SkyPart: Nebula's thread when the chat changes) crossfades as a page does, in
-   place: the shell round it does not move. */
+/* A part of a shell (SkyPart: Nebula's thread when the chat changes) crossfades in place, on `fast`:
+   the shell round it does not move. Switching chats happens tens of times a day; the change of
+   content should read as an answer, not a scene. */
 ::view-transition-group(.sky-part) {
   animation: none;
   overflow: clip;
 }
 ::view-transition-old(.sky-part) {
-  animation: var(--dur-base) var(--ease-exit) both sky-page-out;
+  animation: var(--dur-fast) var(--ease-exit) both sky-page-out;
 }
 ::view-transition-new(.sky-part) {
-  animation: var(--dur-base) var(--ease-enter) both sky-page-in;
+  animation: var(--dur-fast) var(--ease-enter) both sky-page-in;
 }
 @keyframes sky-page-out {
   to {
@@ -203,13 +204,14 @@ html[data-arrival="again"]::view-transition-group(.nebula-bar) {
   animation: none;
 }
 /* Support, on the first arrival only: the greeting rises 8 px and fades in from 120 ms (`base`,
-   `enter`); the chat list comes 16 px from the left from 160 ms (`slow`, `enter`), as one move, its
-   rows with it. The list is its own group (WT-72 names it, so a change of chat doesn't fade it). */
+   `enter`); the chat list comes 16 px from the left from 160 ms (`base`, `enter`), as one move, its
+   rows with it. Both land by 400 ms, with the bar: nothing is still moving after the lead has
+   settled. The list is its own group (WT-72 names it, so a change of chat doesn't fade it). */
 html[data-arrival="first"] [data-arrival-part="greeting"] {
   animation: arrive-rise var(--dur-base) var(--ease-enter) calc(var(--dur-base) / 2) both; /* from 120 ms: half of `base` */
 }
 html[data-arrival="first"]::view-transition-new(nebula-chats) {
-  animation: arrive-from-left var(--dur-slow) var(--ease-enter) var(--dur-fast) both; /* from 160 ms: `fast` */
+  animation: arrive-from-left var(--dur-base) var(--ease-enter) var(--dur-fast) both; /* 160 to 400 ms: `fast`, then `base` */
 }
 @keyframes arrive-rise {
   from {
