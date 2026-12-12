@@ -61,10 +61,11 @@ test("API down and no build show their states", async ({ page }) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Home (WT-59): a prompt that routes, four exhibits that grow under the cursor (MOTION.md §7),
-// three figures from the build. Mock mode has no Adobe, so the company search and the pitch list
-// are answered for "Adobe" by a fetch patch installed before the page's own scripts run; every
-// other request goes to mock mode as usual.
+// Home (WT-59; the arrival since WT-73): typing in the bar carries the words to Nebula's composer,
+// and the routes the four examples used to open are now the free path under it (CHAT.md C6). Four
+// exhibits grow under the cursor (MOTION.md §7); three figures come from the build. Mock mode has
+// no Adobe, so the company search and the pitch list are answered for "Adobe" by a fetch patch
+// installed before the page's own scripts run; every other request goes to mock mode as usual.
 
 const ADOBE = () => {
   const real = window.fetch.bind(window);
@@ -104,7 +105,7 @@ function watchWrites(page: Page) {
 /** The screener loads a preset, then writes its own state into the URL (?s=), so either form is the preset. */
 const PRESET_URL = /\/screener\?(preset=quality-compounders$|s=)/;
 
-/** Where an example lands, and the page's heading there. */
+/** Where a free-path link lands, and the page's heading there. */
 const landed = async (page: Page, where: RegExp) => {
   await expect(page).toHaveURL(where, { timeout: 15_000 });
   if (where === PRESET_URL) await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quality compounders");
@@ -112,11 +113,22 @@ const landed = async (page: Page, where: RegExp) => {
   if (/fund\/room\?/.test(where.source)) await expect(page.getByLabel("Ticker")).toHaveValue("ADBE");
 };
 
-const EXAMPLES: [string, RegExp, string][] = [
-  ["Find quality compounders under 20x earnings", PRESET_URL, "Opens the screener with Quality compounders. “under 20x earnings” isn’t applied"],
-  ["What protects Adobe's margin?", /\/research\/ADBE$/, "Opens Adobe’s research report."],
-  ["Pitch Adobe long, ten slides", /\/pitches\/mock-pitch-long$/, "Opens the long pitch for Adobe."],
-  ["Should the fund buy Adobe?", /\/fund\/room\?ticker=ADBE&action=buy$/, "Opens the agent room with Adobe to buy. Nothing starts until you start it."],
+/** The composer on /nebula holds `text`, focused, with the caret at its end. */
+const inComposer = async (page: Page, text: string) => {
+  await expect(page).toHaveURL(/\/nebula$/, { timeout: 20_000 });
+  const box = page.locator("#nebula-composer");
+  await expect(box).toHaveValue(text);
+  await expect(box).toBeFocused();
+  expect(await box.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd])).toEqual([text.length, text.length]);
+};
+
+// Each example, and the page the free path under the composer opens for it (the page Home's bar
+// used to open itself), with the link's words.
+const EXAMPLES: [string, RegExp, RegExp, string][] = [
+  ["Find quality compounders under 20x earnings", /^\/screener\?preset=quality-compounders$/, PRESET_URL, "Open the screener with Quality compounders"],
+  ["What protects Adobe's margin?", /^\/research\/ADBE$/, /\/research\/ADBE$/, "Open Adobe’s research report"],
+  ["Pitch Adobe long, ten slides", /^\/pitches\/mock-pitch-long$/, /\/pitches\/mock-pitch-long$/, "Open the long pitch for Adobe"],
+  ["Should the fund buy Adobe?", /^\/fund\/room\?ticker=ADBE&action=buy$/, /\/fund\/room\?ticker=ADBE&action=buy$/, "Open the agent room with Adobe to buy"],
 ];
 
 test.describe("home", () => {
@@ -139,28 +151,43 @@ test.describe("home", () => {
     await expect(page).toHaveTitle("Glint · Your own Analyst");
   });
 
-  for (const [prompt, where, says] of EXAMPLES) {
-    test(`by mouse: "${prompt}" opens the right page, and calls nothing`, async ({ page }) => {
+  test("both of Home's bars are the composer's width, 712 px, so the bar only moves on the way (1440)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?mock=ok");
+    await page.waitForLoadState("networkidle");
+    for (const id of ["#ask", "#ask-close"]) expect((await page.locator(`form:has(${id})`).boundingBox())!.width).toBe(712);
+    await page.goto("/nebula?mock=ok");
+    expect((await page.locator("form:has(#nebula-composer)").boundingBox())!.width).toBe(712);
+  });
+
+  for (const [prompt, href, where, link] of EXAMPLES) {
+    test(`by mouse: "${prompt}" arrives in the composer and sends nothing; the free path opens the page it used to`, async ({ page }) => {
       const writes = watchWrites(page);
       await page.goto("/?mock=ok");
       await page.waitForLoadState("networkidle");
       await page.getByRole("list", { name: "Examples" }).first().getByRole("button", { name: prompt }).click();
+      await inComposer(page, prompt);
+      // Under the composer, where the words would open with no model (CHAT.md C6).
+      const free = page.locator("[data-free-path] a");
+      await expect(free).toHaveAttribute("href", href);
+      await expect(free).toHaveText(link);
+      await page.waitForLoadState("networkidle");
+      expect(writes).toEqual([]);
+      await free.click();
       await landed(page, where);
       await page.waitForLoadState("networkidle");
       expect(writes).toEqual([]);
     });
 
-    test(`by keyboard: ⌘K, type "${prompt}", Enter; the line says where before sending`, async ({ page }) => {
+    test(`by keyboard: ⌘K, type "${prompt}": the words arrive in the composer, focused; nothing is sent`, async ({ page }) => {
       const writes = watchWrites(page);
       await page.goto("/?mock=ok");
       await page.waitForLoadState("networkidle");
       await page.keyboard.press("ControlOrMeta+k");
-      const input = page.getByRole("textbox", { name: "Ask Nebula" }).first();
-      await expect(input).toBeFocused();
+      await expect(page.getByRole("textbox", { name: "Ask Nebula" }).first()).toBeFocused();
       await page.keyboard.type(prompt);
-      await expect(page.locator("#ask-status")).toContainText(says);
-      await page.keyboard.press("Enter");
-      await landed(page, where);
+      await inComposer(page, prompt);
+      await expect(page.locator("[data-free-path] a")).toHaveAttribute("href", href);
       await page.waitForLoadState("networkidle");
       expect(writes).toEqual([]);
     });
@@ -176,26 +203,9 @@ test.describe("home", () => {
     expect(writes).toEqual([]);
   });
 
-  test("an unroutable prompt stays, says so, points at the examples and calls nothing", async ({ page }) => {
-    const writes = watchWrites(page);
-    const searched: string[] = [];
-    page.on("request", (r) => r.url().includes("/api/search") && searched.push(r.url()));
+  test("no example, chip or line on Home mentions calls while they are hidden (WT-61)", async ({ page }) => {
     await page.goto("/?mock=ok");
     await page.waitForLoadState("networkidle");
-    const input = page.getByRole("textbox", { name: "Ask Nebula" }).first();
-    await input.fill("hello there");
-    await input.press("Enter");
-    await expect(page.locator("#ask-status")).toHaveText("That doesn’t read like a screen, a report, a pitch or a trade. Try one of these.");
-    await expect(page).toHaveURL(/\/\?mock=ok$/);
-    await expect(page.getByRole("list", { name: "Examples" }).first()).toHaveAttribute("data-attention", "true");
-    // A name the build doesn't have is said, not guessed.
-    await input.fill("Pitch Zorblax long");
-    await input.press("Enter");
-    await expect(page.locator("#ask-status")).toHaveText("No company called Zorblax in this build. Try a ticker, or one of these.");
-    await expect(page).toHaveURL(/\/\?mock=ok$/);
-    expect(writes).toEqual([]);
-    expect(searched.every((u) => !u.includes("hello"))).toBe(true);
-    // No example, chip or line on Home mentions calls while they are hidden (WT-61).
     await expect(page.getByRole("main")).not.toContainText(/\bcalls?\b/i);
   });
 
@@ -223,15 +233,19 @@ test.describe("home", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 
-  test("Add a filing starts a filing request in the bar", async ({ page }) => {
+  test("Add a filing starts a filing request in the bar; typing the company carries it to the composer, and the free path opens the filing", async ({ page }) => {
     await page.goto("/?mock=ok");
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Add a filing" }).first().click();
     const input = page.getByRole("textbox", { name: "Ask Nebula" }).first();
     await expect(input).toBeFocused();
     await expect(input).toHaveValue("Read the annual report of ");
+    await expect(page).toHaveURL(/\/\?mock=ok$/); // starting it isn't typing: it stays
     await page.keyboard.type("Adobe");
-    await page.keyboard.press("Enter");
+    await inComposer(page, "Read the annual report of Adobe");
+    const free = page.locator("[data-free-path] a");
+    await expect(free).toHaveAttribute("href", /^\/research\/ADBE\/filing$/);
+    await free.click();
     await expect(page).toHaveURL(/\/research\/ADBE\/filing$/, { timeout: 15_000 });
   });
 });
