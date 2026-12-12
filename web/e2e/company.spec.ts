@@ -65,8 +65,8 @@ test("drawer: price and market cap up top; j/k flick through results without clo
   await expect(page.getByRole("list", { name: /Sieve/ })).toContainText("ROIC ≥ 15.0%");
   await tableCaughtUp(page);
   const rows = page.locator("tbody tr[data-index]");
-  const first = ((await rows.nth(0).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
-  const second = ((await rows.nth(1).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
+  const first = ((await rows.nth(0).getByRole("rowheader").innerText()).match(/SYN(?:\d{4}|[QW])/) ?? [""])[0];
+  const second = ((await rows.nth(1).getByRole("rowheader").innerText()).match(/SYN(?:\d{4}|[QW])/) ?? [""])[0];
   await rows.first().click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toContainText("Price");

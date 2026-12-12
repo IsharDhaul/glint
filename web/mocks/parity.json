@@ -66,7 +66,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -86,7 +86,7 @@
             0
           ],
           "remaining": 12,
-          "removed": 215,
+          "removed": 217,
           "removed_missing": 6,
           "binding": true,
           "removed_by": null
@@ -132,9 +132,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.9409090909090909,
+          "value": 0.9414414414414415,
           "threshold": 0.95,
-          "distance": 0.009090909090909038,
+          "distance": 0.008558558558558471,
           "note": null
         },
         {
@@ -146,9 +146,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.9318181818181818,
+          "value": 0.9324324324324325,
           "threshold": 0.95,
-          "distance": 0.018181818181818188,
+          "distance": 0.0175675675675675,
           "note": null
         },
         {
@@ -160,9 +160,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.9272727272727272,
+          "value": 0.9279279279279279,
           "threshold": 0.95,
-          "distance": 0.022727272727272707,
+          "distance": 0.02207207207207207,
           "note": null
         },
         {
@@ -174,9 +174,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.9227272727272727,
+          "value": 0.9234234234234234,
           "threshold": 0.95,
-          "distance": 0.027272727272727226,
+          "distance": 0.026576576576576527,
           "note": null
         },
         {
@@ -188,9 +188,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.9045454545454545,
+          "value": 0.9054054054054054,
           "threshold": 0.95,
-          "distance": 0.045454545454545414,
+          "distance": 0.04459459459459458,
           "note": null
         },
         {
@@ -202,9 +202,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8863636363636364,
+          "value": 0.8873873873873874,
           "threshold": 0.95,
-          "distance": 0.0636363636363636,
+          "distance": 0.06261261261261253,
           "note": null
         },
         {
@@ -216,9 +216,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8818181818181818,
+          "value": 0.8828828828828829,
           "threshold": 0.95,
-          "distance": 0.06818181818181812,
+          "distance": 0.0671171171171171,
           "note": null
         },
         {
@@ -230,9 +230,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8681818181818182,
+          "value": 0.8693693693693694,
           "threshold": 0.95,
-          "distance": 0.08181818181818179,
+          "distance": 0.08063063063063058,
           "note": null
         },
         {
@@ -244,9 +244,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8545454545454545,
+          "value": 0.8558558558558559,
           "threshold": 0.95,
-          "distance": 0.09545454545454546,
+          "distance": 0.09414414414414407,
           "note": null
         },
         {
@@ -272,9 +272,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8454545454545455,
+          "value": 0.8468468468468469,
           "threshold": 0.95,
-          "distance": 0.1045454545454545,
+          "distance": 0.1031531531531531,
           "note": null
         },
         {
@@ -286,9 +286,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8409090909090909,
+          "value": 0.8423423423423423,
           "threshold": 0.95,
-          "distance": 0.10909090909090902,
+          "distance": 0.10765765765765767,
           "note": null
         },
         {
@@ -300,9 +300,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8363636363636363,
+          "value": 0.8378378378378378,
           "threshold": 0.95,
-          "distance": 0.11363636363636365,
+          "distance": 0.11216216216216213,
           "note": null
         },
         {
@@ -314,9 +314,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8272727272727273,
+          "value": 0.8288288288288288,
           "threshold": 0.95,
-          "distance": 0.12272727272727268,
+          "distance": 0.12117117117117115,
           "note": null
         },
         {
@@ -328,9 +328,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.8045454545454546,
+          "value": 0.8063063063063063,
           "threshold": 0.95,
-          "distance": 0.1454545454545454,
+          "distance": 0.14369369369369367,
           "note": null
         },
         {
@@ -342,9 +342,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.7727272727272727,
+          "value": 0.7747747747747747,
           "threshold": 0.95,
-          "distance": 0.17727272727272725,
+          "distance": 0.1752252252252252,
           "note": null
         },
         {
@@ -356,9 +356,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.7636363636363637,
+          "value": 0.7657657657657657,
           "threshold": 0.95,
-          "distance": 0.1863636363636363,
+          "distance": 0.18423423423423424,
           "note": null
         },
         {
@@ -370,9 +370,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.7227272727272728,
+          "value": 0.7252252252252253,
           "threshold": 0.95,
-          "distance": 0.22727272727272718,
+          "distance": 0.2247747747747747,
           "note": null
         },
         {
@@ -384,9 +384,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.6727272727272727,
+          "value": 0.6756756756756757,
           "threshold": 0.95,
-          "distance": 0.2772727272727272,
+          "distance": 0.2743243243243243,
           "note": null
         },
         {
@@ -398,9 +398,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.6272727272727273,
+          "value": 0.6306306306306306,
           "threshold": 0.95,
-          "distance": 0.32272727272727264,
+          "distance": 0.3193693693693693,
           "note": null
         },
         {
@@ -412,9 +412,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.6136363636363636,
+          "value": 0.6171171171171171,
           "threshold": 0.95,
-          "distance": 0.3363636363636363,
+          "distance": 0.3328828828828828,
           "note": null
         },
         {
@@ -426,9 +426,9 @@
           ],
           "metric": "accruals_ratio",
           "cmp": "pct_rank_gte",
-          "value": 0.6045454545454545,
+          "value": 0.6081081081081081,
           "threshold": 0.95,
-          "distance": 0.34545454545454546,
+          "distance": 0.34189189189189184,
           "note": null
         },
         {
@@ -540,8 +540,8 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 67,
-          "removed": 233,
+          "remaining": 68,
+          "removed": 234,
           "removed_missing": 25,
           "binding": false,
           "removed_by": {
@@ -550,7 +550,7 @@
             "include_stale": 8,
             "include_no_facts": 0,
             "market_cap_min": 90,
-            "market_cap_max": 123,
+            "market_cap_max": 124,
             "avg_dollar_volume_min": 12
           }
         },
@@ -561,7 +561,7 @@
             "children",
             0
           ],
-          "remaining": 6,
+          "remaining": 7,
           "removed": 61,
           "removed_missing": 2,
           "binding": true,
@@ -574,7 +574,7 @@
             "children",
             1
           ],
-          "remaining": 6,
+          "remaining": 7,
           "removed": 0,
           "removed_missing": 0,
           "binding": false,
@@ -589,6 +589,11 @@
         },
         {
           "ticker": "SYN0230",
+          "rank": null,
+          "rank_score": null
+        },
+        {
+          "ticker": "SYNW",
           "rank": null,
           "rank_score": null
         },
@@ -1033,7 +1038,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -1053,7 +1058,7 @@
             0
           ],
           "remaining": 17,
-          "removed": 210,
+          "removed": 212,
           "removed_missing": 11,
           "binding": true,
           "removed_by": null
@@ -1574,7 +1579,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -1594,7 +1599,7 @@
             0
           ],
           "remaining": 13,
-          "removed": 214,
+          "removed": 216,
           "removed_missing": 26,
           "binding": true,
           "removed_by": null
@@ -1673,6 +1678,20 @@
           "value": 0.014828,
           "threshold": 0.03,
           "distance": 0.5057333333333334,
+          "note": null
+        },
+        {
+          "ticker": "SYNQ",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "dividend_yield",
+          "cmp": "gte",
+          "value": 0.014791415361821119,
+          "threshold": 0.03,
+          "distance": 0.5069528212726293,
           "note": null
         },
         {
@@ -1901,8 +1920,8 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 118,
-          "removed": 182,
+          "remaining": 119,
+          "removed": 183,
           "removed_missing": 22,
           "binding": false,
           "removed_by": {
@@ -1911,7 +1930,7 @@
             "exclude_kinds": 0,
             "include_stale": 6,
             "include_no_facts": 0,
-            "market_cap_min": 117,
+            "market_cap_min": 118,
             "avg_dollar_volume_min": 1
           }
         }
@@ -1945,7 +1964,7 @@
         {
           "ticker": "SYN0296",
           "rank": 6,
-          "rank_score": 17.0
+          "rank_score": 18.0
         },
         {
           "ticker": "SYN0017",
@@ -1955,20 +1974,20 @@
         {
           "ticker": "SYN0094",
           "rank": 8,
-          "rank_score": 23.0
+          "rank_score": 24.0
         },
         {
           "ticker": "SYN0093",
           "rank": 9,
-          "rank_score": 24.0
-        },
-        {
-          "ticker": "SYN0258",
-          "rank": 10,
-          "rank_score": 26.0
+          "rank_score": 25.0
         },
         {
           "ticker": "SYN0220",
+          "rank": 10,
+          "rank_score": 27.0
+        },
+        {
+          "ticker": "SYN0258",
           "rank": 11,
           "rank_score": 27.0
         },
@@ -1985,407 +2004,412 @@
         {
           "ticker": "SYN0066",
           "rank": 14,
-          "rank_score": 30.0
+          "rank_score": 31.0
         },
         {
           "ticker": "SYN0266",
           "rank": 15,
-          "rank_score": 32.0
+          "rank_score": 33.0
         },
         {
           "ticker": "SYN0108",
           "rank": 16,
-          "rank_score": 35.0
+          "rank_score": 36.0
         },
         {
           "ticker": "SYN0184",
           "rank": 17,
-          "rank_score": 35.0
+          "rank_score": 36.0
+        },
+        {
+          "ticker": "SYNQ",
+          "rank": 18,
+          "rank_score": 41.0
         },
         {
           "ticker": "SYN0081",
-          "rank": 18,
-          "rank_score": 46.0
+          "rank": 19,
+          "rank_score": 47.0
         },
         {
           "ticker": "SYN0185",
-          "rank": 19,
-          "rank_score": 48.0
+          "rank": 20,
+          "rank_score": 49.0
         },
         {
           "ticker": "SYN0276",
-          "rank": 20,
-          "rank_score": 50.0
+          "rank": 21,
+          "rank_score": 51.0
         },
         {
           "ticker": "SYN0013",
-          "rank": 21,
-          "rank_score": 53.0
+          "rank": 22,
+          "rank_score": 54.0
         },
         {
           "ticker": "SYN0120",
-          "rank": 22,
-          "rank_score": 53.0
-        },
-        {
-          "ticker": "SYN0102",
           "rank": 23,
           "rank_score": 55.0
         },
         {
-          "ticker": "SYN0291",
+          "ticker": "SYN0102",
           "rank": 24,
-          "rank_score": 55.0
+          "rank_score": 56.0
         },
         {
-          "ticker": "SYN0161",
+          "ticker": "SYN0291",
           "rank": 25,
           "rank_score": 56.0
         },
         {
-          "ticker": "SYN0107",
+          "ticker": "SYN0161",
           "rank": 26,
           "rank_score": 58.0
         },
         {
-          "ticker": "SYN0158",
+          "ticker": "SYN0107",
           "rank": 27,
           "rank_score": 60.0
         },
         {
-          "ticker": "SYN0001",
+          "ticker": "SYN0158",
           "rank": 28,
           "rank_score": 61.0
         },
         {
-          "ticker": "SYN0073",
+          "ticker": "SYN0001",
           "rank": 29,
-          "rank_score": 64.0
-        },
-        {
-          "ticker": "SYN0146",
-          "rank": 30,
-          "rank_score": 64.0
+          "rank_score": 62.0
         },
         {
           "ticker": "SYN0069",
+          "rank": 30,
+          "rank_score": 66.0
+        },
+        {
+          "ticker": "SYN0073",
           "rank": 31,
-          "rank_score": 65.0
+          "rank_score": 66.0
+        },
+        {
+          "ticker": "SYN0146",
+          "rank": 32,
+          "rank_score": 66.0
         },
         {
           "ticker": "SYN0106",
-          "rank": 32,
-          "rank_score": 65.0
+          "rank": 33,
+          "rank_score": 67.0
         },
         {
           "ticker": "SYN0025",
-          "rank": 33,
-          "rank_score": 68.0
+          "rank": 34,
+          "rank_score": 69.0
         },
         {
           "ticker": "SYN0193",
-          "rank": 34,
-          "rank_score": 72.0
-        },
-        {
-          "ticker": "SYN0116",
           "rank": 35,
           "rank_score": 74.0
         },
         {
           "ticker": "SYN0130",
           "rank": 36,
-          "rank_score": 74.0
-        },
-        {
-          "ticker": "SYN0040",
-          "rank": 37,
           "rank_score": 75.0
         },
         {
-          "ticker": "SYN0232",
+          "ticker": "SYN0116",
+          "rank": 37,
+          "rank_score": 76.0
+        },
+        {
+          "ticker": "SYN0040",
           "rank": 38,
-          "rank_score": 78.0
+          "rank_score": 77.0
+        },
+        {
+          "ticker": "SYN0232",
+          "rank": 39,
+          "rank_score": 80.0
         },
         {
           "ticker": "SYN0091",
-          "rank": 39,
-          "rank_score": 81.0
+          "rank": 40,
+          "rank_score": 83.0
         },
         {
           "ticker": "SYN0267",
-          "rank": 40,
-          "rank_score": 82.0
+          "rank": 41,
+          "rank_score": 84.0
         },
         {
           "ticker": "SYN0145",
-          "rank": 41,
-          "rank_score": 86.0
+          "rank": 42,
+          "rank_score": 88.0
         },
         {
           "ticker": "SYN0147",
-          "rank": 42,
-          "rank_score": 89.0
-        },
-        {
-          "ticker": "SYN0064",
           "rank": 43,
           "rank_score": 91.0
         },
         {
-          "ticker": "SYN0207",
+          "ticker": "SYN0064",
           "rank": 44,
-          "rank_score": 91.0
+          "rank_score": 93.0
+        },
+        {
+          "ticker": "SYN0207",
+          "rank": 45,
+          "rank_score": 93.0
         },
         {
           "ticker": "SYN0222",
-          "rank": 45,
-          "rank_score": 94.0
+          "rank": 46,
+          "rank_score": 96.0
         },
         {
           "ticker": "SYN0254",
-          "rank": 46,
-          "rank_score": 94.0
+          "rank": 47,
+          "rank_score": 96.0
         },
         {
           "ticker": "SYN0238",
-          "rank": 47,
-          "rank_score": 95.0
-        },
-        {
-          "ticker": "SYN0200",
           "rank": 48,
           "rank_score": 97.0
         },
         {
-          "ticker": "SYN0290",
+          "ticker": "SYN0200",
           "rank": 49,
-          "rank_score": 97.0
+          "rank_score": 99.0
+        },
+        {
+          "ticker": "SYN0290",
+          "rank": 50,
+          "rank_score": 99.0
         },
         {
           "ticker": "SYN0156",
-          "rank": 50,
-          "rank_score": 104.0
+          "rank": 51,
+          "rank_score": 106.0
         },
         {
           "ticker": "SYN0298",
-          "rank": 51,
-          "rank_score": 105.0
+          "rank": 52,
+          "rank_score": 107.0
         },
         {
           "ticker": "SYN0282",
-          "rank": 52,
-          "rank_score": 108.0
+          "rank": 53,
+          "rank_score": 110.0
         },
         {
           "ticker": "SYN0028",
-          "rank": 53,
-          "rank_score": 109.0
+          "rank": 54,
+          "rank_score": 111.0
         },
         {
           "ticker": "SYN0191",
-          "rank": 54,
-          "rank_score": 109.0
+          "rank": 55,
+          "rank_score": 111.0
         },
         {
           "ticker": "SYN0023",
-          "rank": 55,
-          "rank_score": 120.0
+          "rank": 56,
+          "rank_score": 122.0
         },
         {
           "ticker": "SYN0280",
-          "rank": 56,
-          "rank_score": 121.0
-        },
-        {
-          "ticker": "SYN0089",
           "rank": 57,
           "rank_score": 123.0
         },
         {
-          "ticker": "SYN0067",
+          "ticker": "SYN0089",
           "rank": 58,
-          "rank_score": 132.0
+          "rank_score": 125.0
+        },
+        {
+          "ticker": "SYN0067",
+          "rank": 59,
+          "rank_score": 134.0
         },
         {
           "ticker": "SYN0139",
-          "rank": 59,
-          "rank_score": 132.0
+          "rank": 60,
+          "rank_score": 134.0
         },
         {
           "ticker": "SYN0212",
-          "rank": 60,
-          "rank_score": 132.0
+          "rank": 61,
+          "rank_score": 134.0
         },
         {
           "ticker": "SYN0157",
-          "rank": 61,
-          "rank_score": 135.0
+          "rank": 62,
+          "rank_score": 137.0
         },
         {
           "ticker": "SYN0160",
-          "rank": 62,
-          "rank_score": 135.0
+          "rank": 63,
+          "rank_score": 137.0
         },
         {
           "ticker": "SYN0006",
-          "rank": 63,
-          "rank_score": 141.0
-        },
-        {
-          "ticker": "SYN0109",
           "rank": 64,
           "rank_score": 143.0
         },
         {
-          "ticker": "SYN0111",
+          "ticker": "SYN0109",
           "rank": 65,
-          "rank_score": 143.0
+          "rank_score": 145.0
+        },
+        {
+          "ticker": "SYN0111",
+          "rank": 66,
+          "rank_score": 145.0
         },
         {
           "ticker": "SYN0182",
-          "rank": 66,
-          "rank_score": 143.0
-        },
-        {
-          "ticker": "SYN0211",
           "rank": 67,
           "rank_score": 145.0
         },
         {
-          "ticker": "SYN0277",
+          "ticker": "SYN0211",
           "rank": 68,
-          "rank_score": 149.0
+          "rank_score": 147.0
         },
         {
-          "ticker": "SYN0037",
+          "ticker": "SYN0277",
           "rank": 69,
           "rank_score": 151.0
         },
         {
-          "ticker": "SYN0241",
+          "ticker": "SYN0037",
           "rank": 70,
-          "rank_score": 154.0
+          "rank_score": 153.0
         },
         {
-          "ticker": "SYN0151",
+          "ticker": "SYN0241",
           "rank": 71,
           "rank_score": 156.0
         },
         {
-          "ticker": "SYN0167",
+          "ticker": "SYN0151",
           "rank": 72,
-          "rank_score": 160.0
+          "rank_score": 158.0
+        },
+        {
+          "ticker": "SYN0167",
+          "rank": 73,
+          "rank_score": 162.0
         },
         {
           "ticker": "SYN0286",
-          "rank": 73,
-          "rank_score": 161.0
+          "rank": 74,
+          "rank_score": 163.0
         },
         {
           "ticker": "SYN0237",
-          "rank": 74,
-          "rank_score": 164.0
+          "rank": 75,
+          "rank_score": 166.0
         },
         {
           "ticker": "SYN0136",
-          "rank": 75,
-          "rank_score": 167.0
-        },
-        {
-          "ticker": "SYN0216",
           "rank": 76,
-          "rank_score": 168.0
-        },
-        {
-          "ticker": "SYN0054",
-          "rank": 77,
           "rank_score": 169.0
         },
         {
-          "ticker": "SYN0100",
+          "ticker": "SYN0216",
+          "rank": 77,
+          "rank_score": 170.0
+        },
+        {
+          "ticker": "SYN0054",
           "rank": 78,
           "rank_score": 171.0
         },
         {
-          "ticker": "SYN0269",
+          "ticker": "SYN0100",
           "rank": 79,
-          "rank_score": 171.0
+          "rank_score": 173.0
+        },
+        {
+          "ticker": "SYN0269",
+          "rank": 80,
+          "rank_score": 173.0
         },
         {
           "ticker": "SYN0122",
-          "rank": 80,
-          "rank_score": 172.0
+          "rank": 81,
+          "rank_score": 174.0
         },
         {
           "ticker": "SYN0250",
-          "rank": 81,
-          "rank_score": 172.0
+          "rank": 82,
+          "rank_score": 174.0
         },
         {
           "ticker": "SYN0170",
-          "rank": 82,
-          "rank_score": 181.0
+          "rank": 83,
+          "rank_score": 183.0
         },
         {
           "ticker": "SYN0046",
-          "rank": 83,
-          "rank_score": 182.0
+          "rank": 84,
+          "rank_score": 184.0
         },
         {
           "ticker": "SYN0016",
-          "rank": 84,
-          "rank_score": 185.0
+          "rank": 85,
+          "rank_score": 187.0
         },
         {
           "ticker": "SYN0176",
-          "rank": 85,
-          "rank_score": 185.0
+          "rank": 86,
+          "rank_score": 187.0
         },
         {
           "ticker": "SYN0190",
-          "rank": 86,
-          "rank_score": 185.0
+          "rank": 87,
+          "rank_score": 187.0
         },
         {
           "ticker": "SYN0097",
-          "rank": 87,
-          "rank_score": 192.0
+          "rank": 88,
+          "rank_score": 194.0
         },
         {
           "ticker": "SYN0231",
-          "rank": 88,
-          "rank_score": 192.0
+          "rank": 89,
+          "rank_score": 194.0
         },
         {
           "ticker": "SYN0039",
-          "rank": 89,
-          "rank_score": 193.0
+          "rank": 90,
+          "rank_score": 195.0
         },
         {
           "ticker": "SYN0134",
-          "rank": 90,
-          "rank_score": 196.0
+          "rank": 91,
+          "rank_score": 198.0
         },
         {
           "ticker": "SYN0140",
-          "rank": 91,
-          "rank_score": 197.0
+          "rank": 92,
+          "rank_score": 199.0
         },
         {
           "ticker": "SYN0121",
-          "rank": 92,
-          "rank_score": 201.0
-        },
-        {
-          "ticker": "SYN0062",
           "rank": 93,
           "rank_score": 203.0
         },
         {
-          "ticker": "SYN0125",
+          "ticker": "SYN0062",
           "rank": 94,
-          "rank_score": 207.0
+          "rank_score": 205.0
+        },
+        {
+          "ticker": "SYN0125",
+          "rank": 95,
+          "rank_score": 209.0
         },
         {
           "ticker": "SYN0005",
@@ -2579,7 +2603,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -2599,7 +2623,7 @@
             0
           ],
           "remaining": 0,
-          "removed": 227,
+          "removed": 229,
           "removed_missing": 4,
           "binding": true,
           "removed_by": null
@@ -3042,7 +3066,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -3062,7 +3086,7 @@
             0
           ],
           "remaining": 1,
-          "removed": 226,
+          "removed": 228,
           "removed_missing": 28,
           "binding": true,
           "removed_by": null
@@ -3116,6 +3140,20 @@
           "value": 0.310652,
           "threshold": 1.5,
           "distance": 0.7928986666666668,
+          "note": null
+        },
+        {
+          "ticker": "SYNW",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "ncav_to_mcap",
+          "cmp": "gte",
+          "value": 0.23577223030649955,
+          "threshold": 1.5,
+          "distance": 0.8428185131290004,
           "note": null
         },
         {
@@ -3242,6 +3280,20 @@
           "value": 0.114886,
           "threshold": 1.5,
           "distance": 0.9234093333333333,
+          "note": null
+        },
+        {
+          "ticker": "SYNQ",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "ncav_to_mcap",
+          "cmp": "gte",
+          "value": 0.09440238052184068,
+          "threshold": 1.5,
+          "distance": 0.9370650796521063,
           "note": null
         },
         {
@@ -3397,34 +3449,6 @@
           "threshold": 1.5,
           "distance": 0.9757813333333334,
           "note": null
-        },
-        {
-          "ticker": "SYN0012",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            0
-          ],
-          "metric": "ncav_to_mcap",
-          "cmp": "gte",
-          "value": 0.035325,
-          "threshold": 1.5,
-          "distance": 0.9764499999999999,
-          "note": null
-        },
-        {
-          "ticker": "SYN0296",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            0
-          ],
-          "metric": "ncav_to_mcap",
-          "cmp": "gte",
-          "value": 0.027038,
-          "threshold": 1.5,
-          "distance": 0.9819746666666668,
-          "note": null
         }
       ]
     },
@@ -3492,7 +3516,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -3512,7 +3536,7 @@
             0
           ],
           "remaining": 60,
-          "removed": 167,
+          "removed": 169,
           "removed_missing": 29,
           "binding": true,
           "removed_by": null
@@ -3667,6 +3691,20 @@
           "note": null
         },
         {
+          "ticker": "SYNQ",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "pb",
+          "cmp": "pct_rank_lte",
+          "value": 0.4472361809045226,
+          "threshold": 0.3,
+          "distance": 0.14723618090452262,
+          "note": null
+        },
+        {
           "ticker": "SYN0194",
           "failed_filter_path": [
             "filters",
@@ -3675,9 +3713,9 @@
           ],
           "metric": "pb",
           "cmp": "pct_rank_lte",
-          "value": 0.5228426395939086,
+          "value": 0.5276381909547738,
           "threshold": 0.3,
-          "distance": 0.22284263959390865,
+          "distance": 0.22763819095477383,
           "note": null
         },
         {
@@ -3724,20 +3762,6 @@
         },
         {
           "ticker": "SYN0064",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            1
-          ],
-          "metric": "piotroski_f",
-          "cmp": "gte",
-          "value": 6.0,
-          "threshold": 8.0,
-          "distance": 0.25,
-          "note": null
-        },
-        {
-          "ticker": "SYN0078",
           "failed_filter_path": [
             "filters",
             "children",
@@ -3871,9 +3895,9 @@
           ],
           "metric": "pb",
           "cmp": "pct_rank_lte",
-          "value": 0.6548223350253807,
+          "value": 0.6582914572864321,
           "threshold": 0.3,
-          "distance": 0.3548223350253807,
+          "distance": 0.35829145728643214,
           "note": null
         },
         {
@@ -3991,7 +4015,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -4010,8 +4034,8 @@
             "children",
             0
           ],
-          "remaining": 37,
-          "removed": 190,
+          "remaining": 38,
+          "removed": 191,
           "removed_missing": 51,
           "binding": true,
           "removed_by": null
@@ -4023,7 +4047,7 @@
             "children",
             1
           ],
-          "remaining": 14,
+          "remaining": 15,
           "removed": 23,
           "removed_missing": 5,
           "binding": false,
@@ -4036,7 +4060,7 @@
             "children",
             2
           ],
-          "remaining": 8,
+          "remaining": 9,
           "removed": 6,
           "removed_missing": 3,
           "binding": false,
@@ -4047,42 +4071,47 @@
         {
           "ticker": "SYN0174",
           "rank": 1,
-          "rank_score": 0.9208327351040919
+          "rank_score": 0.9216628720802766
         },
         {
           "ticker": "SYN0027",
           "rank": 2,
-          "rank_score": 0.9134960516870064
+          "rank_score": 0.9116282991820559
         },
         {
           "ticker": "SYN0234",
           "rank": 3,
-          "rank_score": 0.8968413496051687
+          "rank_score": 0.8926132051606375
         },
         {
           "ticker": "SYN0099",
           "rank": 4,
-          "rank_score": 0.8818664752333094
-        },
-        {
-          "ticker": "SYN0220",
-          "rank": 5,
-          "rank_score": 0.8530940416367552
+          "rank_score": 0.8778143182393119
         },
         {
           "ticker": "SYN0184",
+          "rank": 5,
+          "rank_score": 0.8513365376507294
+        },
+        {
+          "ticker": "SYN0220",
           "rank": 6,
-          "rank_score": 0.8523043790380473
+          "rank_score": 0.8493127582426849
+        },
+        {
+          "ticker": "SYNQ",
+          "rank": 7,
+          "rank_score": 0.8385614301374483
         },
         {
           "ticker": "SYN0123",
-          "rank": 7,
-          "rank_score": 0.8389088298636038
+          "rank": 8,
+          "rank_score": 0.835314950670377
         },
         {
           "ticker": "SYN0300",
-          "rank": 8,
-          "rank_score": 0.8382196697774587
+          "rank": 9,
+          "rank_score": 0.8346403575343622
         }
       ],
       "near_misses": [
@@ -4537,7 +4566,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -4556,8 +4585,8 @@
             "children",
             0
           ],
-          "remaining": 29,
-          "removed": 198,
+          "remaining": 30,
+          "removed": 199,
           "removed_missing": 51,
           "binding": true,
           "removed_by": null
@@ -4569,7 +4598,7 @@
             "children",
             1
           ],
-          "remaining": 21,
+          "remaining": 22,
           "removed": 8,
           "removed_missing": 0,
           "binding": false,
@@ -4582,7 +4611,7 @@
             "children",
             2
           ],
-          "remaining": 11,
+          "remaining": 12,
           "removed": 10,
           "removed_missing": 1,
           "binding": false,
@@ -4595,7 +4624,7 @@
             "children",
             3
           ],
-          "remaining": 10,
+          "remaining": 11,
           "removed": 1,
           "removed_missing": 0,
           "binding": false,
@@ -4608,7 +4637,7 @@
             "children",
             4
           ],
-          "remaining": 4,
+          "remaining": 5,
           "removed": 6,
           "removed_missing": 1,
           "binding": false,
@@ -4617,14 +4646,19 @@
       ],
       "results": [
         {
-          "ticker": "SYN0186",
+          "ticker": "SYNQ",
           "rank": 1,
-          "rank_score": 0.8413639626704954
+          "rank_score": 0.8385614301374483
+        },
+        {
+          "ticker": "SYN0186",
+          "rank": 2,
+          "rank_score": 0.8379711611434354
         },
         {
           "ticker": "SYN0256",
-          "rank": 2,
-          "rank_score": 0.8217085427135677
+          "rank": 3,
+          "rank_score": 0.8185344464120078
         },
         {
           "ticker": "SYN0127",
@@ -4958,12 +4992,12 @@
           "index": 0,
           "filter_path": null,
           "remaining": 47,
-          "removed": 253,
+          "removed": 255,
           "removed_missing": 0,
           "binding": false,
           "removed_by": {
             "exchanges": 0,
-            "sectors_include": 249,
+            "sectors_include": 251,
             "exclude_kinds": 0,
             "include_stale": 0,
             "include_no_facts": 0,
@@ -5421,7 +5455,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -5441,7 +5475,7 @@
             0
           ],
           "remaining": 4,
-          "removed": 223,
+          "removed": 225,
           "removed_missing": 27,
           "binding": true,
           "removed_by": null
@@ -5931,7 +5965,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -5950,8 +5984,8 @@
             "children",
             0
           ],
-          "remaining": 42,
-          "removed": 185,
+          "remaining": 43,
+          "removed": 186,
           "removed_missing": 51,
           "binding": true,
           "removed_by": null
@@ -5963,7 +5997,7 @@
             "children",
             1
           ],
-          "remaining": 33,
+          "remaining": 34,
           "removed": 9,
           "removed_missing": 0,
           "binding": false,
@@ -5976,7 +6010,7 @@
             "children",
             2
           ],
-          "remaining": 33,
+          "remaining": 34,
           "removed": 0,
           "removed_missing": 0,
           "binding": false,
@@ -5989,7 +6023,7 @@
             "children",
             3
           ],
-          "remaining": 28,
+          "remaining": 29,
           "removed": 5,
           "removed_missing": 4,
           "binding": false,
@@ -6000,117 +6034,122 @@
         {
           "ticker": "SYN0174",
           "rank": 1,
-          "rank_score": 0.9208327351040919
+          "rank_score": 0.9216628720802766
         },
         {
           "ticker": "SYN0234",
           "rank": 2,
-          "rank_score": 0.8968413496051687
+          "rank_score": 0.8926132051606375
         },
         {
           "ticker": "SYN0099",
           "rank": 3,
-          "rank_score": 0.8818664752333094
-        },
-        {
-          "ticker": "SYN0220",
-          "rank": 4,
-          "rank_score": 0.8530940416367552
+          "rank_score": 0.8778143182393119
         },
         {
           "ticker": "SYN0184",
+          "rank": 4,
+          "rank_score": 0.8513365376507294
+        },
+        {
+          "ticker": "SYN0220",
           "rank": 5,
-          "rank_score": 0.8523043790380473
+          "rank_score": 0.8493127582426849
+        },
+        {
+          "ticker": "SYNQ",
+          "rank": 6,
+          "rank_score": 0.8385614301374483
         },
         {
           "ticker": "SYN0186",
-          "rank": 6,
-          "rank_score": 0.8413639626704954
+          "rank": 7,
+          "rank_score": 0.8379711611434354
         },
         {
           "ticker": "SYN0081",
-          "rank": 7,
-          "rank_score": 0.8411773151471644
+          "rank": 8,
+          "rank_score": 0.837591702504427
         },
         {
           "ticker": "SYN0123",
-          "rank": 8,
-          "rank_score": 0.8389088298636038
+          "rank": 9,
+          "rank_score": 0.835314950670377
         },
         {
           "ticker": "SYN0045",
-          "rank": 9,
-          "rank_score": 0.8250681981335248
+          "rank": 10,
+          "rank_score": 0.8216544396660763
         },
         {
           "ticker": "SYN0256",
-          "rank": 10,
-          "rank_score": 0.8217085427135677
+          "rank": 11,
+          "rank_score": 0.8185344464120078
         },
         {
           "ticker": "SYN0017",
-          "rank": 11,
-          "rank_score": 0.8192964824120603
-        },
-        {
-          "ticker": "SYN0090",
           "rank": 12,
-          "rank_score": 0.8035319454414932
+          "rank_score": 0.8133485116788937
         },
         {
           "ticker": "SYN0171",
           "rank": 13,
-          "rank_score": 0.8015075376884422
+          "rank_score": 0.7985074626865671
+        },
+        {
+          "ticker": "SYN0090",
+          "rank": 14,
+          "rank_score": 0.7977485454085504
         },
         {
           "ticker": "SYN0296",
-          "rank": 14,
-          "rank_score": 0.7831873653984207
+          "rank": 15,
+          "rank_score": 0.777637237541108
         },
         {
           "ticker": "SYN0116",
-          "rank": 15,
-          "rank_score": 0.7796841349605168
+          "rank": 16,
+          "rank_score": 0.7769204823340923
         },
         {
           "ticker": "SYN0251",
-          "rank": 16,
-          "rank_score": 0.7667767408470927
-        },
-        {
-          "ticker": "SYN0145",
           "rank": 17,
-          "rank_score": 0.7328356066044508
+          "rank_score": 0.7641453748208111
         },
         {
           "ticker": "SYN0232",
           "rank": 18,
-          "rank_score": 0.732735104091888
+          "rank_score": 0.73045788009107
+        },
+        {
+          "ticker": "SYN0145",
+          "rank": 19,
+          "rank_score": 0.7277595075470107
         },
         {
           "ticker": "SYN0068",
-          "rank": 19,
-          "rank_score": 0.7208614501076813
+          "rank": 20,
+          "rank_score": 0.7186946622818113
         },
         {
           "ticker": "SYN0147",
-          "rank": 20,
-          "rank_score": 0.6996267049533381
+          "rank": 21,
+          "rank_score": 0.6976557888523485
         },
         {
           "ticker": "SYN0262",
-          "rank": 21,
-          "rank_score": 0.696870064608758
+          "rank": 22,
+          "rank_score": 0.694957416308289
         },
         {
           "ticker": "SYN0161",
-          "rank": 22,
-          "rank_score": 0.6746590093323761
+          "rank": 23,
+          "rank_score": 0.6702504427017455
         },
         {
           "ticker": "SYN0213",
-          "rank": 23,
-          "rank_score": 0.5827279253409907
+          "rank": 24,
+          "rank_score": 0.5792225314107429
         },
         {
           "ticker": "SYN0127",
@@ -6563,8 +6602,8 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 165,
-          "removed": 135,
+          "remaining": 166,
+          "removed": 136,
           "removed_missing": 24,
           "binding": false,
           "removed_by": {
@@ -6572,7 +6611,7 @@
             "sectors_exclude": 28,
             "exclude_kinds": 0,
             "include_no_facts": 0,
-            "market_cap_min": 101,
+            "market_cap_min": 102,
             "avg_dollar_volume_min": 6
           }
         },
@@ -6584,7 +6623,7 @@
             0
           ],
           "remaining": 47,
-          "removed": 118,
+          "removed": 119,
           "removed_missing": 53,
           "binding": true,
           "removed_by": null
@@ -6596,8 +6635,8 @@
             "children",
             1
           ],
-          "remaining": 18,
-          "removed": 29,
+          "remaining": 19,
+          "removed": 28,
           "removed_missing": 5,
           "binding": false,
           "removed_by": null
@@ -6609,7 +6648,7 @@
             "children",
             2
           ],
-          "remaining": 12,
+          "remaining": 13,
           "removed": 6,
           "removed_missing": 0,
           "binding": false,
@@ -6624,6 +6663,11 @@
         },
         {
           "ticker": "SYN0050",
+          "rank": null,
+          "rank_score": null
+        },
+        {
+          "ticker": "SYNQ",
           "rank": null,
           "rank_score": null
         },
@@ -6708,20 +6752,6 @@
           "note": null
         },
         {
-          "ticker": "SYN0037",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            1
-          ],
-          "metric": "gross_margin",
-          "cmp": "vs_sector_median_gte",
-          "value": 0.297024,
-          "threshold": 0.31702400000000003,
-          "distance": 0.06308670636923393,
-          "note": null
-        },
-        {
           "ticker": "SYN0005",
           "failed_filter_path": [
             "filters",
@@ -6792,6 +6822,20 @@
           "note": null
         },
         {
+          "ticker": "SYN0037",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            1
+          ],
+          "metric": "gross_margin",
+          "cmp": "vs_sector_median_gte",
+          "value": 0.297024,
+          "threshold": 0.34107950000000004,
+          "distance": 0.12916490143793463,
+          "note": null
+        },
+        {
           "ticker": "SYN0134",
           "failed_filter_path": [
             "filters",
@@ -6834,20 +6878,6 @@
           "note": null
         },
         {
-          "ticker": "SYN0294",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            1
-          ],
-          "metric": "gross_margin",
-          "cmp": "vs_sector_median_gte",
-          "value": 0.218764,
-          "threshold": 0.31702400000000003,
-          "distance": 0.30994498839204615,
-          "note": null
-        },
-        {
           "ticker": "SYN0140",
           "failed_filter_path": [
             "filters",
@@ -6862,6 +6892,20 @@
           "note": null
         },
         {
+          "ticker": "SYN0294",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            1
+          ],
+          "metric": "gross_margin",
+          "cmp": "vs_sector_median_gte",
+          "value": 0.218764,
+          "threshold": 0.34107950000000004,
+          "distance": 0.3586128747110279,
+          "note": null
+        },
+        {
           "ticker": "SYN0267",
           "failed_filter_path": [
             "filters",
@@ -6871,8 +6915,8 @@
           "metric": "gross_margin",
           "cmp": "vs_sector_median_gte",
           "value": 0.206156,
-          "threshold": 0.31702400000000003,
-          "distance": 0.3497148480872111,
+          "threshold": 0.34107950000000004,
+          "distance": 0.3955778638118093,
           "note": null
         },
         {
@@ -6887,20 +6931,6 @@
           "value": 61323621.512085,
           "threshold": 38633028.2529948,
           "distance": 0.587336646521652,
-          "note": null
-        },
-        {
-          "ticker": "SYN0212",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            1
-          ],
-          "metric": "gross_margin",
-          "cmp": "vs_sector_median_gte",
-          "value": 0.098742,
-          "threshold": 0.31702400000000003,
-          "distance": 0.6885346219844555,
           "note": null
         },
         {
@@ -6932,34 +6962,6 @@
           "note": null
         },
         {
-          "ticker": "SYN0215",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            0
-          ],
-          "metric": "net_debt",
-          "cmp": "vs_sector_median_lte",
-          "value": 558815289.768945,
-          "threshold": 179235076.3067396,
-          "distance": 2.1177786250532726,
-          "note": null
-        },
-        {
-          "ticker": "SYN0258",
-          "failed_filter_path": [
-            "filters",
-            "children",
-            0
-          ],
-          "metric": "net_debt",
-          "cmp": "vs_sector_median_lte",
-          "value": 708848354.77038,
-          "threshold": 179235076.3067396,
-          "distance": 2.9548528634945876,
-          "note": null
-        },
-        {
           "ticker": "SYN0075",
           "failed_filter_path": [
             "filters",
@@ -6971,6 +6973,20 @@
           "value": 187444855.963579,
           "threshold": 38633028.2529948,
           "distance": 3.8519327746213743,
+          "note": null
+        },
+        {
+          "ticker": "SYN0215",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "net_debt",
+          "cmp": "vs_sector_median_lte",
+          "value": 558815289.768945,
+          "threshold": 68581435.3552864,
+          "distance": 7.148200557104121,
           "note": null
         },
         {
@@ -6988,7 +7004,7 @@
           "note": null
         },
         {
-          "ticker": "SYN0291",
+          "ticker": "SYN0258",
           "failed_filter_path": [
             "filters",
             "children",
@@ -6996,9 +7012,9 @@
           ],
           "metric": "net_debt",
           "cmp": "vs_sector_median_lte",
-          "value": 2267719704.80395,
-          "threshold": 179235076.3067396,
-          "distance": 11.652209330516401,
+          "value": 708848354.77038,
+          "threshold": 68581435.3552864,
+          "distance": 9.335863504433645,
           "note": null
         },
         {
@@ -7027,6 +7043,34 @@
           "value": 729337486.829003,
           "threshold": 38633028.2529948,
           "distance": 17.878599990992562,
+          "note": null
+        },
+        {
+          "ticker": "SYN0291",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "net_debt",
+          "cmp": "vs_sector_median_lte",
+          "value": 2267719704.80395,
+          "threshold": 68581435.3552864,
+          "distance": 32.06608695277401,
+          "note": null
+        },
+        {
+          "ticker": "SYN0006",
+          "failed_filter_path": [
+            "filters",
+            "children",
+            0
+          ],
+          "metric": "net_debt",
+          "cmp": "vs_sector_median_lte",
+          "value": 1834839789.15427,
+          "threshold": 38633028.2529948,
+          "distance": 46.49407106112721,
           "note": null
         }
       ]
@@ -7099,7 +7143,7 @@
         {
           "index": 0,
           "filter_path": null,
-          "remaining": 227,
+          "remaining": 229,
           "removed": 73,
           "removed_missing": 2,
           "binding": false,
@@ -7118,7 +7162,7 @@
             "children",
             0
           ],
-          "remaining": 201,
+          "remaining": 203,
           "removed": 26,
           "removed_missing": 26,
           "binding": false,
@@ -7131,7 +7175,7 @@
             "children",
             1
           ],
-          "remaining": 56,
+          "remaining": 58,
           "removed": 145,
           "removed_missing": 81,
           "binding": true,
@@ -7140,29 +7184,29 @@
       ],
       "results": [
         {
-          "ticker": "SYN0287",
+          "ticker": "SYN0174",
           "rank": 1,
-          "rank_score": 24.0
+          "rank_score": 25.0
         },
         {
-          "ticker": "SYN0174",
+          "ticker": "SYN0287",
           "rank": 2,
           "rank_score": 25.0
         },
         {
           "ticker": "SYN0198",
           "rank": 3,
-          "rank_score": 28.0
+          "rank_score": 29.0
         },
         {
           "ticker": "SYN0027",
           "rank": 4,
-          "rank_score": 33.0
+          "rank_score": 34.0
         },
         {
           "ticker": "SYN0166",
           "rank": 5,
-          "rank_score": 36.0
+          "rank_score": 37.0
         },
         {
           "ticker": "SYN0218",
@@ -7172,162 +7216,172 @@
         {
           "ticker": "SYN0099",
           "rank": 7,
-          "rank_score": 39.0
+          "rank_score": 40.0
         },
         {
           "ticker": "SYN0246",
           "rank": 8,
-          "rank_score": 40.0
+          "rank_score": 41.0
         },
         {
           "ticker": "SYN0234",
           "rank": 9,
-          "rank_score": 43.0
+          "rank_score": 44.0
         },
         {
           "ticker": "SYN0173",
           "rank": 10,
-          "rank_score": 44.0
+          "rank_score": 45.0
         },
         {
           "ticker": "SYN0220",
           "rank": 11,
-          "rank_score": 50.0
+          "rank_score": 51.0
         },
         {
           "ticker": "SYN0171",
           "rank": 12,
-          "rank_score": 51.0
+          "rank_score": 52.0
         },
         {
           "ticker": "SYN0045",
           "rank": 13,
-          "rank_score": 59.0
+          "rank_score": 60.0
         },
         {
           "ticker": "SYN0300",
           "rank": 14,
-          "rank_score": 61.0
+          "rank_score": 62.0
         },
         {
           "ticker": "SYN0159",
           "rank": 15,
-          "rank_score": 64.0
+          "rank_score": 65.0
         },
         {
           "ticker": "SYN0296",
           "rank": 16,
-          "rank_score": 68.0
+          "rank_score": 70.0
         },
         {
           "ticker": "SYN0119",
           "rank": 17,
-          "rank_score": 72.0
-        },
-        {
-          "ticker": "SYN0123",
-          "rank": 18,
           "rank_score": 73.0
         },
         {
-          "ticker": "SYN0081",
+          "ticker": "SYNQ",
+          "rank": 18,
+          "rank_score": 74.0
+        },
+        {
+          "ticker": "SYN0123",
           "rank": 19,
-          "rank_score": 77.0
+          "rank_score": 75.0
         },
         {
           "ticker": "SYN0094",
           "rank": 20,
-          "rank_score": 77.0
-        },
-        {
-          "ticker": "SYN0226",
-          "rank": 21,
           "rank_score": 78.0
         },
         {
-          "ticker": "SYN0120",
+          "ticker": "SYN0081",
+          "rank": 21,
+          "rank_score": 79.0
+        },
+        {
+          "ticker": "SYN0226",
           "rank": 22,
           "rank_score": 79.0
         },
         {
-          "ticker": "SYN0258",
+          "ticker": "SYN0120",
           "rank": 23,
           "rank_score": 80.0
         },
         {
           "ticker": "SYN0019",
           "rank": 24,
-          "rank_score": 82.0
+          "rank_score": 83.0
+        },
+        {
+          "ticker": "SYN0258",
+          "rank": 25,
+          "rank_score": 83.0
         },
         {
           "ticker": "SYN0038",
-          "rank": 25,
-          "rank_score": 84.0
+          "rank": 26,
+          "rank_score": 86.0
         },
         {
           "ticker": "SYN0230",
-          "rank": 26,
-          "rank_score": 87.0
+          "rank": 27,
+          "rank_score": 89.0
         },
         {
           "ticker": "SYN0247",
-          "rank": 27,
-          "rank_score": 93.0
+          "rank": 28,
+          "rank_score": 95.0
         },
         {
           "ticker": "SYN0108",
-          "rank": 28,
-          "rank_score": 98.0
+          "rank": 29,
+          "rank_score": 100.0
         },
         {
           "ticker": "SYN0185",
-          "rank": 29,
-          "rank_score": 101.0
+          "rank": 30,
+          "rank_score": 103.0
         },
         {
           "ticker": "SYN0013",
-          "rank": 30,
-          "rank_score": 106.0
-        },
-        {
-          "ticker": "SYN0008",
           "rank": 31,
           "rank_score": 108.0
         },
         {
-          "ticker": "SYN0107",
+          "ticker": "SYN0008",
           "rank": 32,
-          "rank_score": 118.0
+          "rank_score": 110.0
+        },
+        {
+          "ticker": "SYNW",
+          "rank": 33,
+          "rank_score": 114.0
+        },
+        {
+          "ticker": "SYN0107",
+          "rank": 34,
+          "rank_score": 120.0
         },
         {
           "ticker": "SYN0142",
-          "rank": 33,
-          "rank_score": 119.0
+          "rank": 35,
+          "rank_score": 121.0
         },
         {
           "ticker": "SYN0282",
-          "rank": 34,
-          "rank_score": 119.0
+          "rank": 36,
+          "rank_score": 121.0
         },
         {
           "ticker": "SYN0135",
-          "rank": 35,
-          "rank_score": 130.0
+          "rank": 37,
+          "rank_score": 133.0
         },
         {
           "ticker": "SYN0031",
-          "rank": 36,
-          "rank_score": 137.0
+          "rank": 38,
+          "rank_score": 140.0
         },
         {
           "ticker": "SYN0069",
-          "rank": 37,
-          "rank_score": 137.0
+          "rank": 39,
+          "rank_score": 140.0
         },
         {
           "ticker": "SYN0280",
-          "rank": 38,
-          "rank_score": 157.0
+          "rank": 40,
+          "rank_score": 160.0
         },
         {
           "ticker": "SYN0022",

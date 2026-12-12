@@ -135,7 +135,7 @@ test("x pins a row for comparison (in the URL); names are readable", async ({ pa
   const first = page.locator("tbody tr[data-index]").first();
   await first.focus();
   await page.keyboard.press("x");
-  const ticker = ((await first.getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
+  const ticker = ((await first.getByRole("rowheader").innerText()).match(/SYN(?:\d{4}|[QW])/) ?? [""])[0];
   await expect(page).toHaveURL(new RegExp(`[?&]c=${ticker}`));
   await expect(first.getByRole("img", { name: "pinned" })).toBeVisible();
   await page.keyboard.press("x");

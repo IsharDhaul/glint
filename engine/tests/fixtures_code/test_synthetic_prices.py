@@ -85,8 +85,9 @@ def test_mock_prices_are_the_api_s_answers(db_dir: Path, tmp_path: Path) -> None
     doc = orjson.loads((mocks / "prices.json").read_bytes())
     assert doc["synthetic"] is True
     tickers = sorted(doc["tickers"])
-    assert len(tickers) == synthetic.MOCK_PRICE_TICKERS + 1 and "SPY" in tickers
+    # the first MOCK_PRICE_TICKERS, the coherent pair and SPY
+    assert len(tickers) == synthetic.MOCK_PRICE_TICKERS + 3 and "SPY" in tickers
     client = TestClient(create_app())
-    for ticker in ("SYN0001", "SYN0025", "SPY"):
+    for ticker in ("SYN0001", "SYN0025", "SYNQ", "SYNW", "SPY"):
         assert client.get(f"/api/prices/{ticker}").json() == doc["tickers"][ticker], ticker
     assert "SYN0026" not in doc["tickers"]

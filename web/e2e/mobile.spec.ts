@@ -54,7 +54,7 @@ test("tapping or swiping left on a row opens the drawer full width", async ({ pa
   await expect(drawer).toBeHidden();
 
   const second = page.locator("tbody tr[data-index]").nth(1);
-  const ticker = ((await second.getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
+  const ticker = ((await second.getByRole("rowheader").innerText()).match(/SYN(?:\d{4}|[QW])/) ?? [""])[0];
   const box = (await second.boundingBox())!;
   const y = box.y + box.height / 2;
   await second.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: box.x + 300, clientY: y }] });

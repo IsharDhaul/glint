@@ -25,7 +25,7 @@ test("Home → a preset → a company → Start the paper fund", async ({ page }
   // The drawer's link carries the screen once it has it; a link followed before then drops it.
   await expect(page.getByRole("link", { name: "Full page" })).toHaveAttribute("href", /\?s=/);
   await page.getByRole("link", { name: "Full page" }).click();
-  await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
+  await expect(page).toHaveURL(/\/screener\/SYN(?:\d{4}|[QW])\?s=/);
   await expect(page.locator("[data-verdict]")).toHaveText(/of Quality compounders's filters\.$/);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fund" }).click();
@@ -78,7 +78,7 @@ test("the same first run with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: "Full page" })).toHaveAttribute("href", /\?s=/);
   await press(page.getByRole("link", { name: "Full page" }));
-  await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
+  await expect(page).toHaveURL(/\/screener\/SYN(?:\d{4}|[QW])\?s=/);
 
   await press(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fund" }));
   await expect(page).toHaveURL(/\/fund$/);

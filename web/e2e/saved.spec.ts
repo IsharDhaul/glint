@@ -17,7 +17,7 @@ test("screens list what changed, and the trail shows each run with who joined an
   const runs = page.getByRole("list", { name: "Quality compounders: runs, newest first" }).getByRole("listitem");
   await expect(runs).toHaveCount(4);
   await expect(runs.first()).toContainText("2026-01-02");
-  await expect(runs.first()).toContainText("123 companies");
+  await expect(runs.first()).toContainText("124 companies");
   await expect(runs.first()).toContainText("In: SYN0127, SYN0186");
   await expect(runs.first()).toContainText("Out: SYN0014");
   await expect(runs.first().getByRole("link", { name: "SYN0127" })).toHaveAttribute("href", "/screener/SYN0127");

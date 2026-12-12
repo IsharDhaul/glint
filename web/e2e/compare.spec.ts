@@ -7,7 +7,7 @@ async function tableCaughtUp(page: Page) {
 }
 
 const tickerOf = async (page: Page, i: number) =>
-  ((await page.locator("tbody tr[data-index]").nth(i).getByRole("rowheader").innerText()).match(/SYN\d{4}/) ?? [""])[0];
+  ((await page.locator("tbody tr[data-index]").nth(i).getByRole("rowheader").innerText()).match(/SYN(?:\d{4}|[QW])/) ?? [""])[0];
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/screener?mock=ok");

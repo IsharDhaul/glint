@@ -51,10 +51,15 @@ MRQ = {
 }
 
 
-def write_suite_build(path: Path) -> str:
-    """The synthetic build the suite and its tests read; returns the company's CIK."""
+def write_suite_build(path: Path, *, coherent_pair: bool = False) -> str:
+    """The synthetic build the suite and its tests read; returns the company's CIK.
+
+    `coherent_pair`: add the two companies the engine computes from synthetic filings
+    (`fixtures/coherent.py`: SYNQ and its weak twin SYNW), so a report, a pitch or a debate can
+    run on figures that agree. Off for this suite's recordings: the pair would join other
+    companies' peer groups, and every recorded request would change."""
     registry = load_registry(treat_all_as_live=True)
-    write_build(generate(N, SEED, registry), registry, path)
+    write_build(generate(N, SEED, registry, coherent_pair=coherent_pair), registry, path)
     con = duckdb.connect(str(path))
     try:
         row = con.execute(

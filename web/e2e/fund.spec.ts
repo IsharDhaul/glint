@@ -42,9 +42,9 @@ test("value against SPY is drawn from the fund's own sessions", async ({ page })
 test("positions link to their companies; the mandate's limits are gauges in words", async ({ page }) => {
   const positions = page.getByRole("list", { name: "Positions" });
   await expect(positions.getByRole("listitem")).toHaveCount(5);
-  await expect(positions.getByRole("listitem").first().getByRole("link")).toHaveAttribute("href", /\/screener\/SYN\d{4}/);
+  await expect(positions.getByRole("listitem").first().getByRole("link")).toHaveAttribute("href", /\/screener\/SYN(?:\d{4}|[QW])/);
   const limits = page.getByRole("list", { name: "Limits" });
-  await expect(limits.locator('[data-gauge="single_name"]')).toContainText(/Largest position: SYN\d{4}/);
+  await expect(limits.locator('[data-gauge="single_name"]')).toContainText(/Largest position: SYN(?:\d{4}|[QW])/);
   await expect(limits.locator('[data-gauge="cash"]')).toContainText("42.1%, floor 5.0%");
   await expect(limits.locator('[data-gauge="drawdown"]')).toContainText("−5.4%, brake at −15.0%");
   // In the sample fund two holdings have grown past their limits since they were bought: said in words, not only colour.

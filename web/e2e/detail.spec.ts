@@ -12,7 +12,7 @@ async function openFromScreen(page: import("@playwright/test").Page) {
   await expect(page.locator("main[aria-busy]")).toHaveAttribute("aria-busy", "false");
   await page.locator("tbody tr[data-index]").first().click();
   await page.getByRole("link", { name: "Full page" }).click();
-  await expect(page).toHaveURL(/\/screener\/SYN\d{4}\?s=/);
+  await expect(page).toHaveURL(/\/screener\/SYN(?:\d{4}|[QW])\?s=/);
 }
 
 test("opened from a screen: a verdict sentence and one tile per filter", async ({ page }) => {
