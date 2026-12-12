@@ -60,7 +60,7 @@ function covered(bar: Element): boolean {
  */
 export function SharedBar({ named, children }: { named: boolean; children: React.ReactNode }) {
   return (
-    <ViewTransition name={named ? BAR_NAME : undefined} share={BAR_NAME} enter="none" exit="none" update="none" default="none">
+    <ViewTransition name={named ? BAR_NAME : undefined} share={BAR_NAME} enter="none" exit="none" update="none" default="none" onShare={glideStarted}>
       {children}
     </ViewTransition>
   );
@@ -140,6 +140,14 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     if (!el) return;
     const onInput = (e: Event) => {
       const ie = e as InputEvent;
+      // A trip under way: the key goes to the draft quietly and no further. React would restore its
+      // controlled box and flush its work at once, and that skips the glide if it is still preparing.
+      // The composer mounts with the whole draft.
+      if (arrivals.get().pending) {
+        e.stopPropagation();
+        draft.write(el.value, el.selectionStart, el.selectionEnd);
+        return;
+      }
       // Every input writes the draft here, from the box itself. React's onChange can't be relied on
       // for this: once the new page has rendered and waits to commit, it stops reaching this box,
       // and the keys pressed in that moment would be in the box and nowhere else (the e2e test
@@ -152,7 +160,9 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     };
     // The caret, as it moves: the composer puts it back where it was.
     const onSelection = () => {
-      if (document.activeElement === el && el.value === draft.get().text) draft.caret(el.selectionStart, el.selectionEnd);
+      if (document.activeElement !== el || el.value !== draft.get().text) return;
+      if (arrivals.get().pending) draft.write(el.value, el.selectionStart, el.selectionEnd);
+      else draft.caret(el.selectionStart, el.selectionEnd);
     };
     el.addEventListener("input", onInput);
     el.addEventListener("compositionend", onEnd);
@@ -211,6 +221,46 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
   );
 }
 
+/** Ends the composer's hold (`holdKeys`), if one is on. */
+let endHold: (() => void) | null = null;
+
+/**
+ * The glide has started: React calls this (SharedBar's `onShare`) as it lets go of the transition,
+ * after which a render no longer cancels it.
+ */
+function glideStarted(): void {
+  endHold?.();
+}
+
+/**
+ * From the composer's landing until the glide starts, its keys go to the draft quietly. React
+ * holds the view transition until the browser has captured the new page, and any render before
+ * then cancels it: a controlled text box renders on every key. The composer shows each key all the
+ * same (the box is the DOM's), and React catches up when the hold ends: when the glide starts, at
+ * the latest after the arrival, or at once on Enter, so the words sent are the words in the box.
+ */
+function holdKeys(el: HTMLTextAreaElement): void {
+  endHold?.();
+  const onInput = (e: Event) => {
+    e.stopPropagation();
+    draft.write(el.value, el.selectionStart, el.selectionEnd);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) flushSync(end);
+  };
+  const timer = window.setTimeout(end, ARRIVAL_MS);
+  function end() {
+    el.removeEventListener("input", onInput);
+    el.removeEventListener("keydown", onKey);
+    window.clearTimeout(timer);
+    if (endHold === end) endHold = null;
+    draft.tell();
+  }
+  el.addEventListener("input", onInput);
+  el.addEventListener("keydown", onKey);
+  endHold = end;
+}
+
 /**
  * The composer's side of the arrival: on the commit that mounts it after a trip from Home, it takes
  * the whole draft, the focus and the caret, in a layout effect (so before any key can land
@@ -238,6 +288,7 @@ export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) 
     el.focus({ preventScroll: true });
     // Focusing can move the caret: put it back where it was on Home.
     fillBox(el);
+    if (a.mode !== "instant" && document.documentElement.dataset.arrivalGlide !== "off") holdKeys(el);
   }, [input, sky]);
   return { landed };
 }

@@ -7,6 +7,18 @@ afterEach(() => {
 });
 
 describe("the draft store", () => {
+  it("write sets the words and the caret and tells no listener (a key during a trip); tell catches them up", () => {
+    const heard: string[] = [];
+    const off = draft.subscribe(() => heard.push(draft.get().text));
+    draft.write("What", 2);
+    expect(draft.get()).toEqual({ text: "What", start: 2, end: 2 });
+    expect(heard).toEqual([]);
+    draft.write("What?");
+    draft.tell();
+    expect(heard).toEqual(["What?"]);
+    off();
+  });
+
   it("starts empty, and the caret defaults to the end of the words", () => {
     expect(draft.get()).toEqual({ text: "", start: 0, end: 0 });
     draft.set("What protects");

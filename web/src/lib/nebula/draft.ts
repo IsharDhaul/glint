@@ -28,6 +28,17 @@ export const draft = {
     current = next;
     for (const cb of listeners) cb();
   },
+  /**
+   * Set the words and the caret without telling any listener, so no React state changes: for keys
+   * pressed on Home while a trip is under way (AskBar). The composer reads the draft when it mounts.
+   */
+  write(text: string, start: number = text.length, end: number = start): void {
+    current = { text, start: clampTo(start, text), end: clampTo(Math.max(start, end), text) };
+  },
+  /** Tell every listener the draft as it is now: after quiet `write`s, so React catches up. */
+  tell(): void {
+    for (const cb of listeners) cb();
+  },
   /** Move the caret without changing the words. */
   caret(start: number, end: number = start): void {
     draft.set(current.text, start, end);
@@ -59,7 +70,9 @@ function caretFor(text: string): [number, number] {
  * the draft: a lost keystroke (the arrival's e2e test caught exactly that).
  */
 export function useDraftText(): [string, (text: string) => void] {
-  const [text, setLocal] = useState(() => current.text);
+  // The state only makes the box render when the draft changes; it renders the draft itself, which
+  // may be newer (a quiet `write`), so no render puts older words back in the box.
+  const [, setLocal] = useState(() => current.text);
   useLayoutEffect(() => {
     const sync = () => setLocal(current.text);
     // A key that landed between this box's render and its commit is in the draft already.
@@ -67,7 +80,7 @@ export function useDraftText(): [string, (text: string) => void] {
     return draft.subscribe(sync);
   }, []);
   const set = useCallback((t: string) => draft.set(t, ...caretFor(t)), []);
-  return [text, set];
+  return [current.text, set];
 }
 
 /**

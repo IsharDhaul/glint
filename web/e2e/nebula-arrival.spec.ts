@@ -101,11 +101,14 @@ test.describe("the arrival", () => {
 
   test("a second trigger while travelling is ignored: two quick chip clicks make one trip", async ({ page }) => {
     await openHome(page);
-    const chips = page.getByRole("list", { name: "Examples" }).first();
-    await chips.getByRole("button", { name: "Pitch Adobe long, ten slides" }).click();
-    // The second click lands before the route has changed, or on /nebula's own chip: either way the
-    // first chip's words are the ones that arrive, and the history has one entry for the trip.
-    await chips.getByRole("button", { name: "What protects Adobe's margin?" }).click({ timeout: 1000 }).catch(() => undefined);
+    // Both clicks in one task, so the second lands on Home before the route can change (a later one
+    // could land on /nebula's own chip, which rightly fills the composer): the first chip's words
+    // arrive, and the history has one entry for the trip.
+    await page.getByRole("list", { name: "Examples" }).first().evaluate((list) => {
+      const chip = (name: string) => [...list.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!;
+      chip("Pitch Adobe long, ten slides").click();
+      chip("What protects Adobe's margin?").click();
+    });
     await landedWith(page, "Pitch Adobe long, ten slides");
     await page.goBack();
     await expect(page).toHaveURL(/\/\?mock=ok$/);
@@ -146,6 +149,9 @@ const WATCH_VT = () => {
   const start = Document.prototype.startViewTransition;
   if (start)
     Document.prototype.startViewTransition = function (this: Document, ...args: Parameters<Document["startViewTransition"]>) {
+      // A fresh record for each transition: a glide still running from the trip before can't be read
+      // as this one's.
+      w.__vt = {};
       const t = start.apply(this, args);
       t.ready.then(
         () => {
@@ -162,6 +168,21 @@ const WATCH_VT = () => {
   };
   requestAnimationFrame(tick);
 };
+/** For a failure message: what the transitions saw (the glide mark at `ready`, any error) and the marks now. */
+const whyNoGlide = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __glideAtReady?: string[]; __vtError?: string; __vt: object };
+    return JSON.stringify({ atReady: w.__glideAtReady, error: w.__vtError, seen: Object.keys(w.__vt), marks: { ...document.documentElement.dataset } });
+  });
+/**
+ * The bar's glide, once the transition is ready: the composer has the words a moment before that
+ * (they are in the commit; the glide's animations start a frame or more later on a loaded machine).
+ */
+async function glideGroup(page: Page) {
+  const name = "::view-transition-group(nebula-bar)";
+  await page.waitForFunction((n) => Object.keys((window as unknown as { __vt: object }).__vt).some((k) => k.startsWith(n)), name, { timeout: 5000 }).catch(() => undefined);
+  return Object.entries(await vt(page)).find(([k]) => k.startsWith(name))?.[1];
+}
 const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: Record<string, { duration: number; easing: string; delay: number; keyframes: Record<string, unknown>[] }> }).__vt);
 
 test.describe("the glide (the sky moving)", () => {
@@ -183,9 +204,10 @@ test.describe("the glide (the sky moving)", () => {
     await homeBar(page).focus();
     await page.keyboard.type(FORTY);
     await landedWith(page, FORTY);
+    await glideGroup(page);
     const anims = await vt(page);
     const group = Object.entries(anims).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"));
-    expect(group, JSON.stringify([Object.keys(anims), await page.evaluate(() => [(window as unknown as { __glideAtReady?: string[] }).__glideAtReady, (window as unknown as { __vtError?: string }).__vtError])])).toBeTruthy();
+    expect(group, await whyNoGlide(page)).toBeTruthy();
     const [, g] = group!;
     expect(g.duration).toBe(400);
     // A CSS animation carries its curve on its keyframes.
@@ -232,8 +254,8 @@ test.describe("the glide (the sky moving)", () => {
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type("again");
     await landedWith(page, "again");
-    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
-    expect(g?.duration).toBe(240);
+    const g = await glideGroup(page);
+    expect(g?.duration, await whyNoGlide(page)).toBe(240);
   });
 });
 
@@ -389,8 +411,8 @@ test.describe("the other cases (the sky moving)", () => {
     await homeBar(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
     await page.keyboard.type("!");
     await landedWith(page, `${FORTY}!`);
-    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
-    expect(g?.duration).toBe(240);
+    const g = await glideGroup(page);
+    expect(g?.duration, await whyNoGlide(page)).toBe(240);
   });
 
   test("reduced motion: you arrive with your words, no glide, no galaxy, no support motion", async ({ page }) => {
@@ -469,26 +491,22 @@ test.describe("trips that don't go to plan", () => {
   });
 
   test("a trip overtaken by another link leaves nothing behind, and Home travels again after", async ({ page }) => {
-    // /nebula answers slowly, so the top bar's link is followed first.
-    let slow = true;
-    await page.route(
-      (u) => u.pathname === "/nebula",
-      async (route) => {
-        if (slow) await new Promise((r) => setTimeout(r, 4000));
-        await route.continue().catch(() => undefined);
-      },
-    );
     await openHome(page);
     await homeBar(page).focus();
-    await page.keyboard.type("W");
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.arrival ?? null)).not.toBeNull();
-    await page.getByRole("banner").getByRole("link", { name: "Screener", exact: true }).click();
+    // The key and the top bar's link in one task: the router drops the trip's navigation for the
+    // later one, so /nebula never commits, whatever the network and the prefetch cache do.
+    const marked = await page.evaluate(() => {
+      document.execCommand("insertText", false, "W");
+      const at = document.documentElement.dataset.arrival ?? null;
+      document.querySelector<HTMLAnchorElement>("header a[href='/screener']")!.click();
+      return at;
+    });
+    expect(marked).toBe("first");
     await expect(page).toHaveURL(/\/screener/);
-    await page.waitForTimeout(4500);
+    await page.waitForTimeout(1500);
     await expect(page).toHaveURL(/\/screener/);
     expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).not.toHaveProperty("arrival");
     // Nebula by its own link: no galaxy, no glide; the composer has the draft, as any visit does.
-    slow = false;
     await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
     await page.getByRole("banner").getByRole("link", { name: "Ask Nebula" }).click();
     await expect(page).toHaveURL(/\/nebula$/);
@@ -518,8 +536,8 @@ test.describe("trips that don't go to plan", () => {
     await homeBar(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
     await page.keyboard.type("!");
     await landedWith(page, "first!");
-    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
-    expect(g?.duration).toBe(240);
+    const g = await glideGroup(page);
+    expect(g?.duration, await whyNoGlide(page)).toBe(240);
   });
 
   test("a chip in Home's other bar during a trip changes nothing: the typed words arrive", async ({ page }) => {

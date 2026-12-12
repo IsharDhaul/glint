@@ -6,7 +6,7 @@
 // does not crossfade; the shell's own part does (SkyPart), so only the thread fades (WT-73).
 
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState, ViewTransition } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useState, ViewTransition } from "react";
 import { arrivals } from "@/lib/nebula/draft";
 
 let lastNoted = -1;
@@ -44,8 +44,11 @@ export function SkyPage({ children }: { children: ReactNode }) {
     // second render is the point: the boundary's `update` has to change back once the route is in.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one render per route change, on purpose
     setShown(pathname);
-    // A trip from Home's bar that ended somewhere other than /nebula (Back, or another link, first)
-    // leaves nothing behind (WT-73).
+  }, [pathname]);
+  // A trip from Home's bar that ended somewhere other than /nebula (Back, or another link, first)
+  // leaves nothing behind (WT-73). In the route's own commit: a passive effect can run late, after
+  // the next key on the new page has started a trip, and would abandon that one.
+  useLayoutEffect(() => {
     if (pathname !== "/nebula") arrivals.abandon();
   }, [pathname]);
   // Where the page was scrolled when the reader last clicked (noteLeaving).
