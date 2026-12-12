@@ -119,10 +119,12 @@ export function travelsOnCompositionEnd(data: string | null | undefined): boolea
  * How an arrival at /nebula moves:
  * - `first`: the first in this session with the sky moving: the glide (`slow`), the crossfade and the galaxy.
  * - `again`: a later one in the session: the glide and the crossfade on `base`, no galaxy.
- * - `back`: from /nebula back to Home: the bar glides back on `base`, no galaxy.
- * - `instant`: reduced motion, a still sky, or no view transitions: the route changes at once.
+ * - `instant`: reduced motion or a still sky: the route changes at once, and no galaxy.
+ * Without view transitions a first arrival is still `first` (the galaxy plays), but nothing glides
+ * (`glides`). The way back to Home is a browser traversal, which never starts a view transition
+ * here: it changes the route at once, with the draft in the bar (docs/decisions/WT-73.md).
  */
-export type ArrivalMode = "first" | "again" | "back" | "instant";
+export type ArrivalMode = "first" | "again" | "instant";
 
 /** The sessionStorage key that says this tab has arrived once (MOTION.md §9a: "a second arrival"). */
 export const ARRIVED_KEY = "glint.nebula.arrived";
@@ -132,9 +134,9 @@ export type BarId = string;
 
 export interface Arrival {
   mode: ArrivalMode;
-  /** The Home bar the words came from, which glides back on `back`. */
+  /** The Home bar the words came from. */
   from: BarId | null;
-  /** True from the trigger until the composer has taken the words (or Home has them back). */
+  /** True from the trigger until the composer has taken the words. */
   pending: boolean;
   /**
    * Whether the bar may glide: false when it sat partly under the top bar (its glide would cross
@@ -147,13 +149,19 @@ export interface Arrival {
 
 const NONE: Arrival = Object.freeze({ mode: "instant", from: null, pending: false, glide: false, width: 0 });
 let arrival: Arrival = NONE;
-/** The Home bar the last arrival came from: the one that glides back. */
-let lastFrom: BarId | null = null;
 
 /** Pure: the mode an arrival takes. */
-export function arrivalMode(o: { still: boolean; viewTransitions: boolean; arrivedBefore: boolean }): Exclude<ArrivalMode, "back"> {
-  if (o.still || !o.viewTransitions) return "instant";
+export function arrivalMode(o: { still: boolean; arrivedBefore: boolean }): ArrivalMode {
+  if (o.still) return "instant";
   return o.arrivedBefore ? "again" : "first";
+}
+
+/**
+ * Whether the bar glides: only with the sky moving, in a browser with view transitions, from a bar
+ * nothing is drawn over. Otherwise the route changes at once (MOTION.md §9a).
+ */
+export function glides(o: { mode: ArrivalMode; viewTransitions: boolean; covered: boolean }): boolean {
+  return o.mode !== "instant" && o.viewTransitions && !o.covered;
 }
 
 const storage = (): Storage | null => {
@@ -168,15 +176,10 @@ export const arrivals = {
   get: (): Arrival => arrival,
   /** Has this tab arrived at /nebula from Home before? */
   arrivedBefore: (): boolean => storage()?.getItem(ARRIVED_KEY) === "1",
-  /** The Home bar the last arrival came from. */
-  lastFrom: (): BarId | null => lastFrom,
   /** The trigger fired: remember the mode and the bar, and that this tab has now arrived once. */
   start(mode: ArrivalMode, from: BarId | null, o: { glide?: boolean; width?: number } = {}): void {
     arrival = { mode, from, pending: true, glide: o.glide ?? mode !== "instant", width: o.width ?? 0 };
-    if (mode !== "back") {
-      lastFrom = from;
-      storage()?.setItem(ARRIVED_KEY, "1");
-    }
+    storage()?.setItem(ARRIVED_KEY, "1");
   },
   /** The page the words went to has them: nothing is pending. The mode is kept for the CSS until `clear`. */
   land(): Arrival {

@@ -9,7 +9,7 @@ import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { prefersReducedMotion } from "@/components/ui/motion";
 import { PromptBar, type PromptState } from "@/components/ui/PromptBar";
 import { DURATION } from "@/lib/motion/tokens";
-import { arrivalMode, arrivals, draft, fillBox, travelsOn, travelsOnCompositionEnd, useDraftText } from "@/lib/nebula/draft";
+import { arrivalMode, arrivals, draft, fillBox, glides, travelsOn, travelsOnCompositionEnd, useDraftText } from "@/lib/nebula/draft";
 
 // Home's prompt bar (WT-59; the arrival since WT-73, docs/design/MOTION.md §9a). Typing in it
 // carries you to Nebula's page with your words: the first printable character (a paste counts;
@@ -53,8 +53,9 @@ function covered(bar: Element): boolean {
 }
 
 /**
- * The bar, wrapped for the glide. It has a view-transition name only while the words travel, so
- * no other route change pairs Home's bar with the composer (MOTION.md §1 rule 1: this move only).
+ * The bar, wrapped for the glide. The composer always has the name; Home's bar has it only while
+ * the words travel, so no other route change pairs the two (MOTION.md §1 rule 1: this move only).
+ * Leaving /nebula for any other page pairs it with nothing, and `exit="none"` animates nothing.
  */
 export function SharedBar({ named, children }: { named: boolean; children: React.ReactNode }) {
   return (
@@ -72,8 +73,8 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
   const bar = useRef<HTMLFormElement>(null);
   const [text, setText] = useDraftText();
   const [state, setState] = useState<PromptState>("idle");
-  // The shared name, only while the words travel from this bar (or glide back to it).
-  const [named, setNamed] = useState(() => arrivals.get().pending && arrivals.get().mode === "back" && arrivals.get().from === id);
+  // The shared name, only while the words travel from this bar.
+  const [named, setNamed] = useState(false);
   // Dust frames the prompt bar (MOTION.md §5, acts 0 and 6); it is not a stop on the rail.
   useSkyFocus(bar, { rail: false });
 
@@ -104,8 +105,8 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     travelling.current = true;
     const el = input.current;
     if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
-    const mode = arrivalMode({ still: still || prefersReducedMotion(), viewTransitions: typeof document.startViewTransition === "function", arrivedBefore: arrivals.arrivedBefore() });
-    const glide = mode !== "instant" && bar.current !== null && !covered(bar.current);
+    const mode = arrivalMode({ still: still || prefersReducedMotion(), arrivedBefore: arrivals.arrivedBefore() });
+    const glide = glides({ mode, viewTransitions: typeof document.startViewTransition === "function", covered: bar.current === null || covered(bar.current) });
     arrivals.start(mode, id, { glide, width: bar.current?.getBoundingClientRect().width ?? 0 });
     if (mode !== "instant") {
       // The marks the arrival's CSS keys on (sky.css), and the name, before the route changes.
@@ -208,11 +209,10 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
  * arrival it landed, or null when the page was opened some other way.
  */
 export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) {
-  const [landed] = useState(() => (arrivals.get().pending && arrivals.get().mode !== "back" ? arrivals.get() : null));
-  const [named, setNamed] = useState(() => landed !== null && landed.mode !== "instant");
+  const [landed] = useState(() => (arrivals.get().pending ? arrivals.get() : null));
   const sky = useSky();
   useLayoutEffect(() => {
-    if (!arrivals.get().pending || arrivals.get().mode === "back") return;
+    if (!arrivals.get().pending) return;
     const a = arrivals.land();
     const el = input.current;
     if (!el) return;
@@ -224,16 +224,15 @@ export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) 
     // The galaxy, the first time in a session with the sky moving: it turns round the bar's box,
     // which the sky watches from here (MOTION.md §9a).
     if (a.mode === "first" && form) sky.arrive({ current: form });
-    // The marks and the name go once the galaxy is done; a later route change is a plain one.
+    // The marks go once the galaxy is done; a later route change is a plain one.
     window.setTimeout(() => {
       delete root.dataset.arrival;
       delete root.dataset.arrivalGlide;
-      setNamed(false);
     }, ARRIVAL_MS);
     fillBox(el);
     el.focus({ preventScroll: true });
     // Focusing can move the caret: put it back where it was on Home.
     fillBox(el);
   }, [input, sky]);
-  return { landed, named };
+  return { landed };
 }

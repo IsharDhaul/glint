@@ -122,7 +122,7 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const [text, setText] = useDraftText();
   const [glide, setGlide] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
-  const arrival = useArrivalLanding(input);
+  useArrivalLanding(input);
   const bar = useRef<HTMLFormElement>(null);
   const answer = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -316,8 +316,8 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
         className={`z-10 shrink-0 ${empty ? "" : "sticky bottom-0 bg-gradient-to-t from-ground via-ground/90 to-transparent pt-3"}`}
       >
         <div className="mx-auto w-full max-w-190 px-4 sm:px-6">
-          {/* Home's bar glides here on arrival (WT-73): the same bar, one name while it travels. */}
-          <SharedBar named={arrival.named}>{composer}</SharedBar>
+          {/* Home's bar glides here on arrival (WT-73). */}
+          <SharedBar named>{composer}</SharedBar>
         </div>
       </motion.div>
       {empty && (

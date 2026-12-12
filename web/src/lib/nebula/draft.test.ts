@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { arrivalMode, arrivals, draft, travelsOn, travelsOnCompositionEnd } from "./draft";
+import { arrivalMode, arrivals, draft, glides, travelsOn, travelsOnCompositionEnd } from "./draft";
 
 afterEach(() => {
   draft.reset();
@@ -65,11 +65,21 @@ describe("which input travels (MOTION.md §9a trigger)", () => {
 });
 
 describe("the arrival's mode", () => {
-  it("first with the sky moving, again after that, at once under reduced motion or without view transitions", () => {
-    expect(arrivalMode({ still: false, viewTransitions: true, arrivedBefore: false })).toBe("first");
-    expect(arrivalMode({ still: false, viewTransitions: true, arrivedBefore: true })).toBe("again");
-    expect(arrivalMode({ still: true, viewTransitions: true, arrivedBefore: false })).toBe("instant");
-    expect(arrivalMode({ still: false, viewTransitions: false, arrivedBefore: false })).toBe("instant");
+  it("first with the sky moving, again after that, at once under reduced motion or on a still sky", () => {
+    expect(arrivalMode({ still: false, arrivedBefore: false })).toBe("first");
+    expect(arrivalMode({ still: false, arrivedBefore: true })).toBe("again");
+    expect(arrivalMode({ still: true, arrivedBefore: false })).toBe("instant");
+    expect(arrivalMode({ still: true, arrivedBefore: true })).toBe("instant");
+  });
+
+  it("the bar glides only with the sky moving, view transitions, and nothing over it; without view transitions the galaxy still plays", () => {
+    expect(glides({ mode: "first", viewTransitions: true, covered: false })).toBe(true);
+    expect(glides({ mode: "again", viewTransitions: true, covered: false })).toBe(true);
+    expect(glides({ mode: "first", viewTransitions: false, covered: false })).toBe(false);
+    expect(glides({ mode: "first", viewTransitions: true, covered: true })).toBe(false);
+    expect(glides({ mode: "instant", viewTransitions: true, covered: false })).toBe(false);
+    // The galaxy keys on the mode alone: without view transitions a first arrival is still "first".
+    expect(arrivalMode({ still: false, arrivedBefore: false })).toBe("first");
   });
 
   it("start marks it pending with the bar it came from; land hands it over once", () => {
@@ -86,12 +96,5 @@ describe("the arrival's mode", () => {
     expect(arrivals.get().glide).toBe(false);
     arrivals.start("first", "ask", { glide: false });
     expect(arrivals.get().glide).toBe(false);
-  });
-
-  it("the way back remembers which Home bar the words came from", () => {
-    arrivals.start("first", "ask-close");
-    arrivals.clear();
-    arrivals.start("back", null);
-    expect(arrivals.lastFrom()).toBe("ask-close");
   });
 });

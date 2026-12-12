@@ -184,7 +184,7 @@ html[data-sky] [data-sky-header] > .sky-photo {
 /* ------------------------------------------------------------------ the arrival at Nebula (MOTION.md §9a) */
 
 /* Home's bar and the composer are one bar at one size, so the group only translates: from Home's
-   place to the composer's over `slow`, `standard` (`base` on a later arrival and on the way back).
+   place to the composer's over `slow`, `standard` (`base` on a later arrival in the session).
    The old snapshot goes at once and the new one is not faded: what glides is the live composer,
    with the words as they are typed. <html data-arrival> is set at the trigger and cleared once the
    composer has landed (AskBar.tsx). */
@@ -192,8 +192,7 @@ html[data-sky] [data-sky-header] > .sky-photo {
   animation-duration: var(--dur-slow);
   animation-timing-function: var(--ease-standard);
 }
-html[data-arrival="again"]::view-transition-group(.nebula-bar),
-html[data-arrival="back"]::view-transition-group(.nebula-bar) {
+html[data-arrival="again"]::view-transition-group(.nebula-bar) {
   animation-duration: var(--dur-base);
 }
 ::view-transition-old(.nebula-bar) {

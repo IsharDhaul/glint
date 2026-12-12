@@ -99,11 +99,14 @@ test.describe("the arrival", () => {
   });
 });
 
-/** Every animation of the arrival's view transition, as the page ran it: sampled each frame from the trigger. */
+/**
+ * Every animation of the arrival's view transitions, as the page ran them: read when each
+ * transition is ready (every pseudo-element's animation exists then), and each frame besides.
+ */
 const WATCH_VT = () => {
   const w = window as unknown as { __vt: Record<string, { duration: number; easing: string; delay: number; keyframes: Record<string, unknown>[] }> };
   w.__vt = {};
-  const tick = () => {
+  const read = () => {
     for (const a of document.getAnimations()) {
       const effect = a.effect as KeyframeEffect | null;
       const pseudo = effect?.pseudoElement;
@@ -116,6 +119,16 @@ const WATCH_VT = () => {
       const t = effect.getTiming();
       w.__vt[key] = { duration: Number(t.duration), easing: String(t.easing), delay: Number(t.delay), keyframes: effect.getKeyframes() as unknown as Record<string, unknown>[] };
     }
+  };
+  const start = Document.prototype.startViewTransition;
+  if (start)
+    Document.prototype.startViewTransition = function (this: Document, ...args: Parameters<Document["startViewTransition"]>) {
+      const t = start.apply(this, args);
+      t.ready.then(read, () => undefined);
+      return t;
+    };
+  const tick = () => {
+    read();
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -123,6 +136,9 @@ const WATCH_VT = () => {
 const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: Record<string, { duration: number; easing: string; delay: number; keyframes: Record<string, unknown>[] }> }).__vt);
 
 test.describe("the glide (the sky moving)", () => {
+  // Full Chromium drawing the moving sky: heavier than a page in the headless shell, so these get
+  // three times the usual time when the suite runs in parallel.
+  test.slow();
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   test.beforeEach(async ({ page }) => {
     // Each test is a new context, so a new session: its first arrival is the first.
@@ -193,6 +209,9 @@ test.describe("the glide (the sky moving)", () => {
 });
 
 test.describe("inside Nebula's shell", () => {
+  // Full Chromium drawing the moving sky: heavier than a page in the headless shell, so these get
+  // three times the usual time when the suite runs in parallel.
+  test.slow();
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -281,5 +300,90 @@ test.describe("@perf the arrival", () => {
     // logs while they type is WT-72's cost line under the composer filling the row kept for it.
     expect(shifts.filter((x) => !x.input)).toEqual([]);
     for (const x of shifts) expect(x.nodes).toEqual(["nebula-composer-status"]);
+  });
+});
+
+/** The sky's arrival, from its debug handle: the phase and how many have started since the page loaded. */
+const arrival = (page: Page) => page.evaluate(() => window.__glintSky!.arrival());
+
+test.describe("the other cases (the sky moving)", () => {
+  // Full Chromium drawing the moving sky: heavier than a page in the headless shell, so these get
+  // three times the usual time when the suite runs in parallel.
+  test.slow();
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__glintSkyHold = true;
+    });
+    await page.addInitScript(WATCH_VT);
+  });
+
+  test("the first arrival plays the galaxy; a second in the session doesn't", async ({ page }) => {
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type("first");
+    await landedWith(page, "first");
+    await expect.poll(() => arrival(page), { timeout: 5000 }).toMatchObject({ count: 1 });
+    // It turns for `scene`, lets the dust go, and ends.
+    await expect.poll(() => arrival(page), { timeout: 5000 }).toMatchObject({ phase: null, count: 1 });
+    await page.goto("/?mock=ok");
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("again");
+    await landedWith(page, "again");
+    await page.waitForTimeout(1500);
+    expect(await arrival(page)).toMatchObject({ count: 0 });
+  });
+
+  test("back from /nebula: the route changes at once, Home has the draft in the bar, and no galaxy", async ({ page }) => {
+    // A browser traversal never starts a view transition in this stack (Next restores the route
+    // inside the popstate event): no page crossfade and no glide back (docs/decisions/WT-73.md).
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type(FORTY);
+    await landedWith(page, FORTY);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => ((window as unknown as { __vt: object }).__vt = {}));
+    await page.goBack();
+    await expect(page).toHaveURL(/\/\?mock=ok$/);
+    await expect(homeBar(page)).toHaveValue(FORTY);
+    await page.waitForTimeout(1000);
+    expect(Object.keys(await vt(page))).toEqual([]);
+    expect(await arrival(page)).toMatchObject({ phase: null, count: 1 }); // the first one only
+    // Back on Home, more typing travels again, with the whole draft, and glides on `base`.
+    await homeBar(page).focus();
+    await homeBar(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
+    await page.keyboard.type("!");
+    await landedWith(page, `${FORTY}!`);
+    const g = Object.entries(await vt(page)).find(([k]) => k.startsWith("::view-transition-group(nebula-bar)"))?.[1];
+    expect(g?.duration).toBe(240);
+  });
+
+  test("reduced motion: you arrive with your words, no glide, no galaxy, no support motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openHome(page);
+    await homeBar(page).focus();
+    await page.keyboard.type(FORTY);
+    await landedWith(page, FORTY);
+    await page.waitForTimeout(1000);
+    expect(Object.keys(await vt(page)).filter((k) => /nebula-bar|nebula-chats|arrive-/.test(k))).toEqual([]);
+    expect(await arrival(page)).toMatchObject({ phase: null, count: 0 });
+  });
+
+  test("no view-transition support: the route changes at once, and the dust still turns", async ({ page }) => {
+    await page.addInitScript(() => {
+      delete (Document.prototype as unknown as { startViewTransition?: unknown }).startViewTransition;
+    });
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await homeBar(page).focus();
+    await page.keyboard.type(FORTY);
+    await landedWith(page, FORTY);
+    expect(Object.keys(await vt(page)).filter((k) => /view-transition/.test(k))).toEqual([]);
+    await expect.poll(() => arrival(page), { timeout: 5000 }).toMatchObject({ count: 1 });
   });
 });
