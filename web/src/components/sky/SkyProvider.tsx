@@ -21,6 +21,12 @@ export interface Sky {
    * it when the state changes.
    */
   setWork(state: SkyWork, target?: RefObject<Element | null>): void;
+  /**
+   * The first arrival at Nebula (MOTION.md §9a, WT-73): the dust turns once round `target` (the
+   * composer's bar) and closes to a ring on its edge. Does nothing under reduced motion or on a
+   * still sky. An event: call it once, as the composer lands.
+   */
+  arrive(target: RefObject<Element | null>): void;
 }
 
 interface SkyContextValue {
@@ -31,7 +37,7 @@ interface SkyContextValue {
 
 const SkyContext = createContext<SkyContextValue | null>(null);
 
-const NO_SKY: Sky = { setWork: () => {} };
+const NO_SKY: Sky = { setWork: () => {}, arrive: () => {} };
 
 /** The sky's working-state API. Without a provider (a unit test, a story) it does nothing. */
 export function useSky(): Sky {
@@ -122,6 +128,14 @@ export function SkyProvider({ children }: { children: ReactNode }) {
             engine.setWork(state, target === undefined ? undefined : target.current);
           } catch {
             // Nothing to do: the text beside the prompt carries the state.
+          }
+        },
+        arrive: (target) => {
+          // Decoration too: an arrival never fails because of the sky.
+          try {
+            engine.arrive(target.current);
+          } catch {
+            // Nothing to do: the words are in the composer whatever the sky does.
           }
         },
       },

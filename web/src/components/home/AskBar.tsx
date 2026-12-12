@@ -1,131 +1,90 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState } from "react";
-import { useSky } from "@/components/sky/SkyProvider";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
+import { flushSync } from "react-dom";
 import { NebulaPickers } from "@/components/nebula/chat/Pickers";
+import { noteLeaving } from "@/components/sky/SkyPage";
+import { useSky, useSkyStill } from "@/components/sky/SkyProvider";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
+import { prefersReducedMotion } from "@/components/ui/motion";
 import { PromptBar, type PromptState } from "@/components/ui/PromptBar";
-import { api, unwrap } from "@/lib/api/client";
-import { queryKeys, usePitches, usePresets } from "@/lib/api/hooks";
-import { type Asked, ask, type Destination, destination } from "@/lib/ask";
-import { formatCount, formatUsd } from "@/lib/format";
-import { costView } from "@/lib/generate";
+import { DURATION } from "@/lib/motion/tokens";
+import { arrivalMode, arrivals, draft, fillBox, glides, travelsOn, travelsOnCompositionEnd, useDraftText } from "@/lib/nebula/draft";
 
-// Home's prompt bar with its behaviour (WT-59): it reads what you typed with `ask()` (rules, no
-// model), says where it will go before you send, and on send marks the sky's working state and
-// opens the page. Nothing here calls a model; a page it opens may, and then the line under the
-// bar says what that costs, from the same meter the Generate report flow reads (WT-53).
+// Home's prompt bar (WT-59; the arrival since WT-73, docs/design/MOTION.md §9a). Typing in it
+// carries you to Nebula's page with your words: the first printable character (a paste counts;
+// not while an input method composes, not a shortcut) writes the draft and opens /nebula, where
+// the composer takes the words, the focus and the caret in the same commit. Enter and the example
+// chips travel too. Travelling sends nothing and calls no model (CHAT.md C5); on /nebula, Enter does.
 
 export const EXAMPLES = ["Find quality compounders under 20x earnings", "What protects Adobe's margin?", "Pitch Adobe long, ten slides", "Should the fund buy Adobe?"] as const;
 
-const PREVIEW_MS = 280;
 /** "Add a filing" starts a filing request; the company is the user's to type. */
 export const FILING_START = "Read the annual report of ";
 
-interface Reading {
-  text: string;
-  asked: Asked;
-  dest: Destination;
+/** Where the words go. */
+export const NEBULA_PATH = "/nebula";
+
+/** What the line under the bar says while the page changes (MOTION.md §9: the text says what the sky shows). */
+export const TRAVELLING_TEXT = "Opening Nebula with your words. Nothing is sent until you send it there.";
+
+/**
+ * Phones and tablets travel on send, not on the first character: moving focus between two text
+ * boxes outside a tap drops the on-screen keyboard on iOS (CHAT.md §8; the decisions file says how
+ * this was decided).
+ */
+export const travelsOnSend = (): boolean => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
+/** The view-transition name the two bars share while the words travel, and the class its CSS keys on (sky.css). */
+export const BAR_NAME = "nebula-bar";
+
+/** How long the arrival's marks stay on <html> after the composer lands: the galaxy, and a frame to spare. */
+const ARRIVAL_MS = DURATION.scene + DURATION.instant;
+
+/**
+ * Whether a bar is partly under something drawn over it (the sticky top bar): its glide would be
+ * drawn across that, so it doesn't glide. Event time: reads layout once, at the trigger.
+ */
+function covered(bar: Element): boolean {
+  const r = bar.getBoundingClientRect();
+  if (r.top < 0) return true;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 2);
+  return hit !== null && !bar.contains(hit);
 }
 
 /**
- * What the router reads: the presets, the stored pitches and the company search, all the API's
- * own and cached as the rest of the app caches them. `load()` waits for the lists, so a request
- * sent before they arrive is routed on them, not on nothing.
+ * The bar, wrapped for the glide. The composer always has the name; Home's bar has it only while
+ * the words travel, so no other route change pairs the two (MOTION.md §1 rule 1: this move only).
+ * Leaving /nebula for any other page pairs it with nothing, and `exit="none"` animates nothing.
  */
-function useSources() {
-  const client = useQueryClient();
-  // Read them on load, so the cache is warm by the time anyone types.
-  usePresets();
-  usePitches();
-  const search = (q: string) =>
-    client
-      .fetchQuery({ queryKey: queryKeys.search(q), queryFn: () => unwrap(api.GET("/api/search", { params: { query: { q } } })), staleTime: 60_000 })
-      .then((r) => r.results);
-  const load = async () => {
-    const [presets, pitches] = await Promise.all([
-      client.fetchQuery({ queryKey: queryKeys.presets, queryFn: () => unwrap(api.GET("/api/presets")), staleTime: Infinity }).then((r) => r.presets),
-      client
-        .fetchQuery({ queryKey: queryKeys.pitches, queryFn: () => unwrap(api.GET("/api/pitches")), staleTime: Infinity })
-        .then((r) => r.pitches)
-        .catch(() => []),
-    ]);
-    return { presets, pitches, search };
-  };
-  return load;
+export function SharedBar({ named, children }: { named: boolean; children: React.ReactNode }) {
+  return (
+    <ViewTransition name={named ? BAR_NAME : undefined} share={BAR_NAME} enter="none" exit="none" update="none" default="none" onShare={glideStarted}>
+      {children}
+    </ViewTransition>
+  );
 }
-
-/** What a model call on the page it opens would cost: the meter's own figures, never a typed amount. */
-function CostLine({ reading }: { reading: Reading }) {
-  const kind = reading.dest.model;
-  const ticker = reading.asked.ticker ?? "";
-  const usage = useQuery({ queryKey: queryKeys.usage, queryFn: () => unwrap(api.GET("/api/usage")), enabled: kind !== null, staleTime: Infinity });
-  // The stored report says how many sections a narrative would write (a call each). Reading it never calls a model.
-  const research = useQuery({
-    queryKey: queryKeys.research(ticker),
-    queryFn: () => unwrap(api.GET("/api/research/{ticker}", { params: { path: { ticker } } })),
-    enabled: kind === "report" && ticker !== "",
-    staleTime: Infinity,
-  });
-  const u = usage.data;
-  if (!kind || !u) return null;
-  if (!u.model_available) return <> No model key is set, so nothing there can use one.</>;
-  if (kind === "debate") return <> Starting a debate there runs Nebula&apos;s agents, and a run stops at {formatUsd(u.run_budget_usd)}.</>;
-  const sections = research.data?.report?.sections.length ?? null;
-  const c = costView(u, sections);
-  if (c.estimate !== null)
-    return (
-      <>
-        {" "}
-        Writing its narrative costs about <span className="num text-ink">{formatUsd(c.estimate)}</span> ({formatCount(sections ?? 0)} sections at your average this month); opening it costs nothing.
-      </>
-    );
-  return <> Writing its narrative asks Nebula, and a run stops at {formatUsd(c.runCap)}; opening it costs nothing.</>;
-}
-
-/** The text while the page opens (MOTION.md §9: the text always says what the sky shows). */
-export const sendingText = (d: Destination): string => (d.says.startsWith("Opens ") ? `Opening ${d.says.slice(6).split(". ")[0]!.replace(/\.$/, "")}…` : d.says);
 
 export function AskBar({ id, shortcut = false, inputRef: given, className = "" }: { id: string; shortcut?: boolean; inputRef?: RefObject<HTMLTextAreaElement | null>; className?: string }) {
   const router = useRouter();
-  const sky = useSky();
-  const load = useSources();
+  const still = useSkyStill();
   const own = useRef<HTMLTextAreaElement>(null);
   const input = given ?? own;
   const bar = useRef<HTMLFormElement>(null);
-  const [text, setText] = useState("");
-  const [reading, setReading] = useState<Reading | null>(null);
+  const [text, setText] = useDraftText();
   const [state, setState] = useState<PromptState>("idle");
-  const [said, setSaid] = useState<string | null>(null);
+  // The shared name, only while the words travel from this bar.
+  const [named, setNamed] = useState(false);
   // Dust frames the prompt bar (MOTION.md §5, acts 0 and 6); it is not a stop on the rail.
   useSkyFocus(bar, { rail: false });
 
-  const latest = useRef(load);
+  // The page the words go to is ready before anyone types.
   useEffect(() => {
-    latest.current = load;
-  });
+    router.prefetch(NEBULA_PATH);
+  }, [router]);
 
-  // Read the sentence as it is typed, so the line under the bar says where it will go before sending.
-  const trimmed = text.trim();
-  useEffect(() => {
-    if (!trimmed) return;
-    let live = true;
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        const s = await latest.current();
-        const asked = await ask(trimmed, s);
-        if (live) setReading({ text: trimmed, asked, dest: destination(asked, s.pitches) });
-      })().catch(() => undefined);
-    }, PREVIEW_MS);
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [trimmed]);
-
-  // ⌘K on Home: the first press focuses the bar; with the bar focused the palette has it (decisions file).
+  // ⌘K on Home: the first press focuses the bar; with the bar focused the palette has it (WT-59's decisions file).
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
@@ -139,88 +98,119 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
     return () => document.removeEventListener("keydown", onKey, { capture: true });
   }, [shortcut, input]);
 
-  // One request at a time: a second click while the first is still finding its page is ignored.
-  const sending = useRef(false);
-  const send = async (raw: string) => {
-    const t = raw.trim();
-    if (!t || sending.current) return;
-    sending.current = true;
-    setText(t);
-    let r = reading?.text === t ? reading : null;
-    if (!r) {
-      try {
-        const s = await latest.current();
-        const asked = await ask(t, s);
-        r = { text: t, asked, dest: destination(asked, s.pitches) };
-      } catch {
-        sending.current = false;
-        setState("miss");
-        setSaid("Glint's API didn't answer, so nothing was opened. Try again in a moment.");
+  // One trip: a second trigger while the page changes does nothing, from this bar or Home's other
+  // one. The bar keeps taking keys meanwhile (it is never read-only), and every key lands in the draft.
+  const travelling = useRef(false);
+  // A trip that went somewhere else (Back, or another link, first) frees the bar again.
+  useEffect(
+    () =>
+      arrivals.onAbandon(() => {
+        travelling.current = false;
+        setNamed(false);
+        setState("idle");
+      }),
+    [],
+  );
+  // `words`: a chip's; otherwise the box's, as they are now. Read after the guard, so a second
+  // trigger while travelling changes nothing.
+  const travel = (words?: string) => {
+    if (travelling.current || arrivals.get().pending) return;
+    travelling.current = true;
+    const el = input.current;
+    if (words !== undefined) draft.set(words);
+    else if (el) draft.set(el.value, el.selectionStart, el.selectionEnd);
+    const mode = arrivalMode({ still: still || prefersReducedMotion(), arrivedBefore: arrivals.arrivedBefore() });
+    const glide = glides({ mode, viewTransitions: typeof document.startViewTransition === "function", covered: bar.current === null || covered(bar.current) });
+    noteLeaving();
+    // The marks the arrival's CSS keys on (set by `start`), and the name, before the route changes.
+    arrivals.start(mode, id, { glide, width: bar.current?.getBoundingClientRect().width ?? 0 });
+    if (mode !== "instant") flushSync(() => setNamed(true));
+    setState("sent");
+    router.push(NEBULA_PATH);
+  };
+  const latest = useRef(travel);
+  useLayoutEffect(() => {
+    latest.current = travel;
+  });
+
+  // The trigger reads the input event itself: what kind of input it was, and whether an input
+  // method is composing. The composed text travels whole when the composition ends.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    const onInput = (e: Event) => {
+      const ie = e as InputEvent;
+      // A trip under way: the key goes to the draft quietly and no further. React would restore its
+      // controlled box and flush its work at once, and that skips the glide if it is still preparing.
+      // The composer mounts with the whole draft.
+      if (arrivals.get().pending) {
+        e.stopPropagation();
+        draft.write(el.value, el.selectionStart, el.selectionEnd);
         return;
       }
-      setReading(r);
-    }
-    if (!r.dest.href) {
-      sending.current = false;
-      setState("miss");
-      setSaid(r.dest.says);
-      return;
-    }
-    setState("sent");
-    setSaid(sendingText(r.dest));
-    sky.setWork("sent", bar);
-    router.push(r.dest.href);
-  };
-
-  const current = trimmed && reading?.text === trimmed ? reading : null;
-  const status =
-    state === "sent" || state === "miss" ? (
-      said
-    ) : current ? (
-      <>
-        {current.dest.says}
-        <CostLine reading={current} />
-      </>
-    ) : null;
+      // Every input writes the draft here, from the box itself. React's onChange can't be relied on
+      // for this: once the new page has rendered and waits to commit, it stops reaching this box,
+      // and the keys pressed in that moment would be in the box and nowhere else (the e2e test
+      // lost exactly those).
+      draft.set(el.value, el.selectionStart, el.selectionEnd);
+      if (!travelsOnSend() && travelsOn({ inputType: ie.inputType ?? "", isComposing: ie.isComposing })) latest.current();
+    };
+    const onEnd = (e: CompositionEvent) => {
+      if (!travelsOnSend() && travelsOnCompositionEnd(e.data)) latest.current();
+    };
+    // The caret, as it moves: the composer puts it back where it was.
+    const onSelection = () => {
+      if (document.activeElement !== el || el.value !== draft.get().text) return;
+      if (arrivals.get().pending) draft.write(el.value, el.selectionStart, el.selectionEnd);
+      else draft.caret(el.selectionStart, el.selectionEnd);
+    };
+    el.addEventListener("input", onInput);
+    el.addEventListener("compositionend", onEnd);
+    document.addEventListener("selectionchange", onSelection);
+    return () => {
+      el.removeEventListener("input", onInput);
+      el.removeEventListener("compositionend", onEnd);
+      document.removeEventListener("selectionchange", onSelection);
+    };
+  }, [input]);
 
   return (
     <div className={className}>
-      <PromptBar
-        id={id}
-        value={text}
-        onChange={(v) => {
-          setText(v);
-          if (state !== "sent") {
-            setState(v.trim() ? "previewing" : "idle");
-            setSaid(null);
-          }
-        }}
-        onSubmit={(t) => void send(t)}
-        onAddFiling={() => {
-          setText(FILING_START);
-          setState("previewing");
-          setSaid(null);
-          const el = input.current;
-          if (el) {
-            el.focus();
-            requestAnimationFrame(() => el.setSelectionRange(FILING_START.length, FILING_START.length));
-          }
-        }}
-        examples={EXAMPLES}
-        state={state}
-        status={status}
-        inputRef={input}
-        barRef={bar}
-        pickers={<NebulaPickers />}
-      />
-      <ul aria-label="Examples" data-attention={state === "miss" ? "true" : undefined} className="group/examples mt-4 flex flex-wrap justify-center gap-2.5">
+      {/* The composer's width (WT-72's measure), so the bar only translates on the way. */}
+      <div className="mx-auto w-full max-w-178">
+        <SharedBar named={named}>
+          <PromptBar
+            id={id}
+            value={text}
+            onChange={setText}
+            onSubmit={() => travel()}
+            onAddFiling={() => {
+              draft.set(FILING_START);
+              const el = input.current;
+              if (el) {
+                el.focus();
+                requestAnimationFrame(() => el.setSelectionRange(FILING_START.length, FILING_START.length));
+              }
+            }}
+            examples={EXAMPLES}
+            state={state === "sent" ? "previewing" : "idle"}
+            status={state === "sent" ? TRAVELLING_TEXT : null}
+            inputRef={input}
+            barRef={bar}
+            pickers={<NebulaPickers />}
+          />
+        </SharedBar>
+      </div>
+      <ul aria-label="Examples" className="group/examples mt-4 flex flex-wrap justify-center gap-2.5">
         {EXAMPLES.map((ex) => (
           <li key={ex}>
             <button
               type="button"
-              onClick={() => void send(ex)}
-              disabled={state === "sent"}
-              className="inline-flex h-9.5 items-center rounded-full bg-ground/55 px-3.75 text-label text-ink-soft ring-1 ring-line transition-[color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-standard) group-data-attention/examples:text-ink group-data-attention/examples:ring-brand-soft/60 hover:text-ink hover:ring-line-strong focus-visible:text-ink pointer-fine:hover:-translate-y-0.5"
+              onClick={() => {
+                // A chip travels with its words in the composer; it sends nothing (CHAT.md C5).
+                travel(ex);
+              }}
+              className="inline-flex h-9.5 items-center rounded-full bg-ground/55 px-3.75 text-label text-ink-soft ring-1 ring-line transition-[color,box-shadow,translate] duration-(--dur-fast) ease-(--ease-standard) hover:text-ink hover:ring-line-strong focus-visible:text-ink pointer-fine:hover:-translate-y-0.5"
             >
               {ex}
             </button>
@@ -229,4 +219,76 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
       </ul>
     </div>
   );
+}
+
+/** Ends the composer's hold (`holdKeys`), if one is on. */
+let endHold: (() => void) | null = null;
+
+/**
+ * The glide has started: React calls this (SharedBar's `onShare`) as it lets go of the transition,
+ * after which a render no longer cancels it.
+ */
+function glideStarted(): void {
+  endHold?.();
+}
+
+/**
+ * From the composer's landing until the glide starts, its keys go to the draft quietly. React
+ * holds the view transition until the browser has captured the new page, and any render before
+ * then cancels it: a controlled text box renders on every key. The composer shows each key all the
+ * same (the box is the DOM's), and React catches up when the hold ends: when the glide starts, at
+ * the latest after the arrival, or at once on Enter, so the words sent are the words in the box.
+ */
+function holdKeys(el: HTMLTextAreaElement): void {
+  endHold?.();
+  const onInput = (e: Event) => {
+    e.stopPropagation();
+    draft.write(el.value, el.selectionStart, el.selectionEnd);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) flushSync(end);
+  };
+  const timer = window.setTimeout(end, ARRIVAL_MS);
+  function end() {
+    el.removeEventListener("input", onInput);
+    el.removeEventListener("keydown", onKey);
+    window.clearTimeout(timer);
+    if (endHold === end) endHold = null;
+    draft.tell();
+  }
+  el.addEventListener("input", onInput);
+  el.addEventListener("keydown", onKey);
+  endHold = end;
+}
+
+/**
+ * The composer's side of the arrival: on the commit that mounts it after a trip from Home, it takes
+ * the whole draft, the focus and the caret, in a layout effect (so before any key can land
+ * anywhere else). Returns the
+ * arrival it landed, or null when the page was opened some other way.
+ */
+export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) {
+  const [landed] = useState(() => (arrivals.get().pending ? arrivals.get() : null));
+  const sky = useSky();
+  useLayoutEffect(() => {
+    if (!arrivals.get().pending) return;
+    const a = arrivals.land();
+    // The marks go once the galaxy is done; a later route change is a plain one.
+    arrivals.unmarkAfter(ARRIVAL_MS);
+    const el = input.current;
+    if (!el) return;
+    // Two bars of different widths would stretch the text in flight: then no glide, the bar is in
+    // its place at once (a window between the breakpoints where the two paddings differ).
+    const form = el.closest("form");
+    if (a.mode !== "instant" && form && Math.abs(form.getBoundingClientRect().width - a.width) > 0.5) arrivals.noGlide();
+    // The galaxy, the first time in a session with the sky moving: it turns round the bar's box,
+    // which the sky watches from here (MOTION.md §9a).
+    if (a.mode === "first" && form) sky.arrive({ current: form });
+    fillBox(el);
+    el.focus({ preventScroll: true });
+    // Focusing can move the caret: put it back where it was on Home.
+    fillBox(el);
+    if (a.mode !== "instant" && document.documentElement.dataset.arrivalGlide !== "off") holdKeys(el);
+  }, [input, sky]);
+  return { landed };
 }

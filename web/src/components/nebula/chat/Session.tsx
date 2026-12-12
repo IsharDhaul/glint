@@ -4,8 +4,9 @@ import { useQueries } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { EXAMPLES, FILING_START } from "@/components/home/AskBar";
+import { EXAMPLES, FILING_START, SharedBar, useArrivalLanding } from "@/components/home/AskBar";
 import { useSky } from "@/components/sky/SkyProvider";
+import { SkyPart } from "@/components/sky/SkyPage";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/components/ui/motion";
 import { PromptBar } from "@/components/ui/PromptBar";
@@ -20,6 +21,7 @@ import { type Conversation, type Item, modelLabel, printed, replies, working, wo
 import { costLine, replyCosts } from "@/lib/nebula/cost";
 import { useFreePath } from "@/lib/nebula/free";
 import { useLiveChat } from "@/lib/nebula/live";
+import { useDraftText } from "@/lib/nebula/draft";
 import { useNebulaChoice } from "@/lib/nebula/useChoice";
 import { chatIdFrom, COMPOSER_ID, type Go } from "./NebulaShell";
 import { NebulaPickers } from "./Pickers";
@@ -116,9 +118,11 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   const send = useSendMessage();
   const still = useReducedMotion();
   const sky = useSky();
-  const [text, setText] = useState("");
+  // The words are the draft Home's bar shares (WT-73): typed there, they are here on arrival.
+  const [text, setText] = useDraftText();
   const [glide, setGlide] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+  useArrivalLanding(input);
   const bar = useRef<HTMLFormElement>(null);
   const answer = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -225,7 +229,7 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   let body: ReactNode;
   if (empty) {
     body = (
-      <div className="flex flex-1 flex-col justify-end pb-6">
+      <div data-arrival-part="greeting" className="flex flex-1 flex-col justify-end pb-6">
         {header}
         <h1 className="mt-4 font-display text-headline font-semibold text-ink">Ask Nebula</h1>
         <p className="mt-2 max-w-prose text-lead text-ink-soft">It reads this build’s filings and figures and answers with its sources. Each reply says its model, effort and cost.</p>
@@ -296,7 +300,10 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
   return (
     <div className="flex h-full flex-col max-[1099px]:min-h-[calc(100dvh-var(--banner-h)-var(--shell-h)-3rem)]">
       <div className={`flex flex-1 flex-col ${empty ? "" : "min-[1100px]:overflow-y-auto"}`}>
-        <div className="mx-auto flex w-full max-w-190 flex-1 flex-col px-4 sm:px-6">{body}</div>
+        {/* Switching chats crossfades the thread alone (MOTION.md §8; the page doesn't, inside one shell). */}
+        <SkyPart part={id}>
+          <div className="mx-auto flex w-full max-w-190 flex-1 flex-col px-4 sm:px-6">{body}</div>
+        </SkyPart>
       </div>
       <motion.div
         key="composer"
@@ -308,7 +315,10 @@ export function ChatSession({ id, go }: { id: string | null; go: Go }) {
         style={{ viewTransitionName: glide ? "none" : "nebula-composer" }}
         className={`z-10 shrink-0 ${empty ? "" : "sticky bottom-0 bg-gradient-to-t from-ground via-ground/90 to-transparent pt-3"}`}
       >
-        <div className="mx-auto w-full max-w-190 px-4 sm:px-6">{composer}</div>
+        <div className="mx-auto w-full max-w-190 px-4 sm:px-6">
+          {/* Home's bar glides here on arrival (WT-73). */}
+          <SharedBar named>{composer}</SharedBar>
+        </div>
       </motion.div>
       {empty && (
         <div className="flex-1 pt-1 pb-10">

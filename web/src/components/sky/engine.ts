@@ -14,10 +14,10 @@ import { type ActRange, settleSignals, type SkySignalsApi } from "@/lib/motion/s
 import { DURATION } from "@/lib/motion/tokens";
 import type { SkyImage } from "@/lib/sky";
 import { type Act, type ActKind, actRange, PHOTO, type PhotoFrame, photoFrame, type PhotoPose, photoRate, type PhotoSide } from "@/components/sky/acts";
-import { placeDust } from "@/components/sky/draw/dust";
+import { DUST, placeDust } from "@/components/sky/draw/dust";
 import { type Depth, DEPTHS, leanOffset, placeStar } from "@/components/sky/draw/field";
 import type { Palette } from "@/components/sky/draw/stars";
-import { createScene, dollyProgress, type FocusEntry, lastPose, type PhotoLayer, type RevealEntry, type Scene, type Sinks, sizeScene } from "@/components/sky/frame";
+import { createArrival, createScene, dollyProgress, type FocusEntry, lastPose, type PhotoLayer, type RevealEntry, type Scene, type Sinks, sizeScene } from "@/components/sky/frame";
 import { canvasRatio, createStats, type FrameStats, isSoftwareRenderer, recordFrame } from "@/components/sky/quality";
 import { createCanvasRenderer, type SkyRenderer } from "@/components/sky/renderer";
 import { IDLE_WORK, nextWork, type SkyWork } from "@/components/sky/work";
@@ -115,6 +115,10 @@ export interface SkyDebug {
   sample(): { index: number; depth: number; x: number; y: number }[];
   star(index: number): { x: number; y: number } | null;
   state(): { mode: "live" | "still" | "paused"; work: SkyWork; active: number | null; stars: number; drawn: number; dust: number; quality: number; canvas: [number, number]; ratio: number; photos: number; travel: number };
+  /** The arrival at Nebula: its phase ("wait" for the bar's box), the field's turn in degrees and its dolly. */
+  arrival(): { phase: "wait" | "swirl" | "settle" | null; turnDeg: number; zoom: number; since: number; count: number };
+  /** Every dust point drawn, in window px: [x0, y0, x1, y1, …]. Tests only. */
+  dust(): number[];
 }
 
 declare global {
@@ -186,6 +190,10 @@ export class SkyEngine {
   /** The last setWork call, replayed when the engine starts (and after a strict-mode remount). */
   private wanted: { state: SkyWork; el: Element | null | undefined } | null = null;
   private workStop: (() => void) | null = null;
+  /** The arrival's bar, watched while the galaxy lasts. */
+  private arrivalStop: (() => void) | null = null;
+  /** Arrivals started since the page loaded (the debug handle reports it). */
+  private arrivalCount = 0;
   private workEl: Element | null = null;
   private cleanups: (() => void)[] = [];
   /** Whether the last frame had anything in motion beyond the ambient; an idle sky draws less often. */
@@ -304,6 +312,9 @@ export class SkyEngine {
     this.workStop?.();
     this.workStop = null;
     this.workEl = null;
+    this.arrivalStop?.();
+    this.arrivalStop = null;
+    this.scene.arrival = null;
     this.scene.work = IDLE_WORK;
     this.scene.focus = [];
     this.scene.reveals = [];
@@ -482,6 +493,11 @@ export class SkyEngine {
     this.signals.publish();
     recordFrame(this.stats, performance.now() - t0);
     if (!this.drawn) this.firstFrame();
+    // The galaxy is over: stop watching its bar.
+    if (!scene.arrival && this.arrivalStop) {
+      this.arrivalStop();
+      this.arrivalStop = null;
+    }
     // The last step of the slow-device step-down: the sky stands still from here on.
     if (level !== scene.quality.level && scene.quality.level >= 3) {
       queueMicrotask(() => {
@@ -847,6 +863,23 @@ export class SkyEngine {
     }
   };
 
+  // ---------------------------------------------------------------- the arrival at Nebula
+
+  /**
+   * The first arrival at Nebula in a session (MOTION.md §9a): the dust turns round `el` (the
+   * composer's bar) and closes to a ring on its edge, and the field turns with it. Nothing under
+   * reduced motion or on a still sky. An event: call it once, when the composer has landed.
+   */
+  readonly arrive = (el: Element | null): void => {
+    if (!el || !this.boxes || this.scene.still) return;
+    this.arrivalStop?.();
+    const { record, stop } = this.boxes.watch(el);
+    this.arrivalStop = stop;
+    this.scene.arrival = createArrival(record, this.scene.dust.n, this.scene.time);
+    this.arrivalCount++;
+    this.busy = true;
+  };
+
   // ---------------------------------------------------------------- debug
 
   private readonly debug: SkyDebug = {
@@ -897,6 +930,19 @@ export class SkyEngine {
       photos: this.photoViews.length,
       travel: this.scene.travel.to,
     }),
+    arrival: () => {
+      const a = this.scene.arrival;
+      const count = this.arrivalCount;
+      if (!a) return { phase: null, turnDeg: 0, zoom: 1, since: 0, count };
+      return { phase: a.at < 0 ? "wait" : a.phase, turnDeg: (a.turn.x * 180) / Math.PI, zoom: a.zoom.x, since: a.at < 0 ? 0 : this.scene.time - a.at, count };
+    },
+    dust: () => {
+      const { dust, viewW, viewH } = this.scene;
+      const n = Math.min(dust.n, Math.round((viewW * viewH) / DUST.area));
+      const out: number[] = [];
+      for (let i = 0; i < n; i++) out.push(dust.x[i]!, dust.y[i]!);
+      return out;
+    },
   };
 
   private exposeDebug(): void {

@@ -183,6 +183,18 @@ export function buildField(seed: number = FIELD.seed, n: number = FIELD.maxStars
   return field;
 }
 
+/**
+ * A turn and a dolly of the whole field about one point (the arrival at Nebula, MOTION.md §9a):
+ * `cos` and `sin` of the angle, worked out once a frame, and the scale.
+ */
+export interface FieldSpin {
+  x: number;
+  y: number;
+  cos: number;
+  sin: number;
+  zoom: number;
+}
+
 /** Where the sky is this frame: everything a star needs to find its place. */
 export interface FieldPose {
   viewW: number;
@@ -203,6 +215,8 @@ export interface FieldPose {
   twinkle: boolean;
   /** 0 to 1: the sky fading in behind the content. */
   fade: number;
+  /** The arrival's turn about the bar, while it lasts; absent or null otherwise. */
+  spin?: FieldSpin | null;
 }
 
 /**
@@ -219,6 +233,13 @@ export function placeStar(field: Field, i: number, pose: FieldPose, out: [number
   if (zoom !== 1) {
     x = pose.viewW / 2 + (x - pose.viewW / 2) * zoom;
     y = pose.viewH / 2 + (y - pose.viewH / 2) * zoom;
+  }
+  const spin = pose.spin;
+  if (spin) {
+    const dx = x - spin.x;
+    const dy = y - spin.y;
+    x = spin.x + (dx * spin.cos - dy * spin.sin) * spin.zoom;
+    y = spin.y + (dx * spin.sin + dy * spin.cos) * spin.zoom;
   }
   out[0] = x;
   out[1] = y;
