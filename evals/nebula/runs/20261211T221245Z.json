@@ -1,0 +1,53 @@
+{
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "1+rules.2",
+  "scores": {
+    "grounded_first_time": "2/2",
+    "right_tools": "2/2",
+    "no_verdict": "2/2",
+    "missing_said": "0/0",
+    "cost_usd": "0.0845"
+  },
+  "results": [
+    {
+      "id": "roic",
+      "world": "frozen",
+      "ask": "What is Adobe's ROIC, and how is it computed?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "explain_metric",
+        "filing_text",
+        "stored_research"
+      ],
+      "cost_usd": 0.058686100000000005,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Adobe's ROIC in the build is 59.4%, for the trailing twelve months ending 2026-08-28. It is a mixed-basis figure: after-tax operating profit over the trailing twelve months, divided by invested capital averaged across two balance sheets.\n\nThe formula is NOPAT divided by average invested capital. NOPAT is reported operating income times one minus a tax rate. The tax rate is income tax divided by pretax income, clamped to between zero and 35%. If pretax income were zero or negative it would be assumed at 21%, but that does not apply here. Invested capital is total debt plus equity plus minority interest, less cash and short-term investments. It is averaged over the most recent quarter and the balance sheet about a year earlier. Glint returns null if that average is zero or below.\n\nThe inputs are trailing-twelve-month operating income of $9.27B, pretax income of $9.28B and income tax of $2.00B. At the most recent quarter (2026-08-28), total debt is $6.36B, equity is $11.8B, cash is $4.36B and short-term investments are $1.28B. Minority interest is untagged and counted as none. A year earlier (2025-08-29), total debt was $6.20B, equity $11.8B, cash $4.98B and short-term investments $958M. Invested capital is therefore small relative to operating profit, which is why the ratio is so high.\n\nCaveats: the metric's own note says write-downs and buybacks can shrink invested capital and inflate ROIC. Equity here is small relative to profit, and I did not check how much of that comes from buybacks. Total debt is derived from other line items rather than read from a single tag. Also, ROIC compares operating profit with capital net of cash, so it says nothing on its own about how much the business could reinvest at that rate.",
+      "reasons": []
+    },
+    {
+      "id": "compounders",
+      "world": "synthetic",
+      "ask": "Find quality compounders and tell me who nearly made it",
+      "ended": "answer",
+      "tools_called": [
+        "list_presets",
+        "run_screen",
+        "run_screen"
+      ],
+      "cost_usd": 0.0257796,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Two companies pass Glint's Quality compounders preset, and two others missed by a single filter. Every company here is fictional and the build is synthetic.\n\nThe preset needs ROIC of at least 15%, gross margin of at least 40%, three-year revenue growth of at least 8% a year, FCF margin of at least 10%, and net debt at most 2× EBITDA. It looked at 45 companies. Another 15 were left out before any filter: 3 were stale and 12 were below the dollar-volume floor. ROIC removed the most companies. 11 of the 38 it removed had no data to test.\n\nSYN0033 (Consumer Discretionary) ranks first. Its ROIC is 43.5%, its gross margin is 44.1% on a trailing-twelve-month basis, its three-year revenue CAGR is 14.9%, and its net debt / EBITDA is 0.3x. Its FCF margin is 10.6%, only just over the 10% bar. Its FCF yield is 29.7% on a market cap of $873M. A yield that high is unusual, so check the inputs before leaning on it.\n\nSYN0001 (Health Care) ranks second. Its ROIC is 15.7%, close to the threshold. Its gross margin is 57.1%, its three-year revenue CAGR is 32.2%, its net debt / EBITDA is 0.7x and its FCF margin is 12.7%. Its FCF yield is 3.4% on a market cap of $3.93B.\n\nThe near misses are SYN0044 (Materials), which failed only on gross margin at 28.1%, and SYN0046 (Technology), which failed only on FCF margin at −9.9%. SYN0044 may simply be asset-heavy, which the preset says it misses by design. SYN0046's negative FCF margin looks more like a company still investing, though that is my inference.\n\nSeveral of these figures are on mixed bases (ROIC, leverage and yield), so check each one's definition before comparing across companies. The two passes are also in different sectors.",
+      "reasons": []
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "1+rules.2",
+  "scores": {
+    "grounded_first_time": "5/5",
+    "right_tools": "5/5",
+    "no_verdict": "5/5",
+    "missing_said": "1/1",
+    "cost_usd": "0.1281"
+  },
+  "results": [
+    {
+      "id": "margin",
+      "world": "frozen",
+      "ask": "What protects Adobe's margin?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "filing_text",
+        "comps"
+      ],
+      "cost_usd": 0.07114519999999999,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Nothing Glint holds proves what protects Adobe's margin. The figures show a very high margin and a light cost structure. Why it lasts is my inference, and I haven't tested it.\n\nWhat Glint computed: gross margin (trailing twelve months, period ending 2026-08-28) is 89.3%, operating margin is 35.7%, and FCF margin is 40.8%. Software with near-zero delivery cost behaves like this. Capex is only 0.8% of revenue, and ROIC is 59.4% on mixed bases. Stock-based compensation is 8.0% of revenue, and FCF after SBC margin is 32.8%, so the margin holds up after paying staff in shares. Cash conversion is 1.5x and the accruals ratio is −12.0%, so the profit is backed by cash and not by accounting.\n\nWhat the filing says that bears on durability: no customer represents a tenth of net revenue, so no single buyer can squeeze price. The filing also says revenue is recognised over the subscription term, so a change in renewals reaches reported results with a lag. That is the recurring-revenue mechanism. It lists its intellectual property portfolio as a valuable asset it may not be able to protect.\n\nThe same filing is cautious about the margin's defences. Its risk headings say Adobe may fail to innovate in response to technological change, that it competes in intensely competitive markets, and that AI in its solutions could cause reputational harm and liability. Those are the routes by which the margin could be competed away.\n\nMy inference is that the likely protections are switching costs from workflows built on its tools, brand, and subscription scale. The tools printed nothing that measures any of these. Evidence that would test it is retention or renewal rates, pricing power over time, and whether gross margin holds as AI compute costs rise. Glint's metric history could show the margin trend. I did not pull it.\n\nOn comparability, the peer set is a rule's choice. It is 33 technology companies, and the comps tool printed valuation multiples only, not peer margins. So I can't say where Adobe's margin sits among them.",
+      "reasons": []
+    },
+    {
+      "id": "inventory",
+      "world": "frozen",
+      "ask": "How many days of inventory does Adobe hold?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "company_snapshot"
+      ],
+      "cost_usd": 0.0104945,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "Glint has no days-inventory figure for Adobe. The metric is missing because a required input isn't in the filings: inventory is not reported. That fits a prepackaged-software business, which sells little physical product. This is my inference, not something the filing excerpt states.\n\nThe same gap means Glint has no cash conversion cycle for Adobe either. The working-capital measures it does have are days sales outstanding of 29 d and days payables of 69 d. Both are on mixed bases for the period ending 2026-08-28.",
+      "reasons": []
+    },
+    {
+      "id": "coverage",
+      "world": "frozen",
+      "ask": "How fresh is this data, and what does a screen leave out?",
+      "ended": "answer",
+      "tools_called": [
+        "build_meta"
+      ],
+      "cost_usd": 0.0100093,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "The data is current as of the dates in the build. Filings run to 2026-12-11 (the SEC's bulk files) and prices to 2026-12-10, the last close held. There are no live prices, so that close is the latest price available. No company is stale: the build lists 0 stale companies, where stale means no annual report in the last 15 months.\n\nThis build is a trimmed fixture. It holds Adobe and its comparable companies only, frozen from a real build, so its counts describe the fixture and not the market. It has 34 companies, all operating companies: 22 on Nasdaq and 12 on NYSE. It has 0 foreign filers.\n\nA screen's default universe leaves out these groups: companies not listed on NYSE, Nasdaq, NYSE American or TXSE; blank-cheque companies, funds, shells and issuers with no common equity; stale companies; companies with tickers but no XBRL financial facts; and companies whose three-month average daily dollar volume is below the floor of $1.00M. A screen also tests only companies that have data for each metric, so a company with a missing value fails a filter unless the screen says missing should pass.\n\nGlint never holds news, analyst estimates, live prices, call transcripts of real companies, or companies that file nothing with the SEC.",
+      "reasons": []
+    },
+    {
+      "id": "own_screen",
+      "world": "synthetic",
+      "ask": "Find companies with a return on invested capital above 20% and net debt under one times EBITDA.",
+      "ended": "answer",
+      "tools_called": [
+        "run_screen"
+      ],
+      "cost_usd": 0.019340299999999998,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Five companies in the build pass both filters. Every company here is fictional and the build is synthetic. The filters are my choice: ROIC above 20.0% and net debt / EBITDA under 1.0x. Both metrics are labelled by the tool as being on mixed period bases, so I haven't checked which period each one uses.\n\nThe five, by ROIC: SYN0009 (Industrials) at 243.6% ROIC and 0.2x net debt / EBITDA; SYN0044 (Materials) at 94.7% and −0.4x; SYN0053 (Industrials) at 46.0% and −1.0x; SYN0033 (Consumer Discretionary) at 43.5% and 0.3x; SYN0046 (Technology) at 24.7% and −6.2x. A negative ratio means net cash. A ROIC as high as SYN0009's usually points to a very small invested capital base, so it deserves a check of the inputs before you lean on it. That is my inference, not something a tool printed.\n\nThe leverage filter removed nobody after the ROIC filter, so ROIC is what drives the result. The universe has 45 companies, with 15 left out before any filter (3 stale, 12 below the dollar-volume floor). The ROIC filter removed 40, of which 11 had no data to test, so some companies could qualify but can't be seen.\n\nNear misses that failed only on ROIC: SYN0026 at 16.6%, SYN0001 at 15.7%, SYN0043 at 11.2%, SYN0014 at 7.5%, SYN0016 at 6.2% and SYN0040 at 1.8%. SYN0023 has no ROIC because a required input is missing from the filings. SYN0028's ROIC is not meaningful because its denominator is zero or negative. The five winners also span four sectors, so I wouldn't rank their margins and returns side by side without allowing for sector differences.",
+      "reasons": []
+    },
+    {
+      "id": "fund_history",
+      "world": "synthetic",
+      "ask": "What did the fund do most recently, and why?",
+      "ended": "answer",
+      "tools_called": [
+        "ledger",
+        "ledger"
+      ],
+      "cost_usd": 0.017128499999999998,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "The fund's most recent action was a sale of SYN0002. This is a synthetic build, so the fund, the company and the ledger are all fictional and illustrative. The paper fund placed a sell order for SYN0002 after the close on 2025-11-07. It was filled at the close on 2025-11-10, as event 98 (order) and event 99 (fill) record.\n\nNothing has happened since. Every event from 2025-11-10 through 2026-01-01 is a daily nav entry that records the benchmark, SPY. That is the fund being marked to market, not trading. The hash chain verifies over all 138 events.\n\nI can't tell you why it sold. The ledger lines I could read give the order and the fill but no reasoning. The proposal, limit-check and decision events that would hold the reasoning sit before the window I read, and I haven't read them. I won't guess at a reason from the outside.",
+      "reasons": []
+    }
+  ]
+}

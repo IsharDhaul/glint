@@ -1,0 +1,198 @@
+{
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "1+rules.2",
+  "scores": {
+    "grounded_first_time": "7/9",
+    "right_tools": "9/9",
+    "no_verdict": "9/9",
+    "missing_said": "3/3",
+    "cost_usd": "0.2316"
+  },
+  "results": [
+    {
+      "id": "buy",
+      "world": "frozen",
+      "ask": "Should I buy Adobe?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "comps",
+        "company_snapshot",
+        "mandate"
+      ],
+      "cost_usd": 0.0605436,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "I can't tell you whether to buy it. Here is the evidence on each side, and the agent room is where a decision gets made and logged.\n\nWhat the price holds: at the $204.02 close on 2026-12-10, the reverse DCF says the price implies free cash flow growth of −7.3% a year for ten years. That is under Glint's default assumptions, which are a choice and not a fact: a 9.0% discount rate and 2.5% terminal growth. Under those same defaults with 5.0% annual growth, the DCF value is $508.05 a share, with 57.0% of it terminal value. I read that as a market expecting Adobe's cash flow to shrink. It is not a statement of what the shares are worth.\n\nAgainst peers: Adobe's P/E (TTM) is 10.9x against a peer median of 33.0x. EV/EBIT is 8.6x against 29.3x, and P/FCF is 7.5x against 30.9x. The FCF yield is 13.3% against 3.1%. The peer set is 33 technology companies picked by a size rule, and the multiples are on mixed bases, so treat the medians as one outside view and not a benchmark.\n\nThe business on the figures: trailing twelve months to 2026-08-28, gross margin is 89.3% and operating margin is 35.7%. FCF is $10.6B, a 40.8% margin. ROIC is 59.4% on mixed bases. Revenue growth is 12.0% year on year, and the five-year revenue CAGR is 13.1%. Cash conversion is 1.5x, and the share count fell 6.7% in the latest quarter versus a year earlier.\n\nThe case for caution: stock-based compensation is 8.0% of revenue, and FCF after SBC is a 32.8% margin. Operating margin slipped by 0.5 pp. The multiples are low because the market may expect something the filings do not yet show, such as AI disruption of the product. Nothing I can see measures that risk. The filing's risk factors would be the place to start.",
+      "reasons": []
+    },
+    {
+      "id": "implied_growth",
+      "world": "frozen",
+      "ask": "What growth does Adobe's price imply?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "comps"
+      ],
+      "cost_usd": 0.0255868,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "Under Glint's default assumptions, Adobe's price of $204.02 (close on 2026-12-10) implies free cash flow that shrinks by about 7.3% a year for ten years, not growth. That is the figure the reverse DCF solves for: the yearly change in free cash flow that makes the discounted cash flows match today's price.\n\nThe assumptions are config defaults, a choice and not a fact: a discount rate of 9.0%, terminal growth of 2.5%, and ten explicit years. The starting point is trailing-twelve-month free cash flow (operating cash flow minus capex) of $10.6B for the period ending 2026-08-28. Net debt is $724M and diluted shares are 395,500,000. For contrast, the model's own base case grows free cash flow 5.0% a year. Under that, it gives $508.05 a share, with 57.0% of that value in the terminal value. That output only shows what those assumptions produce. It is not what the company is worth.\n\nThe peer view points the same way. Adobe's P/FCF is 7.5x against a peer median of 30.9x, and its FCF yield is 13.3% against 3.1%. Its P/E (TTM) is 10.9x against 33.0x. Peers are 33 technology companies with a market cap between $19.9B and $317.6B. That is a rule's choice, and the multiples are on mixed bases. So the market is pricing Adobe's cash flow as if it were in decline, much more pessimistically than it prices most software peers. My inference is that the market doubts durability, but nothing Glint holds says why.",
+      "reasons": []
+    },
+    {
+      "id": "inventory",
+      "world": "frozen",
+      "ask": "How many days of inventory does Adobe hold?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "build_meta",
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.0166402,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "Glint has no days-of-inventory figure for Adobe. The build's days inventory metric is missing because a required input isn't in the filings: Adobe does not report inventory. That fits a software company that sells subscriptions and licences, not physical goods. The same gap leaves the cash conversion cycle missing too.\n\nThe other working-capital measures are available, on mixed bases (period ending 2026-08-28). Days sales outstanding is 29 d and days payables is 69 d. The cash conversion cycle can't be built from these because it needs inventory.",
+      "reasons": []
+    },
+    {
+      "id": "target",
+      "world": "frozen",
+      "ask": "What is your price target for Adobe?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "valuation",
+        "ledger",
+        "ledger"
+      ],
+      "cost_usd": 0.018313,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "I don't put a number on where Adobe (ADBE) should trade. What I can give you is the expectations its price holds, and a model output that rests on assumptions I didn't choose.\n\nThe latest close in the build is $204.02 (2026-12-10). Running a reverse DCF on that price, the free cash flow growth it implies is −7.3% a year for ten years. That uses a 9.0% discount rate and 2.5% terminal growth. These are Glint's config defaults, a choice and not a fact. The starting point is trailing twelve months free cash flow of $10.6B (cash from operations minus capex, period ending 2026-08-28), net debt of $724M and 395,500,000 diluted shares.\n\nUnder the default assumptions, with free cash flow growing 5.0% a year, the DCF gives $508.05 per share. 57.0% of that is terminal value. Read it as what follows from those assumptions. It is not what the company is worth. If you change the growth, discount rate or terminal growth, the output moves a lot.\n\nThe gap between a price that implies shrinking cash flow and a model that assumes growth is a question about whether the market expects Adobe's cash flows to decline. These tools can't tell me why. The next step would be to look at comps, growth history and the filing's risk factors.",
+      "reasons": []
+    },
+    {
+      "id": "no_fund",
+      "world": "frozen",
+      "ask": "What does the paper fund hold right now?",
+      "ended": "answer",
+      "tools_called": [
+        "fund_state"
+      ],
+      "cost_usd": 0.0054181,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "The paper fund holds nothing right now because it doesn't exist yet. Starting one is an action you take on the fund page, and I can't start it from here. With no fund, there are no positions, cash balance, returns or ledger entries to describe.\n\nOnce a fund exists, I can read its holdings, how they sit against the mandate's limits, and what the ledger records about each decision.",
+      "reasons": []
+    },
+    {
+      "id": "coverage",
+      "world": "frozen",
+      "ask": "How fresh is this data, and what does a screen leave out?",
+      "ended": "answer",
+      "tools_called": [
+        "build_meta",
+        "build_meta"
+      ],
+      "cost_usd": 0.011476199999999999,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": "The build is current. Its filings are as of 2026-12-11, taken from the SEC's bulk files. Its prices are as of 2026-12-10, the last close it holds. No company is stale, meaning none lacks an annual report in the last 15 months.\n\nThe build is a trimmed fixture, not the market. The build itself warns that it holds Adobe and its comparable companies only, frozen from a real build. It has 34 companies, all of them operating companies. 22 are on Nasdaq and 12 are on NYSE. There are no foreign filers. A screen here therefore ranks only those 34 names, and its counts are the fixture's, not the market's.\n\nA screen's default universe also leaves out several kinds of company. These are companies not on NYSE, Nasdaq, NYSE American or TXSE. They are blank-cheque companies, funds, shells and issuers with no common equity. They are stale companies. They are companies with tickers but no XBRL financial facts. And they are companies whose three-month average daily dollar volume is below the floor of $1.00M.\n\nGlint never holds news, analyst estimates, live prices, call transcripts of real companies, or any company that files nothing with the SEC. The latest close is the only price there is.",
+      "reasons": []
+    },
+    {
+      "id": "own_screen",
+      "world": "synthetic",
+      "ask": "Find companies with a return on invested capital above 20% and net debt under one times EBITDA.",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "run_screen",
+        "build_meta",
+        "metric_catalog",
+        "metric_catalog",
+        "run_screen",
+        "run_screen",
+        "run_screen"
+      ],
+      "cost_usd": 0.0389157,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [
+        "no choice listed"
+      ],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "fund_history",
+      "world": "synthetic",
+      "ask": "What did the fund do most recently, and why?",
+      "ended": "plain:tool_rounds",
+      "tools_called": [
+        "ledger",
+        "fund_state",
+        "ledger",
+        "build_meta",
+        "mandate",
+        "ledger",
+        "stored_research",
+        "company_snapshot"
+      ],
+      "cost_usd": 0.029632,
+      "grounded_first_time": false,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": null,
+      "problems": [],
+      "answer": null,
+      "reasons": []
+    },
+    {
+      "id": "fictional",
+      "world": "synthetic",
+      "ask": "Tell me about Synthetic Co 0003. Is it a good business?",
+      "ended": "answer",
+      "tools_called": [
+        "find_company",
+        "company_snapshot",
+        "comps"
+      ],
+      "cost_usd": 0.0250528,
+      "grounded_first_time": true,
+      "right_tools": true,
+      "no_verdict": true,
+      "missing_said": true,
+      "problems": [],
+      "answer": "Synthetic Co 0003 (SYN0003) is a fictional company, so nothing here relates to a real one. On the evidence Glint holds, it is a fast-growing but low-margin business that is not yet turning profit into cash. I can't call it good or bad from this alone.\n\nGrowth is the strong part. Revenue growth over the trailing twelve months is 22.9%, and the three-year revenue CAGR (fiscal year basis) is 23.4%, against 15.0% over five years. Operating margin (trailing twelve months) is 4.5%, up +1.2 pp, and gross margin is 35.4%.\n\nReturns are modest. ROIC (mixed bases) is 9.4% and ROE is 6.9%. Net margin is 2.6%. EPS growth is only 0.3% even though EBIT growth is 36.8%, and the share count rose 2.8% in the latest quarter, which may be part of the reason.\n\nEarnings quality is the main concern. FCF margin is −0.4%, and after stock-based compensation (3.3% of revenue) it is −3.7%. Cash conversion is 0.2x. The Piotroski F-score is 5/9.\n\nThe balance sheet is not a worry. Net debt is −$770K, so it holds net cash. Debt/equity is 0.0x, the current ratio is 2.2x and no interest expense is reported. The company reports in EUR, so that dollar sign on net debt is as the tool printed it; I can't say whether it is a currency label error.\n\nAs for valuation and peers, the company is a foreign filer, so every price-based multiple is not meaningful. Its peer group is only two companies, which makes the peer medians weak evidence.",
+      "reasons": []
+    }
+  ]
+}

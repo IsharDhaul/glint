@@ -62,7 +62,9 @@ Full spec: docs/SPEC.md · Worktree rules: docs/worktrees/README.md · Status: d
 | glint fund run | one agent-room run over the fund's saved screens | live |
 | glint fund review [--dry-run] | review each holding that is due (a week since the last look, a filing no look has read, a 2σ close, an exit trigger or the drawdown brake coming near), at most `reviews.max_per_session` a session: hold by default, and a trade needs evidence newer than the last look and stops at your decision (about $0.06 a hold); --dry-run lists what is due and why, with no model call and nothing written | live |
 | make eval-agents | agent eval set (manual, costs money) | live |
+| make eval-nebula | Nebula's chat eval set: twenty questions on the frozen Adobe world and the synthetic build, four scores (manual, costs money, about $0.50) | live |
 | glint evidence TICKER --since DATE [--json] [--no-llm] / glint evidence eval [--limit N] | filings since a date as evidence items by id (accession + offsets), each with the session it is available from: 10-K/10-Q/8-K (items 2.02, 7.01, 8.01), the 8-K press release, risk headings added or removed against the previous 10-K, guidance sentences quoted verbatim with the fast model's label (a choice; about $0.002 a release) / score the labels on 20 real releases labelled by Claude, not yet reviewed by a person (evals/evidence; costs money) | live |
+| glint nebula ask "QUESTION" [--model ID] [--effort LEVEL] [--chat ID] / glint nebula chats | ask Nebula in a saved chat: each step as it is stored (the read-only tool it called and what came back), then the answer with its cited figures and their accessions, or why there is none; a reply stops at `budget.run_usd` (about $0.02 to $0.07 on Sonnet 5.5 at medium) and costs nothing without a key / list the saved chats | live |
 
 ## Conventions
 - Percentages are fractions everywhere (0.15). pp stored as fractions. Multiples are x.

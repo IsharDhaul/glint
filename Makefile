@@ -10,7 +10,7 @@ DEV_API_PORT := $(or $(GLINT_API_PORT),$(call dotenv,GLINT_API_PORT),8000)
 DEV_WEB_PORT := $(or $(PORT),$(call dotenv,PORT),3000)
 
 .PHONY: setup check test perf e2e contracts docs dev dev-api dev-web fixtures synthetic \
-	schedule-install schedule-remove eval-agents
+	schedule-install schedule-remove eval-agents eval-nebula
 
 setup:  ## uv sync + npm ci
 	$(ENGINE) uv sync
@@ -35,6 +35,9 @@ perf:  ## timing budgets (CI runs these; locally, run on a quiet machine)
 
 eval-agents:  ## agent eval set on the live model: costs money, run by hand (WT-33)
 	$(ENGINE) uv run python ../evals/agents/run.py
+
+eval-nebula:  ## Nebula's chat eval set on the live model: costs money, run by hand (WT-71)
+	$(ENGINE) uv run python ../evals/nebula/run.py
 
 e2e:  ## Playwright against mock mode (needs `npx playwright install chromium` once)
 	$(WEB) npx playwright test

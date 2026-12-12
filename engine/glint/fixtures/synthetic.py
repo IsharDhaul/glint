@@ -978,6 +978,10 @@ def run(
         from glint.research import lab_mock  # noqa: PLC0415  (same cycle as the room mock)
 
         lab_mock.export_mocks(mocks_dir)
+        # WT-71: Nebula's recorded chats, replayed through the loop (web/mocks/nebula.json)
+        from glint.nebula import mock as nebula_mock  # noqa: PLC0415  (same cycle as the room)
+
+        nebula_mock.export_mocks(mocks_dir)
         # WT-51: three presets saved and run on four builds, and two watchlists (saved.json)
         from glint.user import mock as saved_mock  # noqa: PLC0415  (user.repos imports the api)
 

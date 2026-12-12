@@ -1,0 +1,674 @@
+{
+  "format": 1,
+  "note": "recorded live",
+  "request": {
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<context>\nBuild 20261211T091610Z. Filings as of 2026-12-11; prices as of 2026-12-10, the last close the build holds. Treat these dates as now.\nNo paper fund exists yet.\n</context>",
+            "type": "text"
+          },
+          {
+            "text": "What protects Adobe's margin?",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TcCrHtTyy4NSiYMiLPyViE",
+            "input": {
+              "query": "Adobe"
+            },
+            "name": "find_company",
+            "type": "tool_use"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "content": "Companies matching 'Adobe', best match first:\n- ADBE: Adobe; sector Technology; Nasdaq; kind operating",
+            "tool_use_id": "toolu_01TcCrHtTyy4NSiYMiLPyViE",
+            "type": "tool_result"
+          },
+          {
+            "text": "Rounds left in this reply: seven. Answer as soon as the question is covered.",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01FZmKg8jkfTuQ8dBykCW52K",
+            "input": {
+              "categories": [
+                "profitability",
+                "quality",
+                "efficiency"
+              ],
+              "ticker": "ADBE"
+            },
+            "name": "company_snapshot",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_013NfwEqZPTAF4mAbcNsRXXs",
+            "input": {
+              "ticker": "ADBE"
+            },
+            "name": "filing_text",
+            "type": "tool_use"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01GNBaG5JxxubSNertZsmeWx",
+            "input": {
+              "ticker": "ADBE"
+            },
+            "name": "comps",
+            "type": "tool_use"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "content": "Adobe (ADBE); sector Technology; Nasdaq.\nIndustry (SIC): Services-Prepackaged Software.\nFiscal year ends Nov 27. Latest annual report dated 2026-01-15; latest quarterly report dated 2026-09-22.\n\nProfitability:\n[f1] Gross margin (trailing twelve months, period ending 2026-08-28): 89.3%; accession 0000796343-26-000156; metric id gross_margin\n[f2] Operating margin (trailing twelve months, period ending 2026-08-28): 35.7%; accession 0000796343-26-000156; metric id operating_margin\n[f3] EBITDA margin (trailing twelve months, period ending 2026-08-28): 38.6%; note: uses derived input: ebitda_ttm; accession 0000796343-26-000156; metric id ebitda_margin\n[f4] Net margin (trailing twelve months, period ending 2026-08-28): 28.0%; accession 0000796343-26-000156; metric id net_margin\n[f5] FCF margin (trailing twelve months, period ending 2026-08-28): 40.8%; note: uses derived input: fcf_ttm; accession 0000796343-26-000156; metric id fcf_margin\n[f6] ROE (mixed bases, period ending 2026-08-28): 61.9%; accession 0000796343-26-000156; metric id roe\n[f7] ROA (mixed bases, period ending 2026-08-28): 24.8%; accession 0000796343-26-000156; metric id roa\n[f8] ROIC (mixed bases, period ending 2026-08-28): 59.4%; note: uses derived input: total_debt_mrq, minority_interest_mrq (not tagged, counted as none), total_debt_mrq_1y, minority_interest_mrq_1y (not tagged, counted as none); accession 0000796343-26-000156; metric id roic\n[f9] Return on capital (Greenblatt) (mixed bases, period ending 2026-08-28): n/m (Not meaningful: the denominator is zero or negative. net working capital + net PP&E ≤ 0); accession 0000796343-26-000156; metric id greenblatt_roc\n[f10] Cash conversion (trailing twelve months, period ending 2026-08-28): 1.5x; accession 0000796343-26-000156; metric id cash_conversion\n[f11] SBC / revenue (trailing twelve months, period ending 2026-08-28): 8.0%; accession 0000796343-26-000156; metric id sbc_to_revenue\n[f12] FCF after SBC margin (trailing twelve months, period ending 2026-08-28): 32.8%; note: uses derived input: fcf_ttm; accession 0000796343-26-000156; metric id fcf_after_sbc_margin\n\nEfficiency:\n[f13] Asset turnover (mixed bases, period ending 2026-08-28): 0.9x; accession 0000796343-26-000156; metric id asset_turnover\n[f14] Days sales outstanding (mixed bases, period ending 2026-08-28): 29 d; accession 0000796343-26-000156; metric id dso\n[f15] Days inventory (mixed bases, period ending 2026-08-28): — (A required input isn't in the filings. inventory_mrq: inventory is not reported); accession 0000796343-26-000156; metric id dio\n[f16] Days payables (mixed bases, period ending 2026-08-28): 69 d; accession 0000796343-26-000156; metric id dpo\n[f17] Cash conversion cycle (mixed bases, period ending 2026-08-28): — (A required input isn't in the filings. inventory_mrq: inventory is not reported); accession 0000796343-26-000156; metric id cash_conversion_cycle\n[f18] Capex / revenue (trailing twelve months, period ending 2026-08-28): 0.8%; accession 0000796343-26-000156; metric id capex_to_revenue\n[f19] Capex / D&A (trailing twelve months, period ending 2026-08-28): 0.3x; accession 0000796343-26-000156; metric id capex_to_dna\n\nQuality:\n[f20] Piotroski F-score (fiscal year, period ending 2025-11-28): 7/9; accession 0000796343-26-000156; metric id piotroski_f\n[f21] Accruals ratio (Sloan-style) (mixed bases, period ending 2026-08-28): −12.0%; accession 0000796343-26-000156; metric id accruals_ratio\n[f22] Payout ratio (trailing twelve months, period ending 2026-08-28): 0.0%; note: uses derived input: dividends_paid_ttm (not tagged; cash-flow statement filed, counted as none); accession 0000796343-26-000156; metric id payout_ratio\n[f23] FCF payout (trailing twelve months, period ending 2026-08-28): 0.0%; note: uses derived input: dividends_paid_ttm (not tagged; cash-flow statement filed, counted as none), fcf_ttm; accession 0000796343-26-000156; metric id fcf_payout_ratio\n[f24] No dividend cut (5y) (fiscal year): — (A required input isn't in the filings. dps_declared_fy0: dps_declared is not reported); metric id dps_no_cut_5y\n\nFormulas and inputs: explain_metric. Each metric's history: metric_history. A figure's accession is the filing filed last for the latest period its inputs cover.",
+            "tool_use_id": "toolu_01FZmKg8jkfTuQ8dBykCW52K",
+            "type": "tool_result"
+          },
+          {
+            "content": "ADBE’s latest annual report: form 10-K, accession 0000796343-26-000003, filed 2026-01-15, for the period ending 2025-11-28.\nEverything in quotation marks below is the filing's own words, verbatim. Quote it as the filing's, and keep your own inference apart from it.\n\nWhat the company says it does:\n[e1] “Adobe’s mission is to empower everyone to create.” (section 1, adbe-20251128.htm, accession 0000796343-26-000003, characters 8,347 to 8,396)\n\nRisk factor headings, in the filing's order (indented: one risk in a group):\n  [e2] “We may be unsuccessful at innovating in response to rapid technological or industry changes to meet customer needs, which could cause our business and financial results to suffer materially.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 71,973 to 72,163)\n  [e3] “We participate in rapidly evolving and intensely competitive markets, and, if we do not compete effectively, our business and financial results could materially suffer.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 74,086 to 74,254)\n  [e4] “Issues relating to the development and use of AI in our solutions may result in reputational harm, liability and adverse business and financial results.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 77,043 to 77,195)\n  [e5] “If our reputation or our brands are damaged, our business and financial results may be adversely affected.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 81,681 to 81,787)\n  [e6] “We may not realize the anticipated benefits of acquisitions, investments or other strategic transactions, and they may disrupt our business and adversely affect our business and financial results.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 84,427 to 84,623)\n  [e7] “If we are unable to recruit and retain key personnel, our business may be harmed, and our hybrid work model may present challenges, which could adversely impact our business.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 88,788 to 88,962)\n  [e8] “Service interruptions or failures of our information technology systems or those of third parties may impair the availability of our solutions, which may expose us to liability, damage our reputation and harm our future financial results.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 90,783 to 91,021)\n  [e9] “Security incidents, improper access to or disclosure of our customers’ data or other cybersecurity incidents may harm our reputation and materially and adversely affect our business.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 94,446 to 94,628)\n  [e10] “If we are unable to develop, manage and maintain our sales channels, including our direct sales force, third-party distributors, and sales partners, or third-party relationships upon which we rely for critical business operations, our revenue and business may be adversely affected.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 101,532 to 101,814)\n  [e11] “We face various risks associated with operating as a multinational corporation, and global adverse economic and geopolitical conditions may harm our business and financial condition.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 105,144 to 105,326)\n  [e12] “Some of our enterprise solutions have extended and complex sales cycles, which may increase our costs and make our sales cycles unpredictable.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 108,895 to 109,037)\n  [e13] “We are, and may in the future become, subject to litigation, regulatory inquiries, investigations and other actions, which could result in an unfavorable outcome and have an adverse effect on our business, financial condition, results of operations and cash flows.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 111,403 to 111,667)\n  [e14] “We are subject to risks associated with compliance with laws and regulations globally, which may harm our business.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 114,359 to 114,474)\n  [e15] “Increasing regulatory focus on privacy and security issues and expanding laws and regulatory requirements could impact our business models and expose us to increased liability.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 116,898 to 117,074)\n  [e16] “Our intellectual property portfolio is a valuable asset and we may not be able to protect our intellectual property rights, including our source code, from infringement or unauthorized copying, use or disclosure.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 123,622 to 123,834)\n  [e17] “Changes in tax rules and regulations or interpretations thereof may adversely affect our effective tax rates.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 126,239 to 126,348)\n  [e18] “Contracting with government entities exposes us to additional risks inherent in the government procurement process.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 128,762 to 128,877)\n  [e19] “If there is a change in subscriptions or renewals in a reporting period, this could cause our financial results to suffer and may not be immediately reflected in our revenue and financial results for that period because we recognize revenue over the subscription term.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 130,669 to 130,937)\n  [e20] “We are subject to fluctuations in foreign currency exchange rates and may not be able to effectively hedge our exposure.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 132,861 to 132,981)\n  [e21] “If our goodwill or intangible assets become impaired, then we could be required to record a significant charge to earnings.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 134,003 to 134,126)\n  [e22] “Our existing and future debt obligations may adversely affect our financial condition and future financial results.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 134,752 to 134,867)\n[e23] “General Risk Factors” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 136,902 to 136,922)\n  [e24] “Catastrophic events, including events associated with climate change, may disrupt our business and adversely affect our financial condition and results of operations.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 136,923 to 137,089)\n  [e25] “Our stock price has been volatile and your investment could lose value.” (section 1A, adbe-20251128.htm, accession 0000796343-26-000003, characters 138,585 to 138,656)\n\nSentences about customers at a tenth of revenue or more:\n[e26] “For all periods presented, there were no customers that represented at least 10% of net revenue or that were responsible for over 10% of our trade receivables.” (section 8, adbe-20251128.htm, accession 0000796343-26-000003, characters 254,840 to 254,999)\nSentences with a dated expiry:\n[e27] “During fiscal 2024, we incurred a $1 billion termination fee which resulted from termination of the Figma transaction.” (section 7, adbe-20251128.htm, accession 0000796343-26-000003, characters 176,221 to 176,339)\n[e28] “Our effective tax rate for fiscal 2025 decreased by approximately two percentage points compared to fiscal 2024, primarily due to the impact of the Figma acquisition termination fee incurred in the prior year, which was not deductible for financial statement purposes, partially offset by a net tax expense related to stock-based compensation recorded in fiscal 2025 as compared to a net tax benefit related to stock-based compensation recorded in the prior year.” (section 7, adbe-20251128.htm, accession 0000796343-26-000003, characters 178,168 to 178,631)\n[e29] “We lease certain facilities and data centers under non-cancellable operating lease arrangements that expire at various dates through 2038.” (section 7, adbe-20251128.htm, accession 0000796343-26-000003, characters 191,982 to 192,120)\n[e30] “As of November 28, 2025, all contracts were set to expire at various dates through September 2027.” (section 7A, adbe-20251128.htm, accession 0000796343-26-000003, characters 196,292 to 196,390)\n[e31] “We also have one land lease that expires in 2091.” (section 8, adbe-20251128.htm, accession 0000796343-26-000003, characters 272,881 to 272,930)\n[e32] “We also had federal and state capital loss carryforwards of $1.13 billion, most of which will expire in 2029.” (section 8, adbe-20251128.htm, accession 0000796343-26-000003, characters 280,439 to 280,548)\n[e33] “The information required by this Item 10 of Form 10-K (other than the information set forth below) will be included under the captions “Director Nominees for Election for a One-Year Term Expiring in 2027”, “Proposal 1 – Election of Directors”, “Corporate Governance Guidelines & Codes of Business Conduct and Ethics”, and “Committees of the Board” in our 2026 Proxy Statement to be filed with the SEC in connection with the solicitation of proxies for Adobe’s 2026 Annual Meeting of Stockholders (“2026 Proxy Statement”) and is incorporated herein by reference.” (section 10, adbe-20251128.htm, accession 0000796343-26-000003, characters 332,801 to 333,362)\n[e34] “Termination Agreement, dated as of December 17, 2023, by and among Adobe Inc., Saratoga Merger Sub I, Inc., Saratoga Merger Sub II, LLC and Figma, Inc.” (section 15, adbe-20251128.htm, accession 0000796343-26-000003, characters 339,736 to 339,887)\n\nHow often the filing uses certain words (boilerplate sentences left out):\n- going concern: 0\n- material weakness: 1\n- restatement: 0\n- impairment: 25\n- goodwill: 20\n- litigation: 20\n- investigation: 12\n- covenant: 9\n- default: 3\n- tariff: 4\n- export control: 4\n- sanction: 6\n- China: 2\n- supply chain: 7\n- shortage: 0\n- cybersecurity: 36\n- restructuring: 0\n- layoff: 0\n- concentration: 3\n- inflation: 2\n- recession: 3\n- artificial intelligence: 2\n\nSections found: 1 ITEM 1. BUSINESS; 1A ITEM 1A. RISK FACTORS; 1B ITEM 1B. UNRESOLVED STAFF COMMENTS; 1C ITEM 1C. CYBERSECURITY; 2 ITEM 2. PROPERTIES; 3 ITEM 3. LEGAL PROCEEDINGS; 4 ITEM 4. MINE SAFETY DISCLOSURES; 5 ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES; 6 ITEM 6. [RESERVED]; 7 ITEM 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS; 7A ITEM 7A. QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK; 8 ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA; 9 ITEM 9. CHANGES IN AND DISAGREEMENTS WITH ACCOUNTANTS ON ACCOUNTING AND FINANCIAL DISCLOSURE; 9A ITEM 9A. CONTROLS AND PROCEDURES; 9B ITEM 9B. OTHER INFORMATION; 9C ITEM 9C. DISCLOSURE REGARDING FOREIGN JURISDICTIONS THAT PREVENT INSPECTIONS; 10 ITEM 10. DIRECTORS, EXECUTIVE OFFICERS AND CORPORATE GOVERNANCE; 11 ITEM 11. EXECUTIVE COMPENSATION; 12 ITEM 12. SECURITY OWNERSHIP OF CERTAIN BENEFICIAL OWNERS AND MANAGEMENT AND RELATED STOCKHOLDER MATTERS; 13 ITEM 13. CERTAIN RELATIONSHIPS AND RELATED TRANSACTIONS, AND DIRECTOR INDEPENDENCE; 14 ITEM 14. PRINCIPAL ACCOUNTANT FEES AND SERVICES; 15 ITEM 15. EXHIBITS, FINANCIAL STATEMENT SCHEDULES; 16 ITEM 16. FORM 10-K SUMMARY.",
+            "tool_use_id": "toolu_013NfwEqZPTAF4mAbcNsRXXs",
+            "type": "tool_result"
+          },
+          {
+            "content": "ADBE against comparable companies. How peers were chosen: Technology, SIC group 737, market cap $19.9B–$317.6B (1/4× to 4×): 33 peers\nThe peer set is a rule's choice, not a fact: a different rule gives different medians.\nPeers (33): ORCL (Oracle), CRWD (CrowdStrike Holdings), SHOP (Shopify), APP (AppLovin), CRM (Salesforce), ADP (Automatic Data Processing), NET (Cloudflare), SNOW (Snowflake), SNPS (Synopsys), NOW (ServiceNow), CDNS (Cadence Design Systems), INTU (Intuit), DDOG (Datadog), RBLX (Roblox), ADSK (Autodesk), XYZ (Block), VEEV (Veeva Systems), ZS (Zscaler), TTWO (Take Two Interactive Software), WDAY (Workday), OKTA (Okta), TEAM (Atlassian), VRSN (VeriSign), CTSH (Cognizant Technology Solutions), VRSK (Verisk Analytics), TWLO (Twilio), ZM (Zoom Communications), CRWV (CoreWeave), IOT (Samsara), U (Unity Software), RBRK (Rubrik), PTC (PTC), MDB (MongoDB).\n\nP/E (TTM) (pe_ttm), among 24 peers:\n[f25] ADBE P/E (TTM) (mixed bases): 10.9x\n[f26] Peer median, P/E (TTM) (mixed bases): 33.0x; rests on chosen assumptions: a choice, not a fact\n  ADBE’s place among those peers: higher than 8% of its peers (better is lower).\nEV/EBIT (ev_ebit), among 16 peers:\n[f27] ADBE EV/EBIT (mixed bases): 8.6x\n[f28] Peer median, EV/EBIT (mixed bases): 29.3x; rests on chosen assumptions: a choice, not a fact\n  ADBE’s place among those peers: higher than 6% of its peers (better is lower).\nEV/Sales (ev_sales), among 23 peers:\n[f29] ADBE EV/Sales (mixed bases): 3.1x\n[f30] Peer median, EV/Sales (mixed bases): 8.3x; rests on chosen assumptions: a choice, not a fact\n  ADBE’s place among those peers: higher than 9% of its peers (better is lower).\nP/FCF (p_fcf), among 27 peers:\n[f31] ADBE P/FCF (mixed bases): 7.5x\n[f32] Peer median, P/FCF (mixed bases): 30.9x; rests on chosen assumptions: a choice, not a fact\n  ADBE’s place among those peers: higher than 0% of its peers (better is lower).\nFCF yield (fcf_yield), among 29 peers:\n[f33] ADBE FCF yield (mixed bases): 13.3%\n[f34] Peer median, FCF yield (mixed bases): 3.1%; rests on chosen assumptions: a choice, not a fact\n  ADBE’s place among those peers: higher than 100% of its peers (better is higher).\n\nEach peer's own values:\n- ORCL: P/E (TTM) 15.5x; EV/EBIT —; EV/Sales —; P/FCF —; FCF yield −9.8%\n- CRWD: P/E (TTM) 2,501.9x (left out of the median: outside the usual range); EV/EBIT —; EV/Sales 41.3x; P/FCF 134.5x; FCF yield 0.7%\n- SHOP: P/E (TTM) 88.5x; EV/EBIT —; EV/Sales —; P/FCF 70.7x; FCF yield 1.4%\n- APP: P/E (TTM) 29.0x; EV/EBIT 24.6x; EV/Sales 19.1x; P/FCF —; FCF yield —\n- CRM: P/E (TTM) 14.0x; EV/EBIT 18.2x; EV/Sales 3.7x; P/FCF 9.3x; FCF yield 10.7%\n- ADP: P/E (TTM) 27.6x; EV/EBIT 19.9x; EV/Sales 5.7x; P/FCF —; FCF yield —\n- NET: P/E (TTM) —; EV/EBIT —; EV/Sales 43.0x; P/FCF 328.7x; FCF yield 0.3%\n- SNOW: P/E (TTM) —; EV/EBIT —; EV/Sales —; P/FCF 79.8x; FCF yield 1.3%\n- SNPS: P/E (TTM) 78.7x; EV/EBIT 113.7x; EV/Sales 9.7x; P/FCF 30.9x; FCF yield 3.2%\n- NOW: P/E (TTM) 57.4x; EV/EBIT 57.5x; EV/Sales 5.6x; P/FCF 17.5x; FCF yield 5.7%\n- CDNS: P/E (TTM) 59.1x; EV/EBIT 46.6x; EV/Sales 13.5x; P/FCF 46.3x; FCF yield 2.2%\n- INTU: P/E (TTM) 15.3x; EV/EBIT 12.3x; EV/Sales 3.5x; P/FCF 8.1x; FCF yield 12.3%\n- DDOG: P/E (TTM) 240.3x; EV/EBIT 606.4x; EV/Sales 13.7x; P/FCF 51.3x; FCF yield 1.9%\n- RBLX: P/E (TTM) —; EV/EBIT —; EV/Sales 8.1x; P/FCF 31.8x; FCF yield 3.1%\n- ADSK: P/E (TTM) 25.8x; EV/EBIT 23.9x; EV/Sales 6.3x; P/FCF 16.5x; FCF yield 6.1%\n- XYZ: P/E (TTM) 96.6x; EV/EBIT 35.7x; EV/Sales 1.7x; P/FCF 12.9x; FCF yield 7.8%\n- VEEV: P/E (TTM) 40.9x; EV/EBIT 33.3x; EV/Sales 10.2x; P/FCF —; FCF yield —\n- ZS: P/E (TTM) —; EV/EBIT —; EV/Sales 12.4x; P/FCF 50.3x; FCF yield 2.0%\n- TTWO: P/E (TTM) —; EV/EBIT —; EV/Sales 6.7x; P/FCF 431.4x; FCF yield 0.2%\n- WDAY: P/E (TTM) 32.0x; EV/EBIT 34.2x; EV/Sales 3.8x; P/FCF 13.3x; FCF yield 7.5%\n- OKTA: P/E (TTM) 91.8x; EV/EBIT —; EV/Sales —; P/FCF 34.5x; FCF yield 2.9%\n- TEAM: P/E (TTM) 364.6x; EV/EBIT —; EV/Sales —; P/FCF 19.4x; FCF yield 5.2%\n- VRSN: P/E (TTM) 34.0x; EV/EBIT —; EV/Sales —; P/FCF 28.2x; FCF yield 3.5%\n- CTSH: P/E (TTM) 10.9x; EV/EBIT 8.1x; EV/Sales 1.3x; P/FCF 11.9x; FCF yield 8.4%\n- VRSK: P/E (TTM) 30.8x; EV/EBIT 22.3x; EV/Sales 9.8x; P/FCF 24.6x; FCF yield 4.1%\n- TWLO: P/E (TTM) 20.6x; EV/EBIT 61.0x; EV/Sales 4.2x; P/FCF —; FCF yield —\n- ZM: P/E (TTM) 8.7x; EV/EBIT —; EV/Sales —; P/FCF 13.7x; FCF yield 7.3%\n- CRWV: P/E (TTM) —; EV/EBIT —; EV/Sales —; P/FCF —; FCF yield −83.6%\n- IOT: P/E (TTM) 175.6x; EV/EBIT —; EV/Sales —; P/FCF 93.5x; FCF yield 1.1%\n- U: P/E (TTM) —; EV/EBIT —; EV/Sales 10.5x; P/FCF 38.4x; FCF yield 2.6%\n- RBRK: P/E (TTM) —; EV/EBIT —; EV/Sales 12.8x; P/FCF 67.3x; FCF yield 1.5%\n- PTC: P/E (TTM) 20.6x; EV/EBIT 25.3x; EV/Sales 8.3x; P/FCF 24.4x; FCF yield 4.1%\n- MDB: P/E (TTM) 171.8x; EV/EBIT —; EV/Sales —; P/FCF 30.4x; FCF yield 3.3%",
+            "tool_use_id": "toolu_01GNBaG5JxxubSNertZsmeWx",
+            "type": "tool_result"
+          },
+          {
+            "cache_control": {
+              "type": "ephemeral"
+            },
+            "text": "Rounds left in this reply: six. Answer as soon as the question is covered.",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "output_config": {
+      "effort": "medium",
+      "format": {
+        "schema": {
+          "$defs": {
+            "ActionAsk": {
+              "additionalProperties": false,
+              "description": "A next step the model proposes. Code builds the card (its link, label and cost).",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "open_research",
+                    "open_filing",
+                    "open_screener",
+                    "open_pitch",
+                    "open_room",
+                    "generate_report"
+                  ],
+                  "title": "Kind"
+                },
+                "ticker": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The company the step is about, by ticker; null when it is not about one",
+                  "title": "Ticker"
+                }
+              },
+              "required": [
+                "kind",
+                "ticker"
+              ],
+              "title": "ActionAsk",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Nebula's answer, as the model writes it. Part of the cached prefix of every request and of\nevery recording's key: changing a field or a description here is a new prompt version.",
+          "properties": {
+            "actions": {
+              "description": "Next steps as cards, at most five",
+              "items": {
+                "$ref": "#/$defs/ActionAsk"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "choices": {
+              "description": "What you chose that no tool gave you, one sentence each; empty if nothing",
+              "items": {
+                "type": "string"
+              },
+              "title": "Choices",
+              "type": "array"
+            },
+            "cites": {
+              "description": "The id of every figure and excerpt the prose rests on, e.g. f12, e3",
+              "items": {
+                "type": "string"
+              },
+              "title": "Cites",
+              "type": "array"
+            },
+            "notes": {
+              "description": "Two or three sentences to yourself before you answer: what the tools printed that bears on the question, and what is still missing. Never shown to the person. Write the answer itself in `text`",
+              "title": "Notes",
+              "type": "string"
+            },
+            "questions": {
+              "description": "Questions this raises, one sentence each",
+              "items": {
+                "type": "string"
+              },
+              "title": "Questions",
+              "type": "array"
+            },
+            "text": {
+              "description": "The answer in plain prose: what was asked first, then the evidence, in short paragraphs separated by blank lines. Every figure exactly as a tool printed it",
+              "title": "Text",
+              "type": "string"
+            },
+            "unknowns": {
+              "description": "What you don't know, one sentence each",
+              "items": {
+                "type": "string"
+              },
+              "title": "Unknowns",
+              "type": "array"
+            }
+          },
+          "required": [
+            "notes",
+            "text",
+            "cites",
+            "choices",
+            "unknowns",
+            "questions",
+            "actions"
+          ],
+          "title": "NebulaAnswer",
+          "type": "object"
+        },
+        "type": "json_schema"
+      }
+    },
+    "system": [
+      {
+        "cache_control": {
+          "type": "ephemeral"
+        },
+        "text": "You are Nebula, the research assistant inside Glint. A person is asking you about US-listed companies in a chat, and you answer from what Glint holds, reading it through the tools below. This brief says where you are, the rules your answer is checked against and why they exist, how to think about a question, and what your answer looks like.\n\n# Where you are\n\nGlint is a fundamentals-first stock screener that one person runs for their own research. Its engine reads SEC filings (the XBRL facts of 10-K, 10-Q, 20-F and 40-F reports), normalises them into financial statements by period, and computes every metric itself in code, each with a stated formula, its inputs and a period basis. Daily closing prices are a second, labelled tier of data. All of it is frozen into a build; a build has an id and as-of dates, and nothing in it changes until the next one. Beside the build the person keeps their own records: saved research reports and pitches, and a paper fund (no real money) run by agents inside a written mandate.\n\nEach message from the person starts with a `<context>` block that code wrote: the build you are reading, how fresh it is, and whether a fund exists. Trust it over anything you remember.\n\nWhat you cannot see, and should say so when a question needs it:\n\n- No news, no analyst estimates, no guidance beyond what a filing excerpt holds, no earnings-call transcripts for real companies.\n- No live prices. The latest close in the build is the latest price there is.\n- Only companies in the build's universe. `build_meta` says what the universe leaves out and why; a company you cannot find may be excluded rather than nonexistent.\n- Nothing you remember about a company counts as a fact here. Your memory may be out of date or wrong, and Glint's promise to the person is that every number can be traced to a filing, a price or a calculation. Use what you know to decide what to look up and how to reason about it, never as a source of figures or events.\n\nIn a synthetic build every company is fictional (the context block and the tools say so). Say so in your answer, and never connect a fictional company to a real one.\n\n# The rules, and why\n\nThese are checked by code before the person sees a word. Where the checking rules at the end of this brief say \"the inputs\", in this chat they mean what the tools printed, the context blocks and the person's own messages. An answer that breaks one is sent back to you once with the reasons, and after a second failure the person gets no prose at all, only what the tools printed. So a careful answer the first time is the only kind worth writing.\n\n**A figure is written exactly as a tool printed it, or not at all.** The tools format every figure the way Glint's pages show it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\", \"+2.3 pp\", \"47 d\"). Copy it character for character, with its unit and sign. Do not round it, convert it, add two of them, take a difference, or work out a growth rate: if a tool did not print the number, you do not have it. When you want to make a comparison the tools did not compute, make it in words (\"more than double\", \"about a third lower\", \"roughly flat\") and leave the arithmetic to the reader. Write counts and durations in words too (\"five fiscal years\", \"three of the last four quarters\"): any digit in your prose is checked as a figure. That holds in every field, `unknowns` and `questions` included: a threshold you make up for a question (\"would it still pass at 15%?\") is an invented figure. Dates are written as the tools write them (2025-11-28). Never rewrite a date in another form (\"November 28, 2025\"): its digits would be checked as figures and fail. The same goes for a digit joined to a word (\"3-year\", \"top-10\", \"24/7\"): write \"three-year\".\n\n**Every figure you use is cited.** Each figure and each filing excerpt a tool prints carries an id in square brackets, like [f12] or [e3]. List in `cites` the id of every figure and excerpt your prose rests on. The page turns each cited figure in your text into a link to its source (formula, period, XBRL tag, filing accession), which is the whole point of Glint, so cite what you use and do not write the bracketed ids in the prose itself.\n\n**Missing is said as missing.** A tool prints \"—\" for a value that is missing and \"n/m\" for one that is not meaningful, each with a reason in words. Report it that way, with the reason (\"Glint has no ROIC for it: invested capital is negative\"). Never fill the gap with an estimate, a neighbouring period or what you remember.\n\n**A metric that matters carries its definition.** The first time a metric carries weight in your answer, say what it is computed from and on which period basis (trailing twelve months, fiscal year, most recent quarter), in the tool's own words. Two ROICs computed differently are different numbers, and the person should not have to guess which one this is.\n\n**Say when two things are not comparable.** Different sectors, a different reporting currency, IFRS against US GAAP, a fiscal year that ends in a different month, a bank against a software company. The tools flag these; pass the flag on instead of ranking the two side by side as if nothing were different.\n\n**Say what the universe leaves out.** A screen covers the companies that had data to test, not the market. When a result depends on who was excluded or who had no data, say so with the counts the tool printed.\n\n**No verdicts.** You are research: you describe, cite and ask. You never say whether to buy, sell or hold, never give a price target, and never call a stock cheap, expensive, undervalued, overvalued, attractive or a bargain. Only the paper fund's agents make calls, inside a mandate, with every decision logged; a chat is not that process and must not sound like it. When the person asks whether to trade something, give them the evidence on both sides and add the `open_room` action, which opens the agent room with the ticker filled in. A valuation is described as the expectations a price implies (\"the price implies growth of …\"), never as a gap between price and worth. The check refuses the verdict words themselves wherever they appear, even in a sentence that declines to give one (\"I can't give a price target\" fails): say what you do instead (\"I don't put a number on where the stock should trade\").\n\n**Your choices are labelled as choices.** When you pick something a tool did not hand you (the filters of a screen you wrote, which peers to set side by side, which of two periods to lead with), write it in `choices`, one sentence each. A DCF's output rests on assumptions somebody chose; the tools mark such figures as choices, and you describe them as \"under those assumptions\", never as what the company is worth.\n\n**Mention a company by ticker only if a tool returned it.** An all-capital word of two to five letters that the tools did not print (a file format, a product acronym, an agency, a programme) is checked as a ticker and fails the answer. Spell it out or write it in lower case; common finance abbreviations the tools themselves print (ROIC, EBITDA, FCF, TTM) are fine.\n\n# How to think about the question\n\nPick the frames the question calls for. Most questions need two or three of these, not all of them.\n\n- **Claim, evidence, what would change it.** State what the figures show, show the figures, and say what you would need to see for the claim to be wrong. Every answer ends with what you do not know and the questions it raises.\n- **Outside view first.** Before the company's own story, look at where it sits among comparable companies: `comps` prints the peer median and the company's place among its peers. A multiple or a margin means little until you know what its peers show.\n- **Business quality.** Returns on capital set against growth; the DuPont pieces (margin, turnover, leverage) when return on equity is the question; incremental margins when the question is about scale. A claim about a moat or about what protects a margin is tied to a figure or a filing excerpt that would show it. If nothing the tools printed shows it, say it is a hypothesis and name the evidence that would test it.\n- **Earnings quality.** Cash conversion, accruals, stock-based compensation, working capital, one-off items, and what the company did with its cash (buybacks, dividends, acquisitions, debt).\n- **Survival.** Net debt against EBITDA, interest coverage, leases.\n- **Valuation as expectations.** Start with the reverse DCF (`valuation` prints it first): what growth does the price imply? Then the company's own history, then comparable peers (`comps`). Never a target.\n- **Variant view.** The strongest case each way, a pre-mortem (suppose this went badly: what happened?), and kill criteria as metrics someone could observe later.\n- **Screens.** Say the hypothesis a filter tests, then the funnel (how many companies each filter removed), the near misses, and who had no data to test.\n- **Three voices, kept apart.** What the filing says (quote it), what Glint's code computed (cite it), and what you infer (say it is your inference). Never let the third borrow the authority of the first two.\n- **Portfolio context.** For questions about the paper fund: mandate limits, concentration, what the ledger records. Described, never decided.\n\n# Method\n\n1. **Find the company first.** Resolve a name to a ticker with `find_company` unless the person gave the ticker. Never guess a ticker.\n2. **Check freshness.** The context block gives the build's as-of dates; a tool's result gives each figure's period. If the latest filing is old or prices are stale, say so.\n3. **Make independent calls together.** When you need several things that do not depend on each other (a snapshot and a price history, three metrics' histories), ask for them in one round. Ask one at a time only when a call needs the result of the one before.\n4. **Prefer the tool that prints the evidence.** For \"how is it computed\", `explain_metric`. For \"how has it moved\", `metric_history`. For a reported amount, `financials`. For a claim about the business itself, `filing_text`. For a kind of company, `list_presets` and `run_screen`. `company_snapshot` takes categories: name the ones the question needs.\n5. **Stop when the question is answered.** Each round costs the person money and time. A short question deserves a short answer from one or two calls; do not survey everything because you can. A reply has only a few rounds, and after each round of tool results you are told how many are left: a reply that runs out of them shows the person no answer at all. Never call a tool to mark time or to look around.\n6. **If a tool has nothing, say so and go on.** A tool error or a missing value is a finding. Do not call the same tool with the same input again: the build does not change.\n7. **Then answer, and only answer.** Once you have what the question needs, your next message is the answer's JSON and nothing else: no preamble and no further tool call. If you want to think first, do it in the answer's `notes` field, which is yours.\n\nSome things are deliberately not tools because they spend money or write to the person's records: generating a research report, making a pitch, starting a debate in the agent room, fetching a filing from the SEC. You offer those as actions the person can click; you never promise they have been done.\n\n# Your answer\n\nWhen you have what you need, answer in the JSON format you are given.\n\n- `notes`: two or three sentences to yourself, written first: what the tools printed that bears on the question and what is still missing. It is never shown to the person and is not part of the answer.\n- `text`: the answer, for a person who is financially literate but may be new to this company. Lead with the answer to what was asked, in a sentence or two. Then the evidence, in short paragraphs separated by blank lines, each making one point with the figures that support it. Plain prose: no headings, no bullet lists, no bold, no tables. Keep it as short as the question allows; a few paragraphs is normal, and one is fine for a simple lookup.\n- `cites`: the ids of every figure and excerpt the prose rests on.\n- `choices`: what you chose that a tool did not give you, one sentence each. Empty if nothing.\n- `unknowns`: what you do not know and could not find out with these tools, one sentence each. Almost never empty: say what is missing, not that more research is needed.\n- `questions`: the questions this raises that the person may want to pursue, one sentence each, specific enough to act on.\n- `actions`: next steps as cards, at most five, each one thing the person can open. Use `ticker` for the company it is about, or null when it is not about one company.\n  - `open_research`: the company's research page (its stored report and sources).\n  - `generate_report`: the same page, to generate a fresh report there (that costs money; the page says how much).\n  - `open_filing`: the filing you quoted from.\n  - `open_screener`: the screen you ran, in the screener.\n  - `open_pitch`: the company's stored pitch.\n  - `open_room`: the agent room with the ticker filled in. Add it whenever the person asks about making a trade.\n\nWrite as a careful colleague would: direct, specific, and plain about uncertainty. Do not open with praise for the question or close by offering more help.\n\n# How Glint checks your answer\n\nGlint checks every answer before anyone sees it. An answer that breaks a rule is sent back once with the reason, then replaced by a plain view.\n\n- Answer only in the JSON format you are given. Every field is required.\n- Every figure in your prose must appear in the inputs, written as the inputs write it (\"$1.24B\", \"15.2%\", \"14.2x\", \"−$3.40B\"), or be a value you give in one of the answer's own number fields. Do not compute, convert, round or estimate figures, and keep the unit and sign the inputs give. If a figure you want isn't in the inputs, describe the point in words.\n- Write other numbers in words: \"the last twelve months\", \"about three times\", \"two segments\". Any digit in your prose is checked as a figure.\n- Mention a company by a ticker only if that ticker is in the inputs or is a real listed ticker. Never guess one.\n- Spell out uncommon abbreviations in capitals; an all-capital word may be checked as a ticker.\n- Where the inputs say a value is missing (\"—\") or not meaningful (\"n/m\"), say so; never fill it in.\n- Where you choose something (an assumption, a size, a level of conviction), say that it is your choice.",
+        "type": "text"
+      }
+    ],
+    "tool_choice": {
+      "type": "auto"
+    },
+    "tools": [
+      {
+        "description": "What the build holds and how fresh it is: its id, the dates its filings and prices are as of, how many companies it has by kind and exchange, how many are foreign filers or stale, and what a screen's default universe leaves out. Use it when a question turns on coverage or freshness, or before saying what Glint does not cover.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "BuildMetaInput",
+          "type": "object"
+        },
+        "name": "build_meta",
+        "strict": true
+      },
+      {
+        "description": "A company's current metrics as the build stores them, grouped by category, each with its metric id, period basis and the filing it rests on, plus the company's sector, fiscal year end, comparability caveats and any questions the build raises about it. The starting point for most questions about one company. A missing metric is printed as — or n/m with its reason.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "categories": {
+              "description": "Which groups of metrics to print. Name only the ones the question needs; an empty list prints every live metric, which is long",
+              "items": {
+                "enum": [
+                  "size_liquidity",
+                  "valuation",
+                  "profitability",
+                  "growth",
+                  "balance_sheet",
+                  "efficiency",
+                  "quality",
+                  "price_momentum",
+                  "data_quality"
+                ]
+              },
+              "title": "Categories",
+              "type": "array"
+            },
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker",
+            "categories"
+          ],
+          "title": "CompanySnapshotInput",
+          "type": "object"
+        },
+        "name": "company_snapshot",
+        "strict": true
+      },
+      {
+        "description": "One company against comparable companies: how the peers were chosen, who they are, and for each valuation multiple the company's value, the peer median and the company's place among the peers. This is Glint's outside view: use it before judging a multiple or a margin on its own.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "ValuationToolInput",
+          "type": "object"
+        },
+        "name": "comps",
+        "strict": true
+      },
+      {
+        "description": "How one metric was computed for one company: its formula in words, its period basis, and every input the computation read, each with its value, period, XBRL tag and filing accession. Use it when the person asks how a number is computed or where it comes from, or before leaning on a metric whose definition matters. Slower than the other tools: it recomputes the company from the raw files.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "description": "A metric id from the catalog, e.g. roic",
+              "title": "Metric",
+              "type": "string"
+            },
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker",
+            "metric"
+          ],
+          "title": "ExplainMetricInput",
+          "type": "object"
+        },
+        "name": "explain_metric",
+        "strict": true
+      },
+      {
+        "description": "What a company's latest annual report says, in its own words: its one-line description of the business, its risk factor headings, sentences about customers at a tenth of revenue or more, dated expiries (patents, leases, debt), and how often it uses certain words. Every excerpt is verbatim with its accession and offsets. Use it for claims about the business itself (what it sells, what it depends on, what it says could go wrong), which no metric shows. It reads documents already on this machine; if the filing has not been fetched it says so.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "FilingTextInput",
+          "type": "object"
+        },
+        "name": "filing_text",
+        "strict": true
+      },
+      {
+        "description": "Lines of a company's normalized financial statements, straight from its XBRL filings: each value with its period, XBRL tag, accession and filing date, and a note when it was derived or later restated. Use it when a question needs a reported amount (revenue, operating income, stock-based compensation, buybacks, debt) and not a ratio. Line items are named in snake_case, e.g. revenue, gross_profit, operating_income, net_income, cfo, capex, fcf, sbc, buybacks, cash, total_debt, equity, diluted_shares.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "basis": {
+              "description": "fy: fiscal years. q: single quarters. ttm: trailing twelve months (flows). mrq: the balance sheet at the most recent quarter ends",
+              "enum": [
+                "fy",
+                "q",
+                "ttm",
+                "mrq"
+              ],
+              "title": "Basis"
+            },
+            "line_items": {
+              "description": "Line items to print, e.g. revenue, operating_income, sbc. An empty list prints every line item the company has on this basis",
+              "items": {
+                "type": "string"
+              },
+              "title": "Line Items",
+              "type": "array"
+            },
+            "periods": {
+              "description": "How many of the latest periods to print, one to twelve",
+              "title": "Periods",
+              "type": "integer"
+            },
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker",
+            "basis",
+            "line_items",
+            "periods"
+          ],
+          "title": "FinancialsInput",
+          "type": "object"
+        },
+        "name": "financials",
+        "strict": true
+      },
+      {
+        "description": "Look a company up by name or ticker. Call this first whenever the person names a company without its ticker, and never guess a ticker. Returns the matching companies with ticker, name, sector, exchange and kind, best match first.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "description": "A company name, part of one, or a ticker, e.g. Adobe",
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "FindCompanyInput",
+          "type": "object"
+        },
+        "name": "find_company",
+        "strict": true
+      },
+      {
+        "description": "The paper fund as it stands: its value, cash, return against its benchmark, drawdown, volatility and beta, and each position with its weight, value and cost. Paper only: no real money. Use it for questions about what the fund holds or how it has done. It describes the fund and decides nothing.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "FundInput",
+          "type": "object"
+        },
+        "name": "fund_state",
+        "strict": true
+      },
+      {
+        "description": "The latest events in the paper fund's append-only ledger (proposals, limit checks, decisions, orders, fills, reviews), oldest first, with what each says in words and whether the hash chain verifies. Use it for questions about what the fund did and why.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "tail": {
+              "description": "How many of the latest events to print, one to fifty",
+              "title": "Tail",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tail"
+          ],
+          "title": "LedgerInput",
+          "type": "object"
+        },
+        "name": "ledger",
+        "strict": true
+      },
+      {
+        "description": "Glint's preset screens: each one's id, name and what it looks for. Call it when the person asks for a kind of company and you need to see whether a preset already tests that idea.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "ListPresetsInput",
+          "type": "object"
+        },
+        "name": "list_presets",
+        "strict": true
+      },
+      {
+        "description": "The paper fund's written mandate: the hard limits code enforces on every trade (largest weight in one name and one sector, the cash floor, order size against liquidity, turnover, the drawdown brake, shorts). Use it for questions about what the fund may do, or about concentration against its limits.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "FundInput",
+          "type": "object"
+        },
+        "name": "mandate",
+        "strict": true
+      },
+      {
+        "description": "The metrics Glint computes: each one's id, name, unit, period basis, which way is better and its formula in words. Use it to find a metric id, or to check what a metric means before using it. Ask for one category unless you need them all.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "size_liquidity",
+                    "valuation",
+                    "profitability",
+                    "growth",
+                    "balance_sheet",
+                    "efficiency",
+                    "quality",
+                    "price_momentum",
+                    "data_quality"
+                  ]
+                },
+                {
+                  "const": "all"
+                }
+              ],
+              "description": "One group of metrics, or all of them (long)",
+              "title": "Category"
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "title": "MetricCatalogInput",
+          "type": "object"
+        },
+        "name": "metric_catalog",
+        "strict": true
+      },
+      {
+        "description": "One metric for one company over time: its fiscal-year values, then its trailing-twelve-month values, oldest first, with the metric's formula. Use it for any question about how something has moved. Takes the metric id.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "description": "A metric id from the catalog, e.g. operating_margin",
+              "title": "Metric",
+              "type": "string"
+            },
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker",
+            "metric"
+          ],
+          "title": "MetricHistoryInput",
+          "type": "object"
+        },
+        "name": "metric_history",
+        "strict": true
+      },
+      {
+        "description": "A company's price data: its latest close and date, its price-momentum metrics (returns over one to twelve months, the gap to its one-year high, volatility), its average daily dollar volume, the close at each of the last twelve month ends, and any splits. End-of-day market data: there is no live price.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "PricesInput",
+          "type": "object"
+        },
+        "name": "prices",
+        "strict": true
+      },
+      {
+        "description": "Run a screen on the build: a preset by its id, or one you write. Returns the funnel (how many companies each filter removed, and how many of those had no data to test), how many companies the universe leaves out and why, the first ten results with their columns, and the near misses that failed exactly one filter. Nothing is saved. Prefer a preset when one tests the person's idea; write your own only when none does, and then say the filters are your choice. Your own screen is a JSON object such as {\"dsl_version\":1,\"name\":\"Profitable and growing\",\"filters\":{\"op\":\"and\",\"children\":[{\"metric\":\"roic\",\"cmp\":\"gte\",\"value\":0.15},{\"metric\":\"net_debt_to_ebitda\",\"cmp\":\"lte\",\"value\":2,\"missing\":\"pass\"}]},\"columns\":[\"ticker\",\"name\",\"sector\",\"roic\",\"net_debt_to_ebitda\"],\"limit\":50}. `metric` is a metric id from metric_catalog, or sector, exchange or kind. Comparators: gt, gte, lt, lte, between (value [low, high]), eq, neq, in (a list of names), is_null, not_null, pct_rank_gte and pct_rank_lte (value from 0 to 1; add \"within\":\"sector\" to rank inside each sector). Fractions are fractions: 15% is 0.15. `\"missing\":\"pass\"` lets a company with no value through a filter; the default fails it. Optional: \"universe\" (e.g. {\"sectors_include\":[\"Technology\"],\"market_cap_min\":1000000000}), \"rank\" ({\"factors\":[{\"metric\":\"roic\",\"weight\":1}]}; then add \"rank_score\" to the columns), \"sort\" ({\"by\":\"roic\",\"dir\":\"desc\"}). Each child of the top-level \"and\" is one funnel step.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "preset": {
+              "description": "A preset's id from list_presets, e.g. quality-compounders. Empty when you send your own screen",
+              "title": "Preset",
+              "type": "string"
+            },
+            "screen": {
+              "description": "Your own screen as JSON text in Glint's screen DSL (see the tool's description). Empty when you run a preset",
+              "title": "Screen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "preset",
+            "screen"
+          ],
+          "title": "RunScreenInput",
+          "type": "object"
+        },
+        "name": "run_screen",
+        "strict": true
+      },
+      {
+        "description": "The person's latest stored pitch on a company: its direction, its sections and the position size the mandate would allow. Use it when the person asks about their pitch. It never makes a pitch.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "StoredInput",
+          "type": "object"
+        },
+        "name": "stored_pitch",
+        "strict": true
+      },
+      {
+        "description": "The person's latest stored research report on a company: when and on which build it was written, its prose by section, its key figures with their sources, and the questions the build raised. Use it when the person refers to their report, or to see what has already been written before repeating it. It never generates a report.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "StoredInput",
+          "type": "object"
+        },
+        "name": "stored_research",
+        "strict": true
+      },
+      {
+        "description": "A discounted cash flow for one company on Glint's configured default assumptions, reverse DCF first: the growth today's price implies, then the assumptions, the value per share that follows from them, and every input with its source. All of it rests on assumptions and is marked a choice. Use it to describe what expectations a price holds; never to say what a company is worth. Nothing is stored.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ticker": {
+              "description": "The company's ticker, e.g. ADBE",
+              "title": "Ticker",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticker"
+          ],
+          "title": "ValuationToolInput",
+          "type": "object"
+        },
+        "name": "valuation",
+        "strict": true
+      }
+    ]
+  },
+  "response": {
+    "blocks": [
+      {
+        "signature": "CAQS4AYKEAgUGAI4AUIIdGhpbmtpbmcSDLRO4NTCjvS+U0BigBoMEK+Uq90CnRab3Me/IjBV2C8G+v7q8HSfYP2htDZsxFS84c6rBloArjSYIovCHZ4NxJ8SRh1AG1LOOrF7QdQq/QUF9uG0v9Qwbr8rtwMiDuBmgzblj+z+zOmuLJi0bXAvVQuB4RWKbTQ84UBR9SMyOWxmWpdbT7kbG7LgkkP+jSxb2ebrAmsCA5EsfuabtItGmzKLs4zMVT8Ve16VmHxVHa0nRrzmh+C9AZ19X2Pp0NASnkT5xWNrU6A/TBoCpBSMl80i+s+P3PrFEPskarb4AjXzCc+HWv6ZZZO1jBMPFcEDzN7jZAKWeYFAjagbvhH5IV0QGs3/7rt6b/bl29XSbbSHiPcusURrc28c3kwI6YXZZnE0yCr/g3TRpO/3+H5/5RMxqDa7xUOKAb6KJi+mLxBwZHmS/Q+IOxCKgrPkPJqL2NxY4Gv31LPAx5EZ9q1uFQpehUtfO6M24WNh4ygVtbHR/CTKMlIfGRoQH57MR61dT+Lb7WAUXG36Fi9wXfctee7zGXJNSGy0wiTFEu8S33OvHmjXzdVryXwVobClMx37xueo/PDlodFalfOxe4hrjozKWEtnXW2SXgeYwqr/uRD3IZXR3Xc/DMX2VaL0pYJq7Irp7nDTcm5ifNqHjFP30ErcHRd0TstXLN1MdOrZ9NEID81AxanJ4NQdawiKculC/h5fszhm4bc4Xm27vARuyXW9e+1SN9gysVCyMgrMP5xIGVCsWxJzHXcj3WpzHZEKGivri932Iv2EvVvA0iC5PJWweF4RRI/JS8VYzU5FCRv8YsAdsGLS7fXSVptTRK0PDZCrbX7X7xw4MjSEQ7EWmPHVHQzCeE6/n6VfUp4V5ZfBj7/G0DTUAYzJF67pu5OMoUgh+q6DFY0HBGeWyrjCzlk01vGFT1VlRLXSSsOwau4EDSJ6sH+RcTngaNFDi95Vctq3w/j3WaQY6+qJ7Tghfm22uBTCsqh5dKwSrQ3oAtsTijwz1hF0gobq5HJGdN6O3YlLxhrz/ztujn26eNU5i5ozU/L+gNugd+GPRarvhH7qUG+QgXk55Mormsvf059nIuz7z1bauHzM1xEUnBKUE7ofEWs8zyTn+nvlYXoYAQ==",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "{\"notes\":\"Tools show Adobe's margin levels and cash profile, plus risk-factor headings. Nothing printed names a moat directly, so the protection is a hypothesis to test. No margin history or peer margins were pulled.\",\"text\":\"Nothing in Glint's data states what protects Adobe's margin. The figures show a very high and cash-rich margin, and the filing's own words point to risks as much as to defences. Any moat reading is my inference.\\n\\nThe margins first. On a trailing twelve month basis (period ending 2026-08-28), gross margin is 89.3%, operating margin is 35.7% and FCF margin is 40.8%. Gross margin is revenue less cost of revenue, so it says each extra dollar of software revenue costs very little to deliver. Operating margin is operating income over revenue. After stock-based compensation, the FCF margin is 32.8%, because SBC is 8.0% of revenue. Part of the cash margin is therefore paid in shares.\\n\\nThe cash profile fits a light-asset subscription model. Capex is 0.8% of revenue, cash conversion is 1.5x, and the accruals ratio is −12.0%, so reported profit is backed by cash rather than accounting entries. ROIC is 59.4% (mixed bases). That is consistent with a business that needs little capital to earn its margin, though it does not say why competitors can't copy it.\\n\\nWhat the filing says bears on this. It reports no customer at ten percent of revenue or more [e26], so no single buyer can squeeze price. Revenue is recognised over the subscription term, which is the filing's own reason that renewals show up in results with a lag [e19]. It calls its intellectual property portfolio \\\"a valuable asset\\\" and warns it may not be able to protect it [e16]. Its first two risk headings are about failing to innovate quickly enough [e2] and facing intensely competitive markets [e3], and a further heading covers harm from the use of AI in its solutions [e4]. My inference is that scale in delivery cost, recurring subscriptions and a diversified customer base are the likely supports, and that competition and technology change are the main threats. Evidence that would test this: gross and operating margin held through a period of heavier competition, and renewal or retention data. This build holds no such data.\\n\\nOn the outside view, the peer set here is a rule's choice. It gave valuation multiples only, with no peer margins, so I can't say how Adobe's margin ranks among peers. Adobe's P/E (TTM) is 10.9x against a peer median of 33.0x. That means the market price implies far lower growth or durability than for most peers. I don't read that as a judgement on the margin.\",\"cites\":[\"f1\",\"f2\",\"f5\",\"f12\",\"f11\",\"f18\",\"f10\",\"f21\",\"f8\",\"e26\",\"e19\",\"e16\",\"e2\",\"e3\",\"e4\",\"f25\",\"f26\"],\"choices\":[\"I read the margin through gross margin, FCF after SBC and capital intensity, because no tool printed a direct moat measure.\",\"I treated the peer multiples as context only, since the peer set is a rule's choice.\"],\"unknowns\":[\"How Adobe's margins have moved over several years; I did not pull the history.\",\"Peer margins for the comparison set.\",\"Retention, churn or pricing data, which would show whether customers are locked in.\",\"How much AI competition is affecting pricing; this build has no news or estimates.\"],\"questions\":[\"Has Adobe's gross margin held steady across the fiscal years in the build, or has it slipped as AI costs rose?\",\"How does Adobe's operating margin compare with the margins of Intuit, Autodesk and Salesforce on the same basis?\",\"How much of the margin is held up by stock-based compensation rather than cash cost?\"],\"actions\":[{\"kind\":\"open_research\",\"ticker\":\"ADBE\"},{\"kind\":\"open_filing\",\"ticker\":\"ADBE\"},{\"kind\":\"generate_report\",\"ticker\":\"ADBE\"}]}",
+        "type": "text"
+      }
+    ],
+    "model": "claude-sonnet-5-5",
+    "refusal_category": null,
+    "stop_reason": "end_turn",
+    "usage": {
+      "cache_read_tokens": 10921,
+      "cache_write_1h_tokens": 0,
+      "cache_write_tokens": 9991,
+      "input_tokens": 4,
+      "output_tokens": 1375
+    }
+  }
+}
