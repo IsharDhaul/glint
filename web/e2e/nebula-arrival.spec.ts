@@ -410,3 +410,42 @@ test.describe("the other cases (the sky moving)", () => {
     await expect.poll(() => arrival(page), { timeout: 5000 }).toMatchObject({ count: 1 });
   });
 });
+
+// Phones (pointer: coarse) travel on send, not on the first key: a route change under a phone's
+// keyboard can drop it, and there was no real phone to try the handover on (docs/decisions/WT-73.md).
+test.describe("phones", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("typing stays on Home; Enter carries the words, focused, caret at the end; nothing is sent", async ({ page }) => {
+    const writes = watchWrites(page);
+    await openHome(page);
+    await homeBar(page).focus();
+    await page.keyboard.type("What protects Adobe's margin?");
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/\?mock=ok$/);
+    await expect(homeBar(page)).toHaveValue("What protects Adobe's margin?");
+    await page.keyboard.press("Enter");
+    await landedWith(page, "What protects Adobe's margin?");
+    await page.waitForLoadState("networkidle");
+    expect(writes).toEqual([]);
+  });
+
+  test("the send button carries the words too, and both bars are the composer's width", async ({ page }) => {
+    const writes = watchWrites(page);
+    await openHome(page);
+    expect((await page.locator("form:has(#ask)").boundingBox())!.width).toBe(358);
+    await homeBar(page).tap();
+    await page.keyboard.type("Pitch Adobe long");
+    await page.locator("form:has(#ask)").getByRole("button", { name: "Ask Nebula: send" }).tap();
+    await landedWith(page, "Pitch Adobe long");
+    expect((await page.locator("form:has(#nebula-composer)").boundingBox())!.width).toBe(358);
+    await page.waitForLoadState("networkidle");
+    expect(writes).toEqual([]);
+  });
+
+  test("a chip travels at once, as on a desktop", async ({ page }) => {
+    await openHome(page);
+    await page.getByRole("list", { name: "Examples" }).first().getByRole("button", { name: "Should the fund buy Adobe?" }).tap();
+    await landedWith(page, "Should the fund buy Adobe?");
+  });
+});
