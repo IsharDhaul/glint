@@ -8,13 +8,14 @@
 import { type Box, toViewBox, type Watched } from "@/lib/motion/boxes";
 import { revealProgress } from "@/lib/motion/reveal";
 import { pageProgress, settleSignals, type SignalStore, stepSignals } from "@/lib/motion/signals";
-import { bezierAt, clamp, lerp, MAX_DT, type Tween, tweenAt } from "@/lib/motion/spring";
-import { AMBIENT, CURVE, DURATION } from "@/lib/motion/tokens";
+import { bezierAt, clamp, lerp, MAX_DT, type SpringState, stepSpring, type Tween, tweenAt } from "@/lib/motion/spring";
+import { AMBIENT, CURVE, DURATION, SPRING } from "@/lib/motion/tokens";
 import { type Act, type PhotoFrame, type PhotoPose, photoPose } from "@/components/sky/acts";
 import { CONSTELLATION, constellationPoints, drawConstellation, drawLapPoint, drawProgress } from "@/components/sky/draw/constellation";
 import { buildDust, type Dust, DUST, drawDust, placeDust, stepDust } from "@/components/sky/draw/dust";
-import { buildCluster, buildField, type Cluster, type Field, FIELD, type FieldPose, starCount } from "@/components/sky/draw/field";
+import { buildCluster, buildField, type Cluster, type Field, FIELD, type FieldPose, type FieldSpin, starCount } from "@/components/sky/draw/field";
 import { drawRail, railPosition } from "@/components/sky/draw/rail";
+import { fieldSwirl, swirlDust, swirlProgress } from "@/components/sky/draw/swirl";
 import { byTint, createShootingStars, type Ctx, drawCluster, drawShootingStar, drawStars, type Palette, type ShootingStars, stepShootingStars } from "@/components/sky/draw/stars";
 import { chooseFocus, type FocusCandidate } from "@/components/sky/focus";
 import { createQuality, dustShare, followsPointer, type Quality, standsStill, stepQuality } from "@/components/sky/quality";
@@ -50,6 +51,34 @@ export interface Sinks {
   reveal(id: number, progress: number): void;
   /** Called when the box the sky points at changes (not every frame). */
   active(id: number | null): void;
+}
+
+/**
+ * The arrival at Nebula (MOTION.md §9a): the dust turns round the bar for `scene`, then goes free;
+ * the field turns with it and settles back on the `settle` spring. Started by the engine (arrive).
+ */
+export interface ArrivalSky {
+  /** The composer's bar, as an observer measured it. */
+  target: Watched;
+  /** The sky's clock when the galaxy began: -1 until the bar has a box. */
+  at: number;
+  /** When it was asked for: a bar that never gets a box is given up after ARRIVAL_WAIT. */
+  asked: number;
+  phase: "swirl" | "settle";
+  /** Where each dust point was when the galaxy began. */
+  fromX: Float32Array;
+  fromY: Float32Array;
+  /** The field's turn (radians) and dolly, on their way back after the galaxy. */
+  turn: SpringState;
+  zoom: SpringState;
+}
+
+/** Seconds an arrival waits for its bar's first box before it is dropped. */
+export const ARRIVAL_WAIT = 1;
+
+/** A new arrival for a bar, asked for at `now` (the sky's clock), for a dust of `n` points. */
+export function createArrival(target: Watched, n: number, now: number): ArrivalSky {
+  return { target, at: -1, asked: now, phase: "swirl", fromX: new Float32Array(n), fromY: new Float32Array(n), turn: { x: 0, v: 0 }, zoom: { x: 1, v: 0 } };
 }
 
 /** Everything a frame reads and writes. Built by the provider; mutated in place. */
@@ -108,6 +137,8 @@ export interface Scene {
   still: boolean;
   /** Stars drawn last frame, for the debug handle. */
   drawn: number;
+  /** The arrival at Nebula, while it lasts. */
+  arrival: ArrivalSky | null;
 }
 
 /** A scene with nothing registered: the field and the dust built from their seeds, everything at rest. */
@@ -150,6 +181,7 @@ export function createScene(signals: SignalStore, loadGrace = 0): Scene {
     reveals: [],
     still: false,
     drawn: 0,
+    arrival: null,
   };
 }
 
@@ -165,7 +197,54 @@ export function sizeScene(scene: Scene, width: number, height: number, dpr: numb
 
 const view: Box = { x: 0, y: 0, w: 0, h: 0 };
 const points: number[] = new Array<number>(CONSTELLATION.points * 2).fill(0);
-const pose: FieldPose = { viewW: 0, viewH: 0, dpr: 1, scroll: 0, leanX: 0, leanY: 0, travel: 0, progress: 0, time: 0, twinkle: true, fade: 1 };
+const pose: FieldPose = { viewW: 0, viewH: 0, dpr: 1, scroll: 0, leanX: 0, leanY: 0, travel: 0, progress: 0, time: 0, twinkle: true, fade: 1, spin: null };
+const spin: FieldSpin = { x: 0, y: 0, cos: 1, sin: 0, zoom: 1 };
+const arrivalBox: Box = { x: 0, y: 0, w: 0, h: 0 };
+
+/**
+ * The arrival this frame: where the galaxy is (its progress, or -1 once it has let the dust go),
+ * the bar's box in the window, and the field's turn written into `spin`. Steps the settle springs
+ * and ends the arrival when they rest. Reads only the cached box.
+ */
+function stepArrival(scene: Scene, time: number, dt: number, still: boolean): { progress: number; box: Box | null } {
+  const arr = scene.arrival;
+  if (!arr) return { progress: -1, box: null };
+  if (still) {
+    scene.arrival = null;
+    return { progress: -1, box: null };
+  }
+  if (!arr.target.has) {
+    // Its bar went (or never came): nothing to turn round.
+    if (arr.at >= 0 || time - arr.asked > ARRIVAL_WAIT) scene.arrival = null;
+    return { progress: -1, box: null };
+  }
+  const box = toViewBox(arr.target.box, scene.signals.scrollY, arrivalBox);
+  if (arr.at < 0) {
+    arr.at = time;
+    arr.fromX.set(scene.dust.x);
+    arr.fromY.set(scene.dust.y);
+  }
+  let progress = -1;
+  if (arr.phase === "swirl") {
+    progress = swirlProgress(time - arr.at, false);
+    const f = fieldSwirl(progress);
+    arr.turn.x = f.turn;
+    arr.turn.v = 0;
+    arr.zoom.x = f.zoom;
+    arr.zoom.v = 0;
+    if (progress >= 1) arr.phase = "settle";
+  } else {
+    const turning = stepSpring(arr.turn, 0, SPRING.settle, dt, 1e-5);
+    const zooming = stepSpring(arr.zoom, 1, SPRING.settle, dt, 1e-5);
+    if (!turning && !zooming) scene.arrival = null;
+  }
+  spin.x = box.x + box.w / 2;
+  spin.y = box.y + box.h / 2;
+  spin.cos = Math.cos(arr.turn.x);
+  spin.sin = Math.sin(arr.turn.x);
+  spin.zoom = arr.zoom.x;
+  return { progress, box };
+}
 
 /** The sky fades in behind the content over `ambient` (MOTION.md §1 rule 4). `since`: seconds since it began. */
 export function skyFade(since: number, still: boolean): number {
@@ -245,6 +324,9 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
   const tight = working ? workTight(scene.work, time) : 0;
   scene.orbit += dt * DUST.orbit * (working ? workOrbit(scene.work, time) : 1);
 
+  // The arrival at Nebula: the galaxy's progress, and the field's turn about the bar.
+  const arrival = stepArrival(scene, time, dt, still);
+
   // DOM layers: photos take a pose, reveals on the motion-value path take a progress.
   for (let i = 0; i < scene.photos.length; i++) {
     const layer = scene.photos[i]!;
@@ -275,6 +357,7 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
   pose.time = time;
   pose.twinkle = !still;
   pose.fade = fade;
+  pose.spin = scene.arrival && arrival.box ? spin : null;
   scene.drawn = drawStars(ctx, scene.field, scene.stars, pose, scene.palette, scene.starTints);
   // A little more density inside each photo that is showing. Not in a still sky: there the photos
   // sit in the page and scroll with it, and a frame that does not move cannot follow them.
@@ -306,7 +389,8 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
     const streaming = working ? streamingFor(scene.work, time) : -1;
     if (target && streaming >= 0) drawLapPoint(ctx, target, streaming, fade, dpr, scene.palette);
 
-    stepDust(scene.dust, dustN, {
+    if (arrival.progress >= 0 && arrival.box && scene.arrival) swirlDust(scene.dust, dustN, scene.arrival.fromX, scene.arrival.fromY, arrival.box, arrival.progress);
+    else stepDust(scene.dust, dustN, {
       viewW: scene.viewW,
       viewH: scene.viewH,
       dt,
@@ -335,6 +419,7 @@ export function runFrame(scene: Scene, ctx: Ctx, now: number, sinks: Sinks, gapM
     scene.previous !== null ||
     (scene.active !== null && time - scene.activeSince < CONSTELLATION.delay + CONSTELLATION.draw) ||
     workLeads(scene.work) ||
-    scene.shooting.live !== null
+    scene.shooting.live !== null ||
+    scene.arrival !== null
   );
 }

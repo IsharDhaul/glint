@@ -202,3 +202,64 @@ test.describe("inside Nebula's shell", () => {
     expect(names.some((k) => /-(old|new)\(nebula-chats\) sky-page/.test(k)), JSON.stringify(names)).toBe(false);
   });
 });
+
+// @perf (make perf; excluded from the default run): the arrival's budgets (MOTION.md §11). From the
+// first key to the galaxy's end at 1440 × 900, ratio 2: the sky's own work averages under 4 ms a
+// frame and never takes 8 while the galaxy runs, and nothing on /nebula shifts. Time it against a
+// production build, as e2e/sky-perf.spec.ts says. The numbers are printed and attached.
+test.describe("@perf the arrival", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+
+  test("@perf the galaxy: sky work under 4 ms a frame on average, never 8, and no layout shift", async ({ page }, testInfo) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(() => {
+      type Shift = { value: number; hadRecentInput: boolean; sources: { node: Node | null }[] };
+      const w = window as unknown as { __shifts: { value: number; input: boolean; path: string; nodes: string[] }[] };
+      w.__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as Shift[])
+          w.__shifts.push({ value: e.value, input: e.hadRecentInput, path: location.pathname, nodes: e.sources.map((x) => (x.node instanceof Element ? x.node.id || x.node.tagName : String(x.node?.nodeName))) });
+      }).observe({ type: "layout-shift", buffered: false });
+    });
+    await openHome(page);
+    await page.waitForFunction(() => window.__glintSky?.state().mode === "live");
+    await page.waitForTimeout(4500); // the sky faded in, the load grace over
+    await page.evaluate(() => {
+      (window as unknown as { __shifts: unknown[] }).__shifts = [];
+      const w = window as unknown as { __arrival: number[] };
+      w.__arrival = [];
+      const sky = window.__glintSky!;
+      let seen = 0;
+      const tick = () => {
+        const { frames, lastMs } = sky.stats();
+        const phase = sky.arrival().phase;
+        // One sample per sky frame drawn while the galaxy runs or settles.
+        if (frames !== seen && (phase === "swirl" || phase === "settle")) w.__arrival.push(lastMs);
+        seen = frames;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await homeBar(page).focus();
+    await page.keyboard.type("What protects Adobe's margin?");
+    await landedWith(page, "What protects Adobe's margin?");
+    await expect.poll(() => page.evaluate(() => window.__glintSky!.arrival()), { timeout: 5000 }).toMatchObject({ phase: null, count: 1 });
+    const { ms, shifts, state } = await page.evaluate(() => ({
+      ms: (window as unknown as { __arrival: number[] }).__arrival,
+      shifts: (window as unknown as { __shifts: { value: number; input: boolean; path: string; nodes: string[] }[] }).__shifts,
+      state: window.__glintSky!.state(),
+    }));
+    const round = (v: number) => Math.round(v * 100) / 100;
+    const run = { frames: ms.length, skyAvg: round(ms.reduce((a, b) => a + b, 0) / ms.length), skyMax: round(Math.max(...ms)), shifts, quality: state.quality, canvas: state.canvas, dust: state.dust };
+    console.log(`arrival perf (this machine): ${JSON.stringify(run)}`);
+    await testInfo.attach("arrival-perf.json", { body: JSON.stringify(run, null, 2), contentType: "application/json" });
+    expect(run.frames).toBeGreaterThan(40); // the galaxy's `scene` and its settle, at 60 Hz
+    expect(run.skyAvg).toBeLessThan(4);
+    expect(run.skyMax).toBeLessThan(8);
+    expect(run.quality).toBe(0);
+    // No layout shift: nothing moves without the person's input (CLS 0). The one entry the browser
+    // logs while they type is WT-72's cost line under the composer filling the row kept for it.
+    expect(shifts.filter((x) => !x.input)).toEqual([]);
+    for (const x of shifts) expect(x.nodes).toEqual(["nebula-composer-status"]);
+  });
+});

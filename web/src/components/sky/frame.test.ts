@@ -5,8 +5,10 @@ import { DURATION } from "@/lib/motion/tokens";
 import type { Act } from "@/components/sky/acts";
 import { photoFrame, type PhotoPose } from "@/components/sky/acts";
 import { DUST } from "@/components/sky/draw/dust";
+import { buildField, type FieldPose, placeStar } from "@/components/sky/draw/field";
+import { ringMargin, SWIRL } from "@/components/sky/draw/swirl";
 import type { Palette } from "@/components/sky/draw/stars";
-import { createScene, dollyProgress, type FocusEntry, type RevealEntry, runFrame, type Scene, type Sinks, sizeScene, skyFade } from "@/components/sky/frame";
+import { createArrival, createScene, dollyProgress, type FocusEntry, type RevealEntry, runFrame, type Scene, type Sinks, sizeScene, skyFade } from "@/components/sky/frame";
 import { GuardedElement, LAYOUT_READS, recordingCtx } from "@/components/sky/testing";
 import { nextWork } from "@/components/sky/work";
 
@@ -446,5 +448,84 @@ describe("reduced motion: one settled frame, final states", () => {
     const s = stage(true);
     s.run(1);
     expect(s.ctx.rects.filter((r) => r.fill.startsWith("d")).length).toBe(Math.min(DUST.max, Math.round((1440 * 900) / DUST.area)));
+  });
+});
+
+describe("the arrival at Nebula (MOTION.md §9a)", () => {
+  // The composer at 1440 × 900 on /nebula, in page coordinates (the page is not scrolled).
+  const BAR = () => record(506, 375, 712, 138);
+  const CX = 506 + 356;
+  const CY = 375 + 69;
+  const norm = (x: number, y: number, m: number) => Math.max(Math.abs(x - CX) / (356 + m), Math.abs(y - CY) / (69 + m));
+
+  it("turns the dust to a ring on the bar within `scene`, turns the field at most 3°, then lets the dust go and settles", () => {
+    const s = stage();
+    s.scene.focus = [];
+    s.run(20);
+    const n = Math.min(s.scene.dust.n, Math.round((1440 * 900) / DUST.area));
+    s.scene.arrival = createArrival(BAR(), s.scene.dust.n, s.scene.time);
+    s.run(1);
+    const from = { x: Float32Array.from(s.scene.arrival!.fromX), y: Float32Array.from(s.scene.arrival!.fromY) };
+    let most = 0;
+    // `scene` is 700 ms: 42 frames at 60 Hz, and one to spare.
+    for (let i = 0; i < 43; i++) {
+      s.run(1);
+      most = Math.max(most, Math.abs(s.scene.arrival!.turn.x));
+      expect(s.busy).toBe(true);
+    }
+    expect(s.scene.arrival!.phase).toBe("settle");
+    expect(most).toBeLessThanOrEqual((3 * Math.PI) / 180 + 1e-9);
+    expect(most).toBeGreaterThan((2.9 * Math.PI) / 180);
+    // Every point that started outside the ring is on it.
+    let onRing = 0;
+    for (let i = 0; i < n; i++) {
+      const m = ringMargin(s.scene.dust.margin[i]!);
+      if (norm(from.x[i]!, from.y[i]!, m) <= 1) continue;
+      expect(norm(s.scene.dust.x[i]!, s.scene.dust.y[i]!, m)).toBeCloseTo(1, 2);
+      onRing++;
+    }
+    expect(onRing).toBeGreaterThan(n * 0.8);
+    // Let go: the dust drifts from the ring, the field settles back, and the arrival ends.
+    s.run(240);
+    expect(s.scene.arrival).toBeNull();
+  });
+
+  it("the field turns about the bar's centre: a star there stays put, one 500 px away moves under 27 px", () => {
+    const field = buildField(7, 400);
+    const pose: FieldPose = { viewW: 1440, viewH: 900, dpr: 1, scroll: 0, leanX: 0, leanY: 0, travel: 0, progress: 0, time: 0, twinkle: false, fade: 1 };
+    const turn = (SWIRL.fieldTurn * Math.PI) / 180;
+    const spin = { x: CX, y: CY, cos: Math.cos(turn), sin: Math.sin(turn), zoom: 1 };
+    const at: [number, number] = [0, 0];
+    let checked = 0;
+    for (let i = 0; i < field.n; i++) {
+      if (!placeStar(field, i, pose, at)) continue;
+      const [x, y] = at;
+      placeStar(field, i, { ...pose, spin }, at);
+      const d = Math.hypot(x - CX, y - CY);
+      const moved = Math.hypot(at[0] - x, at[1] - y);
+      // A turn of θ moves a star d·2·sin(θ/2): nothing at the centre, under 27 px 500 px away.
+      expect(moved).toBeCloseTo(d * 2 * Math.sin(turn / 2), 3);
+      if (d <= 500) expect(moved).toBeLessThan(27);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it("under reduced motion there is no galaxy: the arrival is dropped on the first frame", () => {
+    const s = stage(true);
+    s.scene.arrival = createArrival(BAR(), s.scene.dust.n, s.scene.time);
+    s.run(1);
+    expect(s.scene.arrival).toBeNull();
+  });
+
+  it("a bar that never gets a box is given up after a second, and the dust carries on", () => {
+    const s = stage();
+    const bar = BAR();
+    bar.has = false;
+    s.scene.arrival = createArrival(bar, s.scene.dust.n, s.scene.time);
+    s.run(30);
+    expect(s.scene.arrival).not.toBeNull();
+    s.run(40);
+    expect(s.scene.arrival).toBeNull();
   });
 });

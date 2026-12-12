@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { flushSync } from "react-dom";
 import { NebulaPickers } from "@/components/nebula/chat/Pickers";
-import { useSkyStill } from "@/components/sky/SkyProvider";
+import { useSky, useSkyStill } from "@/components/sky/SkyProvider";
 import { useSkyFocus } from "@/components/sky/useSkyFocus";
 import { prefersReducedMotion } from "@/components/ui/motion";
 import { PromptBar, type PromptState } from "@/components/ui/PromptBar";
@@ -210,6 +210,7 @@ export function AskBar({ id, shortcut = false, inputRef: given, className = "" }
 export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) {
   const [landed] = useState(() => (arrivals.get().pending && arrivals.get().mode !== "back" ? arrivals.get() : null));
   const [named, setNamed] = useState(() => landed !== null && landed.mode !== "instant");
+  const sky = useSky();
   useLayoutEffect(() => {
     if (!arrivals.get().pending || arrivals.get().mode === "back") return;
     const a = arrivals.land();
@@ -220,6 +221,9 @@ export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) 
     // its place at once (a window between the breakpoints where the two paddings differ).
     const form = el.closest("form");
     if (a.mode !== "instant" && form && Math.abs(form.getBoundingClientRect().width - a.width) > 0.5) root.dataset.arrivalGlide = "off";
+    // The galaxy, the first time in a session with the sky moving: it turns round the bar's box,
+    // which the sky watches from here (MOTION.md §9a).
+    if (a.mode === "first" && form) sky.arrive({ current: form });
     // The marks and the name go once the galaxy is done; a later route change is a plain one.
     window.setTimeout(() => {
       delete root.dataset.arrival;
@@ -230,6 +234,6 @@ export function useArrivalLanding(input: RefObject<HTMLTextAreaElement | null>) 
     el.focus({ preventScroll: true });
     // Focusing can move the caret: put it back where it was on Home.
     fillBox(el);
-  }, [input]);
+  }, [input, sky]);
   return { landed, named };
 }
